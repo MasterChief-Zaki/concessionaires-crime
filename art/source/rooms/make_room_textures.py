@@ -857,9 +857,10 @@ def scagliola() -> None:
     veins = np.exp(-(vein_f / 0.05) ** 2) * smooth(0.35, 0.75, fbm(n, n, 613, 4))
     fine = np.exp(-(np.sin((u * 7.0 - v * 2.0 + warp * 4.0) * 2 * math.pi) / 0.03) ** 2) * 0.5
     cream = np.array([0.86, 0.79, 0.64])
-    ochre = np.array([0.74, 0.58, 0.36])
+    ochre = np.array([0.8, 0.69, 0.5])
     grey = np.array([0.5, 0.46, 0.42])
-    col = cream * (1 - smooth(0.45, 0.85, cloud))[..., None] + ochre * smooth(0.45, 0.85, cloud)[..., None]
+    drift = smooth(0.5, 0.95, cloud) * 0.8
+    col = cream * (1 - drift)[..., None] + ochre * drift[..., None]
     col = col * (1 - (veins * 0.6 + fine * 0.25)[..., None]) + grey * (veins * 0.6 + fine * 0.25)[..., None]
     col *= (0.94 + 0.08 * value_noise(n, n, 256, 9))[..., None]
     save(col, "scagliola_diff.jpg")
