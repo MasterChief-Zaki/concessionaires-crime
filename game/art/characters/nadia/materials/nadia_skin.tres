@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/characters/nadia/nadia_nadia_skin_diff.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/nadia/nadia_nadia_skin_rough.png" id="2_rough"]
+
+[resource]
+resource_name = "Nadia_Skin"
+albedo_texture = ExtResource("1_albedo")
+metallic_specular = 0.45
+roughness_texture = ExtResource("2_rough")
+roughness_texture_channel = 1
+subsurf_scatter_enabled = true
+subsurf_scatter_strength = 0.3
+subsurf_scatter_skin_mode = true
+texture_filter = 5

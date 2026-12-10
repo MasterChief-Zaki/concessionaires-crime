@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/characters/nadia/nadia_nadia_hair_cap.jpg" id="1_albedo"]
+
+[resource]
+resource_name = "Nadia_HairCap"
+albedo_texture = ExtResource("1_albedo")
+metallic_specular = 0.15
+roughness = 0.9
+texture_filter = 5

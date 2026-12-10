@@ -15,7 +15,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _G = globals()
-for _name in ("nadia_lib.py", "nadia_body.py", "nadia_skin.py", "nadia_outfit.py", "nadia_hair.py",
+for _name in ("nadia_lib.py", "nadia_body.py", "nadia_skin.py", "nadia_outfit.py", "nadia_props.py", "nadia_hair.py",
               "nadia_anim.py", "nadia_tray.py"):
     _path = os.path.join(HERE, _name)
     with open(_path, encoding="utf8") as _fh:
@@ -26,15 +26,25 @@ OUT_TRAY = os.path.join(GAME, "art", "props", "serving_tray")
 
 # Meshes that a first-person camera must not see (the FP rig replaces the arms; the head would
 # fill the view). They go on their own render layers in the Godot scene.
-HEAD_MESHES = ("Nadia_Head", "Nadia_Eyes", "Nadia_Brows", "Nadia_Lashes", "Nadia_Hair",
-               "Nadia_HairRolls", "Nadia_Headband")
+HEAD_MESHES = ("Nadia_Head", "Nadia_Eyes", "Nadia_Lashes", "Nadia_Hair",
+               "Nadia_HairCap", "Nadia_Headband")
 ARM_MESHES = ("Nadia_Arms", "Nadia_Sleeves", "Nadia_Wrap")
 
 HAND_PREFIXES = HAND_PREFIX
 
 
+def keep_normals(obj):
+    """Freezes the current smooth normals as custom normals, so the pieces of a split mesh
+    keep shading as one surface across the cut (the glTF export writes them)."""
+    me = obj.data
+    me.update()
+    normals = [tuple(me.vertices[l.vertex_index].normal) for l in me.loops]
+    me.normals_split_custom_set(normals)
+
+
 def split_by_faces(obj, groups):
     """groups: {new_name: predicate(face_center, dominant_bone)}; the rest keeps obj's name."""
+    keep_normals(obj)
     me = obj.data
     names = {g.index: g.name for g in obj.vertex_groups}
     labels = []
@@ -115,8 +125,7 @@ def build_character():
     info = build_body()
     build_skin(info)
     build_face_materials(info)
-    sheet = load_image(os.path.join(TEX, "nadia_papers_PLACEHOLDER.png"), "nadia_papers_PLACEHOLDER")
-    build_outfit(info, sheet)
+    build_outfit(info)
     build_hair(info)
 
     # Split the skin and the dress so the arms and head can be hidden from a first-person camera.
@@ -136,8 +145,6 @@ def build_character():
         collection("NadiaFP").objects.link(d)
         fp_src[name] = d
 
-    decimate(info["head"], 0.6, face_front)
-    decimate(info["arms"], 0.5)
     return info, fp_src
 
 

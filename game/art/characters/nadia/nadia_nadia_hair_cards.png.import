@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dlwgruhbfgp7j"
-path="res://.godot/imported/nadia_nadia_hair_diff.jpg-071665b5f35cd546005b9f46b1100fd6.ctex"
+uid="uid://dojd1fxwmqtef"
+path="res://.godot/imported/nadia_nadia_hair_cards.png-be09c384f9fb996516f2f868e3f241d6.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "e6f70c0b62097272570ed606ae8200d3"
+"md5": "b5a033fadb9de0c3feed565c854ff7a3"
 }
 
 [deps]
 
-source_file="res://art/characters/nadia/nadia_nadia_hair_diff.jpg"
-dest_files=["res://.godot/imported/nadia_nadia_hair_diff.jpg-071665b5f35cd546005b9f46b1100fd6.ctex"]
+source_file="res://art/characters/nadia/nadia_nadia_hair_cards.png"
+dest_files=["res://.godot/imported/nadia_nadia_hair_cards.png-be09c384f9fb996516f2f868e3f241d6.ctex"]
 
 [params]
 

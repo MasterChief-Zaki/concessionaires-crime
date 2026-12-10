@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://lw2gctsdmfo0"
-path="res://.godot/imported/nadia_nadia_papers_PLACEHOLDER.png-589d62ced8ba2455db218deb97bbdf25.ctex"
+uid="uid://047pe1kop2w8"
+path="res://.godot/imported/nadia_nadia_lace_nor.jpg-affe21691473d6211ba82108506144a1.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "59767c02c55120287ebcf9a9a5d93b0d"
+"md5": "77149c10317acddedbd406be6fe7cd37"
 }
 
 [deps]
 
-source_file="res://art/characters/nadia/nadia_nadia_papers_PLACEHOLDER.png"
-dest_files=["res://.godot/imported/nadia_nadia_papers_PLACEHOLDER.png-589d62ced8ba2455db218deb97bbdf25.ctex"]
+source_file="res://art/characters/nadia/nadia_nadia_lace_nor.jpg"
+dest_files=["res://.godot/imported/nadia_nadia_lace_nor.jpg-affe21691473d6211ba82108506144a1.ctex"]
 
 [params]
 

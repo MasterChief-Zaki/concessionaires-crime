@@ -13,34 +13,53 @@ MACRO = [
     ("breast/female-young-averagemuscle-averageweight-mincup-averagefirmness", 0.7),
 ]
 
-# Face and figure detail, tuned against the reference sheet: an oval face, strong straight
-# brows, large almond eyes, a straight nose with a soft tip, full lips, a defined chin.
+# Face and figure detail, tuned against the reference sheet: a soft oval face with high
+# cheekbones and a neat pointed chin, strong low-set brows, almond eyes with a slight lift at
+# the outer corners and a heavy upper lid, a long straight nose, full lips in a closed smile.
 DETAIL = [
-    ("head/head-oval", 0.4),
-    ("head/head-scale-horiz-decr", 0.10),
-    ("eyebrows/eyebrows-trans-down", 0.25),
-    ("eyebrows/eyebrows-angle-down", 0.15),
-    ("eyes/l-eye-scale-incr", 0.45), ("eyes/r-eye-scale-incr", 0.45),
-    ("eyes/l-eye-height2-incr", 0.15), ("eyes/r-eye-height2-incr", 0.15),
-    ("eyes/l-eye-corner1-up", 0.20), ("eyes/r-eye-corner1-up", 0.20),
+    ("head/head-oval", 0.55),
+    ("head/head-scale-horiz-decr", 0.22),
+    ("head/head-scale-vert-incr", 0.06),
+    ("head/head-invertedtriangular", 0.15),
+    ("head/head-age-decr", 0.30),
+    ("forehead/forehead-scale-vert-decr", 0.15),
+    ("eyebrows/eyebrows-trans-down", 0.35),
+    ("eyebrows/eyebrows-angle-up", 0.20),
+    ("eyebrows/eyebrows-trans-forward", 0.25),
+    ("eyes/l-eye-scale-incr", 0.25), ("eyes/r-eye-scale-incr", 0.25),
+    ("eyes/l-eye-height2-decr", 0.25), ("eyes/r-eye-height2-decr", 0.25),
+    ("eyes/l-eye-height1-decr", 0.22), ("eyes/r-eye-height1-decr", 0.22),
+    ("eyes/l-eye-corner1-up", 0.15), ("eyes/r-eye-corner1-up", 0.15),
+    ("eyes/l-eye-corner2-up", 0.35), ("eyes/r-eye-corner2-up", 0.35),
+    ("eyes/l-eye-eyefold-down", 0.55), ("eyes/r-eye-eyefold-down", 0.55),
+    ("eyes/l-eye-bag-decr", 0.40), ("eyes/r-eye-bag-decr", 0.40),
+    ("eyes/l-eye-trans-out", 0.10), ("eyes/r-eye-trans-out", 0.10),
+    ("nose/nose-scale-vert-incr", 0.30),
+    ("nose/nose-scale-horiz-decr", 0.10),
+    ("nose/nose-point-width-decr", 0.35),
+    ("nose/nose-nostrils-width-decr", 0.20),
     ("nose/nose-hump-incr", 0.15),
-    ("nose/nose-scale-vert-incr", 0.10),
-    ("nose/nose-point-width-decr", 0.20),
-    ("nose/nose-nostrils-width-decr", 0.10),
-    ("mouth/mouth-lowerlip-volume-incr", 0.9),
-    ("mouth/mouth-upperlip-volume-incr", 0.75),
-    ("mouth/mouth-scale-horiz-incr", 0.10),
-    ("mouth/mouth-cupidsbow-incr", 0.35),
-    ("mouth/mouth-angles-up", 0.25),
-    ("chin/chin-prominent-incr", 0.20),
-    ("chin/chin-width-decr", 0.25), ("chin/chin-height-decr", 0.25),
-    ("head/head-age-decr", 0.35),
-    ("cheek/l-cheek-volume-incr", 0.3), ("cheek/r-cheek-volume-incr", 0.3),
-    ("cheek/l-cheek-bones-incr", 0.30), ("cheek/r-cheek-bones-incr", 0.30),
-    ("neck/neck-scale-horiz-decr", 0.10),
+    ("nose/nose-width1-decr", 0.20),
+    ("nose/nose-width2-decr", 0.20),
+    ("nose/nose-trans-forward", 0.15),
+    ("nose/nose-point-up", 0.10),
+    ("mouth/mouth-lowerlip-volume-incr", 0.75),
+    ("mouth/mouth-upperlip-volume-incr", 0.6),
+    ("mouth/mouth-scale-horiz-incr", 0.05),
+    ("mouth/mouth-cupidsbow-incr", 0.45),
+    ("mouth/mouth-angles-up", 0.35),
+    ("mouth/mouth-philtrum-volume-incr", 0.20),
+    ("chin/chin-width-decr", 0.40),
+    ("chin/chin-prominent-incr", 0.30),
+    ("chin/chin-triangle", 0.25),
+    ("cheek/l-cheek-volume-decr", 0.25), ("cheek/r-cheek-volume-decr", 0.25),
+    ("cheek/l-cheek-bones-incr", 0.45), ("cheek/r-cheek-bones-incr", 0.45),
+    ("cheek/l-cheek-inner-decr", 0.20), ("cheek/r-cheek-inner-decr", 0.20),
+    ("neck/neck-scale-horiz-decr", 0.15),
+    ("neck/neck-scale-vert-incr", 0.15),
     ("torso/measure-waist-circ-decr", 0.35),
     ("hip/hip-scale-horiz-incr", 0.10),
-    ("expression/units/caucasian/mouth-corner-puller", 0.18),
+    ("expression/units/caucasian/mouth-corner-puller", 0.30),
 ]
 
 
@@ -161,11 +180,10 @@ def build_body():
         return obj
 
     eyes = fit("Nadia_Eyes", os.path.join(ASSETS, "eyes", "low-poly"))
-    brows = fit("Nadia_Brows", os.path.join(ASSETS, "eyebrows", "eyebrow009"))
     lashes = fit("Nadia_Lashes", os.path.join(ASSETS, "eyelashes", "eyelashes02"))
 
     info = {
-        "rig": rig, "body": body, "eyes": eyes, "brows": brows, "lashes": lashes,
+        "rig": rig, "body": body, "eyes": eyes, "lashes": lashes,
         "V": V, "morphed": morphed, "lut": lut, "body_verts": body_verts,
         "eye_l": joint("joint-l-eye"), "eye_r": joint("joint-r-eye"),
         "mouth": joint("joint-mouth"), "head": joint("joint-head"),

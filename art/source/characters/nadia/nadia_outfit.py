@@ -5,7 +5,7 @@ Exec'd by build_nadia.py (needs nadia_lib and nadia_body in globals)."""
 
 WAIST_Z = 1.025
 HEM_Z = 0.315
-APRON_HEM_Z = 0.50
+APRON_HEM_Z = 0.43
 SLEEVE_T = 0.42      # sleeve ends this far down the forearm (0 elbow, 1 wrist)
 WRAP_T = (0.50, 0.97)  # the forearm wrap, same parameter
 
@@ -28,15 +28,15 @@ def fabric_textures():
                                        os.path.join(TEX, "nadia_wool_nor.png"))
     tex["linen_nor"] = image_from_array("nadia_linen_nor", height_to_normal(lin_h, 1.2), True,
                                         os.path.join(TEX, "nadia_linen_nor.png"))
-    wool = np.array(hexc("2E2430")) * (0.85 + 0.3 * fib[..., None])
+    wool = np.array(hexc("251B25")) * (0.9 + 0.2 * fib[..., None])
     tex["wool_diff"] = image_from_array("nadia_wool_diff", np.clip(wool, 0, 1), False,
                                         os.path.join(TEX, "nadia_wool_diff.png"))
-    lin = np.array(hexc("E9E2D2")) * (0.93 + 0.1 * slub[..., None])
+    lin = np.array(hexc("E2D8C3")) * (0.93 + 0.1 * slub[..., None])
     tex["linen_diff"] = image_from_array("nadia_linen_diff", np.clip(lin, 0, 1), False,
                                          os.path.join(TEX, "nadia_linen_diff.png"))
-    wrap = np.array(hexc("D9C9A6")) * (0.9 + 0.15 * slub[..., None])
-    tex["wrap_diff"] = image_from_array("nadia_wrap_diff", np.clip(wrap, 0, 1), False,
-                                        os.path.join(TEX, "nadia_wrap_diff.png"))
+    wrap, wrap_n = wrap_texture()
+    tex["wrap_diff"] = image_from_array("nadia_wrap_diff", wrap, False, os.path.join(TEX, "nadia_wrap_diff.png"))
+    tex["wrap_nor"] = image_from_array("nadia_wrap_nor", wrap_n, True, os.path.join(TEX, "nadia_wrap_nor.png"))
     return tex
 
 
@@ -49,7 +49,7 @@ def outfit_materials():
                           normal_strength=0.5, spec=0.35),
         "collar": material("Nadia_Collar", rough=0.8, base_tex=t["linen_diff"], normal_tex=t["linen_nor"],
                            normal_strength=0.35, spec=0.4),
-        "wrap": material("Nadia_Wrap", rough=0.95, base_tex=t["wrap_diff"], normal_tex=t["linen_nor"],
+        "wrap": material("Nadia_Wrap", rough=0.95, base_tex=t["wrap_diff"], normal_tex=t["wrap_nor"],
                          normal_strength=0.8, spec=0.3),
         "shoe": material("Nadia_Shoes", color="141112", rough=0.38, spec=0.5),
         "sole": material("Nadia_Soles", color="2A211C", rough=0.7),
@@ -183,9 +183,24 @@ def build_dress(info, mats):
         c = v.co
         k = smoothstep(1.06, 1.12, c.z) * smoothstep(1.36, 1.26, c.z) * smoothstep(0.17, 0.11, abs(c.x))
         chest.add([v.index], k, "REPLACE")
-    m = dress.modifiers.new("chest", "SMOOTH")
-    m.factor, m.iterations, m.vertex_group = 1.0, 40, "chest"
-    apply_modifiers(dress, {"SMOOTH"})
+    # A wide Gaussian over the bodice front: keeps the bust's volume, loses every small form.
+    me = dress.data
+    co = np.array([v.co[:] for v in me.vertices])
+    wk = np.array([chest.weight(v.index) if any(g.group == chest.index for g in v.groups) else 0.0 for v in me.vertices])
+    kd = KDTree(len(co))
+    for i, c in enumerate(co):
+        kd.insert(c, i)
+    kd.balance()
+    new = co.copy()
+    for i in np.nonzero(wk > 0)[0]:
+        near = kd.find_range(co[i], 0.045)
+        idx = np.array([n[1] for n in near])
+        d = np.array([n[2] for n in near])
+        g = np.exp(-(d / 0.022) ** 2)
+        new[i] = co[i] * (1 - wk[i]) + (co[idx] * g[:, None]).sum(0) / g.sum() * wk[i]
+        new[i][1] -= 0.004 * wk[i]  # the smoothing shrinks the bust a little: give it back
+    for v, c in zip(me.vertices, new):
+        v.co = c
     dress.vertex_groups.remove(dress.vertex_groups["chest"])
     offset_smooth(dress, 0.0055, 0.8, 14)
     # Sleeves: a little ease over the upper arm, tapering to sit on the forearm at the hem.
@@ -280,7 +295,7 @@ def apron_point(u, z, lift=0.006):
     theta = u * APRON_HALF
     p = skirt_point(theta, z, extra=lift)
     # Gathers under the waistband, fading out down the apron.
-    g = smoothstep(0.90, WAIST_Z, z) * 0.006 * math.sin(u * 40)
+    g = smoothstep(0.92, WAIST_Z, z) * 0.0025 * math.sin(u * 28)
     n = Vector((math.sin(theta), -math.cos(theta), 0))
     return p + n * g
 
@@ -288,7 +303,7 @@ def apron_point(u, z, lift=0.006):
 def build_apron(info, mats):
     cols, rows = 40, 20
     verts, faces, uvs = [], [], []
-    top = WAIST_Z - 0.004
+    top = WAIST_Z - 0.012
     for j in range(rows):
         t = j / (rows - 1)
         z = top - (top - APRON_HEM_Z) * t
@@ -323,7 +338,7 @@ def build_apron(info, mats):
         z = 0.885 - 0.11 * j / (pr - 1)
         for i in range(pc):
             u = -0.58 + 1.16 * i / (pc - 1)
-            bulge = 0.008 + 0.004 * math.sin(math.pi * i / (pc - 1)) * (j > 0)
+            bulge = 0.0015 + 0.004 * math.sin(math.pi * i / (pc - 1)) * (1 - j / (pr - 1))
             pv.append(apron_point(u, z, 0.006 + bulge))
     for j in range(pr - 1):
         for i in range(pc - 1):
@@ -416,43 +431,12 @@ def build_bow():
     return mesh_object("Nadia_Bow", verts, faces)
 
 
-# ------------------------------------------------------------------ papers (placeholder art)
-def build_papers(info, sheet_tex):
-    """Folded drawings in the apron pocket. Separate mesh so they can be removed or swapped.
-    PLACEHOLDER texture: cropped from the reference sheet's pocket close-up."""
-    verts, faces, uvs = [], [], []
-    for k, (u0, du, h, tilt, uvo) in enumerate(((-0.46, 0.40, 0.042, 0.10, (0.0, 0.0)),
-                                               (-0.36, 0.44, 0.034, -0.06, (0.1, 0.05)),
-                                               (-0.20, 0.36, 0.026, 0.05, (0.18, 0.08)))):
-        base = len(verts)
-        n = 6
-        for j in range(2):
-            for i in range(n):
-                u = u0 + du * i / (n - 1)
-                z = 0.80 + (0.885 - 0.80 + h) * j + tilt * (u - u0) * 0.15 * j
-                p = apron_point(u, 0.84, 0.008 + 0.0015 * k)
-                p.z = z
-                verts.append(p)
-        for i in range(n - 1):
-            faces.append((base + i, base + i + 1, base + n + i + 1, base + n + i))
-            u_a, u_b = uvo[0] + i / (n - 1) * 0.8, uvo[0] + (i + 1) / (n - 1) * 0.8
-            uvs.append([(u_a, 0.0), (u_b, 0.0), (u_b, 0.95 - uvo[1]), (u_a, 0.95 - uvo[1])])
-    obj = mesh_object("Nadia_Papers", verts, faces, uvs=uvs)
-    m = material("Nadia_Papers_PLACEHOLDER", rough=0.85, base_tex=sheet_tex, spec=0.3)
-    m.use_backface_culling = False
-    obj.data.materials.append(m)
-    set_weights(obj, skirt_weights)
-    limit_weights(obj)
-    skin(obj, info["rig"])
-    return obj
-
-
 # ------------------------------------------------------------------ collar and buttons
 def build_collar(info, mats, dress):
     """White pointed collar lying on the shoulders, open at the front."""
     rig = info["rig"]
     seg, rows = 28, 5
-    phi0 = 0.05
+    phi0 = 0.17
     centre = Vector((0, -0.028, 0))
     verts, faces = [], []
 
@@ -478,14 +462,14 @@ def build_collar(info, mats, dress):
             p0 = ring_point(phi)
             out = Vector((math.sin(phi), -math.cos(phi), 0)).normalized()
             front = smoothstep(0.5, 0.0, t)
-            width = 0.054 + 0.036 * front
+            width = 0.048 + 0.030 * front ** 1.5
             for j in range(rows):
                 s = j / (rows - 1)
                 d = s * width
                 # A short stand, then the fall lies down over the shoulders and chest.
                 p = p0 + out * (0.002 + d * 0.8) + Vector((0, 0, 0.006 - d * 0.6 - 0.3 * d * front))
-                # The points swing in towards the centre front.
-                p.x -= side * front ** 2 * s * 0.045
+                # The points flare out a little from the throat, leaving a V between them.
+                p.x += side * front ** 2 * s * 0.020
                 verts.append(p)
         for i in range(seg - 1):
             for j in range(rows - 1):
@@ -502,6 +486,9 @@ def build_collar(info, mats, dress):
         target = 0.004 + 0.003 * (1 - j / (rows - 1))
         if j >= 1:
             v.co = loc + nor * target
+    sm = collar.modifiers.new("smooth", "SMOOTH")
+    sm.factor, sm.iterations = 0.5, 4
+    apply_modifiers(collar, {"SMOOTH"})
     sol = collar.modifiers.new("thick", "SOLIDIFY")
     sol.thickness = 0.003
     sol.offset = 1
@@ -559,7 +546,7 @@ def build_wrap(info, mats):
     lw = np.array([group_weight(body, v, ("LeftLowerArm", "LeftHand")) for v in body.data.vertices]) > 0.3
     seg, rings = 16, 18
     verts, faces = [], []
-    band = 0.028  # width of one turn of the bandage
+    band = WRAP_BAND  # width of one turn of the bandage
     for j in range(rings):
         tt = WRAP_T[0] + (WRAP_T[1] - WRAP_T[0]) * j / (rings - 1)
         a_l = tt * length
@@ -591,38 +578,6 @@ def build_wrap(info, mats):
     return obj
 
 
-# ------------------------------------------------------------------ shoes
-def build_shoes(info, mats):
-    body, rig = info["body"], info["rig"]
-    feet = ("LeftFoot", "RightFoot", "LeftToes", "RightToes")
-    keep, hidden = [], []
-    for v in body.data.vertices:
-        fw = group_weight(body, v, feet)
-        if fw < 0.4 or v.co.z > 0.09:
-            keep.append(False)
-            hidden.append(False)
-            continue
-        side = "Left" if v.co.x > 0 else "Right"
-        f = bone_param(rig, f"{side}Foot", v.co)  # 0 ankle .. 1 ball of the foot
-        h = 0.030 + 0.028 * smoothstep(0.75, 1.15, f) + 0.012 * smoothstep(0.0, -0.4, f)
-        keep.append(v.co.z < h)
-        hidden.append(v.co.z < h - 0.008)
-    shoes = copy_region(body, "Nadia_Shoes", keep)
-    offset_smooth(shoes, 0.0035, 0.5, 4)
-    dec = shoes.modifiers.new("dec", "DECIMATE")
-    dec.ratio = 0.3
-    apply_modifiers(shoes, {"DECIMATE"})
-    for v in shoes.data.vertices:
-        if v.co.z < 0.012:
-            v.co.z = max(0.0, v.co.z - 0.004)
-    rim(shoes, 0.003)
-    box_uv(shoes, 0.1)
-    shoes.data.materials.clear()
-    shoes.data.materials.append(mats["shoe"])
-    skin(shoes, rig)
-    return shoes, hidden
-
-
 def hide_skin(body, hidden_flags):
     """Delete skin faces whose vertices are all covered."""
     bm = bmesh.new()
@@ -643,12 +598,12 @@ def leg_hidden(body, rig):
     return out
 
 
-def build_outfit(info, sheet_tex):
+def build_outfit(info):
     mats = outfit_materials()
     dress, hidden = build_dress(info, mats)
     skirt = build_skirt(info, mats)
     apron = build_apron(info, mats)
-    papers = build_papers(info, sheet_tex)
+    papers = build_papers(info, 0.885, apron_point)
     collar = build_collar(info, mats, dress)
     buttons = build_buttons(info, mats, dress)
     wrap = build_wrap(info, mats)

@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8n6bjj0stxv7"
-path="res://.godot/imported/nadia_nadia_brows_diff.png-01821f074c526f6931f19cf3e28d2e9f.ctex"
+uid="uid://dxj20cafphb8t"
+path="res://.godot/imported/nadia_nadia_wrap_nor.jpg-1cae8fc7d53b4608c00613b7f5fb53b4.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "79ad7dcb4c6d30505bede1ef32247872"
+"md5": "3dffdc472eeb5d3badbbe7180f13bc2e"
 }
 
 [deps]
 
-source_file="res://art/characters/nadia/nadia_nadia_brows_diff.png"
-dest_files=["res://.godot/imported/nadia_nadia_brows_diff.png-01821f074c526f6931f19cf3e28d2e9f.ctex"]
+source_file="res://art/characters/nadia/nadia_nadia_wrap_nor.jpg"
+dest_files=["res://.godot/imported/nadia_nadia_wrap_nor.jpg-1cae8fc7d53b4608c00613b7f5fb53b4.ctex"]
 
 [params]
 
