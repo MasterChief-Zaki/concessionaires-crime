@@ -90,7 +90,7 @@ public partial class VillaRoom : Node3D
             mesh.VisibilityRangeFadeMode = GeometryInstance3D.VisibilityRangeFadeModeEnum.Self;
         }
 
-        // Window and vitrine glass lets the moonlight and the lamps through. Window panes
+        // Window and vitrine glass lets the cold light from outside and the lamps through. Window panes
         // (*_Glass) also ignore the room lamps, which would otherwise flare on them like a moon.
         foreach (var node in model.FindChildren("*Glass*", "MeshInstance3D", true, false))
         {
@@ -108,7 +108,8 @@ public partial class VillaRoom : Node3D
 
     /// <summary>
     /// Pairs every light with the lamp fixture (a prop slot whose prop has a <c>Glow</c> mesh)
-    /// hanging closest above or beside it, and lets a <see cref="LampFlicker"/> drive both.
+    /// hanging closest above or beside it, and lets a <see cref="LampFlicker"/> drive both. Props
+    /// that bring their own light and flicker (the banker lamps) are left to it.
     /// </summary>
     private void AttachFlicker()
     {
@@ -128,7 +129,15 @@ public partial class VillaRoom : Node3D
                 // room lights leave it alone so it glows by its own emission, not blown out.
                 glow.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
                 glow.Layers = LampGlassLayer;
-                fixtures.Add(slot);
+                foreach (var own in slot.FindChildren("*", "Light3D", true, false))
+                {
+                    ((Light3D)own).LightCullMask &= ~LampGlassLayer;
+                }
+
+                if (slot.FindChild("Flicker", true, false) is null)
+                {
+                    fixtures.Add(slot);
+                }
             }
         }
 
@@ -140,7 +149,10 @@ public partial class VillaRoom : Node3D
                 any.LightCullMask &= ~LampGlassLayer;
             }
 
-            if (child is not OmniLight3D light)
+            // Lamps are omni lights, or a downward pool under a pendant; long-range spots (the
+            // cold key through the windows) are never a fixture's.
+            if (child is not Light3D light || child is DirectionalLight3D
+                || (child is SpotLight3D spot && spot.SpotRange > 10f))
             {
                 continue;
             }
