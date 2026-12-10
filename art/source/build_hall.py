@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 import os
 import random
+import shutil
 
 import bmesh
 import bpy
@@ -61,8 +62,8 @@ def _img(path: str, non_color: bool = False) -> bpy.types.Image:
 
 def mat(name: str, *, base: str | None = None, color=(0.5, 0.5, 0.5), rough: float = 0.6,
         metal: float = 0.0, normal: str | None = None, nstrength: float = 1.0,
-        rough_map: str | None = None, clip: bool = False, emission=None, estrength: float = 0.0,
-        tile: float = 1.0) -> bpy.types.Material:
+        rough_map: str | None = None, clip: bool = False, blend: bool = False, emission=None,
+        estrength: float = 0.0, tile: float = 1.0) -> bpy.types.Material:
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nodes, links = m.node_tree.nodes, m.node_tree.links
@@ -78,6 +79,8 @@ def mat(name: str, *, base: str | None = None, color=(0.5, 0.5, 0.5), rough: flo
             r.operation = "ROUND"
             links.new(t.outputs["Alpha"], r.inputs[0])
             links.new(r.outputs[0], bsdf.inputs["Alpha"])
+        elif blend:  # exported as alphaMode BLEND
+            links.new(t.outputs["Alpha"], bsdf.inputs["Alpha"])
     else:
         bsdf.inputs["Base Color"].default_value = (*color, 1.0)
     if rough_map:
@@ -108,9 +111,9 @@ def build_materials() -> None:
         rough_map=f"{TEX}/decrepit_wallpaper_rough_2k.jpg", nstrength=0.6, tile=1.0)
     mat("M_Frieze", base=f"{GEN}/frieze_diff.png", normal=f"{GEN}/frieze_nor.png", rough=0.55, nstrength=1.4)
     mat("M_Mashrabiya", base=f"{GEN}/mashrabiya_diff.png", normal=f"{GEN}/mashrabiya_nor.png", rough=0.6,
-        clip=True, tile=0.8)
-    mat("M_Brass", color=(0.62, 0.45, 0.2), rough=0.32, metal=1.0)
-    mat("M_Gilt", color=(0.45, 0.33, 0.14), rough=0.45, metal=1.0)
+        clip=True, tile=1.3)
+    mat("M_Brass", base=f"{GEN}/brass_diff.png", rough_map=f"{GEN}/tarnish_rough.png", metal=1.0, tile=0.4)
+    mat("M_Gilt", base=f"{GEN}/gilt_diff.png", rough_map=f"{GEN}/tarnish_rough.png", metal=1.0, tile=0.4)
     mat("M_Iron", color=(0.04, 0.035, 0.03), rough=0.5, metal=0.8)
     mat("M_MilkGlass", color=(0.9, 0.86, 0.78), rough=0.3, emission=(1.0, 0.72, 0.42), estrength=2.0)
     mat("M_WindowGlass", color=(0.2, 0.28, 0.4), rough=0.05)
@@ -129,6 +132,12 @@ def build_materials() -> None:
     mat("M_Mirror", color=(0.05, 0.05, 0.055), rough=0.12, metal=1.0)
     mat("M_Leather", color=(0.16, 0.06, 0.04), rough=0.7)
     mat("M_Ceramic", color=(0.75, 0.72, 0.66), rough=0.25)
+    mat("M_Envelope", base=f"{GEN}/envelope_diff.png", rough=0.85)
+    mat("M_Newspaper", base=f"{GEN}/newspaper_diff.png", rough=0.9)
+    # Alpha-blended overlays: dust, grime and cobwebs (Godot turns their shadows off).
+    mat("M_Grime", base=f"{GEN}/wall_grime.png", rough=0.9, blend=True)
+    mat("M_Dust", base=f"{GEN}/dust.png", rough=1.0, blend=True, tile=0.6)
+    mat("M_Cobweb", base=f"{GEN}/cobweb.png", rough=0.7, blend=True)
 
 
 # ================================================================ mesh builder
@@ -386,6 +395,55 @@ def wall_box(mesh: Mesh, w: Wall, s0, s1, z0, z1, o0, o1, m: str) -> None:
     mesh.box((min(a.x, b.x), min(a.y, b.y), min(a.z, b.z)), (max(a.x, b.x), max(a.y, b.y), max(a.z, b.z)), m)
 
 
+def wall_profile(mesh: Mesh, w: Wall, s0: float, s1: float, prof, m: str, caps: bool = False) -> None:
+    """Run a moulding profile [(z, out), ...] (listed bottom to top) along a wall from s0 to s1."""
+    for (z0, o0), (z1, o1) in zip(prof, prof[1:]):
+        dz, do = z1 - z0, o1 - o0
+        mesh.face([w.at(s0, z0, o0), w.at(s1, z0, o0), w.at(s1, z1, o1), w.at(s0, z1, o1)], m,
+                  facing=Z * -do + w.n * dz)
+    if caps:
+        for s, sign in ((s0, -1.0), (s1, 1.0)):
+            pts = [w.at(s, z, o) for z, o in prof]
+            if prof[-1][1] > 1e-6:
+                pts.append(w.at(s, prof[-1][0], 0.0))
+            if prof[0][1] > 1e-6:
+                pts.append(w.at(s, prof[0][0], 0.0))
+            mesh.face(pts, m, facing=w.d * sign)
+
+
+def moulded_frame(mesh: Mesh, w: Wall, s0, s1, z0, z1, prof, m: str = "M_Wood") -> None:
+    """Mitred bolection frame: the profile [(inset, out), ...] runs from the outer edge inwards."""
+    def ring(i, o):
+        return [w.at(s0 + i, z0 + i, o), w.at(s1 - i, z0 + i, o), w.at(s1 - i, z1 - i, o), w.at(s0 + i, z1 - i, o)]
+    inward = [Z, -w.d, -Z, w.d]
+    for (i0, o0), (i1, o1) in zip(prof, prof[1:]):
+        a, b = ring(i0, o0), ring(i1, o1)
+        for j in range(4):
+            k = (j + 1) % 4
+            mesh.face([a[j], a[k], b[k], b[j]], m, facing=inward[j] * -(o1 - o0) + w.n * (i1 - i0 + 1e-4))
+
+
+def merge_bm(mesh: Mesh, src: bmesh.types.BMesh, m: str, xf: Matrix, smooth: bool = True) -> None:
+    """Copy a bmesh (built around the origin) into a Mesh, transformed by xf."""
+    src.verts.ensure_lookup_table()
+    base = [mesh.bm.verts.new(xf @ v.co - mesh.origin) for v in src.verts]
+    mi = mesh._mi(m)
+    uv_src = src.loops.layers.uv.active
+    for f in src.faces:
+        try:
+            nf = mesh.bm.faces.new([base[v.index] for v in f.verts])
+        except ValueError:
+            continue
+        nf.material_index = mi
+        nf.smooth = smooth
+        if uv_src is not None:
+            for l_src, l_dst in zip(f.loops, nf.loops):
+                l_dst[mesh.uv].uv = l_src[uv_src].uv
+
+
+FRAME_PROFILE = [(0.0, 0.03), (0.0, 0.058), (0.008, 0.068), (0.022, 0.068), (0.032, 0.052), (0.044, 0.034)]
+
+
 def wainscot(mesh: Mesh, w: Wall, s_from: float, s_to: float, top: float = 2.3) -> None:
     L = s_to - s_from
     if L < 0.3:
@@ -402,6 +460,13 @@ def wainscot(mesh: Mesh, w: Wall, s_from: float, s_to: float, top: float = 2.3) 
               "M_Frieze", facing=w.n, uvs=uvs)
     wall_box(mesh, w, s_from, s_to, top - 0.05, top, 0.0, 0.12, "M_Wood")  # cornice
     wall_box(mesh, w, s_from, s_to, top - 0.02, top + 0.03, 0.0, 0.09, "M_Wood")
+    # Cove under the cornice and a quarter-round bead where the skirting meets the boards.
+    wall_profile(mesh, w, s_from, s_to, [(top - 0.11, 0.05), (top - 0.095, 0.06), (top - 0.075, 0.08),
+                                          (top - 0.06, 0.1), (top - 0.05, 0.12)], "M_Wood", caps=True)
+    wall_profile(mesh, w, s_from, s_to, [(0.0, 0.095), (0.012, 0.092), (0.022, 0.084), (0.028, 0.075)],
+                 "M_Wood", caps=True)
+    wall_profile(mesh, w, s_from, s_to, [(0.2, 0.075), (0.215, 0.082), (0.228, 0.075), (0.235, 0.06)],
+                 "M_Wood", caps=True)
     # Raised panels between stiles.
     count = max(1, round(L / 0.95))
     pitch = L / count
@@ -410,29 +475,25 @@ def wainscot(mesh: Mesh, w: Wall, s_from: float, s_to: float, top: float = 2.3) 
         a = s_from + i * pitch + st / 2
         b = s_from + (i + 1) * pitch - st / 2
         for (pz0, pz1) in ((0.36, 1.62), (1.7, top - 0.42)):
-            raised_panel(mesh, w, a + 0.04, b - 0.04, pz0, pz1)
-            # moulded frame
-            wall_box(mesh, w, a, b, pz0 - 0.035, pz0, 0.03, 0.06, "M_Wood")
-            wall_box(mesh, w, a, b, pz1, pz1 + 0.035, 0.03, 0.06, "M_Wood")
-            wall_box(mesh, w, a, a + 0.035, pz0, pz1, 0.03, 0.06, "M_Wood")
-            wall_box(mesh, w, b - 0.035, b, pz0, pz1, 0.03, 0.06, "M_Wood")
+            raised_panel(mesh, w, a + 0.044, b - 0.044, pz0 + 0.009, pz1 - 0.009)
+            moulded_frame(mesh, w, a, b, pz0 - 0.035, pz1 + 0.035, FRAME_PROFILE)
     for i in range(count + 1):
         sc = s_from + i * pitch
         wall_box(mesh, w, max(s_from, sc - st / 2), min(s_to, sc + st / 2), 0.27, top - 0.35, 0.03, 0.05, "M_Wood")
 
 
 def raised_panel(mesh: Mesh, w: Wall, s0, s1, z0, z1) -> None:
-    b = 0.05
-    back = [w.at(s0, z0, 0.03), w.at(s1, z0, 0.03), w.at(s1, z1, 0.03), w.at(s0, z1, 0.03)]
-    front = [w.at(s0 + b, z0 + b, 0.055), w.at(s1 - b, z0 + b, 0.055), w.at(s1 - b, z1 - b, 0.055),
-             w.at(s0 + b, z1 - b, 0.055)]
-    mesh.face(front, "M_Wood", facing=w.n)
-    c = sum(front, Vector()) / 4
-    for i in range(4):
-        j = (i + 1) % 4
-        quad = [back[i], back[j], front[j], front[i]]
-        mid = sum(quad, Vector()) / 4
-        mesh.face(quad, "M_Wood", facing=(mid - c) + w.n * 0.2)
+    """Fielded panel: a bevelled margin rising to a flat field with a small fillet step."""
+    def ring(i, o):
+        return [w.at(s0 + i, z0 + i, o), w.at(s1 - i, z0 + i, o), w.at(s1 - i, z1 - i, o), w.at(s0 + i, z1 - i, o)]
+    prof = [(0.0, 0.034), (0.055, 0.062), (0.058, 0.068), (0.064, 0.068)]
+    inward = [Z, -w.d, -Z, w.d]
+    for (i0, o0), (i1, o1) in zip(prof, prof[1:]):
+        a, b = ring(i0, o0), ring(i1, o1)
+        for j in range(4):
+            k = (j + 1) % 4
+            mesh.face([a[j], a[k], b[k], b[j]], "M_Wood", facing=inward[j] * -(o1 - o0) + w.n * (i1 - i0 + 1e-4))
+    mesh.face(ring(*prof[-1]), "M_Wood", facing=w.n)
 
 
 # ================================================================ the room
@@ -470,6 +531,14 @@ def build_room() -> None:
                    w.at(0, H - 0.38, 0.06)], "M_Frieze", facing=w.n, uvs=uvs)
         wall_box(trim, w, 0, w.length, H - 0.38, H - 0.34, 0.0, 0.14, "M_Wood")
         wall_box(trim, w, 0, w.length, H - 0.66, H - 0.62, 0.0, 0.1, "M_Wood")
+        # Dentil course and an ogee cove beneath the frieze.
+        wall_box(trim, w, 0, w.length, H - 0.76, H - 0.66, 0.0, 0.05, "M_Wood")
+        k = 0.06
+        while k < w.length - 0.06:
+            wall_box(trim, w, k, k + 0.05, H - 0.75, H - 0.66, 0.05, 0.09, "M_Wood")
+            k += 0.1
+        wall_profile(trim, w, 0, w.length, [(H - 0.92, 0.0), (H - 0.9, 0.012), (H - 0.86, 0.018), (H - 0.83, 0.03),
+                                            (H - 0.8, 0.045), (H - 0.78, 0.05), (H - 0.76, 0.05)], "M_Wood")
 
     # Ground-floor wainscot (skip the door and its architrave).
     wainscot(trim, far, 0.0, door.s - door.a - 0.16)
@@ -491,8 +560,20 @@ def build_room() -> None:
     build_niche(trim, far, niche)
     build_window(right, window)
     build_gallery()
-    shell.finish()
+    floor_uv2(shell.finish())
     trim.finish()
+
+
+def floor_uv2(ob: bpy.types.Object) -> None:
+    """Second UV set spanning the hall floor 0..1 for the room-sized dust and wear layer
+    (textures/gen/floor_overlay.png, applied in Godot as M_Floor's detail albedo)."""
+    me = ob.data
+    uv2 = me.uv_layers.new(name="UVMap2")
+    for poly in me.polygons:
+        floor = poly.normal.z > 0.99 and all(abs(me.vertices[v].co.z) < 1e-4 for v in poly.vertices)
+        for li in poly.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            uv2.data[li].uv = ((co.x - W_MIN) / (W_MAX - W_MIN), (co.y - D_MIN) / (D_MAX - D_MIN)) if floor else (0, 0)
 
 
 def build_door(trim: Mesh, w: Wall, o: Opening) -> None:
@@ -531,8 +612,15 @@ def build_door(trim: Mesh, w: Wall, o: Opening) -> None:
     cor.box((x0, y0, 0), (x1, y1, 0.12), "M_Wood", skip=("-z", "+z", "-y", "+y"))
     # Worn marble threshold across the wall thickness.
     cor.box((-o.a, D_MAX - 0.02, 0.0), (o.a, D_MAX + 0.32, 0.025), "M_Ceramic")
+    # Panelled dado on both walls and a runner down the middle.
+    for x, sx in ((x0, 1), (x1, -1)):
+        cor.box((min(x, x + sx * 0.03), y0, 0.12), (max(x, x + sx * 0.03), y1, 1.0), "M_Wood")
+        cor.box((min(x, x + sx * 0.06), y0, 1.0), (max(x, x + sx * 0.06), y1, 1.06), "M_Wood")
+    cor.face([(-0.45, y0 + 0.05, 0.006), (0.45, y0 + 0.05, 0.006), (0.45, y1 - 0.3, 0.006), (-0.45, y1 - 0.3, 0.006)],
+             "M_Rug", facing=Z, uvs=[(0.3, 0), (0.7, 0), (0.7, 1), (0.3, 1)])
     cor.finish()
-    anchor("LightAnchor_Corridor", (-0.35, D_MAX + 2.6, 2.3))
+    build_sconce("Sconce_Corridor", Vector((x0 + 0.03, D_MAX + 2.3, 1.85)), Vector((1, 0, 0)))
+    anchor("LightAnchor_Corridor", (0.1, D_MAX + 1.4, 2.4))
 
 
 def build_niche(trim: Mesh, w: Wall, o: Opening) -> None:
@@ -541,6 +629,16 @@ def build_niche(trim: Mesh, w: Wall, o: Opening) -> None:
     screen = Mesh("Niche_Mashrabiya")
     screen.face([w.at(s, z, -0.14) for s, z in o.outline()], "M_Mashrabiya", facing=w.n)
     screen.finish()
+    # The screen's own frame: a transom at the springing line, a central mullion and an
+    # eight-pointed boss where they cross.
+    wall_box(trim, w, o.s - o.a, o.s + o.a, o.zs - 0.03, o.zs + 0.03, -0.16, -0.1, "M_Wood")
+    wall_box(trim, w, o.s - 0.03, o.s + 0.03, o.zb, o.z_at(o.s), -0.16, -0.1, "M_Wood")
+    wall_box(trim, w, o.s - o.a, o.s + o.a, o.zb + 0.55, o.zb + 0.6, -0.16, -0.1, "M_Wood")
+    boss = w.at(o.s, o.zs, -0.1)
+    for ang in (0.0, math.pi / 4):
+        rot = Matrix.Rotation(ang, 3, w.n)
+        sq = [boss + rot @ (w.d * x + Z * z) for x, z in ((-0.09, -0.09), (0.09, -0.09), (0.09, 0.09), (-0.09, 0.09))]
+        trim.prism(sq, boss, w.n, 0.02 + 0.006 * (ang > 0), "M_Wood")
     # Little projecting sill on corbels.
     wall_box(trim, w, o.s - o.a - 0.2, o.s + o.a + 0.2, o.zb - 0.1, o.zb, 0.0, 0.22, "M_Wood")
     for k in range(5):
@@ -605,11 +703,44 @@ def build_gallery() -> None:
     g.box((GAL_X - 0.1, D_MIN, zt), (GAL_X + 0.04, GAL_Y + 0.04, zt + 0.1), "M_Wood")
     g.box((GAL_X - 0.08, GAL_Y - 0.02, GAL_Z1), (W_MAX, GAL_Y + 0.08, zb), "M_Wood")
     g.box((GAL_X - 0.1, GAL_Y - 0.04, zt), (W_MAX, GAL_Y + 0.1, zt + 0.1), "M_Wood")
-    lat.face([(GAL_X - 0.03, D_MIN, zb), (GAL_X - 0.03, GAL_Y, zb), (GAL_X - 0.03, GAL_Y, zt), (GAL_X - 0.03, D_MIN, zt)],
+    zl = zt - 0.16  # lattice below, a carved band above
+    lat.face([(GAL_X - 0.03, D_MIN, zb), (GAL_X - 0.03, GAL_Y, zb), (GAL_X - 0.03, GAL_Y, zl), (GAL_X - 0.03, D_MIN, zl)],
              "M_Mashrabiya", facing=(1, 0, 0))
-    lat.face([(GAL_X, GAL_Y + 0.03, zb), (W_MAX, GAL_Y + 0.03, zb), (W_MAX, GAL_Y + 0.03, zt), (GAL_X, GAL_Y + 0.03, zt)],
+    lat.face([(GAL_X, GAL_Y + 0.03, zb), (W_MAX, GAL_Y + 0.03, zb), (W_MAX, GAL_Y + 0.03, zl), (GAL_X, GAL_Y + 0.03, zl)],
              "M_Mashrabiya", facing=(0, -1, 0))
     lat.finish()
+    g.box((GAL_X - 0.07, D_MIN, zl), (GAL_X + 0.01, GAL_Y + 0.01, zl + 0.03), "M_Wood")
+    g.box((GAL_X - 0.07, GAL_Y - 0.01, zl), (W_MAX, GAL_Y + 0.07, zl + 0.03), "M_Wood")
+    g.face([(GAL_X + 0.012, D_MIN, zl + 0.03), (GAL_X + 0.012, GAL_Y, zl + 0.03), (GAL_X + 0.012, GAL_Y, zt),
+            (GAL_X + 0.012, D_MIN, zt)], "M_Frieze", facing=(1, 0, 0),
+           uvs=[(0, 0), ((GAL_Y - D_MIN) / 0.5, 0), ((GAL_Y - D_MIN) / 0.5, 1), (0, 1)])
+    g.face([(GAL_X, GAL_Y - 0.012, zl + 0.03), (W_MAX, GAL_Y - 0.012, zl + 0.03), (W_MAX, GAL_Y - 0.012, zt),
+            (GAL_X, GAL_Y - 0.012, zt)], "M_Frieze",
+           facing=(0, -1, 0), uvs=[(0, 0), ((W_MAX - GAL_X) / 0.5, 0), ((W_MAX - GAL_X) / 0.5, 1), (0, 1)])
+    # Stiles split the lattice into panels.
+    yy = D_MIN + 0.55
+    while yy < GAL_Y - 0.2:
+        g.box((GAL_X - 0.075, yy - 0.03, zb), (GAL_X + 0.015, yy + 0.03, zt), "M_Wood")
+        yy += 0.925
+    xx = GAL_X + 0.6
+    while xx < W_MAX - 0.2:
+        g.box((xx - 0.03, GAL_Y - 0.015, zb), (xx + 0.03, GAL_Y + 0.075, zt), "M_Wood")
+        xx += 0.925
+    # Carved consoles under the joist ends, against the walls.
+    prof = [(0.0, 0.0), (0.4, 0.0), (0.4, -0.045), (0.34, -0.06), (0.3, -0.05), (0.25, -0.08), (0.19, -0.15),
+            (0.14, -0.24), (0.1, -0.3), (0.075, -0.36), (0.07, -0.4), (0.04, -0.44), (0.0, -0.46)]
+    zj = GAL_Z0 - 0.16
+    y = D_MIN + 0.6
+    while y < GAL_Y:
+        pts = [Vector((W_MIN + o, y - 0.045, zj + d)) for o, d in prof]
+        g.prism(pts, pts[0], Vector((0, 1, 0)), 0.09, "M_Wood")
+        y += 0.8
+    x = W_MIN + 0.6
+    while x < W_MAX:
+        if abs(x) > 1.1:
+            pts = [Vector((x - 0.045, D_MAX - o, zj + d)) for o, d in prof]
+            g.prism(pts, pts[0], Vector((1, 0, 0)), 0.09, "M_Wood")
+        x += 0.8
     newel = [(0.0, 0.0), (0.07, 0.0), (0.07, 0.95), (0.09, 1.0), (0.05, 1.05), (0.06, 1.12), (0.0, 1.2)]
     yy = D_MIN + 1.0
     while yy < GAL_Y:
@@ -802,6 +933,15 @@ def build_table() -> None:
     anchor("LightAnchor_Candle", cd + Vector((0, 0, 0.23)))
     b0 = c + Vector((0.05, 0.12, 0.627))
     t.box(tuple(b0), tuple(b0 + Vector((0.22, 0.3, 0.045))), "M_Leather")
+    # Reading spectacles left folded on the ledger.
+    sp = b0 + Vector((0.11, 0.12, 0.047))
+    for dx in (-0.026, 0.026):
+        torus = [(0.019 + 0.0022 * math.cos(a), 0.0022 * math.sin(a)) for a in
+                 [i * math.pi / 3 for i in range(7)]]
+        t.lathe(torus, sp + Vector((dx, 0, 0.002)), "M_Brass", segs=14)
+    t.box(tuple(sp + Vector((-0.008, -0.001, 0.003))), tuple(sp + Vector((0.008, 0.001, 0.005))), "M_Brass")
+    for dx in (-0.045, 0.045):
+        t.box(tuple(sp + Vector((dx - 0.0012, 0.0, 0.001))), tuple(sp + Vector((dx + 0.0012, 0.09, 0.003))), "M_Brass")
     t.finish()
 
 
@@ -880,6 +1020,141 @@ def build_chest() -> None:
     c.finish()
 
 
+# ================================================================ dressing
+def sheet(mesh: Mesh, c: Vector, size, ang: float, m: str, fold: float = 0.0, curl: float = 0.0) -> None:
+    """A sheet of paper lying at c, optionally folded across the middle and curling at one end."""
+    pw, ph = size
+    rr = Matrix.Rotation(ang, 3, "Z")
+    rows = [(-ph / 2, 0.0), (0.0, fold), (ph / 2 - ph * 0.2, 0.0), (ph / 2, curl)]
+    pts = [[c + rr @ Vector((x, y, z)) for x in (-pw / 2, pw / 2)] for y, z in rows]
+    for k in range(len(rows) - 1):
+        v0, v1 = (rows[k][0] + ph / 2) / ph, (rows[k + 1][0] + ph / 2) / ph
+        mesh.face([pts[k][0], pts[k][1], pts[k + 1][1], pts[k + 1][0]], m, facing=Z,
+                  uvs=[(0, v0), (1, v0), (1, v1), (0, v1)])
+
+
+def build_clutter() -> None:
+    """More of the household's paper trail: letters, envelopes and a newspaper, a page or two
+    hanging off the table, a few crumpled balls. Kept out of the dark bottom-left corner."""
+    p = Mesh("Papers_Extra")
+    rng = random.Random(1952)
+    floor = [((-0.35, 0.45), "M_Newspaper", (0.38, 0.52), 0.012), ((1.15, 0.6), "M_Envelope", (0.16, 0.11), 0.0),
+             ((0.8, -0.55), "M_Paper", (0.21, 0.297), 0.02), ((1.6, 2.2), "M_Envelope", (0.16, 0.11), 0.0),
+             ((-0.6, 2.9), "M_Paper", (0.21, 0.297), 0.0), ((2.1, 0.4), "M_Newspaper", (0.38, 0.52), 0.0),
+             ((0.95, 3.8), "M_Paper", (0.21, 0.297), 0.015), ((-0.25, 4.6), "M_Envelope", (0.16, 0.11), 0.0),
+             ((1.7, -1.9), "M_Paper", (0.21, 0.297), 0.0), ((0.2, -1.5), "M_Envelope", (0.16, 0.11), 0.0),
+             ((2.6, 1.3), "M_Paper", (0.21, 0.297), 0.01), ((-1.1, 3.9), "M_Newspaper", (0.38, 0.52), 0.02)]
+    for i, ((x, y), m, size, fold) in enumerate(floor):
+        on_rug = abs(x - 0.35) < 1.1 and abs(y - 1.4) < 1.7
+        z = (0.016 if on_rug else 0.004) + i * 0.0003
+        sheet(p, Vector((x, y, z)), size, rng.uniform(0, math.tau), m, fold, rng.uniform(0.0, 0.02))
+    # On the table: an envelope and two letters, one sliding off the edge.
+    tc = Vector((0.4, 1.55, 0.0))
+    sheet(p, tc + Vector((0.2, -0.12, 0.6312)), (0.16, 0.11), 0.9, "M_Envelope")
+    sheet(p, tc + Vector((-0.2, 0.15, 0.6305)), (0.21, 0.297), 2.2, "M_Paper")
+    ang = math.radians(200)
+    rr = Matrix.Rotation(ang, 3, "Z")
+    edge = tc + rr @ Vector((0.0, 0.4, 0.0))
+    drape = [(-0.16, 0.6315), (0.0, 0.632), (0.06, 0.6), (0.09, 0.52)]  # (along, z): over the rim and down
+    for (a0, z0), (a1, z1) in zip(drape, drape[1:]):
+        q = [edge + rr @ Vector((x, a, 0)) + Vector((0, 0, z)) for x, a, z in
+             ((-0.105, a0, z0), (0.105, a0, z0), (0.105, a1, z1), (-0.105, a1, z1))]
+        v0, v1 = (a0 + 0.16) / 0.297, (a1 + 0.16) / 0.297
+        p.face(q, "M_Paper", facing=rr @ Vector((0, 0.3, 1.0)), uvs=[(0, v0), (1, v0), (1, v1), (0, v1)])
+    # Crumpled balls of paper.
+    for x, y in ((1.35, -0.2), (-0.05, 3.3), (2.3, 2.6)):
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.04)
+        uv = bm.loops.layers.uv.new("UVMap")
+        for v in bm.verts:
+            v.co *= 1.0 + rng.uniform(-0.3, 0.25)
+        for f in bm.faces:
+            for loop in f.loops:
+                loop[uv].uv = (0.5 + loop.vert.co.x * 4, 0.5 + loop.vert.co.y * 4)
+        merge_bm(p, bm, "M_Paper", Matrix.Translation((x, y, 0.03)), smooth=False)
+        bm.free()
+    p.finish()
+
+
+def corner_web(mesh: Mesh, c, e1, e2, l1: float, l2: float, sag) -> None:
+    """A web strung across a corner: c is where it is anchored, e1 and e2 run along the two
+    surfaces it clings to, sag pulls the free corner out into the room."""
+    c, e1, e2, sag = Vector(c), Vector(e1).normalized(), Vector(e2).normalized(), Vector(sag)
+    tl, tr, bl = c, c + e1 * l1, c + e2 * l2
+    br = c + e1 * l1 * 0.75 + e2 * l2 * 0.75 + sag
+    mesh.face([tl, tr, br, bl], "M_Cobweb", uvs=[(0, 1), (1, 1), (1, 0), (0, 0)])
+
+
+def build_overlays() -> None:
+    """Dust, grime and cobwebs as thin alpha-blended layers over the existing surfaces."""
+    far = Wall((W_MIN, D_MAX), (1, 0), (0, -1), W_MAX - W_MIN)
+    left = Wall((W_MIN, D_MIN), (0, 1), (1, 0), D_MAX - D_MIN)
+    right = Wall((W_MAX, D_MAX), (0, -1), (-1, 0), D_MAX - D_MIN)
+    near = Wall((W_MAX, D_MIN), (-1, 0), (0, 1), W_MAX - W_MIN)
+
+    # The hall floor's dust, worn path and scuffs are a detail layer on M_Floor (see
+    # floor_uv2); the corridor only needs a film of dust.
+    fl = Mesh("Overlay_CorridorDust")
+    fl.face([(-1.05, D_MAX + 0.32, 0.003), (1.05, D_MAX + 0.32, 0.003), (1.05, D_MAX + 4.0, 0.003),
+             (-1.05, D_MAX + 4.0, 0.003)], "M_Dust", facing=Z)
+    fl.finish()
+
+    # Walls: soot under the cornice, damp running down; a leak under the window.
+    gr = Mesh("Overlay_Grime")
+    z0, z1 = H - 2.3, H - 0.92
+    spans = {id(far): [(0.0, 3.35), (5.65, 9.0)], id(right): [(0.0, 3.75), (5.85, 14.0)],
+             id(left): [(0.0, 14.0)], id(near): [(0.0, 9.0)]}
+    for w in (far, left, right, near):
+        for s0, s1 in spans[id(w)]:
+            gr.face([w.at(s0, z0, 0.004), w.at(s1, z0, 0.004), w.at(s1, z1, 0.004), w.at(s0, z1, 0.004)], "M_Grime",
+                    facing=w.n, uvs=[(s0 / 2.2, 0), (s1 / 2.2, 0), (s1 / 2.2, 1), (s0 / 2.2, 1)])
+    ws = 7.0 - 2.2
+    gr.face([right.at(ws - 0.95, 2.34, 0.004), right.at(ws + 0.95, 2.34, 0.004), right.at(ws + 0.95, 4.16, 0.004),
+             right.at(ws - 0.95, 4.16, 0.004)], "M_Grime", facing=right.n,
+            uvs=[(0.1, 0.05), (0.95, 0.05), (0.95, 0.9), (0.1, 0.9)])
+    gr.finish()
+
+    # Settled dust on ledges: wainscot caps, the niche sill, the gallery rail, chest and window sill.
+    du = Mesh("Overlay_Dust")
+    for w, spans_ in ((far, [(0.0, 4.5 - 0.91), (4.5 + 0.91, 9.0)]), (left, [(0.0, 14.0)]), (right, [(0.0, 14.0)]),
+                      (near, [(0.0, 9.0)])):
+        for s0, s1 in spans_:
+            du.face([w.at(s0, 2.333, 0.0), w.at(s1, 2.333, 0.0), w.at(s1, 2.333, 0.09), w.at(s0, 2.333, 0.09)], "M_Dust",
+                    facing=Z)
+            du.face([w.at(s0, 2.0 - 0.27 + 0.3 + 0.002, 0.0), w.at(s1, 2.0 - 0.27 + 0.3 + 0.002, 0.0),
+                     w.at(s1, 2.0 - 0.27 + 0.3 + 0.002, 0.07), w.at(s0, 2.0 - 0.27 + 0.3 + 0.002, 0.07)], "M_Dust",
+                    facing=Z)
+    du.face([far.at(4.5 - 1.15, 4.953, 0.0), far.at(4.5 + 1.15, 4.953, 0.0), far.at(4.5 + 1.15, 4.953, 0.22),
+             far.at(4.5 - 1.15, 4.953, 0.22)], "M_Dust", facing=Z)
+    zt = GAL_Z1 + 0.92 + 0.1 + 0.002
+    du.face([(GAL_X - 0.1, D_MIN, zt), (GAL_X + 0.04, D_MIN, zt), (GAL_X + 0.04, GAL_Y + 0.04, zt),
+             (GAL_X - 0.1, GAL_Y + 0.04, zt)], "M_Dust", facing=Z)
+    du.face([(GAL_X - 0.1, GAL_Y - 0.04, zt), (W_MAX, GAL_Y - 0.04, zt), (W_MAX, GAL_Y + 0.1, zt),
+             (GAL_X - 0.1, GAL_Y + 0.1, zt)], "M_Dust", facing=Z)
+    du.face([(3.7, -3.37, 0.582), (4.4, -3.37, 0.582), (4.4, -2.28, 0.582), (3.7, -2.28, 0.582)], "M_Dust", facing=Z)
+    du.face([right.at(ws - 0.85, 4.252, 0.0), right.at(ws + 0.85, 4.252, 0.0), right.at(ws + 0.85, 4.252, -0.42),
+             right.at(ws - 0.85, 4.252, -0.42)], "M_Dust", facing=Z)
+    du.finish()
+
+    # Cobwebs: corners of the room, gallery columns against the slab, the window head.
+    cw = Mesh("Overlay_Cobwebs")
+    corner_web(cw, (W_MIN, D_MAX, H - 0.93), (1, 0, 0), (0, -1, 0), 1.1, 1.0, (0.15, -0.15, -0.35))
+    corner_web(cw, (W_MAX, D_MAX, H - 0.93), (-1, 0, 0), (0, -1, 0), 0.9, 1.2, (-0.12, -0.12, -0.4))
+    corner_web(cw, (W_MAX, D_MIN + 3.0, H - 0.93), (0, 1, 0), (0, 0, -1), 1.3, 0.9, (-0.35, 0.1, 0.0))
+    for cx, cy, e1 in ((GAL_X - 0.1 + 0.21, -0.7, (0, 1, 0)), (GAL_X - 0.1 + 0.21, 2.9, (0, -1, 0)),
+                       (1.35, GAL_Y + 0.1 - 0.21, (1, 0, 0)), (-1.35, GAL_Y + 0.1 - 0.21, (-1, 0, 0))):
+        n = Vector((1, 0, 0)) if abs(e1[0]) < 0.5 else Vector((0, -1, 0))
+        corner_web(cw, Vector((cx, cy, GAL_Z0 - 0.165)) + n * 0.01, e1, (0, 0, -1), 0.75, 0.6, n * 0.12)
+    corner_web(cw, (W_MIN, D_MAX, GAL_Z0 - 0.165), (1, 0, 0), (0, 0, -1), 0.7, 0.8, (0.2, -0.25, 0.0))
+    # Lantern chain to ceiling rose.
+    corner_web(cw, (0.35, 1.7, H - 0.13), (1, 0.3, 0), (0, 0, -1), 0.28, 0.5, (0.05, -0.1, 0.0))
+    # Window reveal, top corners.
+    for side in (-1, 1):
+        o_s = ws + side * 0.85
+        corner_web(cw, right.at(o_s, 6.55, -0.05), right.d * -side, (0, 0, -1), 0.35, 0.55, right.n * 0.05)
+    cw.finish()
+
+
 def build_lights_markers() -> None:
     build_sconce("Sconce_FarL", Vector((-1.6, D_MAX - 0.04, 1.85)), Vector((0, -1, 0)))
     build_sconce("Sconce_FarR", Vector((1.6, D_MAX - 0.04, 1.85)), Vector((0, -1, 0)))
@@ -902,6 +1177,8 @@ def main() -> None:
     build_frames()
     build_chest()
     build_lights_markers()
+    build_clutter()
+    build_overlays()
     tris = 0
     for o in bpy.data.objects:
         if o.type == "MESH":
@@ -912,6 +1189,7 @@ def main() -> None:
 
 def export() -> None:
     os.makedirs(os.path.dirname(GLB), exist_ok=True)
+    shutil.copyfile(os.path.join(GEN, "floor_overlay.png"), os.path.join(os.path.dirname(GLB), "hall_floor_overlay.png"))
     bpy.ops.export_scene.gltf(filepath=GLB, export_format="GLB", export_cameras=False, export_lights=False,
                               export_apply=True, export_yup=True)
     bpy.ops.wm.save_as_mainfile(filepath=BLEND)

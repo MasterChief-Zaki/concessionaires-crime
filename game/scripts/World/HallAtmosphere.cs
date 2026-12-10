@@ -96,7 +96,9 @@ public partial class HallAtmosphere : Node3D
             var mi = (MeshInstance3D)node;
             // The lantern's chain would draw a stray line across the table in the moonlight;
             // its pierced panels (a separate mesh) still throw their pattern.
-            mi.CastShadow = mi.Name == "Lantern"
+            // Dust, grime and cobweb layers (Overlay_*) are films over other surfaces.
+            var meshName = mi.Name.ToString();
+            mi.CastShadow = meshName == "Lantern" || meshName.StartsWith("Overlay_", StringComparison.Ordinal)
                 ? GeometryInstance3D.ShadowCastingSetting.Off
                 : GeometryInstance3D.ShadowCastingSetting.DoubleSided;
             if (mi.Name == "Kursi_Table")
@@ -138,6 +140,20 @@ public partial class HallAtmosphere : Node3D
                         }
 
                         break;
+                    case "M_Floor":
+                        if (material is StandardMaterial3D boards)
+                        {
+                            // Dust banked along the walls, a worn path and scuffs, mapped once
+                            // across the room on the second UV set.
+                            var copy = (StandardMaterial3D)boards.Duplicate();
+                            copy.DetailEnabled = true;
+                            copy.DetailUVLayer = BaseMaterial3D.DetailUV.UV2;
+                            copy.DetailBlendMode = BaseMaterial3D.BlendModeEnum.Mix;
+                            copy.DetailAlbedo = GD.Load<Texture2D>("res://art/main_menu/hall_floor_overlay.png");
+                            mi.SetSurfaceOverrideMaterial(s, copy);
+                        }
+
+                        break;
                     case "M_Wallpaper":
                     case "M_Wood":
                     case "M_Frieze":
@@ -166,6 +182,7 @@ public partial class HallAtmosphere : Node3D
         AddLamp("Sconce_Right", 3.4f, 7.0f, shadows: true, dead: false);
         AddLamp("Sconce_RightNear", 1.8f, 5.0f, shadows: false, dead: false);
         AddLamp("Sconce_Left", 0.7f, 3.2f, shadows: false, dead: true);
+        AddLamp("Sconce_Corridor", 1.6f, 4.5f, shadows: false, dead: false);
 
         var lantern = Anchor("LightAnchor_Lantern");
         if (lantern is not null)
@@ -199,7 +216,9 @@ public partial class HallAtmosphere : Node3D
         var corridor = Anchor("LightAnchor_Corridor");
         if (corridor is not null)
         {
-            var light = Omni(corridor.GlobalPosition, WarmLamp, 3.5f, 6.5f, shadows: true);
+            // Strong enough to throw a wedge of warm light through the ajar door into the hall.
+            var light = Omni(corridor.GlobalPosition, WarmLamp, 7.5f, 7.5f, shadows: true);
+            light.LightVolumetricFogEnergy = 1.3f;
             _flickers.Add(new Flicker(light, null, 0.08f, 1.2f));
         }
 
