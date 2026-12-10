@@ -22,12 +22,13 @@ The script:
 
 1. Runs `dotnet format --verify-no-changes`, `dotnet build` and `dotnet test` (unless `-SkipGate`).
 2. Checks the export templates are installed.
-3. Refuses to build if `llm.json`, `speech.json`, `*.key` or `.env` is anywhere in `game/`, because the export packs every `*.json` there into the exe.
+3. Refuses to build if `llm.json`, `speech.json`, `*.key`, `.env`, `*.local.json` or `*secret*` is anywhere in `game/`, because the export packs every `*.json` there into the exe.
 4. Imports the project and exports the "Windows Desktop" preset to `build/windows/ConcessionairesCrime.exe`, with the game data and the .NET assemblies embedded, plus `ConcessionairesCrime.console.exe`, a small wrapper that shows the log in a terminal.
-5. Copies `llm.example.json`, `LICENSE`, `CREDITS.md` (from `game/art/ASSET_CREDITS.md`) and `HOW-TO-PLAY.md` (from `docs/how-to-play.md`).
-6. Fails if `llm.json`, `speech.json`, `*.key` or `.env` is anywhere in `build/windows`.
-7. Runs the release smoke check twice: headless through the console wrapper, then windowed for 120 frames. Both must exit 0.
-8. Writes `build/ConcessionairesCrime-<Version>-win64.zip` and its `.sha256`.
+5. Copies `llm.example.json`, `LICENSE`, `CREDITS.md` (from `game/art/ASSET_CREDITS.md`), `README.txt` (from `tools/build/player-readme.txt`: running the exe, SmartScreen, `llm.json` and what plays without a model) and `HOW-TO-PLAY.md` (from `docs/how-to-play.md`, with its link to `setup.md`, which is not shipped, pointed at `README.txt`). Keep `player-readme.txt` in step with the game.
+6. Fails if any of those patterns is anywhere in `build/windows`.
+7. Runs the release smoke check twice: headless through the console wrapper, then windowed for 120 frames. Both must exit 0 within 120 s, or the script kills them and fails. The smoke check also quits itself with exit 1 after 90 s.
+8. Checks again for forbidden files, and that `build/windows` holds exactly the seven player files.
+9. Writes `build/ConcessionairesCrime-<Version>-win64.zip` and its `.sha256`.
 
 It exits 0 on success. On failure it prints one line starting `BUILD FAILED:` and exits 1. `build/` is ignored by Git.
 

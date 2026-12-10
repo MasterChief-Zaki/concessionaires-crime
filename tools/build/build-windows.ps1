@@ -5,9 +5,10 @@
 .DESCRIPTION
     Runs the lint, build and test gate, exports the "Windows Desktop" preset to
     build/windows/ConcessionairesCrime.exe (one exe with the game data embedded, plus the
-    ConcessionairesCrime.console.exe wrapper), copies the player files, refuses to package
-    any model or speech settings or keys, runs the release smoke check twice, then zips the
-    folder to build/ConcessionairesCrime-<Version>-win64.zip with a .sha256 beside it.
+    ConcessionairesCrime.console.exe wrapper), copies the player files (README.txt from
+    tools/build/player-readme.txt), refuses to package any model or speech settings or keys,
+    runs the release smoke check twice (each killed after 120 s), checks the folder holds
+    exactly the expected files, then zips the folder to build/ConcessionairesCrime-<Version>-win64.zip with a .sha256 beside it.
 
     Exits 0 on success. On failure it prints one line starting "BUILD FAILED:" and exits 1.
 
@@ -36,7 +37,10 @@ Set-StrictMode -Version Latest
 $GodotVersion = '4.7.2.stable.mono'
 $TemplateUrl = 'https://github.com/godotengine/godot/releases/tag/4.7.2-stable'
 $ExeName = 'ConcessionairesCrime'
-$Forbidden = @('llm.json', 'speech.json', '*.key', '.env')
+$Forbidden = @('llm.json', 'speech.json', '*.key', '.env', '*.local.json', '*secret*')
+$SmokeTimeoutMs = 120000
+$HowToPlayLink = 'For installation, see [setup.md](setup.md).'
+$HowToPlayLocal = 'For installation and connecting a model, see README.txt in this folder.'
 
 function Stop-Build([string]$Reason) {
     Write-Host "BUILD FAILED: $Reason" -ForegroundColor Red
@@ -55,6 +59,31 @@ function Find-Forbidden([string]$Root, [string[]]$SkipDirectories = @()) {
             ($Forbidden | Where-Object { $name -like $_ }) -and
             -not ($SkipDirectories | Where-Object { $path.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) })
         }
+}
+
+# Runs one smoke check and returns its exit code. Kills the process tree and fails the build if it
+# has not exited within $SmokeTimeoutMs. With -Capture, stdout is saved to a file and printed.
+function Invoke-Smoke([string]$What, [string]$Exe, [string[]]$Arguments, [switch]$Capture) {
+    $start = @{ FilePath = $Exe; ArgumentList = $Arguments; PassThru = $true }
+    $log = Join-Path $BuildDir 'smoke-output.txt'
+    if ($Capture) {
+        $start.NoNewWindow = $true
+        $start.RedirectStandardOutput = $log
+    }
+    $process = Start-Process @start
+    $null = $process.Handle  # keeps the exit code readable after exit in Windows PowerShell
+    if (-not $process.WaitForExit($SmokeTimeoutMs)) {
+        & taskkill.exe /T /F /PID $process.Id | Out-Null
+        Stop-Build "The $What smoke check did not exit within $($SmokeTimeoutMs / 1000) s and was killed."
+    }
+    $process.WaitForExit()
+    $output = ''
+    if ($Capture) {
+        $output = Get-Content -LiteralPath $log -Raw
+        Remove-Item -LiteralPath $log -Force
+        Write-Host $output
+    }
+    [pscustomobject]@{ ExitCode = $process.ExitCode; Output = "$output" }
 }
 
 function Invoke-Checked([string]$What, [scriptblock]$Command) {
@@ -152,9 +181,19 @@ try {
     Copy-Item -LiteralPath (Join-Path $Repo 'src\Concessionaire.Llm\llm.example.json') -Destination $OutDir
     Copy-Item -LiteralPath (Join-Path $Repo 'LICENSE') -Destination $OutDir
     Copy-Item -LiteralPath (Join-Path $Repo 'game\art\ASSET_CREDITS.md') -Destination (Join-Path $OutDir 'CREDITS.md')
-    Copy-Item -LiteralPath (Join-Path $Repo 'docs\how-to-play.md') -Destination (Join-Path $OutDir 'HOW-TO-PLAY.md')
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'player-readme.txt') -Destination (Join-Path $OutDir 'README.txt')
+    # The repository guide links to docs/setup.md, which is not shipped: point it at README.txt instead.
+    $howToPlay = Get-Content -LiteralPath (Join-Path $Repo 'docs\how-to-play.md') -Raw -Encoding UTF8
+    if (-not $howToPlay.Contains($HowToPlayLink)) {
+        Stop-Build "docs/how-to-play.md no longer contains '$HowToPlayLink'; update `$HowToPlayLink in this script."
+    }
+    $howToPlay = $howToPlay.Replace($HowToPlayLink, $HowToPlayLocal)
+    if ($howToPlay -match '\]\((?!https?://|#)[^)]+\)') {
+        Stop-Build "HOW-TO-PLAY.md would ship a relative link that is not in the zip: $($Matches[0])."
+    }
+    [IO.File]::WriteAllText((Join-Path $OutDir 'HOW-TO-PLAY.md'), $howToPlay, (New-Object Text.UTF8Encoding $false))
 
-    # 6. Never ship settings or keys.
+    # 6. Never ship settings or keys (checked again before zipping).
     $leaked = @(Find-Forbidden $OutDir)
     if ($leaked.Count -gt 0) {
         Stop-Build "Settings or keys found in the build: $($leaked.FullName -join ', ')."
@@ -162,20 +201,32 @@ try {
 
     # 7. Smoke runs.
     Write-Step 'Smoke check, headless'
-    $output = & $ConsolePath --headless -- --smoke | Out-String
-    $code = $LASTEXITCODE
-    Write-Host $output
-    if ($code -ne 0 -or $output -notmatch 'SMOKE OK') {
-        Stop-Build "The headless smoke check failed (exit $code)."
+    $smoke = Invoke-Smoke 'headless' $ConsolePath @('--headless', '--', '--smoke') -Capture
+    if ($smoke.ExitCode -ne 0 -or $smoke.Output -notmatch 'SMOKE OK') {
+        Stop-Build "The headless smoke check failed (exit $($smoke.ExitCode))."
     }
 
     Write-Step 'Smoke check, windowed'
-    $process = Start-Process -FilePath $ExePath -ArgumentList '--', '--smoke', '--smoke-frames=120' -Wait -PassThru
-    if ($process.ExitCode -ne 0) {
-        Stop-Build "The windowed smoke check failed (exit $($process.ExitCode))."
+    $smoke = Invoke-Smoke 'windowed' $ExePath @('--', '--smoke', '--smoke-frames=120')
+    if ($smoke.ExitCode -ne 0) {
+        Stop-Build "The windowed smoke check failed (exit $($smoke.ExitCode))."
     }
 
-    # 8. Zip and checksum.
+    # 8. Check again just before zipping: nothing forbidden, and exactly the expected files.
+    $leaked = @(Find-Forbidden $OutDir)
+    if ($leaked.Count -gt 0) {
+        Stop-Build "Settings or keys found in the build: $($leaked.FullName -join ', ')."
+    }
+    $expected = @("$ExeName.exe", "$ExeName.console.exe", 'llm.example.json', 'LICENSE', 'CREDITS.md', 'HOW-TO-PLAY.md', 'README.txt') +
+        @($dataDirs | ForEach-Object { $_.Name })
+    $actual = @(Get-ChildItem -LiteralPath $OutDir -Force | ForEach-Object { $_.Name })
+    $extra = @($actual | Where-Object { $expected -notcontains $_ })
+    $missing = @($expected | Where-Object { $actual -notcontains $_ })
+    if ($extra.Count -gt 0 -or $missing.Count -gt 0) {
+        Stop-Build "build/windows does not hold the expected files. Unexpected: [$($extra -join ', ')]. Missing: [$($missing -join ', ')]."
+    }
+
+    # 9. Zip and checksum.
     Write-Step "Zipping $([IO.Path]::GetFileName($ZipPath))"
     foreach ($old in @($ZipPath, $HashPath)) {
         if (Test-Path -LiteralPath $old) {

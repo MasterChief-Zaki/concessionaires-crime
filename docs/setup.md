@@ -10,18 +10,24 @@ The packaged Windows build needs neither Godot nor the .NET SDK.
 2. Extract the zip to a folder of your choice.
 3. Run `ConcessionairesCrime.exe`. `ConcessionairesCrime.console.exe` starts the same game with its log in a terminal, which helps when something goes wrong.
 
-The folder also holds `HOW-TO-PLAY.md`, `CREDITS.md`, `LICENSE` and `llm.example.json`.
+The folder also holds `README.txt` (these player notes in short), `HOW-TO-PLAY.md`, `CREDITS.md`, `LICENSE` and `llm.example.json`.
 
 **"Windows protected your PC".** The exe is not code-signed, so SmartScreen may say it comes from an unknown publisher. Choose **More info**, then **Run anyway**. Only do this for a zip whose hash matches the one published with it.
 
-**Connecting a model.** The build ships without `llm.json` and without any key. To connect a model, copy `llm.example.json` to `llm.json`, name a model (see [Configure the model](#4-configure-the-model)), and put it in either place:
+**Connecting a model.** The build ships without `llm.json` and without any key. To connect a model, copy `llm.example.json` to `llm.json`, name a model (see [Configure the model](#4-configure-the-model)), and put it in one of these places. The game uses the first it finds, in this order:
 
-- next to `ConcessionairesCrime.exe`;
-- in `%APPDATA%\Godot\app_userdata\Concessionaire's Crime\llm.json`.
+1. `%APPDATA%\Godot\app_userdata\Concessionaire's Crime\llm.json`;
+2. next to `ConcessionairesCrime.exe`.
 
 The key always comes from the environment variable named in `apiKeyEnv`, never from the file. Set it system-wide (`setx CONCESSIONAIRE_API_KEY "..."`, then sign out and in) or start the exe from a terminal where it is set. `speech.json`, for voice, follows the same rules when it lands.
 
-Without `llm.json` the game still starts; the parts that need a model cannot run.
+**Without `llm.json`** (or with one that names no model, or that cannot be read) the game starts and runs offline:
+
+- **Campaign** plays the prologue. Gamal and Samir run on the offline scripted stand-in, so they keep to their scripted lines instead of talking freely.
+- **Tutorial** shows a placeholder card saying the chapter is not written yet; Back returns to the menu.
+- **Options**, **Credits** and the three languages work as usual.
+
+The topic screen, which will report an unreachable model before a case starts, is still in development.
 
 ## 1. Install the tools
 
