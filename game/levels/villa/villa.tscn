@@ -1,14 +1,13 @@
 [gd_scene load_steps=5 format=3]
 
-[ext_resource type="Environment" path="res://levels/villa/villa_environment.tres" id="1_env"]
+[ext_resource type="PackedScene" path="res://levels/villa/villa_atmosphere.tscn" id="1_atmos"]
 [ext_resource type="PackedScene" path="res://levels/villa/villa_ground_floor.tscn" id="2_ground"]
 [ext_resource type="PackedScene" path="res://levels/villa/villa_upper_floor.tscn" id="3_upper"]
 [ext_resource type="NavigationMesh" path="res://levels/villa/villa_navmesh.tres" id="4_nav"]
 
 [node name="Villa" type="Node3D"]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = ExtResource("1_env")
+[node name="Atmosphere" parent="." instance=ExtResource("1_atmos")]
 
 [node name="Navigation" type="NavigationRegion3D" parent="."]
 navigation_mesh = ExtResource("4_nav")

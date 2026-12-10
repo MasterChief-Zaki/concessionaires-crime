@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="PackedScene" path="res://art/rooms/office.glb" id="model"]
 
@@ -20,6 +20,8 @@
 
 [ext_resource type="PackedScene" path="res://art/props/rubber_plant/rubber_plant.tscn" id="prop_rubber_plant"]
 
+[ext_resource type="PackedScene" path="res://art/rooms/props/rug.tscn" id="prop_rug"]
+
 [sub_resource type="BoxOccluder3D" id="occ_0"]
 size = Vector3(0.4000, 4.2000, 5.7000)
 
@@ -35,6 +37,8 @@ BookRowStarts = PackedVector3Array(-13.1300, 6.2900, -15.6200, -13.1300, 6.2900,
 BookRowEnds = PackedVector3Array(-13.1300, 6.2900, -14.8300, -13.1300, 6.2900, -13.9800, -13.1300, 6.7200, -14.8300, -13.1300, 6.7200, -13.9800, -13.1300, 7.1500, -14.8300, -13.1300, 7.1500, -13.9800, -13.1300, 7.5800, -14.8300, -13.1300, 7.5800, -13.9800)
 BookRowOutward = PackedVector3Array(1.0000, 0.0000, -0.0000, 1.0000, 0.0000, -0.0000, 1.0000, 0.0000, -0.0000, 1.0000, 0.0000, -0.0000, 1.0000, 0.0000, -0.0000, 1.0000, 0.0000, -0.0000, 1.0000, 0.0000, -0.0000, 1.0000, 0.0000, -0.0000)
 BookRowHeights = PackedFloat32Array(0.380, 0.380, 0.380, 0.380, 0.380, 0.380, 0.380, 0.380)
+DustMin = PackedVector3Array(-12.9000, 5.7000, -15.4000)
+DustMax = PackedVector3Array(-7.6000, 9.3000, -10.9000)
 
 [node name="Model" parent="." instance=ExtResource("model")]
 
@@ -54,8 +58,8 @@ omni_attenuation = 1.2
 
 [node name="MapLight_nile" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(0.8575, 0.0000, -0.5145, 0.5145, 0.0000, 0.8575, 0.0000, -1.0000, -0.0000, -7.3500, 8.2750, -11.2500)
-light_color = Color(1.000, 0.840, 0.620, 1)
-light_energy = 0.500
+light_color = Color(1.000, 0.760, 0.500, 1)
+light_energy = 0.300
 light_size = 0.050
 light_volumetric_fog_energy = 0.60
 light_specular = 0.25
@@ -67,8 +71,8 @@ spot_attenuation = 1.2
 
 [node name="MapLight_canal" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, -0.5145, 0.8575, 0.0000, -0.8575, -0.5145, -11.7500, 8.1500, -10.6500)
-light_color = Color(1.000, 0.840, 0.620, 1)
-light_energy = 0.500
+light_color = Color(1.000, 0.760, 0.500, 1)
+light_energy = 0.300
 light_size = 0.050
 light_volumetric_fog_energy = 0.60
 light_specular = 0.25
@@ -80,8 +84,8 @@ spot_attenuation = 1.2
 
 [node name="MapLight_delta" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(0.8575, 0.0000, 0.5145, -0.5145, -0.0000, 0.8575, 0.0000, -1.0000, -0.0000, -13.1500, 8.3000, -11.6000)
-light_color = Color(1.000, 0.840, 0.620, 1)
-light_energy = 0.500
+light_color = Color(1.000, 0.760, 0.500, 1)
+light_energy = 0.300
 light_size = 0.050
 light_volumetric_fog_energy = 0.60
 light_specular = 0.25
@@ -93,8 +97,8 @@ spot_attenuation = 1.2
 
 [node name="Fan_bowl" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -10.2500, 8.5500, -13.2000)
-light_color = Color(1.000, 0.840, 0.620, 1)
-light_energy = 2.000
+light_color = Color(1.000, 0.760, 0.500, 1)
+light_energy = 3.000
 light_size = 0.120
 light_volumetric_fog_energy = 0.60
 light_specular = 0.25
@@ -108,8 +112,8 @@ omni_attenuation = 1.2
 
 [node name="Fill_office" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -10.2500, 8.8000, -11.3000)
-light_color = Color(1.000, 0.840, 0.620, 1)
-light_energy = 0.900
+light_color = Color(1.000, 0.760, 0.500, 1)
+light_energy = 0.450
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -120,10 +124,10 @@ omni_attenuation = 1.2
 
 [node name="Moon_Nile" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 0.8762, 0.4819, 0.0000, 0.4819, -0.8762, -10.6000, 10.0000, -20.0000)
-light_color = Color(0.550, 0.650, 0.950, 1)
-light_energy = 2.400
+light_color = Color(0.550, 0.660, 1.000, 1)
+light_energy = 2.800
 light_size = 0.050
-light_volumetric_fog_energy = 0.60
+light_volumetric_fog_energy = 0.35
 light_specular = 0.25
 light_bake_mode = 1
 shadow_enabled = true
@@ -136,7 +140,7 @@ spot_attenuation = 1.2
 
 [node name="Sconce_office_1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -7.3200, 7.5500, -13.6000)
-light_color = Color(1.000, 0.840, 0.620, 1)
+light_color = Color(1.000, 0.760, 0.500, 1)
 light_energy = 0.500
 light_size = 0.050
 light_volumetric_fog_energy = 0.60
@@ -145,6 +149,16 @@ light_bake_mode = 1
 shadow_enabled = false
 omni_range = 3.500
 omni_attenuation = 1.2
+
+[node name="Probes" type="Node3D" parent="."]
+
+[node name="Probe_office" type="ReflectionProbe" parent="Probes"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -10.2500, 7.5000, -13.1500)
+size = Vector3(6.5000, 4.2000, 5.7000)
+interior = true
+box_projection = true
+ambient_mode = 0
+mesh_lod_threshold = 4.0
 
 [node name="PropSlots" type="Node3D" parent="."]
 
@@ -208,7 +222,8 @@ metadata/kit_prop = "rubber_plant"
 transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, -10.2500, 5.4000, -13.4000)
 gizmo_extents = 0.15
 metadata/kit_prop = "rug"
-metadata/kit_missing = true
+
+[node name="Prop" parent="PropSlots/PropSlot_rug_01" instance=ExtResource("prop_rug")]
 
 [node name="Placeholders" type="Node3D" parent="."]
 

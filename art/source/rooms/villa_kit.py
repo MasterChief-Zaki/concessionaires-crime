@@ -30,8 +30,18 @@ SCENE_DIR = os.path.join(ROOT, "game", "levels", "villa", "rooms")
 PROPS_DIR = os.path.join(ROOT, "game", "art", "props")
 
 
+# Room dressing that is not part of the prop kit (game/art/props/): scenes under game/art/rooms/props/.
+ROOM_PROPS_DIR = os.path.join(ROOT, "game", "art", "rooms", "props")
+
+
 def kit_has(prop: str) -> bool:
-    return os.path.isdir(os.path.join(PROPS_DIR, prop))
+    return os.path.isdir(os.path.join(PROPS_DIR, prop)) or os.path.isfile(os.path.join(ROOM_PROPS_DIR, f"{prop}.tscn"))
+
+
+def prop_path(prop: str, lamp: bool) -> str:
+    if os.path.isfile(os.path.join(ROOM_PROPS_DIR, f"{prop}.tscn")):
+        return f"res://art/rooms/props/{prop}.tscn"
+    return f"res://art/props/{prop}/{prop}.{'glb' if lamp else 'tscn'}"
 Z = Vector((0, 0, 1))
 
 # Metres per texture repeat (u, v) for world-projected UVs.
@@ -665,6 +675,8 @@ class Room:
         self.zones: list[tuple[str, tuple, float]] = []
         self.areas: list[tuple[str, list[tuple[tuple, tuple]]]] = []
         self.gates: list[dict] = []
+        self.probes: list[tuple[str, tuple, tuple]] = []
+        self.dust_boxes: list[tuple[tuple, tuple]] = []
         self.counters: dict[str, int] = {}
 
     # ---------------------------------------------------------------- authoring
@@ -703,6 +715,14 @@ class Room:
               fog: float = 0.6, specular: float = 0.25) -> None:
         self.lights.append(dict(name=name, pos=pos, kind=kind, color=color, energy=energy, range=rng, shadow=shadow,
                                 fwd=fwd, angle=angle, size=size, fog=fog, specular=specular))
+
+    def probe(self, name: str, mn, mx) -> None:
+        """A box reflection probe (interior, updated once) covering mn..mx in villa coordinates."""
+        self.probes.append((name, tuple(mn), tuple(mx)))
+
+    def dust(self, mn, mx) -> None:
+        """Dust motes drifting in the box mn..mx (spawned by VillaRoom)."""
+        self.dust_boxes.append((tuple(mn), tuple(mx)))
 
     def occluder(self, mn, mx) -> None:
         self.occluders.append((tuple(mn), tuple(mx)))
@@ -761,7 +781,7 @@ class Room:
                 continue
             pid = f"prop_{prop}"
             prop_ids[prop] = pid
-            path = f"res://art/props/{prop}/{prop}.{'glb' if lamp else 'tscn'}"
+            path = prop_path(prop, lamp)
             ext.append(f'[ext_resource type="PackedScene" path="{path}" id="{pid}"]')
 
         if self.gates:
@@ -776,6 +796,13 @@ class Room:
             root.append("BookRowOutward = PackedVector3Array(" + ", ".join(
                 f"{v:.4f}" for r in self.book_rows for v in g(r[2])) + ")")
             root.append("BookRowHeights = PackedFloat32Array(" + ", ".join(f"{r[3]:.3f}" for r in self.book_rows) + ")")
+        if self.dust_boxes:
+            root.append("DustMin = PackedVector3Array(" + ", ".join(
+                f"{v:.4f}" for b in self.dust_boxes for v in g(tuple(min(b[0][j], b[1][j]) if j != 1 else
+                                                                     max(b[0][j], b[1][j]) for j in range(3)))) + ")")
+            root.append("DustMax = PackedVector3Array(" + ", ".join(
+                f"{v:.4f}" for b in self.dust_boxes for v in g(tuple(max(b[0][j], b[1][j]) if j != 1 else
+                                                                     min(b[0][j], b[1][j]) for j in range(3)))) + ")")
         if self.baluster_runs:
             root.append("BalusterStarts = PackedVector3Array(" + ", ".join(
                 f"{v:.4f}" for r in self.baluster_runs for v in g(r[0])) + ")")
@@ -802,6 +829,15 @@ class Room:
             else:
                 lines += [f"spot_range = {L['range']:.3f}", f"spot_angle = {L['angle']:.2f}", "spot_attenuation = 1.2"]
             nodes.append("\n".join(lines))
+
+        if self.probes:
+            nodes.append('[node name="Probes" type="Node3D" parent="."]')
+        for name, mn, mx in self.probes:
+            c = tuple((mn[j] + mx[j]) / 2 for j in range(3))
+            size = (abs(mx[0] - mn[0]), abs(mx[2] - mn[2]), abs(mx[1] - mn[1]))
+            nodes.append(f'[node name="{name}" type="ReflectionProbe" parent="Probes"]\n'
+                         f"transform = {xform(c)}\nsize = {vec3(size)}\ninterior = true\nbox_projection = true\n"
+                         "ambient_mode = 0\nmesh_lod_threshold = 4.0")
 
         nodes.append('[node name="PropSlots" type="Node3D" parent="."]')
         for slot, prop, tf, _ in self.props:

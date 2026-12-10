@@ -2,8 +2,10 @@
 
     python art/source/rooms/make_room_materials.py
 
-One StandardMaterial3D per M_* name the room GLBs use, in game/art/rooms/materials/.
+One material per M_* name the room GLBs use, in game/art/rooms/materials/.
 Each room GLB's .import maps its materials here, so every room shares them.
+Architecture, floors and upholstery (SURFACE) use the shared villa_surface.gdshader, which adds
+world-space age to the texture set; glass, metal, lamps and printed matter stay StandardMaterial3D.
 """
 
 from __future__ import annotations
@@ -70,6 +72,71 @@ SPEC: dict[str, dict] = {
 }
 
 
+SHADER = "res://levels/villa/shaders/villa_surface.gdshader"
+
+# Surface shader settings, overriding SPEC where both are given. tint replaces SPEC's color.
+# blotch: aged colour patches; runs: water runs down walls; dirt: dirt along the skirting;
+# rvar: roughness wander (uneven polish); sheen: grazing-angle pile on fabrics; uv: texture density.
+SURFACE: dict[str, dict] = {
+    "M_Mosaic": dict(tint=(0.68, 0.64, 0.57), nstrength=0.9, blotch=0.35, rvar=0.3),
+    "M_MosaicBorder": dict(tint=(0.76, 0.72, 0.66), rough=0.34, blotch=0.3, rvar=0.25),
+    "M_Damask": dict(tint=(0.7, 0.64, 0.56), uv=(1.3, 1.3), nstrength=0.4, blotch=0.4, runs=0.35),
+    "M_Plaster": dict(tint=(0.8, 0.7, 0.56), blotch=0.45, runs=0.35, dirt=0.25),
+    "M_Rib": dict(tint=(0.7, 0.58, 0.44), blotch=0.4, runs=0.2),
+    "M_Scagliola": dict(tint=(0.86, 0.8, 0.68), rough=0.34, blotch=0.3, runs=0.15, dirt=0.3, rvar=0.2),
+    "M_MarbleDark": dict(tint=(1.5, 1.45, 1.4), blotch=0.15, rvar=0.15),
+    "M_MarbleWhite": dict(tint=(0.86, 0.82, 0.74), blotch=0.25, rvar=0.2),
+    "M_Wood": dict(tint=(0.6, 0.52, 0.47), blotch=0.25, rvar=0.15),
+    "M_WoodWarm": dict(tint=(0.66, 0.56, 0.5), uv=(1.6, 1.6), rough=0.42, blotch=0.25, rvar=0.2),
+    "M_Parquet": dict(tint=(0.62, 0.52, 0.44), rough=0.72, blotch=0.35, rvar=0.3),
+    "M_PaintedCeiling": dict(tint=(0.78, 0.74, 0.68), blotch=0.45, runs=0.0),
+    "M_PaintCream": dict(tint=(0.8, 0.72, 0.58), normal="plaster_nor.jpg", nstrength=0.3, blotch=0.45, runs=0.3,
+                         dirt=0.3),
+    "M_PaintGreen": dict(normal="plaster_nor.jpg", nstrength=0.2, blotch=0.4, runs=0.2, dirt=0.25),
+    "M_Runner": dict(tint=(0.86, 0.82, 0.8), blotch=0.3, sheen=0.35, rvar=0.05),
+    "M_Leather": dict(blotch=0.2, rvar=0.2),
+    "M_LeatherGreen": dict(blotch=0.2, rvar=0.2),
+    "M_Upholstery": dict(blotch=0.2, sheen=0.3, rvar=0.05),
+    "M_Velvet": dict(sheen=0.7, blotch=0.15, rvar=0.05),
+    "M_Baize": dict(sheen=0.35, blotch=0.2, rvar=0.05),
+    "M_Linen": dict(tint=(0.92, 0.9, 0.86), blotch=0.15, rvar=0.05),
+}
+
+
+def surface(name: str, p: dict) -> str:
+    q = {**p, **SURFACE[name]}
+    ext = [f'[ext_resource type="Shader" path="{SHADER}" id="1_shader"]',
+           f'[ext_resource type="Texture2D" path="{TEX}grime_noise.png" id="2_grime"]']
+    props = [f'resource_name = "{name}"', 'shader = ExtResource("1_shader")']
+
+    def tex(key: str, file: str) -> None:
+        rid = f"{len(ext) + 1}_{key}"
+        ext.append(f'[ext_resource type="Texture2D" path="{TEX}{file}" id="{rid}"]')
+        props.append(f'shader_parameter/{key}_tex = ExtResource("{rid}")')
+
+    t = q.get("tint", q.get("color", (1.0, 1.0, 1.0)))
+    props.append(f"shader_parameter/tint = Color({t[0]:.3f}, {t[1]:.3f}, {t[2]:.3f}, 1)")
+    if "albedo" in q:
+        tex("albedo", q["albedo"])
+    if "normal" in q:
+        tex("normal", q["normal"])
+        props.append(f"shader_parameter/normal_strength = {q.get('nstrength', 1.0):.3f}")
+    if "rough_tex" in q:
+        tex("rough", q["rough_tex"])
+    props.append(f"shader_parameter/roughness = {q.get('rough', 0.8):.3f}")
+    props.append(f"shader_parameter/metallic = {q.get('metal', 0.0):.3f}")
+    uv = q.get("uv", (1.0, 1.0))
+    props.append(f"shader_parameter/uv_scale = Vector2({uv[0]:.3f}, {uv[1]:.3f})")
+    props.append('shader_parameter/grime_tex = ExtResource("2_grime")')
+    props.append(f"shader_parameter/blotch = {q.get('blotch', 0.0):.3f}")
+    props.append(f"shader_parameter/rough_variation = {q.get('rvar', 0.15):.3f}")
+    props.append(f"shader_parameter/skirting_dirt = {q.get('dirt', 0.0):.3f}")
+    props.append(f"shader_parameter/water_runs = {q.get('runs', 0.0):.3f}")
+    props.append(f"shader_parameter/sheen = {q.get('sheen', 0.0):.3f}")
+    head = f'[gd_resource type="ShaderMaterial" load_steps={len(ext) + 1} format=3]\n\n'
+    return head + "\n".join(ext) + "\n\n[resource]\n" + "\n".join(props) + "\n"
+
+
 def tres(name: str, p: dict) -> str:
     ext: list[str] = []
     props: list[str] = []
@@ -133,7 +200,7 @@ def main() -> None:
     os.makedirs(OUT, exist_ok=True)
     for name, p in SPEC.items():
         with open(os.path.join(OUT, f"{name}.tres"), "w", encoding="utf-8", newline="\n") as f:
-            f.write(tres(name, p))
+            f.write(surface(name, p) if name in SURFACE else tres(name, p))
     with open(os.path.join(OUT, "M_BookSpines.tres"), "w", encoding="utf-8", newline="\n") as f:
         f.write(book_material())
     print("wrote", len(SPEC) + 1, "materials to", OUT)

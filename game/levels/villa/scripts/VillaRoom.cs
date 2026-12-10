@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Concessionaire.Game.World;
 using Godot;
 
 namespace Concessionaire.Game.Levels.Villa;
@@ -7,10 +8,14 @@ namespace Concessionaire.Game.Levels.Villa;
 /// Root of a villa room scene (built by <c>art/source/rooms/build_*.py</c>). On ready it turns
 /// the GLB's prototype meshes into MultiMeshes: <c>Proto_Book</c> along the book rows and
 /// <c>Proto_Baluster</c> along the baluster runs. It also gives small <c>Detail*</c> meshes a
-/// visibility range.
+/// visibility range, sets each lit lamp fixture flickering with its light, and fills the
+/// <see cref="DustMin"/>..<see cref="DustMax"/> boxes with slow dust motes.
 /// </summary>
 public partial class VillaRoom : Node3D
 {
+    /// <summary>Render layer of lamp glass, which the room lights do not light.</summary>
+    private const uint LampGlassLayer = 1u << 19;
+
     /// <summary>Start of each shelf row, on the shelf's front edge.</summary>
     [Export]
     public Vector3[] BookRowStarts { get; set; } = [];
@@ -38,6 +43,18 @@ public partial class VillaRoom : Node3D
     /// <summary>Centre-to-centre baluster spacing in metres.</summary>
     [Export]
     public float BalusterSpacing { get; set; } = 0.14f;
+
+    /// <summary>Lower corner of each box of drifting dust.</summary>
+    [Export]
+    public Vector3[] DustMin { get; set; } = [];
+
+    /// <summary>Upper corner of each box of drifting dust.</summary>
+    [Export]
+    public Vector3[] DustMax { get; set; } = [];
+
+    /// <summary>Dust motes per cubic metre.</summary>
+    [Export]
+    public float DustDensity { get; set; } = 0.9f;
 
     /// <summary>Distance beyond which small details and books are culled.</summary>
     [Export]
@@ -72,6 +89,168 @@ public partial class VillaRoom : Node3D
             mesh.VisibilityRangeEndMargin = 2f;
             mesh.VisibilityRangeFadeMode = GeometryInstance3D.VisibilityRangeFadeModeEnum.Self;
         }
+
+        // Window and vitrine glass lets the moonlight and the lamps through. Window panes
+        // (*_Glass) also ignore the room lamps, which would otherwise flare on them like a moon.
+        foreach (var node in model.FindChildren("*Glass*", "MeshInstance3D", true, false))
+        {
+            var glass = (MeshInstance3D)node;
+            glass.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+            if (glass.Name.ToString().EndsWith("_Glass", System.StringComparison.Ordinal))
+            {
+                glass.Layers = LampGlassLayer;
+            }
+        }
+
+        AttachFlicker();
+        AddDust();
+    }
+
+    /// <summary>
+    /// Pairs every light with the lamp fixture (a prop slot whose prop has a <c>Glow</c> mesh)
+    /// hanging closest above or beside it, and lets a <see cref="LampFlicker"/> drive both.
+    /// </summary>
+    private void AttachFlicker()
+    {
+        var lights = GetNodeOrNull<Node3D>("Lights");
+        var slots = GetNodeOrNull<Node3D>("PropSlots");
+        if (lights is null || slots is null)
+        {
+            return;
+        }
+
+        var fixtures = new List<Node3D>();
+        foreach (var child in slots.GetChildren())
+        {
+            if (child is Node3D slot && slot.FindChild("Glow", true, false) is MeshInstance3D glow)
+            {
+                // The lamp sits inside its own glass: the glass must not shadow it, and the
+                // room lights leave it alone so it glows by its own emission, not blown out.
+                glow.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+                glow.Layers = LampGlassLayer;
+                fixtures.Add(slot);
+            }
+        }
+
+        var rng = new RandomNumberGenerator { Seed = (ulong)Name.ToString().Hash() };
+        foreach (var child in lights.GetChildren())
+        {
+            if (child is Light3D any)
+            {
+                any.LightCullMask &= ~LampGlassLayer;
+            }
+
+            if (child is not OmniLight3D light)
+            {
+                continue;
+            }
+
+            Node3D? best = null;
+            var bestDistance = 1.3f;
+            foreach (var slot in fixtures)
+            {
+                var d = slot.GlobalPosition.DistanceTo(light.GlobalPosition);
+                if (d < bestDistance)
+                {
+                    best = slot;
+                    bestDistance = d;
+                }
+            }
+
+            if (best is null)
+            {
+                continue;
+            }
+
+            fixtures.Remove(best);
+            best.AddChild(new LampFlicker
+            {
+                Name = "Flicker",
+                Light = light.GetPath(),
+                GlowMesh = "Glow",
+                Amount = rng.RandfRange(0.03f, 0.06f),
+                Speed = rng.RandfRange(1.1f, 1.7f),
+            });
+        }
+    }
+
+    private void AddDust()
+    {
+        var count = Mathf.Min(DustMin.Length, DustMax.Length);
+        for (var i = 0; i < count; i++)
+        {
+            var size = (DustMax[i] - DustMin[i]).Abs();
+            var centre = (DustMax[i] + DustMin[i]) / 2f;
+            var dust = new GpuParticles3D
+            {
+                Name = $"Dust{i + 1}",
+                Amount = Mathf.Clamp((int)(size.X * size.Y * size.Z * DustDensity), 16, 1200),
+                Lifetime = 24,
+                Preprocess = 24,
+                ProcessMaterial = DustProcess(size / 2f),
+                DrawPass1 = DustMote(),
+                VisibilityAabb = new Aabb(-size / 2f - Vector3.One, size + Vector3.One * 2f),
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                VisibilityRangeEnd = 30f,
+            };
+            AddChild(dust);
+            dust.Position = centre;
+        }
+    }
+
+    private static ParticleProcessMaterial DustProcess(Vector3 extents)
+    {
+        var fade = new Gradient();
+        fade.SetColor(0, new Color(1, 1, 1, 0));
+        fade.SetColor(1, new Color(1, 1, 1, 0));
+        fade.AddPoint(0.15f, Colors.White);
+        fade.AddPoint(0.85f, Colors.White);
+        return new ParticleProcessMaterial
+        {
+            EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Box,
+            EmissionBoxExtents = extents,
+            Gravity = new Vector3(0, -0.004f, 0),
+            Direction = new Vector3(0.3f, 0.1f, 0.2f),
+            Spread = 180f,
+            InitialVelocityMin = 0.005f,
+            InitialVelocityMax = 0.03f,
+            TurbulenceEnabled = true,
+            TurbulenceNoiseStrength = 0.6f,
+            TurbulenceNoiseScale = 6f,
+            TurbulenceNoiseSpeed = new Vector3(0.02f, 0.01f, 0.02f),
+            TurbulenceInfluenceMin = 0.01f,
+            TurbulenceInfluenceMax = 0.04f,
+            ScaleMin = 0.6f,
+            ScaleMax = 1.4f,
+            ColorRamp = new GradientTexture1D { Gradient = fade },
+        };
+    }
+
+    private static QuadMesh DustMote()
+    {
+        var mote = new StandardMaterial3D
+        {
+            BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            AlbedoColor = new Color(0.95f, 0.9f, 0.8f, 0.5f),
+            VertexColorUseAsAlbedo = true,
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.PerVertex,
+            Roughness = 1f,
+            AlbedoTexture = new GradientTexture2D
+            {
+                Width = 32,
+                Height = 32,
+                Fill = GradientTexture2D.FillEnum.Radial,
+                FillFrom = new Vector2(0.5f, 0.5f),
+                FillTo = new Vector2(1f, 0.5f),
+                Gradient = new Gradient
+                {
+                    Offsets = [0f, 1f],
+                    Colors = [new Color(1, 1, 1, 1), new Color(1, 1, 1, 0)],
+                },
+            },
+        };
+        return new QuadMesh { Size = new Vector2(0.018f, 0.018f), Material = mote };
     }
 
     private void AddMultiMesh(string name, Mesh mesh, List<(Transform3D Transform, Color Custom)> items, bool culled)

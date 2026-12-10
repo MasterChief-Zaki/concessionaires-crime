@@ -25,7 +25,7 @@ from villa_kit import Z, Mesh, Opening, architrave, build_wall, cornice, room_wa
 
 X0, Y0, X1, Y1 = L.room("library").rect
 H = 5.0
-WARM = (1.0, 0.84, 0.64)
+WARM = (1.0, 0.76, 0.5)
 SHELF_D = 0.36
 BASE_D = 0.46
 BASE_H = 0.9
@@ -505,10 +505,12 @@ def lights_and_markers() -> None:
         R.light(f"Pendant_{i + 1}", (x, 5.05, 2.95), energy=2.6, rng=7.0, shadow=i == 0, color=WARM, size=0.12)
     rods.finish()
     for i, (x, y) in enumerate(((-15.5, 2.6), (-9.0, 2.6), (-15.5, 7.6), (-9.0, 7.6))):
-        R.light(f"Fill_{i + 1}", (x, y, 3.9), energy=1.9, rng=6.5, color=WARM, specular=0.0, fog=0.0)
-    R.light("Fill_north", (-12.25, 8.0, 3.2), energy=1.6, rng=6.0, color=WARM, specular=0.0, fog=0.0)
-    R.light("Moon_West", (X0 - 3.0, 5.0, 5.5), kind="spot", fwd=(1.0, 0.0, -0.75), angle=38, energy=2.2, rng=12.0,
-            shadow=True, color=(0.55, 0.65, 0.95), specular=0.3)
+        R.light(f"Fill_{i + 1}", (x, y, 3.9), energy=1.1, rng=6.5, color=WARM, specular=0.0, fog=0.0)
+    R.light("Fill_north", (-12.25, 8.0, 3.2), energy=0.7, rng=6.0, color=WARM, specular=0.0, fog=0.0)
+    R.light("Moon_West", (X0 - 3.0, 5.0, 5.5), kind="spot", fwd=(1.0, 0.0, -0.75), angle=38, energy=3.2, rng=12.0,
+            shadow=True, color=(0.55, 0.66, 1.0), specular=0.4, fog=1.6)
+    R.probe("Probe_library", (X0, Y0, 0.0), (X1, Y1, H))
+    R.dust((X0 + 0.8, Y0 + 0.8, 0.3), (X1 - 0.8, Y1 - 0.8, H - 0.4))
     for name, p, f in (("NpcSpot_library_reading", (-13.5, 2.0, 0.45), (0.57, -0.82, 0)),
                        ("NpcSpot_library_reading_b", (-11.0, 2.0, 0.45), (-0.57, -0.82, 0))):
         R.marker("Anchors", name, p, f, seated=True)
