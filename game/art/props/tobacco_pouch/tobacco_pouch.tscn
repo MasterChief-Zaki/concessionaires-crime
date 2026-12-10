@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/props/tobacco_pouch/tobacco_pouch.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Shape_body"]
+size = Vector3(0.1347, 0.0303, 0.1026)
+
+[node name="TobaccoPouch" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0034, 0.0151, 0.0053)
+shape = SubResource("Shape_body")

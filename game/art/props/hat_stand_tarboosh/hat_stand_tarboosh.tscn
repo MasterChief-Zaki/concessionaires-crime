@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/props/hat_stand_tarboosh/hat_stand_tarboosh.glb" id="1_model"]
+
+[sub_resource type="CylinderShape3D" id="Shape_body"]
+height = 1.9543
+radius = 0.3135
+
+[node name="HatStandTarboosh" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0850, 0.9772, -0.0000)
+shape = SubResource("Shape_body")
