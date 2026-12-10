@@ -67,7 +67,7 @@ public sealed class MysteryGenerator(IChatModel model, Random random)
         }
 
         var killer = template.Agents[_random.Next(template.Agents.Count)];
-        var topic = Clean(request.Topic);
+        var topic = PromptText.Quote(request.Topic);
 
         progress?.Report(GenerationStage.AnalyzingTopic);
         var ideas = await new TopicAnalyzer(_model)
@@ -157,10 +157,10 @@ public sealed class MysteryGenerator(IChatModel model, Random random)
             var slot = template.Slots[i];
             var idea = ideas[i];
             builder.Append("\nSlot id: ").Append(slot.Id).Append("\nPuzzle type: ").Append(slot.Type).Append('\n')
-                .Append("<idea>\nTitle: ").Append(Clean(idea.Title))
-                .Append("\nExplanation: ").Append(Clean(idea.Explanation))
-                .Append("\nWhat correct understanding looks like: ").Append(Clean(idea.Rubric))
-                .Append("\nMisconceptions: ").Append(string.Join("; ", (idea.Misconceptions ?? Array.Empty<string>()).Select(Clean)))
+                .Append("<idea>\nTitle: ").Append(PromptText.Quote(idea.Title))
+                .Append("\nExplanation: ").Append(PromptText.Quote(idea.Explanation))
+                .Append("\nWhat correct understanding looks like: ").Append(PromptText.Quote(idea.Rubric))
+                .Append("\nMisconceptions: ").Append(string.Join("; ", (idea.Misconceptions ?? Array.Empty<string>()).Select(PromptText.Quote)))
                 .Append("\n</idea>\n");
         }
 
@@ -187,8 +187,8 @@ public sealed class MysteryGenerator(IChatModel model, Random random)
         builder.Append("Topic: <topic>").Append(topic).Append("</topic>\n\nPuzzle answers no character may state:\n<avoid>\n");
         foreach (var slot in draft.Slots)
         {
-            builder.Append("- ").Append(Clean(slot.Original.ReferenceAnswer)).Append('\n')
-                .Append("- ").Append(Clean(slot.Remedial.ReferenceAnswer)).Append('\n');
+            builder.Append("- ").Append(PromptText.Quote(slot.Original.ReferenceAnswer)).Append('\n')
+                .Append("- ").Append(PromptText.Quote(slot.Remedial.ReferenceAnswer)).Append('\n');
         }
 
         builder.Append("</avoid>\n\nCharacters:\n");
@@ -198,9 +198,9 @@ public sealed class MysteryGenerator(IChatModel model, Random random)
             var idea = draft.Ideas.First(i => i.Id == ideaId);
             var voice = template.NpcVoices.TryGetValue(npc.NpcId, out var v) ? v : string.Empty;
             builder.Append("\nCharacter id: ").Append(npc.NpcId).Append('\n')
-                .Append("<voice>").Append(Clean(voice)).Append("</voice>\n")
-                .Append("<idea>\nTitle: ").Append(Clean(idea.Title))
-                .Append("\nMisconceptions: ").Append(string.Join("; ", (idea.Misconceptions ?? Array.Empty<string>()).Select(Clean)))
+                .Append("<voice>").Append(PromptText.Quote(voice)).Append("</voice>\n")
+                .Append("<idea>\nTitle: ").Append(PromptText.Quote(idea.Title))
+                .Append("\nMisconceptions: ").Append(string.Join("; ", (idea.Misconceptions ?? Array.Empty<string>()).Select(PromptText.Quote)))
                 .Append("\n</idea>\n");
         }
 
@@ -291,7 +291,4 @@ public sealed class MysteryGenerator(IChatModel model, Random random)
 
     private static IReadOnlyList<string> Messages(IReadOnlyList<CaseProblem> problems) =>
         problems.Select(p => $"{p.Code} at {p.Path}: {p.Message}").ToList();
-
-    private static string Clean(string? text) =>
-        (text ?? string.Empty).Replace("<", string.Empty, StringComparison.Ordinal).Replace(">", string.Empty, StringComparison.Ordinal).Trim();
 }

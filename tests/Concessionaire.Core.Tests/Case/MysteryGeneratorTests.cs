@@ -244,8 +244,8 @@ public class MysteryGeneratorTests
             .GenerateAsync(new CaseRequest("Tides<b>", "fr", "Hana"), template, null, CancellationToken.None);
 
         Assert.All(model.Requests, r => Assert.Contains("French", AllText(r)));
-        Assert.Contains("<topic>Tidesb</topic>", AllText(model.Requests[1]));
-        Assert.Contains("<topic>Tidesb</topic>", AllText(model.Requests[2]));
+        Assert.Contains("<topic>Tides\uFF1Cb\uFF1E</topic>", AllText(model.Requests[1]));
+        Assert.Contains("<topic>Tides\uFF1Cb\uFF1E</topic>", AllText(model.Requests[2]));
     }
 
     [Fact]
