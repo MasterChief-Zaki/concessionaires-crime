@@ -98,14 +98,19 @@ public sealed class AgentRunner : IDisposable
 
     /// <summary>
     /// Records a delivered message and enqueues a stimulus if it calls for a response.
-    /// Passes and observations are only remembered.
+    /// Passes and observations are only remembered; another actor's observations are ignored.
     /// </summary>
     public void Notify(string agentId, ConversationMessage message)
     {
         ArgumentNullException.ThrowIfNull(message);
         var state = Get(agentId);
-        state.Memory.Record(message);
         var command = message.Command;
+        if (command.Payload is MessagePayload.Observe && command.To is not null && command.To != agentId)
+        {
+            return;
+        }
+
+        state.Memory.Record(message);
         if (command.SenderId == agentId || command.Payload is MessagePayload.Pass or MessagePayload.Observe)
         {
             return;

@@ -375,6 +375,7 @@ public sealed class AgentRunnerTests : IDisposable
 
         Send("player", "agent-a", MessagePayload.Observe.Overheard("npc", source, 3));
         Send("player", null, MessagePayload.Observe.Seen("npc", "test event"));
+        Send("npc", "player", MessagePayload.Observe.Seen("npc", "test other's event"));
         _seam.Pump();
         RunThoughts();
 
