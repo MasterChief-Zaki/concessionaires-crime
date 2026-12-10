@@ -21,6 +21,7 @@ boot_splash/show_image=false
 Settings="*res://scripts/Core/SettingsService.cs"
 AudioMix="*res://scripts/Audio/AudioMix.cs"
 Fader="*res://scripts/Ui/SceneFader.cs"
+Smoke="*res://scripts/Core/SmokeCheck.cs"
 DebugCapture="*res://scripts/Debug/ScreenshotRunner.cs"
 
 [display]
