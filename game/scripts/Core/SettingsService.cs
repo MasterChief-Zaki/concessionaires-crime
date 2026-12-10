@@ -1,6 +1,7 @@
 using System;
 using Concessionaire.Core.Localization;
 using Concessionaire.Core.Settings;
+using Concessionaire.Game.Audio;
 using Concessionaire.Game.Ui;
 using Godot;
 using CoreWindowMode = Concessionaire.Core.Settings.WindowMode;
@@ -98,9 +99,7 @@ public partial class SettingsService : Node
             UiTheme.Apply(Locales.Resolve(settings.Locale));
         }
 
-        var master = AudioServer.GetBusIndex("Master");
-        AudioServer.SetBusMute(master, settings.MasterVolume <= 0.001f);
-        AudioServer.SetBusVolumeDb(master, (float)Mathf.LinearToDb(Mathf.Max(settings.MasterVolume, 0.0001f)));
+        AudioMix.ApplyMasterVolume(settings.MasterVolume);
 
         if (previous is null || previous.WindowMode != settings.WindowMode)
         {
