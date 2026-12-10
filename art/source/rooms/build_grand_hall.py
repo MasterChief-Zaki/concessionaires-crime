@@ -39,7 +39,6 @@ SF0, SF1 = 1.95, 3.25  # return flight x range
 STAIR_Y0, STAIR_Y1 = 11.1, 15.6
 TOP_Y0 = 10.0
 WARM_WHITE = (1.0, 0.76, 0.5)  # incandescent, about 2700 K
-MOON = (0.55, 0.66, 1.0)
 
 R = K.Room("grand_hall", "GrandHall")
 
@@ -496,13 +495,17 @@ def steps(m: Mesh, run: Mesh, x0: float, x1: float, y_start: float, z_start: flo
         if k < count:
             xc, hw = (x0 + x1) / 2, runner_w / 2
             ta, tb = sorted((y_a, y_b))
+            # The runner texture is twice as long as it is wide (u spans the runner's width, the
+            # borders at its edges): one v unit is two widths, so the damask keeps its shape.
+            f = 0.5 / runner_w
+            v0 = k * (TREAD + RISE) * f
             run.face([(xc - hw, ta, z_top + 0.004), (xc + hw, ta, z_top + 0.004), (xc + hw, tb, z_top + 0.004),
                       (xc - hw, tb, z_top + 0.004)], "M_Runner", facing=Z,
-                     uvs=[(0, k * 0.47), (1, k * 0.47), (1, k * 0.47 + 0.3), (0, k * 0.47 + 0.3)])
+                     uvs=[(0, v0), (1, v0), (1, v0 + TREAD * f), (0, v0 + TREAD * f)])
             fy = y_a - direction * 0.035 - direction * 0.004
             run.face([(xc - hw, fy, z_top - RISE), (xc + hw, fy, z_top - RISE), (xc + hw, fy, z_top + 0.004),
                       (xc - hw, fy, z_top + 0.004)], "M_Runner", facing=(0, -direction, 0),
-                     uvs=[(0, k * 0.47 - 0.17), (1, k * 0.47 - 0.17), (1, k * 0.47), (0, k * 0.47)])
+                     uvs=[(0, v0 - RISE * f), (1, v0 - RISE * f), (1, v0), (0, v0)])
             rods.cylinder((xc - hw - 0.04, y_a + direction * 0.02, z_top + 0.012),
                           (xc + hw + 0.04, y_a + direction * 0.02, z_top + 0.012), 0.008, "M_Brass", segs=6)
 
@@ -545,8 +548,10 @@ def stair() -> None:
     m.box((-ARC_IN, STAIR_Y1, 0.0), (ARC_IN, Y1, 2.7), "M_MarbleDark", skip=("-z", "+z"))
     m.face([(-ARC_IN, STAIR_Y1, 2.7), (ARC_IN, STAIR_Y1, 2.7), (ARC_IN, Y1, 2.7), (-ARC_IN, Y1, 2.7)], "M_MarbleWhite",
            facing=Z)
-    run.face([(-1.6, STAIR_Y1 + 0.3, 2.704), (1.6, STAIR_Y1 + 0.3, 2.704), (1.6, Y1 - 0.35, 2.704),
-              (-1.6, Y1 - 0.35, 2.704)], "M_Runner", facing=Z, uvs=[(0, 0), (3.2, 0), (3.2, 1.6), (0, 1.6)])
+    # The centre runner carries on across the landing, at the flight's width.
+    lv = (Y1 - 0.35 - STAIR_Y1 - 0.3) * 0.5 / 1.7
+    run.face([(-0.85, STAIR_Y1 + 0.3, 2.704), (0.85, STAIR_Y1 + 0.3, 2.704), (0.85, Y1 - 0.35, 2.704),
+              (-0.85, Y1 - 0.35, 2.704)], "M_Runner", facing=Z, uvs=[(0, 0), (1, 0), (1, lv), (0, lv)])
     R.solid((-ARC_IN, STAIR_Y1, 0.0), (ARC_IN, Y1, 2.7))
     for side in (-1, 1):
         x = side * ARC_IN
@@ -686,47 +691,33 @@ def service_lobby() -> None:
     dark.face([(lx1 + 0.24, 15.0, 0), (lx1 + 0.24, 16.2, 0), (lx1 + 0.24, 16.2, 2.6), (lx1 + 0.24, 15.0, 2.6)], "M_Void",
               facing=(-1, 0, 0))
     dark.finish()
-    R.light("Lobby_Bulb", (8.3, 15.5, 2.3), energy=1.4, rng=5.0, color=(1.0, 0.78, 0.5))
+    R.light("Lobby_Bulb", (8.3, 15.5, 2.3), energy=2.6, rng=5.5, color=(1.0, 0.78, 0.5), shadow=True,
+            attenuation=1.4)
     R.slot("serving_trolley", (8.9, 14.85, 0.0), fwd=(-1, 0, 0))
 
 
 # ====================================================================== furniture
 def prologue_furniture() -> None:
-    tables = Mesh("Hall_DinnerTables")
+    """The prologue dinner: four clothed round tables of four gilt ballroom chairs (kit), the
+    buffet sideboard (kit) against the east aisle wall, overhearing zones and the stair gate."""
     for key, ((cx, cy), seats) in L.PROLOGUE_TABLES.items():
-        K.table_round(tables, (cx, cy), 0.48, 0.75)
-        K.table_round(tables, (cx, cy), 0.48, 0.75, cloth=True)
+        R.slot("dinner_table_clothed", (cx, cy, 0.0), front=(0, -1))
         R.solid((cx - 0.55, cy - 0.55, 0), (cx + 0.55, cy + 0.55, 0.77))
         for k in range(seats):
             a = math.pi / 4 + k * 2 * math.pi / seats
             px, py = cx + 0.74 * math.cos(a), cy + 0.74 * math.sin(a)
             face = a + math.pi
-            chair = Mesh(f"Chair_{key}_{'abcd'[k]}")
-            K.chair_gilt(chair, (px, py), face)
-            chair.finish()
+            R.slot("ballroom_chair", (px, py, 0.0), front=(math.cos(face), math.sin(face)))
             R.solid((px - 0.22, py - 0.22, 0), (px + 0.22, py + 0.22, 0.95))
             R.marker("Prologue", f"NpcSeat_{key}_{'abcd'[k]}", (px, py, 0.45), (math.cos(face), math.sin(face), 0))
             R.slot("crystal_glass", (cx + 0.3 * math.cos(a), cy + 0.3 * math.sin(a), 0.762))
-    tables.finish()
-    # Buffet sideboard against the east aisle wall, between the pilasters.
+    # Buffet sideboard against the east aisle wall, between the pilasters (kit; origin at its back).
     bx, by = L.PROLOGUE_BUFFET
-    b = Mesh("Hall_Buffet")
-    x0, x1 = bx, X1 - 0.02
-    b.box((x0 + 0.02, by - 1.15, 0.12), (x1, by + 1.15, 0.88), "M_WoodWarm")
-    for yy in (by - 1.1, by - 0.4, by + 0.4, by + 1.1):
-        b.box((x0, yy - 0.05, 0.0), (x0 + 0.08, yy + 0.05, 0.12), "M_WoodWarm")
-    for k in range(3):
-        y0_ = by - 1.05 + k * 0.72
-        b.box((x0, y0_, 0.2), (x0 + 0.02, y0_ + 0.66, 0.8), "M_Wood")
-        b.lathe([(0.0, 0.0), (0.02, 0.0), (0.02, 0.012), (0.0, 0.02)], (x0 - 0.002, y0_ + 0.33, 0.62), "M_Brass",
-                segs=8, axis="x")
-    b.box((x0 - 0.03, by - 1.2, 0.88), (x1, by + 1.2, 0.92), "M_MarbleWhite")
-    b.face([(x0 + 0.05, by - 1.1, 0.922), (x1 - 0.05, by - 1.1, 0.922), (x1 - 0.05, by + 1.1, 0.922),
-            (x0 + 0.05, by + 1.1, 0.922)], "M_Linen", facing=Z)
-    b.finish()
+    x0 = bx
+    R.slot("buffet_sideboard", (X1 - 0.01, by, 0.0), front=(-1, 0))
     R.solid((x0 - 0.03, by - 1.2, 0), (X1, by + 1.2, 0.95))
     for k, yy in enumerate((by - 0.8, by - 0.5, by - 0.2, by + 0.2, by + 0.5, by + 0.8)):
-        R.slot("crystal_glass", (x0 + 0.22, yy, 0.924))
+        R.slot("crystal_glass", (X1 - 0.3, yy, 0.92))
     R.slot("serving_trolley", (X1 - 0.3, by - 1.75, 0.0), fwd=(-1, 0, 0))
     for k, (px, py) in enumerate(((5.35, by - 0.75), (5.2, by), (5.35, by + 0.75), (5.55, by + 1.45))):
         R.marker("Prologue", f"NpcStand_buffet_{'abcd'[k]}", (px, py, 0.0), (1, 0, 0))
@@ -741,80 +732,21 @@ def prologue_furniture() -> None:
     R.marker("Prologue", "PlayerStart_prologue", (sx, sy, 0.0), (-1, 0, 0))
 
 
-def camel_sofa(m: Mesh, cx: float, cy: float) -> None:
-    """Camel-back sofa against the west wall, facing east: carved warm frame, gold silk."""
-    x0, x1 = cx - 0.42, cx + 0.42
-    y0, y1 = cy - 0.95, cy + 0.95
-    m.box((x0 + 0.08, y0 + 0.05, 0.18), (x1, y1 - 0.05, 0.42), "M_Upholstery")
-    m.box((x0 + 0.18, y0 + 0.12, 0.42), (x1 - 0.02, y1 - 0.12, 0.5), "M_Upholstery")
-    m.box((x0 + 0.08, y0 + 0.03, 0.12), (x1 + 0.02, y1 - 0.03, 0.2), "M_WoodWarm")
-    n = 16
-    prof = []
-    for i in range(n + 1):
-        t = i / n
-        y = y0 + 0.08 + (y1 - y0 - 0.16) * t
-        hump = 0.32 * math.exp(-((t - 0.5) / 0.22) ** 2) + 0.12 * math.exp(-((t - 0.15) / 0.12) ** 2) + \
-            0.12 * math.exp(-((t - 0.85) / 0.12) ** 2)
-        prof.append((y, 0.62 + hump))
-    for (ya, za), (yb, zb) in zip(prof, prof[1:]):
-        m.face([(x0, ya, 0.42), (x0, yb, 0.42), (x0, yb, zb), (x0, ya, za)], "M_WoodWarm", facing=(-1, 0, 0))
-        m.face([(x0 + 0.16, ya, 0.48), (x0 + 0.16, yb, 0.48), (x0 + 0.12, yb, zb - 0.03), (x0 + 0.12, ya, za - 0.03)],
-               "M_Upholstery", facing=(1, 0, 0.3))
-        m.face([(x0, ya, za), (x0, yb, zb), (x0 + 0.12, yb, zb - 0.03), (x0 + 0.12, ya, za - 0.03)], "M_WoodWarm",
-               facing=Z)
-    for y in (y0, y1):
-        s = 1 if y == y0 else -1
-        m.box((x0, min(y, y + s * 0.1), 0.2), (x1, max(y, y + s * 0.1), 0.66), "M_Upholstery")
-        m.cylinder((x0 + 0.05, y + s * 0.05, 0.66), (x1 + 0.02, y + s * 0.05, 0.66), 0.07, "M_WoodWarm", segs=10)
-    for x in (x0 + 0.1, x1 - 0.04):
-        for y in (y0 + 0.08, y1 - 0.08):
-            m.cylinder((x, y, 0.0), (x, y, 0.14), 0.03, "M_WoodWarm", segs=8)
-    R.solid((x0, y0, 0), (x1, y1, 0.75))
-
-
-def bergere(m: Mesh, cx: float, cy: float, facing: float) -> None:
-    fx, fy = math.cos(facing), math.sin(facing)
-    sx, sy = -fy, fx
-
-    def P(u, v, z):
-        return Vector((cx + sx * u + fx * v, cy + sy * u + fy * v, z))
-
-    seat = [P(-0.33, -0.3, 0.2), P(0.33, -0.3, 0.2), P(0.33, 0.32, 0.2), P(-0.33, 0.32, 0.2)]
-    m.prism(seat, Z, 0.24, "M_Upholstery")
-    back = [P(-0.33, -0.36, 0.44), P(0.33, -0.36, 0.44), P(0.3, -0.33, 0.95), P(0.0, -0.32, 1.02),
-            P(-0.3, -0.33, 0.95)]
-    m.prism(back, Vector((fx, fy, 0)), 0.1, "M_Upholstery", side_m="M_WoodWarm")
-    for u in (-0.36, 0.3):
-        m.box(P(u, -0.3, 0.2), P(u + 0.06, 0.3, 0.62), "M_Upholstery")
-        m.box(P(u - 0.01, -0.3, 0.62), P(u + 0.07, 0.34, 0.66), "M_WoodWarm")
-    for u in (-0.3, 0.3):
-        for v in (-0.26, 0.28):
-            m.cylinder(P(u, v, 0.0), P(u, v, 0.2), 0.025, "M_WoodWarm", segs=8)
-    c = Vector((cx, cy, 0))
-    R.solid(c - Vector((0.4, 0.4, 0)), c + Vector((0.4, 0.4, 0.9)))
-
-
 def lounge() -> None:
-    """Lounge nook in the south-west aisle bay: camel sofa, two bergeres, a low tea table,
-    gramophone and telephone. Out of the waitress's way."""
-    m = Mesh("Hall_Lounge")
-    camel_sofa(m, -6.0, 1.8)
-    bergere(m, -4.35, 0.85, math.radians(160))
-    bergere(m, -4.35, 2.75, math.radians(200))
-    m.box((-5.35, 1.35, 0.4), (-4.95, 2.25, 0.44), "M_WoodWarm")
-    m.box((-5.32, 1.38, 0.0), (-4.98, 2.22, 0.06), "M_WoodWarm")
-    for x in (-5.3, -5.0):
-        for y in (1.4, 2.2):
-            m.cylinder((x, y, 0.06), (x, y, 0.4), 0.018, "M_WoodWarm", segs=6)
-    m.face([(-5.3, 1.45, 0.442), (-5.0, 1.45, 0.442), (-5.0, 2.15, 0.442), (-5.3, 2.15, 0.442)], "M_MarbleWhite",
-           facing=Z)
-    m.finish()
+    """Lounge nook in the south-west aisle bay: camel sofa, two bergeres and a marble-topped tea
+    table (kit), gramophone and telephone. Out of the waitress's way."""
+    R.slot("camel_sofa", (-6.0, 1.8, 0.0), front=(1, 0))
+    R.solid((-6.42, 0.85, 0), (-5.58, 2.75, 0.75))
+    for x, y, yaw in ((-4.35, 0.85, 160), (-4.35, 2.75, 200)):
+        R.slot("bergere", (x, y, 0.0), front=(math.cos(math.radians(yaw)), math.sin(math.radians(yaw))))
+        R.solid((x - 0.4, y - 0.4, 0), (x + 0.4, y + 0.4, 0.9))
+    R.slot("tea_table_marble", (-5.15, 1.8, 0.0), front=(1, 0))
     R.solid((-5.35, 1.35, 0), (-4.95, 2.25, 0.45))
     R.slot("rug", (-5.15, 1.8, 0.0))
     R.slot("gramophone", (-6.1, 3.2, 0.0), fwd=(-1, 0, 0))
-    R.slot("marble_side_table", (-6.1, 0.4, 0.0), fwd=(-1, 0, 0))
-    R.slot("rotary_telephone", (-6.1, 0.4, 0.645), fwd=(-1, 0.4, 0))
-    R.slot("book_stack", (-5.15, 1.95, 0.444))
+    R.slot("tripod_table", (-6.05, 0.4, 0.0))
+    R.slot("rotary_telephone", (-6.05, 0.4, 0.645), fwd=(-1, 0.4, 0))
+    R.slot("book_stack", (-5.15, 1.95, 0.445))
     for k, (x, y, yaw) in enumerate(((-6.0, 1.3, 0), (-6.0, 2.3, 0), (-4.35, 0.85, 160), (-4.35, 2.75, 200))):
         R.marker("Prologue", f"FillerSpot_lounge_{'abcd'[k]}", (x, y, 0.45),
                  (math.cos(math.radians(yaw)), math.sin(math.radians(yaw)), 0))
@@ -834,69 +766,72 @@ def dressing() -> None:
             R.light(name, (x, y, hook - 0.75 * scale), energy=energy, rng=rng, shadow=shadow, color=WARM_WHITE,
                     size=0.15, fog=fog)
 
-    # Light budget: about 25 lights in the hall, two casting shadows; only the nave lamps feed
-    # the volumetric haze. The other fixtures glow (emissive) and borrow their neighbours' light.
+    # Light budget, after the menu: one strong cold key (the street lamps on the Nile road,
+    # through the rain on the great window, down the stair) against deep shadow, with a few
+    # warm pools: the great lantern, a lamp over each dinner table, two sconces a side. No fill:
+    # the aisles, the gallery and the ceiling fall away into the dark. Unlit fixtures still glow.
     cx, cy = (LANTERN[0] + LANTERN[2]) / 2, (LANTERN[1] + LANTERN[3]) / 2
-    pendant(cx, cy, LANTERN_TOP - 0.2, 6.7, 1.7, "Pendant_Lantern", 9.0, 14.0, True)
+    pendant(cx, cy, LANTERN_TOP - 0.2, 6.7, 1.7, "Pendant_Lantern", 4.0, 11.0, True)
     for key, ((tx, ty), _) in L.PROLOGUE_TABLES.items():
-        pendant(tx, ty, H - 0.32, 6.0, 1.0, f"Pendant_{key}", 3.5, 7.0)
-    pendant(0.0, 16.8, H - 0.32, 6.9, 1.3, "Pendant_Landing", 5.0, 9.0, True, fog=0.0)
+        pendant(tx, ty, H - 0.32, 6.0, 1.0, f"Pendant_{key}", 0.0)
+        # The pool on the cloth: a warm cone from the pendant, falling off fast.
+        R.light(f"Pool_{key}", (tx, ty, 5.1), kind="spot", fwd=(0, 0, -1), angle=24.0, energy=9.0, rng=7.0,
+                color=WARM_WHITE, size=0.15, fog=0.35, attenuation=1.6)
+    pendant(0.0, 16.8, H - 0.32, 6.9, 1.3, "Pendant_Landing", 0.0)
     for side in (-1, 1):
         for i, (a, b) in enumerate(zip([Y0] + COLS_Y, COLS_Y + [Y1])):
             x = side * (ARC_OUT + X1) / 2
-            lit = i % 2 == 0
             pendant(x, (a + b) / 2, CROWN, CROWN - 0.05, 0.75, f"Pendant_aisle_{'w' if side < 0 else 'e'}_{a:.0f}",
-                    3.2 if lit else 0.0, 7.5, fog=0.0)
+                    1.4 if i == 2 else 0.0, 5.0, fog=0.0)
     for a, b in ((-ARC_IN, -1.2), (-1.2, 1.2), (1.2, ARC_IN)):
         centre = a < 0 < b
         pendant((a + b) / 2, (Y0 + NAR_Y) / 2, CROWN, CROWN - 0.05, 0.75, f"Pendant_narthex_{(a + b) / 2:.0f}",
-                3.0 if centre else 0.0, 7.0, fog=0.0)
+                1.6 if centre else 0.0, 5.5, fog=0.0)
     rods.finish()
 
     def sconce(pos, normal, name, energy=0.0):
         p = Vector(pos)
         nrm = Vector(normal)
         R.slot("milk_glass_sconce", p, fwd=-nrm, lamp=True)
+        # Old lamps smoke the wall above them.
+        R.decal("decal_soot.png", p + Z * 0.55, nrm, (0.6, 1.1), depth=0.6, alpha=0.8 if energy > 0 else 0.55)
         if energy > 0:
-            R.light(name, p + nrm * 0.35 + Z * 0.15, energy=energy, rng=4.5, color=WARM_WHITE, size=0.08, fog=0.0)
+            # Inside the glass, so its highlight on the polished pilaster is the lamp's own.
+            R.light(name, p + nrm * 0.22 + Z * 0.21, energy=energy, rng=4.0, color=WARM_WHITE, size=0.08, fog=0.0,
+                    attenuation=1.6)
 
     for side in (-1, 1):
         x = side * (X1 - 0.12)
         for y in COLS_Y:
-            sconce((x, y, 2.2), (-side, 0, 0), f"Sconce_{'w' if side < 0 else 'e'}_{y:.0f}",
-                   0.6 if y in (7.2, 14.4) else 0.0)
+            lit = (3.6, 10.8) if side < 0 else (7.2, 14.4)  # west: the lounge and the smoking-room door
+            sconce((x, y, 2.2), (-side, 0, 0), f"Sconce_{'w' if side < 0 else 'e'}_{y:.0f}", 1.1 if y in lit else 0.0)
         for y in COLS_Y:
-            sconce((side * (X1 - 0.12), y, GZ + 1.75), (-side, 0, 0), f"Sconce_gallery_{'w' if side < 0 else 'e'}_{y:.0f}")
+            sconce((side * (X1 - 0.12), y, GZ + 1.75), (-side, 0, 0), f"Sconce_gallery_{'w' if side < 0 else 'e'}_{y:.0f}",
+                   0.8 if y in lit else 0.0)
     for x in (-1.7, 1.7):
         sconce((x, Y0, 2.2), (0, 1, 0), f"Sconce_narthex_{x:.0f}")
-    # Gallery and ceiling fill: the warm haze the milk glass throws up into the coffers.
-    for side in (-1, 1):
-        for y in (5.0, 13.0):
-            R.light(f"Fill_gallery_{'w' if side < 0 else 'e'}_{y:.0f}", (side * 5.0, y, GZ + 2.6), energy=1.4, rng=7.0,
-                    color=WARM_WHITE, specular=0.0, fog=0.0)
-    for y in (4.0, 13.0):
-        R.light(f"Fill_ceiling_{y:.0f}", (0.0, y, H - 1.0), energy=0.8, rng=7.5, color=WARM_WHITE, specular=0.0,
-                fog=0.0)
-    R.light("Window_Dusk", (0.0, Y1 - 0.6, 5.5), color=(0.45, 0.55, 0.85), energy=0.35, rng=9.0, specular=0.2,
-            fog=0.0)
-    # Moonlight through the Nile window: a cold shaft through the mashrabiya head, down the stair.
-    moon_at, moon_to = Vector((7.5, Y1 + 5.0, 11.0)), Vector((-2.6, 13.2, 0.0))
-    R.light("Moon_Nile", tuple(moon_at), kind="spot", fwd=tuple((moon_to - moon_at).normalized()), angle=14.0,
-            energy=90.0, rng=26.0, shadow=True, color=MOON, fog=2.0, specular=0.5)
+    # The night at the window: a faint storm-grey glow off the wet glass.
+    R.light("Window_Storm", (0.0, Y1 - 0.4, 4.0), color=(0.5, 0.58, 0.72), energy=0.3, rng=8.0, specular=0.3,
+            fog=0.2)
+    # The cold key: street lamps on the Nile road below the villa, their light thrown up through
+    # the rain on the great window and down across the landing and stair. Rain on the glass
+    # breaks it up (projector).
+    key_at, key_to = Vector((3.5, Y1 + 7.0, 8.0)), Vector((-0.8, 12.5, 2.7))
+    R.light("Street_Nile", tuple(key_at), kind="spot", fwd=tuple((key_to - key_at).normalized()), angle=12.0,
+            energy=38.0, rng=26.0, shadow=True, color=(0.62, 0.72, 0.95), fog=1.6, specular=0.6,
+            projector="rain_projector.png", attenuation=1.0)
     # Reflections and dust for the whole hall volume.
     R.probe("Probe_nave", (X0, Y0, 0.0), (X1, Y1, GZ))
     R.probe("Probe_gallery", (X0, Y0, GZ), (X1, Y1, H))
     R.dust((-3.2, 2.0, 0.3), (3.2, 17.5, 8.0))
+    grime()
 
-    # The wrought-iron station clock over the central narthex arch, facing up the hall.
-    R.slot("station_clock", (0.0, NAR_Y + 0.2, GZ - 0.12), fwd=(0, -1, 0))
     # Plants in relief-carved planters (kit), out of the walking lines.
     for p in ((-1.75, 0.5), (1.75, 0.5), (-6.0, 17.45), (6.0, 17.45)):
         R.slot("rubber_plant", (*p, 0.0))
     for x in (-2.95, 2.95):
         R.slot("rubber_plant", (x, Y1 - 0.45, 2.7))
-    # Luggage in the narthex corner, hat stand by the vestibule door.
-    R.slot("luggage_cart", (2.65, 1.25, 0.0), fwd=(-0.3, -1, 0))
+    # A guest's cases in the narthex corner, hat stand by the vestibule door.
     R.slot("suitcase_large", (3.0, 0.35, 0.0), fwd=(0, -1, 0))
     R.slot("suitcase_medium", (2.25, 0.35, 0.0), fwd=(0.2, -1, 0))
     R.slot("suitcase_small", (-4.5, 3.25, 0.0), fwd=(1, 0.3, 0))
@@ -951,6 +886,22 @@ def dressing() -> None:
             R.marker("Doors", f"Door_{d.key}", (d.at[0], d.at[1], z), (1, 0, 0) if d.axis == "y" else (0, 1, 0),
                      cells=f"{L.cell_of(d.a)}|{L.cell_of(d.b)}", lockable=d.lockable, locked=not d.open, open=d.open,
                      width=d.width)
+
+
+def grime() -> None:
+    """Decals: damp come through high on the outer walls, grime banked in the corners, and the
+    floor scuffed dull where the traffic turns (door thresholds, the buffet, the stair foot)."""
+    for pos, nrm, size in (((X0, 3.0, 4.4), (1, 0, 0), (1.6, 1.3)), ((X0, 13.8, 7.6), (1, 0, 0), (2.2, 1.6)),
+                           ((X1, 10.0, 7.9), (-1, 0, 0), (1.8, 1.4)), ((X1, 2.6, 4.2), (-1, 0, 0), (1.2, 1.0)),
+                           ((-4.6, Y1, 8.1), (0, -1, 0), (2.4, 1.5)), ((4.9, Y0, 4.5), (0, 1, 0), (1.4, 1.1))):
+        R.decal("decal_damp.png", pos, nrm, size, depth=0.3, alpha=0.9)
+    for pos, nrm in (((X0, 0.5, 0.5), (1, 0, 0)), ((X1, 0.5, 0.5), (-1, 0, 0)), ((X0, 17.5, 0.5), (1, 0, 0)),
+                     ((X1, 17.4, 0.5), (-1, 0, 0)), ((X0, 10.8, GZ + 0.45), (1, 0, 0)),
+                     ((X1, 3.6, GZ + 0.45), (-1, 0, 0))):
+        R.decal("decal_grime.png", pos, nrm, (1.4, 1.0), depth=0.3, alpha=0.8)
+    for pos, size in (((0.0, 0.9, 0.0), (2.2, 1.6)), ((5.1, 9.0, 0.0), (1.6, 3.0)), ((0.0, 10.5, 0.0), (3.0, 1.4)),
+                      ((5.9, 15.6, 0.0), (1.5, 1.8)), ((-5.9, 5.4, 0.0), (1.4, 2.0)), ((0.0, 7.2, 0.0), (2.0, 2.4))):
+        R.decal("decal_scuff.png", pos, (0, 0, 1), size, depth=0.2, alpha=0.7, up=(0, 1, 0))
 
 
 def occluders() -> None:
