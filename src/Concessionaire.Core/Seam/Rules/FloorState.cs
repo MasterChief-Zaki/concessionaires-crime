@@ -52,6 +52,17 @@ public sealed class FloorState
         return command.Payload is MessagePayload.Pass || AgentTurns < MaxAgentTurns ? null : TurnLimit;
     }
 
+    /// <summary>
+    /// Opens a fresh exchange as a player turn would, without a message: clears the addressed
+    /// party and the agent turn count. For scenes the player only overhears, where a director
+    /// opens each scripted exchange in the player's place.
+    /// </summary>
+    public void Restart()
+    {
+        AddressedParty = null;
+        AgentTurns = 0;
+    }
+
     /// <summary>Advances the floor for a committed message.</summary>
     public void Record(ConversationMessage message)
     {

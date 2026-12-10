@@ -157,6 +157,22 @@ public class SeamRuleTests
     }
 
     [Fact]
+    public void RestartOpensAFreshExchangeWithoutAPlayerMessage()
+    {
+        var floor = new FloorState("player", maxAgentTurns: 1);
+        floor.Record(Message(Command("a", "b")));
+        Assert.Equal(RejectionCode.NotYourTurn, floor.Check(Command("c"))!.Code);
+        floor.Record(Message(Command("b")));
+        Assert.Equal(RejectionCode.TurnLimitReached, floor.Check(Command("c"))!.Code);
+
+        floor.Restart();
+
+        Assert.Null(floor.AddressedParty);
+        Assert.Equal(0, floor.AgentTurns);
+        Assert.Null(floor.Check(Command("c")));
+    }
+
+    [Fact]
     public void FloorRuleTracksCommitsAndRevalidatesQueuedSends()
     {
         var floor = new FloorState("player", maxAgentTurns: 1);
