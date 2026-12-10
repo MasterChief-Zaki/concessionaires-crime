@@ -53,10 +53,13 @@ public sealed class InvestigationSession : IDisposable
     private readonly List<string> _members = [];
     private readonly EvidenceLog _evidence;
     private readonly CancellationTokenSource _stopping = new();
+    private const int MaxClosingPumps = 8;
+
     private readonly double _tickSeconds;
     private readonly Action<string> _log;
     private string _locale;
     private bool _accusing;
+    private bool _ended;
     private double _sinceTick;
 
     /// <param name="c">The generated case.</param>
@@ -109,7 +112,20 @@ public sealed class InvestigationSession : IDisposable
             _progress.Add(slot.SlotId, new SlotProgress());
         }
 
+        foreach (var (slotId, evidenceId) in compiled.EvidenceBySlot)
+        {
+            if (pieces.All(p => p.Id != evidenceId))
+            {
+                throw new ArgumentException($"Slot '{slotId}' reveals '{evidenceId}', which is not evidence in this run.", nameof(compiled));
+            }
+        }
+
         _evidence = new EvidenceLog(pieces, compiled.EvidenceBySlot, compiled.Text, c.Locale);
+        if (_evidence.Implicating(c.KillerId).Count == 0)
+        {
+            throw new ArgumentException($"No evidence implicates the killer '{c.KillerId}'.", nameof(template));
+        }
+
         World = new WorldState();
         World.Changed += OnWorldChanged;
         World.Apply(new MoveActor(new ActorId(PlayerId), HouseLocation));
@@ -188,6 +204,11 @@ public sealed class InvestigationSession : IDisposable
     {
         var slot = Slot(slotId);
         var progress = _progress[slotId];
+        if (IsClosed)
+        {
+            return Closed;
+        }
+
         if (progress.Solved)
         {
             return new AnswerResult(AnswerStatus.AlreadySolved, Error: "This lock is already open.");
@@ -226,6 +247,11 @@ public sealed class InvestigationSession : IDisposable
 
             // Back on the main thread: a cancelled or stale result changes nothing.
             linked.Token.ThrowIfCancellationRequested();
+            if (IsClosed)
+            {
+                return Closed;
+            }
+
             if (progress.Solved || progress.Version != version)
             {
                 throw new OperationCanceledException("The slot changed while the answer was judged.");
@@ -247,19 +273,28 @@ public sealed class InvestigationSession : IDisposable
 
     /// <summary>
     /// Brings an NPC into the player's conversation, opening one if there is none. The conversation is rebuilt with
-    /// its members plus the NPC; nothing happens if the NPC is already there.
+    /// its members plus the NPC, after delivering everything already said in it (static answers included); nothing
+    /// happens if the NPC is already there. Rebuilding discards any agent reply still being thought or not yet
+    /// committed, because the agents' conversation changes under it. Returns false, and does nothing, once the case
+    /// is over.
     /// </summary>
-    public void Talk(string npcId)
+    public bool Talk(string npcId)
     {
         RequireNpc(npcId);
+        if (IsClosed)
+        {
+            return false;
+        }
+
         if (CurrentConversation is not null && _members.Contains(npcId, StringComparer.Ordinal))
         {
-            return;
+            return true;
         }
 
         var members = _members.Append(npcId).ToList();
         Close();
         Open(members);
+        return true;
     }
 
     /// <summary>Ends the player's conversation, delivering what was already said.</summary>
@@ -303,6 +338,8 @@ public sealed class InvestigationSession : IDisposable
             throw new InvalidOperationException("The accusation has already been made.");
         }
 
+        ObjectDisposedException.ThrowIf(_stopping.IsCancellationRequested, this);
+
         ArgumentException.ThrowIfNullOrWhiteSpace(accusedId);
         if (!_template.Agents.Contains(accusedId, StringComparer.Ordinal))
         {
@@ -344,6 +381,7 @@ public sealed class InvestigationSession : IDisposable
 
             linked.Token.ThrowIfCancellationRequested();
             AccusationMade = true;
+            End();
             return new AccusationResult(AccusationStatus.Judged, Debrief(accusedId, verdict));
         }
         finally
@@ -359,6 +397,11 @@ public sealed class InvestigationSession : IDisposable
     public void Update(double delta)
     {
         _clock.Advance(delta);
+        if (IsClosed)
+        {
+            return;
+        }
+
         if (CurrentConversation is { } seam)
         {
             Report(seam.Pump());
@@ -380,10 +423,16 @@ public sealed class InvestigationSession : IDisposable
             return;
         }
 
+        End();
         _stopping.Cancel();
-        Runner.Dispose();
+        _stopping.Dispose();
         World.Changed -= OnWorldChanged;
     }
+
+    /// <summary>Whether the case is over: accused or disposed. Nothing more is judged, said or asked.</summary>
+    private bool IsClosed => _ended || _stopping.IsCancellationRequested;
+
+    private static AnswerResult Closed { get; } = new(AnswerStatus.Closed, Error: "The case is over.");
 
     /// <summary>The name shown for an actor: the investigator's name, an agent's profile name, else the id.</summary>
     internal string DisplayName(string actorId) =>
@@ -409,7 +458,13 @@ public sealed class InvestigationSession : IDisposable
 
     private CommandResult Send(string npcId, MessagePayload payload)
     {
-        Talk(npcId);
+        if (!Talk(npcId))
+        {
+            return new CommandResult(
+                CommandStatus.Rejected,
+                Rejection: new MessageRejection(RejectionCode.ConversationClosed, "The case is over; nobody is listening."));
+        }
+
         return CurrentConversation!.Send(new SendCommand(Guid.NewGuid(), CurrentConversation.ConversationId, PlayerId, npcId, payload));
     }
 
@@ -424,7 +479,7 @@ public sealed class InvestigationSession : IDisposable
         var seam = new ConversationSeam(
             Guid.NewGuid(),
             participants,
-            [new FloorRule(new FloorState(PlayerId)), new QuestionOnMenuRule(World, _compiled.StaticNpcs)]);
+            [new FloorRule(new FloorState(PlayerId)), new QuestionOnMenuRule(World, _compiled.StaticNpcs), new PlayerOnlyTopicRule()]);
         foreach (var id in members)
         {
             if (_statics.TryGetValue(id, out var npc))
@@ -438,6 +493,19 @@ public sealed class InvestigationSession : IDisposable
         _registry.Add(seam);
     }
 
+    /// <summary>Ends play: closes the conversation and stops the agents, so no more model calls start.</summary>
+    private void End()
+    {
+        if (_ended)
+        {
+            return;
+        }
+
+        Close();
+        _ended = true;
+        Runner.Dispose();
+    }
+
     private void Close()
     {
         if (CurrentConversation is not { } seam)
@@ -445,7 +513,25 @@ public sealed class InvestigationSession : IDisposable
             return;
         }
 
-        Report(seam.Pump());
+        // A static answer is sent while its Ask is delivered, and commits on the next pump: pump until quiet.
+        for (var i = 0; i < MaxClosingPumps; i++)
+        {
+            var before = seam.Ledger.Count;
+            Report(seam.Pump());
+            if (seam.Ledger.Count == before)
+            {
+                break;
+            }
+        }
+
+        foreach (var id in _members)
+        {
+            if (_statics.TryGetValue(id, out var npc))
+            {
+                npc.Detach(seam.ConversationId);
+            }
+        }
+
         _registry.Remove(seam.ConversationId);
         CurrentConversation = null;
         _members.Clear();
@@ -473,12 +559,13 @@ public sealed class InvestigationSession : IDisposable
             return;
         }
 
-        EvidenceFound?.Invoke(entry);
         if (_evidence.Implicating(_case.KillerId).All(e => _evidence.IsFound(e.EvidenceId)))
         {
             World.Apply(new SetFlag(CaseCompiler.KillerChainComplete));
             AgentWorld.Unlock(CaseCompiler.KillerSecretId);
         }
+
+        EvidenceFound?.Invoke(entry);
     }
 
     private DebriefData Debrief(string accusedId, AccusationVerdict verdict)
@@ -495,6 +582,21 @@ public sealed class InvestigationSession : IDisposable
             _evidence.Implicating(_case.KillerId),
             found.AsReadOnly(),
             unsolved.AsReadOnly());
+    }
+
+    /// <summary>
+    /// Generated topic questions are for the player alone: agents get no topic content and must never unlock the
+    /// player's codex.
+    /// </summary>
+    private sealed class PlayerOnlyTopicRule : IMessageRule
+    {
+        private static readonly MessageRejection PlayerOnly =
+            new(RejectionCode.QuestionNotAvailable, "Ask a question about the case from the menu.");
+
+        public MessageRejection? Validate(SendCommand command) =>
+            command.Payload is MessagePayload.Ask ask && command.SenderId != PlayerId && InvestigationAgentWorld.IsTopicId(ask.QuestionId)
+                ? PlayerOnly
+                : null;
     }
 
     /// <summary>The investigation keeps the agents in the house and has no clues for them to hand over.</summary>

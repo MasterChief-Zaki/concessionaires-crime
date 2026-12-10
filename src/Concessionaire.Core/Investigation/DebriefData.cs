@@ -36,6 +36,9 @@ public enum AnswerStatus
 
     /// <summary>The examiner could not give a verdict. It does not count as an attempt; the player may try again.</summary>
     JudgeFailed,
+
+    /// <summary>The case is over (accused or disposed). Nothing was judged.</summary>
+    Closed,
 }
 
 /// <summary>The outcome of submitting an answer. <see cref="Verdict"/> is set only when judged; <see cref="Error"/> explains a failure.</summary>

@@ -38,6 +38,9 @@ public sealed class StaticNpc : IParticipant
         _seams[seam.ConversationId] = seam;
     }
 
+    /// <summary>Forgets a conversation that has closed. Returns whether it was attached.</summary>
+    public bool Detach(Guid conversationId) => _seams.Remove(conversationId);
+
     /// <summary>
     /// The command ID of the Answer to an Ask. It is derived from the Ask's ID, so a replayed
     /// Ask yields the same Answer command and callers can query its result on the seam.

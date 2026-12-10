@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Concessionaire.Core.Agents;
+using Concessionaire.Core.Case;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Seam;
 using Concessionaire.Core.World;
@@ -59,6 +60,7 @@ public sealed class InvestigationAgentWorld : IAgentWorldView
                     menus.Add(new AgentMenu(
                         id,
                         DialogueMenu.For(definition, new ActorId(agentId), _session.World)
+                            .Where(q => !IsTopicId(q.Id))
                             .Select(q => new MenuQuestion(q.Id, _text.Resolve(q.Id, ReadingLocale)))
                             .ToArray()));
                 }
@@ -84,9 +86,17 @@ public sealed class InvestigationAgentWorld : IAgentWorldView
 
     public string? BeatText(string beatId, string locale) => null;
 
-    public string? QuestionText(string questionId) => _text.Resolve(questionId, ReadingLocale);
+    /// <summary>What agents read instead of a generated topic question or answer: they get no topic content.</summary>
+    public const string TopicStandIn = "(something unrelated to the case)";
 
-    public string? AnswerText(string questionId, string answerId) => _text.Resolve(answerId, ReadingLocale);
+    public string? QuestionText(string questionId) =>
+        IsTopicId(questionId) ? TopicStandIn : _text.Resolve(questionId, ReadingLocale);
+
+    public string? AnswerText(string questionId, string answerId) =>
+        IsTopicId(questionId) || IsTopicId(answerId) ? TopicStandIn : _text.Resolve(answerId, ReadingLocale);
+
+    /// <summary>Whether an id is generated topic content (a <c>gen.*</c> question or answer).</summary>
+    public static bool IsTopicId(string? id) => id is not null && id.StartsWith(CaseText.Prefix, StringComparison.Ordinal);
 
     public string ActorName(string actorId) => _session.DisplayName(actorId);
 

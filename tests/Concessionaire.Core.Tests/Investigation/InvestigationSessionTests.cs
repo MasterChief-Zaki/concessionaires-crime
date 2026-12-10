@@ -292,6 +292,137 @@ public sealed class InvestigationSessionTests : IDisposable
     }
 
     [Fact]
+    public void Agents_never_see_topic_content_even_in_a_group()
+    {
+        _session.Talk("gamal");
+        _session.Ask("nawal", "gen.q.nawal");
+        _session.Update(0.1);
+        _session.Update(0.1);
+
+        var scene = _session.AgentWorld.GetScene("gamal");
+        var menu = Assert.Single(scene.Menus, m => m.NpcId == "nawal");
+        Assert.DoesNotContain(menu.Questions, q => q.QuestionId.StartsWith("gen.", StringComparison.Ordinal));
+        var transcript = string.Join("\n", _session.Agents["gamal"].Memory.Recent
+            .Select(e => PromptBuilder.RenderEntry(e, "gamal", _session.AgentWorld)));
+        Assert.Contains(InvestigationAgentWorld.TopicStandIn, transcript, StringComparison.Ordinal);
+        Assert.DoesNotContain(_case.NpcLines[0].Question, transcript, StringComparison.Ordinal);
+        Assert.DoesNotContain(_case.NpcLines[0].Answer, transcript, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Agent_asking_a_topic_question_is_rejected_by_the_seam()
+    {
+        _session.Talk("gamal");
+        _session.Talk("nawal");
+        var seam = _session.CurrentConversation!;
+
+        var result = seam.Send(new SendCommand(Guid.NewGuid(), seam.ConversationId, "gamal", "nawal", new MessagePayload.Ask("gen.q.nawal")));
+
+        Assert.Equal(RejectionCode.QuestionNotAvailable, result.Rejection!.Code);
+        Assert.Empty(_session.World.CodexEntries);
+    }
+
+    [Fact]
+    public void Static_answer_is_delivered_before_the_conversation_is_rebuilt()
+    {
+        var heard = new List<ConversationMessage>();
+        _session.PlayerHeard += heard.Add;
+
+        _session.Ask("nawal", "q.nawal.t1");
+        _session.Talk("samir");
+
+        var answer = Assert.IsType<MessagePayload.Answer>(heard.Last().Command.Payload);
+        Assert.Equal("a.nawal.t1", answer.AnswerId);
+    }
+
+    [Fact]
+    public async Task Second_answer_while_judging_is_busy()
+    {
+        var gate = _model.StubbornGate();
+        var first = _session.SubmitAnswerAsync("slot1", "The moon.", CancellationToken.None);
+
+        var second = await _session.SubmitAnswerAsync("slot1", "The moon again.", CancellationToken.None);
+
+        Assert.Equal(AnswerStatus.Busy, second.Status);
+        gate.SetResult(Verdict("correct"));
+        _context.RunUntil(() => first.IsCompleted);
+        Assert.Equal(AnswerStatus.Judged, (await first).Status);
+        Assert.Single(_model.Requests);
+    }
+
+    [Fact]
+    public async Task Cancelled_judgement_releases_the_slot_for_a_retry()
+    {
+        var gate = _model.StubbornGate();
+        using var cts = new CancellationTokenSource();
+        var task = _session.SubmitAnswerAsync("slot1", "The moon.", cts.Token);
+        cts.Cancel();
+        gate.SetResult(Verdict("correct"));
+        _context.RunUntil(() => task.IsCompleted);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => task);
+        Judge("correct");
+
+        var retry = await _session.SubmitAnswerAsync("slot1", "The moon.", CancellationToken.None);
+
+        Assert.Equal(AnswerStatus.Judged, retry.Status);
+        Assert.True(_session.Progress("slot1").Solved);
+    }
+
+    [Fact]
+    public async Task Chain_is_complete_when_the_last_piece_is_announced()
+    {
+        var completeWhenRaised = new List<bool>();
+        _session.EvidenceFound += _ => completeWhenRaised.Add(_session.World.GetFlag(CaseCompiler.KillerChainComplete));
+        foreach (var slot in new[] { "slot2", "slot3", "slot5", "slot6" })
+        {
+            await Solve(slot);
+        }
+
+        Assert.Equal([false, false, false, true], completeWhenRaised);
+    }
+
+    [Fact]
+    public async Task After_the_accusation_nothing_more_is_judged_or_said()
+    {
+        JudgeAccusation(sound: true);
+        await _session.AccuseAsync("gamal", "The evidence points to him.", CancellationToken.None);
+        var calls = _model.Requests.Count;
+
+        var answer = await _session.SubmitAnswerAsync("slot1", "The moon.", CancellationToken.None);
+
+        Assert.Equal(AnswerStatus.Closed, answer.Status);
+        Assert.False(_session.Talk("samir"));
+        Assert.Equal(RejectionCode.ConversationClosed, _session.Say("samir", "Well?").Rejection!.Code);
+        Assert.Equal(RejectionCode.ConversationClosed, _session.Ask("nawal", "q.nawal.t1").Rejection!.Code);
+        _session.Update(60);
+        Assert.Equal(calls, _model.Requests.Count);
+        Assert.Null(_session.CurrentConversation);
+    }
+
+    [Fact]
+    public async Task After_dispose_answers_are_closed()
+    {
+        _session.Dispose();
+
+        var answer = await _session.SubmitAnswerAsync("slot1", "The moon.", CancellationToken.None);
+
+        Assert.Equal(AnswerStatus.Closed, answer.Status);
+        Assert.False(_session.Talk("samir"));
+        Assert.Empty(_model.Requests);
+    }
+
+    [Fact]
+    public void Case_whose_slot_reveals_unknown_evidence_is_refused()
+    {
+        var compiled = Compile(_case);
+        var bySlot = compiled.EvidenceBySlot.ToDictionary(p => p.Key, p => p.Value);
+        bySlot["slot1"] = "samir-1";
+
+        Assert.Throws<ArgumentException>(() =>
+            new InvestigationSession(_case, _template, compiled with { EvidenceBySlot = bySlot }, _model, new ManualClock()));
+    }
+
+    [Fact]
     public void Agents_remember_the_prologue()
     {
         Assert.All(_session.Agents.Values, a => Assert.Contains("A line Gamal said at the reception.", a.Profile.Knows));
