@@ -12,6 +12,7 @@ namespace Concessionaire.Core.Seam;
 public sealed class ConversationSeam
 {
     private readonly Dictionary<string, IParticipant> _participants;
+    private readonly List<IParticipant> _deliveryOrder = new();
     private readonly IMessageRule[] _rules;
     private readonly Queue<SendCommand> _pending = new();
     private readonly Dictionary<Guid, SendCommand> _commands = new();
@@ -36,6 +37,7 @@ public sealed class ConversationSeam
             ArgumentNullException.ThrowIfNull(participant);
             ArgumentException.ThrowIfNullOrWhiteSpace(participant.Id);
             _participants.Add(participant.Id, participant);
+            _deliveryOrder.Add(participant);
         }
 
         _rules = rules?.ToArray() ?? [];
@@ -84,7 +86,8 @@ public sealed class ConversationSeam
     public CommandResult? GetResult(Guid commandId) => _results.GetValueOrDefault(commandId);
 
     /// <summary>
-    /// Processes the commands queued at entry, in order. Sends from callbacks wait for
+    /// Processes the commands queued at entry, in order, delivering each message to members
+    /// in the order they were passed to the constructor. Sends from callbacks wait for
     /// the next pump; nested pumps do nothing. Receiver exceptions are returned to the caller.
     /// </summary>
     public IReadOnlyList<DeliveryFailure> Pump()
@@ -113,7 +116,7 @@ public sealed class ConversationSeam
                 var message = new ConversationMessage(_ledger.Count + 1L, command);
                 _ledger.Add(message);
                 _results[command.CommandId] = new CommandResult(CommandStatus.Committed, message);
-                foreach (var (id, participant) in _participants)
+                foreach (var participant in _deliveryOrder)
                 {
                     try
                     {
@@ -121,7 +124,7 @@ public sealed class ConversationSeam
                     }
                     catch (Exception exception)
                     {
-                        failures.Add(new DeliveryFailure(id, message, exception));
+                        failures.Add(new DeliveryFailure(participant.Id, message, exception));
                     }
                 }
             }

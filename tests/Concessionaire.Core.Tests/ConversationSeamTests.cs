@@ -239,6 +239,23 @@ public class ConversationSeamTests
     }
 
     [Fact]
+    public void DeliveryFollowsConstructorOrder()
+    {
+        var order = new List<string>();
+        string[] ids = ["zeta", "alpha", "mu", "beta", "omega"];
+        var participants = ids
+            .Select(id => new Participant(id) { OnReceive = _ => order.Add(id) })
+            .ToArray();
+        var seam = new ConversationSeam(ConversationId, participants);
+
+        seam.Send(Speech() with { SenderId = "zeta", To = null });
+        seam.Send(Speech() with { SenderId = "beta", To = null });
+        seam.Pump();
+
+        Assert.Equal(ids.Concat(ids), order);
+    }
+
+    [Fact]
     public void CallersCannotMutateTheLedger()
     {
         var seam = new ConversationSeam(ConversationId, [new Participant("player")]);
