@@ -14,11 +14,15 @@ namespace Concessionaire.Game.Core;
 /// <c>--smoke</c>, e.g. <c>ConcessionairesCrime.console.exe --headless -- --smoke</c>. It works in
 /// release builds: after <c>--smoke-frames=N</c> frames (default 60) it checks that the main menu
 /// loaded and that the autoloads, audio buses, translations, fonts, case template and model setup
-/// are usable, prints the <see cref="SmokeReport"/> and quits with its exit code.
+/// are usable, prints the <see cref="SmokeReport"/> and quits with its exit code. If the run has not
+/// finished after <see cref="WatchdogSeconds"/> seconds it prints <c>SMOKE FAIL</c> and quits with 1.
 /// </summary>
 public partial class SmokeCheck : Node
 {
     public const int DefaultFrames = 60;
+
+    /// <summary>Real seconds after which a smoke run that has not finished fails.</summary>
+    public const double WatchdogSeconds = 90;
 
     private static readonly string[] RequiredAutoloads = ["Settings", "AudioMix", "Fader"];
     private static readonly string[] OptionalAutoloads = ["Cases"];
@@ -39,6 +43,13 @@ public partial class SmokeCheck : Node
             QueueFree();
             return;
         }
+
+        ProcessMode = ProcessModeEnum.Always;
+        GetTree().CreateTimer(WatchdogSeconds, processAlways: true, ignoreTimeScale: true).Timeout += () =>
+        {
+            GD.Print($"SMOKE FAIL\n  FAIL watchdog: no result after {WatchdogSeconds} s");
+            GetTree().Quit(1);
+        };
 
         var frames = ReadFrames(args);
         for (var i = 0; i < frames; i++)
