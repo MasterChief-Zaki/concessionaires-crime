@@ -313,7 +313,7 @@ def frames(walls) -> None:
         R.marker("Placeholders", f"Placeholder_office_map_{key}", w.at(s, zc, 0.05), tuple(w.n),
                  needs=f"title, legend and any place names for the framed {key} map (texture map_{key}_diff)")
         R.light(f"MapLight_{key}", w.at(s, zc + hgt / 2 + 0.25, 0.35), kind="spot", fwd=tuple(-w.n * 0.6 - Z),
-                angle=45, energy=0.5, rng=2.0, color=WARM)
+                angle=45, energy=0.3, rng=2.0, color=WARM)
     m.finish()
 
 

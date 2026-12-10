@@ -1,4 +1,4 @@
-[gd_scene load_steps=47 format=3]
+[gd_scene load_steps=48 format=3]
 
 [ext_resource type="PackedScene" path="res://art/rooms/grand_hall.glb" id="model"]
 
@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" path="res://art/props/serving_trolley/serving_trolley.tscn" id="prop_serving_trolley"]
 
 [ext_resource type="PackedScene" path="res://art/props/crystal_glass/crystal_glass.tscn" id="prop_crystal_glass"]
+
+[ext_resource type="PackedScene" path="res://art/props/rug/rug.tscn" id="prop_rug"]
 
 [ext_resource type="PackedScene" path="res://art/props/gramophone/gramophone.tscn" id="prop_gramophone"]
 
@@ -695,6 +697,13 @@ gizmo_extents = 0.15
 metadata/kit_prop = "serving_trolley"
 
 [node name="Prop" parent="PropSlots/PropSlot_serving_trolley_02" instance=ExtResource("prop_serving_trolley")]
+
+[node name="PropSlot_rug_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -5.1500, 0.0000, -1.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "rug"
+
+[node name="Prop" parent="PropSlots/PropSlot_rug_01" instance=ExtResource("prop_rug")]
 
 [node name="PropSlot_gramophone_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, -6.1000, 0.0000, -3.2000)

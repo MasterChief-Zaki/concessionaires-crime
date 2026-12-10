@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="PackedScene" path="res://art/rooms/library.glb" id="model"]
 
@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://art/props/milk_glass_sconce/milk_glass_sconce.glb" id="prop_milk_glass_sconce"]
 
 [ext_resource type="PackedScene" path="res://art/props/tripod_table/tripod_table.tscn" id="prop_tripod_table"]
+
+[ext_resource type="PackedScene" path="res://art/props/rug/rug.tscn" id="prop_rug"]
 
 [ext_resource type="PackedScene" path="res://art/props/book_cloth_a/book_cloth_a.tscn" id="prop_book_cloth_a"]
 
@@ -287,7 +289,8 @@ metadata/kit_prop = "crystal_glass"
 transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, -12.2500, 0.0000, -2.1000)
 gizmo_extents = 0.15
 metadata/kit_prop = "rug"
-metadata/kit_missing = true
+
+[node name="Prop" parent="PropSlots/PropSlot_rug_01" instance=ExtResource("prop_rug")]
 
 [node name="PropSlot_book_cloth_a_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(0.1961, -0.0000, -0.9806, 0.0000, 1.0000, -0.0000, 0.9806, 0.0000, 0.1961, -15.7500, 0.7850, -4.7500)

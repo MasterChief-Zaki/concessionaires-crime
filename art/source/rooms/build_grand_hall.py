@@ -810,6 +810,7 @@ def lounge() -> None:
            facing=Z)
     m.finish()
     R.solid((-5.35, 1.35, 0), (-4.95, 2.25, 0.45))
+    R.slot("rug", (-5.15, 1.8, 0.0))
     R.slot("gramophone", (-6.1, 3.2, 0.0), fwd=(-1, 0, 0))
     R.slot("marble_side_table", (-6.1, 0.4, 0.0), fwd=(-1, 0, 0))
     R.slot("rotary_telephone", (-6.1, 0.4, 0.645), fwd=(-1, 0.4, 0))
