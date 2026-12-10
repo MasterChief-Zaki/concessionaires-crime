@@ -32,7 +32,7 @@ public sealed class PromptBuilder
     /// <summary>Replace with the authored setting brief from content.</summary>
     public const string DefaultSetting = "[PLACEHOLDER setting brief]";
 
-    private static readonly Dictionary<string, string> _localeNames = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, string> LocaleNames = new(StringComparer.Ordinal)
     {
         ["en_GB"] = "British English",
         ["ar_EG"] = "Egyptian Arabic",
@@ -162,7 +162,7 @@ public sealed class PromptBuilder
             StimulusKind.Heard => "Something was said nearby. Speak only if it serves your goals; otherwise pass.",
             _ => "Nothing is happening. Act on your goals, move, or pass.",
         });
-        var localeName = _localeNames.GetValueOrDefault(scene.Locale, scene.Locale);
+        var localeName = LocaleNames.GetValueOrDefault(scene.Locale, scene.Locale);
         b.Append("Output locale: ").Append(scene.Locale).Append(" (").Append(localeName)
             .Append("). Everything you say must be in ").Append(localeName).AppendLine(".");
         return Normalise(b);

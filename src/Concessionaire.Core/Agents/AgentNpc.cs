@@ -7,7 +7,7 @@ namespace Concessionaire.Core.Agents;
 /// <summary>A seam participant driven by an <see cref="AgentRunner"/>. Receive only records and enqueues.</summary>
 public sealed class AgentNpc : IParticipant
 {
-    private static readonly IReadOnlySet<MessageKind> _acceptedKinds =
+    private static readonly IReadOnlySet<MessageKind> AcceptedKinds =
         new HashSet<MessageKind> { MessageKind.Say, MessageKind.Answer, MessageKind.Pass };
 
     private readonly AgentRunner _runner;
@@ -21,7 +21,7 @@ public sealed class AgentNpc : IParticipant
 
     public string Id => Profile.Id;
 
-    public IReadOnlySet<MessageKind> Accepts => _acceptedKinds;
+    public IReadOnlySet<MessageKind> Accepts => AcceptedKinds;
 
     public AgentProfile Profile { get; }
 

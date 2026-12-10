@@ -6,7 +6,7 @@ namespace Concessionaire.Llm.Tests;
 
 public class LlmOptionsTests
 {
-    private const string _json = """
+    private const string Json = """
         {
           // comment
           "baseUrl": "https://router.test/v1",
@@ -31,7 +31,7 @@ public class LlmOptionsTests
     [Fact]
     public void LoadsJson()
     {
-        var options = LlmOptions.Load(_json, _ => null);
+        var options = LlmOptions.Load(Json, _ => null);
 
         Assert.Equal(
             new LlmOptions
@@ -61,7 +61,7 @@ public class LlmOptionsTests
             ["CONCESSIONAIRE_LLM_TEMPERATURE"] = "1.5",
         };
 
-        var options = LlmOptions.Load(_json, name => env.GetValueOrDefault(name));
+        var options = LlmOptions.Load(Json, name => env.GetValueOrDefault(name));
 
         Assert.Equal("http://localhost:1234/v1", options.BaseUrl);
         Assert.Equal("other-model", options.Model);

@@ -43,7 +43,7 @@ public sealed record AgentProfile(
     IReadOnlyList<string> Knows,
     IReadOnlyDictionary<string, string> VoiceNotes)
 {
-    private static readonly JsonSerializerOptions _jsonOptions = new()
+    private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         PropertyNameCaseInsensitive = true,
@@ -55,7 +55,7 @@ public sealed record AgentProfile(
     public static AgentProfile FromJson(string json)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(json);
-        var profile = JsonSerializer.Deserialize<AgentProfile>(json, _jsonOptions)
+        var profile = JsonSerializer.Deserialize<AgentProfile>(json, JsonOptions)
             ?? throw new FormatException("The agent profile is empty.");
         profile.Validate();
         return profile;

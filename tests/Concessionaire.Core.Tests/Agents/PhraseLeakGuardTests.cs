@@ -5,7 +5,7 @@ namespace Concessionaire.Core.Tests.Agents;
 
 public class PhraseLeakGuardTests
 {
-    private static readonly AgentSecret _secret =
+    private static readonly AgentSecret Secret =
         new("s1", "secret s1 text", SecretPolicy.Guard, KeyPhrases: ["clé cachée", "phrase one"]);
 
     [Theory]
@@ -14,7 +14,7 @@ public class PhraseLeakGuardTests
     [InlineData("Phrase-one.")]
     public void FlagsPhrasesIgnoringCaseAccentsAndPunctuation(string text)
     {
-        Assert.Same(_secret, new PhraseLeakGuard().FindLeak(text, [_secret]));
+        Assert.Same(Secret, new PhraseLeakGuard().FindLeak(text, [Secret]));
     }
 
     [Theory]
@@ -23,6 +23,6 @@ public class PhraseLeakGuardTests
     [InlineData("")]
     public void AllowsUnrelatedSpeech(string text)
     {
-        Assert.Null(new PhraseLeakGuard().FindLeak(text, [_secret]));
+        Assert.Null(new PhraseLeakGuard().FindLeak(text, [Secret]));
     }
 }

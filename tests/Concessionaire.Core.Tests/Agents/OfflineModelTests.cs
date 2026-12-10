@@ -11,7 +11,7 @@ namespace Concessionaire.Core.Tests.Agents;
 
 public class OfflineModelTests
 {
-    private static readonly IReadOnlyList<ChatMessage> _prompt = [ChatMessage.System("test"), ChatMessage.User("test")];
+    private static readonly IReadOnlyList<ChatMessage> Prompt = [ChatMessage.System("test"), ChatMessage.User("test")];
 
     [Fact]
     public async Task ScriptedModelDeliversTheFirstRequiredBeat()
@@ -39,14 +39,14 @@ public class OfflineModelTests
         Assert.Equal(AgentTools.Pass, (await Single(Turn(addressedBy: null))).Name);
         Assert.Equal(AgentTools.Pass, (await Single(Turn(addressedBy: "player") with { ConversationId = null })).Name);
 
-        var afterError = new ChatRequest([.. _prompt, ChatMessage.ToolResult("c", "error: test")], AgentTools.All, Turn(addressedBy: "player"));
+        var afterError = new ChatRequest([.. Prompt, ChatMessage.ToolResult("c", "error: test")], AgentTools.All, Turn(addressedBy: "player"));
         Assert.Equal(AgentTools.Pass, (await new ScriptedChatModel().CompleteAsync(afterError, CancellationToken.None)).ToolCalls[0].Name);
     }
 
     [Fact]
     public async Task ScriptedModelReturnsEmptyTextWithoutATurn()
     {
-        var result = await new ScriptedChatModel().CompleteAsync(new ChatRequest(_prompt, []), CancellationToken.None);
+        var result = await new ScriptedChatModel().CompleteAsync(new ChatRequest(Prompt, []), CancellationToken.None);
 
         Assert.Empty(result.ToolCalls);
         Assert.Equal(string.Empty, result.Message.Content);
@@ -59,7 +59,7 @@ public class OfflineModelTests
         primary.Throws(new ChatModelException(ChatErrorKind.Network, "down"))
             .Throws(new ChatModelException(ChatErrorKind.Network, "down"));
         var model = new FallbackChatModel(primary, new ScriptedChatModel(), failureThreshold: 2);
-        var request = new ChatRequest(_prompt, AgentTools.All, Turn(addressedBy: null));
+        var request = new ChatRequest(Prompt, AgentTools.All, Turn(addressedBy: null));
 
         Assert.Equal(AgentTools.Pass, (await model.CompleteAsync(request, CancellationToken.None)).ToolCalls[0].Name);
         Assert.False(model.IsDegraded);
@@ -78,7 +78,7 @@ public class OfflineModelTests
         var model = new FallbackChatModel(primary, new ScriptedChatModel());
 
         await Assert.ThrowsAsync<OperationCanceledException>(() =>
-            model.CompleteAsync(new ChatRequest(_prompt, AgentTools.All), CancellationToken.None));
+            model.CompleteAsync(new ChatRequest(Prompt, AgentTools.All), CancellationToken.None));
     }
 
     [Fact]
@@ -131,7 +131,7 @@ public class OfflineModelTests
 
     private static async Task<ToolCall> Single(AgentTurnContext turn)
     {
-        var result = await new ScriptedChatModel().CompleteAsync(new ChatRequest(_prompt, AgentTools.All, turn), CancellationToken.None);
+        var result = await new ScriptedChatModel().CompleteAsync(new ChatRequest(Prompt, AgentTools.All, turn), CancellationToken.None);
         Assert.Equal(StopReason.ToolCalls, result.StopReason);
         return Assert.Single(result.ToolCalls);
     }

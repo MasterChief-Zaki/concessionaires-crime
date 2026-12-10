@@ -6,7 +6,7 @@ namespace Concessionaire.Core.Tests.Agents;
 
 public class AgentProfileTests
 {
-    private const string _json = """
+    private const string Json = """
         {
           // comments are allowed
           "id": "agent-a",
@@ -27,7 +27,7 @@ public class AgentProfileTests
     [Fact]
     public void ParsesAProfile()
     {
-        var profile = AgentProfile.FromJson(_json);
+        var profile = AgentProfile.FromJson(Json);
 
         Assert.Equal("agent-a", profile.Id);
         Assert.Equal(3, profile.Secrets.Count);

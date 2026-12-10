@@ -18,7 +18,7 @@ namespace Concessionaire.Llm;
 /// </summary>
 public sealed class OpenAiCompatibleChatModel : IChatModel
 {
-    private const int _maxErrorDetail = 300;
+    private const int MaxErrorDetail = 300;
 
     private readonly HttpClient _http;
     private readonly LlmOptions _options;
@@ -248,5 +248,5 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
     }
 
     private static string Detail(string body) =>
-        body.Length <= _maxErrorDetail ? body : body[.._maxErrorDetail] + "...";
+        body.Length <= MaxErrorDetail ? body : body[..MaxErrorDetail] + "...";
 }

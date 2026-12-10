@@ -14,7 +14,7 @@ namespace Concessionaire.Llm.Tests;
 
 public class OpenAiCompatibleChatModelTests
 {
-    private static readonly LlmOptions _options = new()
+    private static readonly LlmOptions Options = new()
     {
         BaseUrl = "https://router.test/api/v1/",
         Model = "test-model",
@@ -24,7 +24,7 @@ public class OpenAiCompatibleChatModelTests
         Timeout = TimeSpan.FromSeconds(5),
     };
 
-    private static readonly ChatRequest _request = new(
+    private static readonly ChatRequest Request = new(
         [
             ChatMessage.System("test system"),
             ChatMessage.User("test user"),
@@ -36,10 +36,10 @@ public class OpenAiCompatibleChatModelTests
     [Fact]
     public async Task SendsAnOpenAiShapedRequestWithTheKeyFromTheEnvironment()
     {
-        var handler = new FakeHandler(() => Json(HttpStatusCode.OK, _toolCallResponse));
+        var handler = new FakeHandler(() => Json(HttpStatusCode.OK, ToolCallResponse));
         var model = Model(handler);
 
-        await model.CompleteAsync(_request, CancellationToken.None);
+        await model.CompleteAsync(Request, CancellationToken.None);
 
         var sent = Assert.Single(handler.Requests);
         Assert.Equal(HttpMethod.Post, sent.Method);
@@ -69,8 +69,8 @@ public class OpenAiCompatibleChatModelTests
     [Fact]
     public async Task OmitsAuthorisationAndToolsWhenNotNeeded()
     {
-        var handler = new FakeHandler(() => Json(HttpStatusCode.OK, _textResponse));
-        var model = new OpenAiCompatibleChatModel(new HttpClient(handler), _options with { ApiKeyEnv = null }, _ => "unused");
+        var handler = new FakeHandler(() => Json(HttpStatusCode.OK, TextResponse));
+        var model = new OpenAiCompatibleChatModel(new HttpClient(handler), Options with { ApiKeyEnv = null }, _ => "unused");
 
         var result = await model.CompleteAsync(new ChatRequest([ChatMessage.User("test")], []), CancellationToken.None);
 
@@ -84,9 +84,9 @@ public class OpenAiCompatibleChatModelTests
     [Fact]
     public async Task ParsesToolCallsAndUsage()
     {
-        var model = Model(new FakeHandler(() => Json(HttpStatusCode.OK, _toolCallResponse)));
+        var model = Model(new FakeHandler(() => Json(HttpStatusCode.OK, ToolCallResponse)));
 
-        var result = await model.CompleteAsync(_request, CancellationToken.None);
+        var result = await model.CompleteAsync(Request, CancellationToken.None);
 
         Assert.Equal(StopReason.ToolCalls, result.StopReason);
         Assert.Equal(new ChatUsage(100, 20, 64), result.Usage);
@@ -122,7 +122,7 @@ public class OpenAiCompatibleChatModelTests
     {
         var model = Model(new FakeHandler(() => Json(status, """{"error":{"message":"test problem"}}""")));
 
-        var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(_request, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
 
         Assert.Equal(expected, exception.Kind);
         Assert.Equal((int)status, exception.StatusCode);
@@ -140,7 +140,7 @@ public class OpenAiCompatibleChatModelTests
     {
         var model = Model(new FakeHandler(() => Json(HttpStatusCode.OK, body)));
 
-        var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(_request, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
 
         Assert.Equal(ChatErrorKind.BadResponse, exception.Kind);
     }
@@ -150,7 +150,7 @@ public class OpenAiCompatibleChatModelTests
     {
         var model = Model(new FakeHandler(() => throw new HttpRequestException("test refused")));
 
-        var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(_request, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
 
         Assert.Equal(ChatErrorKind.Network, exception.Kind);
     }
@@ -161,11 +161,11 @@ public class OpenAiCompatibleChatModelTests
         var handler = new FakeHandler(async ct =>
         {
             await Task.Delay(Timeout.Infinite, ct);
-            return Json(HttpStatusCode.OK, _textResponse);
+            return Json(HttpStatusCode.OK, TextResponse);
         });
-        var model = new OpenAiCompatibleChatModel(new HttpClient(handler), _options with { Timeout = TimeSpan.FromMilliseconds(50) }, Env);
+        var model = new OpenAiCompatibleChatModel(new HttpClient(handler), Options with { Timeout = TimeSpan.FromMilliseconds(50) }, Env);
 
-        var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(_request, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
 
         Assert.Equal(ChatErrorKind.Timeout, exception.Kind);
     }
@@ -176,20 +176,20 @@ public class OpenAiCompatibleChatModelTests
         var handler = new FakeHandler(async ct =>
         {
             await Task.Delay(Timeout.Infinite, ct);
-            return Json(HttpStatusCode.OK, _textResponse);
+            return Json(HttpStatusCode.OK, TextResponse);
         });
         using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(50));
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Model(handler).CompleteAsync(_request, cancellation.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Model(handler).CompleteAsync(Request, cancellation.Token));
     }
 
     [Fact]
     public void RequiresANamedModel()
     {
-        Assert.Throws<ArgumentException>(() => new OpenAiCompatibleChatModel(new HttpClient(), _options with { Model = "" }, Env));
+        Assert.Throws<ArgumentException>(() => new OpenAiCompatibleChatModel(new HttpClient(), Options with { Model = "" }, Env));
     }
 
-    private const string _toolCallResponse = """
+    private const string ToolCallResponse = """
         {
           "id": "x",
           "choices": [{
@@ -208,13 +208,13 @@ public class OpenAiCompatibleChatModelTests
         }
         """;
 
-    private const string _textResponse = """
+    private const string TextResponse = """
         {"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"test text"}}]}
         """;
 
     private static string? Env(string name) => name == "TEST_KEY_VAR" ? "test-secret" : null;
 
-    private static OpenAiCompatibleChatModel Model(FakeHandler handler) => new(new HttpClient(handler), _options, Env);
+    private static OpenAiCompatibleChatModel Model(FakeHandler handler) => new(new HttpClient(handler), Options, Env);
 
     private static HttpResponseMessage Json(HttpStatusCode status, string body) =>
         new(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
