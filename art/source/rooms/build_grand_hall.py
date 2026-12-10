@@ -872,7 +872,7 @@ def dressing() -> None:
     # Gallery and ceiling fill: the warm haze the milk glass throws up into the coffers.
     for side in (-1, 1):
         for y in (5.0, 13.0):
-            R.light(f"Fill_gallery_{'w' if side < 0 else 'e'}_{y:.0f}", (side * 5.0, y, GZ + 2.6), energy=0.9, rng=7.0,
+            R.light(f"Fill_gallery_{'w' if side < 0 else 'e'}_{y:.0f}", (side * 5.0, y, GZ + 2.6), energy=1.4, rng=7.0,
                     color=WARM_WHITE, specular=0.0, fog=0.0)
     for y in (4.0, 13.0):
         R.light(f"Fill_ceiling_{y:.0f}", (0.0, y, H - 1.0), energy=0.8, rng=7.5, color=WARM_WHITE, specular=0.0,

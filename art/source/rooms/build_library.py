@@ -505,7 +505,7 @@ def lights_and_markers() -> None:
         R.light(f"Pendant_{i + 1}", (x, 5.05, 2.95), energy=2.6, rng=7.0, shadow=i == 0, color=WARM, size=0.12)
     rods.finish()
     for i, (x, y) in enumerate(((-15.5, 2.6), (-9.0, 2.6), (-15.5, 7.6), (-9.0, 7.6))):
-        R.light(f"Fill_{i + 1}", (x, y, 3.9), energy=0.8, rng=6.5, color=WARM, specular=0.0, fog=0.0)
+        R.light(f"Fill_{i + 1}", (x, y, 3.9), energy=1.1, rng=6.5, color=WARM, specular=0.0, fog=0.0)
     R.light("Fill_north", (-12.25, 8.0, 3.2), energy=0.7, rng=6.0, color=WARM, specular=0.0, fog=0.0)
     R.light("Moon_West", (X0 - 3.0, 5.0, 5.5), kind="spot", fwd=(1.0, 0.0, -0.75), angle=38, energy=3.2, rng=12.0,
             shadow=True, color=(0.55, 0.66, 1.0), specular=0.4, fog=1.6)
