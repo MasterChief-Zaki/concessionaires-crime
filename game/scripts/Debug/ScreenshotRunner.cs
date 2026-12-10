@@ -10,7 +10,9 @@ namespace Concessionaire.Game.Debug;
 /// Debug capture path. Does nothing unless the game is started with user arguments, e.g.
 /// <c>godot --path game -- --shot=C:/tmp/menu.png --locale=ar_EG --size=1920x1080 --panel=options</c>.
 /// Waits for the scene to settle, saves the viewport to PNG and quits. Settings are applied
-/// for the run only and never written to disk.
+/// for the run only and never written to disk. <c>--stage=2</c> shows the UI as it decays in
+/// Act II (or 3); <c>--settle=0.09</c> captures that many seconds after the last input,
+/// e.g. part way through a brush wipe.
 /// </summary>
 public partial class ScreenshotRunner : Node
 {
@@ -30,6 +32,11 @@ public partial class ScreenshotRunner : Node
             var next = s.WithWindowMode(WindowMode.Windowed);
             return args.TryGetValue("locale", out var locale) ? next.WithLocale(locale) : next;
         });
+
+        if (args.TryGetValue("stage", out var stage) && int.TryParse(stage, out var act) && act is >= 1 and <= 3)
+        {
+            UiTheme.SetStage((UiStage)act);
+        }
 
         if (args.TryGetValue("size", out var size) && TryParseSize(size, out var px))
         {
@@ -70,15 +77,19 @@ public partial class ScreenshotRunner : Node
         // Simulated input, e.g. --keys=down,down,accept,right (ui_* actions, a quarter second apart).
         if (args.TryGetValue("keys", out var keys))
         {
-            foreach (var key in keys.Split(',', System.StringSplitOptions.RemoveEmptyEntries))
+            var list = keys.Split(',', System.StringSplitOptions.RemoveEmptyEntries);
+            for (var i = 0; i < list.Length; i++)
             {
-                foreach (var pressed in new[] { true, false })
+                if (i > 0)
                 {
-                    Input.ParseInputEvent(new InputEventAction { Action = "ui_" + key, Pressed = pressed });
-                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                    await ToSignal(GetTree().CreateTimer(0.25), SceneTreeTimer.SignalName.Timeout);
                 }
 
-                await ToSignal(GetTree().CreateTimer(0.25), SceneTreeTimer.SignalName.Timeout);
+                foreach (var pressed in new[] { true, false })
+                {
+                    Input.ParseInputEvent(new InputEventAction { Action = "ui_" + list[i], Pressed = pressed });
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                }
             }
         }
 
@@ -87,7 +98,8 @@ public partial class ScreenshotRunner : Node
             MainMenu.Current?.OpenPanelByName(panel);
         }
 
-        await ToSignal(GetTree().CreateTimer(0.8), SceneTreeTimer.SignalName.Timeout);
+        var settle = args.TryGetValue("settle", out var st) && double.TryParse(st, System.Globalization.CultureInfo.InvariantCulture, out var settleSecs) ? settleSecs : 0.8;
+        await ToSignal(GetTree().CreateTimer(settle), SceneTreeTimer.SignalName.Timeout);
         if (args.ContainsKey("fps"))
         {
             var start = Time.GetTicksUsec();
