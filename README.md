@@ -95,4 +95,6 @@ Warnings are treated as errors.
 - Fonts are under their own SIL Open Font License; see the folders in `game/fonts/`.
 - The menu music, `game/audio/main_menu/dark_oud.mp3`, has no confirmed licence yet.
 
-Licence: to be decided.
+## Licence
+
+The code and original content are released under the [MIT License](LICENSE). Third-party assets listed above keep their own licences.
