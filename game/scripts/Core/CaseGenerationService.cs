@@ -1,0 +1,218 @@
+using System;
+using System.IO;
+using Concessionaire.Core.Agents;
+using Concessionaire.Core.Case;
+using Godot;
+
+namespace Concessionaire.Game.Core;
+
+/// <summary>
+/// Autoload <c>Cases</c>: generates the player's case in the background while the prologue
+/// plays. <see cref="StartCase"/> starts a <see cref="GenerationJob"/> on the network model;
+/// every frame the job is polled on the main thread, and a finished case is saved to
+/// <c>user://cases/</c>. Stage reports arrive from the worker thread and are marshalled here
+/// with <c>CallDeferred</c>; those of a replaced or cancelled job are dropped.
+/// <para>
+/// Debug builds only: <c>--case=PATH</c> loads a saved case JSON as a Ready job, with no
+/// network, so automated (and headless) runs can play past the topic screen. That case stays
+/// for the whole run: returning to the menu does not cancel it.
+/// </para>
+/// </summary>
+public partial class CaseGenerationService : Node
+{
+    public const string TemplatePath = "res://content/investigation/case_template.json";
+    public const string CaseDirectory = "user://cases/";
+
+    /// <summary>Generation writes every puzzle in one reply, far more than an agent's turn.</summary>
+    private const int GenerationTokens = 8192;
+
+    private static readonly TimeSpan GenerationTimeout = TimeSpan.FromSeconds(180);
+
+    private static CaseGenerationService? _instance;
+    private JobState _reported = JobState.Idle;
+
+    public static CaseGenerationService Instance =>
+        _instance ?? throw new InvalidOperationException("The Cases autoload is not ready yet.");
+
+    /// <summary>The current job, or null before the first case.</summary>
+    public GenerationJob? Job { get; private set; }
+
+    /// <summary>The finished case, once <see cref="Job"/> is Ready.</summary>
+    public GeneratedCase? ActiveCase => Job is { State: JobState.Ready } job ? job.Result : null;
+
+    /// <summary>The last stage the generator reported for the current job.</summary>
+    public GenerationStage? LastStage { get; private set; }
+
+    /// <summary>The model the case was generated with, for the investigation to reuse; null for a debug case.</summary>
+    public IChatModel? Model { get; private set; }
+
+    /// <summary>Where the finished case was saved, if it was.</summary>
+    public string? SavedPath { get; private set; }
+
+    /// <summary>True when the case came from <c>--case=</c> rather than the model.</summary>
+    public bool IsDebugCase { get; private set; }
+
+    public override void _EnterTree() => _instance = this;
+
+    public override void _ExitTree()
+    {
+        Job?.Cancel();
+        if (_instance == this)
+        {
+            _instance = null;
+        }
+    }
+
+    public override void _Ready()
+    {
+        ProcessMode = ProcessModeEnum.Always;
+        if (OS.IsDebugBuild() && DebugCasePath() is { } path)
+        {
+            LoadDebugCase(path);
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        if (Job is not { } job)
+        {
+            return;
+        }
+
+        job.Poll();
+        if (job.State == _reported)
+        {
+            return;
+        }
+
+        _reported = job.State;
+        switch (job.State)
+        {
+            case JobState.Ready when !IsDebugCase:
+                Save(job.Result!);
+                break;
+            case JobState.Failed:
+                GD.PushWarning($"[cases] generation failed: {job.Error}");
+                break;
+            default:
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Cancels any earlier job and starts generating a case on <paramref name="topic"/> in the
+    /// current language. False, with nothing started, when no network model is configured.
+    /// </summary>
+    public bool StartCase(string topic, string investigatorName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(topic);
+        ArgumentException.ThrowIfNullOrWhiteSpace(investigatorName);
+        var (model, description) = AgentModels.CreateNetwork(o => o with
+        {
+            MaxTokens = Math.Max(o.MaxTokens, GenerationTokens),
+            Timeout = o.Timeout > GenerationTimeout ? o.Timeout : GenerationTimeout,
+        });
+        if (model is null)
+        {
+            GD.PushWarning($"[cases] cannot start a case: {description}");
+            return false;
+        }
+
+        var template = CaseJson.DeserializeTemplate(Godot.FileAccess.GetFileAsString(TemplatePath));
+        var request = new CaseRequest(topic.Trim(), SettingsService.Instance.CurrentLocale.Code, investigatorName.Trim());
+        var generator = new MysteryGenerator(model, new Random());
+
+        Cancel(force: true);
+        var job = default(GenerationJob);
+        var progress = new MainThreadProgress(stage => OnStage(job!, stage));
+        job = new GenerationJob(ct => generator.GenerateAsync(request, template, progress, ct));
+        Replace(job, model, debug: false);
+        job.Start();
+        _reported = job.State;
+        GD.Print($"[cases] generating a {request.Locale} case with {description}");
+        return true;
+    }
+
+    /// <summary>Abandons the current case (the player left for the menu). A <c>--case=</c> debug case is kept.</summary>
+    public void Cancel() => Cancel(force: false);
+
+    private void Cancel(bool force)
+    {
+        if (Job is null || (IsDebugCase && !force))
+        {
+            return;
+        }
+
+        Job.Cancel();
+        Replace(null, null, debug: false);
+    }
+
+    private void Replace(GenerationJob? job, IChatModel? model, bool debug)
+    {
+        Job = job;
+        Model = model;
+        IsDebugCase = debug;
+        LastStage = null;
+        SavedPath = null;
+        _reported = job?.State ?? JobState.Idle;
+    }
+
+    private void OnStage(GenerationJob job, GenerationStage stage)
+    {
+        // A report from a job that was cancelled or replaced since is stale.
+        if (job == Job)
+        {
+            LastStage = stage;
+        }
+    }
+
+    private void Save(GeneratedCase c)
+    {
+        try
+        {
+            SavedPath = new CaseStore(ProjectSettings.GlobalizePath(CaseDirectory)).Save(c);
+            GD.Print($"[cases] case ready, saved to {SavedPath}");
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // The case is still playable from memory; only the replay copy is lost.
+            GD.PushWarning($"[cases] case ready but not saved: {exception.Message}");
+        }
+    }
+
+    private void LoadDebugCase(string path)
+    {
+        var full = path.StartsWith("res://", StringComparison.Ordinal) || path.StartsWith("user://", StringComparison.Ordinal)
+            ? ProjectSettings.GlobalizePath(path)
+            : path;
+        try
+        {
+            var c = CaseJson.DeserializeCase(File.ReadAllText(full));
+            Replace(GenerationJob.Completed(c), null, debug: true);
+            GD.Print($"[cases] debug case loaded from {full}: \"{c.Topic}\" ({c.Locale}), killer {c.KillerId}");
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or ArgumentException)
+        {
+            GD.PushError($"[cases] --case={path} could not be loaded: {exception.Message}");
+        }
+    }
+
+    private static string? DebugCasePath()
+    {
+        foreach (var arg in OS.GetCmdlineUserArgs())
+        {
+            if (arg.StartsWith("--case=", StringComparison.Ordinal) && arg.Length > "--case=".Length)
+            {
+                return arg["--case=".Length..];
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Forwards progress reports from the worker thread to the main thread.</summary>
+    private sealed class MainThreadProgress(Action<GenerationStage> report) : IProgress<GenerationStage>
+    {
+        public void Report(GenerationStage value) => Callable.From(() => report(value)).CallDeferred();
+    }
+}

@@ -13,6 +13,7 @@ namespace Concessionaire.Game.Core;
 /// <summary>
 /// Chooses the agents' model. A configured <c>llm.json</c> gives the network model with the
 /// offline <see cref="ScriptedChatModel"/> as its fallback; otherwise the game runs offline.
+/// Case generation and the model check use <see cref="CreateNetwork"/>, which has no fallback.
 /// <para>
 /// <c>llm.json</c> is looked for first in the user data folder (<c>user://llm.json</c>, on
 /// Windows <c>%APPDATA%\Godot\app_userdata\Concessionaire's Crime\llm.json</c>), then next to the
@@ -30,25 +31,42 @@ public static class AgentModels
     /// <summary>The model to drive agents with, and a line saying which it is.</summary>
     public static (IChatModel Model, string Description) Create()
     {
+        var (network, description) = CreateNetwork();
+        return network is null
+            ? (new ScriptedChatModel(), description)
+            : (new FallbackChatModel(network, new ScriptedChatModel()), description + ", offline fallback");
+    }
+
+    /// <summary>
+    /// The configured network model with no offline fallback, or null and the reason when
+    /// <c>llm.json</c> is missing, invalid or names no model. <paramref name="adjust"/> may change
+    /// the options for one use (a shorter timeout, a larger token budget).
+    /// </summary>
+    public static (IChatModel? Model, string Description) CreateNetwork(Func<LlmOptions, LlmOptions>? adjust = null)
+    {
         var path = FindConfig();
         LlmOptions options;
         try
         {
             options = LlmOptions.LoadFile(path);
+            if (adjust is not null)
+            {
+                options = adjust(options);
+                options.Validate();
+            }
         }
         catch (Exception exception) when (exception is FormatException or System.Text.Json.JsonException or IOException)
         {
-            GD.PushWarning($"Ignoring {path}: {exception.Message} Agents run offline.");
-            return (new ScriptedChatModel(), "offline (llm.json is invalid)");
+            GD.PushWarning($"Ignoring {path}: {exception.Message}");
+            return (null, "offline (llm.json is invalid)");
         }
 
         if (!options.IsConfigured)
         {
-            return (new ScriptedChatModel(), path is null ? "offline (no llm.json)" : "offline (llm.json names no model)");
+            return (null, path is null ? "offline (no llm.json)" : "offline (llm.json names no model)");
         }
 
-        var network = new TimedChatModel(new OpenAiCompatibleChatModel(Http, options));
-        return (new FallbackChatModel(network, new ScriptedChatModel()), $"{options.Model} at {options.BaseUrl}, offline fallback");
+        return (new TimedChatModel(new OpenAiCompatibleChatModel(Http, options)), $"{options.Model} at {options.BaseUrl}");
     }
 
     private static string? FindConfig()

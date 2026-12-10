@@ -30,6 +30,13 @@ ui.credits.polyhaven,"Floor, panelling and wallpaper maps from Poly Haven",خا�
 ui.credits.original,"Hall, props, brush strokes, card stock and patterns made for this game",القاعة والقطع وضربات الفرشة والكرتون والزخارف معمولة مخصوص للعبة دي,"Salle, objets, coups de pinceau, carton et motifs créés pour ce jeu"
 ui.placeholder.title,This chapter is not written yet.,الفصل ده لسه ما اتكتبش.,Ce chapitre n’est pas encore écrit.
 ui.placeholder.body,The Sabri house keeps its secrets a little longer.,بيت صبري لسه مخبّي أسراره شوية كمان.,La maison Sabri garde ses secrets encore un peu.
+ui.topic.title,A new case,قضية جديدة,Une nouvelle affaire
+ui.topic.prompt,What do you want to learn?,عايز تتعلّم إيه؟,Que voulez-vous apprendre ?
+ui.topic.name,"Your name, investigator",اسمك يا حضرة المحقّق,"Votre nom, détective"
+ui.topic.begin,Begin,ابدأ,Commencer
+ui.topic.model_unreachable,"The language model cannot be reached. Check that it is running and that llm.json names it, then try again.","مش قادرين نوصل لنموذج اللغة. اتأكد إنه شغّال وإن ملف ⁨llm.json⁩ فيه اسمه، وبعدين جرّب تاني.","Impossible de joindre le modèle de langue. Vérifiez qu’il est lancé et que llm.json le désigne, puis réessayez."
+ui.topic.required,Fill in both lines to begin.,اكتب الاتنين علشان تبدأ.,Remplissez les deux lignes pour commencer.
+ui.topic.checking,Reaching the model…,بنتصل بالنموذج…,Connexion au modèle…
 npc.agent_a.name,[PLACEHOLDER npc.agent_a.name],[PLACEHOLDER npc.agent_a.name],[PLACEHOLDER npc.agent_a.name]
 npc.agent_b.name,[PLACEHOLDER npc.agent_b.name],[PLACEHOLDER npc.agent_b.name],[PLACEHOLDER npc.agent_b.name]
 npc.static_s1.name,[PLACEHOLDER npc.static_s1.name],[PLACEHOLDER npc.static_s1.name],[PLACEHOLDER npc.static_s1.name]

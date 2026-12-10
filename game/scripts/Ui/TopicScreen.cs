@@ -1,0 +1,195 @@
+using System;
+using System.Threading;
+using Concessionaire.Core.Settings;
+using Concessionaire.Game.Core;
+using Godot;
+
+namespace Concessionaire.Game.Ui;
+
+/// <summary>
+/// Campaign's first screen, painted on the hall over the scrim like the main menu: a card
+/// asking what the player wants to learn and their investigator's name. Begin checks the
+/// model answers, starts the case generating in the background and goes into the prologue;
+/// if the model cannot be reached the card says so and stays. Back (or Esc, B, right-click)
+/// returns to the menu. Mirrors for RTL locales.
+/// </summary>
+public partial class TopicScreen : Control
+{
+    public const string MenuScene = "res://scenes/main_menu.tscn";
+    public const int TopicLimit = 80;
+    public const int NameLimit = 40;
+
+    private const float SideMargin = 150f;
+    private const float CardTop = -230f;
+
+    private Scrim _scrim = null!;
+    private TopicCard _card = null!;
+    private InputHints _hints = null!;
+    private CancellationTokenSource? _check;
+
+    public static TopicScreen? Current { get; private set; }
+
+    public override void _EnterTree() => Current = this;
+
+    public override void _ExitTree()
+    {
+        if (Current == this)
+        {
+            Current = null;
+        }
+
+        CancelCheck();
+        SettingsService.Instance.Changed -= OnSettingsChanged;
+    }
+
+    public override void _Ready()
+    {
+        SetAnchorsPreset(LayoutPreset.FullRect);
+        MouseFilter = MouseFilterEnum.Ignore;
+        LayoutDirection = LayoutDirectionEnum.Ltr;
+
+        _scrim = new Scrim { Name = "Scrim" };
+        AddChild(_scrim);
+
+        _card = new TopicCard { Name = "TopicCard" };
+        AddChild(_card);
+        _card.CloseRequested += GoBack;
+        _card.BeginRequested += Begin;
+        // Start side, about centred on the screen's height; Godot mirrors the anchors for RTL.
+        // The top edge stays put and the card grows down, so a status line does not move it.
+        _card.AnchorLeft = _card.AnchorRight = 0f;
+        _card.AnchorTop = _card.AnchorBottom = 0.5f;
+        _card.GrowHorizontal = GrowDirection.End;
+        _card.GrowVertical = GrowDirection.End;
+        _card.OffsetLeft = _card.OffsetRight = SideMargin;
+        _card.OffsetTop = _card.OffsetBottom = CardTop;
+
+        _hints = new InputHints { Name = "Hints" };
+        AddChild(_hints);
+        _hints.AnchorLeft = _hints.AnchorRight = 1f;
+        _hints.AnchorTop = _hints.AnchorBottom = 1f;
+        _hints.GrowHorizontal = GrowDirection.Begin;
+        _hints.GrowVertical = GrowDirection.Begin;
+        _hints.OffsetLeft = _hints.OffsetRight = -90f;
+        _hints.OffsetTop = _hints.OffsetBottom = -70f;
+
+        AddChild(new UiFlicker { Name = "Flicker" });
+
+        SettingsService.Instance.Changed += OnSettingsChanged;
+        ApplyLocale();
+        Callable.From(_card.Open).CallDeferred();
+    }
+
+    /// <summary>Debug captures: fills both lines and moves focus to Begin.</summary>
+    public void DebugFill(string topic, string name) => _card.Fill(topic, name);
+
+    public override void _Input(InputEvent @event)
+    {
+        if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true })
+        {
+            GoBack();
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (@event.IsActionPressed("ui_cancel"))
+        {
+            GoBack();
+            GetViewport().SetInputAsHandled();
+        }
+        else if (GetViewport().GuiGetFocusOwner() is null && @event is InputEventKey or InputEventJoypadButton)
+        {
+            _card.FocusFirst();
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    private void OnSettingsChanged(GameSettings settings) => ApplyLocale();
+
+    private void ApplyLocale()
+    {
+        var rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
+        var dir = rtl ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr;
+        _card.LayoutDirection = dir;
+        _hints.LayoutDirection = dir;
+        _scrim.SetRtl(rtl);
+    }
+
+    private async void Begin(string topic, string name)
+    {
+        if (SceneFader.Instance.IsBusy || _check is not null)
+        {
+            return;
+        }
+
+        var cases = CaseGenerationService.Instance;
+        if (cases.IsDebugCase)
+        {
+            // A --case= debug run already holds a Ready case: no model, no network.
+            SceneFader.Instance.ChangeScene(MainMenu.PrologueScene);
+            return;
+        }
+
+        _card.SetBusy(true);
+        _card.ShowStatus("ui.topic.checking", TopicCard.StatusKind.Working);
+        var check = _check = new CancellationTokenSource();
+        bool ok;
+        try
+        {
+            var (healthy, detail) = await ModelHealth.CheckAsync(check.Token);
+            GD.Print($"[cases] model check: {(healthy ? "ok" : "failed")}, {detail}");
+            ok = healthy;
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        finally
+        {
+            if (_check == check)
+            {
+                _check = null;
+            }
+
+            check.Dispose();
+        }
+
+        // The player may have backed out, or the screen gone, while the check ran.
+        if (!IsInstanceValid(this) || !IsInsideTree())
+        {
+            return;
+        }
+
+        if (ok && cases.StartCase(topic, name))
+        {
+            SceneFader.Instance.ChangeScene(MainMenu.PrologueScene);
+            return;
+        }
+
+        _card.SetBusy(false);
+        _card.ShowStatus("ui.topic.model_unreachable", TopicCard.StatusKind.Error);
+        _card.FocusBegin();
+    }
+
+    private void CancelCheck()
+    {
+        if (_check is { } check)
+        {
+            _check = null;
+            check.Cancel();
+        }
+    }
+
+    private void GoBack()
+    {
+        if (SceneFader.Instance.IsBusy)
+        {
+            return;
+        }
+
+        CancelCheck();
+        SceneFader.Instance.ChangeScene(MenuScene);
+    }
+}

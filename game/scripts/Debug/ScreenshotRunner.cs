@@ -13,7 +13,7 @@ namespace Concessionaire.Game.Debug;
 /// Waits for the scene to settle, saves the viewport to PNG and quits. Settings are applied
 /// for the run only and never written to disk. <c>--stage=2</c> shows the UI as it decays in
 /// Act II (or 3); <c>--settle=0.09</c> captures that many seconds after the last input,
-/// e.g. part way through a brush wipe.
+/// e.g. part way through a brush wipe. <c>--fill="topic|name"</c> fills the topic screen's lines.
 /// <para>
 /// <c>--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn</c> (debug builds
 /// only) applies the same run-only settings, opens the prologue and hands it to the
@@ -92,6 +92,13 @@ public partial class ScreenshotRunner : Node
         if (args.TryGetValue("focus", out var focus) && int.TryParse(focus, out var index))
         {
             MainMenu.Current?.FocusItem(index);
+        }
+
+        // The topic screen's two lines, e.g. --fill="Tides|Hana"; focus moves to Begin.
+        if (args.TryGetValue("fill", out var fill))
+        {
+            var parts = fill.Split('|', 2);
+            TopicScreen.Current?.DebugFill(parts[0], parts.Length > 1 ? parts[1] : string.Empty);
         }
 
         // Simulated input, e.g. --keys=down,down,accept,right (ui_* actions, a quarter second apart).

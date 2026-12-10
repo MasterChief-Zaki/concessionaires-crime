@@ -20,6 +20,7 @@ boot_splash/show_image=false
 
 Settings="*res://scripts/Core/SettingsService.cs"
 Fader="*res://scripts/Ui/SceneFader.cs"
+Cases="*res://scripts/Core/CaseGenerationService.cs"
 DebugCapture="*res://scripts/Debug/ScreenshotRunner.cs"
 
 [display]
