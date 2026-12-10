@@ -35,7 +35,7 @@ public sealed class GazePlanner(int seed)
     public GazeChoice Update(double dt, GazeInputs inputs)
     {
         ArgumentNullException.ThrowIfNull(inputs);
-        _hold -= Math.Max(0, dt);
+        _hold -= double.IsFinite(dt) ? Math.Max(0, dt) : 0;
         var speaker = inputs.SpeakerId;
         var listening = speaker is not null && speaker != inputs.SelfId;
 
@@ -45,7 +45,8 @@ public sealed class GazePlanner(int seed)
             _hold = 0;
         }
 
-        if (_target == inputs.SelfId || (_target == PlayerId && !inputs.PlayerNear))
+        // The player is dropped when far, except while speaking: a listener keeps looking at whoever talks.
+        if (_target == inputs.SelfId || (_target == PlayerId && !inputs.PlayerNear && _target != speaker))
         {
             _hold = 0;
         }

@@ -37,12 +37,15 @@ public sealed class JawTrack
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sampleRate);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(frameRate);
-        var window = Math.Max(1, sampleRate / frameRate);
-        var count = (pcm.Length + window - 1) / window;
+        // Frame f covers samples [f * sampleRate / frameRate, (f + 1) * sampleRate / frameRate): exact boundaries, so
+        // rates that do not divide evenly (22050 Hz at 60 fps) do not drift over a long line.
+        var count = (int)(((long)pcm.Length * frameRate + sampleRate - 1) / sampleRate);
         var targets = new float[count];
         for (var f = 0; f < count; f++)
         {
-            var slice = pcm.Slice(f * window, Math.Min(window, pcm.Length - (f * window)));
+            var start = (int)((long)f * sampleRate / frameRate);
+            var end = (int)Math.Min(pcm.Length, (long)(f + 1) * sampleRate / frameRate);
+            var slice = pcm[start..Math.Max(end, Math.Min(start + 1, pcm.Length))];
             double sum = 0;
             foreach (var sample in slice)
             {

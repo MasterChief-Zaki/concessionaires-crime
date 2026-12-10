@@ -85,6 +85,31 @@ public class JawTrackTests
     }
 
     [Fact]
+    public void Jaw_at_22050_Hz_does_not_drift()
+    {
+        const int Rate22 = 22050;
+        var tone = new short[Rate22];
+        for (var i = 0; i < tone.Length; i++)
+        {
+            tone[i] = (short)(0.5 * short.MaxValue * Math.Sin(2 * Math.PI * 220 * i / Rate22));
+        }
+
+        var track = JawTrack.FromPcm(Concat(new short[60 * Rate22], tone), Rate22);
+        var onset = double.PositiveInfinity;
+        for (var t = 59.9; t < 61.0; t += 0.001)
+        {
+            if (track.At(t) >= 0.5f)
+            {
+                onset = t;
+                break;
+            }
+        }
+
+        Assert.Equal(61.0, track.Seconds, 6);
+        Assert.InRange(onset, 59.99, 60.04);
+    }
+
+    [Fact]
     public void Jaw_from_text_closes_on_spaces_and_punctuation_for_Arabic_and_Latin()
     {
         AssertClosesAtGaps("Hello, world. Again", "en_GB");

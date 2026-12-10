@@ -76,6 +76,42 @@ public class GazePlannerTests
     }
 
     [Fact]
+    public void Gaze_holds_on_a_speaking_player_who_is_not_near()
+    {
+        var planner = new GazePlanner(4);
+        var inputs = new GazeInputs("gamal", GazePlanner.PlayerId, PlayerNear: false, Room);
+        var previousHold = double.MaxValue;
+        var repicks = 0;
+        var onPlayer = 0;
+        for (var i = 0; i < 300; i++)
+        {
+            var choice = planner.Update(Dt, inputs);
+            repicks += choice.HoldSeconds > previousHold ? 1 : 0;
+            previousHold = choice.HoldSeconds;
+            onPlayer += choice.TargetId == GazePlanner.PlayerId ? 1 : 0;
+        }
+
+        Assert.True(repicks < 40, $"{repicks} re-picks in 30 s: the gaze flickers.");
+        Assert.True(onPlayer > 200);
+    }
+
+    [Fact]
+    public void Non_finite_dt_does_not_break_the_hold()
+    {
+        var planner = new GazePlanner(6);
+        var inputs = new GazeInputs("gamal", "fouad", true, Room);
+        var first = planner.Update(Dt, inputs);
+
+        var nan = planner.Update(double.NaN, inputs);
+        var inf = planner.Update(double.PositiveInfinity, inputs);
+
+        Assert.Equal("fouad", nan.TargetId);
+        Assert.Equal(first.HoldSeconds, nan.HoldSeconds);
+        Assert.Equal(first.HoldSeconds, inf.HoldSeconds);
+        Assert.True(double.IsFinite(inf.HoldSeconds));
+    }
+
+    [Fact]
     public void Gaze_is_seeded()
     {
         var a = new GazePlanner(11);
