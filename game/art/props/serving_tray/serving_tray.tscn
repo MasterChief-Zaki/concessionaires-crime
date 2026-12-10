@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/props/serving_tray/serving_tray.glb" id="1_model"]
+[ext_resource type="PackedScene" path="res://art/props/serving_tray/serving_tray_contents_placeholder.glb" id="2_contents"]
+
+[node name="ServingTray" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Contents" type="Node3D" parent="."]
+
+[node name="ContentsPlaceholder" parent="Contents" instance=ExtResource("2_contents")]
