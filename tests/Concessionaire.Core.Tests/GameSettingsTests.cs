@@ -1,3 +1,4 @@
+using System;
 using Concessionaire.Core.Settings;
 using Xunit;
 
@@ -62,5 +63,35 @@ public class GameSettingsTests
 
         Assert.Equal(0.8f, original.MasterVolume);
         Assert.Equal("en_GB", original.Locale);
+    }
+
+    [Fact]
+    public void Bus_volumes_default_to_designed_levels()
+    {
+        var d = GameSettings.Defaults;
+
+        Assert.Equal(0.7f, d.MusicVolume);
+        Assert.Equal(0.8f, d.AmbienceVolume);
+        Assert.Equal(1f, d.VoiceVolume);
+        Assert.Equal(0.8f, d.SfxVolume);
+    }
+
+    [Fact]
+    public void WithVolume_clamps_and_rejects_non_finite()
+    {
+        var d = GameSettings.Defaults;
+
+        Assert.Equal(1f, d.WithVolume(VolumeBus.Music, 1.5f).Volume(VolumeBus.Music));
+        Assert.Equal(0f, d.WithVolume(VolumeBus.Ambience, -0.2f).Volume(VolumeBus.Ambience));
+        Assert.Equal(0.8f, d.WithVolume(VolumeBus.Sfx, float.NaN).Volume(VolumeBus.Sfx));
+        Assert.Equal(1f, d.WithVolume(VolumeBus.Voice, float.NaN).Volume(VolumeBus.Voice));
+        Assert.Equal(0.25f, d.WithVolume(VolumeBus.Voice, 0.25f).VoiceVolume);
+    }
+
+    [Fact]
+    public void WithVolume_unknown_bus_throws()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => GameSettings.Defaults.WithVolume((VolumeBus)99, 0.5f));
+        Assert.Throws<ArgumentOutOfRangeException>(() => GameSettings.Defaults.Volume((VolumeBus)99));
     }
 }

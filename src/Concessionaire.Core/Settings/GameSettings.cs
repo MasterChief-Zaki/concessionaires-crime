@@ -21,6 +21,18 @@ public sealed record GameSettings
     /// <summary>Linear master volume, 0 (silent) to 1 (full).</summary>
     public float MasterVolume { get; private init; } = 0.8f;
 
+    /// <summary>Linear music volume, 0 to 1 (before the master slider).</summary>
+    public float MusicVolume { get; private init; } = 0.7f;
+
+    /// <summary>Linear ambience volume, 0 to 1.</summary>
+    public float AmbienceVolume { get; private init; } = 0.8f;
+
+    /// <summary>Linear voice volume, 0 to 1.</summary>
+    public float VoiceVolume { get; private init; } = 1f;
+
+    /// <summary>Linear sound-effects volume, 0 to 1.</summary>
+    public float SfxVolume { get; private init; } = 0.8f;
+
     public WindowMode WindowMode { get; private init; } = WindowMode.Fullscreen;
 
     /// <summary>Multiplier applied to mouse look; 1 is the designed speed.</summary>
@@ -31,6 +43,29 @@ public sealed record GameSettings
 
     public GameSettings WithMasterVolume(float volume) =>
         this with { MasterVolume = ClampFinite(volume, MinVolume, MaxVolume, Defaults.MasterVolume) };
+
+    public float Volume(VolumeBus bus) => bus switch
+    {
+        VolumeBus.Music => MusicVolume,
+        VolumeBus.Ambience => AmbienceVolume,
+        VolumeBus.Voice => VoiceVolume,
+        VolumeBus.Sfx => SfxVolume,
+        _ => throw new ArgumentOutOfRangeException(nameof(bus), bus, "Unknown volume bus."),
+    };
+
+    /// <summary>Sets one bus's volume, clamped to 0-1; a non-finite value becomes that bus's default.</summary>
+    public GameSettings WithVolume(VolumeBus bus, float volume)
+    {
+        var value = ClampFinite(volume, MinVolume, MaxVolume, Defaults.Volume(bus));
+        return bus switch
+        {
+            VolumeBus.Music => this with { MusicVolume = value },
+            VolumeBus.Ambience => this with { AmbienceVolume = value },
+            VolumeBus.Voice => this with { VoiceVolume = value },
+            VolumeBus.Sfx => this with { SfxVolume = value },
+            _ => throw new ArgumentOutOfRangeException(nameof(bus), bus, "Unknown volume bus."),
+        };
+    }
 
     public GameSettings WithWindowMode(WindowMode mode) =>
         this with { WindowMode = Enum.IsDefined(mode) ? mode : Defaults.WindowMode };

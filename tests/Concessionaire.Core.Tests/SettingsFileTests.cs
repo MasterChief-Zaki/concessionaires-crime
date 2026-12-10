@@ -74,4 +74,39 @@ public class SettingsFileTests
         Assert.Equal(0.5f, loaded.MasterVolume);
         Assert.Equal(1.75f, loaded.MouseSensitivity);
     }
+
+    [Fact]
+    public void Bus_volumes_round_trip_through_file()
+    {
+        var settings = GameSettings.Defaults
+            .WithVolume(VolumeBus.Music, 0.15f)
+            .WithVolume(VolumeBus.Ambience, 0.35f)
+            .WithVolume(VolumeBus.Voice, 0.55f)
+            .WithVolume(VolumeBus.Sfx, 0.95f);
+
+        var text = SettingsFile.Serialize(settings);
+
+        Assert.Contains("music_volume=0.15", text, System.StringComparison.Ordinal);
+        Assert.Equal(settings, SettingsFile.Parse(text));
+    }
+
+    [Fact]
+    public void Older_file_without_bus_keys_keeps_defaults()
+    {
+        var loaded = SettingsFile.Parse("[audio]\nmaster_volume=0.5\n");
+
+        Assert.Equal(0.5f, loaded.MasterVolume);
+        Assert.Equal(GameSettings.Defaults.MusicVolume, loaded.MusicVolume);
+        Assert.Equal(GameSettings.Defaults.AmbienceVolume, loaded.AmbienceVolume);
+        Assert.Equal(GameSettings.Defaults.VoiceVolume, loaded.VoiceVolume);
+        Assert.Equal(GameSettings.Defaults.SfxVolume, loaded.SfxVolume);
+    }
+
+    [Fact]
+    public void Bad_bus_value_falls_back_to_default()
+    {
+        var loaded = SettingsFile.Parse("[audio]\nmusic_volume=\"loud\"\n");
+
+        Assert.Equal(0.7f, loaded.MusicVolume);
+    }
 }

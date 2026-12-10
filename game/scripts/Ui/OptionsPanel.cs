@@ -11,6 +11,7 @@ public partial class OptionsPanel : MenuPanel
 {
     private CycleRow _language = null!;
     private SliderRow _volume = null!;
+    private SliderRow[] _busVolumes = null!;
     private ToggleRow _window = null!;
     private SliderRow _sensitivity = null!;
 
@@ -31,6 +32,13 @@ public partial class OptionsPanel : MenuPanel
             () => Settings.Current.MasterVolume * 100.0,
             v => Settings.Update(s => s.WithMasterVolume((float)(v / 100.0))),
             v => NumberFormat.Percent(Mathf.RoundToInt(v), Settings.CurrentLocale));
+        _busVolumes =
+        [
+            BusRow("ui.options.music_volume", VolumeBus.Music),
+            BusRow("ui.options.ambience_volume", VolumeBus.Ambience),
+            BusRow("ui.options.voice_volume", VolumeBus.Voice),
+            BusRow("ui.options.sfx_volume", VolumeBus.Sfx),
+        ];
         _window = new ToggleRow(
             "ui.options.window_mode",
             "ui.options.window_mode.windowed",
@@ -45,6 +53,11 @@ public partial class OptionsPanel : MenuPanel
 
         Body.AddChild(_language);
         Body.AddChild(_volume);
+        foreach (var row in _busVolumes)
+        {
+            Body.AddChild(row);
+        }
+
         Body.AddChild(_window);
         Body.AddChild(_sensitivity);
         Body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 22) });
@@ -70,12 +83,23 @@ public partial class OptionsPanel : MenuPanel
         Settings.Changed -= OnSettingsChanged;
     }
 
+    private static SliderRow BusRow(string key, VolumeBus bus) => new(
+        key, 0, 100, 1, 5,
+        () => Settings.Current.Volume(bus) * 100.0,
+        v => Settings.Update(s => s.WithVolume(bus, (float)(v / 100.0))),
+        v => NumberFormat.Percent(Mathf.RoundToInt(v), Settings.CurrentLocale));
+
     public override void FocusFirst() => _language.GrabFocus();
 
     private void OnSettingsChanged(GameSettings settings)
     {
         _language.Refresh();
         _volume.Refresh();
+        foreach (var row in _busVolumes)
+        {
+            row.Refresh();
+        }
+
         _window.Refresh();
         _sensitivity.Refresh();
     }
