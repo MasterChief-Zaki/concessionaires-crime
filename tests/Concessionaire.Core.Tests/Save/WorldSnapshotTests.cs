@@ -53,11 +53,15 @@ public sealed class WorldSnapshotTests
     {
         var snapshot = Played().Capture();
         var events = new List<WorldEvent>();
-
-        var restored = WorldState.Restore(snapshot);
+        var restored = new WorldState();
+        restored.Apply(new SetFlag(new FlagId("f.before")));
         restored.Changed += events.Add;
 
+        restored.Load(snapshot);
+
         Assert.Empty(events);
+        Assert.False(restored.GetFlag(new FlagId("f.before")));
+        Assert.True(restored.GetFlag(new FlagId("f.door")));
         Assert.Null(restored.Apply(new SetFlag(new FlagId("f.door"))));
         Assert.Null(restored.Apply(new RevealClue(new ClueId("c.global"), Global: true)));
         Assert.Empty(events);

@@ -69,6 +69,34 @@ public sealed class AgentMemorySnapshotTests
     }
 
     [Fact]
+    public void Load_keeps_the_snapshot_belief_order_when_under_capacity()
+    {
+        var snapshot = new AgentMemory().Capture() with
+        {
+            Beliefs = [new Belief("z", "Strong.", 0.9), new Belief("a", "Weak.", 0.1), new Belief("m", "Middling.", 0.5)],
+        };
+
+        var memory = new AgentMemory(maxBeliefs: 3);
+        memory.Load(snapshot);
+
+        Assert.Equal(["z", "a", "m"], memory.Capture().Beliefs.Select(b => b.Key));
+    }
+
+    [Fact]
+    public void Load_trims_only_the_weakest_beliefs_and_keeps_order()
+    {
+        var snapshot = new AgentMemory().Capture() with
+        {
+            Beliefs = [new Belief("z", "Strong.", 0.9), new Belief("a", "Weak.", 0.1), new Belief("m", "Middling.", 0.5)],
+        };
+
+        var memory = new AgentMemory(maxBeliefs: 2);
+        memory.Load(snapshot);
+
+        Assert.Equal(["z", "m"], memory.Capture().Beliefs.Select(b => b.Key));
+    }
+
+    [Fact]
     public void Load_clamps_attitudes_and_keeps_the_order_past_every_entry()
     {
         var snapshot = new AgentMemory().Capture() with

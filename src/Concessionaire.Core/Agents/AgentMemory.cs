@@ -160,13 +160,21 @@ public sealed class AgentMemory
 
         var summary = snapshot.Summary ?? string.Empty;
         Summary = summary.Length > MaxSummaryLength ? summary[^MaxSummaryLength..] : summary;
-        // Strongest first, so a smaller memory keeps the strongest beliefs.
-        foreach (var belief in snapshot.Beliefs.OrderByDescending(b => b.Confidence).Take(MaxBeliefs))
+        // Keep the snapshot's order. Only a snapshot over capacity is trimmed, and then the weakest go.
+        var beliefs = snapshot.Beliefs
+            .Where(b => !string.IsNullOrWhiteSpace(b.Key) && !string.IsNullOrWhiteSpace(b.Text))
+            .GroupBy(b => b.Key, StringComparer.Ordinal)
+            .Select(g => g.Last())
+            .ToList();
+        if (beliefs.Count > MaxBeliefs)
         {
-            if (!string.IsNullOrWhiteSpace(belief.Key) && !string.IsNullOrWhiteSpace(belief.Text))
-            {
-                NoteBelief(belief.Key, belief.Text, belief.Confidence);
-            }
+            var kept = beliefs.OrderByDescending(b => b.Confidence).Take(MaxBeliefs).ToHashSet();
+            beliefs = beliefs.Where(kept.Contains).ToList();
+        }
+
+        foreach (var belief in beliefs)
+        {
+            _beliefs[belief.Key] = belief with { Confidence = Clamp(belief.Confidence, 0, 1) };
         }
 
         foreach (var (actorId, attitude) in snapshot.Attitudes)
