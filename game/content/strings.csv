@@ -14,6 +14,10 @@ ui.key.esc,Esc,Esc,Échap
 ui.options.title,Options,الإعدادات,Options
 ui.options.language,Language,اللغة,Langue
 ui.options.master_volume,Master volume,مستوى الصوت,Volume général
+ui.options.music_volume,Music,الموسيقى,Musique
+ui.options.ambience_volume,Ambience,أصوات المكان,Ambiance
+ui.options.voice_volume,Voices,الكلام,Voix
+ui.options.sfx_volume,Effects,المؤثرات,Effets
 ui.options.window_mode,Display mode,وضع الشاشة,Mode d’affichage
 ui.options.window_mode.windowed,Windowed,نافذة,Fenêtré
 ui.options.window_mode.fullscreen,Fullscreen,ملء الشاشة,Plein écran

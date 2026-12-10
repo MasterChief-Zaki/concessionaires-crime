@@ -32,7 +32,7 @@ public enum AnswerRejection
 }
 
 /// <summary>Judges the player's free-text answers to topic puzzles, and their final accusation.</summary>
-public sealed class LearningEvaluator(IChatModel model)
+public sealed class LearningEvaluator(IChatModel model) : ILearningJudge
 {
     public const int MaxAnswerLength = 1200;
 

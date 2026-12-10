@@ -121,7 +121,7 @@ public partial class PrologueScene : Node3D
         BindZones();
         BindExit();
         BuildHud(content);
-        AddChild(new RainAmbience(RainAmbience.FindWindows(_level)));
+        AddChild(new RainAmbience(RainAmbience.FindWindows(this)));
         if (AudioMix.Instance is { } mix)
         {
             mix.SpeechPresence = () => _subtitles.SpeechPresence;

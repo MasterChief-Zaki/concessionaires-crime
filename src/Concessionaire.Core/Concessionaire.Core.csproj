@@ -5,4 +5,8 @@
     <RootNamespace>Concessionaire.Core</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Concessionaire.Core.Tests" />
+  </ItemGroup>
+
 </Project>

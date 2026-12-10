@@ -1,5 +1,6 @@
 using System;
 using Concessionaire.Core.Audio;
+using Concessionaire.Core.Settings;
 using Godot;
 
 namespace Concessionaire.Game.Audio;
@@ -34,6 +35,13 @@ public partial class AudioMix : Node
     private float _musicDuckDb;
     private float _ambienceDuckDb;
 
+    /// <summary>
+    /// The slider levels for the two ducked buses, in dB. <c>_Process</c> chains the duck onto these,
+    /// so a slider change and the ducking never overwrite each other.
+    /// </summary>
+    private static float _baseMusicDb;
+    private static float _baseAmbienceDb;
+
     public static AudioMix? Instance => _instance;
 
     /// <summary>A scene that shows speech sets this to report how present it is, 0 to 1; clear it on exit.</summary>
@@ -45,6 +53,34 @@ public partial class AudioMix : Node
         var master = AudioServer.GetBusIndex(MasterBus);
         AudioServer.SetBusMute(master, AudioMath.IsSilent(slider));
         AudioServer.SetBusVolumeDb(master, AudioMath.SliderToDb(slider));
+    }
+
+    /// <summary>
+    /// Applies a 0-1 slider to one bus on the same taper as master, with a hard mute at 0. Music and
+    /// Ambience keep the level as their base and are ducked from it each frame; Voice and SFX are set directly.
+    /// </summary>
+    public static void ApplyBusVolume(VolumeBus bus, float slider)
+    {
+        var db = AudioMath.SliderToDb(slider);
+        var name = BusName(bus);
+        switch (bus)
+        {
+            case VolumeBus.Music:
+                _baseMusicDb = db;
+                break;
+            case VolumeBus.Ambience:
+                _baseAmbienceDb = db;
+                break;
+            default:
+                SetBus(name, db);
+                break;
+        }
+
+        var index = AudioServer.GetBusIndex(name);
+        if (index >= 0)
+        {
+            AudioServer.SetBusMute(index, AudioMath.IsSilent(slider));
+        }
     }
 
     public override void _EnterTree() => _instance = this;
@@ -64,8 +100,8 @@ public partial class AudioMix : Node
         var presence = Math.Max(SpeechPresence?.Invoke() ?? 0f, VoicePresence());
         _musicDuckDb = AudioMath.FollowDb(_musicDuckDb, AudioMath.DuckDb(presence, MusicDuckDb), delta, AttackSeconds, ReleaseSeconds);
         _ambienceDuckDb = AudioMath.FollowDb(_ambienceDuckDb, AudioMath.DuckDb(presence, AmbienceDuckDb), delta, AttackSeconds, ReleaseSeconds);
-        SetBus(MusicBus, _musicDuckDb);
-        SetBus(AmbienceBus, _ambienceDuckDb);
+        SetBus(MusicBus, AudioMath.ChainDb(_baseMusicDb, _musicDuckDb));
+        SetBus(AmbienceBus, AudioMath.ChainDb(_baseAmbienceDb, _ambienceDuckDb));
     }
 
     private static float VoicePresence()
@@ -79,6 +115,15 @@ public partial class AudioMix : Node
         var peak = Math.Max(AudioServer.GetBusPeakVolumeLeftDb(voice, 0), AudioServer.GetBusPeakVolumeRightDb(voice, 0));
         return Mathf.SmoothStep(VoiceFloorDb, VoiceFullDb, peak);
     }
+
+    private static string BusName(VolumeBus bus) => bus switch
+    {
+        VolumeBus.Music => MusicBus,
+        VolumeBus.Ambience => AmbienceBus,
+        VolumeBus.Voice => VoiceBus,
+        VolumeBus.Sfx => SfxBus,
+        _ => throw new ArgumentOutOfRangeException(nameof(bus), bus, "Unknown volume bus."),
+    };
 
     private static void SetBus(string name, float db)
     {

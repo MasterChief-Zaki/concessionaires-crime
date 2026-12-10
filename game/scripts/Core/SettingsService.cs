@@ -100,6 +100,10 @@ public partial class SettingsService : Node
         }
 
         AudioMix.ApplyMasterVolume(settings.MasterVolume);
+        foreach (var bus in Enum.GetValues<VolumeBus>())
+        {
+            AudioMix.ApplyBusVolume(bus, settings.Volume(bus));
+        }
 
         if (previous is null || previous.WindowMode != settings.WindowMode)
         {

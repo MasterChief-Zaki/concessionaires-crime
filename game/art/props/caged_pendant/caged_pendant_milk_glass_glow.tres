@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://art/shaders/lamp_glass.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "M_MilkGlass"
+shader = ExtResource("1_shader")
+shader_parameter/glow_color = Color(1.000, 0.720, 0.440, 1)
+shader_parameter/core_color = Color(1.000, 0.860, 0.620, 1)
+shader_parameter/energy = 0.850
+shader_parameter/bulb = Vector3(0.000, -0.741, 0.000)
+shader_parameter/radius = 0.150
+shader_parameter/core_size = 0.280
+shader_parameter/core_strength = 0.900
+shader_parameter/rim_floor = 0.220
+shader_parameter/rings = 0.300

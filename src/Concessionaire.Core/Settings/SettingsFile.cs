@@ -18,12 +18,27 @@ public static class SettingsFile
     private const string VideoSection = "video";
     private const string InputSection = "input";
 
+    private static readonly (VolumeBus Bus, string Key)[] BusKeys =
+    [
+        (VolumeBus.Music, "music_volume"),
+        (VolumeBus.Ambience, "ambience_volume"),
+        (VolumeBus.Voice, "voice_volume"),
+        (VolumeBus.Sfx, "sfx_volume"),
+    ];
+
     public static string Serialize(GameSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
         var sb = new StringBuilder();
         AppendSection(sb, GeneralSection, ("locale", Quote(settings.Locale)));
-        AppendSection(sb, AudioSection, ("master_volume", Number(settings.MasterVolume)));
+        AppendSection(
+            sb,
+            AudioSection,
+            ("master_volume", Number(settings.MasterVolume)),
+            ("music_volume", Number(settings.MusicVolume)),
+            ("ambience_volume", Number(settings.AmbienceVolume)),
+            ("voice_volume", Number(settings.VoiceVolume)),
+            ("sfx_volume", Number(settings.SfxVolume)));
         AppendSection(sb, VideoSection, ("window_mode", Quote(ToToken(settings.WindowMode))));
         AppendSection(sb, InputSection, ("mouse_sensitivity", Number(settings.MouseSensitivity)));
         return sb.ToString();
@@ -46,6 +61,14 @@ public static class SettingsFile
         if (values.TryGetValue((AudioSection, "master_volume"), out var volume) && TryNumber(volume, out var v))
         {
             settings = settings.WithMasterVolume(v);
+        }
+
+        foreach (var (bus, key) in BusKeys)
+        {
+            if (values.TryGetValue((AudioSection, key), out var raw) && TryNumber(raw, out var level))
+            {
+                settings = settings.WithVolume(bus, level);
+            }
         }
 
         if (values.TryGetValue((VideoSection, "window_mode"), out var mode) && TryWindowMode(Unquote(mode), out var m))

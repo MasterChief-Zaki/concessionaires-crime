@@ -51,25 +51,10 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_Baize.tres",
 "use_external/path": "res://art/rooms/materials/M_Baize.tres"
 },
-"M_BookPages": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_BookPages.tres",
-"use_external/path": "res://art/rooms/materials/M_BookPages.tres"
-},
-"M_BookSpines": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_BookSpines.tres",
-"use_external/path": "res://art/rooms/materials/M_BookSpines.tres"
-},
 "M_Brass": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_Brass.tres",
 "use_external/path": "res://art/rooms/materials/M_Brass.tres"
-},
-"M_Bulb": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_Bulb.tres",
-"use_external/path": "res://art/rooms/materials/M_Bulb.tres"
 },
 "M_Damask": {
 "use_external/enabled": true,
@@ -95,21 +80,6 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_Iron.tres",
 "use_external/path": "res://art/rooms/materials/M_Iron.tres"
-},
-"M_LampGreen": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_LampGreen.tres",
-"use_external/path": "res://art/rooms/materials/M_LampGreen.tres"
-},
-"M_Leather": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_Leather.tres",
-"use_external/path": "res://art/rooms/materials/M_Leather.tres"
-},
-"M_LeatherGreen": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_LeatherGreen.tres",
-"use_external/path": "res://art/rooms/materials/M_LeatherGreen.tres"
 },
 "M_MapTable": {
 "use_external/enabled": true,

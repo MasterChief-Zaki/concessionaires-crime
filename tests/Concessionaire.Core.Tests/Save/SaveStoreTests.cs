@@ -1,0 +1,254 @@
+using System;
+using System.IO;
+using Concessionaire.Core.Save;
+using Xunit;
+
+namespace Concessionaire.Core.Tests.Save;
+
+public sealed class SaveStoreTests : IDisposable
+{
+    private readonly string _directory = Path.Combine(Path.GetTempPath(), "concessionaire-save-" + Guid.NewGuid().ToString("N"));
+    private readonly SaveStore _store;
+
+    public SaveStoreTests()
+    {
+        _store = new SaveStore(_directory, SaveMode.Tutorial);
+    }
+
+    private string MainPath => Path.Combine(_directory, SaveStore.TutorialFileName);
+
+    private string BackupPath => MainPath + ".bak";
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_directory))
+        {
+            Directory.Delete(_directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void No_file_is_Missing()
+    {
+        var load = _store.Read(SaveSamples.ReadCase);
+
+        Assert.Equal(SaveLoadStatus.Missing, load.Status);
+        Assert.Null(load.Game);
+        Assert.Null(_store.Peek());
+    }
+
+    [Fact]
+    public void Written_save_reads_back_with_the_checked_case_text()
+    {
+        _store.Write(SaveSamples.TutorialGame());
+
+        var load = _store.Read(SaveSamples.ReadCase);
+
+        Assert.Equal(SaveLoadStatus.Ok, load.Status);
+        Assert.False(load.FromBackup);
+        Assert.Equal(754.5, load.Game!.PlaySeconds);
+        Assert.Equal(SaveSamples.TutorialCaseJson, load.CaseJson);
+        Assert.False(File.Exists(MainPath + ".tmp"));
+    }
+
+    [Fact]
+    public void Write_keeps_previous_as_backup()
+    {
+        _store.Write(SaveSamples.TutorialGame(playSeconds: 10));
+        _store.Write(SaveSamples.TutorialGame(playSeconds: 20));
+
+        Assert.Equal(20, SaveJson.Deserialize(File.ReadAllText(MainPath)).Game!.PlaySeconds);
+        Assert.Equal(10, SaveJson.Deserialize(File.ReadAllText(BackupPath)).Game!.PlaySeconds);
+    }
+
+    [Fact]
+    public void Save_of_another_case_is_not_kept_as_backup()
+    {
+        var first = SaveSamples.TutorialGame(playSeconds: 10);
+        _store.Write(first);
+        _store.Write(first with { PlaySeconds = 20 });
+
+        _store.Write(first with { CaseFile = "res://content/tutorial/tutorial_case.fr.json", PlaySeconds = 30 });
+
+        Assert.Equal(30, SaveJson.Deserialize(File.ReadAllText(MainPath)).Game!.PlaySeconds);
+        Assert.False(File.Exists(BackupPath));
+    }
+
+    [Fact]
+    public void Truncated_save_falls_back_to_backup()
+    {
+        _store.Write(SaveSamples.TutorialGame(playSeconds: 10));
+        _store.Write(SaveSamples.TutorialGame(playSeconds: 20));
+        var text = File.ReadAllText(MainPath);
+        File.WriteAllText(MainPath, text[..(text.Length / 2)]);
+
+        var load = _store.Read(SaveSamples.ReadCase);
+
+        Assert.Equal(SaveLoadStatus.Ok, load.Status);
+        Assert.True(load.FromBackup);
+        Assert.Equal(10, load.Game!.PlaySeconds);
+    }
+
+    [Fact]
+    public void Flipped_envelope_version_falls_back_to_backup()
+    {
+        _store.Write(SaveSamples.TutorialGame(playSeconds: 10));
+        _store.Write(SaveSamples.TutorialGame(playSeconds: 20));
+        var text = File.ReadAllText(MainPath);
+        var envelopeVersion = text.IndexOf("\"version\": 1,", StringComparison.Ordinal);
+        File.WriteAllText(MainPath, text[..envelopeVersion] + "\"version\": 7," + text[(envelopeVersion + "\"version\": 1,".Length)..]);
+
+        var load = _store.Read(SaveSamples.ReadCase);
+
+        Assert.Equal(SaveLoadStatus.Ok, load.Status);
+        Assert.True(load.FromBackup);
+    }
+
+    [Fact]
+    public void Writing_over_a_corrupt_save_keeps_the_good_backup()
+    {
+        _store.Write(SaveSamples.TutorialGame(playSeconds: 10));
+        _store.Write(SaveSamples.TutorialGame(playSeconds: 20));
+        File.WriteAllText(MainPath, "{ broken");
+
+        _store.Write(SaveSamples.TutorialGame(playSeconds: 30));
+
+        Assert.Equal(30, SaveJson.Deserialize(File.ReadAllText(MainPath)).Game!.PlaySeconds);
+        Assert.Equal(10, SaveJson.Deserialize(File.ReadAllText(BackupPath)).Game!.PlaySeconds);
+    }
+
+    [Fact]
+    public void Both_files_bad_is_Corrupt_with_problem()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(MainPath, "{ broken");
+        File.WriteAllText(BackupPath, "also broken");
+
+        var load = _store.Read(SaveSamples.ReadCase);
+
+        Assert.Equal(SaveLoadStatus.Corrupt, load.Status);
+        Assert.Null(load.Game);
+        Assert.False(string.IsNullOrWhiteSpace(load.Problem));
+        Assert.Null(_store.Peek());
+    }
+
+    [Fact]
+    public void Newer_main_file_is_TooNew_without_falling_back()
+    {
+        _store.Write(SaveSamples.TutorialGame(playSeconds: 10));
+        _store.Write(SaveSamples.TutorialGame(playSeconds: 20));
+        File.WriteAllText(MainPath, """{"format": "concessionaire-save", "version": 99, "sha256": "x", "payload": {"version": 99}}""");
+
+        Assert.Equal(SaveLoadStatus.TooNew, _store.Read(SaveSamples.ReadCase).Status);
+    }
+
+    [Fact]
+    public void Missing_case_file_is_Mismatch()
+    {
+        _store.Write(SaveSamples.TutorialGame());
+
+        var load = _store.Read(_ => null);
+
+        Assert.Equal(SaveLoadStatus.Mismatch, load.Status);
+        Assert.Contains(SaveSamples.TutorialCaseFile, load.Problem, StringComparison.Ordinal);
+        Assert.Null(load.CaseJson);
+    }
+
+    [Fact]
+    public void Edited_case_file_is_Mismatch()
+    {
+        _store.Write(SaveSamples.TutorialGame());
+
+        var load = _store.Read(path => SaveSamples.ReadCase(path) + " ");
+
+        Assert.Equal(SaveLoadStatus.Mismatch, load.Status);
+        Assert.Null(load.Game);
+    }
+
+    [Fact]
+    public void Unreadable_case_file_is_Mismatch()
+    {
+        _store.Write(SaveSamples.TutorialGame());
+
+        var load = _store.Read(_ => throw new IOException("Locked."));
+
+        Assert.Equal(SaveLoadStatus.Mismatch, load.Status);
+    }
+
+    [Fact]
+    public void Absolute_case_path_is_refused_on_write()
+    {
+        var save = SaveSamples.TutorialGame();
+
+        Assert.Throws<ArgumentException>(() => _store.Write(save with { CaseFile = @"C:\Users\someone\case.json" }));
+        Assert.Throws<ArgumentException>(() => _store.Write(save with { CaseFile = "/home/someone/case.json" }));
+        Assert.Throws<ArgumentException>(() => _store.Write(save with { CaseFile = "user://cases/../../secret.json" }));
+        Assert.False(File.Exists(MainPath));
+    }
+
+    [Fact]
+    public void Peek_reads_summary_without_full_validation()
+    {
+        _store.Write(SaveSamples.TutorialGame());
+
+        var summary = _store.Peek();
+
+        Assert.Equal(SaveLoadStatus.Mismatch, _store.Read(_ => null).Status);
+        Assert.NotNull(summary);
+        Assert.Equal("Hana", summary.InvestigatorName);
+        Assert.Equal(SaveSamples.Tutorial.Case.Topic, summary.Topic);
+        Assert.Equal(1, summary.SlotsSolved);
+        Assert.Equal(6, summary.SlotCount);
+        Assert.Equal("ar_EG", summary.Locale);
+        Assert.Equal(SaveSamples.SavedAt, summary.SavedAt);
+    }
+
+    [Fact]
+    public void Peek_falls_back_to_backup()
+    {
+        _store.Write(SaveSamples.TutorialGame());
+        _store.Write(SaveSamples.TutorialGame());
+        File.WriteAllText(MainPath, "{ broken");
+
+        Assert.NotNull(_store.Peek());
+    }
+
+    [Fact]
+    public void Delete_removes_main_and_backup()
+    {
+        _store.Write(SaveSamples.TutorialGame());
+        _store.Write(SaveSamples.TutorialGame());
+
+        _store.Delete();
+
+        Assert.False(File.Exists(MainPath));
+        Assert.False(File.Exists(BackupPath));
+        Assert.Equal(SaveLoadStatus.Missing, _store.Read(SaveSamples.ReadCase).Status);
+        _store.Delete();
+    }
+
+    [Fact]
+    public void Tutorial_and_Campaign_saves_have_their_own_files()
+    {
+        var campaign = new SaveStore(_directory);
+        campaign.Write(SaveSamples.CampaignGame());
+        _store.Write(SaveSamples.TutorialGame());
+
+        Assert.Equal(SaveMode.Campaign, campaign.Read(SaveSamples.ReadCase).Game!.Mode);
+        Assert.Equal(SaveMode.Tutorial, _store.Read(SaveSamples.ReadCase).Game!.Mode);
+        Assert.True(File.Exists(Path.Combine(_directory, SaveStore.FileName)));
+        Assert.Throws<ArgumentException>(() => campaign.Write(SaveSamples.TutorialGame()));
+        _store.Delete();
+        Assert.Equal(SaveLoadStatus.Ok, campaign.Read(SaveSamples.ReadCase).Status);
+    }
+
+    [Fact]
+    public void A_save_of_the_other_mode_in_the_file_is_Corrupt()
+    {
+        var campaign = new SaveStore(_directory);
+        campaign.Write(SaveSamples.CampaignGame());
+        File.Copy(Path.Combine(_directory, SaveStore.FileName), MainPath);
+
+        Assert.Equal(SaveLoadStatus.Corrupt, _store.Read(SaveSamples.ReadCase).Status);
+    }
+}

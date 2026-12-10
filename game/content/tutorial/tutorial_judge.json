@@ -1,0 +1,536 @@
+{
+  "slots": [
+    {
+      "ideaId": "game-loop",
+      "groups": [
+        {
+          "id": "input",
+          "terms": {
+            "en_GB": ["input", "=read", "=reads", "=reading", "lever", "control", "what the player", "what the players", "players are doing", "player does", "player's action", "players' action", "button", "press", "knob", "=hand", "check", "notice", "senses", "feels"],
+            "ar_EG": ["مدخل", "ادخال", "بتقرا", "تقرا", "يقرا", "بيقرا", "قراءه", "رافع", "تحكم", "=زر", "زرار", "اللاعب بيعمل", "اللاعبين بيعملوا", "فعل اللاعب", "حركه اللاعب", "=ايد", "=ايده", "بتتحسس", "تتحسس", "بيدوس", "input", "bt2ra", "bete2ra"],
+            "fr": ["entrée", "=lit", "=lire", "=lisent", "lecture", "levier", "commande", "manette", "bouton", "ce que fait le joueur", "ce que font les joueurs", "action du joueur", "actions des joueurs", "vérifie", "main du", "capte", "tâte"]
+          }
+        },
+        {
+          "id": "update",
+          "terms": {
+            "en_GB": ["update", "works out", "work out", "working out", "calculat", "compute", "change", "move", "advance", "state", "rule", "decide", "where the car", "consequence"],
+            "ar_EG": ["تحديث", "بتحدث", "تحدث", "تحسب", "بتحسب", "يحسب", "حساب", "اتغير", "يتغير", "بيتغير", "حاله", "قواعد", "بقت فين", "يتحرك", "تحرك", "تقرر", "t7dis", "update"],
+            "fr": ["mise à jour", "met à jour", "mettre à jour", "calcul", "change", "avance", "état", "règle", "décide", "où se trouve", "conséquence"]
+          }
+        },
+        {
+          "id": "show",
+          "terms": {
+            "en_GB": ["show", "display", "draw", "render", "screen", "picture", "image", "lamp", "glass", "=see", "=sees", "=seen", "visible"],
+            "ar_EG": ["تعرض", "بتعرض", "عرض", "يعرض", "ترسم", "رسم", "شاشه", "صوره", "بيشوفه", "يشوف", "المصباح", "الزجاج", "تظهر", "يظهر", "بتوري", "display", "bt3rd"],
+            "fr": ["affich", "montre", "dessin", "écran", "image", "lampe", "=voit", "=voir", "projet", "visible"]
+          }
+        },
+        {
+          "id": "repeat",
+          "terms": {
+            "en_GB": ["repeat", "again", "loop", "continu", "constant", "over and over", "every frame", "each frame", "many times", "times a second", "never stop", "keep", "cycle", "each turn", "every turn", "nonstop", "all the time", "endless"],
+            "ar_EG": ["تكرر", "يتكرر", "بتكرر", "تكرار", "على طول", "باستمرار", "مستمر", "حلقه", "دوره", "كل لفه", "كل لحظه", "كل مره", "كذا مره", "في الثانيه", "تاني", "من الاول", "ما بتقفش", "ما بيقفش", "tekrar", "loop", "3ala tool"],
+            "fr": ["répèt", "répét", "recommenc", "boucle", "sans cesse", "sans arrêt", "en continu", "continuel", "chaque image", "plusieurs fois", "fois par seconde", "toujours", "cycle", "chaque tour", "chaque instant", "à nouveau", "de nouveau", "encore"]
+          }
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "once",
+          "terms": {
+            "en_GB": ["only once", "just once", "one time", "like a film", "like a movie", "only at the start", "only when something changes", "only when it changes", "printed in advance", "recorded"],
+            "ar_EG": ["مره واحده", "زي الفيلم", "في الاول بس", "بس لما حاجه تتغير", "متسجل", "مطبوع"],
+            "fr": ["une seule fois", "comme un film", "seulement au début", "qu'au début", "seulement quand", "enregistré", "tiré d'avance"]
+          }
+        }
+      ],
+      "feedback": {
+        "correct": {
+          "en_GB": "Notice, decide, show, and round again: that is how the machine stays alive. The lock gives with a click.",
+          "ar_EG": "تلاحظ، تقرر، تعرض، وتلف تاني: كده الماكينة بتفضل صاحية. والقفل بيتفتح بتكّة.",
+          "fr": "Remarquer, décider, montrer, et recommencer : c'est ainsi que la machine reste en vie. La serrure cède avec un déclic."
+        },
+        "partial": {
+          "en_GB": "You have part of the machine, but not all of it. Something in the cycle is still missing from your account.",
+          "ar_EG": "إنت مسكت حتّة من الماكينة، مش كلها. لسه فيه حاجة ناقصة في الدورة اللي بتوصفها.",
+          "fr": "Vous tenez une partie du mécanisme, pas tout. Il manque encore quelque chose au cycle que vous décrivez."
+        },
+        "misconception": {
+          "en_GB": "What you describe happens once and stops. The page describes something that never stops while play goes on.",
+          "ar_EG": "اللي إنت بتوصفه بيحصل مرة ويقف. الورقة بتوصف حاجة عمرها ما بتقف طول ما اللعب شغّال.",
+          "fr": "Ce que vous décrivez arrive une fois puis s'arrête. La page décrit quelque chose qui ne s'arrête jamais tant que dure la partie."
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Follow a single one of the moments the page describes, from its beginning to its end.",
+          "ar_EG": "امشي ورا لحظة واحدة من اللحظات اللي الورقة بتوصفها، من أولها لآخرها.",
+          "fr": "Suivez un seul des instants que décrit la page, de son début à sa fin."
+        },
+        {
+          "en_GB": "Each moment does three jobs: something is noticed, something is decided, something is shown. And then what?",
+          "ar_EG": "كل لحظة بتعمل تلات حاجات: حاجة بتتلاحظ، وحاجة بتتقرر، وحاجة بتتعرض. وبعدين إيه؟",
+          "fr": "Chaque instant fait trois choses : on remarque quelque chose, on décide quelque chose, on montre quelque chose. Et ensuite ?"
+        },
+        {
+          "en_GB": "Every game works like this: many times a second it takes in what the player is doing, works out the consequences by its rules and shows the new state, then begins again at once. Now say it in your own words, and say why it can never stop.",
+          "ar_EG": "كل لعبة شغّالة كده: كذا مرة في الثانية بتاخد اللاعب بيعمل إيه، وبتحسب النتيجة حسب قواعدها، وبتعرض الحالة الجديدة، وبعدين تبدأ تاني على طول. قولها بقى بكلامك، وقول ليه عمرها ما تقف.",
+          "fr": "Tout jeu fonctionne ainsi : plusieurs fois par seconde, il prend en compte ce que fait le joueur, en calcule les conséquences selon ses règles et montre le nouvel état, puis recommence aussitôt. Dites-le maintenant avec vos mots, et dites pourquoi cela ne peut jamais s'arrêter."
+        }
+      ]
+    },
+    {
+      "ideaId": "feedback",
+      "groups": [
+        {
+          "id": "response",
+          "terms": {
+            "en_GB": ["respon", "react", "answer each", "answer the player", "answers the player", "bell", "=ring", "=rings", "ringing", "light", "lamp", "flash", "sound", "noise", "thunder", "boom", "visible", "audible", "hear", "signal", "feedback", "effect"],
+            "ar_EG": ["=رد", "رد فعل", "ترد", "يرد", "بترد", "جرس", "بيرن", "يرن", "=نور", "النور", "لمبه", "بتنور", "صوت", "رعد", "بيدوي", "يدوي", "باين", "يسمع", "اشاره", "rad fe3l", "sot"],
+            "fr": ["répon", "réagi", "réaction", "sonnette", "retenti", "un son", "sonore", "bruit", "lumière", "lampe", "clignot", "tonnerre", "gronde", "visible", "entend", "signal", "retour"]
+          }
+        },
+        {
+          "id": "understanding",
+          "terms": {
+            "en_GB": ["know", "knew", "understand", "tell whether", "tell if", "can't tell", "cannot tell", "sure", "register", "counted", "confirm", "confus", "broken", "unsure", "whether", "give up", "gave up", "walk away", "walked away", "repeat", "unnoticed", "doubt"],
+            "ar_EG": ["يعرف", "عارف", "يفهم", "فاهم", "اتحسب", "اتسجل", "يتلخبط", "متلخبط", "لخبطه", "يزهق", "يسيب", "يعيد", "عطلان", "بايظ", "متاكد", "يشك", "ye3raf", "yefham"],
+            "fr": ["sait", "savoir", "sache", "comprend", "compris", "compté", "pris en compte", "enregistr", "confirm", "embrouill", "perdu", "cassé", "abandonn", "recommence", "répète", "inaperçu", "doute"]
+          }
+        },
+        {
+          "id": "immediacy",
+          "required": false,
+          "terms": {
+            "en_GB": ["immediate", "at once", "instant", "straight away", "same moment", "without delay", "late", "delay", "right away"],
+            "ar_EG": ["فورا", "فوري", "في ساعتها", "بسرعه", "متاخر", "اتاخر", "تاخير", "حالا"],
+            "fr": ["immédiat", "aussitôt", "tout de suite", "instant", "retard", "sur-le-champ"]
+          }
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "decoration",
+          "terms": {
+            "en_GB": ["decoration", "at the end", "does not need to", "doesn't need to", "no need to tell", "final score"],
+            "ar_EG": ["زينه", "ديكور", "في الاخر", "مش لازم", "النتيجه في الاخر"],
+            "fr": ["décoration", "à la fin", "pas besoin", "inutile", "score final"]
+          }
+        }
+      ],
+      "feedback": {
+        "correct": {
+          "en_GB": "A player who is answered plays on. The lock answers you in turn.",
+          "ar_EG": "اللاعب اللي بيلاقي رد بيكمّل لعب. والقفل رد عليك هو كمان.",
+          "fr": "Un joueur à qui l'on répond continue de jouer. La serrure vous répond à son tour."
+        },
+        "partial": {
+          "en_GB": "The order is nearly there, but you have not said what the silence did to the player, or why.",
+          "ar_EG": "الترتيب قرّب، بس ما قلتش السكوت عمل إيه في اللاعب، ولا ليه.",
+          "fr": "L'ordre y est presque, mais vous n'avez pas dit ce que le silence a fait au joueur, ni pourquoi."
+        },
+        "misconception": {
+          "en_GB": "The trouble on the page was never the score. Ask yourself what was missing at the very moment of the action.",
+          "ar_EG": "المشكلة اللي في الورقة عمرها ما كانت في النتيجة. اسأل نفسك إيه اللي كان ناقص في لحظة الفعل نفسها.",
+          "fr": "Le problème de la page n'a jamais été le score. Demandez-vous ce qui manquait à l'instant même de l'action."
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Picture the person on the page at the moment nothing answered them. What did they believe?",
+          "ar_EG": "تخيّل الشخص اللي في الورقة في اللحظة اللي ما لقاش فيها أي رد. صدّق إيه؟",
+          "fr": "Imaginez la personne de la page à l'instant où rien ne lui a répondu. Qu'a-t-elle cru ?"
+        },
+        {
+          "en_GB": "Underneath, everything was working. The trouble was that nobody could know it. What must happen, and when, for them to know?",
+          "ar_EG": "من جوّه كل حاجة كانت شغّالة. المشكلة إن محدش كان يقدر يعرف. لازم يحصل إيه، وإمتى، علشان يعرفوا؟",
+          "fr": "En dessous, tout fonctionnait. Le problème, c'est que personne ne pouvait le savoir. Que faut-il, et à quel moment, pour qu'on le sache ?"
+        },
+        {
+          "en_GB": "Every action needs an answer the player can see or hear straight away; otherwise they cannot tell that it counted, so they repeat it, doubt it and walk off. Order the moments, then put that reason in your own words.",
+          "ar_EG": "كل فعل محتاج رد اللاعب يشوفه أو يسمعه في ساعتها؛ وإلا مش هيعرف إنه اتحسب، فيعيده ويشك ويمشي. رتّب اللحظات، وبعدين قول السبب ده بكلامك.",
+          "fr": "Chaque action demande une réponse que le joueur voit ou entend tout de suite ; sinon il ne peut pas savoir qu'elle a compté, alors il recommence, doute et s'en va. Remettez les moments dans l'ordre, puis dites cette raison avec vos mots."
+        }
+      ]
+    },
+    {
+      "ideaId": "core-mechanic",
+      "groups": [
+        {
+          "id": "action",
+          "terms": {
+            "en_GB": ["action", "mechanic", "what you do", "what the player does", "verb", "move", "moving", "sail card", "turning the", "turn the card"],
+            "ar_EG": ["الفعل", "فعل", "اليه", "الحركه", "تحريك", "يحرك", "بطاقه الشراع", "قلب", "يقلب", "ميكانيك", "el fe3l"],
+            "fr": ["action", "mécanique", "geste", "ce que fait le joueur", "avancer", "déplac", "carte de voile", "=coup", "=coups"]
+          }
+        },
+        {
+          "id": "goal",
+          "terms": {
+            "en_GB": ["goal", "aim", "objective", "target", "=win", "winning", "reach", "harbour", "aswan", "destination", "finish", "bear off", "bearing"],
+            "ar_EG": ["هدف", "غايه", "يكسب", "الفوز", "يوصل", "ميناء", "اسوان", "تقفيل", "يقفل", "hadaf"],
+            "fr": ["=but", "objectif", "cible", "gagner", "atteindre", "=port", "assouan", "arrivée", "sortir ses"]
+          }
+        },
+        {
+          "id": "rules",
+          "terms": {
+            "en_GB": ["rule", "limit", "constraint", "forbid", "restrict", "not allowed", "may not", "must not", "cannot", "can't", "only as far", "dice", "lifted"],
+            "ar_EG": ["قاعده", "قواعد", "الحد", "حدد", "ممنوع", "مسموح", "قيود", "قيد", "الزهر", "زهر", "يترفع", "ما تمشيش غير", "2wa3ed"],
+            "fr": ["règle", "limit", "contrainte", "interdi", "restreint", "pas le droit", "ne peut", "=les dés", "aux dés", "soulev"]
+          }
+        },
+        {
+          "id": "together",
+          "terms": {
+            "en_GB": ["challenge", "purpose", "pointless", "aimless", "meaning", "too easy", "trivial", "together", "depend", "without", "worth", "interesting", "each other"],
+            "ar_EG": ["تحدي", "معنى", "معني", "لازمه", "سهل", "على الفاضي", "مع بعض", "من غير", "بدون", "يستاهل", "ممتع", "بعض", "محتاج"],
+            "fr": ["défi", "=sens", "trop facile", "ensemble", "dépend", "=sans", "vaut", "intéress", "à quoi bon", "inutile", "les uns", "les unes"]
+          }
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "story",
+          "terms": {
+            "en_GB": ["the story", "the setting", "less fun", "the same thing", "no difference"],
+            "ar_EG": ["القصه", "الحكايه", "اقل متعه", "حاجه واحده", "نفس الحاجه"],
+            "fr": ["l'histoire", "le décor", "moins amusant", "la même chose"]
+          }
+        }
+      ],
+      "feedback": {
+        "correct": {
+          "en_GB": "Action, goal, rule: each holds the other two up, like the legs of a stool. The drawer slides open.",
+          "ar_EG": "الفعل والهدف والقاعدة: كل واحد شايل التانيين زي رجلين الكرسي. والدُرج بيتفتح.",
+          "fr": "L'action, le but, la règle : chacun tient les deux autres debout, comme les pieds d'un tabouret. Le tiroir s'ouvre."
+        },
+        "partial": {
+          "en_GB": "Your pairs are sound, but you have not said what each part does for the others, or what went wrong when one was missing.",
+          "ar_EG": "التوصيل بتاعك سليم، بس ما قلتش كل جزء بيدّي إيه للتانيين، ولا إيه اللي باظ لما واحد فيهم كان ناقص.",
+          "fr": "Vos paires tiennent, mais vous n'avez pas dit ce que chaque partie apporte aux autres, ni ce qui n'allait pas quand l'une manquait."
+        },
+        "misconception": {
+          "en_GB": "The pieces and the board are not the point in themselves. Look again at what went wrong each time a part was missing.",
+          "ar_EG": "الحجارة واللوح مش هم المهم في حد ذاتهم. بص تاني إيه اللي كان بيبوظ كل مرة جزء يبقى ناقص.",
+          "fr": "Les pièces et le plateau ne sont pas l'essentiel en eux-mêmes. Regardez encore ce qui n'allait pas chaque fois qu'une partie manquait."
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Compare what the children did each time something was taken away, and how long they stayed at the board.",
+          "ar_EG": "قارن العيال كانوا بيعملوا إيه كل مرة حاجة تتشال، وقعدوا قدام اللعبة قد إيه.",
+          "fr": "Comparez ce que faisaient les enfants chaque fois qu'on retirait quelque chose, et combien de temps ils sont restés au jeu."
+        },
+        {
+          "en_GB": "With only an action, they wandered off; with a goal but nothing to stop them, it was over in a moment. What does each part give, and what was still lacking?",
+          "ar_EG": "لما كان فيه فعل بس، مشيوا؛ ولما كان فيه هدف ومفيش حاجة توقفهم، خلصت في لحظة. كل جزء بيدّي إيه، وكان لسه ناقص إيه؟",
+          "fr": "Avec une action seule, ils sont partis ; avec un but mais rien pour les arrêter, c'était fini en un instant. Qu'apporte chaque partie, et que manquait-il encore ?"
+        },
+        {
+          "en_GB": "An action with no goal is aimless; a goal with no rules is reached too easily to matter; the rules turn the action and the goal into a challenge. Pair the parts, then explain that link in your own words.",
+          "ar_EG": "الفعل من غير هدف مالوش لازمة؛ والهدف من غير قواعد بيتوصل له بسهولة لدرجة إنه ما يفرقش؛ والقواعد هي اللي بتخلّي الفعل والهدف تحدي. وصّل الأجزاء، وبعدين اشرح العلاقة دي بكلامك.",
+          "fr": "Une action sans but tourne à vide ; un but sans règles s'atteint trop facilement pour compter ; les règles font de l'action et du but un défi. Associez les parties, puis expliquez ce lien avec vos mots."
+        }
+      ]
+    },
+    {
+      "ideaId": "teaching-level",
+      "groups": [
+        {
+          "id": "medium",
+          "terms": {
+            "en_GB": ["light", "lantern", "lamp", "bright", "dark", "landmark", "lion", "layout", "path", "shape", "corridor", "space", "placement", "seen from", "colour", "color", "architecture", "environment"],
+            "ar_EG": ["=نور", "النور", "فانوس", "فوانيس", "مصباح", "ساطع", "ضلمه", "ظلام", "علامه", "علامات", "الاسد", "ترتيب", "ممر", "شكل", "المكان", "الطريق", "لون", "اضاءه"],
+            "fr": ["lumière", "lanterne", "lampe", "éclair", "vive", "sombre", "=noir", "repère", "lion", "disposition", "allée", "chemin", "forme", "espace", "couloir", "couleur", "décor"]
+          }
+        },
+        {
+          "id": "guide",
+          "terms": {
+            "en_GB": ["guide", "lead", "=led", "draw", "attract", "steer", "direct", "show the way", "show them", "shows them", "teach", "catch the eye", "attention", "follow", "walk towards", "where to go", "=eye"],
+            "ar_EG": ["يوجه", "توجيه", "بيوجه", "وجه", "يدل", "يرشد", "ارشاد", "يقود", "تقود", "بيشد", "يشد", "يوري", "يوروه", "ودوا", "بيودي", "يودي", "يعلم", "تعلم", "انتباه", "يروح فين", "يمشي ناحيه"],
+            "fr": ["guid", "mène", "mener", "menant", "attir", "orient", "dirig", "montre", "enseign", "apprend", "regard", "où aller", "suivre", "condui"]
+          }
+        },
+        {
+          "id": "wordless",
+          "terms": {
+            "en_GB": ["without", "no sign", "no words", "not a word", "wordless", "not told", "never told", "no one told", "nobody told", "no instruction", "instead of", "rather than", "unread", "nobody reads", "no one reads", "no need for"],
+            "ar_EG": ["من غير", "بدون", "مش محتاج", "ولا كلمه", "بدل", "محدش بيقرا", "ما حدش", "مفيش لافتات", "min gher", "men gher"],
+            "fr": ["=sans", "aucun panneau", "aucun mot", "pas un mot", "plutôt que", "au lieu de", "personne ne lit", "sans lecteur"]
+          }
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "signs",
+          "terms": {
+            "en_GB": ["more signs", "only from written", "only by reading", "needs instructions", "need instructions", "hide the way", "get lost", "decoration", "tutorial screen"],
+            "ar_EG": ["لافتات زياده", "لازم تعليمات", "يتوه", "ديكور", "زينه"],
+            "fr": ["plus de panneaux", "que par des instructions", "cacher le chemin", "se perde", "décoration"]
+          }
+        }
+      ],
+      "feedback": {
+        "correct": {
+          "en_GB": "No sign on the landing told you that; the light did. The panel swings back without a word.",
+          "ar_EG": "ولا لافتة على البسطة قالتلك ده؛ النور هو اللي قال. واللوح بيلفّ ويتفتح من غير ولا كلمة.",
+          "fr": "Aucun panneau du palier ne vous l'a dit ; c'est la lumière. Le panneau pivote sans un mot."
+        },
+        "partial": {
+          "en_GB": "You have found where he contradicts himself, or what guided the visitors, but not both, and not what it teaches.",
+          "ar_EG": "لقيت هو ناقض نفسه فين، أو إيه اللي وجّه الزوّار، بس مش الاتنين، ولا ده بيعلّم إيه.",
+          "fr": "Vous avez trouvé où il se contredit, ou ce qui a guidé les visiteurs, mais pas les deux, ni ce que cela enseigne."
+        },
+        "misconception": {
+          "en_GB": "More signs and notices would not have helped; his own report proves something else. Look at what the visitors actually walked towards.",
+          "ar_EG": "لافتات زيادة ما كانتش هتفيد؛ الكلام اللي هو نفسه كاتبه بيثبت حاجة تانية. بص الناس مشيوا ناحية إيه فعلًا.",
+          "fr": "Davantage de panneaux n'auraient servi à rien ; son propre récit prouve autre chose. Regardez vers quoi les visiteurs ont réellement marché."
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Set his first claim beside what he goes on to report. Do the two sit comfortably together?",
+          "ar_EG": "حط أول كلام قاله جنب اللي حكاه بعد كده. الاتنين ماشيين مع بعض؟",
+          "fr": "Mettez sa première affirmation à côté de ce qu'il rapporte ensuite. Les deux vont-elles ensemble ?"
+        },
+        {
+          "en_GB": "Nobody told the visitors anything, yet they found their way. Name what did the telling, and how.",
+          "ar_EG": "محدش قال للناس حاجة، ومع كده عرفوا طريقهم. قول إيه اللي اتكلم بدالهم، وإزاي.",
+          "fr": "Personne n'a rien dit aux visiteurs, et pourtant ils ont trouvé leur chemin. Nommez ce qui a parlé à leur place, et comment."
+        },
+        {
+          "en_GB": "A lit path pulls the eye and a dark one turns it away; a landmark seen from afar gives a direction. A level can teach the way like this, with no words at all. Show the contradiction, then say it your own way.",
+          "ar_EG": "الممر المنوّر بيشد العين والضلمة بتبعدها؛ والعلامة اللي باينة من بعيد بتدّي اتجاه. المرحلة تقدر تعلّم الطريق كده من غير ولا كلمة. وري التناقض، وبعدين قولها بطريقتك.",
+          "fr": "Une allée éclairée attire l'œil et une allée sombre le détourne ; un repère vu de loin donne une direction. Un niveau peut enseigner le chemin ainsi, sans aucun mot. Montrez la contradiction, puis dites-le à votre façon."
+        }
+      ]
+    },
+    {
+      "ideaId": "difficulty-curve",
+      "groups": [
+        {
+          "id": "gradual",
+          "terms": {
+            "en_GB": ["gradual", "step by step", "a step at a time", "little by little", "one at a time", "one new", "slowly", "rise", "rising", "increase", "build up", "harder as", "ramp", "progress", "bit by bit", "raise"],
+            "ar_EG": ["بالتدريج", "تدريجي", "تدريجيا", "خطوه خطوه", "درجه درجه", "واحده واحده", "حبه حبه", "شويه شويه", "يعلي", "بيعلي", "علي الصعوبه", "علي التحدي", "تزيد", "يزيد", "حيله جديده", "حاجه جديده", "bel tadrig"],
+            "fr": ["progressi", "petit à petit", "peu à peu", "pas à pas", "une à la fois", "une nouvelle", "augment", "monter", "=monte", "croissant", "graduel"]
+          }
+        },
+        {
+          "id": "skill",
+          "terms": {
+            "en_GB": ["skill", "abilit", "learn", "player's level", "improve", "grows with", "grew with", "match", "keeps up", "ready", "master", "experience"],
+            "ar_EG": ["مهاره", "مهارات", "قدره", "يتعلم", "بيتعلم", "مستوى", "مستوي", "خبره", "على قد", "يتحسن", "mahara"],
+            "fr": ["habilet", "compétence", "niveau", "apprend", "progresse", "capacit", "à mesure", "maîtris", "expérience"]
+          }
+        },
+        {
+          "id": "extremes",
+          "terms": {
+            "en_GB": ["frustrat", "give up", "gave up", "giving up", "quit", "bored", "boring", "boredom", "too easy", "too hard", "too difficult", "overwhelm", "lose heart", "tears", "yawn", "stopped coming"],
+            "ar_EG": ["احباط", "اتضايق", "يتضايق", "استسلم", "يستسلم", "=ساب", "فساب", "وساب", "يسيب", "زهق", "يزهق", "ملل", "يمل", "سهل قوي", "صعب قوي", "اتقل عليه", "zah2", "zehe2"],
+            "fr": ["frustr", "abandonn", "renonc", "ennui", "ennuy", "trop facile", "trop difficile", "trop dur", "dépassé", "décourag"]
+          }
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "hard-first",
+          "terms": {
+            "en_GB": ["hardest first", "hard first", "same throughout", "stay the same", "harder is better", "the harder the better", "show off"],
+            "ar_EG": ["الاصعب الاول", "الصعب الاول", "ثابته", "كل ما تصعب", "اصعب احسن"],
+            "fr": ["le plus dur d'abord", "le plus difficile d'abord", "reste la même", "rester la même", "plus c'est dur"]
+          }
+        }
+      ],
+      "feedback": {
+        "correct": {
+          "en_GB": "First a child's riddle, then one trick more, and one more. You climbed the booklet the way it was meant to be climbed. The bookcase gives.",
+          "ar_EG": "الأول فزّورة عيال، وبعدين حيلة زيادة، وكمان واحدة. طلعت الكتيّب زي ما المفروض يتطلع. والمكتبة بتتفتح.",
+          "fr": "D'abord une devinette d'enfant, puis une astuce de plus, et encore une. Vous avez gravi le livret comme il fallait le gravir. La bibliothèque cède."
+        },
+        "partial": {
+          "en_GB": "You have one side of it. Say why each failure failed, and what should change as the learner grows better.",
+          "ar_EG": "إنت مسكت ناحية واحدة. قول ليه كل محاولة فاشلة فشلت، وإيه اللي لازم يتغير كل ما المتعلم يتحسن.",
+          "fr": "Vous en tenez un côté. Dites pourquoi chaque échec a échoué, et ce qui doit changer à mesure que l'élève progresse."
+        },
+        "misconception": {
+          "en_GB": "'Hardest first' and 'always the same' have both been tried here already, and the record tells you how that went.",
+          "ar_EG": "«الأصعب الأول» و«دايمًا زي ما هي» الاتنين اتجرّبوا هنا قبل كده، والمكتوب بيقولك انتهوا بإيه.",
+          "fr": "« Le plus dur d'abord » et « toujours pareil » ont déjà été essayés ici, et ce qui est écrit vous dit comment cela a tourné."
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Look at how each reader or pupil reacted. Their reactions tell you what they felt.",
+          "ar_EG": "بص كل قارئ أو تلميذ عمل إيه. رد فعلهم بيقولك حسّوا بإيه.",
+          "fr": "Regardez comment chaque lecteur ou élève a réagi. Leurs réactions disent ce qu'ils ressentaient."
+        },
+        {
+          "en_GB": "One attempt asked too much too early; one never asked more. What should happen on every new page or lesson, and who is changing along the way?",
+          "ar_EG": "محاولة طلبت كتير بدري قوي؛ ومحاولة عمرها ما طلبت أكتر. لازم يحصل إيه في كل صفحة أو درس جديد، ومين اللي بيتغير على الطريق؟",
+          "fr": "Une tentative demandait trop, trop tôt ; une autre ne demandait jamais davantage. Que doit-il se passer à chaque nouvelle page ou leçon, et qui change en chemin ?"
+        },
+        {
+          "en_GB": "Too hard too soon and people quit in frustration; too easy for too long and they drift off bored. The challenge should climb a step at a time as the player's skill grows. Say why each attempt failed or worked, in your own words.",
+          "ar_EG": "صعب قوي بدري قوي، والناس تسيب من الضيق؛ سهل قوي لمدة طويلة، ويمشوا زهقانين. التحدي لازم يطلع درجة درجة كل ما مهارة اللاعب تكبر. قول بكلامك ليه كل محاولة فشلت أو نجحت.",
+          "fr": "Trop dur trop tôt, et l'on abandonne, frustré ; trop facile trop longtemps, et l'on s'en va, ennuyé. Le défi doit monter d'une marche à la fois, à mesure que grandit l'habileté du joueur. Dites avec vos mots pourquoi chaque tentative a échoué ou réussi."
+        }
+      ]
+    },
+    {
+      "ideaId": "playtesting",
+      "groups": [
+        {
+          "id": "observe",
+          "terms": {
+            "en_GB": ["watch", "observ", "playtest", "test", "try it", "tried", "try out", "trying out", "=saw", "see how", "real players", "new players", "taste", "listen to"],
+            "ar_EG": ["يراقب", "مراقبه", "يتفرج", "اتفرج", "بيتفرج", "يجرب", "تجربه", "يدوق", "يختبر", "اختبار", "لاعبين حقيقيين", "لاعبين جداد", "يشوف", "yegarab", "test"],
+            "fr": ["observ", "regard", "test", "essai", "essay", "goût", "écout", "vrais joueurs", "nouveaux joueurs", "voir comment"]
+          }
+        },
+        {
+          "id": "change",
+          "terms": {
+            "en_GB": ["change", "fix", "adjust", "revis", "improv", "rewrite", "simplif", "rework", "alter", "correct", "clarif", "modif", "redesign", "tweak"],
+            "ar_EG": ["يغير", "تغيير", "يعدل", "تعديل", "يصلح", "اصلاح", "يحسن", "تحسين", "يظبط", "يبسط", "ye8ayar", "yeghayar"],
+            "fr": ["chang", "modifi", "corrig", "amélior", "ajust", "simplifi", "retravaill", "refai", "rectifi"]
+          }
+        },
+        {
+          "id": "again",
+          "terms": {
+            "en_GB": ["again", "repeat", "retest", "before printing", "until", "another test", "cycle", "iterat", "each time", "once more", "loop"],
+            "ar_EG": ["تاني", "مره كمان", "من جديد", "يكرر", "تكرار", "قبل ما يطبع", "لحد ما", "دوره", "كل مره", "tany"],
+            "fr": ["de nouveau", "à nouveau", "encore", "répét", "recommenc", "avant d'imprimer", "jusqu'à", "cycle", "itér", "à chaque fois"]
+          }
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "blame",
+          "terms": {
+            "en_GB": ["no need to test", "needs no testing", "doesn't need testing", "knows best", "their fault", "players' fault", "only at the end", "test once"],
+            "ar_EG": ["مش محتاج تجربه", "ادرى", "العيب فيهم", "غلطتهم", "في الاخر خالص"],
+            "fr": ["pas besoin de tester", "sait mieux", "leur faute", "tout à la fin", "une seule fois"]
+          }
+        }
+      ],
+      "feedback": {
+        "correct": {
+          "en_GB": "Watch, change, try again: the inventor never learnt it, but you have. Behind the panel something waits for you.",
+          "ar_EG": "تتفرج، تغيّر، تجرب تاني: المخترع عمره ما اتعلمها، بس إنت اتعلمتها. ورا اللوح فيه حاجة مستنياك.",
+          "fr": "Observer, modifier, essayer de nouveau : l'inventeur ne l'a jamais appris, mais vous, si. Derrière le panneau, quelque chose vous attend."
+        },
+        "partial": {
+          "en_GB": "You are close. Say what should have been done with what was seen, and what comes after that.",
+          "ar_EG": "قرّبت. قول كان المفروض يتعمل إيه باللي اتشاف، وبعد كده إيه.",
+          "fr": "Vous y êtes presque. Dites ce qu'il aurait fallu faire de ce qui a été vu, et ce qui vient après."
+        },
+        "misconception": {
+          "en_GB": "Blaming the guests is exactly the mistake on the page. Their trouble is telling the maker something about his work.",
+          "ar_EG": "إنك تلوم الضيوف هي بالظبط الغلطة اللي في الورقة. تعبهم بيقول لصاحب الشغل حاجة عن شغله.",
+          "fr": "Accuser les invités, c'est précisément l'erreur de la page. Leurs difficultés disent quelque chose à l'auteur sur son ouvrage."
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Find the sentence where he says no trying out is needed, then read the sentences that follow it.",
+          "ar_EG": "دوّر على الجملة اللي بيقول فيها إنه مش محتاج حد يجرّب، وبعدين اقرا الجمل اللي بعدها.",
+          "fr": "Trouvez la phrase où il dit que personne n'a besoin d'essayer, puis lisez les phrases qui suivent."
+        },
+        {
+          "en_GB": "He did put it in front of people, and they spoke clearly. What should he have done with their trouble, and then what?",
+          "ar_EG": "هو فعلًا حطها قدام ناس، وهم قالوا كلام واضح. كان المفروض يعمل إيه في تعبهم، وبعدين إيه؟",
+          "fr": "Il l'a bien mis devant des gens, et ils ont parlé clairement. Qu'aurait-il dû faire de leurs difficultés, et ensuite ?"
+        },
+        {
+          "en_GB": "Designers watch real players, treat every struggle as a fault in the design, change the design and test it again, round and round until it works. Show the contradiction, then say this in your own words.",
+          "ar_EG": "المصمم بيتفرج على لاعبين حقيقيين، ويعتبر أي تعب عيب في التصميم، ويغيّر التصميم، ويجرب تاني، ويفضل يلف كده لحد ما تظبط. وري التناقض، وبعدين قول ده بكلامك.",
+          "fr": "Un concepteur observe de vrais joueurs, voit dans chaque difficulté un défaut du jeu, modifie le jeu et le teste à nouveau, encore et encore jusqu'à ce que cela marche. Montrez la contradiction, puis dites-le avec vos mots."
+        }
+      ]
+    }
+  ],
+  "accusation": {
+    "killerId": "samir",
+    "minGroups": 2,
+    "groups": [
+      {
+        "id": "debt",
+        "required": false,
+        "terms": {
+          "en_GB": ["debt", "moneylender", "money", "owe", "creditor", "lease", "financ", "broke"],
+          "ar_EG": ["ديون", "مديون", "=دين", "الدين اللي", "مرابي", "فلوس", "مالي", "افلاس", "d2yon", "flous"],
+          "fr": ["dette", "usurier", "argent", "créancier", "=bail", "financ", "ruiné"]
+        }
+      },
+      {
+        "id": "earring",
+        "required": false,
+        "terms": {
+          "en_GB": ["earring", "velvet", "thread"],
+          "ar_EG": ["=حلق", "الحلق", "حلقها", "قرط", "قطيفه", "خيط"],
+          "fr": ["boucle d'oreille", "boucle", "velours", "=fil"]
+        }
+      },
+      {
+        "id": "cuff",
+        "required": false,
+        "terms": {
+          "en_GB": ["champagne", "cuff", "sleeve", "glass", "spilt", "spilled", "jacket"],
+          "ar_EG": ["شمبانيا", "الكم", "زجاج", "ازاز", "قزاز", "كاس", "جاكته", "الجاكت"],
+          "fr": ["champagne", "manchette", "poignet", "verre", "éclat", "veste"]
+        }
+      },
+      {
+        "id": "foreknowledge",
+        "required": false,
+        "terms": {
+          "en_GB": ["his card", "the card", "archive", "knew about", "knew of", "the meeting", "treasure", "under this house", "under the house"],
+          "ar_EG": ["الكارت", "كارت", "ارشيف", "كان عارف", "الميعاد", "الاجتماع", "الكنز", "تحت البيت"],
+          "fr": ["carte", "archive", "savait", "rendez-vous", "trésor", "sous la maison", "sous cette maison"]
+        }
+      },
+      {
+        "id": "alibi",
+        "required": false,
+        "terms": {
+          "en_GB": ["=lie", "=lied", "=lies", "lying", "alibi", "never left", "claimed", "pretended"],
+          "ar_EG": ["كدب", "كذب", "ادعى", "حجه غياب", "ما سابش الصاله", "عمره ما ساب"],
+          "fr": ["menti", "mensonge", "alibi", "jamais quitté", "prétend"]
+        }
+      },
+      {
+        "id": "footprints",
+        "required": false,
+        "terms": {
+          "en_GB": ["footprint", "footstep", "came after", "arrived after", "after the tray"],
+          "ar_EG": ["اثار", "خطوات", "جه بعد", "وصل بعد"],
+          "fr": ["empreinte", "traces de pas", "arrivé après", "venu après"]
+        }
+      }
+    ],
+    "feedback": {
+      "solved": {
+        "en_GB": "The pieces lock together like the brass works of a cabinet: a reason, foreknowledge, and the marks that put him at that door. The house can breathe again.",
+        "ar_EG": "الحتت ركبت في بعض زي تروس النحاس جوّه الصندوق: سبب، ومعرفة من قبلها، وعلامات بتحطّه قدّام الباب ده بالظبط. البيت يقدر ياخد نفسه تاني.",
+        "fr": "Les pièces s'emboîtent comme les rouages de laiton d'une machine : un mobile, une connaissance préalable, et les traces qui le placent devant cette porte. La maison peut respirer de nouveau."
+      },
+      "weakReasoning": {
+        "en_GB": "You have named the right person, but a name is not a case. A court would want the evidence joined link by link, and you left the links on the table.",
+        "ar_EG": "إنت سمّيت الشخص الصح، بس الاسم لوحده مش قضية. المحكمة عايزة الأدلة متوصّلة ببعض حلقة حلقة، وإنت سبت الحلقات على الترابيزة.",
+        "fr": "Vous avez nommé la bonne personne, mais un nom n'est pas une affaire. Un tribunal voudrait les preuves reliées maillon par maillon, et vous avez laissé les maillons sur la table."
+      },
+      "wrongSuspect": {
+        "en_GB": "The house goes quiet as the name is spoken. Somewhere in the hall, someone who has been holding their breath lets it out.",
+        "ar_EG": "البيت سكت لما الاسم اتقال. وفي حتة في الصالة، حد كان كاتم نفسه أخيرًا خرّجه.",
+        "fr": "La maison se tait quand le nom est prononcé. Quelque part dans le hall, quelqu'un qui retenait son souffle le relâche enfin."
+      }
+    }
+  }
+}

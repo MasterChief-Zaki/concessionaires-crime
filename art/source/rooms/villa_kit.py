@@ -18,6 +18,7 @@ from __future__ import annotations
 import math
 import os
 import random
+import re
 
 import bmesh
 import bpy
@@ -32,6 +33,16 @@ PROPS_DIR = os.path.join(ROOT, "game", "art", "props")
 
 # Room dressing that is not part of the prop kit (game/art/props/): scenes under game/art/rooms/props/.
 ROOM_PROPS_DIR = os.path.join(ROOT, "game", "art", "rooms", "props")
+
+
+def keep_uid(path: str, text: str) -> str:
+    """Carries the uid of an existing .import file over to its rewrite, so Godot keeps its references."""
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as f:
+            m = re.search(r'^uid="[^"]+"$', f.read(), re.M)
+        if m:
+            text = text.replace('type="PackedScene"\n', f'type="PackedScene"\n{m.group(0)}\n', 1)
+    return text
 
 
 def kit_has(prop: str) -> bool:
@@ -569,15 +580,15 @@ def g(p) -> tuple[float, float, float]:
     return (p[0], p[2], -p[1])
 
 
-def xform(pos, fwd=(0.0, 1.0, 0.0), up=(0.0, 0.0, 1.0), scale: float = 1.0) -> str:
+def xform(pos, fwd=(0.0, 1.0, 0.0), up=(0.0, 0.0, 1.0), scale: float = 1.0, sx: float = 1.0) -> str:
     """Transform3D text placing a node at pos (villa coords) with its -Z axis along fwd
-    (villa coords) and +Y along up."""
+    (villa coords) and +Y along up; sx stretches the node's own X axis (a bookcase run)."""
     f = Vector(g(fwd)).normalized()
     u = Vector(g(up)).normalized()
     zb = -f
     xb = u.cross(zb).normalized()
     yb = zb.cross(xb).normalized()
-    xb, yb, zb = xb * scale, yb * scale, zb * scale
+    xb, yb, zb = xb * scale * sx, yb * scale, zb * scale
     o = g(pos)
     vals = [xb.x, yb.x, zb.x, xb.y, yb.y, zb.y, xb.z, yb.z, zb.z, o[0], o[1], o[2]]
     return "Transform3D(" + ", ".join(f"{v:.4f}" for v in vals) + ")"
@@ -677,6 +688,7 @@ class Room:
         self.gates: list[dict] = []
         self.probes: list[tuple[str, tuple, tuple]] = []
         self.dust_boxes: list[tuple[tuple, tuple]] = []
+        self.decals: list[dict] = []
         self.counters: dict[str, int] = {}
 
     # ---------------------------------------------------------------- authoring
@@ -703,18 +715,33 @@ class Room:
         self.markers.append((group, name, xform(pos, fwd), meta))
 
     def slot(self, prop: str, pos, fwd=(0.0, 1.0, 0.0), lamp: bool = False, scale: float = 1.0,
-             up=(0.0, 0.0, 1.0)) -> str:
+             up=(0.0, 0.0, 1.0), front=None, sx: float = 1.0) -> str:
+        """Places a kit prop. Kit props face +Z, so give either fwd (the prop's back direction,
+        as the room scripts always have) or front (the way it faces), in villa coordinates.
+        lamp (or a stretched sx) instances the bare model: no wrapper scene, light or collision."""
+        if front is not None:
+            fwd = (-front[0], -front[1], -(front[2] if len(front) > 2 else 0.0))
         n = self.counters.get(prop, 0) + 1
         self.counters[prop] = n
-        name = f"PropSlot_{prop}_{n:02d}"
-        self.props.append((name, prop, xform(pos, fwd, up, scale), lamp))
+        name = f"PropSlot_{prop}_{n:03d}" if prop.startswith(("book_row", "bookcase")) else f"PropSlot_{prop}_{n:02d}"
+        self.props.append((name, prop, xform(pos, fwd, up, scale, sx), lamp))
         return name
 
     def light(self, name: str, pos, kind: str = "omni", color=(1.0, 0.82, 0.62), energy: float = 1.0,
               rng: float = 5.0, shadow: bool = False, fwd=(0.0, 0.0, -1.0), angle: float = 40.0, size: float = 0.05,
-              fog: float = 0.6, specular: float = 0.25) -> None:
+              fog: float = 0.6, specular: float = 0.25, projector: str | None = None,
+              attenuation: float = 1.2) -> None:
+        """projector: a texture in game/art/rooms/textures the light shines through (spots)."""
         self.lights.append(dict(name=name, pos=pos, kind=kind, color=color, energy=energy, range=rng, shadow=shadow,
-                                fwd=fwd, angle=angle, size=size, fog=fog, specular=specular))
+                                fwd=fwd, angle=angle, size=size, fog=fog, specular=specular, projector=projector,
+                                attenuation=attenuation))
+
+    def decal(self, texture: str, pos, normal, size, depth: float = 0.3, alpha: float = 1.0, tint=(1.0, 1.0, 1.0),
+              up=(0.0, 0.0, 1.0)) -> None:
+        """A grime decal (texture in game/art/rooms/textures) laid on the surface at pos facing
+        along normal; size is (width, height) on that surface, its top towards up."""
+        self.decals.append(dict(texture=texture, pos=tuple(pos), normal=tuple(normal), size=tuple(size), depth=depth,
+                                alpha=alpha, tint=tuple(tint), up=tuple(up)))
 
     def probe(self, name: str, mn, mx) -> None:
         """A box reflection probe (interior, updated once) covering mn..mx in villa coordinates."""
@@ -766,6 +793,7 @@ class Room:
             "materials/extract=0", "gltf/naming_version=2", "gltf/embedded_image_handling=0",
             "_subresources={\n\"materials\": {\n" + sub + "\n}\n}", "",
         ])
+        text = keep_uid(glb + ".import", text)
         with open(glb + ".import", "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
 
@@ -775,15 +803,22 @@ class Room:
         nodes: list[str] = []
         ext.append(f'[ext_resource type="PackedScene" path="res://art/rooms/{self.key}.glb" id="model"]')
         ext.append('[ext_resource type="Script" path="res://levels/villa/scripts/VillaRoom.cs" id="room"]')
-        prop_ids: dict[str, str] = {}
+        prop_ids: dict[tuple[str, bool], str] = {}
         for _, prop, _, lamp in self.props:
-            if prop in prop_ids or not kit_has(prop):
+            if (prop, lamp) in prop_ids or not kit_has(prop):
                 continue
             pid = f"prop_{prop}"
-            prop_ids[prop] = pid
+            if (prop, not lamp) in prop_ids:
+                pid += "_model" if lamp else "_scene"
+            prop_ids[(prop, lamp)] = pid
             path = prop_path(prop, lamp)
             ext.append(f'[ext_resource type="PackedScene" path="{path}" id="{pid}"]')
 
+        tex_ids: dict[str, str] = {}
+        for t in [L["projector"] for L in self.lights if L.get("projector")] + [d["texture"] for d in self.decals]:
+            if t not in tex_ids:
+                tex_ids[t] = f"tex_{len(tex_ids)}"
+                ext.append(f'[ext_resource type="Texture2D" path="res://art/rooms/textures/{t}" id="{tex_ids[t]}"]')
         if self.gates:
             ext.append('[ext_resource type="Material" path="res://art/rooms/materials/M_Brass.tres" id="brass"]')
             ext.append('[ext_resource type="Material" path="res://art/rooms/materials/M_Velvet.tres" id="velvet"]')
@@ -824,11 +859,25 @@ class Room:
                      "light_bake_mode = 1", f"shadow_enabled = {'true' if L['shadow'] else 'false'}"]
             if L["shadow"]:
                 lines += ["shadow_bias = 0.04", "shadow_normal_bias = 1.5", "shadow_blur = 1.5"]
+            if L.get("projector"):
+                lines.append(f'light_projector = ExtResource("{tex_ids[L["projector"]]}")')
             if kind == "OmniLight3D":
-                lines += [f"omni_range = {L['range']:.3f}", "omni_attenuation = 1.2"]
+                lines += [f"omni_range = {L['range']:.3f}", f"omni_attenuation = {L['attenuation']:.2f}"]
             else:
-                lines += [f"spot_range = {L['range']:.3f}", f"spot_angle = {L['angle']:.2f}", "spot_attenuation = 1.2"]
+                lines += [f"spot_range = {L['range']:.3f}", f"spot_angle = {L['angle']:.2f}",
+                          f"spot_attenuation = {L['attenuation']:.2f}"]
             nodes.append("\n".join(lines))
+        if self.decals:
+            nodes.append('[node name="Decals" type="Node3D" parent="."]')
+        for i, dc in enumerate(self.decals):
+            # A Decal projects along its -Y: point +Y out of the surface, texture top (-Z) towards up.
+            nodes.append(f'[node name="Decal{i:02d}" type="Decal" parent="Decals"]\n'
+                         f"transform = {xform(dc['pos'], dc['up'], dc['normal'])}\n"
+                         f"size = Vector3({dc['size'][0]:.3f}, {dc['depth']:.3f}, {dc['size'][1]:.3f})\n"
+                         f'texture_albedo = ExtResource("{tex_ids[dc["texture"]]}")\n'
+                         "modulate = Color({:.3f}, {:.3f}, {:.3f}, {:.3f})\n".format(*dc["tint"], dc["alpha"]) +
+                         "albedo_mix = 1.0\nupper_fade = 0.2\nlower_fade = 0.2\ncull_mask = 1\n"
+                         "distance_fade_enabled = true\ndistance_fade_begin = 22.0\ndistance_fade_length = 4.0")
 
         if self.probes:
             nodes.append('[node name="Probes" type="Node3D" parent="."]')
@@ -840,12 +889,12 @@ class Room:
                          "ambient_mode = 0\nmesh_lod_threshold = 4.0")
 
         nodes.append('[node name="PropSlots" type="Node3D" parent="."]')
-        for slot, prop, tf, _ in self.props:
+        for slot, prop, tf, lamp in self.props:
             nodes.append(f'[node name="{slot}" type="Marker3D" parent="PropSlots"]\ntransform = {tf}\n'
                          f'gizmo_extents = 0.15\nmetadata/kit_prop = "{prop}"' +
                          ('' if kit_has(prop) else '\nmetadata/kit_missing = true'))
             if kit_has(prop):
-                nodes.append(f'[node name="Prop" parent="PropSlots/{slot}" instance=ExtResource("{prop_ids[prop]}")]')
+                nodes.append(f'[node name="Prop" parent="PropSlots/{slot}" instance=ExtResource("{prop_ids[(prop, lamp)]}")]')
 
         groups: list[str] = []
         for group, name, tf, meta in self.markers:

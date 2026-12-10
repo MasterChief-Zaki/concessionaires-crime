@@ -6,6 +6,13 @@ namespace Concessionaire.Core.Tests.Audio;
 
 public class AudioMathTests
 {
+    [Fact]
+    public void Slider_and_duck_chain()
+    {
+        Assert.Equal(-21.04f, AudioMath.ChainDb(AudioMath.SliderToDb(0.5f), -9f), 0.05f);
+        Assert.Equal(AudioMath.SilenceDb, AudioMath.ChainDb(AudioMath.SliderToDb(0f), -9f));
+    }
+
     [Theory]
     [InlineData(1f, 0f)]
     [InlineData(0.5f, -12.04f)]

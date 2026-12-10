@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/characters/nawal/nawal_nawal_cape_diff.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/nawal/nawal_nawal_cape_nor.jpg" id="2_normal"]
+
+[resource]
+resource_name = "Nawal_Cape"
+albedo_texture = ExtResource("1_albedo")
+cull_mode = 2
+roughness = 0.90
+metallic_specular = 0.35
+normal_enabled = true
+normal_scale = 0.6
+normal_texture = ExtResource("2_normal")
+rim_enabled = true
+rim = 0.35
+rim_tint = 0.6
+texture_filter = 5

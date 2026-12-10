@@ -1,0 +1,11 @@
+{
+  "npc": "yassin",
+  "questions": [
+    { "id": "tut.q.yassin.money", "answers": [ { "answer": "tut.a.yassin.money" } ] },
+    {
+      "id": "tut.q.yassin.quarrel",
+      "showIf": { "clue": "c.evidence.samir-1" },
+      "answers": [ { "answer": "tut.a.yassin.quarrel" } ]
+    }
+  ]
+}

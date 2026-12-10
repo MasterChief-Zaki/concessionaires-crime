@@ -1,0 +1,11 @@
+{
+  "npc": "fouad",
+  "questions": [
+    { "id": "tut.q.fouad.invited", "answers": [ { "answer": "tut.a.fouad.invited" } ] },
+    {
+      "id": "tut.q.fouad.asked",
+      "showIf": { "clue": "c.evidence.samir-5" },
+      "answers": [ { "answer": "tut.a.fouad.asked" } ]
+    }
+  ]
+}
