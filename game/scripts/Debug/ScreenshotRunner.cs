@@ -67,6 +67,21 @@ public partial class ScreenshotRunner : Node
             MainMenu.Current?.FocusItem(index);
         }
 
+        // Simulated input, e.g. --keys=down,down,accept,right (ui_* actions, a quarter second apart).
+        if (args.TryGetValue("keys", out var keys))
+        {
+            foreach (var key in keys.Split(',', System.StringSplitOptions.RemoveEmptyEntries))
+            {
+                foreach (var pressed in new[] { true, false })
+                {
+                    Input.ParseInputEvent(new InputEventAction { Action = "ui_" + key, Pressed = pressed });
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                }
+
+                await ToSignal(GetTree().CreateTimer(0.25), SceneTreeTimer.SignalName.Timeout);
+            }
+        }
+
         if (args.TryGetValue("panel", out var panel))
         {
             MainMenu.Current?.OpenPanelByName(panel);
