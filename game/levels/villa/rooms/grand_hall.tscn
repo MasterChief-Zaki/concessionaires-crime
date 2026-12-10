@@ -139,6 +139,8 @@ material = ExtResource("velvet")
 
 [node name="GrandHall" type="Node3D"]
 script = ExtResource("room")
+DustMin = PackedVector3Array(-3.2000, 0.3000, -17.5000)
+DustMax = PackedVector3Array(3.2000, 8.0000, -2.0000)
 BalusterStarts = PackedVector3Array(-1.8250, 0.3488, -11.2500, 1.8250, 0.3488, -11.2500, -3.2700, 2.8400, -15.8000, 3.2700, 2.8400, -15.8000, -1.9250, 3.0488, -15.4500, -3.2750, 3.0488, -15.4500, -1.9200, 5.5400, -10.1000, -3.2000, 5.5400, -10.0300, 1.9250, 3.0488, -15.4500, 3.2750, 3.0488, -15.4500, 1.9200, 5.5400, -10.1000, 2.0500, 5.5400, -10.0300)
 BalusterEnds = PackedVector3Array(-1.8250, 2.8800, -15.5000, 1.8250, 2.8800, -15.5000, -3.2700, 2.8400, -17.9000, 3.2700, 2.8400, -17.9000, -1.9250, 5.5800, -11.2000, -3.2750, 5.5800, -11.2000, -1.9200, 5.5400, -11.1000, -2.0500, 5.5400, -10.0300, 1.9250, 5.5800, -11.2000, 3.2750, 5.5800, -11.2000, 1.9200, 5.5400, -11.1000, 3.2000, 5.5400, -10.0300)
 
@@ -184,10 +186,10 @@ omni_attenuation = 1.2
 
 [node name="Pendant_Lantern" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 0.0000, 5.4250, -7.2000)
-light_color = Color(1.000, 0.880, 0.720, 1)
+light_color = Color(1.000, 0.760, 0.500, 1)
 light_energy = 9.000
 light_size = 0.150
-light_volumetric_fog_energy = 0.60
+light_volumetric_fog_energy = 0.25
 light_specular = 0.25
 light_bake_mode = 1
 shadow_enabled = true
@@ -199,10 +201,10 @@ omni_attenuation = 1.2
 
 [node name="Pendant_t1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -1.9000, 5.2500, -5.3000)
-light_color = Color(1.000, 0.880, 0.720, 1)
+light_color = Color(1.000, 0.760, 0.500, 1)
 light_energy = 3.500
 light_size = 0.150
-light_volumetric_fog_energy = 0.60
+light_volumetric_fog_energy = 0.25
 light_specular = 0.25
 light_bake_mode = 1
 shadow_enabled = false
@@ -211,10 +213,10 @@ omni_attenuation = 1.2
 
 [node name="Pendant_t2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 1.9000, 5.2500, -5.3000)
-light_color = Color(1.000, 0.880, 0.720, 1)
+light_color = Color(1.000, 0.760, 0.500, 1)
 light_energy = 3.500
 light_size = 0.150
-light_volumetric_fog_energy = 0.60
+light_volumetric_fog_energy = 0.25
 light_specular = 0.25
 light_bake_mode = 1
 shadow_enabled = false
@@ -223,10 +225,10 @@ omni_attenuation = 1.2
 
 [node name="Pendant_t3" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -1.9000, 5.2500, -9.1000)
-light_color = Color(1.000, 0.880, 0.720, 1)
+light_color = Color(1.000, 0.760, 0.500, 1)
 light_energy = 3.500
 light_size = 0.150
-light_volumetric_fog_energy = 0.60
+light_volumetric_fog_energy = 0.25
 light_specular = 0.25
 light_bake_mode = 1
 shadow_enabled = false
@@ -235,10 +237,10 @@ omni_attenuation = 1.2
 
 [node name="Pendant_t4" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 1.9000, 5.2500, -9.1000)
-light_color = Color(1.000, 0.880, 0.720, 1)
+light_color = Color(1.000, 0.760, 0.500, 1)
 light_energy = 3.500
 light_size = 0.150
-light_volumetric_fog_energy = 0.60
+light_volumetric_fog_energy = 0.25
 light_specular = 0.25
 light_bake_mode = 1
 shadow_enabled = false
@@ -247,10 +249,10 @@ omni_attenuation = 1.2
 
 [node name="Pendant_Landing" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 0.0000, 5.9250, -16.8000)
-light_color = Color(1.000, 0.880, 0.720, 1)
+light_color = Color(1.000, 0.760, 0.500, 1)
 light_energy = 5.000
 light_size = 0.150
-light_volumetric_fog_energy = 0.60
+light_volumetric_fog_energy = 0.00
 light_specular = 0.25
 light_bake_mode = 1
 shadow_enabled = true
@@ -262,7 +264,7 @@ omni_attenuation = 1.2
 
 [node name="Pendant_aisle_w_0" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.1000, 4.1375, -1.8000)
-light_color = Color(1.000, 0.880, 0.720, 1)
+light_color = Color(1.000, 0.760, 0.500, 1)
 light_energy = 3.200
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
@@ -274,7 +276,7 @@ omni_attenuation = 1.2
 
 [node name="Pendant_aisle_w_7" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.1000, 4.1375, -9.0000)
-light_color = Color(1.000, 0.880, 0.720, 1)
+light_color = Color(1.000, 0.760, 0.500, 1)
 light_energy = 3.200
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
@@ -286,7 +288,7 @@ omni_attenuation = 1.2
 
 [node name="Pendant_aisle_w_14" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.1000, 4.1375, -16.2000)
-light_color = Color(1.000, 0.880, 0.720, 1)
+light_color = Color(1.000, 0.760, 0.500, 1)
 light_energy = 3.200
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
@@ -298,7 +300,7 @@ omni_attenuation = 1.2
 
 [node name="Pendant_aisle_e_0" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.1000, 4.1375, -1.8000)
-light_color = Color(1.000, 0.880, 0.720, 1)
+light_color = Color(1.000, 0.760, 0.500, 1)
 light_energy = 3.200
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
@@ -310,7 +312,7 @@ omni_attenuation = 1.2
 
 [node name="Pendant_aisle_e_7" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.1000, 4.1375, -9.0000)
-light_color = Color(1.000, 0.880, 0.720, 1)
+light_color = Color(1.000, 0.760, 0.500, 1)
 light_energy = 3.200
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
@@ -322,7 +324,7 @@ omni_attenuation = 1.2
 
 [node name="Pendant_aisle_e_14" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.1000, 4.1375, -16.2000)
-light_color = Color(1.000, 0.880, 0.720, 1)
+light_color = Color(1.000, 0.760, 0.500, 1)
 light_energy = 3.200
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
@@ -334,7 +336,7 @@ omni_attenuation = 1.2
 
 [node name="Pendant_narthex_0" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 0.0000, 4.1375, -1.8000)
-light_color = Color(1.000, 0.880, 0.720, 1)
+light_color = Color(1.000, 0.760, 0.500, 1)
 light_energy = 3.000
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
@@ -346,7 +348,7 @@ omni_attenuation = 1.2
 
 [node name="Sconce_w_7" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -6.0300, 2.3500, -7.2000)
-light_color = Color(1.000, 0.880, 0.720, 1)
+light_color = Color(1.000, 0.760, 0.500, 1)
 light_energy = 0.600
 light_size = 0.080
 light_volumetric_fog_energy = 0.00
@@ -358,7 +360,7 @@ omni_attenuation = 1.2
 
 [node name="Sconce_w_14" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -6.0300, 2.3500, -14.4000)
-light_color = Color(1.000, 0.880, 0.720, 1)
+light_color = Color(1.000, 0.760, 0.500, 1)
 light_energy = 0.600
 light_size = 0.080
 light_volumetric_fog_energy = 0.00
@@ -370,7 +372,7 @@ omni_attenuation = 1.2
 
 [node name="Sconce_e_7" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 6.0300, 2.3500, -7.2000)
-light_color = Color(1.000, 0.880, 0.720, 1)
+light_color = Color(1.000, 0.760, 0.500, 1)
 light_energy = 0.600
 light_size = 0.080
 light_volumetric_fog_energy = 0.00
@@ -382,7 +384,7 @@ omni_attenuation = 1.2
 
 [node name="Sconce_e_14" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 6.0300, 2.3500, -14.4000)
-light_color = Color(1.000, 0.880, 0.720, 1)
+light_color = Color(1.000, 0.760, 0.500, 1)
 light_energy = 0.600
 light_size = 0.080
 light_volumetric_fog_energy = 0.00
@@ -394,8 +396,8 @@ omni_attenuation = 1.2
 
 [node name="Fill_gallery_w_5" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.0000, 8.0000, -5.0000)
-light_color = Color(1.000, 0.880, 0.720, 1)
-light_energy = 2.200
+light_color = Color(1.000, 0.760, 0.500, 1)
+light_energy = 0.900
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -406,8 +408,8 @@ omni_attenuation = 1.2
 
 [node name="Fill_gallery_w_13" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.0000, 8.0000, -13.0000)
-light_color = Color(1.000, 0.880, 0.720, 1)
-light_energy = 2.200
+light_color = Color(1.000, 0.760, 0.500, 1)
+light_energy = 0.900
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -418,8 +420,8 @@ omni_attenuation = 1.2
 
 [node name="Fill_gallery_e_5" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.0000, 8.0000, -5.0000)
-light_color = Color(1.000, 0.880, 0.720, 1)
-light_energy = 2.200
+light_color = Color(1.000, 0.760, 0.500, 1)
+light_energy = 0.900
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -430,8 +432,8 @@ omni_attenuation = 1.2
 
 [node name="Fill_gallery_e_13" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.0000, 8.0000, -13.0000)
-light_color = Color(1.000, 0.880, 0.720, 1)
-light_energy = 2.200
+light_color = Color(1.000, 0.760, 0.500, 1)
+light_energy = 0.900
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -442,8 +444,8 @@ omni_attenuation = 1.2
 
 [node name="Fill_ceiling_4" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 0.0000, 8.0000, -4.0000)
-light_color = Color(1.000, 0.880, 0.720, 1)
-light_energy = 2.000
+light_color = Color(1.000, 0.760, 0.500, 1)
+light_energy = 0.800
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -454,8 +456,8 @@ omni_attenuation = 1.2
 
 [node name="Fill_ceiling_13" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 0.0000, 8.0000, -13.0000)
-light_color = Color(1.000, 0.880, 0.720, 1)
-light_energy = 2.000
+light_color = Color(1.000, 0.760, 0.500, 1)
+light_energy = 0.800
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -469,12 +471,46 @@ transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000,
 light_color = Color(0.450, 0.550, 0.850, 1)
 light_energy = 0.350
 light_size = 0.050
-light_volumetric_fog_energy = 0.60
+light_volumetric_fog_energy = 0.00
 light_specular = 0.20
 light_bake_mode = 1
 shadow_enabled = false
 omni_range = 9.000
 omni_attenuation = 1.2
+
+[node name="Moon_Nile" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-0.6964, -0.4420, 0.5654, 0.0000, 0.7879, 0.6158, -0.7177, 0.4288, -0.5487, 7.5000, 11.0000, -23.0000)
+light_color = Color(0.550, 0.660, 1.000, 1)
+light_energy = 90.000
+light_size = 0.050
+light_volumetric_fog_energy = 2.00
+light_specular = 0.50
+light_bake_mode = 1
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+shadow_blur = 1.5
+spot_range = 26.000
+spot_angle = 14.00
+spot_attenuation = 1.2
+
+[node name="Probes" type="Node3D" parent="."]
+
+[node name="Probe_nave" type="ReflectionProbe" parent="Probes"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 2.7000, -9.0000)
+size = Vector3(13.0000, 5.4000, 18.0000)
+interior = true
+box_projection = true
+ambient_mode = 0
+mesh_lod_threshold = 4.0
+
+[node name="Probe_gallery" type="ReflectionProbe" parent="Probes"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 7.2000, -9.0000)
+size = Vector3(13.0000, 3.6000, 18.0000)
+interior = true
+box_projection = true
+ambient_mode = 0
+mesh_lod_threshold = 4.0
 
 [node name="PropSlots" type="Node3D" parent="."]
 

@@ -38,7 +38,8 @@ CF = 1.8  # centre flight half width
 SF0, SF1 = 1.95, 3.25  # return flight x range
 STAIR_Y0, STAIR_Y1 = 11.1, 15.6
 TOP_Y0 = 10.0
-WARM_WHITE = (1.0, 0.88, 0.72)
+WARM_WHITE = (1.0, 0.76, 0.5)  # incandescent, about 2700 K
+MOON = (0.55, 0.66, 1.0)
 
 R = K.Room("grand_hall", "GrandHall")
 
@@ -824,7 +825,7 @@ def dressing() -> None:
     # Pendants: the great lantern pendant, one over each table, one at the landing, one per vault.
     rods = Mesh("Detail_PendantRods")
 
-    def pendant(x, y, top, hook, scale, name, energy=0.0, rng=0.0, shadow=False, fog=0.6):
+    def pendant(x, y, top, hook, scale, name, energy=0.0, rng=0.0, shadow=False, fog=0.25):
         """A caged milk-glass pendant; energy 0 leaves it as a fixture lit by its neighbours."""
         rods.cylinder((x, y, top), (x, y, hook), 0.012, "M_Iron", segs=6)
         R.slot("caged_pendant", (x, y, hook), lamp=True, scale=scale)
@@ -838,7 +839,7 @@ def dressing() -> None:
     pendant(cx, cy, LANTERN_TOP - 0.2, 6.7, 1.7, "Pendant_Lantern", 9.0, 14.0, True)
     for key, ((tx, ty), _) in L.PROLOGUE_TABLES.items():
         pendant(tx, ty, H - 0.32, 6.0, 1.0, f"Pendant_{key}", 3.5, 7.0)
-    pendant(0.0, 16.8, H - 0.32, 6.9, 1.3, "Pendant_Landing", 5.0, 9.0, True)
+    pendant(0.0, 16.8, H - 0.32, 6.9, 1.3, "Pendant_Landing", 5.0, 9.0, True, fog=0.0)
     for side in (-1, 1):
         for i, (a, b) in enumerate(zip([Y0] + COLS_Y, COLS_Y + [Y1])):
             x = side * (ARC_OUT + X1) / 2
@@ -870,12 +871,21 @@ def dressing() -> None:
     # Gallery and ceiling fill: the warm haze the milk glass throws up into the coffers.
     for side in (-1, 1):
         for y in (5.0, 13.0):
-            R.light(f"Fill_gallery_{'w' if side < 0 else 'e'}_{y:.0f}", (side * 5.0, y, GZ + 2.6), energy=2.2, rng=7.0,
+            R.light(f"Fill_gallery_{'w' if side < 0 else 'e'}_{y:.0f}", (side * 5.0, y, GZ + 2.6), energy=0.9, rng=7.0,
                     color=WARM_WHITE, specular=0.0, fog=0.0)
     for y in (4.0, 13.0):
-        R.light(f"Fill_ceiling_{y:.0f}", (0.0, y, H - 1.0), energy=2.0, rng=7.5, color=WARM_WHITE, specular=0.0,
+        R.light(f"Fill_ceiling_{y:.0f}", (0.0, y, H - 1.0), energy=0.8, rng=7.5, color=WARM_WHITE, specular=0.0,
                 fog=0.0)
-    R.light("Window_Dusk", (0.0, Y1 - 0.6, 5.5), color=(0.45, 0.55, 0.85), energy=0.35, rng=9.0, specular=0.2)
+    R.light("Window_Dusk", (0.0, Y1 - 0.6, 5.5), color=(0.45, 0.55, 0.85), energy=0.35, rng=9.0, specular=0.2,
+            fog=0.0)
+    # Moonlight through the Nile window: a cold shaft through the mashrabiya head, down the stair.
+    moon_at, moon_to = Vector((7.5, Y1 + 5.0, 11.0)), Vector((-2.6, 13.2, 0.0))
+    R.light("Moon_Nile", tuple(moon_at), kind="spot", fwd=tuple((moon_to - moon_at).normalized()), angle=14.0,
+            energy=90.0, rng=26.0, shadow=True, color=MOON, fog=2.0, specular=0.5)
+    # Reflections and dust for the whole hall volume.
+    R.probe("Probe_nave", (X0, Y0, 0.0), (X1, Y1, GZ))
+    R.probe("Probe_gallery", (X0, Y0, GZ), (X1, Y1, H))
+    R.dust((-3.2, 2.0, 0.3), (3.2, 17.5, 8.0))
 
     # The wrought-iron station clock over the central narthex arch, facing up the hall.
     R.slot("station_clock", (0.0, NAR_Y + 0.2, GZ - 0.12), fwd=(0, -1, 0))

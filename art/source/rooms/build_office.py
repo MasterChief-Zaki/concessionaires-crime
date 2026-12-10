@@ -26,7 +26,7 @@ from villa_kit import Z, Mesh, Opening, architrave, build_wall, cornice, room_wa
 GZ = L.UPPER_Z
 X0, Y0, X1, Y1 = L.room("office").rect
 H = 4.2
-WARM = (1.0, 0.84, 0.62)
+WARM = (1.0, 0.76, 0.5)
 
 R = K.Room("office", "Office")
 
@@ -336,10 +336,12 @@ def fan_and_lights() -> None:
     m.lathe([(0.0, z - 0.7), (0.07, z - 0.71), (0.16, z - 0.78), (0.17, z - 0.84), (0.1, z - 0.9), (0.0, z - 0.91)],
             (cx, cy, 0), "M_GlassFrosted", segs=20)
     m.finish()
-    R.light("Fan_bowl", (cx, cy, z - 1.05), energy=2.0, rng=6.5, shadow=True, color=WARM, size=0.12)
-    R.light("Fill_office", (-10.25, 11.3, GZ + 3.4), energy=0.9, rng=5.5, color=WARM, specular=0.0, fog=0.0)
-    R.light("Moon_Nile", (-10.6, Y1 + 4.0, GZ + 4.6), kind="spot", fwd=(0.0, -1.0, -0.55), angle=34, energy=2.4,
-            rng=12.0, shadow=True, color=(0.55, 0.65, 0.95))
+    R.light("Fan_bowl", (cx, cy, z - 1.05), energy=3.0, rng=6.5, shadow=True, color=WARM, size=0.12)
+    R.light("Fill_office", (-10.25, 11.3, GZ + 3.4), energy=0.45, rng=5.5, color=WARM, specular=0.0, fog=0.0)
+    R.light("Moon_Nile", (-10.6, Y1 + 4.0, GZ + 4.6), kind="spot", fwd=(0.0, -1.0, -0.55), angle=34, energy=2.8,
+            rng=12.0, shadow=True, color=(0.55, 0.66, 1.0), fog=0.35)
+    R.probe("Probe_office", (X0, Y0, GZ), (X1, Y1, GZ + H))
+    R.dust((X0 + 0.6, Y0 + 0.6, GZ + 0.3), (X1 - 0.6, Y1 - 0.6, GZ + H - 0.3))
     for i, (x, y) in enumerate(((X1 - 0.02, 13.6),)):
         p = Vector((x, y, GZ + 2.0))
         R.slot("milk_glass_sconce", p, fwd=(1, 0, 0), lamp=True)

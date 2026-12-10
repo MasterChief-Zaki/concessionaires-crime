@@ -25,7 +25,7 @@ GZ = L.UPPER_Z
 H = 3.4
 LND = L.room("upper_landing").rect
 COR = L.room("upper_corridor").rect
-WARM = (1.0, 0.86, 0.68)
+WARM = (1.0, 0.76, 0.5)
 
 R = K.Room("upper_landing", "UpperLanding")
 
@@ -143,9 +143,12 @@ def furnish() -> None:
         p = Vector((x, cy1 - 0.02, GZ + 1.95))
         R.slot("milk_glass_sconce", p, fwd=(0, 1, 0), lamp=True)
         R.light(f"Sconce_corridor_{i + 1}", p + Vector((0, -0.3, 0.15)), energy=0.6, rng=4.0, color=WARM)
-    R.light("Fill_corridor", (-13.7, 8.8, GZ + 3.0), energy=0.8, rng=5.0, color=WARM, specular=0.0, fog=0.0)
-    R.light("Moon_corridor", (cx0 - 3.0, 8.8, GZ + 3.6), kind="spot", fwd=(1.0, 0.0, -0.5), angle=30, energy=1.5,
-            rng=10.0, color=(0.55, 0.65, 0.95))
+    R.light("Fill_corridor", (-13.7, 8.8, GZ + 3.0), energy=0.35, rng=5.0, color=WARM, specular=0.0, fog=0.0)
+    R.light("Moon_corridor", (cx0 - 3.0, 8.8, GZ + 3.6), kind="spot", fwd=(1.0, 0.0, -0.5), angle=30, energy=2.0,
+            rng=10.0, color=(0.55, 0.66, 1.0), fog=1.4)
+    R.probe("Probe_landing", (lx0, ly0, GZ), (lx1, ly1, GZ + H))
+    R.probe("Probe_corridor", (cx0, cy0, GZ), (cx1, cy1, GZ + H))
+    R.dust((cx0 + 0.3, cy0 + 0.3, GZ + 0.3), (lx1 - 0.3, cy1 - 0.3, GZ + H - 0.3))
     # Markers.
     for name, p, f in (("NpcSpot_upper_landing", (-8.5, 7.6, GZ), (0, 1, 0)),
                        ("NpcSpot_upper_landing_bench", (-9.5, 6.85, GZ + 0.45), (1, 0, 0)),
