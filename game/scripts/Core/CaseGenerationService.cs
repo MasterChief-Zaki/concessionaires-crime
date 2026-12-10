@@ -1,7 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 using Concessionaire.Core.Agents;
 using Concessionaire.Core.Case;
+using Concessionaire.Core.Prologue;
+using Concessionaire.Game.Prologue;
 using Godot;
 
 namespace Concessionaire.Game.Core;
@@ -30,6 +34,8 @@ public partial class CaseGenerationService : Node
 
     private static CaseGenerationService? _instance;
     private JobState _reported = JobState.Idle;
+    private TaskCompletionSource<GeneratedCase>? _debugHold;
+    private GenerationJob? _debugHeldFrom;
 
     public static CaseGenerationService Instance =>
         _instance ?? throw new InvalidOperationException("The Cases autoload is not ready yet.");
@@ -51,6 +57,21 @@ public partial class CaseGenerationService : Node
 
     /// <summary>True when the case came from <c>--case=</c> rather than the model.</summary>
     public bool IsDebugCase { get; private set; }
+
+    /// <summary>
+    /// True once the prologue has handed this case on (to the investigation, or to its stand-in
+    /// card): from then on, arriving at the menu is not abandoning the run.
+    /// </summary>
+    public bool HandedOff { get; private set; }
+
+    /// <summary>The beats Nadia heard in full in the prologue, for this run. Cleared when a new case starts.</summary>
+    public PrologueMemory Memory { get; } = new();
+
+    /// <summary>
+    /// What Nadia overheard, as British English "Speaker: line" strings: the
+    /// <c>prologueMemory</c> the investigation session takes.
+    /// </summary>
+    public IReadOnlyList<string> PrologueLines => Memory.Lines(new GodotLineText());
 
     public override void _EnterTree() => _instance = this;
 
@@ -94,6 +115,9 @@ public partial class CaseGenerationService : Node
             case JobState.Failed:
                 GD.PushWarning($"[cases] generation failed: {job.Error}");
                 break;
+            case JobState.Cancelled:
+                GD.PushWarning($"[cases] generation gave up: {job.Error}");
+                break;
             default:
                 break;
         }
@@ -123,6 +147,7 @@ public partial class CaseGenerationService : Node
         var generator = new MysteryGenerator(model, new Random());
 
         Cancel(force: true);
+        Memory.Clear();
         var job = default(GenerationJob);
         var progress = new MainThreadProgress(stage => OnStage(job!, stage));
         job = new GenerationJob(ct => generator.GenerateAsync(request, template, progress, ct));
@@ -135,6 +160,50 @@ public partial class CaseGenerationService : Node
 
     /// <summary>Abandons the current case (the player left for the menu). A <c>--case=</c> debug case is kept.</summary>
     public void Cancel() => Cancel(force: false);
+
+    /// <summary>The prologue is handing this case on: arriving at the menu from here keeps it.</summary>
+    public void MarkHandedOff() => HandedOff = Job is not null;
+
+    /// <summary>
+    /// TEST TOOL (debug builds, <c>--test-drive</c>): swaps in a job that stays Running until
+    /// <see cref="DebugRelease"/>, so the waiting card can be seen. A Ready case already loaded
+    /// (from <c>--case=</c>) is kept to be released into.
+    /// </summary>
+    public void DebugHold(GenerationStage stage)
+    {
+        if (!OS.IsDebugBuild())
+        {
+            return;
+        }
+
+        var hold = _debugHold = new TaskCompletionSource<GeneratedCase>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _debugHeldFrom = Job is { State: JobState.Ready } ready ? ready : null;
+        var debug = IsDebugCase;
+        var job = new GenerationJob(_ => hold.Task);
+        Replace(job, null, debug);
+        job.Start();
+        _reported = job.State;
+        LastStage = stage;
+    }
+
+    /// <summary>TEST TOOL: ends a held job, with the case it held (if any) or a generation failure.</summary>
+    public void DebugRelease()
+    {
+        if (_debugHold is not { } hold)
+        {
+            return;
+        }
+
+        _debugHold = null;
+        if (_debugHeldFrom?.Result is { } held)
+        {
+            hold.SetResult(held);
+        }
+        else
+        {
+            hold.SetException(new CaseGenerationException("Test drive: the held case was released without one.", []));
+        }
+    }
 
     private void Cancel(bool force)
     {
@@ -154,6 +223,7 @@ public partial class CaseGenerationService : Node
         IsDebugCase = debug;
         LastStage = null;
         SavedPath = null;
+        HandedOff = false;
         _reported = job?.State ?? JobState.Idle;
     }
 

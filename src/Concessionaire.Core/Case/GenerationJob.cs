@@ -17,13 +17,17 @@ public enum JobState
 /// One background case generation. <see cref="Start"/> runs the work on the thread pool;
 /// <see cref="Poll"/>, called on the main thread, is the only place its outcome is copied into
 /// <see cref="State"/>, <see cref="Result"/> and <see cref="Error"/>. Once <see cref="Cancel"/>
-/// has been called, a late result or failure is thrown away.
+/// has been called, a late result or failure is thrown away (but still observed, so it is never
+/// reported as an unobserved task exception). Work that gives up on its own, by throwing
+/// <see cref="OperationCanceledException"/>, ends Cancelled rather than Failed. The token source
+/// is disposed as soon as the work has finished.
 /// </summary>
 public sealed class GenerationJob
 {
     private readonly Func<CancellationToken, Task<GeneratedCase>>? _run;
     private readonly CancellationTokenSource _cancel = new();
     private Task<GeneratedCase>? _task;
+    private int _released;
 
     public GenerationJob(Func<CancellationToken, Task<GeneratedCase>> run)
     {
@@ -34,14 +38,18 @@ public sealed class GenerationJob
     {
         Result = result;
         State = JobState.Ready;
+        Release();
     }
 
     public JobState State { get; private set; } = JobState.Idle;
 
     public GeneratedCase? Result { get; private set; }
 
-    /// <summary>Why the job failed, with the validator's problems when there were any.</summary>
+    /// <summary>Why the job failed or gave up, with the validator's problems when there were any.</summary>
     public string? Error { get; private set; }
+
+    /// <summary>True once the work has finished and the job holds nothing more: its token source is disposed.</summary>
+    public bool IsSettled => Volatile.Read(ref _released) != 0;
 
     /// <summary>A job that is already Ready with <paramref name="result"/>, e.g. a saved case loaded for a debug run.</summary>
     public static GenerationJob Completed(GeneratedCase result) =>
@@ -70,6 +78,23 @@ public sealed class GenerationJob
 
         State = JobState.Cancelled;
         _cancel.Cancel();
+        if (_task is not { } task)
+        {
+            Release();
+            return;
+        }
+
+        // Nobody polls a cancelled job: look at the late outcome here, then let the token source go.
+        task.ContinueWith(
+            static (t, state) =>
+            {
+                _ = t.Exception;
+                ((GenerationJob)state!).Release();
+            },
+            this,
+            CancellationToken.None,
+            TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default);
     }
 
     /// <summary>On the main thread: if the work has finished, takes its result or its error.</summary>
@@ -80,6 +105,7 @@ public sealed class GenerationJob
             return;
         }
 
+        Release();
         if (task.IsCompletedSuccessfully)
         {
             Result = task.Result;
@@ -87,8 +113,23 @@ public sealed class GenerationJob
             return;
         }
 
-        Error = task.IsCanceled ? "The generation was cancelled." : Describe(task.Exception?.GetBaseException());
+        if (task.IsCanceled)
+        {
+            Error = "The generation gave up before it finished.";
+            State = JobState.Cancelled;
+            return;
+        }
+
+        Error = Describe(task.Exception?.GetBaseException());
         State = JobState.Failed;
+    }
+
+    private void Release()
+    {
+        if (Interlocked.Exchange(ref _released, 1) == 0)
+        {
+            _cancel.Dispose();
+        }
     }
 
     private static string Describe(Exception? exception) => exception switch

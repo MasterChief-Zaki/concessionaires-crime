@@ -68,6 +68,33 @@ public sealed class PrologueSessionTests : IDisposable
     }
 
     [Fact]
+    public void ScriptedSpeakersDeliverTheirBeatsOnTheSeam()
+    {
+        var content = new PrologueContent(
+            IsPlaceholder: false,
+            Timing,
+            new Dictionary<string, string> { ["scripted:host"] = "n.host", ["scripted:guest"] = "n.guest" },
+            [
+                new ConversationGroupSpec(
+                    "door",
+                    "Zdoor",
+                    [new LineSpec("d1", "scripted:guest"), new LineSpec("d2", "scripted:host")],
+                    [],
+                    new Dictionary<string, string>()),
+            ],
+            new Dictionary<string, IReadOnlyList<string>>(),
+            []);
+        Start(content);
+
+        Visit("Zdoor", 8);
+
+        Assert.True(_session.Director.IsAllComplete);
+        Assert.Equal(["scripted:guest", "scripted:host"], _ears.Lines.Where(l => l.IsBeat).Select(l => l.SpeakerId));
+        Assert.Empty(_session.Agents);
+        Assert.Empty(_log);
+    }
+
+    [Fact]
     public void OverheardLinesReachThePlayerAsObservations()
     {
         Start();

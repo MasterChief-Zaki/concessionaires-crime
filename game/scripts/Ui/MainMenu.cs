@@ -52,8 +52,14 @@ public partial class MainMenu : Control
 
     public override void _Ready()
     {
-        // Back at the menu, any case still generating is abandoned; its late result is dropped.
-        CaseGenerationService.Instance.Cancel();
+        // Back at the menu without the prologue having handed the case on, the run is abandoned:
+        // a case still generating is cancelled and its late result dropped. A case the prologue
+        // handed on (to the investigation, or its stand-in card) is kept.
+        var cases = CaseGenerationService.Instance;
+        if (!cases.HandedOff)
+        {
+            cases.Cancel();
+        }
         SetAnchorsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Ignore;
         LayoutDirection = LayoutDirectionEnum.Ltr;

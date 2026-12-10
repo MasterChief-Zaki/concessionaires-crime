@@ -18,6 +18,44 @@ public class CaseTemplateTests
     }
 
     [Fact]
+    public void Shipped_template_leaves_the_earring_at_the_crime_scene_in_every_run()
+    {
+        var earring = Assert.Single(Shipped().SceneEvidence);
+
+        Assert.Equal(("earring", "case.evidence.earring", "nawal", (string?)null), (earring.Id, earring.TextKey, earring.Implicates, earring.Clears));
+    }
+
+    [Fact]
+    public void Scene_evidence_needs_an_id_and_a_text_key()
+    {
+        var template = Shipped() with { SceneEvidence = [new EvidencePiece("earring", " ", "nawal", null)] };
+
+        var problems = CaseTemplateValidator.Validate(template);
+
+        Assert.Contains(problems, p => p.Code == CaseProblemCode.EmptyField && p.Path == "sceneEvidence[0]");
+    }
+
+    [Fact]
+    public void Scene_evidence_may_not_share_an_id_with_a_runs_evidence()
+    {
+        var template = Shipped() with { SceneEvidence = [new EvidencePiece("gamal-1", "case.evidence.earring", "nawal", null)] };
+
+        var problems = CaseTemplateValidator.Validate(template);
+
+        Assert.Contains(problems, p => p.Code == CaseProblemCode.UnknownEvidence && p.Path == "sceneEvidence[0]");
+    }
+
+    [Fact]
+    public void A_template_without_scene_evidence_has_none()
+    {
+        var json = System.Text.Json.Nodes.JsonNode.Parse(
+            File.ReadAllText(Path.Combine(RepoPaths.Root, "game", "content", "investigation", "case_template.json")))!.AsObject();
+        Assert.True(json.Remove("sceneEvidence"));
+
+        Assert.Empty(CaseJson.DeserializeTemplate(json.ToJsonString()).SceneEvidence);
+    }
+
+    [Fact]
     public void Slot_without_reward_for_each_agent_is_MissingReward()
     {
         var template = Shipped();

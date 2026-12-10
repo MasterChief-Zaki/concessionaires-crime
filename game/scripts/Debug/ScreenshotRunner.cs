@@ -17,8 +17,9 @@ namespace Concessionaire.Game.Debug;
 /// <para>
 /// <c>--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn</c> (debug builds
 /// only) applies the same run-only settings, opens the prologue and hands it to the
-/// <see cref="PrologueTestDriver"/> test tool, which plays it through with simulated input and
-/// saves its own captures. <c>--timescale=3</c> runs the game that much faster.
+/// <see cref="PrologueTestDriver"/> test tool, which plays it through the hall, the discovery and
+/// the hand-off with simulated input and saves its own captures. <c>--scene=</c> the discovery
+/// scene starts at the top of the stair instead. <c>--timescale=3</c> runs the game that much faster.
 /// </para>
 /// </summary>
 public partial class ScreenshotRunner : Node
@@ -145,22 +146,22 @@ public partial class ScreenshotRunner : Node
         GetTree().Quit(error == Error.Ok ? 0 : 1);
     }
 
-    /// <summary>Waits for the prologue scene, then hands it to the test driver.</summary>
+    /// <summary>Waits for the prologue (or the discovery) scene, then starts the test driver on the root, so it follows the run across scenes.</summary>
     private async System.Threading.Tasks.Task StartTestDrive(string shots)
     {
-        for (var i = 0; i < 600 && PrologueScene.Current is null; i++)
+        for (var i = 0; i < 600 && PrologueScene.Current is null && DiscoveryScene.Current is null; i++)
         {
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
 
-        if (PrologueScene.Current is not { } scene)
+        if (PrologueScene.Current is null && DiscoveryScene.Current is null)
         {
-            GD.PushError("--test-drive needs --scene=res://scenes/prologue/prologue.tscn.");
+            GD.PushError("--test-drive needs --scene=res://scenes/prologue/prologue.tscn (or discovery.tscn).");
             GetTree().Quit(1);
             return;
         }
 
-        scene.AddChild(new PrologueTestDriver(shots));
+        GetTree().Root.AddChild(new PrologueTestDriver(shots));
     }
 
     private static Dictionary<string, string> ParseArgs(string[] raw)

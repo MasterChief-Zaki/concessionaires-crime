@@ -1,3 +1,4 @@
+using System;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Ui;
 using Godot;
@@ -5,15 +6,35 @@ using Godot;
 namespace Concessionaire.Game.Prologue;
 
 /// <summary>
-/// PLACEHOLDER end card for the prologue: the scrim, the title on a crimson tag, one line of
-/// copy and Continue, which returns to the main menu. Laid out like the chapter placeholder,
-/// flush to the reading start and mirrored in Arabic.
+/// A card of the prologue's ending, over black: an optional heading on a crimson tag, one line
+/// of copy in the subtitle face, and a cream-brushed button (Continue by default). Laid out like
+/// the chapter placeholder, flush to the reading start and mirrored in Arabic. The discovery
+/// scene shows two in turn: the three dead, then the sealed house.
 /// </summary>
 public partial class PrologueEndCard : Control
 {
-    public const string MenuScene = "res://scenes/main_menu.tscn";
+    private readonly string? _tagKey;
+    private readonly string _bodyKey;
+    private readonly string _buttonKey;
+    private MenuItemButton _button = null!;
+    private bool _pressed;
 
-    private MenuItemButton _continue = null!;
+    public PrologueEndCard(string? tagKey, string bodyKey, string buttonKey = "ui.prologue.continue")
+    {
+        _tagKey = tagKey;
+        _bodyKey = bodyKey;
+        _buttonKey = buttonKey;
+    }
+
+    public PrologueEndCard()
+        : this("ui.prologue.end_title", "prologue.discovery.three_dead")
+    {
+    }
+
+    /// <summary>Raised once, when the button is pressed.</summary>
+    public event Action? Continued;
+
+    public MenuItemButton Button => _button;
 
     public override void _Ready()
     {
@@ -21,12 +42,14 @@ public partial class PrologueEndCard : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
         var rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
+        var direction = rtl ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr;
 
+        // No hint bar: there is no going back from here, only on.
         var ground = new ColorRect { Color = UiTheme.Palette("scrim"), MouseFilter = MouseFilterEnum.Ignore };
         ground.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(ground);
 
-        var column = new VBoxContainer { Name = "Column", LayoutDirection = rtl ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr };
+        var column = new VBoxContainer { Name = "Column", LayoutDirection = direction };
         column.AddThemeConstantOverride("separation", 0);
         AddChild(column);
         column.AnchorLeft = column.AnchorRight = 0f;
@@ -36,18 +59,57 @@ public partial class PrologueEndCard : Control
         column.OffsetLeft = column.OffsetRight = 150f - 34f;
         column.OffsetTop = column.OffsetBottom = -40f;
 
-        column.AddChild(new BrushTag("ui.prologue.end_title", "PanelHeader") { SizeFlagsHorizontal = SizeFlags.ShrinkBegin });
-        column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 30) });
-        column.AddChild(Indented(new Label { Text = "ui.prologue.end_body", ThemeTypeVariation = "Subtitle" }));
-        column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 56) });
-        _continue = new MenuItemButton("ui.prologue.continue");
-        column.AddChild(Indented(_continue));
-        _continue.Pressed += () => SceneFader.Instance.ChangeScene(MenuScene);
+        if (_tagKey is not null)
+        {
+            column.AddChild(new BrushTag(_tagKey, "PanelHeader") { SizeFlagsHorizontal = SizeFlags.ShrinkBegin });
+            column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 30), MouseFilter = MouseFilterEnum.Ignore });
+        }
+
+        column.AddChild(Indented(new Label
+        {
+            Name = "Body",
+            Text = _bodyKey,
+            ThemeTypeVariation = "Subtitle",
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            CustomMinimumSize = new Vector2(980, 0),
+        }));
+        column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 56), MouseFilter = MouseFilterEnum.Ignore });
+        _button = new MenuItemButton(_buttonKey);
+        column.AddChild(Indented(_button));
+        _button.Pressed += Press;
 
         Modulate = new Color(1, 1, 1, 0);
         CreateTween().TweenProperty(this, "modulate:a", 1f, 1.2).SetTrans(Tween.TransitionType.Sine);
         Input.MouseMode = Input.MouseModeEnum.Visible;
-        Callable.From(() => _continue.GrabFocus()).CallDeferred();
+        Callable.From(() => _button.GrabFocus()).CallDeferred();
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (GetViewport().GuiGetFocusOwner() is null && @event is InputEventKey or InputEventJoypadButton)
+        {
+            _button.GrabFocus();
+        }
+    }
+
+    /// <summary>Fades the card out and frees it.</summary>
+    public void Dismiss()
+    {
+        MouseFilter = MouseFilterEnum.Ignore;
+        var tween = CreateTween();
+        tween.TweenProperty(this, "modulate:a", 0f, 0.5).SetTrans(Tween.TransitionType.Sine);
+        tween.TweenCallback(Callable.From(QueueFree));
+    }
+
+    private void Press()
+    {
+        if (_pressed)
+        {
+            return;
+        }
+
+        _pressed = true;
+        Continued?.Invoke();
     }
 
     private static MarginContainer Indented(Control child)

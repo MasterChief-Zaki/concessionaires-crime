@@ -136,6 +136,7 @@ public partial class TopicScreen : Control
         _card.ShowStatus("ui.topic.checking", TopicCard.StatusKind.Working);
         var check = _check = new CancellationTokenSource();
         bool ok;
+        bool cancelled;
         try
         {
             var (healthy, detail) = await ModelHealth.CheckAsync(check.Token);
@@ -148,6 +149,7 @@ public partial class TopicScreen : Control
         }
         finally
         {
+            cancelled = check.IsCancellationRequested;
             if (_check == check)
             {
                 _check = null;
@@ -156,13 +158,26 @@ public partial class TopicScreen : Control
             check.Dispose();
         }
 
-        // The player may have backed out, or the screen gone, while the check ran.
-        if (!IsInstanceValid(this) || !IsInsideTree())
+        // The player may have backed out, or the screen gone, while the check ran. A check that
+        // finished anyway must not start a paid generation behind the player's back.
+        if (cancelled || !IsInstanceValid(this) || !IsInsideTree() || SceneFader.Instance.IsBusy)
         {
             return;
         }
 
-        if (ok && cases.StartCase(topic, name))
+        bool started;
+        try
+        {
+            started = ok && cases.StartCase(topic, name);
+        }
+        catch (Exception exception)
+        {
+            // A broken template or settings file: say the model cannot start, and let the player try again.
+            GD.PushError($"[cases] could not start the case: {exception}");
+            started = false;
+        }
+
+        if (started)
         {
             SceneFader.Instance.ChangeScene(MainMenu.PrologueScene);
             return;

@@ -98,6 +98,59 @@ public sealed class GenerationJobTests
     }
 
     [Fact]
+    public async Task Internal_cancellation_is_reported_as_cancelled_not_failed()
+    {
+        // The work gives up on its own (a cancelled HTTP call, say) without the job being cancelled.
+        var job = new GenerationJob(_ => Task.FromCanceled<GeneratedCase>(new CancellationToken(canceled: true)));
+
+        job.Start();
+        await PollUntilSettled(job);
+
+        Assert.Equal(JobState.Cancelled, job.State);
+        Assert.Null(job.Result);
+        Assert.NotNull(job.Error);
+    }
+
+    [Fact]
+    public async Task A_failure_after_cancel_is_observed()
+    {
+        var gate = new TaskCompletionSource<GeneratedCase>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var job = new GenerationJob(_ => gate.Task);
+        job.Start();
+        job.Cancel();
+
+        gate.SetException(new InvalidOperationException("late failure"));
+        var deadline = DateTime.UtcNow + Patience;
+        while (!job.IsSettled && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(5);
+        }
+
+        // Nobody polls a cancelled job, so the job itself must look at the late fault.
+        Assert.True(job.IsSettled);
+        Assert.Equal(JobState.Cancelled, job.State);
+        Assert.Null(job.Error);
+    }
+
+    [Fact]
+    public async Task The_token_source_is_released_once_the_work_has_finished()
+    {
+        var token = CancellationToken.None;
+        var job = new GenerationJob(ct =>
+        {
+            token = ct;
+            return Task.FromResult(Sample());
+        });
+
+        job.Start();
+        await PollUntilSettled(job);
+
+        Assert.Equal(JobState.Ready, job.State);
+        Assert.True(job.IsSettled);
+        Assert.Throws<ObjectDisposedException>(() => token.WaitHandle);
+    }
+
+    [Fact]
     public void Starting_twice_is_refused()
     {
         var job = new GenerationJob(_ => new TaskCompletionSource<GeneratedCase>().Task);

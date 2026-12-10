@@ -77,4 +77,32 @@ public class SynthTests
         Assert.True(Synth.Peak(tone) < 1f);
         Assert.True(Math.Abs(tone[0] - tone[^1]) < 0.01f);
     }
+
+    [Fact]
+    public void CrashSoundsVaryButEachIsRepeatable()
+    {
+        Assert.Equal(Synth.TrayCrash(1), Synth.TrayCrash(1));
+        Assert.NotEqual(Synth.TrayCrash(1), Synth.TrayCrash(2));
+        Assert.Equal(Synth.GlassShatter(4), Synth.GlassShatter(4));
+        Assert.NotEqual(Synth.GlassShatter(4), Synth.GlassShatter(5));
+    }
+
+    [Fact]
+    public void CrashSoundsAreLoudButNeverClipAndEndInSilence()
+    {
+        foreach (var sound in new[] { Synth.TrayCrash(3), Synth.GlassShatter(3) })
+        {
+            Assert.True(Synth.Peak(sound) <= 1f);
+            Assert.True(Synth.Peak(sound) > 0.5f, "A crash should be loud");
+            Assert.True(Math.Abs(sound[0]) < 0.05f);
+            Assert.Equal(0f, sound[^1], 0.0001f);
+            Assert.All(sound, s => Assert.True(float.IsFinite(s)));
+        }
+    }
+
+    [Fact]
+    public void TheTrayRingsLongerThanTheGlassTinkles()
+    {
+        Assert.True(Synth.TrayCrash(1).Length > Synth.GlassShatter(1).Length);
+    }
 }

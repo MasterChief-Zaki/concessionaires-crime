@@ -11,9 +11,11 @@
     "static:S1": "npc.static_s1.name",
     "static:S2": "npc.static_s2.name",
     "static:S3": "npc.static_s3.name",
+    "scripted:elegant_lady": "npc.elegant_lady.name",
     "filler:g1_guest": "npc.filler.name",
     "filler:g2_guest": "npc.filler.name",
-    "filler:g3_guest": "npc.filler.name",
+    "filler:g3_friend": "npc.filler.name",
+    "filler:g4_confidante": "npc.filler.name",
     "filler:hall_guest": "npc.filler.name"
   },
   "groups": [
@@ -28,7 +30,8 @@
       },
       "beats": [
         { "line": "prologue.g1.beat1", "speaker": "agent:A" },
-        { "line": "prologue.g1.beat2", "speaker": "agent:A" }
+        { "line": "prologue.g1.beat2", "speaker": "agent:A" },
+        { "line": "prologue.g1.beat3", "speaker": "agent:A" }
       ],
       "chatter": [
         { "line": "prologue.g1.chatter1", "speaker": "filler:g1_guest" }
@@ -45,7 +48,8 @@
       },
       "beats": [
         { "line": "prologue.g2.beat1", "speaker": "agent:B" },
-        { "line": "prologue.g2.beat2", "speaker": "agent:B" }
+        { "line": "prologue.g2.beat2", "speaker": "agent:B" },
+        { "line": "prologue.g2.beat3", "speaker": "agent:B" }
       ],
       "chatter": [
         { "line": "prologue.g2.chatter1", "speaker": "filler:g2_guest" }
@@ -57,13 +61,31 @@
       "startOffset": 1.0,
       "seats": {
         "static:S3": "NpcSeat_t3_a",
-        "filler:g3_guest": "NpcSeat_t3_b"
+        "filler:g3_friend": "NpcSeat_t3_b"
       },
       "beats": [
-        { "line": "prologue.g3.beat1", "speaker": "static:S3" }
+        { "line": "prologue.g3.beat1", "speaker": "static:S3" },
+        { "line": "prologue.g3.beat2", "speaker": "static:S3" }
       ],
       "chatter": [
-        { "line": "prologue.g3.chatter1", "speaker": "filler:g3_guest" }
+        { "line": "prologue.g3.chatter1", "speaker": "filler:g3_friend" }
+      ]
+    },
+    {
+      "id": "g4",
+      "zone": "OverhearZone_group4",
+      "startOffset": 1.5,
+      "seats": {
+        "scripted:elegant_lady": "NpcSeat_t4_a",
+        "filler:g4_confidante": "NpcSeat_t4_b"
+      },
+      "beats": [
+        { "line": "prologue.g4.beat1", "speaker": "scripted:elegant_lady" },
+        { "line": "prologue.g4.beat2", "speaker": "scripted:elegant_lady" },
+        { "line": "prologue.g4.beat3", "speaker": "scripted:elegant_lady" }
+      ],
+      "chatter": [
+        { "line": "prologue.g4.chatter1", "speaker": "filler:g4_confidante" }
       ]
     }
   ],

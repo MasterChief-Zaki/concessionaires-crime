@@ -7,7 +7,7 @@ namespace Concessionaire.Core.Prologue;
 
 /// <summary>
 /// Reads <c>prologue.json</c> and checks it: unique IDs, valid speaker IDs, required beats
-/// said only by agent or static speakers, and a display name for every speaker.
+/// said only by agent, static or scripted speakers (never a filler), and a display name for every speaker.
 /// Throws <see cref="FormatException"/> naming the first problem.
 /// </summary>
 public static class PrologueContentParser
@@ -118,7 +118,7 @@ public static class PrologueContentParser
 
             foreach (var beat in group.Beats.Where(b => SpeakerIds.IsValid(b.SpeakerId) && SpeakerIds.IsFiller(b.SpeakerId)))
             {
-                Fail($"Beat '{beat.LineId}' must be said by an agent or static speaker, not '{beat.SpeakerId}'.");
+                Fail($"Beat '{beat.LineId}' must be said by an agent, static or scripted speaker, not '{beat.SpeakerId}'.");
             }
 
             foreach (var seat in group.Seats.Where(s => string.IsNullOrWhiteSpace(s.Value)))
@@ -132,7 +132,7 @@ public static class PrologueContentParser
         {
             if (!SpeakerIds.IsValid(speaker))
             {
-                Fail($"'{speaker}' is not a speaker ID (agent:*, static:* or filler:*).");
+                Fail($"'{speaker}' is not a speaker ID (agent:*, static:*, scripted:* or filler:*).");
             }
 
             if (!content.SpeakerNames.TryGetValue(speaker, out var name) || string.IsNullOrWhiteSpace(name))

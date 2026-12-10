@@ -26,8 +26,11 @@ namespace Concessionaire.Game.Prologue;
 /// filler markers.</item>
 /// <item>Reports her entering and leaving each <c>OverhearZone_*</c> Area3D to the director.</item>
 /// <item>Shows subtitles, the progress card and the stair line; opens
-/// <c>PrologueStairGate</c> when everything is heard; reaching <c>PrologueExit</c> on the
-/// landing shows the end card.</item>
+/// <c>PrologueStairGate</c> when everything is heard; reaching <c>PrologueExit</c> at the head
+/// of the stair fades to the <see cref="DiscoveryScene"/>, at the office door.</item>
+/// <item>Every beat she hears in full goes into the run's prologue memory on the <c>Cases</c>
+/// autoload. If the case being written in the background fails, the error card stops the
+/// prologue and offers the way back to the menu.</item>
 /// </list>
 /// </summary>
 public partial class PrologueScene : Node3D
@@ -50,6 +53,7 @@ public partial class PrologueScene : Node3D
     private SubtitleLayer _subtitles = null!;
     private Control _hudRoot = null!;
     private bool _finished;
+    private bool _failed;
     private bool _rtl;
 
     public static PrologueScene? Current { get; private set; }
@@ -60,7 +64,7 @@ public partial class PrologueScene : Node3D
 
     public NadiaController Player { get; private set; } = null!;
 
-    /// <summary>Raised when the end card is up.</summary>
+    /// <summary>Raised when she reaches the head of the stair and the scene starts fading to the discovery.</summary>
     public event Action? Finished;
 
     public double Now => _clock.Now;
@@ -86,7 +90,7 @@ public partial class PrologueScene : Node3D
         _level = LoadLevel();
         AddChild(_level);
 
-        var content = LoadContent();
+        var content = LoadContent(ContentPath);
         var text = new GodotLineText();
         var gate = FindIn<StaticBody3D>("PrologueStairGate");
         if (gate is null)
@@ -120,6 +124,7 @@ public partial class PrologueScene : Node3D
         }
 
         Director.GroupComplete += _ => _progress.SetProgress(Director.CompletedGroups, Director.GroupCount);
+        Director.BeatHeard += e => Remember(content, e);
         Director.AllComplete += OnAllComplete;
         SettingsService.Instance.Changed += OnSettingsChanged;
     }
@@ -128,6 +133,20 @@ public partial class PrologueScene : Node3D
     {
         Session.Update(delta);
         Player.Listening = Director.FocusedGroupId is not null;
+        if (!_failed && !_finished && CaseWaitCard.HasFailed)
+        {
+            ShowCaseFailure();
+        }
+    }
+
+    /// <summary>Keeps a beat she heard in full in the run's prologue memory.</summary>
+    public static void Remember(PrologueContent content, BeatHeardEvent heard)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentNullException.ThrowIfNull(heard);
+        var speaker = heard.Beat.SpeakerId;
+        var name = content.SpeakerNames.TryGetValue(speaker, out var key) ? key : speaker;
+        CaseGenerationService.Instance.Memory.Record(new OverheardBeat(heard.GroupId, speaker, name, heard.Beat.LineId));
     }
 
     /// <summary>Where a group's hearing zone is, and how far it reaches.</summary>
@@ -148,13 +167,6 @@ public partial class PrologueScene : Node3D
         }
 
         return new GreyboxHall { Name = "GreyboxHall" };
-    }
-
-    private static PrologueContent LoadContent()
-    {
-        using var file = FileAccess.Open(ContentPath, FileAccess.ModeFlags.Read)
-            ?? throw new InvalidOperationException($"Could not open {ContentPath}: {FileAccess.GetOpenError()}");
-        return PrologueContentParser.Parse(file.GetAsText());
     }
 
     private static List<StaticNpcDef> LoadDialogue()
@@ -209,14 +221,26 @@ public partial class PrologueScene : Node3D
     {
         var npcs = new Node3D { Name = "Npcs" };
         AddChild(npcs);
+        PopulateHall(_level, npcs, content);
+    }
+
+    /// <summary>
+    /// Seats the content's speakers on their markers in <paramref name="level"/>, then fillers on
+    /// every remaining seat, stand and filler spot, under <paramref name="parent"/>.
+    /// </summary>
+    public static void PopulateHall(Node level, Node3D parent, PrologueContent content)
+    {
+        ArgumentNullException.ThrowIfNull(level);
+        ArgumentNullException.ThrowIfNull(parent);
+        ArgumentNullException.ThrowIfNull(content);
         var used = new HashSet<string>(StringComparer.Ordinal);
         foreach (var group in content.Groups)
         {
             foreach (var (speaker, markerName) in group.Seats)
             {
-                if (FindIn<Node3D>(markerName) is { } marker && used.Add(markerName))
+                if (level.FindChild(markerName, recursive: true, owned: false) is Node3D marker && used.Add(markerName))
                 {
-                    Place(npcs, new StandInNpc(speaker, markerName.StartsWith("NpcSeat_", StringComparison.Ordinal)), marker);
+                    Place(parent, new StandInNpc(speaker, markerName.StartsWith("NpcSeat_", StringComparison.Ordinal)), marker);
                 }
                 else
                 {
@@ -227,15 +251,23 @@ public partial class PrologueScene : Node3D
 
         // Fillers on every remaining seat, stand and filler spot.
         var index = 0;
-        foreach (var marker in _level.FindChildren("*", "Node3D", recursive: true, owned: false).OfType<Node3D>())
+        foreach (var marker in level.FindChildren("*", "Node3D", recursive: true, owned: false).OfType<Node3D>())
         {
             var name = marker.Name.ToString();
             var seated = name.StartsWith("NpcSeat_", StringComparison.Ordinal);
             if ((seated || name.StartsWith("NpcStand_", StringComparison.Ordinal) || name.StartsWith("FillerSpot_", StringComparison.Ordinal)) && used.Add(name))
             {
-                Place(npcs, new StandInNpc($"filler:background_{index++}", seated), marker);
+                Place(parent, new StandInNpc($"filler:background_{index++}", seated), marker);
             }
         }
+    }
+
+    /// <summary>Reads the prologue's content file (the hall's, or the door's).</summary>
+    public static PrologueContent LoadContent(string path)
+    {
+        using var file = FileAccess.Open(path, FileAccess.ModeFlags.Read)
+            ?? throw new InvalidOperationException($"Could not open {path}: {FileAccess.GetOpenError()}");
+        return PrologueContentParser.Parse(file.GetAsText());
     }
 
     private static void Place(Node3D parent, StandInNpc npc, Node3D marker)
@@ -389,7 +421,7 @@ public partial class PrologueScene : Node3D
 
     private void Finish()
     {
-        if (_finished)
+        if (_finished || _failed)
         {
             return;
         }
@@ -398,8 +430,18 @@ public partial class PrologueScene : Node3D
         Player.InputEnabled = false;
         _subtitles.Visible = false;
         _progress.Visible = false;
-        _hud.AddChild(new PrologueEndCard());
         Finished?.Invoke();
+        SceneFader.Instance.ChangeScene(DiscoveryScene.ScenePath);
+    }
+
+    /// <summary>The case being written failed: the prologue stops on the error card.</summary>
+    private void ShowCaseFailure()
+    {
+        _failed = true;
+        Player.InputEnabled = false;
+        _subtitles.Visible = false;
+        _progress.Visible = false;
+        _hud.AddChild(new CaseWaitCard());
     }
 
     /// <summary>Used when a level lacks the gate: the stair is then never blocked.</summary>
