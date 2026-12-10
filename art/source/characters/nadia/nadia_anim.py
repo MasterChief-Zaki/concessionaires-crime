@@ -7,7 +7,11 @@ from mathutils import Euler, Quaternion
 
 FPS = 30
 TRAY_REST = Vector((0.05, -0.33, 1.13))   # full body: lower chest height, a forearm out in front
-FP_TRAY = Vector((0.03, -0.49, 1.32))  # ~27 deg below eye level, 0.37 m ahead     # first person: raised a little to sit in the view
+# First person: the tray rides out in front, a little to her left and about 25 degrees below
+# the eye (eye centre is at about (0, -0.12, 1.51)), so its far rim, her steadying right hand on
+# the near rim and her bandaged left forearm under it all sit in the lower half of the view.
+FP_TRAY = Vector((0.045, -0.50, 1.325))
+FP_TILT = -7.0  # far edge raised a touch, so more of the tray faces the eye
 FOOT_X = 0.095
 
 
@@ -122,6 +126,8 @@ def key_fingers(rig, side, curls, frame, spread=0.0):
 
 HOLD_UNDER = {"Thumb": (-30, -12, -12), "Index": (-12, -10, -6), "Middle": (-11, -10, -6), "Ring": (-9, -9, -6), "Little": (-6, -8, -5)}
 HOLD_RIM = {"Thumb": (-10, 10, 15), "Index": (35, 40, 20), "Middle": (40, 45, 20), "Ring": (45, 45, 20), "Little": (50, 45, 20)}
+# Right hand laid over the rim from above: fingers relaxed on the tray, thumb tucked under the rim.
+HOLD_TOP = {"Thumb": (-15, 0, 5), "Index": (2, 6, 4), "Middle": (3, 7, 4), "Ring": (4, 8, 5), "Little": (6, 9, 5)}
 
 
 # ------------------------------------------------------------------ controls
@@ -213,16 +219,25 @@ class Controls:
         rig = self.rig
         tq = self.tray.matrix_world.to_quaternion()
         tp = self.tray.matrix_world.to_translation()
-        left_off = Vector((0.03, 0.05, -0.021))
-        right_off = Vector((-0.125, 0.03, -0.021))
-        lq = hand_target_rot(rig, "Left", Vector((-0.35, -0.94, -0.03)), Vector((0, -0.03, 1)))
-        rq = hand_target_rot(rig, "Right", Vector((0.45, -0.89, -0.03)), Vector((0, -0.03, 1)))
+        if fp:
+            # Left palm under the tray's left side; right hand over the near-right rim.
+            left_off = Vector((0.085, 0.045, -0.021))
+            rim = Vector((-0.78, 0.62, 0.0)).normalized()
+            right_off = rim * 0.225 + Vector((0, 0, 0.040))
+            lq = hand_target_rot(rig, "Left", Vector((-0.30, -0.95, 0.02)), Vector((0, -0.03, 1)))
+            rq = hand_target_rot(rig, "Right", Vector((-rim.x, -rim.y, -0.10)), Vector((0.05, 0.05, -1)))
+        else:
+            left_off = Vector((0.03, 0.05, -0.021))
+            right_off = Vector((-0.125, 0.03, -0.021))
+            lq = hand_target_rot(rig, "Left", Vector((-0.35, -0.94, -0.03)), Vector((0, -0.03, 1)))
+            rq = hand_target_rot(rig, "Right", Vector((0.45, -0.89, -0.03)), Vector((0, -0.03, 1)))
         key_obj(self.hand["Left"], Matrix.Translation(tp + tq @ left_off) @ (tq @ lq).to_matrix().to_4x4(), frame)
         key_obj(self.hand["Right"], Matrix.Translation(tp + tq @ right_off) @ (tq @ rq).to_matrix().to_4x4(), frame)
         for side, s in (("Left", 1), ("Right", -1)):
-            key_obj(self.pole_arm[side], Matrix.Translation(tp + Vector((s * 0.55, 0.55, -0.35))), frame)
+            pole = Vector((s * 0.55, 0.55, -0.35)) if not fp else Vector((s * 0.7, 0.35, -0.45))
+            key_obj(self.pole_arm[side], Matrix.Translation(tp + pole), frame)
         key_fingers(rig, "Left", HOLD_UNDER, frame, spread=6)
-        key_fingers(rig, "Right", HOLD_UNDER, frame, spread=6)
+        key_fingers(rig, "Right", HOLD_TOP if fp else HOLD_UNDER, frame, spread=6)
 
     def set_foot(self, side, ankle, yaw=0.0, pitch=0.0, frame=0, toe=0.0):
         rig = self.rig
@@ -308,7 +323,7 @@ def clip_idle(ctl, n=120, fp=False):
             a = rest_ankle(rig, side)
             ctl.set_foot(side, Vector((s * FOOT_X * 1.05, a.y, a.z)), yaw=s * 7, frame=f)
         p = tray0 + Vector((0.004 * shift, 0.0, 0.004 * breath))
-        ctl.set_tray(p, tilt=(0.5 * breath, 0.4 * shift, 0), frame=f)
+        ctl.set_tray(p, tilt=(0.5 * breath + (FP_TILT if fp else 0.0), 0.4 * shift, 0), frame=f)
         ctl.set_hands(f, fp)
         key_skirt(ctl, f, 0, 0, sway=1.2 * shift)
 
@@ -373,7 +388,7 @@ def clip_walk(ctl, n=30, fp=False, stairs=False):
                  neck=(-lean * 0.4, 0, 1.0 * math.cos(w)), head=(-lean * 0.4, -0.6 * math.sin(w), 0.5 * math.cos(w)))
         # The tray rides with the chest, a little lag and a gentle bob.
         p = tray0 + Vector((0.6 * sway, -0.01 if not stairs else -0.03, 0.6 * bob + 0.004 * math.cos(2 * w - 0.6) + (0.012 if stairs else 0)))
-        ctl.set_tray(p, tilt=(0.6 * math.sin(2 * w - 0.8), 0.8 * math.sin(w - 0.5), 0), frame=f)
+        ctl.set_tray(p, tilt=(0.6 * math.sin(2 * w - 0.8) + (FP_TILT if fp else 0.0), 0.8 * math.sin(w - 0.5), 0), frame=f)
         ctl.set_hands(f, fp)
         swing_l = 22 * math.sin(w + math.pi / 2)
         key_skirt(ctl, f, swing_l, -swing_l, sway=-2.5 * math.sin(w - 0.6), lift=4 if stairs else 0)
@@ -421,7 +436,7 @@ def clip_listen(ctl, n=24):
             a = rest_ankle(rig, side)
             ctl.set_foot(side, Vector((s * FOOT_X, a.y, a.z)), yaw=s * 7, frame=f)
         p = FP_TRAY.lerp(FP_TRAY + Vector((0.05, 0.10, -0.07)), u)
-        ctl.set_tray(p, tilt=(0, 2 * u, 8 * u), frame=f)
+        ctl.set_tray(p, tilt=(FP_TILT, 2 * u, 8 * u), frame=f)
         ctl.set_hands(f, True)
         key_skirt(ctl, f, 0, 0)
 
@@ -438,7 +453,7 @@ def clip_wobble(ctl, n=45):
             a = rest_ankle(rig, side)
             ctl.set_foot(side, Vector((s * FOOT_X, a.y, a.z)), yaw=s * 7, frame=f)
         p = FP_TRAY + Vector((0.025 * e, 0.0, -0.02 * abs(d)))
-        ctl.set_tray(p, tilt=(7 * d, 9 * e, 0), frame=f)
+        ctl.set_tray(p, tilt=(FP_TILT + 7 * d, 9 * e, 0), frame=f)
         ctl.set_hands(f, True)
         key_skirt(ctl, f, 0, 0)
 
