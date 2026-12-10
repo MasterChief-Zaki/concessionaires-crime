@@ -602,7 +602,125 @@ def extras() -> None:
     save(load("dark_wood_nor_gl_2k.jpg", 1024), "wood_nor.png")
 
 
-ALL = ("leather", "metals", "marble", "stone", "damask", "books", "dials", "paintings", "organics", "extras")
+# ------------------------------------------------------------------ furniture
+def load_wh(name: str, w: int, h: int) -> np.ndarray:
+    img = Image.open(os.path.join(SRC, name)).convert("RGB").resize((w, h), Image.LANCZOS)
+    return np.asarray(img, dtype=np.float32) / 255.0
+
+
+def _grade(lum: np.ndarray, dark, light, gamma: float = 1.0) -> np.ndarray:
+    """Map a luminance image onto a two-colour ramp (keeps the scan's detail, sets the hue)."""
+    t = (np.clip(lum, 0, 1) ** gamma)[..., None]
+    return np.array(dark) * (1 - t) + np.array(light) * t
+
+
+def furniture() -> None:
+    """Upholstery, show-wood and leather for the furniture kit, from the Poly Haven CC0 scans in
+    art/source/textures (velour_velvet, floral_jacquard, leather_red_02, rough_linen,
+    black_walnut_veneer_01). Every map tiles; the colour grades follow the Affiche palette."""
+    n = 1024
+    # French-polished walnut: the raw veneer darkened and warmed, with slow tone drift so that
+    # neighbouring parts never repeat exactly, and wax build-up dulling the roughness.
+    w = load("black_walnut_veneer_01_diff_1k.jpg", n)
+    lum = w.mean(axis=2)
+    lum = np.clip((lum - lum.mean()) / (lum.std() + 1e-3) * 0.2 + 0.45, 0, 1)
+    drift = 0.9 + 0.2 * fbm(n, n, 301)
+    walnut = _grade(lum, (0.045, 0.024, 0.014), (0.44, 0.26, 0.14), 1.2) * drift[..., None]
+    save(walnut, "fw_walnut_diff.png")
+    save(_grade(lum, (0.06, 0.022, 0.013), (0.4, 0.19, 0.1), 1.1) * drift[..., None], "fw_mahogany_diff.png")
+    rough = load("black_walnut_veneer_01_rough_1k.jpg", n).mean(axis=2)
+    save(np.clip(0.28 + (rough - rough.mean()) * 0.6 + 0.12 * fbm(n, n, 302), 0.15, 0.75), "fw_walnut_rough.png")
+    save(load("black_walnut_veneer_01_nor_gl_1k.jpg", n), "fw_walnut_nor.png")
+    # Crimson cut velvet (the Affiche crimson, deepened for cloth) with a crushed nap.
+    v = load("velour_velvet_diff_1k.jpg", n)
+    lum = v.mean(axis=2) / max(1e-3, float(v.mean()))
+    crush = 0.94 + 0.12 * value_noise(n, n, 48, 311)
+    save(np.clip(np.array([0.36, 0.05, 0.05]) * (lum * crush)[..., None] ** 1.2, 0, 1), "fw_velvet_crimson_diff.png")
+    save(np.clip(np.array([0.06, 0.12, 0.085]) * (lum * crush)[..., None] ** 1.3, 0, 1), "fw_velvet_green_diff.png")
+    save(load("velour_velvet_nor_gl_1k.jpg", n), "fw_velvet_nor.png")
+    save(np.clip(load("velour_velvet_rough_1k.jpg", n).mean(axis=2) * 0.25 + 0.75, 0, 1), "fw_velvet_rough.png")
+    # Silk damask: the jacquard's figure on a card-buff ground (1024 x 1536, 0.25 x 0.38 m).
+    j = load_wh("floral_jacquard_diff_1k.jpg", n, 1536)
+    lum = j.mean(axis=2)
+    lum = (lum - lum.min()) / max(1e-3, float(lum.max() - lum.min()))
+    save(_grade(lum, (0.36, 0.25, 0.12), (0.8, 0.66, 0.42), 0.9), "fw_damask_buff_diff.png")
+    save(_grade(lum, (0.16, 0.02, 0.025), (0.5, 0.1, 0.09), 0.9), "fw_damask_crimson_diff.png")
+    save(load_wh("floral_jacquard_nor_gl_1k.jpg", n, 1536), "fw_damask_nor.png")
+    save(load_wh("floral_jacquard_rough_1k.jpg", n, 1536).mean(axis=2), "fw_damask_rough.png")
+    # Hide: oxblood and bottle green from the brown scan, worn paler where it is handled.
+    hide = load("leather_red_02_diff_1k.jpg", n)
+    lum = hide.mean(axis=2) / max(1e-3, float(hide.mean()))
+    wear = smooth(0.55, 0.9, 0.75 * value_noise(n, n, 6, 321) + 0.25 * value_noise(n, n, 24, 322)) * 0.22
+    for name, base, worn in (("fw_leather_oxblood_diff.png", (0.2, 0.045, 0.03), (0.42, 0.2, 0.12)),
+                             ("fw_leather_tan_diff.png", (0.3, 0.14, 0.06), (0.55, 0.36, 0.2)),
+                             ("fw_leather_green_diff.png", (0.05, 0.1, 0.06), (0.24, 0.27, 0.17))):
+        c = np.array(base) * (1 - wear[..., None]) + np.array(worn) * wear[..., None]
+        save(np.clip(c * lum[..., None] ** 0.9, 0, 1), name)
+    save(load("leather_red_02_nor_gl_1k.jpg", n), "fw_leather_nor.png")
+    r = load("leather_red_02_rough_1k.jpg", n).mean(axis=2)
+    save(np.clip(0.5 + (r - r.mean()) * 0.6 + wear * 0.4, 0.3, 0.9), "fw_leather_rough.png")
+    # Table linen: cream, slightly blued like laundered damask.
+    lin = load("rough_linen_diff_1k.jpg", n).mean(axis=2)
+    lin = lin / max(1e-3, float(lin.mean()))
+    save(np.clip(np.array([0.74, 0.71, 0.64]) * lin[..., None] ** 0.8, 0, 1), "fw_linen_diff.png")
+    save(load("rough_linen_nor_gl_1k.jpg", n), "fw_linen_nor.png")
+    save(np.clip(load("rough_linen_rough_1k.jpg", n).mean(axis=2) * 0.4 + 0.6, 0, 1), "fw_linen_rough.png")
+
+
+def book_spines() -> None:
+    """Spine atlas for the shelf rows: 16 columns of 64 x 1024 px, each a different binding
+    (cloth or leather, raised bands, blind or gilt rules and a blank title label; no lettering).
+    The bottom 12% of each column is page edge, the next strip cover cloth for the boards."""
+    w, h = 1024, 1024
+    u, v = grid(w, h)
+    rng = np.random.default_rng(331)
+    grain = 0.85 + 0.3 * fbm(w, h, 332) + 0.08 * value_noise(w, h, 256, 333)
+    cols = [(0.3, 0.05, 0.04), (0.08, 0.16, 0.1), (0.07, 0.08, 0.16), (0.42, 0.26, 0.12), (0.06, 0.045, 0.04),
+            (0.5, 0.42, 0.3), (0.5, 0.12, 0.08), (0.18, 0.2, 0.12), (0.34, 0.18, 0.1), (0.12, 0.05, 0.08),
+            (0.4, 0.28, 0.15), (0.1, 0.12, 0.1), (0.26, 0.07, 0.05), (0.2, 0.13, 0.07), (0.42, 0.33, 0.2),
+            (0.05, 0.07, 0.11)]
+    img = np.zeros((h, w, 3), np.float32)
+    rough = np.zeros((h, w), np.float32)
+    gold = np.array([0.62, 0.47, 0.22])
+    for k, c in enumerate(cols):
+        x0, x1 = k * 64, (k + 1) * 64
+        col = np.array(c) * grain[:, x0:x1, None]
+        leather = k % 3 != 1
+        rr = np.full((h, 64), 0.55 if leather else 0.85, np.float32)
+        # Fading and rubbing: lighter towards the top edge and the band ridges.
+        fade = np.linspace(1.1, 0.85, h)[:, None, None]
+        col = col * fade
+        yy = np.arange(h)[:, None] / h
+        bands = rng.integers(3, 6)
+        ys = np.linspace(0.2, 0.86, bands)
+        for b in ys:
+            ridge = np.exp(-((yy - b) / 0.008) ** 2)
+            col = col * (1 + 0.6 * ridge[..., None])
+            if k % 4 in (0, 2):
+                for off in (-0.016, 0.016):
+                    line = np.abs(yy - b - off) < 0.0025
+                    col = np.where(line[..., None], gold * (0.8 + 0.3 * grain[:, x0:x1, None]), col)
+                    rr = np.where(line, 0.35, rr)
+        # Blank title label between the top two bands (paper or darker leather).
+        top = (yy > ys[-2] + 0.025) & (yy < ys[-1] - 0.025)
+        xx = np.arange(64)[None, :]
+        lab = top & (xx > 7) & (xx < 57)
+        label_col = np.array((0.58, 0.5, 0.36)) if k % 7 == 0 else np.array(c) * 0.45
+        col = np.where(lab[..., None], label_col * grain[:, x0:x1, None], col)
+        # Page edges (bottom 12%) and a strip of board cloth above them.
+        pages = yy < 0.12
+        page = np.array((0.74, 0.66, 0.5)) * (0.85 + 0.15 * np.sin(np.arange(64)[None, :] * 2.7))[..., None]
+        col = np.where(pages[..., None], page * fade, col)
+        rr = np.where(pages, 0.9, rr)
+        img[:, x0:x1] = col
+        rough[:, x0:x1] = rr
+    save(img[::-1], "book_spines_diff.png")  # v = 0 at the bottom of the image
+    save(rough[::-1], "book_spines_rough.png")
+    save(normal_from_height(blur(grain * 0.4, 0.8), 2.0), "book_spines_nor.png")
+
+
+ALL = ("leather", "metals", "marble", "stone", "damask", "books", "dials", "paintings", "organics", "extras",
+       "furniture", "book_spines")
 
 
 def main(names: list[str]) -> None:
