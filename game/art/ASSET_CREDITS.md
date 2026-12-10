@@ -15,6 +15,19 @@ Everything else under `game/art/` is original work, built by the scripts in `art
 | MakeHuman base mesh, morph targets, Mixamo-style rig and weights | MakeHuman team | CC0 1.0 | https://github.com/makehumancommunity/mpfb2 | Nadia's body, face shape and skeleton (`characters/nadia/`) |
 | MakeHuman system assets: young female skin, low-poly eyes, eyebrow009, eyelashes02 | MakeHuman team | CC0 1.0 | https://github.com/makehumancommunity/makehuman-assets | Nadia's skin texture base, eyes, brows and lashes |
 
+## Furniture props (`game/art/props/`)
+
+Textures built by `art/source/props/make_prop_textures.py` (`furniture()`) from these sources, then
+regraded and recoloured; the book spine atlas, linen and gilt are drawn by that script.
+
+| Asset | Author | Licence | Source | Used in |
+| --- | --- | --- | --- | --- |
+| Velour Velvet | Colormass (photography), Rico Cilliers (processing) | CC0 1.0 | https://polyhaven.com/a/velour_velvet | Crimson and green velvet: camel sofa, ballroom chair |
+| Floral Jacquard | Colormass (photography), Rico Cilliers (processing) | CC0 1.0 | https://polyhaven.com/a/floral_jacquard | Buff and crimson damask: bergère |
+| Rough Linen | Colormass (photography), Rico Cilliers (processing) | CC0 1.0 | https://polyhaven.com/a/rough_linen | Table linen: clothed dinner table |
+| Black Walnut Veneer 01 | Jenelle van Heerden | CC0 1.0 | https://polyhaven.com/a/black_walnut_veneer_01 | Walnut and mahogany of all furniture and casework |
+| Leather Red 02 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/leather_red_02 | Oxblood, tan and green hide: club chair, side chair, desk chair, desk and table tops |
+
 ## Villa rooms (`game/art/rooms/`)
 
 Textures built by `art/source/rooms/make_room_textures.py` from these sources; everything else in
