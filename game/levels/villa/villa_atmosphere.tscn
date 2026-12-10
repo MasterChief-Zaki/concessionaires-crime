@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Environment" path="res://levels/villa/villa_environment.tres" id="1_env"]
 [ext_resource type="Shader" path="res://levels/villa/shaders/film_finish.gdshader" id="2_finish"]
+[ext_resource type="PackedScene" path="res://levels/villa/exterior/villa_exterior.tscn" id="3_exterior"]
 
 [sub_resource type="ShaderMaterial" id="finish"]
 shader = ExtResource("2_finish")
@@ -22,3 +23,5 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="Exterior" parent="." instance=ExtResource("3_exterior")]
