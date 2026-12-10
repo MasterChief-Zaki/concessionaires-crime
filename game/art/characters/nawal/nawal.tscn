@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/characters/nawal/nawal.glb" id="1_model"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_cape.tres" id="2_nawal_cape"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_gown.tres" id="3_nawal_gown"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_hair.tres" id="4_nawal_hair"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_haircap.tres" id="5_nawal_haircap"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_pearl.tres" id="6_nawal_pearl"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_ruby.tres" id="7_nawal_ruby"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_shoes.tres" id="8_nawal_shoes"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_skin.tres" id="9_nawal_skin"]
+
+[node name="Nawal" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="AnimationPlayer" parent="Model"]
+autoplay = &"Idle_Stand"
+
+[node name="Nawal_Bodice" parent="Model/Nawal/Skeleton3D"]
+surface_material_override/0 = ExtResource("3_nawal_gown")
+
+[node name="Nawal_Cape" parent="Model/Nawal/Skeleton3D"]
+surface_material_override/0 = ExtResource("2_nawal_cape")
+
+[node name="Nawal_Earring" parent="Model/Nawal/Skeleton3D"]
+surface_material_override/1 = ExtResource("6_nawal_pearl")
+surface_material_override/2 = ExtResource("7_nawal_ruby")
+
+[node name="Nawal_Hair" parent="Model/Nawal/Skeleton3D"]
+surface_material_override/0 = ExtResource("4_nawal_hair")
+
+[node name="Nawal_HairCap" parent="Model/Nawal/Skeleton3D"]
+surface_material_override/0 = ExtResource("5_nawal_haircap")
+
+[node name="Nawal_Pearls" parent="Model/Nawal/Skeleton3D"]
+surface_material_override/0 = ExtResource("6_nawal_pearl")
+
+[node name="Nawal_Shoes" parent="Model/Nawal/Skeleton3D"]
+surface_material_override/0 = ExtResource("8_nawal_shoes")
+
+[node name="Nawal_Skin" parent="Model/Nawal/Skeleton3D"]
+surface_material_override/0 = ExtResource("9_nawal_skin")
+
+[node name="Nawal_Skirt" parent="Model/Nawal/Skeleton3D"]
+surface_material_override/0 = ExtResource("3_nawal_gown")
+
+[editable path="Model"]
