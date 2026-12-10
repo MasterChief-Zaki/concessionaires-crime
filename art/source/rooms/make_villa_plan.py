@@ -1,0 +1,422 @@
+"""Draws the villa floor plan as SVG from villa_layout.py.
+
+    python art/source/rooms/make_villa_plan.py
+
+Writes docs/level/villa_plan.svg. Ground floor at full scale, the upper floor (only
+as far as the stairs and galleries reach) as an inset.
+"""
+
+from __future__ import annotations
+
+import math
+import os
+from xml.sax.saxutils import escape
+
+import villa_layout as L
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "..", "..", "..", "docs", "level", "villa_plan.svg")
+
+PAPER = "#efe6d2"
+INK = "#2a211a"
+WALL = "#3b2e24"
+BUILT = "#e6c98f"
+BUILT_HALL = "#ecd39f"
+FUTURE = "#f6f0e2"
+OUTSIDE = "#dfe3d0"
+WATER = "#bccbd0"
+CRIMSON = "#a3271f"
+GOLD = "#a87a22"
+SERVICE = "#2f5f7a"
+SIGHT = "#6b5b8a"
+
+X_MIN, X_MAX, Y_MIN, Y_MAX = -19.5, 27.5, -7.5, 26.5
+
+
+class Plan:
+    def __init__(self, ox: float, oy: float, scale: float, x_min: float = X_MIN, y_max: float = Y_MAX) -> None:
+        self.ox, self.oy, self.s = ox, oy, scale
+        self.x_min, self.y_max = x_min, y_max
+        self.out: list[str] = []
+
+    def p(self, x: float, y: float) -> tuple[float, float]:
+        return self.ox + (x - self.x_min) * self.s, self.oy + (self.y_max - y) * self.s
+
+    def rect(self, x0, y0, x1, y1, fill, stroke="none", sw=0.0, dash: str | None = None, extra="") -> None:
+        ax, ay = self.p(min(x0, x1), max(y0, y1))
+        w, h = abs(x1 - x0) * self.s, abs(y1 - y0) * self.s
+        d = f' stroke-dasharray="{dash}"' if dash else ""
+        self.out.append(f'<rect x="{ax:.1f}" y="{ay:.1f}" width="{w:.1f}" height="{h:.1f}" fill="{fill}" '
+                        f'stroke="{stroke}" stroke-width="{sw}"{d} {extra}/>')
+
+    def poly(self, pts, fill, stroke="none", sw=0.0, dash: str | None = None) -> None:
+        s = " ".join(f"{a:.1f},{b:.1f}" for a, b in (self.p(*q) for q in pts))
+        d = f' stroke-dasharray="{dash}"' if dash else ""
+        self.out.append(f'<polygon points="{s}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{d}/>')
+
+    def line(self, a, b, stroke=INK, sw=1.0, dash: str | None = None, cap="butt", marker: str | None = None) -> None:
+        (x0, y0), (x1, y1) = self.p(*a), self.p(*b)
+        d = f' stroke-dasharray="{dash}"' if dash else ""
+        m = f' marker-end="url(#{marker})"' if marker else ""
+        self.out.append(f'<line x1="{x0:.1f}" y1="{y0:.1f}" x2="{x1:.1f}" y2="{y1:.1f}" stroke="{stroke}" '
+                        f'stroke-width="{sw}" stroke-linecap="{cap}"{d}{m}/>')
+
+    def path(self, pts, stroke=INK, sw=1.0, dash: str | None = None, marker: str | None = None, fill="none") -> None:
+        s = " L ".join(f"{a:.1f},{b:.1f}" for a, b in (self.p(*q) for q in pts))
+        d = f' stroke-dasharray="{dash}"' if dash else ""
+        m = f' marker-end="url(#{marker})"' if marker else ""
+        self.out.append(f'<path d="M {s}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" '
+                        f'stroke-linejoin="round" stroke-linecap="round"{d}{m}/>')
+
+    def circle(self, c, r, fill, stroke="none", sw=0.0) -> None:
+        x, y = self.p(*c)
+        self.out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r * self.s:.1f}" fill="{fill}" stroke="{stroke}" '
+                        f'stroke-width="{sw}"/>')
+
+    def arc(self, hinge, r, a0, a1, stroke=INK, sw=0.8) -> None:
+        pts = [(hinge[0] + r * math.cos(a0 + (a1 - a0) * i / 12), hinge[1] + r * math.sin(a0 + (a1 - a0) * i / 12))
+               for i in range(13)]
+        self.path(pts, stroke=stroke, sw=sw, dash="3 2")
+
+    def text(self, at, s, size=11, anchor="middle", fill=INK, weight="normal", italic=False, px=False) -> None:
+        x, y = (at if px else self.p(*at))
+        st = ' font-style="italic"' if italic else ""
+        self.out.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" text-anchor="{anchor}" fill="{fill}" '
+                        f'font-weight="{weight}"{st}>{escape(s)}</text>')
+
+
+def door_symbol(pl: Plan, d: L.Door) -> None:
+    cx, cy = d.at
+    half = d.width / 2
+    t = 0.36
+    floor = BUILT if d.open else FUTURE
+    if d.axis == "x":
+        pl.rect(cx - half, cy - t, cx + half, cy + t, floor)
+    else:
+        pl.rect(cx - t, cy - half, cx + t, cy + half, floor)
+    colour = CRIMSON if d.lockable and not d.open else INK
+    # Leaves and swing arcs (drawn swinging north/east for simplicity).
+    leaves = [(-1, half)] if d.kind in ("door", "jib", "window-door") else [(-1, half / 2), (1, half / 2)]
+    if d.kind == "arch":
+        leaves = []
+    for side, w in leaves:
+        if d.axis == "x":
+            hinge = (cx + side * half, cy + t * 0.2)
+            tip = (hinge[0], hinge[1] + w)
+            pl.line(hinge, tip, stroke=colour, sw=1.6)
+            a0 = 0.0 if side < 0 else math.pi
+            pl.arc(hinge, w, a0, math.pi / 2, stroke=colour)
+        else:
+            hinge = (cx + t * 0.2, cy + side * half)
+            tip = (hinge[0] + w, hinge[1])
+            pl.line(hinge, tip, stroke=colour, sw=1.6)
+            a0 = math.pi / 2 if side < 0 else -math.pi / 2
+            pl.arc(hinge, w, a0, 0.0, stroke=colour)
+    if d.kind in ("glazed", "window-door"):
+        if d.axis == "x":
+            pl.line((cx - half, cy), (cx + half, cy), stroke="#6f8ea0", sw=2.0)
+        else:
+            pl.line((cx, cy - half), (cx, cy + half), stroke="#6f8ea0", sw=2.0)
+    if d.lockable:
+        # Small lock glyph beside the opening.
+        lx, ly = (cx + half + 0.35, cy) if d.axis == "x" else (cx, cy + half + 0.35)
+        x, y = pl.p(lx, ly)
+        k = pl.s / 26.0
+        fillc = CRIMSON if not d.open else GOLD
+        pl.out.append(f'<g transform="translate({x:.1f},{y:.1f}) scale({k:.2f})">'
+                      f'<path d="M -3 -1 V -4 A 3 3 0 0 1 3 -4 V -1" fill="none" stroke="{fillc}" stroke-width="1.4"/>'
+                      f'<rect x="-4.5" y="-1" width="9" height="7" rx="1" fill="{fillc}"/></g>')
+
+
+def stairs(pl: Plan, s: L.Stair, built: bool) -> None:
+    x0, y0, x1, y1 = s.rect
+    fill = "#d9b877" if built else "#ece3cf"
+    pl.rect(x0, y0, x1, y1, fill, INK, 0.8)
+    if s.z0 == s.z1:
+        return
+    rise_north = s.key in ("main_centre", "back")
+    n = 15
+    for i in range(1, n):
+        y = y0 + (y1 - y0) * i / n
+        pl.line((x0, y), (x1, y), stroke=INK, sw=0.5)
+    xm = (x0 + x1) / 2
+    a, b = ((xm, y0 + 0.3), (xm, y1 - 0.3)) if rise_north else ((xm, y1 - 0.3), (xm, y0 + 0.3))
+    pl.line(a, b, stroke=INK, sw=1.2, marker="arrow")
+    pl.text((xm, a[1] - 0.55 if rise_north else a[1] + 0.25), "UP", 7 if pl.s > 20 else 6, weight="bold")
+
+
+def building(pl: Plan, level: int) -> None:
+    rooms = [r for r in L.ROOMS] if level == 0 else [r for r in L.UPPER]
+    # Wall poché: every room grown by its wall, then interiors on top.
+    if level == 0:
+        pl.poly(L.TERRACE, OUTSIDE, INK, 0.6)
+    for r in rooms:
+        x0, y0, x1, y1 = r.rect
+        pl.rect(x0 - 0.5, y0 - 0.5, x1 + 0.5, y1 + 0.5, WALL)
+    if level == 1:
+        # The upper floor over the hall is a void apart from the galleries.
+        hx0, hy0, hx1, hy1 = L.room("grand_hall").rect
+        pl.rect(hx0 - 0.5, hy0 - 0.5, hx1 + 0.5, hy1 + 0.5, WALL)
+        pl.rect(hx0, hy0, hx1, hy1, "#f3ead6")
+        pl.rect(-3.5, 3.6, 3.5, 18.0, "url(#void)")
+    for r in rooms:
+        x0, y0, x1, y1 = r.rect
+        fill = (BUILT_HALL if r.key.startswith(("grand", "gallery")) else BUILT) if r.built else FUTURE
+        pl.rect(x0, y0, x1, y1, fill)
+        if not r.built:
+            pl.rect(x0 + 0.15, y0 + 0.15, x1 - 0.15, y1 - 0.15, "none", "#b9ab8e", 0.8, dash="5 3")
+
+
+def hall_details(pl: Plan) -> None:
+    # Colonnades and the narthex columns.
+    for x in (-3.5, 3.5):
+        for y in (3.6, 7.2, 10.8, 14.4):
+            pl.circle((x, y), 0.32, "#f5ecd8", INK, 1.0)
+    for x in (-1.2, 1.2):
+        pl.circle((x, 3.6), 0.32, "#f5ecd8", INK, 1.0)
+    # Marble pilasters on the outer walls.
+    for x in (-6.5, 6.5):
+        for y in (3.6, 7.2, 10.8, 14.4):
+            pl.rect(x - 0.12 if x > 0 else x, y - 0.3, x if x > 0 else x + 0.12, y + 0.3, "#3a3229")
+    # Gallery edge over (dashed) and lantern.
+    for x in (-3.5, 3.5):
+        pl.line((x, 3.6), (x, 18.0), stroke=INK, sw=0.8, dash="6 3")
+    pl.line((-3.5, 3.6), (3.5, 3.6), stroke=INK, sw=0.8, dash="6 3")
+    octo = [(1.7 * math.cos(math.pi / 8 + k * math.pi / 4), 7.4 + 1.7 * math.sin(math.pi / 8 + k * math.pi / 4))
+            for k in range(8)]
+    pl.poly(octo, "none", INK, 0.8, dash="2 2")
+    pl.text((0.0, 7.0), "lantern over", 8, italic=True)
+    for s in L.STAIRS:
+        if s.key.startswith("main"):
+            stairs(pl, s, True)
+    pl.text((0.0, 16.6), "landing +2.70", 8)
+    pl.text((0.0, 1.6), "narthex (gallery over)", 8, italic=True)
+    pl.text((0.0, 5.0), "lounge", 9, italic=True)
+    # Window to the Nile over the landing.
+    pl.rect(-1.5, 18.0, 1.5, 18.5, "#9fb6c2", INK, 0.6)
+
+
+def library_details(pl: Plan) -> None:
+    x0, y0, x1, y1 = L.room("library").rect
+    shelf = "#7a5634"
+    for (a, b) in (((x0, y0), (x0 + 0.4, y1)), ((x0, y0), (x1, y0 + 0.4)), ((x0, y1 - 0.4), (x1, y1))):
+        pl.rect(a[0], a[1], b[0], b[1], shelf)
+    for y in (2.9, 7.1):
+        pl.rect(x0 - 0.5, y - 0.7, x0, y + 0.7, "#9fb6c2", INK, 0.5)
+    for x in (-14.4, -10.2):
+        pl.rect(x - 0.7, y0 - 0.5, x + 0.7, y0, "#9fb6c2", INK, 0.5)
+    pl.rect(-13.9, y1 - 0.75, -11.5, y1, "#cfc4ae", INK, 0.6)  # fireplace
+    pl.rect(-13.3, 4.2, -10.9, 5.5, "#8a6644", INK, 0.6)  # map table
+    pl.rect(-16.2, 4.0, -15.5, 5.6, "#c9dbe0", INK, 0.6)  # cases
+    pl.rect(-8.6, 1.6, -7.9, 3.2, "#c9dbe0", INK, 0.6)
+    pl.text((-12.1, 3.7), "map table", 8, italic=True)
+    pl.text((-12.7, 7.5), "reading", 8, italic=True)
+
+
+def office_details(pl: Plan) -> None:
+    pl.rect(-10.9, 13.9, -8.9, 14.9, "#6e4a2c", INK, 0.6)  # desk
+    pl.rect(-13.3, 10.2, -12.55, 10.85, "#2f2f2f", INK, 0.6)  # safe
+    pl.rect(-7.6, 13.9, -7.0, 15.7, "#8a6644", INK, 0.6)  # plan chest
+    pl.rect(-13.5, 11.3, -13.0, 13.7, "#8a6644", INK, 0.6)  # filing
+    pl.rect(-10.9, 16.0, -8.9, 16.5, "#9fb6c2", INK, 0.6)  # Nile window
+    pl.text((-9.9, 13.3), "desk", 8, italic=True)
+    pl.text((-12.4, 11.2), "safe", 8, italic=True, anchor="start")
+
+
+def routes(pl: Plan) -> None:
+    public = [(0.0, -6.8), (0.0, -2.8), (0.0, 1.5), (0.0, 5.4), (-5.0, 5.4), (-9.0, 5.4), (-12.0, 6.6),
+              (-9.5, 8.6), (-9.5, 11.2), (-8.0, 12.6), (-5.0, 12.6), (-5.0, 9.0), (-5.0, 5.4)]
+    pl.path(public, stroke=GOLD, sw=2.4, dash="9 4")
+    stair = [(0.0, 5.4), (0.0, 11.0), (0.0, 16.7), (2.7, 16.5), (2.7, 11.3)]
+    pl.path(stair, stroke=GOLD, sw=2.4, dash="9 4", marker="arrowgold")
+    service = [(20.5, -3.6), (20.5, -1.2), (17.8, -1.2), (17.8, 12.0), (16.0, 12.0), (14.0, 12.0)]
+    pl.path(service, stroke=SERVICE, sw=2.2, dash="4 3")
+    service2 = [(17.8, -1.7), (12.0, -1.7), (6.75, -1.7), (5.0, -2.5), (1.5, -2.5)]
+    pl.path(service2, stroke=SERVICE, sw=2.2, dash="4 3")
+    pl.path([(17.8, 5.7), (20.5, 5.7)], stroke=SERVICE, sw=2.2, dash="4 3", marker="arrowblue")
+    pl.path([(-18.8, 13.0), (-15.9, 13.0), (-15.9, 8.4)], stroke=SERVICE, sw=2.2, dash="4 3")
+    for a, b, _ in L.SIGHT_LINES:
+        pl.line(a, b, stroke=SIGHT, sw=1.0, dash="1 3", cap="round")
+
+
+def boundaries(pl: Plan, level: int) -> None:
+    for d in L.DOORS:
+        if d.level != level:
+            continue
+        ca, cb = L.cell_of(d.a), L.cell_of(d.b) if d.b in [r.key for r in L.ROOMS + L.UPPER] or d.b == "outside" \
+            else "upper"
+        if ca == cb:
+            continue
+        cx, cy = d.at
+        h = d.width / 2 + 0.25
+        if d.axis == "x":
+            pl.line((cx - h, cy), (cx + h, cy), stroke=CRIMSON, sw=3.2, dash="5 3")
+        else:
+            pl.line((cx, cy - h), (cx, cy + h), stroke=CRIMSON, sw=3.2, dash="5 3")
+
+
+def labels(pl: Plan, level: int) -> None:
+    rooms = L.ROOMS if level == 0 else L.UPPER
+    for r in rooms:
+        x0, y0, x1, y1 = r.rect
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        if r.key == "grand_hall":
+            cx, cy = 0.0, 9.6
+        elif r.key == "library":
+            cy = 6.6
+        elif r.key == "office":
+            cy = 12.4
+        elif r.key.startswith("gallery_") and level == 1:
+            cy = (y0 + y1) / 2 if r.key != "gallery_south" else 1.8
+        small = (x1 - x0) < 3.2 or (y1 - y0) < 2.0
+        size = (9 if small else 12) if level == 0 else 9
+        weight = "bold" if r.built else "normal"
+        vertical = r.key in ("service_corridor", "gallery_west", "gallery_east")
+        if vertical:
+            x, y = pl.p(cx, cy)
+            pl.out.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" text-anchor="middle" fill="{INK}" '
+                          f'font-weight="{weight}" transform="rotate(-90 {x:.1f} {y:.1f})">{escape(r.name)}</text>')
+        else:
+            pl.text((cx, cy), r.name, size, weight=weight)
+        if level == 0 and not small:
+            tag = f"h {r.height:.1f} m" + ("  ·  built" if r.built else "  ·  future")
+            pl.text((cx, cy - 0.75 * (26 / pl.s)), tag, 8, fill="#5a4d3e", italic=True)
+
+
+def ground(pl: Plan) -> None:
+    pl.rect(X_MIN, 23.5, X_MAX, 25.5, WATER)
+    pl.text((4.0, 24.2), "THE NILE", 14, fill="#4e6670", weight="bold")
+    pl.rect(X_MIN, Y_MIN, X_MAX, -6.4, "#d7cfbd")
+    pl.text((4.0, -7.1), "STREET", 11, fill="#5a4d3e", weight="bold")
+    building(pl, 0)
+    hall_details(pl)
+    library_details(pl)
+    office_details(pl)
+    stairs(pl, next(s for s in L.STAIRS if s.key == "back"), False)
+    for d in L.DOORS:
+        if d.level == 0:
+            door_symbol(pl, d)
+    routes(pl)
+    boundaries(pl, 0)
+    labels(pl, 0)
+    pl.text((-12.0, 20.0), "Terrace (Nile side)", 11, italic=True)
+    pl.text((-12.0, 21.0), "garden steps down to the river walk", 8, italic=True, fill="#5a4d3e")
+    # Compass and scale bar.
+    nx, ny = pl.p(25.0, 21.0)
+    pl.out.append(f'<g transform="translate({nx:.1f},{ny:.1f})"><path d="M 0 -22 L 7 8 L 0 3 L -7 8 Z" fill="{INK}"/>'
+                  f'<text x="0" y="-27" font-size="12" text-anchor="middle" fill="{INK}" font-weight="bold">N</text></g>')
+    for i in range(5):
+        a = (16.0 + i * 2, -5.9)
+        pl.rect(a[0], a[1], a[0] + 2, a[1] + 0.35, INK if i % 2 == 0 else PAPER, INK, 0.6)
+    pl.text((16.0, -5.2), "0", 8)
+    pl.text((26.0, -5.2), "10 m", 8)
+
+
+def upper(pl: Plan) -> None:
+    building(pl, 1)
+    for x in (-3.5, 3.5):
+        pl.line((x, 3.6), (x, 18.0), stroke=INK, sw=2.0)
+    pl.line((-3.5, 3.6), (3.5, 3.6), stroke=INK, sw=2.0)
+    for s in L.STAIRS:
+        if s.key in ("main_west", "main_east", "back"):
+            stairs(pl, s, s.built)
+    for d in L.DOORS:
+        if d.level == 1:
+            door_symbol(pl, d)
+    boundaries(pl, 1)
+    labels(pl, 1)
+    pl.text((0.0, 6.0), "open to the hall", 9, italic=True)
+    pl.text((20.5, 8.6), "back stair", 8, italic=True)
+
+
+def legend(x: float, y: float) -> list[str]:
+    o = [f'<g transform="translate({x},{y})">',
+         f'<text x="0" y="0" font-size="15" font-weight="bold" fill="{INK}">Legend</text>']
+    rows = [
+        (f'<rect x="0" y="-10" width="22" height="13" fill="{BUILT}" stroke="{INK}" stroke-width="0.6"/>',
+         "Built now: grand hall, library, office"),
+        (f'<rect x="0" y="-10" width="22" height="13" fill="{FUTURE}" stroke="#b9ab8e" stroke-dasharray="5 3"/>',
+         "Future rooms (planned, not modelled)"),
+        (f'<line x1="0" y1="-4" x2="22" y2="-4" stroke="{CRIMSON}" stroke-width="3.2" stroke-dasharray="5 3"/>',
+         "Streaming boundary (door or stair head between cells)"),
+        (f'<rect x="7" y="-8" width="9" height="7" rx="1" fill="{CRIMSON}"/>', "Lockable door, locked for now (gate)"),
+        (f'<rect x="7" y="-8" width="9" height="7" rx="1" fill="{GOLD}"/>', "Lockable door, open now"),
+        (f'<line x1="0" y1="-4" x2="22" y2="-4" stroke="{GOLD}" stroke-width="2.4" stroke-dasharray="9 4"/>',
+         "Public route (front door - hall - library - office - hall - stair)"),
+        (f'<line x1="0" y1="-4" x2="22" y2="-4" stroke="{SERVICE}" stroke-width="2.2" stroke-dasharray="4 3"/>',
+         "Servants' route (yard - corridor - pantry/back stair/porter; secretary)"),
+        (f'<line x1="0" y1="-4" x2="22" y2="-4" stroke="{SIGHT}" stroke-width="1.2" stroke-dasharray="1 3"/>',
+         "Sight line across rooms"),
+        (f'<circle cx="11" cy="-4" r="6" fill="#f5ecd8" stroke="{INK}"/>', "Fluted column (gallery over)"),
+    ]
+    for i, (sym, label) in enumerate(rows):
+        yy = 24 + i * 22
+        o.append(f'<g transform="translate(0,{yy})">{sym}<text x="32" y="0" font-size="11" fill="{INK}">'
+                 f'{escape(label)}</text></g>')
+    cy = 24 + len(rows) * 22 + 14
+    o.append(f'<text x="0" y="{cy}" font-size="13" font-weight="bold" fill="{INK}">Streaming cells</text>')
+    for i, (k, v) in enumerate(L.STREAMING_CELLS.items()):
+        o.append(f'<text x="0" y="{cy + 18 + i * 16}" font-size="10.5" fill="{INK}">'
+                 f'<tspan font-weight="bold">{escape(k)}</tspan>  {escape(v)}</text>')
+    o.append("</g>")
+    return o
+
+
+def main() -> None:
+    W, H = 1500, 1600
+    g = Plan(40, 96, 30.0, y_max=25.5)
+    ground(g)
+    u = Plan(40, 1150, 14.0, x_min=-19.0, y_max=19.5)
+    upper(u)
+    head = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
+        'font-family="Georgia, \'Times New Roman\', serif">',
+        "<defs>",
+        f'<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">'
+        f'<path d="M 0 0 L 10 5 L 0 10 z" fill="{INK}"/></marker>',
+        f'<marker id="arrowgold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" '
+        f'orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="{GOLD}"/></marker>',
+        f'<marker id="arrowblue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" '
+        f'orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="{SERVICE}"/></marker>',
+        '<pattern id="void" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+        '<line x1="0" y1="0" x2="0" y2="8" stroke="#c9b993" stroke-width="1.2"/></pattern>',
+        "</defs>",
+        f'<rect width="{W}" height="{H}" fill="{PAPER}"/>',
+        f'<text x="40" y="46" font-size="28" font-weight="bold" fill="{INK}">The Sabri villa, Zamalek</text>',
+        f'<text x="40" y="74" font-size="14" fill="#5a4d3e" font-style="italic">Ground floor plan. '
+        'Built now: grand hall, library, office. Everything else is planned for later chapters.</text>',
+        f'<text x="40" y="1128" font-size="16" font-weight="bold" fill="{INK}">Upper floor (partial, +5.40): '
+        'galleries and stair heads only</text>',
+    ]
+    body = g.out + u.out + legend(660, 1170)
+    notes = [
+        '<g transform="translate(1110,1170)" font-size="11" fill="#2a211a">',
+        '<text x="0" y="0" font-size="13" font-weight="bold">Design notes</text>',
+    ]
+    lines = [
+        "Hub and spokes: every public room opens off the hall,",
+        "and every built room has two ways in (hall loop).",
+        "Library - office door makes the inner loop;",
+        "the secretary's jib door adds a hidden third.",
+        "Two cross-axes (+5.4 and +12.6) line up library/salon",
+        "and office/dining doors through the hall.",
+        "The U gallery overlooks the whole hall floor.",
+        "Servants keep to the east corridor and back stair,",
+        "reaching the front via the porter's room and the",
+        "west wing via the secretary's garden door.",
+        "Locked doors (red) are the chapter gates.",
+        "Ceilings: hall 9.0, library 5.0, office 4.2 m.",
+    ]
+    for i, t in enumerate(lines):
+        notes.append(f'<text x="0" y="{22 + i * 17}">{escape(t)}</text>')
+    notes.append("</g>")
+    svg = "\n".join(head + body + notes + ["</svg>", ""])
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write(svg)
+    print("wrote", os.path.abspath(OUT))
+
+
+if __name__ == "__main__":
+    main()
