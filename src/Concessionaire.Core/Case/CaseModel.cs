@@ -21,7 +21,10 @@ public sealed record TopicIdea(
     IReadOnlyList<string> Misconceptions,
     int Difficulty);
 
-/// <summary>Puzzle text. <see cref="Items"/> holds the entries for Sequence and Match puzzles, and is empty otherwise.</summary>
+/// <summary>
+/// Puzzle text. <see cref="Items"/> is empty for Document and Contradiction puzzles. For Sequence it holds the steps, shuffled;
+/// for Match the first half is one side in order and the second half the other side, scrambled.
+/// </summary>
 public sealed record PuzzleContent(string PropText, string Question, string ReferenceAnswer, IReadOnlyList<string> Items);
 
 public sealed record SlotContent(string SlotId, string IdeaId, PuzzleContent Original, PuzzleContent Remedial);

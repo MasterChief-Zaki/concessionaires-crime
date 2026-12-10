@@ -102,11 +102,11 @@ public static class CaseValidator
             if (!Blank(line.Answer))
             {
                 var spoken = PhraseLeakGuard.Normalise(line.Answer);
-                foreach (var (slotId, answer) in answers)
+                foreach (var (slotId, text, normalised) in answers)
                 {
-                    if (spoken.Contains(answer, StringComparison.Ordinal))
+                    if (spoken.Contains(normalised, StringComparison.Ordinal))
                     {
-                        problems.Add(new(CaseProblemCode.NpcLineLeaksAnswer, path, $"The answer of '{line.NpcId}' gives away the reference answer of slot '{slotId}'. Offer an angle or a hint instead, never the answer itself."));
+                        problems.Add(new(CaseProblemCode.NpcLineLeaksAnswer, path, $"The answer of '{line.NpcId}' contains the reference answer of slot '{slotId}': '{text}'. Remove or rephrase it; offer an angle, never the answer itself."));
                     }
                 }
             }
@@ -152,25 +152,42 @@ public static class CaseValidator
 
         var items = puzzle.Items ?? Array.Empty<string>();
         var needsItems = slot.Type is PuzzleType.Sequence or PuzzleType.Match;
-        if (needsItems && (items.Count < 2 || items.Any(Blank)))
+        if (slot.Type == PuzzleType.Sequence && !DistinctEntries(items, 2))
         {
-            problems.Add(new(CaseProblemCode.PuzzleItems, path, $"The {Version(path)} puzzle of slot '{slot.Id}' is a {slot.Type} puzzle: list at least two non-empty entries in items."));
+            problems.Add(new(CaseProblemCode.PuzzleItems, path, $"The {Version(path)} puzzle of slot '{slot.Id}' is a Sequence puzzle: list at least two distinct, non-empty steps in items, in their correct order."));
+        }
+        else if (slot.Type == PuzzleType.Match && (items.Count % 2 != 0 || !DistinctEntries(items, 4)))
+        {
+            problems.Add(new(CaseProblemCode.PuzzleItems, path, $"The {Version(path)} puzzle of slot '{slot.Id}' is a Match puzzle: list at least two pairs, with distinct, non-empty sides."));
         }
         else if (!needsItems && items.Count > 0)
         {
-            problems.Add(new(CaseProblemCode.PuzzleItems, path, $"The {Version(path)} puzzle of slot '{slot.Id}' is a {slot.Type} puzzle: items must be empty."));
+            problems.Add(new(CaseProblemCode.PuzzleItems, path, $"The {Version(path)} puzzle of slot '{slot.Id}' is a {slot.Type} puzzle: items and pairs must be empty."));
         }
 
         var answer = PhraseLeakGuard.Normalise(puzzle.ReferenceAnswer);
-        if (answer.Trim().Length > 0 && PhraseLeakGuard.Normalise(puzzle.PropText).Contains(answer, StringComparison.Ordinal))
+        if (answer.Trim().Length == 0)
+        {
+            return;
+        }
+
+        if (PhraseLeakGuard.Normalise(puzzle.PropText).Contains(answer, StringComparison.Ordinal))
         {
             problems.Add(new(CaseProblemCode.AnswerInPropText, path, $"The {Version(path)} puzzle of slot '{slot.Id}' states its reference answer in the prop text. The prop must give material to reason about, not the answer."));
         }
+
+        if (PhraseLeakGuard.Normalise(puzzle.Question).Contains(answer, StringComparison.Ordinal))
+        {
+            problems.Add(new(CaseProblemCode.AnswerInQuestion, path, $"The {Version(path)} puzzle of slot '{slot.Id}' states its reference answer in the question. Ask for the understanding without giving it."));
+        }
     }
 
-    private static List<(string SlotId, string Answer)> ReferenceAnswers(GeneratedCase c)
+    private static bool DistinctEntries(IReadOnlyList<string> items, int minimum) =>
+        items.Count >= minimum && !items.Any(Blank) && items.Distinct(StringComparer.Ordinal).Count() == items.Count;
+
+    private static List<(string SlotId, string Text, string Normalised)> ReferenceAnswers(GeneratedCase c)
     {
-        var answers = new List<(string, string)>();
+        var answers = new List<(string, string, string)>();
         foreach (var slot in c.Slots ?? Array.Empty<SlotContent>())
         {
             foreach (var puzzle in new[] { slot?.Original, slot?.Remedial })
@@ -180,7 +197,7 @@ public static class CaseValidator
                     var normalised = PhraseLeakGuard.Normalise(puzzle.ReferenceAnswer);
                     if (normalised.Trim().Length > 0)
                     {
-                        answers.Add((slot.SlotId, normalised));
+                        answers.Add((slot.SlotId, puzzle.ReferenceAnswer.Trim(), normalised));
                     }
                 }
             }

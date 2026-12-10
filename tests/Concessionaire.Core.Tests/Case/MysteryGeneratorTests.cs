@@ -51,7 +51,7 @@ public class MysteryGeneratorTests
         Assert.Equal(template.Slots.Select(s => s.Id), c.Slots.Select(s => s.SlotId));
         Assert.Equal(c.Ideas.Select(i => i.Id), c.Slots.Select(s => s.IdeaId));
         Assert.Equal("idea-1", c.Slots[0].IdeaId);
-        Assert.Contains($"{template.Slots.Count}", AllText(model.Requests[0]));
+        Assert.Contains($"Give exactly {template.Slots.Count} ideas", AllText(model.Requests[0]));
         var puzzlePrompt = AllText(model.Requests[1]);
         Assert.True(
             puzzlePrompt.IndexOf("Idea 1", StringComparison.Ordinal) < puzzlePrompt.IndexOf("Idea 2", StringComparison.Ordinal),
@@ -92,6 +92,107 @@ public class MysteryGeneratorTests
         Assert.Equal(4, model.Requests.Count);
         Assert.Contains(nameof(CaseProblemCode.NpcLineLeaksAnswer), AllText(model.Requests[3]));
         Assert.Equal("A thoughtful angle from nawal.", c.NpcLines.Single(l => l.NpcId == "nawal").Answer);
+    }
+
+    [Fact]
+    public async Task Cross_slot_leak_repair_names_the_leaked_phrase_and_prompt_avoids_every_answer()
+    {
+        var template = CaseSamples.Template();
+        var leaky = CaseSamples.NpcLinesJson(template, id => id == "nawal" ? "One hears that answer for slot5 remedial, my dear." : null);
+        var model = new FakeChatModel()
+            .EnqueueToolCall("submit_ideas", CaseSamples.IdeasJson(template.Slots.Count))
+            .EnqueueToolCall("submit_puzzles", CaseSamples.PuzzlesJson(template))
+            .EnqueueToolCall("submit_npc_lines", leaky)
+            .EnqueueToolCall("submit_npc_lines", CaseSamples.NpcLinesJson(template));
+
+        await Generate(model, template);
+
+        var linesPrompt = AllText(model.Requests[2]);
+        Assert.All(template.Slots, s =>
+        {
+            Assert.Contains(CaseSamples.Answer(s.Id, "original"), linesPrompt);
+            Assert.Contains(CaseSamples.Answer(s.Id, "remedial"), linesPrompt);
+        });
+        var feedback = model.Requests[3].Messages.Single(m => m.Role == ChatRole.Tool).Content;
+        Assert.Contains("'Answer for slot5 remedial'", feedback);
+        Assert.Contains("rephrase", feedback);
+    }
+
+    [Fact]
+    public async Task Sequence_items_are_shuffled_deterministically_and_never_in_order()
+    {
+        var template = CaseSamples.Template();
+        var index = template.Slots.ToList().FindIndex(s => s.Type == PuzzleType.Sequence);
+        for (var seed = 0; seed < 40; seed++)
+        {
+            var first = await Generate(HappyModel(template), template, seed);
+            var second = await Generate(HappyModel(template), template, seed);
+
+            foreach (var puzzle in new[] { first.Slots[index].Original, first.Slots[index].Remedial })
+            {
+                Assert.NotEqual(CaseSamples.Steps, puzzle.Items);
+                Assert.Equal(CaseSamples.Steps.OrderBy(x => x), puzzle.Items.OrderBy(x => x));
+            }
+
+            Assert.Equal(first.Slots[index].Original.Items, second.Slots[index].Original.Items);
+            Assert.Equal(first.Slots[index].Remedial.Items, second.Slots[index].Remedial.Items);
+        }
+    }
+
+    [Fact]
+    public async Task Match_right_side_is_scrambled_deterministically_and_never_in_order()
+    {
+        var template = CaseSamples.Template();
+        var index = template.Slots.ToList().FindIndex(s => s.Type == PuzzleType.Match);
+        for (var seed = 0; seed < 40; seed++)
+        {
+            var first = await Generate(HappyModel(template), template, seed);
+            var second = await Generate(HappyModel(template), template, seed);
+
+            foreach (var puzzle in new[] { first.Slots[index].Original, first.Slots[index].Remedial })
+            {
+                var half = CaseSamples.Lefts.Length;
+                Assert.Equal(CaseSamples.Lefts, puzzle.Items.Take(half));
+                Assert.NotEqual(CaseSamples.Rights, puzzle.Items.Skip(half));
+                Assert.Equal(CaseSamples.Rights, puzzle.Items.Skip(half).OrderBy(x => x));
+            }
+
+            Assert.Equal(first.Slots[index].Original.Items, second.Slots[index].Original.Items);
+        }
+    }
+
+    [Fact]
+    public async Task Puzzle_prompt_pins_the_key_rules()
+    {
+        var template = CaseSamples.Template();
+        var model = HappyModel(template);
+
+        await Generate(model, template);
+
+        var prompt = AllText(model.Requests[1]);
+        Assert.Contains("must not appear word for word in propText or in the question", prompt);
+        Assert.Contains("must only be solvable by understanding the idea, never by pattern-matching", prompt);
+        Assert.Contains("for every other type both are empty lists", prompt);
+        Assert.Contains("in their correct order", prompt);
+        Assert.Contains("keeps the slot's puzzle type and teaches the same idea from a different angle", prompt);
+        Assert.Contains("never present invented material as a real historical source", prompt);
+        Assert.Contains("none of the party's characters or invented people", prompt);
+        Assert.Contains("not a bare term", prompt);
+    }
+
+    [Fact]
+    public async Task Npc_prompt_withholds_the_explanation()
+    {
+        var template = CaseSamples.Template();
+        var model = HappyModel(template);
+
+        await Generate(model, template);
+
+        var prompt = AllText(model.Requests[2]);
+        Assert.Contains("Do not state the idea's explanation or conclusion", prompt);
+        Assert.Contains("an analogy or an everyday observation", prompt);
+        Assert.Contains("Wrong 1", prompt);
+        Assert.DoesNotContain("Explanation 1", prompt);
     }
 
     [Fact]

@@ -52,6 +52,34 @@ public class CaseValidatorTests
     }
 
     [Fact]
+    public void Reference_answer_inside_its_question_is_AnswerInQuestion()
+    {
+        var c = WithSlot(Valid(), 0, s => s with { Original = s.Original with { Question = "Is it the answer for slot1 original?" } });
+
+        Assert.Contains(CaseValidator.Validate(c, Template), p => p.Code == CaseProblemCode.AnswerInQuestion && p.Path == "slots[0].original");
+    }
+
+    [Fact]
+    public void Leak_message_quotes_the_leaked_answer()
+    {
+        var c = WithLine(Valid(), 0, l => l with { Answer = "answer for slot6 original" });
+
+        var leak = Assert.Single(CaseValidator.Validate(c, Template), p => p.Code == CaseProblemCode.NpcLineLeaksAnswer);
+        Assert.Contains("'Answer for slot6 original'", leak.Message);
+    }
+
+    [Fact]
+    public void Match_needs_an_even_number_of_distinct_entries()
+    {
+        var index = Template.Slots.ToList().FindIndex(s => s.Type == PuzzleType.Match);
+        var odd = WithSlot(Valid(), index, s => s with { Original = s.Original with { Items = new[] { "a", "b", "c", "d", "e" } } });
+        var repeated = WithSlot(Valid(), index, s => s with { Original = s.Original with { Items = new[] { "a", "b", "a", "c" } } });
+
+        Assert.Contains(CaseValidator.Validate(odd, Template), p => p.Code == CaseProblemCode.PuzzleItems);
+        Assert.Contains(CaseValidator.Validate(repeated, Template), p => p.Code == CaseProblemCode.PuzzleItems);
+    }
+
+    [Fact]
     public void Unknown_npc_is_UnknownNpc()
     {
         var c = WithLine(Valid(), 0, l => l with { NpcId = "gamal" });

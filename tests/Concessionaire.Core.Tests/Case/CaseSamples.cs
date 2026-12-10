@@ -30,12 +30,19 @@ internal static class CaseSamples
 
     public static string Answer(string slotId, string version) => $"Answer for {slotId} {version}";
 
+    public static readonly string[] Steps = { "first", "second", "third", "fourth" };
+
+    public static readonly string[] Lefts = { "L1", "L2", "L3", "L4" };
+
+    public static readonly string[] Rights = { "R1", "R2", "R3", "R4" };
+
     private static object Puzzle(string slotId, PuzzleType type, string version) => new
     {
         propText = $"Prop for {slotId} {version}",
         question = $"Question for {slotId} {version}?",
         referenceAnswer = Answer(slotId, version),
-        items = NeedsItems(type) ? new[] { "first", "second", "third" } : Array.Empty<string>(),
+        items = type == PuzzleType.Sequence ? Steps : Array.Empty<string>(),
+        pairs = type == PuzzleType.Match ? Lefts.Zip(Rights, (l, r) => new { left = l, right = r }).ToArray() : Array.Empty<object>(),
     };
 
     /// <summary>A valid <c>submit_puzzles</c> payload; <paramref name="tweak"/> may replace one slot's entry.</summary>
@@ -69,7 +76,12 @@ internal static class CaseSamples
             $"Prop for {s.Id} {v}",
             $"Question for {s.Id} {v}?",
             Answer(s.Id, v),
-            NeedsItems(s.Type) ? new[] { "first", "second" } : Array.Empty<string>());
+            s.Type switch
+            {
+                PuzzleType.Sequence => new[] { "second", "first" },
+                PuzzleType.Match => new[] { "L1", "L2", "R2", "R1" },
+                _ => Array.Empty<string>(),
+            });
         var slots = template.Slots
             .Select((s, i) => new SlotContent(s.Id, ideas[i].Id, Make(s, "original"), Make(s, "remedial")))
             .ToList();
