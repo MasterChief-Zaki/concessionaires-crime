@@ -157,6 +157,14 @@
       }
     ]
   },
+  "sceneEvidence": [
+    {
+      "id": "earring",
+      "textKey": "case.evidence.earring",
+      "implicates": "nawal",
+      "clears": null
+    }
+  ],
   "killerSecretKeys": {
     "gamal": "case.secret.gamal",
     "samir": "case.secret.samir"

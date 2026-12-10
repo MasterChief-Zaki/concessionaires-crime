@@ -13,12 +13,13 @@ namespace Concessionaire.Game.Debug;
 /// Waits for the scene to settle, saves the viewport to PNG and quits. Settings are applied
 /// for the run only and never written to disk. <c>--stage=2</c> shows the UI as it decays in
 /// Act II (or 3); <c>--settle=0.09</c> captures that many seconds after the last input,
-/// e.g. part way through a brush wipe.
+/// e.g. part way through a brush wipe. <c>--fill="topic|name"</c> fills the topic screen's lines.
 /// <para>
 /// <c>--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn</c> (debug builds
 /// only) applies the same run-only settings, opens the prologue and hands it to the
-/// <see cref="PrologueTestDriver"/> test tool, which plays it through with simulated input and
-/// saves its own captures. <c>--timescale=3</c> runs the game that much faster.
+/// <see cref="PrologueTestDriver"/> test tool, which plays it through the hall, the discovery and
+/// the hand-off with simulated input and saves its own captures. <c>--scene=</c> the discovery
+/// scene starts at the top of the stair instead. <c>--timescale=3</c> runs the game that much faster.
 /// </para>
 /// </summary>
 public partial class ScreenshotRunner : Node
@@ -94,6 +95,13 @@ public partial class ScreenshotRunner : Node
             MainMenu.Current?.FocusItem(index);
         }
 
+        // The topic screen's two lines, e.g. --fill="Tides|Hana"; focus moves to Begin.
+        if (args.TryGetValue("fill", out var fill))
+        {
+            var parts = fill.Split('|', 2);
+            TopicScreen.Current?.DebugFill(parts[0], parts.Length > 1 ? parts[1] : string.Empty);
+        }
+
         // Simulated input, e.g. --keys=down,down,accept,right (ui_* actions, a quarter second apart).
         if (args.TryGetValue("keys", out var keys))
         {
@@ -138,22 +146,22 @@ public partial class ScreenshotRunner : Node
         GetTree().Quit(error == Error.Ok ? 0 : 1);
     }
 
-    /// <summary>Waits for the prologue scene, then hands it to the test driver.</summary>
+    /// <summary>Waits for the prologue (or the discovery) scene, then starts the test driver on the root, so it follows the run across scenes.</summary>
     private async System.Threading.Tasks.Task StartTestDrive(string shots)
     {
-        for (var i = 0; i < 600 && PrologueScene.Current is null; i++)
+        for (var i = 0; i < 600 && PrologueScene.Current is null && DiscoveryScene.Current is null; i++)
         {
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
 
-        if (PrologueScene.Current is not { } scene)
+        if (PrologueScene.Current is null && DiscoveryScene.Current is null)
         {
-            GD.PushError("--test-drive needs --scene=res://scenes/prologue/prologue.tscn.");
+            GD.PushError("--test-drive needs --scene=res://scenes/prologue/prologue.tscn (or discovery.tscn).");
             GetTree().Quit(1);
             return;
         }
 
-        scene.AddChild(new PrologueTestDriver(shots));
+        GetTree().Root.AddChild(new PrologueTestDriver(shots));
     }
 
     private static Dictionary<string, string> ParseArgs(string[] raw)

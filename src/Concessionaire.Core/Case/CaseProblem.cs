@@ -77,6 +77,21 @@ public static class CaseTemplateValidator
             }
         }
 
+        var runIds = template.Evidence.Values.SelectMany(p => p).Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        var sceneEvidence = template.SceneEvidence ?? [];
+        for (var i = 0; i < sceneEvidence.Count; i++)
+        {
+            var piece = sceneEvidence[i];
+            if (piece is null || Blank(piece.Id) || Blank(piece.TextKey))
+            {
+                problems.Add(new(CaseProblemCode.EmptyField, $"sceneEvidence[{i}]", "A piece of scene evidence needs an id and a text key."));
+            }
+            else if (runIds.Contains(piece.Id))
+            {
+                problems.Add(new(CaseProblemCode.UnknownEvidence, $"sceneEvidence[{i}]", $"Scene evidence '{piece.Id}' has the same id as a run's evidence."));
+            }
+        }
+
         foreach (var (killer, pieces) in template.Evidence)
         {
             for (var i = 0; i < pieces.Count; i++)

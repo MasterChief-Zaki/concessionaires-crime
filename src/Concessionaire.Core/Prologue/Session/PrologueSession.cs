@@ -20,7 +20,7 @@ namespace Concessionaire.Core.Prologue.Session;
 /// speaker's location and static question menus.</item>
 /// <item><c>agent:*</c> speakers are <see cref="AgentNpc"/> participants driven by the runner;
 /// <c>static:*</c> speakers are <see cref="StaticNpc"/> participants whose prologue lines stay
-/// director-driven; fillers are silent seats.</item>
+/// director-driven; <c>scripted:*</c> speakers and fillers are silent seats whose lines the director says.</item>
 /// <item>What Nadia overhears reaches her as <see cref="MessagePayload.Observe"/> messages on the
 /// perception conversation, and only then the <see cref="PlayerEars"/> (the subtitles). Agents
 /// overhear the hall's ambient chatter the same way.</item>

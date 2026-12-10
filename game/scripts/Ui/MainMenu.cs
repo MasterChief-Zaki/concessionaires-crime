@@ -14,6 +14,7 @@ public partial class MainMenu : Control
 {
     public const string PlaceholderScene = "res://scenes/chapter_placeholder.tscn";
     public const string PrologueScene = "res://scenes/prologue/prologue.tscn";
+    public const string TopicScene = "res://scenes/topic_select.tscn";
 
     private const float SideMargin = 150f;
     private const float MenuTop = 590f;
@@ -51,6 +52,14 @@ public partial class MainMenu : Control
 
     public override void _Ready()
     {
+        // Back at the menu without the prologue having handed the case on, the run is abandoned:
+        // a case still generating is cancelled and its late result dropped. A case the prologue
+        // handed on (to the investigation, or its stand-in card) is kept.
+        var cases = CaseGenerationService.Instance;
+        if (!cases.HandedOff)
+        {
+            cases.Cancel();
+        }
         SetAnchorsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Ignore;
         LayoutDirection = LayoutDirectionEnum.Ltr;
@@ -65,7 +74,7 @@ public partial class MainMenu : Control
         _menu = new VBoxContainer { Name = "Menu" };
         _menu.AddThemeConstantOverride("separation", 0);
         AddChild(_menu);
-        AddItem("ui.menu.campaign", () => SceneFader.Instance.ChangeScene(PrologueScene));
+        AddItem("ui.menu.campaign", () => SceneFader.Instance.ChangeScene(TopicScene));
         AddItem("ui.menu.tutorial", () => StartChapter("ui.menu.tutorial"));
         AddItem("ui.menu.options", () => OpenPanel(_options));
         AddItem("ui.menu.credits", () => OpenPanel(_credits));

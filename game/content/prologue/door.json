@@ -1,0 +1,26 @@
+{
+  "timing": {
+    "lineSeconds": 4.5,
+    "lineGap": 1.2,
+    "repeatDelay": 6.0,
+    "ambientInterval": 9.0
+  },
+  "speakers": {
+    "scripted:metwally": "npc.metwally.name",
+    "scripted:mystery_guest": "npc.mystery_guest.name"
+  },
+  "groups": [
+    {
+      "id": "door",
+      "zone": "OverhearZone_door",
+      "startOffset": 1.5,
+      "seats": {},
+      "beats": [
+        { "line": "prologue.door.beat1", "speaker": "scripted:mystery_guest" },
+        { "line": "prologue.door.beat2", "speaker": "scripted:metwally" },
+        { "line": "prologue.door.beat3", "speaker": "scripted:mystery_guest" },
+        { "line": "prologue.door.beat4", "speaker": "scripted:metwally" }
+      ]
+    }
+  ]
+}

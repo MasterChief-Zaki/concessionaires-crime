@@ -29,8 +29,9 @@ public class PrologueContentTests
         }
         """;
 
-    private static string ShippedJson =>
-        File.ReadAllText(Path.Combine(RepoPaths.Root, "game", "content", "prologue", "prologue.json"), Encoding.UTF8);
+    private static string ShippedJson => Shipped("prologue.json");
+
+    private static string DoorJson => Shipped("door.json");
 
     private static Dictionary<string, IReadOnlyList<string>> Strings { get; } =
         CsvTable.Parse(File.ReadAllText(RepoPaths.StringsCsv, Encoding.UTF8)).Skip(1).ToDictionary(r => r[0], r => r);
@@ -56,7 +57,7 @@ public class PrologueContentTests
     [Theory]
     [InlineData("\"zone\": \"Z1\"", "\"zone\": \"\"", "zone")]
     [InlineData("\"line\": \"c1\"", "\"line\": \"b1\"", "Duplicate line ID 'b1'")]
-    [InlineData("\"speaker\": \"static:S1\", \"seconds\": 5", "\"speaker\": \"filler:f\"", "agent or static")]
+    [InlineData("\"speaker\": \"static:S1\", \"seconds\": 5", "\"speaker\": \"filler:f\"", "agent, static or scripted")]
     [InlineData("\"line\": \"x1\", \"speaker\": \"filler:f\"", "\"line\": \"x1\", \"speaker\": \"guest\"", "'guest' is not a speaker ID")]
     [InlineData("\"agent:A\": \"n.a\",", "", "display name")]
     [InlineData("\"seats\": { \"static:S1\": \"Seat_a\" }", "\"seats\": { \"static:S9\": \"Seat_a\" }", "display name")]
@@ -94,14 +95,91 @@ public class PrologueContentTests
     }
 
     [Fact]
-    public void EveryShippedLineAndNameHasWrittenTextInEveryLanguage()
+    public void ShippedContentFollowsTheOpeningScenariosFourConversations()
     {
         var content = PrologueContentParser.Parse(ShippedJson);
+
+        // g1 the painting (Gamal), g2 the debts (Samir), g3 the earring (Nawal), g4 "true love" (an elegant lady).
+        Assert.Equal(["g1", "g2", "g3", "g4"], content.Groups.Select(g => g.Id));
+        string[] BeatSpeakers(string id) => content.Groups.Single(g => g.Id == id).Beats.Select(b => b.SpeakerId).Distinct().ToArray();
+        Assert.Equal(["agent:A"], BeatSpeakers("g1"));
+        Assert.Equal(["agent:B"], BeatSpeakers("g2"));
+        Assert.Equal(["static:S3"], BeatSpeakers("g3"));
+        Assert.Equal(["scripted:elegant_lady"], BeatSpeakers("g4"));
+        Assert.Equal("npc.elegant_lady.name", content.SpeakerNames["scripted:elegant_lady"]);
+
+        // Fouad and Yassin sit at the painting and the debts tables but say nothing.
+        Assert.Contains("static:S1", content.Groups.Single(g => g.Id == "g1").Seats.Keys);
+        Assert.Contains("static:S2", content.Groups.Single(g => g.Id == "g2").Seats.Keys);
+        Assert.DoesNotContain(content.Groups.SelectMany(g => g.Beats.Concat(g.Chatter)), l => l.SpeakerId is "static:S1" or "static:S2");
+    }
+
+    [Fact]
+    public void ScriptedSpeakersMaySayBeats()
+    {
+        var json = Minimal
+            .Replace("\"filler:f\": \"n.f\"", "\"filler:f\": \"n.f\", \"scripted:lady\": \"n.lady\"", StringComparison.Ordinal)
+            .Replace("\"speaker\": \"static:S1\", \"seconds\": 5", "\"speaker\": \"scripted:lady\"", StringComparison.Ordinal);
+
+        var group = Assert.Single(PrologueContentParser.Parse(json).Groups);
+
+        Assert.Equal("scripted:lady", Assert.Single(group.Beats).SpeakerId);
+        Assert.False(group.IsAgentic);
+    }
+
+    [Theory]
+    [InlineData("scripted:metwally", true)]
+    [InlineData("scripted:", false)]
+    [InlineData("script:metwally", false)]
+    public void ScriptedIsASpeakerKind(string id, bool valid)
+    {
+        Assert.Equal(valid, SpeakerIds.IsValid(id));
+        if (valid)
+        {
+            Assert.True(SpeakerIds.IsScripted(id));
+            Assert.False(SpeakerIds.IsAgent(id) || SpeakerIds.IsStatic(id) || SpeakerIds.IsFiller(id));
+        }
+    }
+
+    [Fact]
+    public void DoorConversationIsTheHostAndHisGuestOnly()
+    {
+        var content = PrologueContentParser.Parse(DoorJson);
+
+        var door = Assert.Single(content.Groups);
+        Assert.Equal("OverhearZone_door", door.ZoneId);
+        Assert.Equal(["prologue.door.beat1", "prologue.door.beat2", "prologue.door.beat3", "prologue.door.beat4"], door.Beats.Select(b => b.LineId));
+        Assert.Equal(["scripted:metwally", "scripted:mystery_guest"], door.Speakers.Order(StringComparer.Ordinal));
+        Assert.Empty(content.Ambient);
+        Assert.Equal("npc.metwally.name", content.SpeakerNames["scripted:metwally"]);
+        Assert.Equal("npc.mystery_guest.name", content.SpeakerNames["scripted:mystery_guest"]);
+    }
+
+    [Fact]
+    public void EveryShippedLineAndNameHasWrittenTextInEveryLanguage()
+    {
+        foreach (var json in new[] { ShippedJson, DoorJson })
+        {
+            AssertWritten(PrologueContentParser.Parse(json));
+        }
+
+        AssertKeysWritten(["prologue.door.after1"]);
+    }
+
+    private static string Shipped(string file) =>
+        File.ReadAllText(Path.Combine(RepoPaths.Root, "game", "content", "prologue", file), Encoding.UTF8);
+
+    private static void AssertWritten(PrologueContent content)
+    {
         var keys = content.Groups.SelectMany(g => g.Beats.Concat(g.Chatter)).Concat(content.Ambient).Select(l => l.LineId)
             .Concat(content.AgentChatter.Values.SelectMany(v => v))
             .Concat(content.SpeakerNames.Values)
             .Distinct();
+        AssertKeysWritten(keys);
+    }
 
+    private static void AssertKeysWritten(IEnumerable<string> keys)
+    {
         foreach (var key in keys)
         {
             Assert.True(Strings.TryGetValue(key, out var row), $"{key} is missing from strings.csv");

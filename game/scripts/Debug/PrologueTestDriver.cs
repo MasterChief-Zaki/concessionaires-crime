@@ -1,7 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Concessionaire.Core.Case;
+using Concessionaire.Game.Core;
 using Concessionaire.Game.Prologue;
+using Concessionaire.Game.Ui;
 using Godot;
 
 namespace Concessionaire.Game.Debug;
@@ -9,28 +13,32 @@ namespace Concessionaire.Game.Debug;
 /// <summary>
 /// TEST TOOL, not gameplay. Verifies the prologue end to end for the debug capture: it plays
 /// as a stand-in player by pressing the same input actions a player would (<c>move_*</c>,
-/// <c>look_*</c>, as a gamepad does), walking Nadia to each conversation group, waiting until
-/// it is heard, then up the stair. It never moves or turns her directly.
+/// <c>look_*</c>, as a gamepad does), walking Nadia to each conversation group in the grand
+/// hall, waiting until it is heard, then up the stair. It never moves or turns her directly.
+/// Its routes come from the villa's baked navmesh, added to the scene for the run only.
 /// <para>
 /// Only <see cref="ScreenshotRunner"/> creates it, and only in a debug build started with
-/// <c>--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn</c>. It saves
-/// captures of the start, an overheard line, the progress card, the stair opening and the end
-/// card (file names carry the locale), then quits. Its routes follow the greybox hall.
+/// <c>--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn</c>. It lives on the
+/// tree's root, so it follows the run from the hall into the discovery scene: it climbs to the
+/// office door, waits in its hearing zone through the conversation, watches the stumble, and
+/// continues through the cards. For the waiting card it holds the case Running
+/// (<see cref="CaseGenerationService.DebugHold"/>), then releases it: into the <c>--case=</c>
+/// case when one was loaded (the hand-off), else into a failure (the error card). It saves
+/// captures along the way (file names carry the locale), then quits: exit 0 only if the run got
+/// through.
 /// </para>
 /// </summary>
 public partial class PrologueTestDriver : Node
 {
-    private const double GroupTimeout = 240;
+    public const string NavmeshPath = "res://levels/villa/villa_navmesh.tres";
 
-    // Plan coordinates (metres, X east, Y north) of the greybox hall's aisles.
-    private static readonly Vector2[] FromLobby = [new(5.0f, 15.6f), new(5.0f, 10.4f), new(0f, 10.4f)];
-    private static readonly Vector2 StairFoot = new(0f, 10.4f);
-    private static readonly Vector2 Landing = new(0f, 16.9f);
+    private const double GroupTimeout = 240;
     private static readonly string[] Actions = ["move_forward", "move_back", "move_left", "move_right", "look_left", "look_right", "look_up", "look_down"];
 
     private readonly string _shots;
     private string _locale = "en_GB";
-    private bool _ended;
+    private Func<CharacterBody3D> _player = () => throw new InvalidOperationException("No player yet.");
+    private Func<double> _now = () => 0;
 
     public PrologueTestDriver(string shots)
     {
@@ -42,11 +50,10 @@ public partial class PrologueTestDriver : Node
     {
     }
 
-    private static PrologueScene Scene => PrologueScene.Current ?? throw new InvalidOperationException("No prologue scene.");
-
     public override void _Ready()
     {
         Name = "PrologueTestDriver";
+        ProcessMode = ProcessModeEnum.Always;
         DirAccess.MakeDirRecursiveAbsolute(_shots);
         Callable.From(Start).CallDeferred();
     }
@@ -62,6 +69,8 @@ public partial class PrologueTestDriver : Node
 
     private static Vector2 PlanOf(Vector3 world) => new(world.X, -world.Z);
 
+    private static Vector3 WorldOf(Vector2 plan, float y = 0) => new(plan.X, y, -plan.Y);
+
     private static void ReleaseAll()
     {
         foreach (var action in Actions)
@@ -74,7 +83,8 @@ public partial class PrologueTestDriver : Node
     {
         try
         {
-            await Run();
+            var ok = await Run();
+            GetTree().Quit(ok ? 0 : 1);
         }
         catch (Exception exception)
         {
@@ -83,40 +93,174 @@ public partial class PrologueTestDriver : Node
         }
     }
 
-    private async Task Run()
+    private async Task<bool> Run()
     {
-        var scene = Scene;
+        if (PrologueScene.Current is { } prologue)
+        {
+            if (!await DriveHall(prologue))
+            {
+                return false;
+            }
+        }
+
+        if (!await WaitFor(() => DiscoveryScene.Current is { } d && d.IsNodeReady(), 15, "the discovery scene did not open"))
+        {
+            return false;
+        }
+
+        return await DriveDiscovery(DiscoveryScene.Current!);
+    }
+
+    private async Task<bool> DriveDiscovery(DiscoveryScene scene)
+    {
+        _locale = scene.Director.Locale;
+        _player = () => scene.Player;
+        _now = () => scene.Now;
+        var beats = new HashSet<string>(StringComparer.Ordinal);
+        scene.Beat += b =>
+        {
+            beats.Add(b);
+            GD.Print($"[test-drive] cut-scene: {b}");
+        };
+        scene.Director.BeatHeard += e => GD.Print($"[test-drive] heard {e.GroupId}/{e.Beat.LineId} ({e.HeardInGroup}/{e.RequiredInGroup}) at {scene.Now:0.0}s");
+        // --stumble-fault: the cut-scene throws after the cut to black; the cards must still come.
+        var fault = OS.GetCmdlineUserArgs().Contains("--stumble-fault");
+        DiscoveryScene.DebugFaultStumble = fault;
+        if (fault)
+        {
+            GD.Print("[test-drive] a fault will be injected into the cut-scene.");
+        }
+
+        var cases = CaseGenerationService.Instance;
+        var releasesInto = cases.Job is { State: JobState.Ready } ? "the hand-off" : "the error card";
+        cases.DebugHold(GenerationStage.WritingTestimony);
+        GD.Print($"[test-drive] the case is held Running; it will be released into {releasesInto}.");
+
+        var map = await AddNavmesh(scene);
+        await Seconds(1.5);
+        await Shot("05_upstairs");
+
+        var (centre, _) = scene.Zone;
+        await WalkPath(map, centre + new Vector3(0.1f, 0, 0.5f));
+        await TurnTo(PlanOf(centre + new Vector3(0, 0, -1f)));
+        if (!await WaitFor(SubtitleShowing, 60, "no line was overheard at the door"))
+        {
+            return false;
+        }
+
+        await Shot("06_door");
+        LogSubtitles("06_door");
+        if (!await WaitFor(() => beats.Contains("stumble"), 120, "the door conversation did not end in the stumble"))
+        {
+            return false;
+        }
+
+        await Seconds(0.28);
+        await Shot("07_stumble");
+        if (!await WaitFor(() => beats.Contains("falling"), 10, "the tray did not fall"))
+        {
+            return false;
+        }
+
+        await Shot("08_falling");
+        if (fault)
+        {
+            GD.Print("[test-drive] the cut-scene faulted; the cards should follow on black.");
+        }
+        else
+        {
+            if (!await WaitFor(() => beats.Contains("voice"), 10, "there was no voice over black"))
+            {
+                return false;
+            }
+
+            await Seconds(1.0);
+            await Shot("09_voice");
+        }
+
+        if (!await PressCard(scene, "10_discovery_card") || !await PressCard(scene, "11_sealed_card"))
+        {
+            return false;
+        }
+
+        if (!await WaitFor(() => scene.WaitCard is not null, 10, "the waiting card did not show"))
+        {
+            return false;
+        }
+
+        await Seconds(1.6);
+        await Shot("12_waiting");
+        GD.Print($"[test-drive] prologue memory: {string.Join(" | ", cases.PrologueLines)}");
+        cases.DebugRelease();
+        if (releasesInto == "the hand-off")
+        {
+            if (!await WaitFor(() => GetTree().CurrentScene?.SceneFilePath == MainMenu.PlaceholderScene, 15, "the hand-off did not reach the investigation's stand-in"))
+            {
+                return false;
+            }
+
+            await Seconds(2.0);
+            await Shot("13_handoff");
+            GD.Print("[test-drive] handed on to the investigation's stand-in");
+            return true;
+        }
+
+        if (!await WaitFor(() => scene.WaitCard is { ShowsFailure: true, BackButton: not null }, 10, "the error card did not show"))
+        {
+            return false;
+        }
+
+        await Seconds(1.4);
+        await Shot("13_error");
+        GD.Print("[test-drive] the failed case ended on the error card");
+        return true;
+    }
+
+    /// <summary>Waits for the scene's next card, captures it and presses its button.</summary>
+    private async Task<bool> PressCard(DiscoveryScene scene, string shot)
+    {
+        if (!await WaitFor(() => scene.Card is { } c && c.IsNodeReady(), 20, $"no card for {shot}"))
+        {
+            return false;
+        }
+
+        var card = scene.Card!;
+
+        // The black lifts off the held shot and the words follow: let both settle.
+        await Seconds(4.0);
+        await Shot(shot);
+        card.Button.EmitSignal(BaseButton.SignalName.Pressed);
+        return await WaitFor(() => scene.Card != card, 5, "the card did not go");
+    }
+
+    private async Task<bool> DriveHall(PrologueScene scene)
+    {
         var director = scene.Director;
         _locale = director.Locale;
+        _player = () => scene.Player;
+        _now = () => scene.Now;
         Input.MouseMode = Input.MouseModeEnum.Visible;
         director.BeatHeard += e => GD.Print($"[test-drive] heard {e.GroupId}/{e.Beat.LineId} ({e.HeardInGroup}/{e.RequiredInGroup}) at {scene.Now:0.0}s");
         director.GroupComplete += g => GD.Print($"[test-drive] group {g} complete at {scene.Now:0.0}s");
         director.AllComplete += () => GD.Print($"[test-drive] all heard, stair open at {scene.Now:0.0}s");
-        scene.Finished += () => _ended = true;
+        var map = await AddNavmesh(scene);
 
         await Seconds(2.0);
         await Shot("01_start");
-
-        foreach (var point in FromLobby)
-        {
-            await WalkTo(point);
-        }
 
         var overheardShot = false;
         var progressShot = false;
         foreach (var group in director.Content.Groups)
         {
             var (centre, radius) = scene.Zone(group.Id);
-            var stand = StandPoint(group.Id, centre, radius);
-            await WalkTo(new Vector2(0, PlanOf(scene.Player.GlobalPosition).Y));
-            await WalkTo(new Vector2(0, stand.Y));
-            await WalkTo(stand);
+            var others = director.Content.Groups.Where(g => g.Id != group.Id).Select(g => scene.Zone(g.Id)).ToArray();
+            await WalkPath(map, StandPoint(map, centre, radius, others));
             await TurnTo(PlanOf(centre));
 
             var started = scene.Now;
             while (!director.Progress.First(p => p.GroupId == group.Id).IsComplete && scene.Now - started < GroupTimeout)
             {
-                if (!overheardShot && SubtitleShowing(scene))
+                if (!overheardShot && SubtitleShowing())
                 {
                     overheardShot = true;
                     await Seconds(0.8);
@@ -137,52 +281,79 @@ public partial class PrologueTestDriver : Node
         if (!director.IsStairOpen)
         {
             GD.PushError("[test-drive] the stair did not open.");
-            GetTree().Quit(1);
-            return;
+            return false;
         }
 
-        await WalkTo(new Vector2(0, PlanOf(scene.Player.GlobalPosition).Y));
-        await WalkTo(StairFoot);
-        await TurnTo(new Vector2(0, 14f));
+        await WalkPath(map, Marker(scene, "NpcSpot_hall_stair_foot"));
+        await TurnTo(PlanOf(Marker(scene, "NpcSpot_hall_landing")));
         await Seconds(0.6);
         await Shot("04_stair_open");
 
-        await WalkTo(Landing);
-        var wait = scene.Now;
-        while (!_ended && scene.Now - wait < 10)
+        await WalkPath(map, Marker(scene, "Entry_hall_stair_head_west"));
+        return true;
+    }
+
+    /// <summary>A spot inside the group's zone (about four fifths out) and as far as it can be from every other zone, on the navmesh.</summary>
+    private static Vector3 StandPoint(Rid map, Vector3 centre, float radius, (Vector3 Centre, float Radius)[] others)
+    {
+        var best = centre;
+        var bestMargin = float.MinValue;
+        for (var i = 0; i < 16; i++)
+        {
+            var angle = Mathf.Tau * i / 16;
+            var candidate = centre + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * radius * 0.78f;
+            var onMesh = NavigationServer3D.MapGetClosestPoint(map, candidate);
+            if (new Vector2(onMesh.X - candidate.X, onMesh.Z - candidate.Z).Length() > 0.2f)
+            {
+                continue;
+            }
+
+            var margin = others.Length == 0 ? 0 : others.Min(o => new Vector2(onMesh.X - o.Centre.X, onMesh.Z - o.Centre.Z).Length() - o.Radius);
+            if (margin > bestMargin)
+            {
+                bestMargin = margin;
+                best = onMesh;
+            }
+        }
+
+        return best;
+    }
+
+    private static Vector3 Marker(Node scene, string name) =>
+        scene.FindChild(name, recursive: true, owned: false) is Node3D marker
+            ? marker.GlobalPosition
+            : throw new InvalidOperationException($"The level has no {name} marker.");
+
+    /// <summary>Adds the villa's baked navmesh to the scene for routing, and waits until the map has it.</summary>
+    private async Task<Rid> AddNavmesh(Node scene)
+    {
+        scene.AddChild(new NavigationRegion3D { Name = "TestDriveNavmesh", NavigationMesh = GD.Load<NavigationMesh>(NavmeshPath) });
+        var map = _player().GetWorld3D().NavigationMap;
+        while (NavigationServer3D.MapGetIterationId(map) == 0 || NavigationServer3D.MapGetClosestPoint(map, _player().GlobalPosition) == Vector3.Zero)
         {
             await Frame();
         }
 
-        ReleaseAll();
-        await Seconds(2.0);
-        await Shot("05_end_card");
-        GD.Print(_ended ? "[test-drive] prologue finished" : "[test-drive] the end card did not show");
-        GetTree().Quit(_ended ? 0 : 1);
+        return map;
     }
 
-    /// <summary>A spot off the table (south or north), as far as possible from the other zones.</summary>
-    private static Vector2 StandPoint(string groupId, Vector3 centre, float radius)
+    private void LogSubtitles(string shot)
     {
-        var scene = Scene;
-        var c = PlanOf(centre);
-        var others = scene.Director.Content.Groups.Where(g => g.Id != groupId).Select(g => PlanOf(scene.Zone(g.Id).Centre)).ToArray();
-        var offset = Mathf.Min(1.6f, radius * 0.66f);
-        return new[] { c + new Vector2(0, -offset), c + new Vector2(0, offset * 0.82f) }
-            .OrderByDescending(p => others.Length == 0 ? 0 : others.Min(o => o.DistanceTo(p)))
-            .First();
+        var layer = GetTree().CurrentScene?.FindChild("Subtitles", recursive: true, owned: false) as SubtitleLayer;
+        var rows = layer?.GetChild<Control>(0).GetChildren().OfType<Control>().Select(r => r.Modulate.A.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture));
+        GD.Print($"[test-drive] {shot}: subtitles visible={layer?.IsVisibleInTree()} lines={layer?.VisibleLines} rows=[{string.Join(", ", rows ?? [])}]");
     }
 
-    private static bool SubtitleShowing(PrologueScene scene) =>
-        scene.FindChild("Subtitles", recursive: true, owned: false) is SubtitleLayer { VisibleLines: > 0 } layer &&
+    private bool SubtitleShowing() =>
+        GetTree().CurrentScene?.FindChild("Subtitles", recursive: true, owned: false) is SubtitleLayer { VisibleLines: > 0 } layer &&
         layer.GetChild<Control>(0).GetChildren().OfType<Control>().Any(row => row.Modulate.A > 0.6f);
 
     /// <summary>The signed yaw (radians) from her facing to a plan point; positive is to her left.</summary>
-    private static float YawTo(Vector2 plan)
+    private float YawTo(Vector2 plan)
     {
-        var player = Scene.Player;
+        var player = _player();
         var forward = -player.GlobalBasis.Z;
-        var to = new Vector3(plan.X, 0, -plan.Y) - player.GlobalPosition;
+        var to = WorldOf(plan) - player.GlobalPosition;
         return new Vector2(forward.X, forward.Z).AngleTo(new Vector2(to.X, to.Z)) * -1f;
     }
 
@@ -200,8 +371,8 @@ public partial class PrologueTestDriver : Node
 
     private async Task TurnTo(Vector2 plan)
     {
-        var started = Scene.Now;
-        while (Mathf.Abs(YawTo(plan)) > 0.05f && Scene.Now - started < 5)
+        var started = _now();
+        while (Mathf.Abs(YawTo(plan)) > 0.05f && _now() - started < 5)
         {
             Steer(YawTo(plan));
             await Frame();
@@ -210,14 +381,34 @@ public partial class PrologueTestDriver : Node
         ReleaseAll();
     }
 
-    private async Task WalkTo(Vector2 plan)
+    /// <summary>Walks the navmesh path to <paramref name="goal"/>, corner by corner.</summary>
+    private async Task WalkPath(Rid map, Vector3 goal)
     {
-        var player = Scene.Player;
-        var started = Scene.Now;
-        var best = (Distance: float.MaxValue, At: started);
-        while (!_ended)
+        var path = NavigationServer3D.MapGetPath(map, _player().GlobalPosition, goal, optimize: true);
+        foreach (var corner in path.Skip(1))
         {
-            var offset = new Vector3(plan.X, 0, -plan.Y) - player.GlobalPosition;
+            if (!await WalkTo(PlanOf(corner)))
+            {
+                return;
+            }
+        }
+    }
+
+    /// <summary>Walks to <paramref name="plan"/>; false once Nadia has gone (the scene changed under her, as it does at the top of the stair).</summary>
+    private async Task<bool> WalkTo(Vector2 plan)
+    {
+        var player = _player();
+        var started = _now();
+        var best = (Distance: float.MaxValue, At: started);
+        while (true)
+        {
+            if (!IsInstanceValid(player) || !player.IsInsideTree())
+            {
+                ReleaseAll();
+                return false;
+            }
+
+            var offset = WorldOf(plan) - player.GlobalPosition;
             var distance = new Vector2(offset.X, offset.Z).Length();
             if (distance < 0.25f)
             {
@@ -226,9 +417,9 @@ public partial class PrologueTestDriver : Node
 
             if (distance < best.Distance - 0.05f)
             {
-                best = (distance, Scene.Now);
+                best = (distance, _now());
             }
-            else if (Scene.Now - best.At > 4)
+            else if (_now() - best.At > 4)
             {
                 GD.PushWarning($"[test-drive] stuck {distance:0.00} m from {plan}; going on.");
                 break;
@@ -246,11 +437,29 @@ public partial class PrologueTestDriver : Node
         }
 
         ReleaseAll();
+        return true;
+    }
+
+    private async Task<bool> WaitFor(Func<bool> condition, double seconds, string failure)
+    {
+        var deadline = Time.GetTicksMsec() + (ulong)(seconds * 1000 / Engine.TimeScale);
+        while (!condition())
+        {
+            if (Time.GetTicksMsec() > deadline)
+            {
+                GD.PushError($"[test-drive] {failure}.");
+                return false;
+            }
+
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+
+        return true;
     }
 
     private async Task Frame() => await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
 
-    private async Task Seconds(double seconds) => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+    private async Task Seconds(double seconds) => await ToSignal(GetTree().CreateTimer(seconds, processAlways: true), SceneTreeTimer.SignalName.Timeout);
 
     private async Task Shot(string name)
     {

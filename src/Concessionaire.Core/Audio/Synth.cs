@@ -162,6 +162,97 @@ public static class Synth
     }
 
     /// <summary>
+    /// A silver tray dropped on a wooden floor, mono: a hard broadband hit, the tray ringing on
+    /// inharmonic metal partials, and the rim chattering faster and faster as it spins down flat.
+    /// <paramref name="size"/> scales the pitch the other way (about 0.9-1.1: a bigger tray rings lower).
+    /// Peaks just under full scale and fades to silence.
+    /// </summary>
+    public static float[] TrayCrash(int seed, float size = 1f, float seconds = 2.4f)
+    {
+        var random = new Random(seed);
+        var length = (int)(SampleRate * seconds);
+        var samples = new float[length];
+
+        // The hit: a short noise burst over a low body thump.
+        float hitLow = 0;
+        var hitLength = SampleRate / 8;
+        for (var i = 0; i < hitLength; i++)
+        {
+            var s = (float)i / SampleRate;
+            var noise = (float)(random.NextDouble() * 2 - 1);
+            hitLow += (noise - hitLow) * 0.35f;
+            var thump = MathF.Sin(MathF.Tau * Lerp(150f, 70f, s * 8f) * s) * MathF.Exp(-s * 30f);
+            samples[i] += (noise * 0.6f + hitLow * 0.6f) * MathF.Exp(-s * 55f) + thump * 0.9f;
+        }
+
+        // The ring: a few inharmonic partials of a thin metal plate, each slightly detuned per variant.
+        float[] partials = [410f, 1050f, 1980f, 3240f, 4710f];
+        float[] decays = [1.1f, 0.8f, 0.55f, 0.35f, 0.22f];
+        for (var p = 0; p < partials.Length; p++)
+        {
+            var freq = partials[p] / size * (1f + (float)(random.NextDouble() - 0.5) * 0.06f);
+            var amp = 0.32f / (1 + p * 0.6f);
+            AddRing(samples, 0, freq, decays[p], amp, random.NextDouble() * Math.Tau);
+        }
+
+        // The spin-down: rim taps closing in on each other, each a quieter, brighter little ring.
+        var t = 0.32;
+        var gap = 0.16;
+        while (t < seconds - 0.3 && gap > 0.012)
+        {
+            var at = (int)(t * SampleRate);
+            var level = (float)(0.22 * Math.Pow(gap / 0.16, 0.35));
+            AddRing(samples, at, partials[1] / size * (1f + (float)random.NextDouble() * 0.05f), 0.09f, level, 0);
+            AddRing(samples, at, partials[3] / size * (1f + (float)random.NextDouble() * 0.05f), 0.05f, level * 0.6f, 0);
+            t += gap * (0.9 + random.NextDouble() * 0.2);
+            gap *= 0.84;
+        }
+
+        Finish(samples, 0.89f, (int)(SampleRate * 0.25));
+        return samples;
+    }
+
+    /// <summary>
+    /// Two glasses breaking on the floor, mono: a bright crack, then shards tinkling down, dense at
+    /// first and thinning out. Each shard is a short, high damped tone.
+    /// </summary>
+    public static float[] GlassShatter(int seed, float seconds = 1.1f)
+    {
+        var random = new Random(seed);
+        var length = (int)(SampleRate * seconds);
+        var samples = new float[length];
+
+        float high = 0, previous = 0;
+        for (var i = 0; i < SampleRate / 20; i++)
+        {
+            var s = (float)i / SampleRate;
+            var noise = (float)(random.NextDouble() * 2 - 1);
+            high = 0.6f * (high + noise - previous);
+            previous = noise;
+            samples[i] += high * MathF.Exp(-s * 70f) * 0.9f;
+        }
+
+        var t = 0.0;
+        while (true)
+        {
+            // Shards fall fast at first, then fewer and fewer.
+            t += -Math.Log(1 - random.NextDouble()) / (260.0 * Math.Exp(-t * 4.5) + 6.0);
+            if (t > seconds - 0.15)
+            {
+                break;
+            }
+
+            var freq = Lerp(2600f, 8800f, (float)random.NextDouble());
+            var decay = Lerp(0.004f, 0.035f, (float)Math.Pow(random.NextDouble(), 2));
+            var level = (float)(0.35 * Math.Exp(-t * 2.2) * (0.3 + random.NextDouble() * 0.7));
+            AddRing(samples, (int)(t * SampleRate), freq, decay, level, random.NextDouble() * Math.Tau);
+        }
+
+        Finish(samples, 0.85f, (int)(SampleRate * 0.12));
+        return samples;
+    }
+
+    /// <summary>
     /// Makes a buffer loop without a click: the extra <paramref name="crossfadeFrames"/> at the
     /// end are blended into the start with an equal-power curve, then dropped. The result is
     /// <paramref name="crossfadeFrames"/> frames shorter than the input.
@@ -267,6 +358,30 @@ public static class Synth
                 samples[i * channels + c] *= g;
             }
         }
+    }
+
+    /// <summary>Adds a damped sine from <paramref name="start"/>, with a few samples of attack so it never clicks.</summary>
+    private static void AddRing(float[] samples, int start, float freq, float decay, float amp, double phase)
+    {
+        var count = Math.Min((int)(decay * 7 * SampleRate), samples.Length - start);
+        var step = Math.Tau * freq / SampleRate;
+        for (var k = 0; k < count; k++)
+        {
+            var attack = Math.Min(k / 16f, 1f);
+            samples[start + k] += amp * attack * MathF.Exp(-k / (decay * SampleRate)) * (float)Math.Sin(phase + step * k);
+        }
+    }
+
+    /// <summary>Scales the peak to <paramref name="peak"/>, softens the first 1.5 ms so it never clicks on, and fades the tail out to silence.</summary>
+    private static void Finish(float[] samples, float peak, int fadeOutFrames)
+    {
+        var top = Peak(samples);
+        if (top > 0f)
+        {
+            Scale(samples, peak / top);
+        }
+
+        FadeEdges(samples, 1, SampleRate * 3 / 2000, fadeOutFrames);
     }
 
     private static void Scale(float[] samples, float gain)

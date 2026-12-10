@@ -21,6 +21,10 @@ public partial class MenuMusic : AudioStreamPlayer
     [Export]
     public double FadeInSeconds { get; set; } = 2.5;
 
+    // Where the track was when the last menu scene left it, so the menu and the topic screen
+    // carry one continuous track instead of restarting it.
+    private static float _resumeAt;
+
     private Fade _fade = null!;
     private SceneFader? _fader;
 
@@ -29,7 +33,7 @@ public partial class MenuMusic : AudioStreamPlayer
         Bus = AudioMix.MusicBus;
         _fade = new Fade(FadeInSeconds, fadingIn: true);
         VolumeDb = LevelDb + _fade.Db;
-        Play();
+        Play(_resumeAt);
         _fader = SceneFader.Instance;
         _fader.FadingOut += OnFadingOut;
     }
@@ -53,6 +57,7 @@ public partial class MenuMusic : AudioStreamPlayer
         VolumeDb = LevelDb + _fade.Step(delta);
         if (_fade.Done && !_fade.FadingIn)
         {
+            _resumeAt = GetPlaybackPosition();
             Stop();
         }
     }

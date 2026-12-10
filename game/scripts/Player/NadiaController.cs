@@ -1,3 +1,4 @@
+using System;
 using Concessionaire.Game.Core;
 using Godot;
 
@@ -13,6 +14,10 @@ namespace Concessionaire.Game.Player;
 /// Her first-person arms play FP_Idle and FP_Walk by her walking speed, lean into FP_Listen
 /// while <see cref="Listening"/>, and fire FP_TrayWobble when she stops or turns sharply.
 /// Only her own movement and hearing drive them.
+/// </para>
+/// <para>
+/// The one exception, asked for by the user, is the prologue's stumble: <see cref="DropTray"/>
+/// lets the discovery cut-scene take the tray and, for that moment only, the camera.
 /// </para>
 /// </summary>
 public partial class NadiaController : CharacterBody3D
@@ -47,6 +52,7 @@ public partial class NadiaController : CharacterBody3D
     private Vector2 _swayLook;
     private float _stepPhase;
     private float _pitch;
+    private bool _trayDropped;
 
     /// <summary>When false she stands still and ignores input (cut-scenes, the end card).</summary>
     public bool InputEnabled { get; set; } = true;
@@ -55,6 +61,9 @@ public partial class NadiaController : CharacterBody3D
 
     /// <summary>Whether she is listening in on a conversation; her arms settle into the listening pose.</summary>
     public bool Listening { get; set; }
+
+    /// <summary>The tray she carries: the serving tray in her hands, or the placeholder salver.</summary>
+    public Node3D Tray => _trayRig.FindChild("ServingTray", recursive: true, owned: false) as Node3D ?? _trayRig;
 
     public override void _Ready()
     {
@@ -133,6 +142,29 @@ public partial class NadiaController : CharacterBody3D
         Animate(dt, horizontal.Length());
     }
 
+    /// <summary>
+    /// Cut-scene only (the prologue's stumble): her arms jolt and she lets go of the tray. The
+    /// tray is moved out of her hands into <paramref name="world"/>, where it was, for the scene
+    /// to animate, and she stops swaying it. Returns the tray.
+    /// </summary>
+    public Node3D DropTray(Node world)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        var tray = Tray;
+        if (tray == _trayRig)
+        {
+            _trayDropped = true;
+        }
+
+        tray.Reparent(world, keepGlobalTransform: true);
+        if (_arms is not null)
+        {
+            _arms.Set("parameters/Wobble/request", (int)AnimationNodeOneShot.OneShotRequest.Fire);
+        }
+
+        return tray;
+    }
+
     private static float Sensitivity => SettingsService.Instance.Current.MouseSensitivity;
 
     private static Node3D LoadFirstPersonRig()
@@ -199,8 +231,6 @@ public partial class NadiaController : CharacterBody3D
         return wish.LengthSquared() > 1f ? wish.Normalized() : wish;
     }
 
-
-
     private void Look(float yaw, float pitch)
     {
         RotateY(yaw);
@@ -212,6 +242,11 @@ public partial class NadiaController : CharacterBody3D
     /// <summary>The tray lags a little behind turns and bobs with her steps.</summary>
     private void Sway(float dt, float walk)
     {
+        if (_trayDropped)
+        {
+            return;
+        }
+
         _stepPhase += dt * Mathf.Tau * 1.7f * walk;
         _swayLook = _swayLook.Lerp(_lookVelocity * 0.9f, 1f - Mathf.Exp(-10f * dt));
         _lookVelocity = Vector2.Zero;

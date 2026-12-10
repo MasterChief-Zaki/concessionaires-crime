@@ -202,9 +202,49 @@ public static class UiTheme
         card.ContentMarginTop = card.ContentMarginBottom = 14;
         theme.SetStylebox("panel", "CardPanel", card);
 
+        AddCardField(theme);
+
         var punch = theme.GetIcon("punch_hole", "BrushSet");
         theme.SetIcon("grabber", "HSlider", punch);
         theme.SetIcon("grabber_highlight", "HSlider", punch);
         theme.SetIcon("grabber_disabled", "HSlider", punch);
+    }
+
+    /// <summary>
+    /// A line to write on, as on a ticket or a form: the reading face in lamp-black on a faint
+    /// ink wash, ruled underneath in ink; focus rules it in crimson. Follows the act's colours
+    /// and the locale's reading font and size.
+    /// </summary>
+    private static void AddCardField(Theme theme)
+    {
+        const string type = "CardField";
+        theme.SetTypeVariation(type, "LineEdit");
+        var ink = theme.GetColor("ink", "Palette");
+        var accent = theme.GetColor("accent", "Palette");
+        theme.SetFont("font", type, theme.GetFont("font", "OptionLabel"));
+        theme.SetFontSize("font_size", type, theme.GetFontSize("font_size", "OptionLabel") + 4);
+        theme.SetColor("font_color", type, ink);
+        theme.SetColor("font_uneditable_color", type, ink with { A = 0.5f });
+        theme.SetColor("font_placeholder_color", type, ink with { A = 0.45f });
+        theme.SetColor("font_selected_color", type, ink);
+        theme.SetColor("selection_color", type, accent with { A = 0.28f });
+        theme.SetColor("caret_color", type, accent);
+        theme.SetConstant("caret_width", type, 2);
+        theme.SetConstant("minimum_character_width", type, 0);
+
+        StyleBoxFlat Rule(Color line, int width, float wash) => new()
+        {
+            BgColor = ink with { A = wash },
+            DrawCenter = wash > 0,
+            BorderColor = line,
+            BorderWidthBottom = width,
+            ContentMarginLeft = 14,
+            ContentMarginRight = 14,
+            ContentMarginTop = 10,
+            ContentMarginBottom = 10,
+        };
+        theme.SetStylebox("normal", type, Rule(ink with { A = 0.6f }, 2, 0.07f));
+        theme.SetStylebox("read_only", type, Rule(ink with { A = 0.3f }, 2, 0.04f));
+        theme.SetStylebox("focus", type, Rule(accent, 3, 0f));
     }
 }

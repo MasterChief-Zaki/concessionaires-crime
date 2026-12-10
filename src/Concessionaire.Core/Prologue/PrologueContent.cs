@@ -4,7 +4,7 @@ namespace Concessionaire.Core.Prologue;
 
 /// <summary>One authored line: a translation key and the speaker who says it.</summary>
 /// <param name="LineId">Translation key of the line, e.g. <c>prologue.sample.g1.beat1</c>.</param>
-/// <param name="SpeakerId">Speaker ID: <c>agent:*</c>, <c>static:*</c> or <c>filler:*</c>.</param>
+/// <param name="SpeakerId">Speaker ID: <c>agent:*</c>, <c>static:*</c>, <c>scripted:*</c> or <c>filler:*</c>.</param>
 /// <param name="Seconds">How long the line takes to say; null uses the content's default.</param>
 public sealed record LineSpec(string LineId, string SpeakerId, double? Seconds = null);
 

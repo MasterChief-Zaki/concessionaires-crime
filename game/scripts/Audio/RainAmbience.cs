@@ -37,6 +37,11 @@ public partial class RainAmbience : Node3D
     private readonly Fade _fade = new(FadeInSeconds, fadingIn: true);
     private double _time;
     private SceneFader? _fader;
+    private float _swellDb;
+    private float _swellFrom;
+    private float _swellTo;
+    private double _swellSeconds;
+    private double _swellElapsed;
 
     /// <param name="windows">Where rain is heard on the glass; may be empty.</param>
     public RainAmbience(IEnumerable<Node3D> windows)
@@ -118,11 +123,31 @@ public partial class RainAmbience : Node3D
     {
         _time += delta;
         var fadeDb = _fade.Step(delta);
+        if (_swellElapsed < _swellSeconds)
+        {
+            _swellElapsed = Math.Min(_swellElapsed + delta, _swellSeconds);
+            var t = (float)(_swellElapsed / _swellSeconds);
+            _swellDb = Mathf.Lerp(_swellFrom, _swellTo, t * t * (3 - (2 * t)));
+        }
+
+        fadeDb += _swellDb;
         foreach (var (player, baseDb, period, depthDb, seed) in _voices)
         {
             var drift = AudioMath.Drift(_time, period, seed) * depthDb;
             Apply(player, baseDb + drift + fadeDb);
         }
+    }
+
+    /// <summary>
+    /// Brings the rain forward (or back) by <paramref name="db"/> over <paramref name="seconds"/>,
+    /// on top of its drift: for a held moment where the storm outside should be felt.
+    /// </summary>
+    public void Swell(float db, double seconds)
+    {
+        _swellFrom = _swellDb;
+        _swellTo = db;
+        _swellSeconds = Math.Max(seconds, 0.01);
+        _swellElapsed = 0;
     }
 
     private void OnFadingOut(double seconds) => _fade.Restart(seconds, fadingIn: false);

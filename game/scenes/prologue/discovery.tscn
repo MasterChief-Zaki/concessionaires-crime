@@ -1,0 +1,15 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/Prologue/DiscoveryScene.cs" id="1_discovery"]
+[ext_resource type="PackedScene" path="res://levels/villa/villa_atmosphere.tscn" id="2_atmos"]
+[ext_resource type="PackedScene" path="res://levels/villa/villa_upper_floor.tscn" id="3_upper"]
+[ext_resource type="PackedScene" path="res://levels/villa/rooms/grand_hall.tscn" id="4_hall"]
+
+[node name="Discovery" type="Node3D"]
+script = ExtResource("1_discovery")
+
+[node name="Atmosphere" parent="." instance=ExtResource("2_atmos")]
+
+[node name="UpperFloor" parent="." instance=ExtResource("3_upper")]
+
+[node name="GrandHall" parent="." instance=ExtResource("4_hall")]

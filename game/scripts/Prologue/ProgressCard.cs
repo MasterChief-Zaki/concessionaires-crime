@@ -15,7 +15,7 @@ public partial class ProgressCard : PanelContainer
     private const float Resting = 0.55f;
 
     private Label _count = null!;
-    private Pips _pips = null!;
+    private PipRow _pips = null!;
     private CardShadow _shadow = null!;
     private Tween? _tween;
     private int _heard;
@@ -41,7 +41,7 @@ public partial class ProgressCard : PanelContainer
         body.AddChild(row);
         _count = new Label { ThemeTypeVariation = "Subtitle", AutoTranslateMode = AutoTranslateModeEnum.Disabled, MouseFilter = MouseFilterEnum.Ignore };
         row.AddChild(_count);
-        _pips = new Pips { SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        _pips = new PipRow { SizeFlagsVertical = SizeFlags.ShrinkCenter };
         row.AddChild(_pips);
 
         foreach (var label in new[] { title, _count })
@@ -66,38 +66,6 @@ public partial class ProgressCard : PanelContainer
             _tween.TweenProperty(this, "modulate:a", 1f, 0.25);
             _tween.TweenInterval(3.5);
             _tween.TweenProperty(this, "modulate:a", Resting, 1.2);
-        }
-    }
-
-    private sealed partial class Pips : Control
-    {
-        private int _filled;
-        private int _total;
-
-        public void Set(int filled, int total)
-        {
-            _filled = filled;
-            _total = total;
-            CustomMinimumSize = new Vector2((total * 26) - 8, 18);
-            QueueRedraw();
-        }
-
-        public override void _Draw()
-        {
-            var rtl = IsLayoutRtl();
-            for (var i = 0; i < _total; i++)
-            {
-                var x = 9 + (i * 26);
-                var center = new Vector2(rtl ? Size.X - x : x, Size.Y / 2);
-                if (i < _filled)
-                {
-                    DrawCircle(center, 8, UiTheme.Palette("accent"));
-                }
-                else
-                {
-                    DrawArc(center, 7, 0, Mathf.Tau, 24, UiTheme.Palette("ink") with { A = 0.6f }, 2, true);
-                }
-            }
         }
     }
 }
