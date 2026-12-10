@@ -42,6 +42,21 @@ public partial class SubtitleLayer : Control, IOverhearListener
 
     public int VisibleLines => _entries.Count;
 
+    /// <summary>How present overheard speech is right now, 0 to 1: the most visible line. The mix ducks under it.</summary>
+    public float SpeechPresence
+    {
+        get
+        {
+            var presence = 0f;
+            foreach (var entry in _entries)
+            {
+                presence = Math.Max(presence, entry.Row.Modulate.A);
+            }
+
+            return presence;
+        }
+    }
+
     public override void _Ready()
     {
         Name = "Subtitles";
