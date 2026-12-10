@@ -202,6 +202,109 @@ public sealed class SessionRestoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Capture_after_the_accusation_throws()
+    {
+        _model.Calls(FakeChatModel.Tool("submit_accusation_verdict", new { reasoningSound = true, feedback = "The court listens." }));
+        await _session.AccuseAsync("gamal", "The ledger points to him.", CancellationToken.None);
+
+        Assert.Throws<InvalidOperationException>(() => _session.Capture());
+    }
+
+    [Fact]
+    public void Resume_gives_agents_the_saved_prologue_lines_and_the_saved_locale()
+    {
+        var progress = _session.Capture();
+
+        using var resumed = InvestigationSession.Resume(
+            _case, _template, _compiled, new FakeChatModel(), new ManualClock(), null, progress, locale: "ar_EG");
+
+        Assert.Equal(Prologue, progress.PrologueMemory);
+        Assert.All(resumed.Agents.Values, a => Assert.Equal(_session.Agents[a.Id].Profile.Knows, a.Profile.Knows));
+        Assert.Equal("ar_EG", resumed.Locale);
+    }
+
+    [Fact]
+    public void Offline_resume_refuses_agent_memory()
+    {
+        var tutorial = TutorialCase.Load(Read, "en_GB", new Strings());
+        using var session = tutorial.StartSession(new ManualClock());
+        var progress = session.Capture();
+
+        Assert.Empty(progress.PrologueMemory);
+        Assert.Throws<ArgumentException>(() => tutorial.ResumeSession(new ManualClock(), progress with
+        {
+            AgentMemory = new Dictionary<string, AgentMemorySnapshot> { ["samir"] = new AgentMemory().Capture() },
+        }));
+    }
+
+    [Fact]
+    public void Deserialised_tutorial_save_resumes_offline()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "concessionaire-save-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var saved = SaveSamples.TutorialGame();
+            var store = new SaveStore(directory, SaveMode.Tutorial);
+            store.Write(saved);
+            var load = store.Read(SaveSamples.ReadCase);
+            Assert.Equal(SaveLoadStatus.Ok, load.Status);
+            var game = load.Game!;
+            var tutorial = SaveSamples.Tutorial;
+            Assert.Equal(CaseJson.DeserializeCase(load.CaseJson!).Topic, tutorial.Case.Topic);
+            Assert.Empty(SaveValidator.Validate(game, tutorial.Case, tutorial.Template));
+
+            using var resumed = tutorial.ResumeSession(new ManualClock(), game.Progress, locale: game.Locale);
+
+            Assert.True(resumed.IsOffline);
+            Assert.Equal("ar_EG", resumed.Locale);
+            Assert.Equal(saved.Progress.EvidenceFound, resumed.Evidence.Select(e => e.EvidenceId));
+            Assert.True(resumed.Progress("slot1").Solved);
+            Assert.Equal(PuzzleVersion.Remedial, resumed.Progress("slot5").Version);
+            Assert.Contains(resumed.World.AskLog, a => a.QuestionId == "tut.q.samir.night");
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Deserialised_campaign_save_resumes_with_agent_memory_and_prologue()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "concessionaire-save-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var saved = SaveSamples.CampaignGame();
+            var store = new SaveStore(directory);
+            store.Write(saved);
+            var load = store.Read(SaveSamples.ReadCase);
+            Assert.Equal(SaveLoadStatus.Ok, load.Status);
+            var game = load.Game!;
+            var c = CaseJson.DeserializeCase(load.CaseJson!);
+            Assert.Empty(SaveValidator.Validate(game, c, SaveSamples.Template));
+
+            using var resumed = InvestigationSession.Resume(
+                c, SaveSamples.Template, SaveSamples.Compile(c), new FakeChatModel(), new ManualClock(), null, game.Progress, locale: game.Locale);
+
+            Assert.Equal("fr", resumed.Locale);
+            Assert.Equal(["gamal-3", "gamal-2", "gamal-6", "gamal-5"], resumed.Evidence.Select(e => e.EvidenceId));
+            Assert.True(resumed.World.GetFlag(CaseCompiler.KillerChainComplete));
+            Assert.Contains(CaseCompiler.KillerSecretId, resumed.AgentWorld.GetScene("gamal").UnlockedSecrets);
+            Assert.Equal(c.Slots.Single(s => s.SlotId == "slot4").Remedial, resumed.CurrentPuzzle("slot4"));
+            var memory = resumed.Agents["gamal"].Memory;
+            Assert.Equal(saved.Progress.AgentMemory["gamal"].Recent, memory.Recent);
+            Assert.Equal(saved.Progress.AgentMemory["gamal"].Beliefs, memory.Beliefs.Values);
+            Assert.Equal("Gamal kept to the hall.", memory.Summary);
+            Assert.All(resumed.Agents.Values, a => Assert.True(SaveSamples.PrologueLines.All(a.Profile.Knows.Contains)));
+            Assert.Equal(7, memory.Record(memory.Recent.First().Message).Order);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void SlotProgress_restore_rejects_hint_over_3()
     {
         var restored = SlotProgress.Restore(PuzzleVersion.Remedial, 3, true, 4);

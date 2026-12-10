@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using Concessionaire.Core.Seam;
 
 namespace Concessionaire.Core.Save;
@@ -22,9 +23,14 @@ public static class SaveJson
     public const int CurrentVersion = 1;
     public const string Format = "concessionaire-save";
 
+    /// <summary>
+    /// Every property of the save's own records is required, so a missing value field (a hint level, a solved flag, the
+    /// clock) is Corrupt rather than silently zero. Nullable fields must be present too, written as null.
+    /// </summary>
     private static readonly JsonSerializerOptions Options = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { RequireEveryProperty } },
         Converters =
         {
             new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false),
@@ -90,14 +96,20 @@ public static class SaveJson
             return Corrupt("The save has no version.");
         }
 
-        if (version > CurrentVersion)
-        {
-            return new SaveLoad(SaveLoadStatus.TooNew, null, $"The save is version {version}; this game reads up to {CurrentVersion}.");
-        }
-
         if (envelope["payload"] is not JsonObject payload)
         {
             return Corrupt("The save has no payload.");
+        }
+
+        // The checksum covers the payload, not the envelope: a damaged envelope version must not pass for a newer save.
+        if (payload["version"]?.GetValue<int>() != version)
+        {
+            return Corrupt("The save's envelope and payload disagree on the version.");
+        }
+
+        if (version > CurrentVersion)
+        {
+            return new SaveLoad(SaveLoadStatus.TooNew, null, $"The save is version {version}; this game reads up to {CurrentVersion}.");
         }
 
         if (envelope["sha256"]?.GetValue<string>() is not { } checksum
@@ -137,14 +149,14 @@ public static class SaveJson
             return "pins";
         }
 
-        if (g.PrologueOverheard is null || g.PrologueOverheard.Any(b => b?.SpeakerId is null || b.Text is null || b.Locale is null))
+        if (g.PrologueOverheard is null || g.PrologueOverheard.Any(l => l?.SpeakerId is null || l.Text is null || l.Locale is null))
         {
             return "prologue";
         }
 
         var p = g.Progress;
         if (p?.Slots is null || p.Slots.Any(s => s?.SlotId is null) || NullIn(p.SolvedOrder) || NullIn(p.EvidenceFound)
-            || NullIn(p.UnlockedSecrets))
+            || NullIn(p.UnlockedSecrets) || NullIn(p.PrologueMemory))
         {
             return "progress";
         }
@@ -163,6 +175,19 @@ public static class SaveJson
         }
 
         return null;
+    }
+
+    private static void RequireEveryProperty(JsonTypeInfo typeInfo)
+    {
+        if (typeInfo.Kind != JsonTypeInfoKind.Object || typeInfo.Type.Assembly != typeof(SaveGame).Assembly)
+        {
+            return;
+        }
+
+        foreach (var property in typeInfo.Properties)
+        {
+            property.IsRequired = true;
+        }
     }
 
     private static bool NullIn(IReadOnlyList<string>? list) => list is null || list.Any(item => item is null);

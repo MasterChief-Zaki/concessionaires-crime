@@ -93,8 +93,8 @@ public sealed class TutorialCase
         InvestigationSession.Offline(Case, Template, Compiled, Judge, clock, log);
 
     /// <summary>Continues a saved tutorial offline: no model is held or called, and loading raises no events.</summary>
-    public InvestigationSession ResumeSession(ManualClock clock, InvestigationProgress progress, Action<string>? log = null) =>
-        InvestigationSession.ResumeOffline(Case, Template, Compiled, Judge, clock, progress, log);
+    public InvestigationSession ResumeSession(ManualClock clock, InvestigationProgress progress, Action<string>? log = null, string? locale = null) =>
+        InvestigationSession.ResumeOffline(Case, Template, Compiled, Judge, clock, progress, log, locale);
 
     /// <summary>An NPC's display name in <paramref name="locale"/>.</summary>
     public string DisplayName(string npcId, string locale) => Text.Resolve(NameId(npcId), locale);

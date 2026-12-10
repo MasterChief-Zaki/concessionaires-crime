@@ -11,22 +11,23 @@ public sealed record PlayerPlace(string RoomId, float X, float Y, float Z, float
 /// <summary>A piece of evidence pinned to the evidence board, at a position on the board.</summary>
 public sealed record BoardPin(string EvidenceId, float X, float Y);
 
-/// <summary>A prologue line the player overheard, kept so a resumed case can give it back to the agents and the notebook.</summary>
-public sealed record OverheardBeat(string? GroupId, string SpeakerId, string? LineId, string Text, string Locale)
+/// <summary>Which game a save continues. Each has its own file, so the Tutorial never overwrites the Campaign.</summary>
+public enum SaveMode
 {
-    public static OverheardBeat From(OverheardLine line)
-    {
-        ArgumentNullException.ThrowIfNull(line);
-        return new OverheardBeat(line.GroupId, line.SpeakerId, line.LineId, line.Text, line.Locale);
-    }
+    Campaign,
+    Tutorial,
 }
 
 /// <summary>
-/// The one campaign save. <see cref="CaseFile"/> is the generated case's path and <see cref="CaseHash"/> the SHA-256 of
-/// its text (<see cref="SaveJson.Sha256"/>), so an edited or missing case is caught on load.
+/// A saved case. <see cref="CaseFile"/> is the case's Godot path (<c>user://</c> for a generated case, <c>res://</c>
+/// for the tutorial; never an OS path) and <see cref="CaseHash"/> the SHA-256 of its text
+/// (<see cref="SaveJson.Sha256"/>), so an edited or missing case is caught on load. A Tutorial save is offline: no
+/// agent memory and no prologue lines. <see cref="PrologueOverheard"/> holds the prologue lines exactly as the prologue
+/// reported them, for the notebook; what the agents know is <see cref="InvestigationProgress.PrologueMemory"/>.
 /// </summary>
 public sealed record SaveGame(
     int Version,
+    SaveMode Mode,
     string CaseFile,
     string CaseHash,
     string Topic,
@@ -36,8 +37,16 @@ public sealed record SaveGame(
     double PlaySeconds,
     InvestigationProgress Progress,
     IReadOnlyList<BoardPin> Pins,
-    IReadOnlyList<OverheardBeat> PrologueOverheard,
-    PlayerPlace Player);
+    IReadOnlyList<OverheardLine> PrologueOverheard,
+    PlayerPlace Player)
+{
+    /// <summary>Whether <paramref name="path"/> is a Godot <c>user://</c> or <c>res://</c> path with no <c>..</c> segment.</summary>
+    public static bool IsGodotPath(string? path) =>
+        path is not null
+        && (path.StartsWith("user://", StringComparison.Ordinal) || path.StartsWith("res://", StringComparison.Ordinal))
+        && path.Length > path.IndexOf("://", StringComparison.Ordinal) + 3
+        && !path.Split('/', '\\').Contains("..", StringComparer.Ordinal);
+}
 
 public enum SaveLoadStatus
 {
@@ -48,8 +57,12 @@ public enum SaveLoadStatus
     Missing,
 }
 
-/// <summary>The result of loading a save. <see cref="Game"/> is set only when the status is <see cref="SaveLoadStatus.Ok"/>.</summary>
-public sealed record SaveLoad(SaveLoadStatus Status, SaveGame? Game, string? Problem, bool FromBackup = false);
+/// <summary>
+/// The result of loading a save. <see cref="Game"/> is set only when the status is <see cref="SaveLoadStatus.Ok"/>; then
+/// <see cref="CaseJson"/> is the case file's text that matched <see cref="SaveGame.CaseHash"/>, when the store checked it,
+/// so the game need not read the file again.
+/// </summary>
+public sealed record SaveLoad(SaveLoadStatus Status, SaveGame? Game, string? Problem, bool FromBackup = false, string? CaseJson = null);
 
 /// <summary>What the Campaign card shows about the save.</summary>
 public sealed record SaveSummary(string InvestigatorName, string Topic, int SlotsSolved, int SlotCount, DateTimeOffset SavedAt, string Locale)

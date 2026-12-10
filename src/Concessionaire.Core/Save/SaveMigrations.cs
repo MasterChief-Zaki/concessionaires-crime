@@ -13,6 +13,9 @@ public static class SaveMigrations
     /// <summary>Exactly <see cref="SaveJson.CurrentVersion"/> - 1 steps.</summary>
     private static readonly IReadOnlyList<Func<JsonObject, JsonObject>> Steps = [];
 
+    /// <summary>The number of steps; a test pins it to <see cref="SaveJson.CurrentVersion"/> - 1.</summary>
+    internal static int StepCount => Steps.Count;
+
     /// <exception cref="FormatException">No migration path leads from <paramref name="fromVersion"/>.</exception>
     public static JsonObject Migrate(JsonObject payload, int fromVersion)
     {
