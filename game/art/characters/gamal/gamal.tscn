@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/characters/gamal/gamal.glb" id="1_model"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_hair.tres" id="2_gamal_hair"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_haircap.tres" id="3_gamal_haircap"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_jacket.tres" id="4_gamal_jacket"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_neckwear.tres" id="5_gamal_neckwear"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_shirt.tres" id="6_gamal_shirt"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_shoes.tres" id="7_gamal_shoes"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_skin.tres" id="8_gamal_skin"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_trousers.tres" id="9_gamal_trousers"]
+
+[node name="Gamal" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="AnimationPlayer" parent="Model"]
+autoplay = &"Idle_Stand"
+
+[node name="Gamal_Cuffs" parent="Model/Gamal/Skeleton3D"]
+surface_material_override/0 = ExtResource("6_gamal_shirt")
+
+[node name="Gamal_Hair" parent="Model/Gamal/Skeleton3D"]
+surface_material_override/0 = ExtResource("2_gamal_hair")
+
+[node name="Gamal_HairCap" parent="Model/Gamal/Skeleton3D"]
+surface_material_override/0 = ExtResource("3_gamal_haircap")
+
+[node name="Gamal_Jacket" parent="Model/Gamal/Skeleton3D"]
+surface_material_override/0 = ExtResource("4_gamal_jacket")
+
+[node name="Gamal_Lapels" parent="Model/Gamal/Skeleton3D"]
+surface_material_override/0 = ExtResource("4_gamal_jacket")
+surface_material_override/1 = ExtResource("4_gamal_jacket")
+
+[node name="Gamal_Pockets" parent="Model/Gamal/Skeleton3D"]
+surface_material_override/0 = ExtResource("4_gamal_jacket")
+
+[node name="Gamal_Shirt" parent="Model/Gamal/Skeleton3D"]
+surface_material_override/0 = ExtResource("6_gamal_shirt")
+
+[node name="Gamal_ShirtCollar" parent="Model/Gamal/Skeleton3D"]
+surface_material_override/0 = ExtResource("6_gamal_shirt")
+
+[node name="Gamal_Shoes" parent="Model/Gamal/Skeleton3D"]
+surface_material_override/0 = ExtResource("7_gamal_shoes")
+
+[node name="Gamal_Skin" parent="Model/Gamal/Skeleton3D"]
+surface_material_override/0 = ExtResource("8_gamal_skin")
+
+[node name="Gamal_Tie" parent="Model/Gamal/Skeleton3D"]
+surface_material_override/0 = ExtResource("5_gamal_neckwear")
+
+[node name="Gamal_Trousers" parent="Model/Gamal/Skeleton3D"]
+surface_material_override/0 = ExtResource("9_gamal_trousers")
+
+[editable path="Model"]

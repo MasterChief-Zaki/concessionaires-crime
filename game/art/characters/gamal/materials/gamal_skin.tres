@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/characters/gamal/gamal_gamal_skin_diff.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/gamal/gamal_gamal_skin_nor.jpg" id="2_normal"]
+[ext_resource type="Texture2D" path="res://art/characters/gamal/gamal_gamal_skin_rough.png" id="3_rough"]
+
+[resource]
+resource_name = "Gamal_Skin"
+albedo_texture = ExtResource("1_albedo")
+roughness_texture = ExtResource("3_rough")
+roughness_texture_channel = 1
+metallic_specular = 0.45
+subsurf_scatter_enabled = true
+subsurf_scatter_strength = 0.3
+subsurf_scatter_skin_mode = true
+normal_enabled = true
+normal_scale = 0.35
+normal_texture = ExtResource("2_normal")
+texture_filter = 5
