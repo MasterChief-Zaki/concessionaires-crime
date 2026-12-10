@@ -1,0 +1,95 @@
+"""Madame Nawal (placeholder name), static NPC: the old-money aristocrat. About 65, small and
+very upright. A peacock-teal silk column gown with three-quarter sleeves and a boat neck, a
+cream capelet over the shoulders, a two-strand pearl choker, a gold ring, silver hair set in
+waves and drawn into a low chignon. She wears ONE earring, on her left ear: the other ear is bare
+(story fact: its pair is lost during the party). The same earring is exported on its own as
+earring_single.tscn for the investigation.
+Built by ../common/build_npc.py; see the design sheet for the reasoning."""
+
+import math
+
+NAME = "Nawal"
+HEIGHT = 1.60
+SEX = "female"
+AGE = 65
+
+MIX = {"caucasian": 0.6, "african": 0.25, "asian": 0.15}
+WEIGHT, MUSCLE = 0.05, -0.35
+
+# A long, fine-boned face, heavy-lidded eyes, a strong arched nose, a proud chin, a long neck.
+DETAIL = [
+    ("breast/female-old-averagemuscle-averageweight-averagecup-minfirmness", 0.6),
+    ("head/head-oval", 0.5),
+    ("head/head-scale-vert-incr", 0.12),
+    ("head/head-scale-horiz-decr", 0.12),
+    ("eyebrows/eyebrows-angle-up", 0.25),
+    ("eyebrows/eyebrows-trans-up", 0.1),
+    ("eyes/l-eye-eyefold-down", 0.5), ("eyes/r-eye-eyefold-down", 0.5),
+    ("eyes/l-eye-height2-decr", 0.2), ("eyes/r-eye-height2-decr", 0.2),
+    ("eyes/l-eye-corner2-up", 0.15), ("eyes/r-eye-corner2-up", 0.15),
+    ("nose/nose-hump-incr", 0.3),
+    ("nose/nose-scale-vert-incr", 0.2),
+    ("nose/nose-point-width-decr", 0.3),
+    ("nose/nose-nostrils-width-decr", 0.15),
+    ("mouth/mouth-upperlip-volume-decr", 0.15),
+    ("mouth/mouth-angles-down", 0.1),
+    ("cheek/l-cheek-bones-incr", 0.35), ("cheek/r-cheek-bones-incr", 0.35),
+    ("cheek/l-cheek-volume-decr", 0.25), ("cheek/r-cheek-volume-decr", 0.25),
+    ("chin/chin-prominent-incr", 0.15),
+    ("neck/neck-scale-vert-incr", 0.3),
+    ("neck/neck-scale-horiz-decr", 0.15),
+]
+
+SKIN_SRC = "old_caucasian_female"
+SKIN_TONE = "B78B6E"
+LASHES = "eyelashes02"
+BROWS = None
+BROW = dict(col="3A2E28", thick=0.0035, arch=0.007, lift=0.0165, length=0.042, arch_at=0.6)
+BLUSH = 0.25
+UNDER_EYE = 0.15
+LIPS = dict(col="8A3434", k=0.4)
+MAKEUP = dict(liner=0.2, lid=0.15, lid_col="6B5A55", powder=0.25)
+AGE_LINES = 0.55
+LASH_COL = "1A1412"
+
+HAIR_COLS = ("8A8682", "B5B1AC", "DCD8D2", "C8C4BE")
+HAIR_PAINT = "9C9893"
+HAIR = dict(
+    kind="updo",
+    hairline=[(0.0, 0.42), (0.5, 0.40), (0.9, 0.33), (1.2, 0.2), (1.5, 0.1), (1.75, 0.02),
+              (2.0, -0.12), (2.4, -0.38), (2.8, -0.48), (math.pi, -0.52)],
+    top=0.02, side=0.014, back=0.012, front_lift=0.012,
+    rough=0.42,
+    bun_el=-0.25,
+    style=dict(),
+)
+
+OUTFIT = dict(
+    kind="gown",
+    gown=dict(col="0F3A40", cloth="silk", rough=0.32, sleeve_t=0.55, hem_z=0.05),
+    cape=dict(col="E9DFC9", cloth="flannel", rough=0.9),
+    shoes=dict(col="0F3A40", rough=0.3),
+)
+
+PROPS = [
+    ("pearls",),
+    ("earring", "Left"),
+    ("rings", [("Right", "Ring", "gold", "1E5A3A")]),
+]
+
+# Very upright, chin up; hands folded at the waist. Seated: upright, knees together, hands in
+# the lap.
+POSE = dict(
+    stand=dict(lean=-2.0, neck=-3.0, head=(4.0, 3.0, 0), sway=0.5, look=1.0, feet_yaw=4.0,
+               arms=dict(
+                   Left=dict(wrist=("hip", 0.04, -0.17, 0.10), palm=(-0.6, -0.2, -0.3), fingers=(-1, -0.2, -0.1),
+                             hand="clasp", pole=(0.5, 0.3, 1.0)),
+                   Right=dict(wrist=("hip", -0.05, -0.19, 0.12), palm=(0.6, -0.2, -0.3), fingers=(1, -0.2, -0.1),
+                              hand="clasp", pole=(-0.5, 0.3, 1.0)))),
+    seat=dict(lean=-2.0, neck=-2.0, head=(3.0, 2.0, 0), spread=0.06, shin_fwd=0.05, look=1.0,
+              arms=dict(
+                  Left=dict(wrist="thighL", palm=(0, 0.1, -1), fingers=(-0.6, -0.8, -0.2), hand="relaxed",
+                            pole=(0.5, 0.3, 0.75)),
+                  Right=dict(wrist="thighR", palm=(0, 0.1, -1), fingers=(0.6, -0.8, -0.2), hand="relaxed",
+                             pole=(-0.5, 0.3, 0.75)))),
+)

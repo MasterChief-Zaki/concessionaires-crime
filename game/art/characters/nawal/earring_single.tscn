@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/characters/nawal/earring_single.glb" id="1_model"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_pearl.tres" id="2_nawal_pearl"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_ruby.tres" id="3_nawal_ruby"]
+
+[node name="EarringSingle" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="EarringSingle" parent="Model"]
+surface_material_override/1 = ExtResource("2_nawal_pearl")
+surface_material_override/2 = ExtResource("3_nawal_ruby")
+
+[editable path="Model"]

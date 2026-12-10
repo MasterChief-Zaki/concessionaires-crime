@@ -1,0 +1,21 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/characters/nawal/nawal_nawal_hair_cards.png" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/nawal/nawal_nawal_hair_nor.jpg" id="2_normal"]
+
+[resource]
+resource_name = "Nawal_Hair"
+albedo_texture = ExtResource("1_albedo")
+transparency = 2
+alpha_scissor_threshold = 0.42
+cull_mode = 2
+metallic_specular = 0.45
+roughness = 0.42
+normal_enabled = true
+normal_scale = 0.35
+normal_texture = ExtResource("2_normal")
+anisotropy_enabled = true
+anisotropy = 0.8
+backlight_enabled = true
+backlight = Color(0.12, 0.1, 0.09, 1)
+texture_filter = 5
