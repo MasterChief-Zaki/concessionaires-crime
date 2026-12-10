@@ -47,6 +47,7 @@ public class ConversationSeamTests
             new MessagePayload.Ask("q.test.question"),
             new MessagePayload.Answer("q.test.question", "a.test.answer"),
             new MessagePayload.Pass(),
+            MessagePayload.Observe.Seen("npc", "[test event a]"),
         ];
         var commands = payloads.Select(payload => Speech() with { Payload = payload }).ToArray();
         foreach (var command in commands)
@@ -57,7 +58,7 @@ public class ConversationSeamTests
         Assert.Empty(seam.Pump());
 
         Assert.Equal(commands, seam.Ledger.Select(message => message.Command));
-        Assert.Equal(new long[] { 1, 2, 3, 4 }, seam.Ledger.Select(message => message.SequenceNumber));
+        Assert.Equal(new long[] { 1, 2, 3, 4, 5 }, seam.Ledger.Select(message => message.SequenceNumber));
         Assert.Equal(seam.Ledger, player.Received);
         Assert.Equal(seam.Ledger, npc.Received);
     }
@@ -239,6 +240,95 @@ public class ConversationSeamTests
     }
 
     [Fact]
+    public void DeliveryFollowsConstructorOrder()
+    {
+        var order = new List<string>();
+        string[] ids = ["zeta", "alpha", "mu", "beta", "omega"];
+        var participants = ids
+            .Select(id => new Participant(id) { OnReceive = _ => order.Add(id) })
+            .ToArray();
+        var seam = new ConversationSeam(ConversationId, participants);
+
+        seam.Send(Speech() with { SenderId = "zeta", To = null });
+        seam.Send(Speech() with { SenderId = "beta", To = null });
+        seam.Pump();
+
+        Assert.Equal(ids.Concat(ids), order);
+    }
+
+    [Fact]
+    public void ObservationsCarryTheSourceMessageAndOriginalSpeaker()
+    {
+        var source = new ConversationSeam(Guid.NewGuid(), [new Participant("npc"), new Participant("other")]);
+        source.Send(Speech() with { ConversationId = source.ConversationId, SenderId = "npc", To = "other" });
+        source.Pump();
+        var overheard = Assert.Single(source.Ledger);
+
+        var eavesdropper = new Participant("player");
+        var seam = new ConversationSeam(ConversationId, [new Participant("narrator"), eavesdropper]);
+        var observe = MessagePayload.Observe.Overheard("npc", source.ConversationId, overheard.SequenceNumber);
+        seam.Send(Speech() with { SenderId = "narrator", To = "player", Payload = observe });
+        seam.Pump();
+
+        var payload = Assert.IsType<MessagePayload.Observe>(Assert.Single(eavesdropper.Received).Command.Payload);
+        Assert.Equal(MessageKind.Observe, payload.Kind);
+        Assert.True(payload.IsOverheardSpeech);
+        Assert.Equal("npc", payload.SpeakerId);
+        Assert.Equal(source.ConversationId, payload.SourceConversationId);
+        Assert.Equal(1, payload.SourceSequenceNumber);
+        Assert.Null(payload.EventDescription);
+
+        var seen = MessagePayload.Observe.Seen("npc", "[test event b]");
+        Assert.False(seen.IsOverheardSpeech);
+        Assert.Equal(MessageKind.Observe, seen.Kind);
+    }
+
+    [Fact]
+    public void MalformedObservationsAreRejected()
+    {
+        var seam = new ConversationSeam(ConversationId, [new Participant("player"), new Participant("npc")]);
+        var sourceId = Guid.NewGuid();
+        MessagePayload.Observe[] cases =
+        [
+            new(" ", sourceId, 1, null),
+            new("npc", null, null, null),
+            new("npc", null, null, " "),
+            new("npc", sourceId, null, "[test event]"),
+            new("npc", sourceId, 1, "[test event]"),
+            new("npc", null, 1, null),
+            new("npc", Guid.Empty, 1, null),
+            new("npc", sourceId, 0, null),
+        ];
+
+        foreach (var payload in cases)
+        {
+            var result = seam.Send(Speech() with { Payload = payload });
+            Assert.Equal(RejectionCode.InvalidCommand, result.Rejection!.Code);
+        }
+
+        Assert.Empty(seam.Pump());
+        Assert.Empty(seam.Ledger);
+    }
+
+    [Fact]
+    public void CommitObserversSeeMessagesBeforeParticipants()
+    {
+        var order = new List<string>();
+        var rule = new ObservingRule { OnCommit = message => order.Add($"rule:{message.SequenceNumber}") };
+        var broken = new ObservingRule { OnCommit = _ => throw new InvalidOperationException("Observer failed.") };
+        var player = new Participant("player") { OnReceive = message => order.Add($"player:{message.SequenceNumber}") };
+        var seam = new ConversationSeam(ConversationId, [player], [rule, broken]);
+        var command = Speech() with { To = null };
+        seam.Send(command);
+
+        var failure = Assert.Single(seam.Pump());
+
+        Assert.Equal(nameof(ObservingRule), failure.ParticipantId);
+        Assert.Equal(["rule:1", "player:1"], order);
+        Assert.Equal(CommandStatus.Committed, seam.GetResult(command.CommandId)!.Status);
+    }
+
+    [Fact]
     public void CallersCannotMutateTheLedger()
     {
         var seam = new ConversationSeam(ConversationId, [new Participant("player")]);
@@ -278,5 +368,14 @@ public class ConversationSeamTests
             Calls++;
             return Rejection;
         }
+    }
+
+    private sealed class ObservingRule : IMessageRule, ICommitObserver
+    {
+        public Action<ConversationMessage>? OnCommit { get; set; }
+
+        public MessageRejection? Validate(SendCommand command) => null;
+
+        public void OnCommitted(ConversationMessage message) => OnCommit?.Invoke(message);
     }
 }
