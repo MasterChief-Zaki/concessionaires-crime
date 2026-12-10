@@ -1,0 +1,504 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Concessionaire.Core.Seam;
+
+namespace Concessionaire.Core.Prologue;
+
+/// <summary>A required beat the player heard in full.</summary>
+public sealed record BeatHeardEvent(string GroupId, LineSpec Beat, int HeardInGroup, int RequiredInGroup);
+
+/// <summary>How much of one group the player has heard.</summary>
+public sealed record GroupProgress(string GroupId, int Heard, int Required)
+{
+    public bool IsComplete => Heard >= Required;
+}
+
+/// <summary>
+/// Runs the prologue's reception. Each conversation group speaks its required beats with
+/// chatter between them, then, after a pause, repeats only the beats the player missed, so
+/// a beat can never be lost for good. A beat counts as heard only if the player's hearing was
+/// on that group for the whole line. When every group is heard, the stair gate opens.
+/// <para>
+/// Every line is a <see cref="MessagePayload.Say"/> committed to the group's own
+/// <see cref="ConversationSeam"/>; the director listens on each seam as a silent member.
+/// Agentic groups say their beats through <see cref="SayBeat"/> (the <c>say_beat</c> tool)
+/// and take free chatter from an <see cref="IAgentChatterSource"/>.
+/// </para>
+/// <para>
+/// Deterministic: lines are scheduled on the clock's timeline, not on frames, so the same
+/// clock and the same zone changes give the same conversations at any frame rate.
+/// Single-threaded: call everything from the main thread.
+/// </para>
+/// </summary>
+public sealed class PrologueDirector : ISayBeat
+{
+    /// <summary>Participant ID of the director's silent listener on every seam.</summary>
+    public const string ListenerId = "prologue:director";
+
+    private const double Epsilon = 1e-9;
+
+    private readonly PrologueContent _content;
+    private readonly IPrologueClock _clock;
+    private readonly ILineText _text;
+    private readonly IStairGate _gate;
+    private readonly IAgentChatterSource _agentChatter;
+    private readonly List<GroupRun> _groups = [];
+    private readonly Dictionary<string, GroupRun> _byZone = new(StringComparer.Ordinal);
+    private readonly List<GroupRun> _zones = [];
+    private readonly AmbientRun _ambient;
+    private long _commandCounter;
+    private int _completed;
+
+    public PrologueDirector(
+        PrologueContent content,
+        IPrologueClock clock,
+        ILineText text,
+        IStairGate gate,
+        IAgentChatterSource agentChatter,
+        IOverhearListener? listener = null)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(gate);
+        ArgumentNullException.ThrowIfNull(agentChatter);
+        _content = content;
+        _clock = clock;
+        _text = text;
+        _gate = gate;
+        _agentChatter = agentChatter;
+        Listener = listener;
+
+        for (var i = 0; i < content.Groups.Count; i++)
+        {
+            var run = new GroupRun(this, content.Groups[i], ConversationGuid(i + 1), clock.Now);
+            _groups.Add(run);
+            _byZone.Add(run.Spec.ZoneId, run);
+        }
+
+        _ambient = new AmbientRun(this, ConversationGuid(0), clock.Now);
+    }
+
+    public event Action<BeatHeardEvent>? BeatHeard;
+
+    public event Action<string>? GroupComplete;
+
+    public event Action? AllComplete;
+
+    /// <summary>Receives what the player overhears. May be set after construction.</summary>
+    public IOverhearListener? Listener { get; set; }
+
+    /// <summary>Locale new lines are committed in. Lines already said keep theirs.</summary>
+    public string Locale { get; set; } = "en_GB";
+
+    public PrologueContent Content => _content;
+
+    public int GroupCount => _groups.Count;
+
+    public int CompletedGroups => _completed;
+
+    public bool IsAllComplete => _groups.Count > 0 && _completed == _groups.Count;
+
+    public bool IsStairOpen { get; private set; }
+
+    /// <summary>The group the player is listening to: the most recently entered zone she is still in.</summary>
+    public string? FocusedGroupId => Focus?.Spec.Id;
+
+    public IReadOnlyList<GroupProgress> Progress =>
+        _groups.Select(g => new GroupProgress(g.Spec.Id, g.HeardCount, g.Spec.Beats.Count)).ToArray();
+
+    /// <summary>The hall's ambient filler conversation.</summary>
+    public ConversationSeam AmbientConversation => _ambient.Seam;
+
+    private GroupRun? Focus => _zones.Count > 0 ? _zones[^1] : null;
+
+    public ConversationSeam Conversation(string groupId) => Group(groupId).Seam;
+
+    public string? GroupForZone(string zoneId) => _byZone.GetValueOrDefault(zoneId)?.Spec.Id;
+
+    public void PlayerEnteredZone(string zoneId)
+    {
+        if (!_byZone.TryGetValue(zoneId, out var run) || _zones.Contains(run))
+        {
+            return;
+        }
+
+        var previous = Focus;
+        _zones.Add(run);
+        OnFocusChanged(previous);
+    }
+
+    public void PlayerExitedZone(string zoneId)
+    {
+        if (!_byZone.TryGetValue(zoneId, out var run) || !_zones.Contains(run))
+        {
+            return;
+        }
+
+        var previous = Focus;
+        _zones.Remove(run);
+        OnFocusChanged(previous);
+    }
+
+    /// <summary>Catches every group up to the clock's current time.</summary>
+    public void Update()
+    {
+        var now = _clock.Now;
+        foreach (var group in _groups)
+        {
+            group.Update(now);
+        }
+
+        _ambient.Update(now);
+    }
+
+    public SayBeatStatus SayBeat(string speakerId, string lineId)
+    {
+        foreach (var group in _groups)
+        {
+            var beat = group.Spec.Beats.FirstOrDefault(b => b.LineId == lineId);
+            if (beat is not null)
+            {
+                if (beat.SpeakerId != speakerId)
+                {
+                    return SayBeatStatus.NotYourBeat;
+                }
+
+                group.Cue(beat, _clock.Now);
+                return SayBeatStatus.Queued;
+            }
+        }
+
+        return SayBeatStatus.UnknownBeat;
+    }
+
+    public IReadOnlyList<LineSpec> RemainingBeats(string speakerId) =>
+        _groups.SelectMany(g => g.Spec.Beats.Where(b => b.SpeakerId == speakerId && !g.IsHeard(b))).ToArray();
+
+    private static Guid ConversationGuid(int index) =>
+        new(0x50726f6c, 0x6f67, 0x7565, [0, 0, 0, 0, 0, 0, (byte)(index >> 8), (byte)index]);
+
+    private GroupRun Group(string groupId) =>
+        _groups.FirstOrDefault(g => g.Spec.Id == groupId)
+        ?? throw new ArgumentException($"No conversation group '{groupId}'.", nameof(groupId));
+
+    private Guid NextCommandId()
+    {
+        _commandCounter++;
+        var bytes = BitConverter.GetBytes(_commandCounter);
+        return new Guid(0x436d6400, 0, 0, bytes);
+    }
+
+    private double Seconds(double? seconds) => seconds ?? _content.Timing.LineSeconds;
+
+    private void OnFocusChanged(GroupRun? previous)
+    {
+        var focus = Focus;
+        if (focus == previous)
+        {
+            return;
+        }
+
+        previous?.LoseHearing();
+        focus?.GainHearing(_clock.Now);
+    }
+
+    private void Overhear(OverheardLine line) => Listener?.Overhear(line);
+
+    private void OnBeatHeard(GroupRun group, LineSpec beat)
+    {
+        BeatHeard?.Invoke(new BeatHeardEvent(group.Spec.Id, beat, group.HeardCount, group.Spec.Beats.Count));
+        if (group.HeardCount < group.Spec.Beats.Count)
+        {
+            return;
+        }
+
+        _completed++;
+        GroupComplete?.Invoke(group.Spec.Id);
+        if (IsAllComplete && !IsStairOpen)
+        {
+            IsStairOpen = true;
+            _gate.Open();
+            AllComplete?.Invoke();
+        }
+    }
+
+    /// <summary>The director's seat on a seam: it hears every committed line and remembers it.</summary>
+    private sealed class SeamListener : IParticipant
+    {
+        public string Id => ListenerId;
+
+        public IReadOnlySet<MessageKind> Accepts { get; } = new HashSet<MessageKind>();
+
+        public ConversationMessage? Last { get; private set; }
+
+        public void Receive(ConversationMessage message) => Last = message;
+    }
+
+    /// <summary>A member of a group's conversation. Its speech is sent by the director (or, later, its agent).</summary>
+    private sealed class Speaker(string id) : IParticipant
+    {
+        public string Id { get; } = id;
+
+        public IReadOnlySet<MessageKind> Accepts { get; } = new HashSet<MessageKind> { MessageKind.Say };
+
+        public void Receive(ConversationMessage message)
+        {
+        }
+    }
+
+    /// <summary>A line being said: what was committed, until when, and whether the player is hearing it.</summary>
+    private sealed record Spoken(LineSpec? Beat, ConversationMessage Message, string? LineId, double StartedAt, double EndsAt)
+    {
+        public bool Heard { get; set; }
+    }
+
+    private abstract class SeamRun
+    {
+        private readonly SeamListener _listener = new();
+
+        protected SeamRun(PrologueDirector director, Guid conversationId, IEnumerable<string> speakers)
+        {
+            Director = director;
+            Seam = new ConversationSeam(
+                conversationId,
+                speakers.Distinct(StringComparer.Ordinal).Select(id => (IParticipant)new Speaker(id)).Append(_listener));
+        }
+
+        public ConversationSeam Seam { get; }
+
+        protected PrologueDirector Director { get; }
+
+        /// <summary>Commits a line to the seam and returns the committed message.</summary>
+        protected ConversationMessage Commit(string speakerId, string text)
+        {
+            var command = new SendCommand(
+                Director.NextCommandId(),
+                Seam.ConversationId,
+                speakerId,
+                To: null,
+                new MessagePayload.Say(text, Director.Locale));
+            var result = Seam.Send(command);
+            if (result.Status == CommandStatus.Rejected)
+            {
+                throw new InvalidOperationException($"The seam rejected a prologue line: {result.Rejection!.Message}");
+            }
+
+            Seam.Pump();
+            return _listener.Last ?? throw new InvalidOperationException("The seam did not deliver the line.");
+        }
+    }
+
+    private sealed class GroupRun : SeamRun
+    {
+        private readonly HashSet<string> _heard = new(StringComparer.Ordinal);
+        private readonly Queue<LineSpec?> _round = new();
+        private readonly Queue<(LineSpec Beat, double At)> _cued = new();
+        private int _chatterIndex;
+        private int _agentIndex;
+        private double _nextStart;
+        private double _lastEnd = double.NegativeInfinity;
+        private Spoken? _current;
+
+        public GroupRun(PrologueDirector director, ConversationGroupSpec spec, Guid conversationId, double start)
+            : base(director, conversationId, spec.Speakers)
+        {
+            Spec = spec;
+            _nextStart = start + spec.StartOffset;
+            PlanRound(spec.Beats);
+        }
+
+        public ConversationGroupSpec Spec { get; }
+
+        public int HeardCount => _heard.Count;
+
+        public bool IsHeard(LineSpec beat) => _heard.Contains(beat.LineId);
+
+        public void Cue(LineSpec beat, double at) => _cued.Enqueue((beat, at));
+
+        public void Update(double now)
+        {
+            while (true)
+            {
+                if (_current is not null)
+                {
+                    if (now + Epsilon < _current.EndsAt)
+                    {
+                        return;
+                    }
+
+                    Finish(_current);
+                    _lastEnd = _current.EndsAt;
+                    _nextStart = Math.Max(_nextStart, _lastEnd + Director._content.Timing.LineGap);
+                    _current = null;
+                }
+
+                if (_cued.Count > 0)
+                {
+                    var (beat, at) = _cued.Peek();
+                    var start = Math.Max(_lastEnd + Director._content.Timing.LineGap, at);
+                    if (now + Epsilon < start)
+                    {
+                        return;
+                    }
+
+                    _cued.Dequeue();
+                    Say(beat.SpeakerId, Director._text.Resolve(beat.LineId, Director.Locale), beat.LineId, beat, Director.Seconds(beat.Seconds), start);
+                    continue;
+                }
+
+                if (now + Epsilon < _nextStart)
+                {
+                    return;
+                }
+
+                if (_round.Count == 0)
+                {
+                    // A round is over: after a pause, go round again with only what was missed.
+                    _nextStart += Director._content.Timing.RepeatDelay - Director._content.Timing.LineGap;
+                    PlanRound(Spec.Beats.Where(b => !IsHeard(b)).ToArray());
+                    continue;
+                }
+
+                var slot = _round.Dequeue();
+                if (slot is null)
+                {
+                    SayChatter(_nextStart);
+                }
+                else if (!IsHeard(slot))
+                {
+                    if (Spec.IsAgentic && SpeakerIds.IsAgent(slot.SpeakerId))
+                    {
+                        // Agents deliver beats through the say_beat tool, like the runner will.
+                        Director.SayBeat(slot.SpeakerId, slot.LineId);
+                        var (beat, _) = _cued.Dequeue();
+                        Say(beat.SpeakerId, Director._text.Resolve(beat.LineId, Director.Locale), beat.LineId, beat, Director.Seconds(beat.Seconds), _nextStart);
+                    }
+                    else
+                    {
+                        Say(slot.SpeakerId, Director._text.Resolve(slot.LineId, Director.Locale), slot.LineId, slot, Director.Seconds(slot.Seconds), _nextStart);
+                    }
+                }
+            }
+        }
+
+        public void LoseHearing()
+        {
+            if (_current is not null)
+            {
+                _current.Heard = false;
+            }
+        }
+
+        public void GainHearing(double now)
+        {
+            // Catch the rest of a line already under way; it is shown but cannot count.
+            if (_current is not null && now + Epsilon < _current.EndsAt)
+            {
+                Director.Overhear(Overheard(_current));
+            }
+        }
+
+        private void PlanRound(IReadOnlyList<LineSpec> beats)
+        {
+            foreach (var beat in beats)
+            {
+                _round.Enqueue(beat);
+                _round.Enqueue(null);
+            }
+
+            if (beats.Count == 0)
+            {
+                _round.Enqueue(null);
+            }
+        }
+
+        private void SayChatter(double at)
+        {
+            if (Spec.IsAgentic)
+            {
+                var agents = Spec.AgentSpeakers;
+                var agent = agents[_agentIndex++ % agents.Count];
+                var request = new AgentChatterRequest(Spec.Id, Seam.ConversationId, agent, Director.Locale, Seam.Ledger.ToArray(), at);
+                if (Director._agentChatter.TryGetChatter(request, out var chatter) && !string.IsNullOrWhiteSpace(chatter.Text))
+                {
+                    Say(agent, chatter.Text, chatter.LineId, null, Director.Seconds(chatter.Seconds), at);
+                    return;
+                }
+            }
+
+            if (Spec.Chatter.Count == 0)
+            {
+                return;
+            }
+
+            var line = Spec.Chatter[_chatterIndex++ % Spec.Chatter.Count];
+            Say(line.SpeakerId, Director._text.Resolve(line.LineId, Director.Locale), line.LineId, null, Director.Seconds(line.Seconds), at);
+        }
+
+        private void Say(string speakerId, string text, string? lineId, LineSpec? beat, double seconds, double at)
+        {
+            var message = Commit(speakerId, text);
+            _current = new Spoken(beat, message, lineId, at, at + seconds) { Heard = Director.Focus == this };
+            if (_current.Heard)
+            {
+                Director.Overhear(Overheard(_current));
+            }
+        }
+
+        private OverheardLine Overheard(Spoken spoken)
+        {
+            var say = (MessagePayload.Say)spoken.Message.Command.Payload;
+            return new OverheardLine(
+                Spec.Id,
+                spoken.Message.Command.SenderId,
+                spoken.LineId,
+                say.Text,
+                say.Locale,
+                spoken.Beat is not null,
+                spoken.StartedAt,
+                spoken.EndsAt,
+                spoken.Message.SequenceNumber);
+        }
+
+        private void Finish(Spoken spoken)
+        {
+            if (spoken.Beat is { } beat && spoken.Heard && _heard.Add(beat.LineId))
+            {
+                Director.OnBeatHeard(this, beat);
+            }
+        }
+    }
+
+    /// <summary>Filler guests murmuring in the hall, heard only when the player is between groups.</summary>
+    private sealed class AmbientRun : SeamRun
+    {
+        private int _index;
+        private double _nextStart;
+
+        public AmbientRun(PrologueDirector director, Guid conversationId, double start)
+            : base(director, conversationId, director._content.Ambient.Select(l => l.SpeakerId))
+        {
+            _nextStart = start + director._content.Timing.AmbientInterval;
+        }
+
+        public void Update(double now)
+        {
+            var lines = Director._content.Ambient;
+            while (lines.Count > 0 && now + Epsilon >= _nextStart)
+            {
+                var line = lines[_index++ % lines.Count];
+                var at = _nextStart;
+                var message = Commit(line.SpeakerId, Director._text.Resolve(line.LineId, Director.Locale));
+                _nextStart += Director._content.Timing.AmbientInterval;
+                if (Director.Focus is null)
+                {
+                    var say = (MessagePayload.Say)message.Command.Payload;
+                    Director.Overhear(new OverheardLine(
+                        null, line.SpeakerId, line.LineId, say.Text, say.Locale, false, at, at + Director.Seconds(line.Seconds), message.SequenceNumber));
+                }
+            }
+        }
+    }
+}
