@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" load_steps=1 format=3]
+
+[resource]
+resource_name = "M_Glass"
+transparency = 1
+depth_draw_mode = 1
+albedo_color = Color(0.700, 0.780, 0.800, 0.140)
+roughness = 0.040
+texture_filter = 3

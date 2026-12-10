@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/villa/rooms/grand_hall.tscn" id="1_hall"]
+[ext_resource type="PackedScene" path="res://levels/villa/rooms/library.tscn" id="2_library"]
+
+[node name="GroundFloor" type="Node3D"]
+
+[node name="GrandHall" parent="." instance=ExtResource("1_hall")]
+
+[node name="Library" parent="." instance=ExtResource("2_library")]

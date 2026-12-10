@@ -1,0 +1,34 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/villa/villa.tscn" id="1_villa"]
+[ext_resource type="Script" path="res://scenes/dev/WalkthroughController.cs" id="2_walk"]
+[ext_resource type="Script" path="res://scenes/dev/WalkthroughTour.cs" id="3_tour"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule"]
+radius = 0.3
+height = 1.75
+
+[node name="VillaWalkthrough" type="Node3D"]
+
+[node name="Villa" parent="." instance=ExtResource("1_villa")]
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -1.5)
+collision_mask = 3
+floor_max_angle = 0.8
+floor_snap_length = 0.35
+script = ExtResource("2_walk")
+
+[node name="Shape" type="CollisionShape3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+shape = SubResource("Capsule")
+
+[node name="Camera" type="Camera3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+current = true
+fov = 70.0
+near = 0.05
+far = 80.0
+
+[node name="Tour" type="Node" parent="."]
+script = ExtResource("3_tour")

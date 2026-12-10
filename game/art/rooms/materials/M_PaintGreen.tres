@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" load_steps=1 format=3]
+
+[resource]
+resource_name = "M_PaintGreen"
+albedo_color = Color(0.150, 0.240, 0.190, 1.000)
+roughness = 0.550
+texture_filter = 3

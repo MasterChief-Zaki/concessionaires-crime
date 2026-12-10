@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://levels/villa/tools/nav_check.gd" id="1_check"]
+[ext_resource type="PackedScene" path="res://levels/villa/villa.tscn" id="2_villa"]
+
+[node name="NavCheck" type="Node3D"]
+script = ExtResource("1_check")
+
+[node name="Villa" parent="." instance=ExtResource("2_villa")]

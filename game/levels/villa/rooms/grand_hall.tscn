@@ -1,0 +1,1628 @@
+[gd_scene load_steps=47 format=3]
+
+[ext_resource type="PackedScene" path="res://art/rooms/grand_hall.glb" id="model"]
+
+[ext_resource type="Script" path="res://levels/villa/scripts/VillaRoom.cs" id="room"]
+
+[ext_resource type="PackedScene" path="res://art/props/cairene_lantern/cairene_lantern.glb" id="prop_cairene_lantern"]
+
+[ext_resource type="PackedScene" path="res://art/props/serving_trolley/serving_trolley.tscn" id="prop_serving_trolley"]
+
+[ext_resource type="PackedScene" path="res://art/props/crystal_glass/crystal_glass.tscn" id="prop_crystal_glass"]
+
+[ext_resource type="PackedScene" path="res://art/props/gramophone/gramophone.tscn" id="prop_gramophone"]
+
+[ext_resource type="PackedScene" path="res://art/props/marble_side_table/marble_side_table.tscn" id="prop_marble_side_table"]
+
+[ext_resource type="PackedScene" path="res://art/props/rotary_telephone/rotary_telephone.tscn" id="prop_rotary_telephone"]
+
+[ext_resource type="PackedScene" path="res://art/props/book_stack/book_stack.tscn" id="prop_book_stack"]
+
+[ext_resource type="PackedScene" path="res://art/props/caged_pendant/caged_pendant.glb" id="prop_caged_pendant"]
+
+[ext_resource type="PackedScene" path="res://art/props/milk_glass_sconce/milk_glass_sconce.glb" id="prop_milk_glass_sconce"]
+
+[ext_resource type="PackedScene" path="res://art/props/station_clock/station_clock.tscn" id="prop_station_clock"]
+
+[ext_resource type="PackedScene" path="res://art/props/rubber_plant/rubber_plant.tscn" id="prop_rubber_plant"]
+
+[ext_resource type="PackedScene" path="res://art/props/luggage_cart/luggage_cart.tscn" id="prop_luggage_cart"]
+
+[ext_resource type="PackedScene" path="res://art/props/suitcase_large/suitcase_large.tscn" id="prop_suitcase_large"]
+
+[ext_resource type="PackedScene" path="res://art/props/suitcase_medium/suitcase_medium.tscn" id="prop_suitcase_medium"]
+
+[ext_resource type="PackedScene" path="res://art/props/suitcase_small/suitcase_small.tscn" id="prop_suitcase_small"]
+
+[ext_resource type="PackedScene" path="res://art/props/hat_stand_tarboosh/hat_stand_tarboosh.tscn" id="prop_hat_stand_tarboosh"]
+
+[ext_resource type="PackedScene" path="res://art/props/walking_cane/walking_cane.tscn" id="prop_walking_cane"]
+
+[ext_resource type="PackedScene" path="res://art/props/damask_runner/damask_runner.tscn" id="prop_damask_runner"]
+
+[ext_resource type="PackedScene" path="res://art/props/gilded_frame_cairo/gilded_frame_cairo.tscn" id="prop_gilded_frame_cairo"]
+
+[ext_resource type="PackedScene" path="res://art/props/gilded_frame_nile/gilded_frame_nile.tscn" id="prop_gilded_frame_nile"]
+
+[ext_resource type="PackedScene" path="res://art/props/mashrabiya_panel/mashrabiya_panel.tscn" id="prop_mashrabiya_panel"]
+
+[ext_resource type="Material" path="res://art/rooms/materials/M_Brass.tres" id="brass"]
+
+[ext_resource type="Material" path="res://art/rooms/materials/M_Velvet.tres" id="velvet"]
+
+[sub_resource type="BoxOccluder3D" id="occ_0"]
+size = Vector3(0.4000, 9.0000, 4.4000)
+
+[sub_resource type="BoxOccluder3D" id="occ_1"]
+size = Vector3(0.4000, 9.0000, 1.9000)
+
+[sub_resource type="BoxOccluder3D" id="occ_2"]
+size = Vector3(0.4000, 9.0000, 8.3000)
+
+[sub_resource type="BoxOccluder3D" id="occ_3"]
+size = Vector3(0.4000, 5.2000, 2.0000)
+
+[sub_resource type="BoxOccluder3D" id="occ_4"]
+size = Vector3(0.4000, 5.3000, 1.4000)
+
+[sub_resource type="BoxOccluder3D" id="occ_5"]
+size = Vector3(0.4000, 9.0000, 14.8000)
+
+[sub_resource type="BoxOccluder3D" id="occ_6"]
+size = Vector3(0.4000, 9.0000, 1.6000)
+
+[sub_resource type="BoxOccluder3D" id="occ_7"]
+size = Vector3(0.4000, 6.2000, 1.6000)
+
+[sub_resource type="BoxOccluder3D" id="occ_8"]
+size = Vector3(13.0000, 9.0000, 0.4000)
+
+[sub_resource type="CylinderShape3D" id="zone_0"]
+height = 2.4
+radius = 2.400
+
+[sub_resource type="CylinderShape3D" id="zone_1"]
+height = 2.4
+radius = 2.400
+
+[sub_resource type="CylinderShape3D" id="zone_2"]
+height = 2.4
+radius = 2.400
+
+[sub_resource type="CylinderShape3D" id="zone_3"]
+height = 2.4
+radius = 2.400
+
+[sub_resource type="CylinderShape3D" id="zone_4"]
+height = 2.4
+radius = 2.400
+
+[sub_resource type="BoxShape3D" id="area_PrologueExit_0"]
+size = Vector3(1.350, 2.200, 1.100)
+
+[sub_resource type="BoxShape3D" id="area_PrologueExit_1"]
+size = Vector3(1.350, 2.200, 1.100)
+
+[sub_resource type="BoxShape3D" id="gate_box_0"]
+size = Vector3(3.200, 1.6, 0.4)
+
+[sub_resource type="CylinderMesh" id="gate_post_0"]
+top_radius = 0.025
+bottom_radius = 0.03
+height = 0.95
+radial_segments = 12
+rings = 1
+material = ExtResource("brass")
+
+[sub_resource type="CylinderMesh" id="gate_foot_0"]
+top_radius = 0.05
+bottom_radius = 0.14
+height = 0.05
+radial_segments = 16
+rings = 1
+material = ExtResource("brass")
+
+[sub_resource type="SphereMesh" id="gate_knob_0"]
+radius = 0.045
+height = 0.09
+radial_segments = 12
+rings = 6
+material = ExtResource("brass")
+
+[sub_resource type="CylinderMesh" id="gate_rope_0"]
+top_radius = 0.022
+bottom_radius = 0.022
+height = 1.616
+radial_segments = 8
+rings = 1
+material = ExtResource("velvet")
+
+[node name="GrandHall" type="Node3D"]
+script = ExtResource("room")
+BalusterStarts = PackedVector3Array(-1.8250, 0.3488, -11.2500, 1.8250, 0.3488, -11.2500, -3.2700, 2.8400, -15.8000, 3.2700, 2.8400, -15.8000, -1.9250, 3.0488, -15.4500, -3.2750, 3.0488, -15.4500, -1.9200, 5.5400, -10.1000, -3.2000, 5.5400, -10.0300, 1.9250, 3.0488, -15.4500, 3.2750, 3.0488, -15.4500, 1.9200, 5.5400, -10.1000, 2.0500, 5.5400, -10.0300)
+BalusterEnds = PackedVector3Array(-1.8250, 2.8800, -15.5000, 1.8250, 2.8800, -15.5000, -3.2700, 2.8400, -17.9000, 3.2700, 2.8400, -17.9000, -1.9250, 5.5800, -11.2000, -3.2750, 5.5800, -11.2000, -1.9200, 5.5400, -11.1000, -2.0500, 5.5400, -10.0300, 1.9250, 5.5800, -11.2000, 3.2750, 5.5800, -11.2000, 1.9200, 5.5400, -11.1000, 3.2000, 5.5400, -10.0300)
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Newel_w" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -1.8300, 1.4500, -10.9800)
+light_color = Color(1.000, 0.750, 0.450, 1)
+light_energy = 0.500
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 3.000
+omni_attenuation = 1.2
+
+[node name="Newel_e" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 1.8300, 1.4500, -10.9800)
+light_color = Color(1.000, 0.750, 0.450, 1)
+light_energy = 0.500
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 3.000
+omni_attenuation = 1.2
+
+[node name="Lobby_Bulb" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 8.3000, 2.3000, -15.5000)
+light_color = Color(1.000, 0.780, 0.500, 1)
+light_energy = 1.400
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 5.000
+omni_attenuation = 1.2
+
+[node name="Pendant_Lantern" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 0.0000, 5.4250, -7.2000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 9.000
+light_size = 0.150
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+shadow_blur = 1.5
+omni_range = 14.000
+omni_attenuation = 1.2
+
+[node name="Pendant_t1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -1.9000, 5.2500, -5.3000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 3.500
+light_size = 0.150
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.000
+omni_attenuation = 1.2
+
+[node name="Pendant_t2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 1.9000, 5.2500, -5.3000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 3.500
+light_size = 0.150
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.000
+omni_attenuation = 1.2
+
+[node name="Pendant_t3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -1.9000, 5.2500, -9.1000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 3.500
+light_size = 0.150
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.000
+omni_attenuation = 1.2
+
+[node name="Pendant_t4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 1.9000, 5.2500, -9.1000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 3.500
+light_size = 0.150
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.000
+omni_attenuation = 1.2
+
+[node name="Pendant_Landing" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 0.0000, 5.9250, -16.8000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 5.000
+light_size = 0.150
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+shadow_blur = 1.5
+omni_range = 9.000
+omni_attenuation = 1.2
+
+[node name="Pendant_aisle_w_0" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.1000, 4.1375, -1.8000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 3.200
+light_size = 0.150
+light_volumetric_fog_energy = 0.00
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.500
+omni_attenuation = 1.2
+
+[node name="Pendant_aisle_w_7" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.1000, 4.1375, -9.0000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 3.200
+light_size = 0.150
+light_volumetric_fog_energy = 0.00
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.500
+omni_attenuation = 1.2
+
+[node name="Pendant_aisle_w_14" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.1000, 4.1375, -16.2000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 3.200
+light_size = 0.150
+light_volumetric_fog_energy = 0.00
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.500
+omni_attenuation = 1.2
+
+[node name="Pendant_aisle_e_0" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.1000, 4.1375, -1.8000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 3.200
+light_size = 0.150
+light_volumetric_fog_energy = 0.00
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.500
+omni_attenuation = 1.2
+
+[node name="Pendant_aisle_e_7" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.1000, 4.1375, -9.0000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 3.200
+light_size = 0.150
+light_volumetric_fog_energy = 0.00
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.500
+omni_attenuation = 1.2
+
+[node name="Pendant_aisle_e_14" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.1000, 4.1375, -16.2000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 3.200
+light_size = 0.150
+light_volumetric_fog_energy = 0.00
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.500
+omni_attenuation = 1.2
+
+[node name="Pendant_narthex_0" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 0.0000, 4.1375, -1.8000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 3.000
+light_size = 0.150
+light_volumetric_fog_energy = 0.00
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.000
+omni_attenuation = 1.2
+
+[node name="Sconce_w_7" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -6.0300, 2.3500, -7.2000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 0.600
+light_size = 0.080
+light_volumetric_fog_energy = 0.00
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 4.500
+omni_attenuation = 1.2
+
+[node name="Sconce_w_14" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -6.0300, 2.3500, -14.4000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 0.600
+light_size = 0.080
+light_volumetric_fog_energy = 0.00
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 4.500
+omni_attenuation = 1.2
+
+[node name="Sconce_e_7" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 6.0300, 2.3500, -7.2000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 0.600
+light_size = 0.080
+light_volumetric_fog_energy = 0.00
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 4.500
+omni_attenuation = 1.2
+
+[node name="Sconce_e_14" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 6.0300, 2.3500, -14.4000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 0.600
+light_size = 0.080
+light_volumetric_fog_energy = 0.00
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 4.500
+omni_attenuation = 1.2
+
+[node name="Fill_gallery_w_5" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.0000, 8.0000, -5.0000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 2.200
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.000
+omni_attenuation = 1.2
+
+[node name="Fill_gallery_w_13" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.0000, 8.0000, -13.0000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 2.200
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.000
+omni_attenuation = 1.2
+
+[node name="Fill_gallery_e_5" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.0000, 8.0000, -5.0000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 2.200
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.000
+omni_attenuation = 1.2
+
+[node name="Fill_gallery_e_13" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.0000, 8.0000, -13.0000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 2.200
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.000
+omni_attenuation = 1.2
+
+[node name="Fill_ceiling_4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 0.0000, 8.0000, -4.0000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 2.000
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.500
+omni_attenuation = 1.2
+
+[node name="Fill_ceiling_13" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 0.0000, 8.0000, -13.0000)
+light_color = Color(1.000, 0.880, 0.720, 1)
+light_energy = 2.000
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.500
+omni_attenuation = 1.2
+
+[node name="Window_Dusk" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 0.0000, 5.5000, -17.4000)
+light_color = Color(0.450, 0.550, 0.850, 1)
+light_energy = 0.350
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.20
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 9.000
+omni_attenuation = 1.2
+
+[node name="PropSlots" type="Node3D" parent="."]
+
+[node name="PropSlot_cairene_lantern_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -1.8300, 1.2200, -10.9800)
+gizmo_extents = 0.15
+metadata/kit_prop = "cairene_lantern"
+
+[node name="Prop" parent="PropSlots/PropSlot_cairene_lantern_01" instance=ExtResource("prop_cairene_lantern")]
+
+[node name="PropSlot_cairene_lantern_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 1.8300, 1.2200, -10.9800)
+gizmo_extents = 0.15
+metadata/kit_prop = "cairene_lantern"
+
+[node name="Prop" parent="PropSlots/PropSlot_cairene_lantern_02" instance=ExtResource("prop_cairene_lantern")]
+
+[node name="PropSlot_serving_trolley_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, 8.9000, 0.0000, -14.8500)
+gizmo_extents = 0.15
+metadata/kit_prop = "serving_trolley"
+
+[node name="Prop" parent="PropSlots/PropSlot_serving_trolley_01" instance=ExtResource("prop_serving_trolley")]
+
+[node name="PropSlot_crystal_glass_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -1.6879, 0.7620, -5.5121)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_01" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -2.1121, 0.7620, -5.5121)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_02" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_03" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -2.1121, 0.7620, -5.0879)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_03" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_04" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -1.6879, 0.7620, -5.0879)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_04" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_05" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 2.1121, 0.7620, -5.5121)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_05" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_06" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 1.6879, 0.7620, -5.5121)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_06" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_07" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 1.6879, 0.7620, -5.0879)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_07" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_08" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 2.1121, 0.7620, -5.0879)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_08" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_09" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -1.6879, 0.7620, -9.3121)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_09" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_10" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -2.1121, 0.7620, -9.3121)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_10" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_11" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -2.1121, 0.7620, -8.8879)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_11" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_12" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -1.6879, 0.7620, -8.8879)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_12" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_13" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 2.1121, 0.7620, -9.3121)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_13" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_14" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 1.6879, 0.7620, -9.3121)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_14" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_15" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 1.6879, 0.7620, -8.8879)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_15" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_16" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 2.1121, 0.7620, -8.8879)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_16" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_17" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.2700, 0.9240, -8.2000)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_17" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_18" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.2700, 0.9240, -8.5000)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_18" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_19" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.2700, 0.9240, -8.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_19" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_20" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.2700, 0.9240, -9.2000)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_20" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_21" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.2700, 0.9240, -9.5000)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_21" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_crystal_glass_22" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.2700, 0.9240, -9.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "crystal_glass"
+
+[node name="Prop" parent="PropSlots/PropSlot_crystal_glass_22" instance=ExtResource("prop_crystal_glass")]
+
+[node name="PropSlot_serving_trolley_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, 6.2000, 0.0000, -7.2500)
+gizmo_extents = 0.15
+metadata/kit_prop = "serving_trolley"
+
+[node name="Prop" parent="PropSlots/PropSlot_serving_trolley_02" instance=ExtResource("prop_serving_trolley")]
+
+[node name="PropSlot_gramophone_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, -6.1000, 0.0000, -3.2000)
+gizmo_extents = 0.15
+metadata/kit_prop = "gramophone"
+
+[node name="Prop" parent="PropSlots/PropSlot_gramophone_01" instance=ExtResource("prop_gramophone")]
+
+[node name="PropSlot_marble_side_table_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, -6.1000, 0.0000, -0.4000)
+gizmo_extents = 0.15
+metadata/kit_prop = "marble_side_table"
+
+[node name="Prop" parent="PropSlots/PropSlot_marble_side_table_01" instance=ExtResource("prop_marble_side_table")]
+
+[node name="PropSlot_rotary_telephone_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.3714, 0.0000, 0.9285, -0.0000, 1.0000, -0.0000, -0.9285, 0.0000, 0.3714, -6.1000, 0.6450, -0.4000)
+gizmo_extents = 0.15
+metadata/kit_prop = "rotary_telephone"
+
+[node name="Prop" parent="PropSlots/PropSlot_rotary_telephone_01" instance=ExtResource("prop_rotary_telephone")]
+
+[node name="PropSlot_book_stack_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -5.1500, 0.4440, -1.9500)
+gizmo_extents = 0.15
+metadata/kit_prop = "book_stack"
+
+[node name="Prop" parent="PropSlots/PropSlot_book_stack_01" instance=ExtResource("prop_book_stack")]
+
+[node name="PropSlot_caged_pendant_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.7000, -0.0000, -0.0000, 0.0000, 1.7000, -0.0000, 0.0000, 0.0000, 1.7000, 0.0000, 6.7000, -7.2000)
+gizmo_extents = 0.15
+metadata/kit_prop = "caged_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_caged_pendant_01" instance=ExtResource("prop_caged_pendant")]
+
+[node name="PropSlot_caged_pendant_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -1.9000, 6.0000, -5.3000)
+gizmo_extents = 0.15
+metadata/kit_prop = "caged_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_caged_pendant_02" instance=ExtResource("prop_caged_pendant")]
+
+[node name="PropSlot_caged_pendant_03" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 1.9000, 6.0000, -5.3000)
+gizmo_extents = 0.15
+metadata/kit_prop = "caged_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_caged_pendant_03" instance=ExtResource("prop_caged_pendant")]
+
+[node name="PropSlot_caged_pendant_04" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -1.9000, 6.0000, -9.1000)
+gizmo_extents = 0.15
+metadata/kit_prop = "caged_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_caged_pendant_04" instance=ExtResource("prop_caged_pendant")]
+
+[node name="PropSlot_caged_pendant_05" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 1.9000, 6.0000, -9.1000)
+gizmo_extents = 0.15
+metadata/kit_prop = "caged_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_caged_pendant_05" instance=ExtResource("prop_caged_pendant")]
+
+[node name="PropSlot_caged_pendant_06" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.3000, -0.0000, -0.0000, 0.0000, 1.3000, -0.0000, 0.0000, 0.0000, 1.3000, 0.0000, 6.9000, -16.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "caged_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_caged_pendant_06" instance=ExtResource("prop_caged_pendant")]
+
+[node name="PropSlot_caged_pendant_07" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.7500, -0.0000, -0.0000, 0.0000, 0.7500, -0.0000, 0.0000, 0.0000, 0.7500, -5.1000, 4.7000, -1.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "caged_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_caged_pendant_07" instance=ExtResource("prop_caged_pendant")]
+
+[node name="PropSlot_caged_pendant_08" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.7500, -0.0000, -0.0000, 0.0000, 0.7500, -0.0000, 0.0000, 0.0000, 0.7500, -5.1000, 4.7000, -5.4000)
+gizmo_extents = 0.15
+metadata/kit_prop = "caged_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_caged_pendant_08" instance=ExtResource("prop_caged_pendant")]
+
+[node name="PropSlot_caged_pendant_09" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.7500, -0.0000, -0.0000, 0.0000, 0.7500, -0.0000, 0.0000, 0.0000, 0.7500, -5.1000, 4.7000, -9.0000)
+gizmo_extents = 0.15
+metadata/kit_prop = "caged_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_caged_pendant_09" instance=ExtResource("prop_caged_pendant")]
+
+[node name="PropSlot_caged_pendant_10" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.7500, -0.0000, -0.0000, 0.0000, 0.7500, -0.0000, 0.0000, 0.0000, 0.7500, -5.1000, 4.7000, -12.6000)
+gizmo_extents = 0.15
+metadata/kit_prop = "caged_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_caged_pendant_10" instance=ExtResource("prop_caged_pendant")]
+
+[node name="PropSlot_caged_pendant_11" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.7500, -0.0000, -0.0000, 0.0000, 0.7500, -0.0000, 0.0000, 0.0000, 0.7500, -5.1000, 4.7000, -16.2000)
+gizmo_extents = 0.15
+metadata/kit_prop = "caged_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_caged_pendant_11" instance=ExtResource("prop_caged_pendant")]
+
+[node name="PropSlot_caged_pendant_12" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.7500, -0.0000, -0.0000, 0.0000, 0.7500, -0.0000, 0.0000, 0.0000, 0.7500, 5.1000, 4.7000, -1.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "caged_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_caged_pendant_12" instance=ExtResource("prop_caged_pendant")]
+
+[node name="PropSlot_caged_pendant_13" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.7500, -0.0000, -0.0000, 0.0000, 0.7500, -0.0000, 0.0000, 0.0000, 0.7500, 5.1000, 4.7000, -5.4000)
+gizmo_extents = 0.15
+metadata/kit_prop = "caged_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_caged_pendant_13" instance=ExtResource("prop_caged_pendant")]
+
+[node name="PropSlot_caged_pendant_14" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.7500, -0.0000, -0.0000, 0.0000, 0.7500, -0.0000, 0.0000, 0.0000, 0.7500, 5.1000, 4.7000, -9.0000)
+gizmo_extents = 0.15
+metadata/kit_prop = "caged_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_caged_pendant_14" instance=ExtResource("prop_caged_pendant")]
+
+[node name="PropSlot_caged_pendant_15" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.7500, -0.0000, -0.0000, 0.0000, 0.7500, -0.0000, 0.0000, 0.0000, 0.7500, 5.1000, 4.7000, -12.6000)
+gizmo_extents = 0.15
+metadata/kit_prop = "caged_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_caged_pendant_15" instance=ExtResource("prop_caged_pendant")]
+
+[node name="PropSlot_caged_pendant_16" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.7500, -0.0000, -0.0000, 0.0000, 0.7500, -0.0000, 0.0000, 0.0000, 0.7500, 5.1000, 4.7000, -16.2000)
+gizmo_extents = 0.15
+metadata/kit_prop = "caged_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_caged_pendant_16" instance=ExtResource("prop_caged_pendant")]
+
+[node name="PropSlot_caged_pendant_17" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.7500, -0.0000, -0.0000, 0.0000, 0.7500, -0.0000, 0.0000, 0.0000, 0.7500, -2.2500, 4.7000, -1.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "caged_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_caged_pendant_17" instance=ExtResource("prop_caged_pendant")]
+
+[node name="PropSlot_caged_pendant_18" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.7500, -0.0000, -0.0000, 0.0000, 0.7500, -0.0000, 0.0000, 0.0000, 0.7500, 0.0000, 4.7000, -1.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "caged_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_caged_pendant_18" instance=ExtResource("prop_caged_pendant")]
+
+[node name="PropSlot_caged_pendant_19" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.7500, -0.0000, -0.0000, 0.0000, 0.7500, -0.0000, 0.0000, 0.0000, 0.7500, 2.2500, 4.7000, -1.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "caged_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_caged_pendant_19" instance=ExtResource("prop_caged_pendant")]
+
+[node name="PropSlot_milk_glass_sconce_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, 1.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -0.0000, -6.3800, 2.2000, -3.6000)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_01" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_milk_glass_sconce_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, 1.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -0.0000, -6.3800, 2.2000, -7.2000)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_02" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_milk_glass_sconce_03" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, 1.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -0.0000, -6.3800, 2.2000, -10.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_03" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_milk_glass_sconce_04" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, 1.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -0.0000, -6.3800, 2.2000, -14.4000)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_04" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_milk_glass_sconce_05" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, 1.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -0.0000, -6.3800, 7.1500, -3.6000)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_05" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_milk_glass_sconce_06" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, 1.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -0.0000, -6.3800, 7.1500, -7.2000)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_06" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_milk_glass_sconce_07" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, 1.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -0.0000, -6.3800, 7.1500, -10.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_07" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_milk_glass_sconce_08" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, 1.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -0.0000, -6.3800, 7.1500, -14.4000)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_08" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_milk_glass_sconce_09" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, -1.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -0.0000, 6.3800, 2.2000, -3.6000)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_09" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_milk_glass_sconce_10" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, -1.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -0.0000, 6.3800, 2.2000, -7.2000)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_10" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_milk_glass_sconce_11" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, -1.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -0.0000, 6.3800, 2.2000, -10.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_11" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_milk_glass_sconce_12" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, -1.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -0.0000, 6.3800, 2.2000, -14.4000)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_12" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_milk_glass_sconce_13" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, -1.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -0.0000, 6.3800, 7.1500, -3.6000)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_13" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_milk_glass_sconce_14" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, -1.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -0.0000, 6.3800, 7.1500, -7.2000)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_14" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_milk_glass_sconce_15" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, -1.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -0.0000, 6.3800, 7.1500, -10.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_15" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_milk_glass_sconce_16" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, -1.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -0.0000, 6.3800, 7.1500, -14.4000)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_16" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_milk_glass_sconce_17" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, -1.0000, -1.7000, 2.2000, -0.0000)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_17" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_milk_glass_sconce_18" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, -1.0000, 1.7000, 2.2000, -0.0000)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_18" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_station_clock_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, 0.0000, 5.2800, -3.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "station_clock"
+
+[node name="Prop" parent="PropSlots/PropSlot_station_clock_01" instance=ExtResource("prop_station_clock")]
+
+[node name="PropSlot_rubber_plant_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -1.7500, 0.0000, -0.5000)
+gizmo_extents = 0.15
+metadata/kit_prop = "rubber_plant"
+
+[node name="Prop" parent="PropSlots/PropSlot_rubber_plant_01" instance=ExtResource("prop_rubber_plant")]
+
+[node name="PropSlot_rubber_plant_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 1.7500, 0.0000, -0.5000)
+gizmo_extents = 0.15
+metadata/kit_prop = "rubber_plant"
+
+[node name="Prop" parent="PropSlots/PropSlot_rubber_plant_02" instance=ExtResource("prop_rubber_plant")]
+
+[node name="PropSlot_rubber_plant_03" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -6.0000, 0.0000, -17.4500)
+gizmo_extents = 0.15
+metadata/kit_prop = "rubber_plant"
+
+[node name="Prop" parent="PropSlots/PropSlot_rubber_plant_03" instance=ExtResource("prop_rubber_plant")]
+
+[node name="PropSlot_rubber_plant_04" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.0000, 0.0000, -17.4500)
+gizmo_extents = 0.15
+metadata/kit_prop = "rubber_plant"
+
+[node name="Prop" parent="PropSlots/PropSlot_rubber_plant_04" instance=ExtResource("prop_rubber_plant")]
+
+[node name="PropSlot_rubber_plant_05" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -2.9500, 2.7000, -17.5500)
+gizmo_extents = 0.15
+metadata/kit_prop = "rubber_plant"
+
+[node name="Prop" parent="PropSlots/PropSlot_rubber_plant_05" instance=ExtResource("prop_rubber_plant")]
+
+[node name="PropSlot_rubber_plant_06" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 2.9500, 2.7000, -17.5500)
+gizmo_extents = 0.15
+metadata/kit_prop = "rubber_plant"
+
+[node name="Prop" parent="PropSlots/PropSlot_rubber_plant_06" instance=ExtResource("prop_rubber_plant")]
+
+[node name="PropSlot_luggage_cart_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.9578, 0.0000, 0.2873, 0.0000, 1.0000, -0.0000, -0.2873, 0.0000, -0.9578, 2.6500, 0.0000, -1.2500)
+gizmo_extents = 0.15
+metadata/kit_prop = "luggage_cart"
+
+[node name="Prop" parent="PropSlots/PropSlot_luggage_cart_01" instance=ExtResource("prop_luggage_cart")]
+
+[node name="PropSlot_suitcase_large_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, 3.0000, 0.0000, -0.3500)
+gizmo_extents = 0.15
+metadata/kit_prop = "suitcase_large"
+
+[node name="Prop" parent="PropSlots/PropSlot_suitcase_large_01" instance=ExtResource("prop_suitcase_large")]
+
+[node name="PropSlot_suitcase_medium_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.9806, 0.0000, -0.1961, 0.0000, 1.0000, -0.0000, 0.1961, -0.0000, -0.9806, 2.2500, 0.0000, -0.3500)
+gizmo_extents = 0.15
+metadata/kit_prop = "suitcase_medium"
+
+[node name="Prop" parent="PropSlots/PropSlot_suitcase_medium_01" instance=ExtResource("prop_suitcase_medium")]
+
+[node name="PropSlot_suitcase_small_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.2873, -0.0000, -0.9578, 0.0000, 1.0000, -0.0000, 0.9578, 0.0000, 0.2873, -4.5000, 0.0000, -3.2500)
+gizmo_extents = 0.15
+metadata/kit_prop = "suitcase_small"
+
+[node name="Prop" parent="PropSlots/PropSlot_suitcase_small_01" instance=ExtResource("prop_suitcase_small")]
+
+[node name="PropSlot_hat_stand_tarboosh_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -2.9000, 0.0000, -0.4500)
+gizmo_extents = 0.15
+metadata/kit_prop = "hat_stand_tarboosh"
+
+[node name="Prop" parent="PropSlots/PropSlot_hat_stand_tarboosh_01" instance=ExtResource("prop_hat_stand_tarboosh")]
+
+[node name="PropSlot_walking_cane_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -2.7500, 0.0000, -0.3000)
+gizmo_extents = 0.15
+metadata/kit_prop = "walking_cane"
+
+[node name="Prop" parent="PropSlots/PropSlot_walking_cane_01" instance=ExtResource("prop_walking_cane")]
+
+[node name="PropSlot_damask_runner_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -1.7500)
+gizmo_extents = 0.15
+metadata/kit_prop = "damask_runner"
+
+[node name="Prop" parent="PropSlots/PropSlot_damask_runner_01" instance=ExtResource("prop_damask_runner")]
+
+[node name="PropSlot_damask_runner_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -5.6000)
+gizmo_extents = 0.15
+metadata/kit_prop = "damask_runner"
+
+[node name="Prop" parent="PropSlots/PropSlot_damask_runner_02" instance=ExtResource("prop_damask_runner")]
+
+[node name="PropSlot_damask_runner_03" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -8.8500)
+gizmo_extents = 0.15
+metadata/kit_prop = "damask_runner"
+
+[node name="Prop" parent="PropSlots/PropSlot_damask_runner_03" instance=ExtResource("prop_damask_runner")]
+
+[node name="PropSlot_damask_runner_04" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -5.1000, 0.0000, -5.4000)
+gizmo_extents = 0.15
+metadata/kit_prop = "damask_runner"
+
+[node name="Prop" parent="PropSlots/PropSlot_damask_runner_04" instance=ExtResource("prop_damask_runner")]
+
+[node name="PropSlot_damask_runner_05" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -5.1000, 0.0000, -9.0000)
+gizmo_extents = 0.15
+metadata/kit_prop = "damask_runner"
+
+[node name="Prop" parent="PropSlots/PropSlot_damask_runner_05" instance=ExtResource("prop_damask_runner")]
+
+[node name="PropSlot_damask_runner_06" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -5.1000, 0.0000, -12.6000)
+gizmo_extents = 0.15
+metadata/kit_prop = "damask_runner"
+
+[node name="Prop" parent="PropSlots/PropSlot_damask_runner_06" instance=ExtResource("prop_damask_runner")]
+
+[node name="PropSlot_gilded_frame_cairo_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, -6.4800, 2.2000, -9.0000)
+gizmo_extents = 0.15
+metadata/kit_prop = "gilded_frame_cairo"
+
+[node name="Prop" parent="PropSlots/PropSlot_gilded_frame_cairo_01" instance=ExtResource("prop_gilded_frame_cairo")]
+
+[node name="PropSlot_gilded_frame_nile_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, -6.4800, 2.2000, -16.2000)
+gizmo_extents = 0.15
+metadata/kit_prop = "gilded_frame_nile"
+
+[node name="Prop" parent="PropSlots/PropSlot_gilded_frame_nile_01" instance=ExtResource("prop_gilded_frame_nile")]
+
+[node name="PropSlot_gilded_frame_nile_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, 6.4800, 2.2500, -9.0000)
+gizmo_extents = 0.15
+metadata/kit_prop = "gilded_frame_nile"
+
+[node name="Prop" parent="PropSlots/PropSlot_gilded_frame_nile_02" instance=ExtResource("prop_gilded_frame_nile")]
+
+[node name="PropSlot_gilded_frame_cairo_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, 6.4800, 2.2000, -1.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "gilded_frame_cairo"
+
+[node name="Prop" parent="PropSlots/PropSlot_gilded_frame_cairo_02" instance=ExtResource("prop_gilded_frame_cairo")]
+
+[node name="PropSlot_gilded_frame_cairo_03" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, -6.4800, 2.3500, -1.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "gilded_frame_cairo"
+
+[node name="Prop" parent="PropSlots/PropSlot_gilded_frame_cairo_03" instance=ExtResource("prop_gilded_frame_cairo")]
+
+[node name="PropSlot_gilded_frame_cairo_04" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, -6.4800, 6.9500, -1.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "gilded_frame_cairo"
+
+[node name="Prop" parent="PropSlots/PropSlot_gilded_frame_cairo_04" instance=ExtResource("prop_gilded_frame_cairo")]
+
+[node name="PropSlot_gilded_frame_nile_03" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, 6.4800, 6.9500, -1.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "gilded_frame_nile"
+
+[node name="Prop" parent="PropSlots/PropSlot_gilded_frame_nile_03" instance=ExtResource("prop_gilded_frame_nile")]
+
+[node name="PropSlot_gilded_frame_nile_04" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, -6.4800, 6.9500, -5.4000)
+gizmo_extents = 0.15
+metadata/kit_prop = "gilded_frame_nile"
+
+[node name="Prop" parent="PropSlots/PropSlot_gilded_frame_nile_04" instance=ExtResource("prop_gilded_frame_nile")]
+
+[node name="PropSlot_gilded_frame_cairo_05" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, 6.4800, 6.9500, -5.4000)
+gizmo_extents = 0.15
+metadata/kit_prop = "gilded_frame_cairo"
+
+[node name="Prop" parent="PropSlots/PropSlot_gilded_frame_cairo_05" instance=ExtResource("prop_gilded_frame_cairo")]
+
+[node name="PropSlot_gilded_frame_cairo_06" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, -6.4800, 6.9500, -12.6000)
+gizmo_extents = 0.15
+metadata/kit_prop = "gilded_frame_cairo"
+
+[node name="Prop" parent="PropSlots/PropSlot_gilded_frame_cairo_06" instance=ExtResource("prop_gilded_frame_cairo")]
+
+[node name="PropSlot_gilded_frame_nile_05" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, 6.4800, 6.9500, -12.6000)
+gizmo_extents = 0.15
+metadata/kit_prop = "gilded_frame_nile"
+
+[node name="Prop" parent="PropSlots/PropSlot_gilded_frame_nile_05" instance=ExtResource("prop_gilded_frame_nile")]
+
+[node name="PropSlot_gilded_frame_cairo_07" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, 6.4800, 6.9500, -16.2000)
+gizmo_extents = 0.15
+metadata/kit_prop = "gilded_frame_cairo"
+
+[node name="Prop" parent="PropSlots/PropSlot_gilded_frame_cairo_07" instance=ExtResource("prop_gilded_frame_cairo")]
+
+[node name="PropSlot_mashrabiya_panel_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, -2.4000, 5.9000, -0.0200)
+gizmo_extents = 0.15
+metadata/kit_prop = "mashrabiya_panel"
+
+[node name="Prop" parent="PropSlots/PropSlot_mashrabiya_panel_01" instance=ExtResource("prop_mashrabiya_panel")]
+
+[node name="PropSlot_mashrabiya_panel_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, 2.4000, 5.9000, -0.0200)
+gizmo_extents = 0.15
+metadata/kit_prop = "mashrabiya_panel"
+
+[node name="Prop" parent="PropSlots/PropSlot_mashrabiya_panel_02" instance=ExtResource("prop_mashrabiya_panel")]
+
+[node name="Prologue" type="Node3D" parent="."]
+
+[node name="NpcSeat_t1_a" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.7071, 0.0000, 0.7071, 0.0000, 1.0000, -0.0000, -0.7071, 0.0000, -0.7071, -1.3767, 0.4500, -5.8233)
+gizmo_extents = 0.3
+
+[node name="NpcSeat_t1_b" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.7071, 0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, -0.0000, -0.7071, -2.4233, 0.4500, -5.8233)
+gizmo_extents = 0.3
+
+[node name="NpcSeat_t1_c" type="Marker3D" parent="Prologue"]
+transform = Transform3D(0.7071, -0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, 0.0000, 0.7071, -2.4233, 0.4500, -4.7767)
+gizmo_extents = 0.3
+
+[node name="NpcSeat_t1_d" type="Marker3D" parent="Prologue"]
+transform = Transform3D(0.7071, 0.0000, 0.7071, -0.0000, 1.0000, -0.0000, -0.7071, 0.0000, 0.7071, -1.3767, 0.4500, -4.7767)
+gizmo_extents = 0.3
+
+[node name="NpcSeat_t2_a" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.7071, 0.0000, 0.7071, 0.0000, 1.0000, -0.0000, -0.7071, 0.0000, -0.7071, 2.4233, 0.4500, -5.8233)
+gizmo_extents = 0.3
+
+[node name="NpcSeat_t2_b" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.7071, 0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, -0.0000, -0.7071, 1.3767, 0.4500, -5.8233)
+gizmo_extents = 0.3
+
+[node name="NpcSeat_t2_c" type="Marker3D" parent="Prologue"]
+transform = Transform3D(0.7071, -0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, 0.0000, 0.7071, 1.3767, 0.4500, -4.7767)
+gizmo_extents = 0.3
+
+[node name="NpcSeat_t2_d" type="Marker3D" parent="Prologue"]
+transform = Transform3D(0.7071, 0.0000, 0.7071, -0.0000, 1.0000, -0.0000, -0.7071, 0.0000, 0.7071, 2.4233, 0.4500, -4.7767)
+gizmo_extents = 0.3
+
+[node name="NpcSeat_t3_a" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.7071, 0.0000, 0.7071, 0.0000, 1.0000, -0.0000, -0.7071, 0.0000, -0.7071, -1.3767, 0.4500, -9.6233)
+gizmo_extents = 0.3
+
+[node name="NpcSeat_t3_b" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.7071, 0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, -0.0000, -0.7071, -2.4233, 0.4500, -9.6233)
+gizmo_extents = 0.3
+
+[node name="NpcSeat_t3_c" type="Marker3D" parent="Prologue"]
+transform = Transform3D(0.7071, -0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, 0.0000, 0.7071, -2.4233, 0.4500, -8.5767)
+gizmo_extents = 0.3
+
+[node name="NpcSeat_t3_d" type="Marker3D" parent="Prologue"]
+transform = Transform3D(0.7071, 0.0000, 0.7071, -0.0000, 1.0000, -0.0000, -0.7071, 0.0000, 0.7071, -1.3767, 0.4500, -8.5767)
+gizmo_extents = 0.3
+
+[node name="NpcSeat_t4_a" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.7071, 0.0000, 0.7071, 0.0000, 1.0000, -0.0000, -0.7071, 0.0000, -0.7071, 2.4233, 0.4500, -9.6233)
+gizmo_extents = 0.3
+
+[node name="NpcSeat_t4_b" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.7071, 0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, -0.0000, -0.7071, 1.3767, 0.4500, -9.6233)
+gizmo_extents = 0.3
+
+[node name="NpcSeat_t4_c" type="Marker3D" parent="Prologue"]
+transform = Transform3D(0.7071, -0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, 0.0000, 0.7071, 1.3767, 0.4500, -8.5767)
+gizmo_extents = 0.3
+
+[node name="NpcSeat_t4_d" type="Marker3D" parent="Prologue"]
+transform = Transform3D(0.7071, 0.0000, 0.7071, -0.0000, 1.0000, -0.0000, -0.7071, 0.0000, 0.7071, 2.4233, 0.4500, -8.5767)
+gizmo_extents = 0.3
+
+[node name="NpcStand_buffet_a" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, 5.3500, 0.0000, -8.2500)
+gizmo_extents = 0.3
+
+[node name="NpcStand_buffet_b" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, 5.2000, 0.0000, -9.0000)
+gizmo_extents = 0.3
+
+[node name="NpcStand_buffet_c" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, 5.3500, 0.0000, -9.7500)
+gizmo_extents = 0.3
+
+[node name="NpcStand_buffet_d" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, 5.5500, 0.0000, -10.4500)
+gizmo_extents = 0.3
+
+[node name="PlayerStart_prologue" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, 8.4000, 0.0000, -15.6000)
+gizmo_extents = 0.3
+
+[node name="FillerSpot_lounge_a" type="Marker3D" parent="Prologue"]
+transform = Transform3D(0.0000, -0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, 0.0000, 0.0000, -6.0000, 0.4500, -1.3000)
+gizmo_extents = 0.3
+
+[node name="FillerSpot_lounge_b" type="Marker3D" parent="Prologue"]
+transform = Transform3D(0.0000, -0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, 0.0000, 0.0000, -6.0000, 0.4500, -2.3000)
+gizmo_extents = 0.3
+
+[node name="FillerSpot_lounge_c" type="Marker3D" parent="Prologue"]
+transform = Transform3D(0.3420, 0.0000, 0.9397, -0.0000, 1.0000, -0.0000, -0.9397, 0.0000, 0.3420, -4.3500, 0.4500, -0.8500)
+gizmo_extents = 0.3
+
+[node name="FillerSpot_lounge_d" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.3420, 0.0000, 0.9397, 0.0000, 1.0000, -0.0000, -0.9397, 0.0000, -0.3420, -4.3500, 0.4500, -2.7500)
+gizmo_extents = 0.3
+
+[node name="Anchors" type="Node3D" parent="."]
+
+[node name="NpcSpot_hall_lounge" type="Marker3D" parent="Anchors"]
+transform = Transform3D(-0.9578, 0.0000, 0.2873, 0.0000, 1.0000, -0.0000, -0.2873, 0.0000, -0.9578, -5.0000, 0.0000, -4.3000)
+gizmo_extents = 0.3
+
+[node name="FillerSpot_hall_01" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -3.9500, 0.0000, -6.2000)
+gizmo_extents = 0.3
+
+[node name="FillerSpot_hall_02" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -3.9500, 0.0000, -8.4000)
+gizmo_extents = 0.3
+
+[node name="FillerSpot_hall_03" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, 3.9500, 0.0000, -6.0000)
+gizmo_extents = 0.3
+
+[node name="FillerSpot_hall_04" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -6.0000, 0.0000, -7.9000)
+gizmo_extents = 0.3
+
+[node name="FillerSpot_hall_05" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -6.0000, 0.0000, -10.1000)
+gizmo_extents = 0.3
+
+[node name="FillerSpot_hall_06" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -6.0000, 0.0000, -13.8000)
+gizmo_extents = 0.3
+
+[node name="FillerSpot_hall_07" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, -2.6000, 0.0000, -10.4000)
+gizmo_extents = 0.3
+
+[node name="FillerSpot_hall_08" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, 2.6000, 0.0000, -10.4000)
+gizmo_extents = 0.3
+
+[node name="FillerSpot_hall_09" type="Marker3D" parent="Prologue"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -2.3000, 0.0000, -2.9000)
+gizmo_extents = 0.3
+
+[node name="FillerSpot_hall_10" type="Marker3D" parent="Prologue"]
+transform = Transform3D(-0.8944, 0.0000, -0.4472, 0.0000, 1.0000, -0.0000, 0.4472, -0.0000, -0.8944, -5.6000, 0.0000, -17.3000)
+gizmo_extents = 0.3
+
+[node name="NpcSpot_hall_narthex" type="Marker3D" parent="Anchors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -2.2000)
+gizmo_extents = 0.3
+
+[node name="NpcSpot_hall_stair_foot" type="Marker3D" parent="Anchors"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, 0.0000, 0.0000, -10.3000)
+gizmo_extents = 0.3
+
+[node name="NpcSpot_hall_landing" type="Marker3D" parent="Anchors"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, 0.0000, 2.7000, -17.2000)
+gizmo_extents = 0.3
+
+[node name="NpcSpot_hall_gallery_west" type="Marker3D" parent="Anchors"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -4.0000, 5.4000, -6.5000)
+gizmo_extents = 0.3
+
+[node name="NpcSpot_hall_gallery_east" type="Marker3D" parent="Anchors"]
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, 4.0000, 5.4000, -13.5000)
+gizmo_extents = 0.3
+
+[node name="NpcSpot_hall_gallery_south" type="Marker3D" parent="Anchors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 5.4000, -3.0000)
+gizmo_extents = 0.3
+
+[node name="Entry_hall_from_vestibule" type="Marker3D" parent="Anchors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.7000)
+gizmo_extents = 0.3
+
+[node name="Entry_hall_from_library" type="Marker3D" parent="Anchors"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -5.8000, 0.0000, -5.4000)
+gizmo_extents = 0.3
+
+[node name="Entry_hall_from_service" type="Marker3D" parent="Anchors"]
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, 5.9000, 0.0000, -15.6000)
+gizmo_extents = 0.3
+
+[node name="Entry_hall_from_landing" type="Marker3D" parent="Anchors"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -5.8000, 5.4000, -9.0000)
+gizmo_extents = 0.3
+
+[node name="Entry_hall_stair_head_west" type="Marker3D" parent="Anchors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -2.7000, 5.4000, -10.5000)
+gizmo_extents = 0.3
+
+[node name="Entry_hall_stair_head_east" type="Marker3D" parent="Anchors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 2.7000, 5.4000, -10.5000)
+gizmo_extents = 0.3
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="Door_hall_library" type="Marker3D" parent="Doors"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -6.7500, 0.0000, -5.4000)
+gizmo_extents = 0.3
+metadata/cells = "hall|library"
+metadata/lockable = true
+metadata/locked = false
+metadata/open = true
+metadata/width = 1.8
+
+[node name="Door_hall_service" type="Marker3D" parent="Doors"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, 6.7500, 0.0000, -15.6000)
+gizmo_extents = 0.3
+metadata/cells = "hall|hall"
+metadata/lockable = true
+metadata/locked = false
+metadata/open = true
+metadata/width = 1.4
+
+[node name="Door_vestibule_hall" type="Marker3D" parent="Doors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.2500)
+gizmo_extents = 0.3
+metadata/cells = "entrance|hall"
+metadata/lockable = true
+metadata/locked = true
+metadata/open = false
+metadata/width = 2.2
+
+[node name="Door_hall_terrace_w" type="Marker3D" parent="Doors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -5.0000, 0.0000, -18.2500)
+gizmo_extents = 0.3
+metadata/cells = "hall|outside"
+metadata/lockable = true
+metadata/locked = true
+metadata/open = false
+metadata/width = 1.6
+
+[node name="Door_hall_terrace_e" type="Marker3D" parent="Doors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 5.0000, 0.0000, -18.2500)
+gizmo_extents = 0.3
+metadata/cells = "hall|outside"
+metadata/lockable = true
+metadata/locked = true
+metadata/open = false
+metadata/width = 1.6
+
+[node name="Door_hall_salon" type="Marker3D" parent="Doors"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, 6.7500, 0.0000, -5.4000)
+gizmo_extents = 0.3
+metadata/cells = "hall|east"
+metadata/lockable = true
+metadata/locked = true
+metadata/open = false
+metadata/width = 1.8
+
+[node name="Door_hall_dining" type="Marker3D" parent="Doors"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, 6.7500, 0.0000, -12.6000)
+gizmo_extents = 0.3
+metadata/cells = "hall|east"
+metadata/lockable = true
+metadata/locked = true
+metadata/open = false
+metadata/width = 1.8
+
+[node name="Door_hall_smoking" type="Marker3D" parent="Doors"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -6.7500, 0.0000, -12.6000)
+gizmo_extents = 0.3
+metadata/cells = "hall|west"
+metadata/lockable = true
+metadata/locked = true
+metadata/open = false
+metadata/width = 1.3
+
+[node name="Door_lobby_servery" type="Marker3D" parent="Doors"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, 9.8500, 0.0000, -15.6000)
+gizmo_extents = 0.3
+metadata/cells = "hall|service"
+metadata/lockable = true
+metadata/locked = true
+metadata/open = false
+metadata/width = 1.0
+
+[node name="Door_gallery_landing" type="Marker3D" parent="Doors"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -6.7500, 5.4000, -9.0000)
+gizmo_extents = 0.3
+metadata/cells = "hall|upper"
+metadata/lockable = true
+metadata/locked = false
+metadata/open = true
+metadata/width = 1.2
+
+[node name="Door_gallery_east_corridor" type="Marker3D" parent="Doors"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, 6.7500, 5.4000, -9.0000)
+gizmo_extents = 0.3
+metadata/cells = "hall|upper"
+metadata/lockable = true
+metadata/locked = true
+metadata/open = false
+metadata/width = 1.2
+
+[node name="Door_gallery_south_landing" type="Marker3D" parent="Doors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 5.4000, 0.2500)
+gizmo_extents = 0.3
+metadata/cells = "hall|upper"
+metadata/lockable = true
+metadata/locked = true
+metadata/open = false
+metadata/width = 1.4
+
+[node name="Occluders" type="Node3D" parent="."]
+
+[node name="Occluder00" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -6.7500, 4.5000, -2.2000)
+occluder = SubResource("occ_0")
+
+[node name="Occluder01" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -6.7500, 4.5000, -7.3500)
+occluder = SubResource("occ_1")
+
+[node name="Occluder02" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -6.7500, 4.5000, -13.8500)
+occluder = SubResource("occ_2")
+
+[node name="Occluder03" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -6.7500, 6.4000, -5.4000)
+occluder = SubResource("occ_3")
+
+[node name="Occluder04" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -6.7500, 2.6500, -9.0000)
+occluder = SubResource("occ_4")
+
+[node name="Occluder05" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.7500, 4.5000, -7.4000)
+occluder = SubResource("occ_5")
+
+[node name="Occluder06" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.7500, 4.5000, -17.2000)
+occluder = SubResource("occ_6")
+
+[node name="Occluder07" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.7500, 5.9000, -15.6000)
+occluder = SubResource("occ_7")
+
+[node name="Occluder08" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 4.5000, 0.2500)
+occluder = SubResource("occ_8")
+
+[node name="OverhearZone_group1" type="Area3D" parent="Prologue"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -1.9000, 0.0000, -5.3000)
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Prologue/OverhearZone_group1"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 1.2000, 0.0000)
+shape = SubResource("zone_0")
+
+[node name="OverhearZone_group2" type="Area3D" parent="Prologue"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 1.9000, 0.0000, -5.3000)
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Prologue/OverhearZone_group2"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 1.2000, 0.0000)
+shape = SubResource("zone_1")
+
+[node name="OverhearZone_group3" type="Area3D" parent="Prologue"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -1.9000, 0.0000, -9.1000)
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Prologue/OverhearZone_group3"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 1.2000, 0.0000)
+shape = SubResource("zone_2")
+
+[node name="OverhearZone_group4" type="Area3D" parent="Prologue"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 1.9000, 0.0000, -9.1000)
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Prologue/OverhearZone_group4"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 1.2000, 0.0000)
+shape = SubResource("zone_3")
+
+[node name="OverhearZone_group5" type="Area3D" parent="Prologue"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 5.3000, 0.0000, -9.0000)
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Prologue/OverhearZone_group5"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 1.2000, 0.0000)
+shape = SubResource("zone_4")
+
+[node name="PrologueExit" type="Area3D" parent="Prologue"]
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+
+[node name="Shape1" type="CollisionShape3D" parent="Prologue/PrologueExit"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -2.6250, 6.5000, -10.5500)
+shape = SubResource("area_PrologueExit_0")
+
+[node name="Shape2" type="CollisionShape3D" parent="Prologue/PrologueExit"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 2.6250, 6.5000, -10.5500)
+shape = SubResource("area_PrologueExit_1")
+
+[node name="PrologueStairGate" type="StaticBody3D" parent="Prologue"]
+transform = Transform3D(1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -10.8500)
+collision_layer = 2
+collision_mask = 0
+metadata/opens_when = "prologue_overheard"
+
+[node name="Blocker" type="CollisionShape3D" parent="Prologue/PrologueStairGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("gate_box_0")
+
+[node name="Post0" type="MeshInstance3D" parent="Prologue/PrologueStairGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.600, 0.475, 0)
+mesh = SubResource("gate_post_0")
+
+[node name="Foot0" type="MeshInstance3D" parent="Prologue/PrologueStairGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.600, 0.025, 0)
+mesh = SubResource("gate_foot_0")
+
+[node name="Knob0" type="MeshInstance3D" parent="Prologue/PrologueStairGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.600, 0.97, 0)
+mesh = SubResource("gate_knob_0")
+
+[node name="Post1" type="MeshInstance3D" parent="Prologue/PrologueStairGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.600, 0.475, 0)
+mesh = SubResource("gate_post_0")
+
+[node name="Foot1" type="MeshInstance3D" parent="Prologue/PrologueStairGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.600, 0.025, 0)
+mesh = SubResource("gate_foot_0")
+
+[node name="Knob1" type="MeshInstance3D" parent="Prologue/PrologueStairGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.600, 0.97, 0)
+mesh = SubResource("gate_knob_0")
+
+[node name="Rope0" type="MeshInstance3D" parent="Prologue/PrologueStairGate"]
+transform = Transform3D(-0.1392, -0.9903, 0, 0.9903, -0.1392, 0, 0, 0, 1, -0.800, 0.818, 0)
+mesh = SubResource("gate_rope_0")
+
+[node name="Rope1" type="MeshInstance3D" parent="Prologue/PrologueStairGate"]
+transform = Transform3D(0.1392, -0.9903, 0, 0.9903, 0.1392, 0, 0, 0, 1, 0.800, 0.818, 0)
+mesh = SubResource("gate_rope_0")

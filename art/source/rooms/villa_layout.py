@@ -1,0 +1,202 @@
+"""The Sabri villa: ground floor and upper floor.
+
+Single source of truth for the plan drawing (make_villa_plan.py) and the room builders
+(build_*.py). Plain Python, no Blender imports.
+
+Coordinates: metres, X east, Y north, Z up (Blender). Godot gets (x, z, -y).
+The street is to the south; the garden, terrace and the Nile are to the north.
+Rectangles are interior faces of walls: (x0, y0, x1, y1). Upper-floor rooms stand on +5.40.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+UPPER_Z = 5.4  # upper floor level (hall galleries, landing, corridor, office)
+
+
+@dataclass(frozen=True)
+class Room:
+    key: str
+    name: str
+    rect: tuple[float, float, float, float]
+    height: float
+    built: bool
+    cell: str  # streaming cell
+    level: int = 0
+    note: str = ""
+
+    @property
+    def z(self) -> float:
+        return UPPER_Z if self.level == 1 else 0.0
+
+
+@dataclass(frozen=True)
+class Door:
+    key: str
+    a: str  # room keys; "outside" for the exterior
+    b: str
+    at: tuple[float, float]  # centre of the opening, on the wall centreline
+    axis: str  # "x": the wall runs along X (door faces N/S); "y": the wall runs along Y
+    width: float
+    height: float
+    kind: str = "door"  # door | double | glazed | jib | arch | window-door | swing
+    lockable: bool = True
+    open: bool = False
+    level: int = 0
+
+
+@dataclass(frozen=True)
+class Stair:
+    key: str
+    name: str
+    rect: tuple[float, float, float, float]
+    z0: float
+    z1: float
+    built: bool
+    route: str  # public | service
+
+
+ROOMS: list[Room] = [
+    Room("grand_hall", "Grand hall", (-6.5, 0.0, 6.5, 18.0), 9.0, True, "hall",
+         note="Double-height hub, imperial stair, U-shaped gallery at +5.4; prologue reception"),
+    Room("service_lobby", "Service lobby", (7.0, 14.4, 9.6, 16.6), 3.2, True, "hall",
+         note="Swing door from the servery; the waitress starts here"),
+    Room("library", "Library", (-17.5, 0.5, -7.0, 9.5), 5.0, True, "library"),
+    Room("smoking", "Smoking room", (-13.5, 10.0, -7.0, 16.0), 4.6, False, "west"),
+    Room("garden_room", "Garden room", (-17.5, 10.0, -13.8, 16.0), 4.6, False, "west"),
+    Room("vestibule", "Vestibule", (-3.0, -5.0, 3.0, -0.5), 4.6, False, "entrance"),
+    Room("cloakroom", "Cloakroom", (-6.5, -5.0, -3.5, -0.5), 4.0, False, "entrance"),
+    Room("porter", "Porter and telephone", (3.5, -5.0, 6.5, -0.5), 4.0, False, "entrance"),
+    Room("salon", "Salon", (7.0, 0.5, 16.5, 8.0), 5.0, False, "east"),
+    Room("dining", "Dining room", (7.0, 8.5, 16.5, 13.9), 5.0, False, "east"),
+    Room("servery", "Servery passage", (10.1, 14.4, 17.0, 16.6), 3.2, False, "service"),
+    Room("service_passage", "Service passage", (7.0, -2.4, 17.0, -1.0), 3.2, False, "service"),
+    Room("service_corridor", "Service corridor", (17.0, -2.4, 18.6, 16.6), 3.2, False, "service"),
+    Room("back_stair", "Back stairs", (19.1, 3.5, 22.0, 8.0), 3.2, False, "service"),
+    Room("pantry", "Pantry", (19.1, 8.5, 22.0, 12.0), 3.2, False, "service"),
+    Room("kitchen", "Kitchen", (19.1, 12.5, 26.0, 16.6), 3.6, False, "service"),
+    Room("service_yard", "Service entrance", (19.1, -2.4, 22.0, 3.0), 3.2, False, "service"),
+]
+
+UPPER: list[Room] = [
+    Room("gallery_west", "West gallery", (-6.5, 0.0, -3.5, 18.0), 3.6, True, "hall", 1),
+    Room("gallery_east", "East gallery", (3.5, 0.0, 6.5, 18.0), 3.6, True, "hall", 1),
+    Room("gallery_south", "South gallery", (-3.5, 0.0, 3.5, 3.6), 3.6, True, "hall", 1),
+    Room("upper_landing", "West landing", (-10.0, 5.8, -7.0, 9.8), 3.4, True, "upper", 1),
+    Room("upper_corridor", "Bedroom corridor", (-17.5, 7.8, -10.0, 9.8), 3.4, True, "upper", 1),
+    Room("office", "Office", (-13.5, 10.3, -7.0, 16.0), 4.2, True, "office", 1,
+         note="The concessionaire's private study, over the smoking room"),
+    Room("secretary", "Secretary's room", (-17.5, 10.3, -13.8, 16.0), 4.2, False, "office", 1),
+    Room("master_bedroom", "Master bedroom", (-17.5, 0.5, -10.5, 7.3), 3.4, False, "upper", 1),
+    Room("dressing", "Dressing room", (-10.0, 0.5, -7.0, 5.3), 3.4, False, "upper", 1),
+    Room("upper_east", "Bedroom corridor (east)", (7.0, 7.8, 18.6, 9.8), 3.4, False, "upper", 1),
+    Room("bedrooms_east", "Guest bedrooms", (7.0, 0.5, 18.6, 7.3), 3.4, False, "upper", 1),
+    Room("upper_south", "Upper sitting landing", (-3.0, -5.0, 3.0, -0.5), 3.4, False, "upper", 1),
+]
+
+# The terrace is an L wrapping the north side; the hall's stair bay projects into it.
+TERRACE = [(-17.8, 16.6), (-7.0, 16.6), (-7.0, 18.5), (7.0, 18.5), (7.0, 17.1), (18.9, 17.1),
+           (18.9, 23.5), (-17.8, 23.5)]
+
+DOORS: list[Door] = [
+    # Ground floor, built and open.
+    Door("hall_library", "grand_hall", "library", (-6.75, 5.4), "y", 1.8, 3.2, "double", open=True),
+    Door("hall_service", "grand_hall", "service_lobby", (6.75, 15.6), "y", 1.4, 2.6, "swing", open=True),
+    # Gates to future ground-floor spaces: closed and locked for now.
+    Door("vestibule_hall", "vestibule", "grand_hall", (0.0, -0.25), "x", 2.2, 3.4, "glazed"),
+    Door("hall_terrace_w", "grand_hall", "outside", (-5.0, 18.25), "x", 1.6, 3.0, "glazed"),
+    Door("hall_terrace_e", "grand_hall", "outside", (5.0, 18.25), "x", 1.6, 3.0, "glazed"),
+    Door("hall_salon", "grand_hall", "salon", (6.75, 5.4), "y", 1.8, 3.2, "double"),
+    Door("hall_dining", "grand_hall", "dining", (6.75, 12.6), "y", 1.8, 3.2, "double"),
+    Door("hall_smoking", "grand_hall", "smoking", (-6.75, 12.6), "y", 1.3, 2.9, "door"),
+    Door("library_smoking", "library", "smoking", (-9.5, 9.75), "x", 1.1, 2.6, "door"),
+    Door("library_garden_room", "library", "garden_room", (-15.9, 9.75), "x", 0.9, 2.3, "jib"),
+    Door("lobby_servery", "service_lobby", "servery", (9.85, 15.6), "y", 1.0, 2.4, "swing"),
+    Door("smoking_terrace", "smoking", "outside", (-10.25, 16.3), "x", 1.4, 2.9, "glazed"),
+    Door("garden_room_garden", "garden_room", "outside", (-17.8, 13.0), "y", 1.0, 2.6, "glazed"),
+    Door("front", "outside", "vestibule", (0.0, -5.3), "x", 1.8, 3.4, "double"),
+    Door("vestibule_cloak", "vestibule", "cloakroom", (-3.25, -2.75), "y", 0.9, 2.5, "door", lockable=False),
+    Door("vestibule_porter", "vestibule", "porter", (3.25, -2.75), "y", 0.9, 2.5, "door", lockable=False),
+    Door("porter_passage", "porter", "service_passage", (6.75, -1.7), "y", 0.9, 2.4, "door"),
+    Door("passage_corridor", "service_passage", "service_corridor", (17.0, -1.7), "y", 1.0, 2.4, "arch",
+         lockable=False),
+    Door("salon_dining", "salon", "dining", (11.75, 8.25), "x", 2.4, 3.2, "double", lockable=False),
+    Door("dining_corridor", "dining", "service_corridor", (16.75, 11.0), "y", 0.9, 2.4, "swing"),
+    Door("servery_corridor", "servery", "service_corridor", (17.0, 15.5), "y", 1.2, 2.4, "arch", lockable=False),
+    Door("corridor_yard", "service_corridor", "service_yard", (18.85, 0.3), "y", 1.0, 2.4, "arch",
+         lockable=False),
+    Door("corridor_backstair", "service_corridor", "back_stair", (18.85, 5.7), "y", 1.0, 2.4, "arch",
+         lockable=False),
+    Door("corridor_pantry", "service_corridor", "pantry", (18.85, 10.2), "y", 1.0, 2.4, "door", lockable=False),
+    Door("corridor_kitchen", "service_corridor", "kitchen", (18.85, 14.5), "y", 1.2, 2.4, "door", lockable=False),
+    Door("yard_outside", "service_yard", "outside", (20.5, -2.65), "x", 1.2, 2.4, "door"),
+    Door("corridor_terrace", "service_corridor", "outside", (17.8, 16.85), "x", 1.0, 2.4, "door"),
+    # Upper floor, built and open.
+    Door("gallery_landing", "grand_hall", "upper_landing", (-6.75, 9.0), "y", 1.2, 2.8, "double", open=True,
+         level=1),
+    Door("landing_office", "upper_landing", "office", (-8.5, 10.05), "x", 1.2, 2.7, "door", open=True, level=1),
+    # Upper floor gates.
+    Door("corridor_secretary", "upper_corridor", "secretary", (-15.6, 10.05), "x", 0.9, 2.5, "door", level=1),
+    Door("office_secretary", "office", "secretary", (-13.65, 13.2), "y", 0.9, 2.5, "door", level=1),
+    Door("office_balcony", "office", "outside", (-12.2, 16.25), "x", 1.1, 2.9, "window-door", level=1),
+    Door("corridor_master", "upper_corridor", "master_bedroom", (-14.0, 7.55), "x", 1.1, 2.6, "door", level=1),
+    Door("landing_dressing", "upper_landing", "dressing", (-8.5, 5.55), "x", 0.9, 2.5, "door", level=1),
+    Door("gallery_east_corridor", "grand_hall", "upper_east", (6.75, 9.0), "y", 1.2, 2.8, "double", level=1),
+    Door("gallery_south_landing", "grand_hall", "upper_south", (0.0, -0.25), "x", 1.4, 2.7, "double", level=1),
+]
+
+STAIRS: list[Stair] = [
+    Stair("main_centre", "Main stair, centre flight", (-1.8, 11.1, 1.8, 15.6), 0.0, 2.7, True, "public"),
+    Stair("main_landing", "Main stair, landing", (-3.3, 15.6, 3.3, 18.0), 2.7, 2.7, True, "public"),
+    Stair("main_west", "Main stair, west return", (-3.25, 11.1, -1.95, 15.6), 2.7, UPPER_Z, True, "public"),
+    Stair("main_east", "Main stair, east return", (1.95, 11.1, 3.25, 15.6), 2.7, UPPER_Z, True, "public"),
+    Stair("back", "Back stairs (service, to the bedroom floor and cellar)", (19.3, 3.7, 21.8, 7.8), 0.0, UPPER_Z,
+          False, "service"),
+]
+
+# Chapter 1 prologue: a dinner reception in the grand hall.
+PROLOGUE_TABLES = {  # key: (centre, seats)
+    "t1": ((-1.9, 5.3), 4),
+    "t2": ((1.9, 5.3), 4),
+    "t3": ((-1.9, 9.1), 4),
+    "t4": ((1.9, 9.1), 4),
+}
+PROLOGUE_BUFFET = (6.05, 9.0)  # sideboard against the east aisle wall, standing group in front
+PROLOGUE_START = (8.4, 15.6)  # in the service lobby, facing the hall
+PROLOGUE_GATE_Y = 10.85  # velvet rope across the foot of the stair
+
+SIGHT_LINES = [
+    ((-12.0, 5.4), (12.0, 5.4), "Library - hall - salon enfilade"),
+    ((0.0, -4.0), (0.0, 17.5), "Front door to the stair window"),
+    ((8.4, 15.6), (-6.0, 15.6), "Service door across the stair foot"),
+]
+
+STREAMING_CELLS = {
+    "hall": "Grand hall, its galleries and stair, service lobby",
+    "library": "Library",
+    "upper": "West landing and bedroom corridor (+ bedrooms later)",
+    "office": "Office (+ secretary's room later)",
+    "west": "Smoking room and garden room",
+    "entrance": "Vestibule, cloakroom, porter",
+    "east": "Salon and dining room",
+    "service": "Service wing",
+    "outside": "Terrace and garden",
+}
+
+
+def room(key: str) -> Room:
+    for r in ROOMS + UPPER:
+        if r.key == key:
+            return r
+    raise KeyError(key)
+
+
+def doors_of(key: str, level: int | None = None) -> list[Door]:
+    return [d for d in DOORS if key in (d.a, d.b) and (level is None or d.level == level)]
+
+
+def cell_of(key: str) -> str:
+    if key == "outside":
+        return "outside"
+    return room(key).cell

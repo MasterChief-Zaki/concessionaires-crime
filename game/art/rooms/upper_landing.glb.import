@@ -1,0 +1,128 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://dkqctsrxti444"
+path="res://.godot/imported/upper_landing.glb-6decd6a962e0cc7d4fe83ca01c5baf07.scn"
+
+[deps]
+
+source_file="res://art/rooms/upper_landing.glb"
+dest_files=["res://.godot/imported/upper_landing.glb-6decd6a962e0cc7d4fe83ca01c5baf07.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=2
+meshes/lightmap_texel_size=0.25
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=false
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"M_BackdropGarden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_BackdropGarden.tres",
+"use_external/path": "res://art/rooms/materials/M_BackdropGarden.tres"
+},
+"M_Brass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Brass.tres",
+"use_external/path": "res://art/rooms/materials/M_Brass.tres"
+},
+"M_Damask": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Damask.tres",
+"use_external/path": "res://art/rooms/materials/M_Damask.tres"
+},
+"M_Gilt": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Gilt.tres",
+"use_external/path": "res://art/rooms/materials/M_Gilt.tres"
+},
+"M_GiltFrieze": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_GiltFrieze.tres",
+"use_external/path": "res://art/rooms/materials/M_GiltFrieze.tres"
+},
+"M_Glass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Glass.tres",
+"use_external/path": "res://art/rooms/materials/M_Glass.tres"
+},
+"M_GlassFrosted": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_GlassFrosted.tres",
+"use_external/path": "res://art/rooms/materials/M_GlassFrosted.tres"
+},
+"M_Iron": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Iron.tres",
+"use_external/path": "res://art/rooms/materials/M_Iron.tres"
+},
+"M_MarbleWhite": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_MarbleWhite.tres",
+"use_external/path": "res://art/rooms/materials/M_MarbleWhite.tres"
+},
+"M_Mashrabiya": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Mashrabiya.tres",
+"use_external/path": "res://art/rooms/materials/M_Mashrabiya.tres"
+},
+"M_Parquet": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Parquet.tres",
+"use_external/path": "res://art/rooms/materials/M_Parquet.tres"
+},
+"M_Plaster": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Plaster.tres",
+"use_external/path": "res://art/rooms/materials/M_Plaster.tres"
+},
+"M_Upholstery": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Upholstery.tres",
+"use_external/path": "res://art/rooms/materials/M_Upholstery.tres"
+},
+"M_Void": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Void.tres",
+"use_external/path": "res://art/rooms/materials/M_Void.tres"
+},
+"M_Wood": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Wood.tres",
+"use_external/path": "res://art/rooms/materials/M_Wood.tres"
+},
+"M_WoodWarm": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_WoodWarm.tres",
+"use_external/path": "res://art/rooms/materials/M_WoodWarm.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=0
+gltf/texture_map_mode=0

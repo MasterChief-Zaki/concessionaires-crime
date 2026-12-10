@@ -1,0 +1,342 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="PackedScene" path="res://art/rooms/office.glb" id="model"]
+
+[ext_resource type="Script" path="res://levels/villa/scripts/VillaRoom.cs" id="room"]
+
+[ext_resource type="PackedScene" path="res://art/props/rotary_telephone/rotary_telephone.tscn" id="prop_rotary_telephone"]
+
+[ext_resource type="PackedScene" path="res://art/props/book_stack/book_stack.tscn" id="prop_book_stack"]
+
+[ext_resource type="PackedScene" path="res://art/props/tobacco_pouch/tobacco_pouch.tscn" id="prop_tobacco_pouch"]
+
+[ext_resource type="PackedScene" path="res://art/props/briar_pipe/briar_pipe.tscn" id="prop_briar_pipe"]
+
+[ext_resource type="PackedScene" path="res://art/props/milk_glass_sconce/milk_glass_sconce.glb" id="prop_milk_glass_sconce"]
+
+[ext_resource type="PackedScene" path="res://art/props/hat_stand_tarboosh/hat_stand_tarboosh.tscn" id="prop_hat_stand_tarboosh"]
+
+[ext_resource type="PackedScene" path="res://art/props/walking_cane/walking_cane.tscn" id="prop_walking_cane"]
+
+[ext_resource type="PackedScene" path="res://art/props/rubber_plant/rubber_plant.tscn" id="prop_rubber_plant"]
+
+[sub_resource type="BoxOccluder3D" id="occ_0"]
+size = Vector3(0.4000, 4.2000, 5.7000)
+
+[sub_resource type="BoxOccluder3D" id="occ_1"]
+size = Vector3(4.3000, 4.2000, 0.4000)
+
+[sub_resource type="BoxOccluder3D" id="occ_2"]
+size = Vector3(0.4000, 4.2000, 4.6000)
+
+[node name="Office" type="Node3D"]
+script = ExtResource("room")
+BookRowStarts = PackedVector3Array(-13.1300, 6.2900, -15.6200, -13.1300, 6.2900, -14.7700, -13.1300, 6.7200, -15.6200, -13.1300, 6.7200, -14.7700, -13.1300, 7.1500, -15.6200, -13.1300, 7.1500, -14.7700, -13.1300, 7.5800, -15.6200, -13.1300, 7.5800, -14.7700)
+BookRowEnds = PackedVector3Array(-13.1300, 6.2900, -14.8300, -13.1300, 6.2900, -13.9800, -13.1300, 6.7200, -14.8300, -13.1300, 6.7200, -13.9800, -13.1300, 7.1500, -14.8300, -13.1300, 7.1500, -13.9800, -13.1300, 7.5800, -14.8300, -13.1300, 7.5800, -13.9800)
+BookRowOutward = PackedVector3Array(1.0000, 0.0000, -0.0000, 1.0000, 0.0000, -0.0000, 1.0000, 0.0000, -0.0000, 1.0000, 0.0000, -0.0000, 1.0000, 0.0000, -0.0000, 1.0000, 0.0000, -0.0000, 1.0000, 0.0000, -0.0000, 1.0000, 0.0000, -0.0000)
+BookRowHeights = PackedFloat32Array(0.380, 0.380, 0.380, 0.380, 0.380, 0.380, 0.380, 0.380)
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Lamp_desk" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -10.8700, 6.4440, -14.1300)
+light_color = Color(1.000, 0.820, 0.550, 1)
+light_energy = 0.800
+light_size = 0.030
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 2.800
+omni_attenuation = 1.2
+
+[node name="MapLight_nile" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(0.8575, 0.0000, -0.5145, 0.5145, 0.0000, 0.8575, 0.0000, -1.0000, -0.0000, -7.3500, 8.2750, -11.2500)
+light_color = Color(1.000, 0.840, 0.620, 1)
+light_energy = 0.500
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+spot_range = 2.000
+spot_angle = 45.00
+spot_attenuation = 1.2
+
+[node name="MapLight_canal" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, -0.5145, 0.8575, 0.0000, -0.8575, -0.5145, -11.7500, 8.1500, -10.6500)
+light_color = Color(1.000, 0.840, 0.620, 1)
+light_energy = 0.500
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+spot_range = 2.000
+spot_angle = 45.00
+spot_attenuation = 1.2
+
+[node name="MapLight_delta" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(0.8575, 0.0000, 0.5145, -0.5145, -0.0000, 0.8575, 0.0000, -1.0000, -0.0000, -13.1500, 8.3000, -11.6000)
+light_color = Color(1.000, 0.840, 0.620, 1)
+light_energy = 0.500
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+spot_range = 2.000
+spot_angle = 45.00
+spot_attenuation = 1.2
+
+[node name="Fan_bowl" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -10.2500, 8.5500, -13.2000)
+light_color = Color(1.000, 0.840, 0.620, 1)
+light_energy = 2.000
+light_size = 0.120
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+shadow_blur = 1.5
+omni_range = 6.500
+omni_attenuation = 1.2
+
+[node name="Fill_office" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -10.2500, 8.8000, -11.3000)
+light_color = Color(1.000, 0.840, 0.620, 1)
+light_energy = 0.900
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 5.500
+omni_attenuation = 1.2
+
+[node name="Moon_Nile" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 0.8762, 0.4819, 0.0000, 0.4819, -0.8762, -10.6000, 10.0000, -20.0000)
+light_color = Color(0.550, 0.650, 0.950, 1)
+light_energy = 2.400
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+shadow_blur = 1.5
+spot_range = 12.000
+spot_angle = 34.00
+spot_attenuation = 1.2
+
+[node name="Sconce_office_1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -7.3200, 7.5500, -13.6000)
+light_color = Color(1.000, 0.840, 0.620, 1)
+light_energy = 0.500
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 3.500
+omni_attenuation = 1.2
+
+[node name="PropSlots" type="Node3D" parent="."]
+
+[node name="PropSlot_rotary_telephone_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.9578, -0.0000, -0.2873, 0.0000, 1.0000, -0.0000, 0.2873, 0.0000, 0.9578, -9.6300, 6.1840, -13.7500)
+gizmo_extents = 0.15
+metadata/kit_prop = "rotary_telephone"
+
+[node name="Prop" parent="PropSlots/PropSlot_rotary_telephone_01" instance=ExtResource("prop_rotary_telephone")]
+
+[node name="PropSlot_book_stack_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, -7.3700, 6.7500, -10.9000)
+gizmo_extents = 0.15
+metadata/kit_prop = "book_stack"
+
+[node name="Prop" parent="PropSlots/PropSlot_book_stack_01" instance=ExtResource("prop_book_stack")]
+
+[node name="PropSlot_tobacco_pouch_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -7.3200, 6.7500, -11.9000)
+gizmo_extents = 0.15
+metadata/kit_prop = "tobacco_pouch"
+
+[node name="Prop" parent="PropSlots/PropSlot_tobacco_pouch_01" instance=ExtResource("prop_tobacco_pouch")]
+
+[node name="PropSlot_briar_pipe_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.3714, 0.0000, 0.9285, -0.0000, 1.0000, -0.0000, -0.9285, 0.0000, 0.3714, -7.3400, 6.7500, -12.0500)
+gizmo_extents = 0.15
+metadata/kit_prop = "briar_pipe"
+
+[node name="Prop" parent="PropSlots/PropSlot_briar_pipe_01" instance=ExtResource("prop_briar_pipe")]
+
+[node name="PropSlot_milk_glass_sconce_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -7.0200, 7.4000, -13.6000)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_01" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_hat_stand_tarboosh_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -9.5500, 5.4000, -10.7000)
+gizmo_extents = 0.15
+metadata/kit_prop = "hat_stand_tarboosh"
+
+[node name="Prop" parent="PropSlots/PropSlot_hat_stand_tarboosh_01" instance=ExtResource("prop_hat_stand_tarboosh")]
+
+[node name="PropSlot_walking_cane_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -9.7500, 5.4000, -10.6000)
+gizmo_extents = 0.15
+metadata/kit_prop = "walking_cane"
+
+[node name="Prop" parent="PropSlots/PropSlot_walking_cane_01" instance=ExtResource("prop_walking_cane")]
+
+[node name="PropSlot_rubber_plant_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -7.4500, 5.4000, -15.5500)
+gizmo_extents = 0.15
+metadata/kit_prop = "rubber_plant"
+
+[node name="Prop" parent="PropSlots/PropSlot_rubber_plant_01" instance=ExtResource("prop_rubber_plant")]
+
+[node name="PropSlot_rug_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, -10.2500, 5.4000, -13.4000)
+gizmo_extents = 0.15
+metadata/kit_prop = "rug"
+metadata/kit_missing = true
+
+[node name="Placeholders" type="Node3D" parent="."]
+
+[node name="Placeholder_office_desk_ledger" type="Marker3D" parent="Placeholders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -10.2500, 6.1940, -14.0000)
+gizmo_extents = 0.3
+metadata/needs = "ledger page contents (texture ledger_diff is ruled and blank)"
+
+[node name="Placeholder_office_desk_papers" type="Marker3D" parent="Placeholders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -10.3500, 6.1840, -13.7500)
+gizmo_extents = 0.3
+metadata/needs = "documents or correspondence on the desk, if the story needs any (none placed)"
+
+[node name="Placeholder_office_safe_door" type="Marker3D" parent="Placeholders"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -12.7300, 6.1000, -10.8500)
+gizmo_extents = 0.3
+metadata/needs = "safe maker's name and monogram (texture safe_door_diff shows red placeholders)"
+
+[node name="Anchors" type="Node3D" parent="."]
+
+[node name="NpcSpot_office_safe" type="Marker3D" parent="Anchors"]
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, -12.1500, 5.4000, -10.8500)
+gizmo_extents = 0.3
+
+[node name="Placeholder_office_filing_labels" type="Marker3D" parent="Placeholders"]
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, -7.7000, 6.4000, -11.5500)
+gizmo_extents = 0.3
+metadata/needs = "drawer label cards (blank linen tabs now)"
+
+[node name="Placeholder_office_plan_chest" type="Marker3D" parent="Placeholders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -11.7500, 6.3000, -10.8000)
+gizmo_extents = 0.3
+metadata/needs = "what the rolled surveys and plan chest hold (rolls are blank props now)"
+
+[node name="Placeholder_office_ledger_spines" type="Marker3D" parent="Placeholders"]
+transform = Transform3D(0.0000, -0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, 0.0000, 0.0000, -13.1000, 7.0000, -14.8000)
+gizmo_extents = 0.3
+metadata/needs = "ledger spine labels, if any (spines are blank by design)"
+
+[node name="Placeholder_office_map_nile" type="Marker3D" parent="Placeholders"]
+transform = Transform3D(0.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -1.0000, 0.0000, 0.0000, -7.0500, 7.5500, -11.2500)
+gizmo_extents = 0.3
+metadata/needs = "title, legend and any place names for the framed nile map (texture map_nile_diff)"
+
+[node name="Placeholder_office_map_canal" type="Marker3D" parent="Placeholders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -11.7500, 7.4500, -10.3500)
+gizmo_extents = 0.3
+metadata/needs = "title, legend and any place names for the framed canal map (texture map_canal_diff)"
+
+[node name="Placeholder_office_map_delta" type="Marker3D" parent="Placeholders"]
+transform = Transform3D(0.0000, -0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, 0.0000, 0.0000, -13.4500, 7.4500, -11.6000)
+gizmo_extents = 0.3
+metadata/needs = "title, legend and any place names for the framed delta map (texture map_delta_diff)"
+
+[node name="NpcSpot_office_desk" type="Marker3D" parent="Anchors"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, -10.2500, 5.8500, -14.4500)
+gizmo_extents = 0.3
+metadata/seated = true
+
+[node name="NpcSpot_office_visitor_a" type="Marker3D" parent="Anchors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -10.8000, 5.8500, -13.0500)
+gizmo_extents = 0.3
+metadata/seated = true
+
+[node name="NpcSpot_office_visitor_b" type="Marker3D" parent="Anchors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -9.7000, 5.8500, -13.0500)
+gizmo_extents = 0.3
+metadata/seated = true
+
+[node name="NpcSpot_office_window" type="Marker3D" parent="Anchors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -9.4000, 5.4000, -15.3000)
+gizmo_extents = 0.3
+
+[node name="NpcSpot_office_hall_screen" type="Marker3D" parent="Anchors"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -7.6000, 5.4000, -15.5000)
+gizmo_extents = 0.3
+
+[node name="NpcSpot_office_filing" type="Marker3D" parent="Anchors"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -8.1000, 5.4000, -11.8000)
+gizmo_extents = 0.3
+
+[node name="NpcSpot_office_maps" type="Marker3D" parent="Anchors"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, -12.0000, 5.4000, -11.6000)
+gizmo_extents = 0.3
+
+[node name="Entry_office_from_landing" type="Marker3D" parent="Anchors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -8.5000, 5.4000, -10.9000)
+gizmo_extents = 0.3
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="Door_landing_office" type="Marker3D" parent="Doors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -8.5000, 5.4000, -10.0500)
+gizmo_extents = 0.3
+metadata/cells = "upper|office"
+metadata/lockable = true
+metadata/locked = false
+metadata/open = true
+metadata/width = 1.2
+
+[node name="Door_office_secretary" type="Marker3D" parent="Doors"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -13.6500, 5.4000, -13.2000)
+gizmo_extents = 0.3
+metadata/cells = "office|office"
+metadata/lockable = true
+metadata/locked = true
+metadata/open = false
+metadata/width = 0.9
+
+[node name="Door_office_balcony" type="Marker3D" parent="Doors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -12.2000, 5.4000, -16.2500)
+gizmo_extents = 0.3
+metadata/cells = "office|outside"
+metadata/lockable = true
+metadata/locked = true
+metadata/open = false
+metadata/width = 1.1
+
+[node name="Occluders" type="Node3D" parent="."]
+
+[node name="Occluder00" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -13.7500, 7.5000, -13.1500)
+occluder = SubResource("occ_0")
+
+[node name="Occluder01" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -11.3500, 7.5000, -10.0500)
+occluder = SubResource("occ_1")
+
+[node name="Occluder02" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -6.7500, 7.5000, -12.6000)
+occluder = SubResource("occ_2")
