@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/props/camel_sofa/camel_sofa.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Shape_body"]
+size = Vector3(1.8899, 1.0114, 0.9159)
+
+[node name="CamelSofa" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 0.5057, 0.0054)
+shape = SubResource("Shape_body")

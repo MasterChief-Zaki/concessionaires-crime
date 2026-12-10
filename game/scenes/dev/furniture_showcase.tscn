@@ -1,0 +1,219 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Debug/PropShowcase.cs" id="1_showcase"]
+[ext_resource type="PackedScene" path="res://art/props/bookcase_bay/bookcase_bay.tscn" id="2_bookcase_bay"]
+[ext_resource type="PackedScene" path="res://art/props/book_row_a/book_row_a.tscn" id="3_book_row_a"]
+[ext_resource type="PackedScene" path="res://art/props/book_row_b/book_row_b.tscn" id="4_book_row_b"]
+[ext_resource type="PackedScene" path="res://art/props/book_row_c/book_row_c.tscn" id="5_book_row_c"]
+[ext_resource type="PackedScene" path="res://art/props/buffet_sideboard/buffet_sideboard.tscn" id="6_buffet_sideboard"]
+[ext_resource type="PackedScene" path="res://art/props/camel_sofa/camel_sofa.tscn" id="7_camel_sofa"]
+[ext_resource type="PackedScene" path="res://art/props/bergere/bergere.tscn" id="8_bergere"]
+[ext_resource type="PackedScene" path="res://art/props/club_chair/club_chair.tscn" id="9_club_chair"]
+[ext_resource type="PackedScene" path="res://art/props/tea_table_marble/tea_table_marble.tscn" id="10_tea_table_marble"]
+[ext_resource type="PackedScene" path="res://art/props/low_table_inlaid/low_table_inlaid.tscn" id="11_low_table_inlaid"]
+[ext_resource type="PackedScene" path="res://art/props/dinner_table_clothed/dinner_table_clothed.tscn" id="12_dinner_table_clothed"]
+[ext_resource type="PackedScene" path="res://art/props/dinner_table_round/dinner_table_round.tscn" id="13_dinner_table_round"]
+[ext_resource type="PackedScene" path="res://art/props/library_table/library_table.tscn" id="14_library_table"]
+[ext_resource type="PackedScene" path="res://art/props/reading_table/reading_table.tscn" id="15_reading_table"]
+[ext_resource type="PackedScene" path="res://art/props/partners_desk/partners_desk.tscn" id="16_partners_desk"]
+[ext_resource type="PackedScene" path="res://art/props/desk_chair/desk_chair.tscn" id="17_desk_chair"]
+[ext_resource type="PackedScene" path="res://art/props/banker_lamp/banker_lamp.tscn" id="18_banker_lamp"]
+[ext_resource type="PackedScene" path="res://art/props/ballroom_chair/ballroom_chair.tscn" id="19_ballroom_chair"]
+[ext_resource type="PackedScene" path="res://art/props/side_chair/side_chair.tscn" id="20_side_chair"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.06, 0.05, 0.045, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.56, 0.5, 1)
+ambient_light_energy = 0.35
+tonemap_mode = 3
+tonemap_exposure = 1.05
+ssao_enabled = true
+ssao_radius = 0.5
+ssil_enabled = true
+glow_enabled = true
+glow_intensity = 0.4
+glow_hdr_threshold = 1.2
+
+[sub_resource type="StandardMaterial3D" id="Floor"]
+albedo_color = Color(0.2, 0.17, 0.15, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Wall"]
+albedo_color = Color(0.52, 0.46, 0.38, 1)
+roughness = 0.9
+
+[sub_resource type="PlaneMesh" id="FloorMesh"]
+material = SubResource("Floor")
+size = Vector2(22, 10)
+
+[sub_resource type="BoxMesh" id="WallMesh"]
+material = SubResource("Wall")
+size = Vector3(22, 5, 0.1)
+
+[node name="FurnitureShowcase" type="Node3D"]
+script = ExtResource("1_showcase")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 5, 0)
+light_color = Color(1, 0.9, 0.78, 1)
+light_energy = 1.1
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_max_distance = 30.0
+
+[node name="Fill" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, 0.25, -0.433, 0, 0.866, 0.5, 0.5, -0.433, 0.75, 0, 5, 0)
+light_color = Color(0.7, 0.78, 1, 1)
+light_energy = 0.25
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("FloorMesh")
+
+[node name="BackWall" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -4.05)
+mesh = SubResource("WallMesh")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9285, 0.3714, 0, -0.3714, 0.9285, -0.4, 4.2, 9.0)
+current = true
+fov = 55.0
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="BookcaseBay1" parent="Props" instance=ExtResource("2_bookcase_bay")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -8.6, 0.0, -4.0)
+
+[node name="Books1_1" parent="Props" instance=ExtResource("3_book_row_a")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -8.6, 0.94, -3.65)
+
+[node name="Books1_2" parent="Props" instance=ExtResource("4_book_row_b")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -8.6, 1.3399999999999999, -3.65)
+
+[node name="Books1_3" parent="Props" instance=ExtResource("5_book_row_c")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -8.6, 1.74, -3.65)
+
+[node name="Books1_4" parent="Props" instance=ExtResource("3_book_row_a")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -8.6, 2.14, -3.65)
+
+[node name="Books1_5" parent="Props" instance=ExtResource("4_book_row_b")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -8.6, 2.54, -3.65)
+
+[node name="Books1_6" parent="Props" instance=ExtResource("5_book_row_c")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -8.6, 2.94, -3.65)
+
+[node name="Books1_7" parent="Props" instance=ExtResource("3_book_row_a")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -8.6, 3.3400000000000003, -3.65)
+
+[node name="Books1_8" parent="Props" instance=ExtResource("4_book_row_b")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -8.6, 3.74, -3.65)
+
+[node name="BookcaseBay2" parent="Props" instance=ExtResource("2_bookcase_bay")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -7.68, 0.0, -4.0)
+
+[node name="Books2_1" parent="Props" instance=ExtResource("4_book_row_b")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -7.68, 0.94, -3.65)
+
+[node name="Books2_2" parent="Props" instance=ExtResource("5_book_row_c")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -7.68, 1.3399999999999999, -3.65)
+
+[node name="Books2_3" parent="Props" instance=ExtResource("3_book_row_a")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -7.68, 1.74, -3.65)
+
+[node name="Books2_4" parent="Props" instance=ExtResource("4_book_row_b")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -7.68, 2.14, -3.65)
+
+[node name="Books2_5" parent="Props" instance=ExtResource("5_book_row_c")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -7.68, 2.54, -3.65)
+
+[node name="Books2_6" parent="Props" instance=ExtResource("3_book_row_a")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -7.68, 2.94, -3.65)
+
+[node name="Books2_7" parent="Props" instance=ExtResource("4_book_row_b")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -7.68, 3.3400000000000003, -3.65)
+
+[node name="Books2_8" parent="Props" instance=ExtResource("5_book_row_c")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -7.68, 3.74, -3.65)
+
+[node name="BookcaseBay3" parent="Props" instance=ExtResource("2_bookcase_bay")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -6.76, 0.0, -4.0)
+
+[node name="Books3_1" parent="Props" instance=ExtResource("5_book_row_c")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -6.76, 0.94, -3.65)
+
+[node name="Books3_2" parent="Props" instance=ExtResource("3_book_row_a")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -6.76, 1.3399999999999999, -3.65)
+
+[node name="Books3_3" parent="Props" instance=ExtResource("4_book_row_b")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -6.76, 1.74, -3.65)
+
+[node name="Books3_4" parent="Props" instance=ExtResource("5_book_row_c")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -6.76, 2.14, -3.65)
+
+[node name="Books3_5" parent="Props" instance=ExtResource("3_book_row_a")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -6.76, 2.54, -3.65)
+
+[node name="Books3_6" parent="Props" instance=ExtResource("4_book_row_b")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -6.76, 2.94, -3.65)
+
+[node name="Books3_7" parent="Props" instance=ExtResource("5_book_row_c")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -6.76, 3.3400000000000003, -3.65)
+
+[node name="Books3_8" parent="Props" instance=ExtResource("3_book_row_a")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -6.76, 3.74, -3.65)
+
+[node name="BuffetSideboard" parent="Props" instance=ExtResource("6_buffet_sideboard")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -4.2, 0.0, -4.0)
+
+[node name="CamelSofa" parent="Props" instance=ExtResource("7_camel_sofa")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -0.9, 0.0, -3.4)
+
+[node name="Bergere" parent="Props" instance=ExtResource("8_bergere")]
+transform = Transform3D(0.9397, 0, -0.3420, 0, 1, 0, 0.3420, 0, 0.9397, 1.7, 0.0, -3.2)
+
+[node name="ClubChair" parent="Props" instance=ExtResource("9_club_chair")]
+transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, 3.6, 0.0, -3.2)
+
+[node name="TeaTableMarble" parent="Props" instance=ExtResource("10_tea_table_marble")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -0.9, 0.0, -2.2)
+
+[node name="LowTableInlaid" parent="Props" instance=ExtResource("11_low_table_inlaid")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 5.4, 0.0, -3.2)
+
+[node name="DinnerTableClothed" parent="Props" instance=ExtResource("12_dinner_table_clothed")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -6.2, 0.0, 0.2)
+
+[node name="DinnerTableRound" parent="Props" instance=ExtResource("13_dinner_table_round")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -3.4, 0.0, 0.2)
+
+[node name="LibraryTable" parent="Props" instance=ExtResource("14_library_table")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0.4, 0.0, 0.0)
+
+[node name="ReadingTable" parent="Props" instance=ExtResource("15_reading_table")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 4.6, 0.0, 0.0)
+
+[node name="PartnersDesk" parent="Props" instance=ExtResource("16_partners_desk")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 7.6, 0.0, -2.6)
+
+[node name="DeskChair" parent="Props" instance=ExtResource("17_desk_chair")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 7.6, 0.0, -3.55)
+
+[node name="BankerLamp" parent="Props" instance=ExtResource("18_banker_lamp")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0.9, 0.86, -0.2)
+
+[node name="BallroomChair" parent="Props" instance=ExtResource("19_ballroom_chair")]
+transform = Transform3D(-1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, -1.0000, -6.2, 0.0, 1.05)
+
+[node name="BallroomChair2" parent="Props" instance=ExtResource("19_ballroom_chair")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, -6.95, 0.0, 0.2)
+
+[node name="SideChair" parent="Props" instance=ExtResource("20_side_chair")]
+transform = Transform3D(-1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, -1.0000, 0.4, 0.0, 0.95)
+
+[node name="SideChair2" parent="Props" instance=ExtResource("20_side_chair")]
+transform = Transform3D(-1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, -1.0000, -0.4, 0.0, 0.95)

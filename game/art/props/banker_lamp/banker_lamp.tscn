@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/props/banker_lamp/banker_lamp.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/World/LampFlicker.cs" id="2_flicker"]
+
+[sub_resource type="BoxShape3D" id="Shape_body"]
+size = Vector3(0.3180, 0.3962, 0.1440)
+
+[node name="BankerLamp" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 0.1981, -0.0000)
+shape = SubResource("Shape_body")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 0.3000, 0.0200)
+light_color = Color(1.0, 0.82, 0.55, 1)
+light_energy = 0.7
+light_volumetric_fog_energy = 0.8
+light_size = 0.04
+shadow_enabled = false
+shadow_blur = 1.5
+omni_range = 2.6
+omni_attenuation = 1.4
+
+[node name="Flicker" type="Node" parent="."]
+script = ExtResource("2_flicker")
+Light = NodePath("../Light")
+GlowMesh = "Glow"
+Amount = 0.02
+Speed = 0.8
