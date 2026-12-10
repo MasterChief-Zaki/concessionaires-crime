@@ -1,0 +1,19 @@
+{
+  "npc": "gamal",
+  "questions": [
+    { "id": "tut.q.gamal.night", "answers": [ { "answer": "tut.a.gamal.night" } ] },
+    {
+      "id": "tut.q.gamal.quarrel",
+      "showIf": { "clue": "c.evidence.samir-1" },
+      "answers": [
+        { "when": { "clue": "c.evidence.samir-4" }, "answer": "tut.a.gamal.quarrel.cleared" },
+        { "answer": "tut.a.gamal.quarrel" }
+      ]
+    },
+    {
+      "id": "tut.q.gamal.samir",
+      "showIf": { "any": [ { "clue": "c.evidence.samir-2" }, { "clue": "c.evidence.samir-3" } ] },
+      "answers": [ { "answer": "tut.a.gamal.samir" } ]
+    }
+  ]
+}

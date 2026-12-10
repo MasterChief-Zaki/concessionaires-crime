@@ -1,0 +1,44 @@
+{
+  "npc": "samir",
+  "questions": [
+    {
+      "id": "tut.q.samir.night",
+      "answers": [
+        { "when": { "flag": "f.case.chain_complete" }, "answer": "tut.a.samir.night.cracked" },
+        { "answer": "tut.a.samir.night" }
+      ]
+    },
+    {
+      "id": "tut.q.samir.debt",
+      "showIf": { "clue": "c.evidence.samir-2" },
+      "answers": [
+        { "when": { "flag": "f.case.chain_complete" }, "answer": "tut.a.samir.debt.cracked" },
+        { "answer": "tut.a.samir.debt" }
+      ]
+    },
+    {
+      "id": "tut.q.samir.earring",
+      "showIf": { "clue": "c.evidence.samir-3" },
+      "answers": [
+        { "when": { "flag": "f.case.chain_complete" }, "answer": "tut.a.samir.earring.cracked" },
+        { "answer": "tut.a.samir.earring" }
+      ]
+    },
+    {
+      "id": "tut.q.samir.card",
+      "showIf": { "clue": "c.evidence.samir-5" },
+      "answers": [
+        { "when": { "flag": "f.case.chain_complete" }, "answer": "tut.a.samir.card.cracked" },
+        { "answer": "tut.a.samir.card" }
+      ]
+    },
+    {
+      "id": "tut.q.samir.cuff",
+      "showIf": { "clue": "c.evidence.samir-6" },
+      "answers": [
+        { "when": { "flag": "f.case.chain_complete" }, "answer": "tut.a.samir.cuff.cracked" },
+        { "answer": "tut.a.samir.cuff" }
+      ]
+    }
+  ]
+}

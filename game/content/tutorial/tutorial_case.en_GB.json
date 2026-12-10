@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "topic": "Game Development",
+  "locale": "en_GB",
+  "killerId": "samir",
+  "investigatorName": "Nour",
+  "ideas": [
+    {
+      "id": "game-loop",
+      "title": "The game loop",
+      "explanation": "A game runs as a loop. Many times a second it reads what the player is doing, updates the state of its world by its rules, and shows the result, then starts again. This constant cycle is what lets a game answer the player instead of playing out like a film.",
+      "rubric": "Names the three parts of each cycle (reading the player's input, updating the game's state, showing the result) and explains that the cycle repeats continuously, many times a second, so the game keeps responding.",
+      "misconceptions": [
+        "A game plays through once from start to finish, like a film.",
+        "The picture is drawn only when something changes.",
+        "The player's input is read only at the start."
+      ],
+      "difficulty": 1
+    },
+    {
+      "id": "feedback",
+      "title": "Player feedback",
+      "explanation": "Every action the player takes needs a clear, immediate response they can see or hear. Feedback tells the player that the action registered and what it did, so they understand the game and can decide what to do next.",
+      "rubric": "Explains that each action should get an immediate, perceptible response (a sound, a light, a movement) and why: without it the player cannot tell whether the action counted, and becomes confused or gives up.",
+      "misconceptions": [
+        "Feedback is decoration that can be added at the end.",
+        "If the game works correctly underneath, the player does not need to be told.",
+        "Feedback means a score shown when the game is over."
+      ],
+      "difficulty": 2
+    },
+    {
+      "id": "core-mechanic",
+      "title": "Core mechanic, goal and rules",
+      "explanation": "The core mechanic is the main action the player repeats. A goal gives that action a purpose, and rules limit how it may be used. Together they make the challenge: without a goal the action is aimless, and without rules the goal is trivial.",
+      "rubric": "Tells apart the core action, the goal and the rules, and explains how they depend on one another to create a challenge.",
+      "misconceptions": [
+        "The core mechanic is the story or the setting of the game.",
+        "Rules only make a game less fun.",
+        "The goal and the rules are the same thing."
+      ],
+      "difficulty": 3
+    },
+    {
+      "id": "teaching-level",
+      "title": "Level design that teaches without words",
+      "explanation": "A well-made level guides and teaches through its layout. Light, open paths, landmarks and safe first encounters draw the eye and show what to do, so the player learns by playing rather than by reading instructions.",
+      "rubric": "Explains that light, layout and placement can steer the player's attention and teach them where to go or what to do without written instructions, with an example of how.",
+      "misconceptions": [
+        "Players can only learn a game from written instructions or a tutorial screen.",
+        "Good level design means hiding the way so the player gets lost.",
+        "Light and layout are only decoration."
+      ],
+      "difficulty": 4
+    },
+    {
+      "id": "difficulty-curve",
+      "title": "The difficulty curve and flow",
+      "explanation": "Challenge should rise gradually as the player's skill grows, bringing in one new thing at a time. Too hard too soon breeds frustration; too easy for too long breeds boredom. Keeping the challenge matched to the player's skill keeps them absorbed, a state called flow.",
+      "rubric": "Explains that difficulty should rise step by step to match the player's growing skill, and why: too hard leads to frustration and quitting, too easy leads to boredom.",
+      "misconceptions": [
+        "The hardest challenges should come first, to show what the game is like.",
+        "Difficulty should stay the same throughout, so that it is fair.",
+        "The harder a game is, the better it is."
+      ],
+      "difficulty": 5
+    },
+    {
+      "id": "playtesting",
+      "title": "Playtesting and iteration",
+      "explanation": "Designers cannot judge their own game from the inside. Playtesting means watching real players without helping them, noting where they struggle, changing the design and testing again: a repeating cycle called iteration.",
+      "rubric": "Explains that the designer should watch real players, treat their difficulties as information about the design rather than the players' fault, change the game, and test it again, repeating the cycle.",
+      "misconceptions": [
+        "The designer knows best, so testing is unnecessary.",
+        "If players struggle, it is the players' fault.",
+        "Testing happens once, at the very end."
+      ],
+      "difficulty": 6
+    }
+  ],
+  "slots": [
+    {
+      "slotId": "slot1",
+      "ideaId": "game-loop",
+      "original": {
+        "propText": "Instruction card, glued inside the lid of the 'Gezira Derby' racing cabinet. Port Said Amusement Works, 1947.\n\nTO THE ATTENDANT. Keep the handle turning while a race is on; the cabinet must never rest. At every quarter-turn the brass fingers feel which of the six levers the players are holding down. The same quarter-turn sets each tin horse forward by its own toothed wheel, further for a lever held hard, and checks whether any horse has crossed the line. At the end of the quarter-turn the shutter opens and the lamp throws the horses' new places on to the glass. Should the handle stop, the horses freeze, the levers do nothing, and the players will say the machine is dead.",
+        "question": "The card describes something the cabinet does again and again while a race is run. In your own words, what are the parts of that repeating cycle, and why must it keep repeating rather than happen once?",
+        "referenceAnswer": "Each turn the machine reads what the players are doing, works out what changes in the race by its rules, then shows the new positions; it must repeat this continuously so the game keeps responding to the players.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "From the notebook of the chief projectionist, a cinema on Emad el-Din Street, Cairo, 1949.\n\nA film is twenty-four still pictures a second, all of them printed in a laboratory long before the audience sits down. Let the stalls shout and stamp as they like: the next frame is the same. Last week the Pasha showed me his son's toy from Paris, a tin motor car on a painted road with a knob to steer it. It is also made of moments, many each second, like my film. But not one of its moments is printed in advance. Each one depends on where the boy's hand has turned the knob.",
+        "question": "The projectionist compares his film with the boy's toy. What must the toy do in every one of its moments that the film never has to do, and why must those moments come round so many times a second?",
+        "referenceAnswer": "In every moment the toy must check the player's control, work out where the car now is, and then display the result; it repeats this many times a second so that what the boy sees keeps up with his hand.",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot2",
+      "ideaId": "feedback",
+      "original": {
+        "propText": "Letter from Hagop Kalfayan, maker of bagatelle tables, Shubra, to the Pasha. 3 March 1951.\n\nExcellency, you write that guests at your club abandon the new table after a single ball. I have opened it. The bell behind the bumpers had come loose from its hammer, and the little lamps were wired backwards. So a guest struck a bumper, heard nothing, saw nothing, and struck it again, harder; then he shook the table; then he walked away convinced it was broken, though all the while it was counting every point. I have mended the bell and the lamps. Below are the four moments of a well-made table, which my apprentice has copied out of order.",
+        "question": "Put the four moments in the order a well-made table follows them, and explain what goes wrong for the player when the table stays silent, as the Pasha's did.",
+        "referenceAnswer": "The player sends the ball into a bumper; the bell rings and the bumper lamp flashes; the player smiles and reaches for the next ball; the player aims the next shot at the bumpers that pay best. Without that immediate bell and light the player cannot tell whether the hit counted, so they get confused, repeat themselves and give up.",
+        "items": [
+          "The player smiles and reaches for the next ball.",
+          "The player sends the ball into a bumper.",
+          "The player aims the next shot at the bumpers that pay best.",
+          "The bell rings and the bumper lamp flashes."
+        ]
+      },
+      "remedial": {
+        "propText": "Cue sheet of the stage manager, Khedivial Opera House, Cairo. Season of 1948.\n\nNote for the new boy on effects. When Mr Shukri slams the door in the second act, the thunder-sheet must boom with the slam, not after it. Last night it came two seconds late. The house sat in silence, then laughed in the wrong place, and Mr Shukri, thinking his slam had gone unnoticed, slammed the door a second time and nearly took it off its hinges. The four moments are set down below; the boy has muddled them.",
+        "question": "Order the four moments as the stage manager wants them, then explain what a game designer can learn from the late thunder about answering a player's actions.",
+        "referenceAnswer": "The actor slams the door; the thunder-sheet booms; the audience gasps; the actor carries on with the scene. A game should answer each action at once with a sound or a visible change, so the player knows the action registered and does not repeat it in confusion.",
+        "items": [
+          "The thunder-sheet booms.",
+          "The actor carries on with the scene.",
+          "The audience gasps.",
+          "The actor slams the door."
+        ]
+      }
+    },
+    {
+      "slotId": "slot3",
+      "ideaId": "core-mechanic",
+      "original": {
+        "propText": "Letter from Madame Odette Farag, inventor of parlour games, Heliopolis, to the Pasha, enclosing her new game 'The Felucca Race'. 4 January 1950.\n\nMy first version had only the little wooden boats, and my nephews pushed them about the board for a minute and wandered off: there was nothing to push them towards. In my second I painted the harbour at Aswan at the far end, and they reached it in a moment by lifting their boats over everything in the way. That was no better. In the third, which I send you, a boat moves only when its sail card is turned, the wind card says how far, and no boat may ever leave the water. Now they play until the dinner is cold.",
+        "question": "Pair each part of a game with its example from the Felucca Race, then explain why Madame Farag's first two versions failed and what the three parts do for one another.",
+        "referenceAnswer": "The action the player repeats all game is turning the sail card to move a boat; what the player is trying to reach is bringing the boat into the harbour at Aswan; a limit on how the player may act is that no boat may be lifted off the water. The action alone had no purpose until a goal was added, and the goal was too easy until rules limited the action; together they make a challenge worth playing.",
+        "items": [
+          "The action the player repeats all game",
+          "What the player is trying to reach",
+          "A limit on how the player may act",
+          "No boat may be lifted off the water",
+          "Turning the sail card to move a boat",
+          "Bringing the boat into the harbour at Aswan"
+        ]
+      },
+      "remedial": {
+        "propText": "From the notebook of Amm Hassan, who teaches tawla in a coffee house in Bab el-Louq. 1952.\n\nThe schoolboys want to play without the dice and move as they please. I let them. The game is over in two minutes and nobody has won anything worth winning. Then I chalk over the home corner, so that there is nowhere to bear off. They move and move and ask me what for. Only when I give them back all three, the moves, the home corner and the dice, do they bang the table and shout for another game.",
+        "question": "Match the core action, the goal and a rule of tawla to Amm Hassan's examples, then explain what went wrong each time the boys took one of them away.",
+        "referenceAnswer": "The core action is moving the pieces round the board; the goal is bearing all fifteen pieces off before the opponent; a rule is moving only as far as the dice allow. Without the dice the goal is too easy to mean anything, and without the goal the moves have no purpose; the challenge exists only when all three work together.",
+        "items": [
+          "The core action",
+          "The goal",
+          "A rule",
+          "Moving only as far as the dice allow",
+          "Bearing all fifteen pieces off before the opponent",
+          "Moving the pieces round the board"
+        ]
+      }
+    },
+    {
+      "slotId": "slot4",
+      "ideaId": "teaching-level",
+      "original": {
+        "propText": "Letter from Ibrahim Wassef, gardener at the Pasha's summer house in Alexandria. May 1946.\n\nYour Excellency complains that guests are lost in the new hedge maze and asks me to put up painted signs. With respect, signs are useless: people do not read them, and nobody can learn a maze except by being told the way. Yet on the night of your garden party, when I hung lanterns along the path to the fountain and left the blind alleys dark, every guest reached the fountain within minutes, and not one asked me the way. At the first turning I set the old marble lion, which can be seen from the gate, and they all walked towards it.",
+        "question": "The gardener contradicts himself. Show where, and explain what his own lanterns teach about guiding someone through a place without telling them anything.",
+        "referenceAnswer": "He says nobody can learn the maze except by being told the way, yet his lanterns and the lion led every guest to the fountain without a word. Light, landmarks and the shape of the path can draw a player's eye and show them where to go, so a level can teach without written instructions.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Memorandum from the keeper of the upper galleries, Egyptian Museum, Cairo, to the Director. 1950.\n\nVisitors keep missing the room of the gold mask, and I request forty more printed notices to direct them. I note, however, that since the electrician moved the bright lamp to the far end of the long corridor, the crowd walks straight to the mask-room door, and the notices already on the walls of that corridor remain unread, as the dust on them shows.",
+        "question": "The keeper asks for one thing and reports another. Where is the contradiction, and what does it tell a game designer about leading a player through a level?",
+        "referenceAnswer": "He asks for more printed notices, yet he reports that the bright lamp alone draws the crowd to the right door while the notices go unread. A designer can lead the player with light and the shape of the space instead of written instructions.",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot5",
+      "ideaId": "difficulty-curve",
+      "original": {
+        "propText": "Notebook of Zaki Boutros, who sets the riddle page of a Cairo weekly. 1953.\n\nFirst booklet: I opened with my three cleverest riddles, to show the readers what I could do. Letters came back by the sackful; most had given up on the first page. Second booklet: I made every riddle easy, so that no one would give up. Fewer letters, and all they said was 'too simple; we have stopped buying'. Third booklet: the first riddles a child can answer; every page after adds one new trick, never two at once; the last pages would trouble a professor. The children who reached the end now write to ask for the next.",
+        "question": "Why did the first two booklets fail, and what did the third get right about how hard each riddle should be?",
+        "referenceAnswer": "The first was too hard too soon, so readers were frustrated and gave up; the second stayed too easy, so they grew bored. The third raised the difficulty gradually, one new trick at a time, so the challenge grew with the readers' skill and kept them playing.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Register of the fencing master at a sporting club on Gezira island. 1951.\n\nPupil A, first week: I set him against my best student to show him the sport at its finest. He left in tears and has not come back. Pupil B: I kept him at the same easy drill for two months, so that he should never lose heart. He yawned through the second month and then stopped coming. Pupil C begins on Monday, and I do not wish to lose a third.",
+        "question": "What should the fencing master do with his next pupil, and why did he lose the first two?",
+        "referenceAnswer": "He should begin with easy bouts and raise the challenge little by little as the pupil's skill grows; the first pupil was overwhelmed and quit, and the second was bored because the challenge never rose to meet his skill.",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot6",
+      "ideaId": "playtesting",
+      "original": {
+        "propText": "Letter from the inventor of 'Pharaoh's Treasury', a card game for New Year parties, to his printer in Faggala. December 1951.\n\nPrint five hundred boxes exactly as before. My game needs no trying out: I designed it, and I know it to be perfect. I did watch the Pasha's guests play it once, at Christmas. The ladies could not follow the scoring and put their cards down; two gentlemen argued for an hour over the treasury rule; and the children made up a game of their own with the counters. But that was their fault, not the game's. Change nothing.",
+        "question": "Where does the inventor contradict himself, and what should he have done with what he saw at the party?",
+        "referenceAnswer": "He claims the game needs no trying out, yet his one test showed players lost in the scoring and arguing over a rule. He should have treated their trouble as a flaw in the design, changed the scoring and the rule, and watched new players try it again before printing.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "From the kitchen book of Osta Bayoumi, the Pasha's cook. Autumn 1952.\n\nI never let anyone taste a dish before a party; I know my kunafa. On Thursday two guests left it on the plate, one asked for a jug of water, and the Bey whispered to his wife that it was too sweet. They have no palate, any of them. I will make it exactly the same for the next party.",
+        "question": "Where does the cook contradict himself, and how would a game designer use what the guests' plates are telling him?",
+        "referenceAnswer": "He says he needs no one to taste his kunafa, yet the full plates tell him it is too sweet. A designer would watch the players, take what they struggle with as information, change the recipe and serve it again to see whether it is better.",
+        "items": []
+      }
+    }
+  ],
+  "npcLines": [
+    {
+      "npcId": "nawal",
+      "ideaId": "feedback",
+      "question": "Madame, you ring for the servants all evening. Does it matter how quickly they answer?",
+      "answer": "My dear, a bell that brings no one is worse than no bell at all. One rings, and rings again, and by the third ring one has decided the house is empty and is pouring one's own champagne. In my father's house a footman appeared before the bell had stopped. That, darling, is what a bell is for."
+    },
+    {
+      "npcId": "fouad",
+      "ideaId": "playtesting",
+      "question": "Doctor, how does an inspector know that his dating of a find is right?",
+      "answer": "Oh, forgive me, one never knows, not at first. One proposes a date, then one sees what the next trench says, and the next. If the pottery disagrees, one does not blame the pottery. One rewrites one's notes and digs again. My old professor used to say a report is never finished, only… sent."
+    },
+    {
+      "npcId": "yassin",
+      "ideaId": "core-mechanic",
+      "question": "Maître, what makes a contest worth entering?",
+      "answer": "Consider a court with no verdict to reach, or a verdict with no procedure. In the first the advocates talk for ever; in the second the richest man simply announces that he has won. A contest needs something to strive for and something that forbids the shortcut. Would you enter any other kind?"
+    }
+  ],
+  "createdAt": "2026-12-10T00:00:00+00:00"
+}

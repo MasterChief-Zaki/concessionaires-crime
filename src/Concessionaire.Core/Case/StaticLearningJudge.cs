@@ -92,7 +92,7 @@ public sealed class StaticLearningJudge : ILearningJudge
     }
 
     /// <summary>The verdict kind of <paramref name="answer"/> to <paramref name="puzzle"/> under <paramref name="judge"/>.</summary>
-    internal static VerdictKind Classify(SlotJudge judge, PuzzleContent puzzle, string answer)
+    public static VerdictKind Classify(SlotJudge judge, PuzzleContent puzzle, string answer)
     {
         var normalised = AnswerText.Normalise(answer);
         var core = normalised.Trim();

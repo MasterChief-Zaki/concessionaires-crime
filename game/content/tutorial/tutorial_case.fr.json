@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "topic": "Développement de jeux vidéo",
+  "locale": "fr",
+  "killerId": "samir",
+  "investigatorName": "Nour",
+  "ideas": [
+    {
+      "id": "game-loop",
+      "title": "La boucle de jeu",
+      "explanation": "Un jeu tourne en boucle. Plusieurs fois par seconde, il lit ce que fait le joueur, met à jour l'état de son monde selon ses règles et affiche le résultat, puis il recommence. C'est ce cycle permanent qui permet au jeu de répondre au joueur au lieu de se dérouler comme un film.",
+      "rubric": "Nomme les trois temps de chaque cycle (lire l'action du joueur, mettre à jour l'état du jeu, afficher le résultat) et explique que le cycle se répète sans cesse, plusieurs fois par seconde, pour que le jeu continue de réagir.",
+      "misconceptions": [
+        "Un jeu se déroule une seule fois du début à la fin, comme un film.",
+        "L'image n'est redessinée que lorsque quelque chose change.",
+        "L'action du joueur n'est lue qu'au début."
+      ],
+      "difficulty": 1
+    },
+    {
+      "id": "feedback",
+      "title": "Le retour au joueur",
+      "explanation": "Chaque action du joueur appelle une réponse claire et immédiate, qu'il puisse voir ou entendre. Ce retour lui dit que son action a été prise en compte et ce qu'elle a produit ; il comprend alors le jeu et peut décider de la suite.",
+      "rubric": "Explique que chaque action doit recevoir une réponse immédiate et perceptible (un son, une lumière, un mouvement), et pourquoi : sans elle, le joueur ne sait pas si son action a compté, il s'embrouille ou abandonne.",
+      "misconceptions": [
+        "Le retour au joueur est une décoration qu'on ajoute à la fin.",
+        "Si le jeu fonctionne bien en dessous, inutile de le montrer au joueur.",
+        "Le retour au joueur, c'est le score affiché à la fin de la partie."
+      ],
+      "difficulty": 2
+    },
+    {
+      "id": "core-mechanic",
+      "title": "Mécanique centrale, but et règles",
+      "explanation": "La mécanique centrale est l'action principale que le joueur répète. Un but donne un sens à cette action, et des règles limitent la façon de s'en servir. Ensemble, ils font le défi : sans but, l'action tourne à vide ; sans règles, le but est trop facile.",
+      "rubric": "Distingue l'action centrale, le but et les règles, et explique comment ils dépendent les uns des autres pour créer un défi.",
+      "misconceptions": [
+        "La mécanique centrale, c'est l'histoire ou le décor du jeu.",
+        "Les règles ne font que rendre le jeu moins amusant.",
+        "Le but et les règles sont la même chose."
+      ],
+      "difficulty": 3
+    },
+    {
+      "id": "teaching-level",
+      "title": "Un niveau qui enseigne sans mots",
+      "explanation": "Un niveau bien conçu guide et enseigne par sa disposition. La lumière, les passages dégagés, les repères et les premières rencontres sans danger attirent le regard et montrent quoi faire : le joueur apprend en jouant, pas en lisant des instructions.",
+      "rubric": "Explique que la lumière, la disposition et le placement peuvent orienter l'attention du joueur et lui apprendre où aller ou quoi faire sans instructions écrites, avec un exemple.",
+      "misconceptions": [
+        "On ne peut apprendre un jeu que par des instructions écrites ou un écran de tutoriel.",
+        "Un bon niveau cache le chemin pour que le joueur se perde.",
+        "La lumière et la disposition ne sont que de la décoration."
+      ],
+      "difficulty": 4
+    },
+    {
+      "id": "difficulty-curve",
+      "title": "La courbe de difficulté et le flow",
+      "explanation": "Le défi doit monter progressivement à mesure que le joueur gagne en habileté, une nouveauté à la fois. Trop difficile trop tôt, c'est la frustration ; trop facile trop longtemps, c'est l'ennui. Un défi accordé au niveau du joueur le garde absorbé : c'est ce qu'on appelle le flow.",
+      "rubric": "Explique que la difficulté doit monter pas à pas pour suivre l'habileté croissante du joueur, et pourquoi : trop difficile mène à la frustration et à l'abandon, trop facile mène à l'ennui.",
+      "misconceptions": [
+        "Les défis les plus durs doivent venir en premier, pour montrer à quoi ressemble le jeu.",
+        "La difficulté doit rester la même du début à la fin, pour être juste.",
+        "Plus un jeu est difficile, meilleur il est."
+      ],
+      "difficulty": 5
+    },
+    {
+      "id": "playtesting",
+      "title": "Tests de jeu et itération",
+      "explanation": "Un concepteur ne peut pas juger son jeu de l'intérieur. Tester, c'est regarder de vrais joueurs sans les aider, noter où ils peinent, modifier le jeu et tester de nouveau : un cycle qui se répète, qu'on appelle l'itération.",
+      "rubric": "Explique que le concepteur doit observer de vrais joueurs, voir dans leurs difficultés une information sur le jeu et non une faute des joueurs, modifier le jeu et le tester de nouveau, en répétant le cycle.",
+      "misconceptions": [
+        "Le concepteur sait mieux que personne, il n'a donc pas besoin de tester.",
+        "Si les joueurs peinent, c'est leur faute.",
+        "On teste une seule fois, tout à la fin."
+      ],
+      "difficulty": 6
+    }
+  ],
+  "slots": [
+    {
+      "slotId": "slot1",
+      "ideaId": "game-loop",
+      "original": {
+        "propText": "Notice collée à l'intérieur du couvercle de la machine de course « Derby de Guézira ». Ateliers d'Amusement de Port-Saïd, 1947.\n\nAU PRÉPOSÉ. Tournez la manivelle sans arrêt pendant toute la course : la machine ne doit jamais se reposer. À chaque quart de tour, les doigts de laiton tâtent lesquels des six leviers les joueurs tiennent baissés. Le même quart de tour fait avancer chaque cheval de fer-blanc par sa propre roue dentée, plus loin pour un levier tenu ferme, et vérifie si un cheval a franchi la ligne. À la fin du quart de tour, le volet s'ouvre et la lampe projette sur la vitre les nouvelles places des chevaux. Si la manivelle s'arrête, les chevaux se figent, les leviers ne font plus rien, et les joueurs diront que la machine est morte.",
+        "question": "La notice décrit ce que la machine fait encore et encore pendant une course. Avec vos propres mots, quels sont les temps de ce cycle qui se répète, et pourquoi doit-il se répéter au lieu d'avoir lieu une seule fois ?",
+        "referenceAnswer": "À chaque tour, la machine lit ce que font les joueurs, calcule ce qui change dans la course selon ses règles, puis affiche les nouvelles positions ; elle doit répéter cela sans cesse pour que le jeu continue de réagir aux joueurs.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Carnet du chef projectionniste d'un cinéma de la rue Emad el-Din, Le Caire, 1949.\n\nUn film, ce sont vingt-quatre images fixes par seconde, toutes tirées en laboratoire bien avant que le public s'assoie. Que la salle crie et tape des pieds tant qu'elle veut : l'image suivante sera la même. La semaine dernière, le Pacha m'a montré le jouet que son fils a rapporté de Paris, une petite automobile de fer-blanc sur une route peinte, avec un bouton pour la diriger. Lui aussi est fait d'instants, plusieurs par seconde, comme mon film. Mais aucun de ses instants n'est tiré d'avance. Chacun dépend de la position où la main du garçon a tourné le bouton.",
+        "question": "Le projectionniste compare son film au jouet du garçon. Que doit faire le jouet à chacun de ses instants, que le film n'a jamais à faire, et pourquoi ces instants doivent-ils revenir tant de fois par seconde ?",
+        "referenceAnswer": "À chaque instant, le jouet doit vérifier la commande du joueur, calculer où se trouve maintenant l'automobile, puis afficher le résultat ; il répète cela plusieurs fois par seconde pour que ce que voit le garçon suive sa main.",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot2",
+      "ideaId": "feedback",
+      "original": {
+        "propText": "Lettre de Hagop Kalfayan, fabricant de billards japonais à Choubra, au Pacha. 3 mars 1951.\n\nExcellence, vous m'écrivez que les invités de votre cercle délaissent la nouvelle table après une seule bille. Je l'ai ouverte. La sonnette derrière les plots s'était détachée de son marteau, et les petites lampes étaient câblées à l'envers. Ainsi un invité frappait un plot, n'entendait rien, ne voyait rien, et frappait encore, plus fort ; puis il secouait la table ; puis il s'en allait, persuadé qu'elle était cassée, alors qu'elle comptait chaque point depuis le début. J'ai réparé la sonnette et les lampes. Voici ci-dessous les quatre moments d'une table bien faite, que mon apprenti a recopiés dans le désordre.",
+        "question": "Remettez les quatre moments dans l'ordre que suit une table bien faite, et expliquez ce qui se passe pour le joueur quand la table reste muette, comme celle du Pacha.",
+        "referenceAnswer": "Le joueur envoie la bille dans un plot ; la sonnette retentit et la lampe du plot clignote ; le joueur sourit et prend la bille suivante ; le joueur vise les plots qui rapportent le plus. Sans cette sonnette et cette lumière immédiates, le joueur ne sait pas si son coup a compté : il s'embrouille, recommence et finit par abandonner.",
+        "items": [
+          "Le joueur sourit et prend la bille suivante.",
+          "Le joueur envoie la bille dans un plot.",
+          "Le joueur vise les plots qui rapportent le plus.",
+          "La sonnette retentit et la lampe du plot clignote."
+        ]
+      },
+      "remedial": {
+        "propText": "Conduite du régisseur, Opéra khédivial du Caire. Saison 1948.\n\nNote au nouveau garçon des effets. Quand M. Choukri claque la porte au deuxième acte, la tôle à tonnerre doit gronder avec le claquement, pas après. Hier soir, elle est venue deux secondes trop tard. La salle est restée muette, puis a ri au mauvais moment, et M. Choukri, croyant que son claquement était passé inaperçu, a claqué la porte une seconde fois et a failli l'arracher de ses gonds. Les quatre moments sont notés ci-dessous ; le garçon les a mélangés.",
+        "question": "Remettez les quatre moments dans l'ordre voulu par le régisseur, puis expliquez ce qu'un concepteur de jeux peut apprendre de ce tonnerre en retard sur la façon de répondre aux actions du joueur.",
+        "referenceAnswer": "L'acteur claque la porte ; la tôle à tonnerre gronde ; le public sursaute ; l'acteur poursuit la scène. Un jeu doit répondre à chaque action aussitôt, par un son ou un changement visible, pour que le joueur sache que son action a été prise en compte et ne la répète pas, perdu.",
+        "items": [
+          "La tôle à tonnerre gronde.",
+          "L'acteur poursuit la scène.",
+          "Le public sursaute.",
+          "L'acteur claque la porte."
+        ]
+      }
+    },
+    {
+      "slotId": "slot3",
+      "ideaId": "core-mechanic",
+      "original": {
+        "propText": "Lettre de Madame Odette Farag, inventrice de jeux de société, Héliopolis, au Pacha, avec son nouveau jeu « La Course des felouques ». 4 janvier 1950.\n\nDans ma première version, il n'y avait que les petits bateaux de bois : mes neveux les ont poussés sur le plateau une minute, puis sont partis. Il n'y avait rien vers quoi les pousser. Dans la deuxième, j'ai peint le port d'Assouan tout au bout, et ils l'ont atteint en un instant en soulevant leurs bateaux par-dessus tout ce qui les gênait. Ce n'était pas mieux. Dans la troisième, que je vous envoie, un bateau n'avance que lorsqu'on retourne sa carte de voile, la carte du vent dit de combien, et aucun bateau ne peut jamais quitter l'eau. Désormais, ils jouent jusqu'à ce que le dîner soit froid.",
+        "question": "Associez chaque partie d'un jeu à son exemple dans la Course des felouques, puis expliquez pourquoi les deux premières versions de Madame Farag ont échoué et ce que les trois parties s'apportent les unes aux autres.",
+        "referenceAnswer": "L'action que le joueur répète toute la partie, c'est retourner la carte de voile pour avancer un bateau ; ce que le joueur cherche à atteindre, c'est amener le bateau au port d'Assouan ; une limite à ce que le joueur peut faire, c'est qu'aucun bateau ne peut être soulevé hors de l'eau. Seule, l'action n'avait aucun sens tant qu'il n'y avait pas de but, et le but était trop facile tant que des règles ne limitaient pas l'action ; ensemble, ils forment un défi qui vaut d'être joué.",
+        "items": [
+          "L'action que le joueur répète toute la partie",
+          "Ce que le joueur cherche à atteindre",
+          "Une limite à ce que le joueur peut faire",
+          "Aucun bateau ne peut être soulevé hors de l'eau",
+          "Retourner la carte de voile pour avancer un bateau",
+          "Amener le bateau au port d'Assouan"
+        ]
+      },
+      "remedial": {
+        "propText": "Carnet d'Amm Hassan, qui enseigne le tawla dans un café de Bab el-Louk. 1952.\n\nLes écoliers veulent jouer sans les dés et avancer comme bon leur semble. Je les laisse faire. La partie est finie en deux minutes, et personne n'a rien gagné qui vaille. Alors je barre à la craie le jan de retour, pour qu'on ne puisse plus sortir ses dames. Ils avancent, avancent encore, et me demandent à quoi bon. C'est seulement quand je leur rends les trois, les coups, le jan de retour et les dés, qu'ils tapent sur la table et réclament une autre partie.",
+        "question": "Associez l'action centrale, le but et une règle du tawla aux exemples d'Amm Hassan, puis expliquez ce qui n'allait pas chaque fois que les garçons en retiraient un.",
+        "referenceAnswer": "L'action centrale, c'est avancer les dames autour du tablier ; le but, c'est sortir ses quinze dames avant l'adversaire ; une règle, c'est n'avancer que du nombre indiqué par les dés. Sans les dés, le but est trop facile pour valoir quelque chose, et sans le but, les coups n'ont aucun sens ; le défi n'existe que lorsque les trois fonctionnent ensemble.",
+        "items": [
+          "L'action centrale",
+          "Le but",
+          "Une règle",
+          "N'avancer que du nombre indiqué par les dés",
+          "Sortir ses quinze dames avant l'adversaire",
+          "Avancer les dames autour du tablier"
+        ]
+      }
+    },
+    {
+      "slotId": "slot4",
+      "ideaId": "teaching-level",
+      "original": {
+        "propText": "Lettre d'Ibrahim Wassef, jardinier de la maison d'été du Pacha à Alexandrie. Mai 1946.\n\nVotre Excellence se plaint que les invités se perdent dans le nouveau labyrinthe de buis et me demande d'y planter des panneaux peints. Sauf votre respect, les panneaux ne servent à rien : les gens ne les lisent pas, et personne ne peut apprendre un labyrinthe sans qu'on lui indique le chemin. Pourtant, le soir de votre garden-party, quand j'ai suspendu des lanternes le long de l'allée de la fontaine et laissé les impasses dans le noir, chaque invité a trouvé la fontaine en quelques minutes, et pas un ne m'a demandé le chemin. Au premier tournant, j'ai posé le vieux lion de marbre, qu'on voit depuis la grille, et tous ont marché vers lui.",
+        "question": "Le jardinier se contredit. Montrez où, et expliquez ce que ses propres lanternes enseignent sur la façon de guider quelqu'un dans un lieu sans rien lui dire.",
+        "referenceAnswer": "Il affirme que personne ne peut apprendre le labyrinthe sans qu'on lui indique le chemin, et pourtant ses lanternes et le lion ont mené chaque invité à la fontaine sans un mot. La lumière, les repères et la forme de l'allée attirent le regard du joueur et lui montrent où aller : un niveau peut enseigner sans instructions écrites.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Note du conservateur des galeries supérieures, Musée égyptien du Caire, au directeur. 1950.\n\nLes visiteurs passent sans cesse à côté de la salle du masque d'or, et je sollicite quarante écriteaux imprimés supplémentaires pour les y diriger. Je note toutefois que depuis que l'électricien a déplacé la lampe la plus vive au fond du long couloir, la foule marche droit vers la porte de la salle du masque, et que les écriteaux déjà fixés aux murs de ce couloir restent sans lecteur, comme en témoigne leur poussière.",
+        "question": "Le conservateur demande une chose et en constate une autre. Où est la contradiction, et que dit-elle à un concepteur de jeux sur la façon de mener un joueur à travers un niveau ?",
+        "referenceAnswer": "Il demande davantage d'écriteaux, alors qu'il constate que la lampe vive suffit à mener la foule à la bonne porte pendant que personne ne lit les écriteaux. Un concepteur peut guider le joueur par la lumière et la forme de l'espace plutôt que par des instructions écrites.",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot5",
+      "ideaId": "difficulty-curve",
+      "original": {
+        "propText": "Carnet de Zaki Boutros, auteur de la page des devinettes d'un hebdomadaire du Caire. 1953.\n\nPremier livret : j'ai ouvert avec mes trois devinettes les plus astucieuses, pour montrer aux lecteurs ce dont j'étais capable. Les lettres sont revenues par sacs entiers ; la plupart avaient renoncé dès la première page. Deuxième livret : j'ai rendu chaque devinette facile, pour que personne ne renonce. Moins de lettres, et toutes disaient : « trop simple ; nous ne l'achetons plus ». Troisième livret : les premières devinettes, un enfant les résout ; chaque page ajoute une astuce nouvelle, jamais deux à la fois ; les dernières pages donneraient du fil à retordre à un professeur. Les enfants arrivés au bout m'écrivent pour réclamer le suivant.",
+        "question": "Pourquoi les deux premiers livrets ont-ils échoué, et qu'a fait le troisième de juste quant à la difficulté de chaque devinette ?",
+        "referenceAnswer": "Le premier était trop difficile trop tôt, si bien que les lecteurs, frustrés, ont abandonné ; le deuxième est resté trop facile, et ils se sont ennuyés. Le troisième a augmenté la difficulté progressivement, une astuce nouvelle à la fois, si bien que le défi a grandi avec l'habileté des lecteurs et les a gardés en jeu.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Registre du maître d'armes d'un club sportif de l'île de Guézira. 1951.\n\nÉlève A, première semaine : je l'ai opposé à mon meilleur élève pour lui montrer l'escrime à son sommet. Il est reparti en larmes et n'est jamais revenu. Élève B : je l'ai gardé deux mois au même exercice facile, pour qu'il ne se décourage jamais. Il a bâillé tout le second mois, puis il a cessé de venir. L'élève C commence lundi, et je ne veux pas en perdre un troisième.",
+        "question": "Que doit faire le maître d'armes avec son prochain élève, et pourquoi a-t-il perdu les deux premiers ?",
+        "referenceAnswer": "Il doit commencer par des assauts faciles et augmenter le défi petit à petit, à mesure que l'habileté de l'élève grandit ; le premier élève a été dépassé et a abandonné, et le second s'est ennuyé parce que le défi n'a jamais monté au niveau de son habileté.",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot6",
+      "ideaId": "playtesting",
+      "original": {
+        "propText": "Lettre de l'inventeur du « Trésor du Pharaon », jeu de cartes pour les soirées du Nouvel An, à son imprimeur de Faggala. Décembre 1951.\n\nImprimez cinq cents boîtes exactement comme avant. Mon jeu n'a nul besoin d'être essayé : je l'ai conçu, et je le sais parfait. J'ai bien regardé les invités du Pacha y jouer une fois, à Noël. Les dames ne suivaient pas le décompte des points et ont posé leurs cartes ; deux messieurs se sont disputés une heure sur la règle du trésor ; et les enfants ont inventé leur propre jeu avec les jetons. Mais c'était leur faute, pas celle du jeu. Ne changez rien.",
+        "question": "Où l'inventeur se contredit-il, et qu'aurait-il dû faire de ce qu'il a vu à la soirée ?",
+        "referenceAnswer": "Il prétend que son jeu n'a pas besoin d'être essayé, alors que son unique essai a montré des joueurs perdus dans le décompte et se disputant sur une règle. Il aurait dû voir dans leurs difficultés un défaut du jeu, modifier le décompte et la règle, puis regarder de nouveaux joueurs l'essayer de nouveau avant d'imprimer.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Cahier de cuisine d'Osta Bayoumi, cuisinier du Pacha. Automne 1952.\n\nJe ne fais jamais goûter un plat avant une réception ; je connais ma konafa. Jeudi, deux invités l'ont laissée dans l'assiette, un autre a réclamé une carafe d'eau, et le Bey a chuchoté à sa femme qu'elle était trop sucrée. Ils n'ont aucun palais, tous autant qu'ils sont. Je la ferai exactement pareille pour la prochaine réception.",
+        "question": "Où le cuisinier se contredit-il, et comment un concepteur de jeux se servirait-il de ce que lui disent les assiettes des invités ?",
+        "referenceAnswer": "Il dit n'avoir besoin de personne pour goûter sa konafa, alors que les assiettes pleines lui disent qu'elle est trop sucrée. Un concepteur observerait les joueurs, prendrait leurs difficultés comme une information, modifierait la recette et la servirait de nouveau pour voir si c'est mieux.",
+        "items": []
+      }
+    }
+  ],
+  "npcLines": [
+    {
+      "npcId": "nawal",
+      "ideaId": "feedback",
+      "question": "Madame, vous sonnez les domestiques toute la soirée. Est-ce important qu'ils répondent vite ?",
+      "answer": "Mon cher, une sonnette qui ne fait venir personne est pire que pas de sonnette du tout. On sonne, on ressonne, et au troisième coup on a décidé que la maison est vide et l'on se sert soi-même le champagne. Chez mon père, un valet était là avant que la sonnette se soit tue. C'est à cela que sert une sonnette, mon cher."
+    },
+    {
+      "npcId": "fouad",
+      "ideaId": "playtesting",
+      "question": "Docteur, comment un inspecteur sait-il que sa datation d'une trouvaille est juste ?",
+      "answer": "Oh, pardonnez-moi, on ne le sait jamais, pas au début. On propose une date, puis on voit ce que dit la tranchée suivante, et la suivante. Si la poterie n'est pas d'accord, on n'accuse pas la poterie. On reprend ses notes et l'on creuse encore. Mon vieux professeur disait qu'un rapport n'est jamais fini, seulement… envoyé."
+    },
+    {
+      "npcId": "yassin",
+      "ideaId": "core-mechanic",
+      "question": "Maître, qu'est-ce qui fait qu'une compétition vaut la peine d'y entrer ?",
+      "answer": "Imaginez un tribunal sans verdict à atteindre, ou un verdict sans procédure. Dans le premier, les avocats parlent éternellement ; dans le second, le plus riche annonce simplement qu'il a gagné. Une compétition demande quelque chose à atteindre et quelque chose qui interdit le raccourci. Entreriez-vous dans une autre ?"
+    }
+  ],
+  "createdAt": "2026-12-10T00:00:00+00:00"
+}
