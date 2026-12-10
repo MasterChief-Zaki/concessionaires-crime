@@ -10,6 +10,9 @@ public static class WavReader
     private const ushort FormatPcm = 1;
     private const ushort FormatExtensible = 0xFFFE;
 
+    /// <summary>KSDATAFORMAT_SUBTYPE_PCM, 00000001-0000-0010-8000-00aa00389b71, as stored in the file.</summary>
+    private static ReadOnlySpan<byte> PcmSubFormat => [0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00, 0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71];
+
     /// <exception cref="FormatException">Not a RIFF WAVE file, or not 16-bit PCM in one or two channels.</exception>
     public static SpeechAudio Read(ReadOnlySpan<byte> wav)
     {
@@ -35,9 +38,14 @@ public static class WavReader
 
                 var fmt = wav.Slice(body, (int)size);
                 var format = BinaryPrimitives.ReadUInt16LittleEndian(fmt);
-                if (format == FormatExtensible && size >= 26)
+                if (format == FormatExtensible)
                 {
-                    format = BinaryPrimitives.ReadUInt16LittleEndian(fmt[24..]);
+                    if (size < 40 || !fmt.Slice(24, 16).SequenceEqual(PcmSubFormat))
+                    {
+                        throw new FormatException("Unsupported WAVE audio: an extensible format whose subformat is not PCM.");
+                    }
+
+                    format = FormatPcm;
                 }
 
                 channels = BinaryPrimitives.ReadUInt16LittleEndian(fmt[2..]);
@@ -55,8 +63,10 @@ public static class WavReader
                     throw new FormatException("The WAVE data chunk comes before its format chunk.");
                 }
 
-                // A streamed WAVE (e.g. written to stdout) cannot seek back to fill in its size; read to the end then.
-                var length = size == 0 || size > remaining ? remaining : (int)size;
+                // A streamed WAVE (e.g. written to stdout) cannot seek back to fill in its size, so it reads to the end.
+                // Size 0 counts as streamed only when no further chunk follows; otherwise the data chunk is empty.
+                var streamed = size > remaining || (size == 0 && !IsChunkHeader(wav, body));
+                var length = streamed ? remaining : (int)size;
                 return new SpeechAudio(Samples(wav.Slice(body, length), channels), sampleRate);
             }
 
@@ -69,6 +79,24 @@ public static class WavReader
         }
 
         throw new FormatException("The WAVE file has no audio data.");
+    }
+
+    private static bool IsChunkHeader(ReadOnlySpan<byte> wav, int position)
+    {
+        if (position + 8 > wav.Length)
+        {
+            return false;
+        }
+
+        foreach (var b in wav.Slice(position, 4))
+        {
+            if (b is < 0x20 or > 0x7E)
+            {
+                return false;
+            }
+        }
+
+        return BinaryPrimitives.ReadUInt32LittleEndian(wav.Slice(position + 4, 4)) <= (uint)(wav.Length - position - 8);
     }
 
     private static short[] Samples(ReadOnlySpan<byte> data, int channels)
