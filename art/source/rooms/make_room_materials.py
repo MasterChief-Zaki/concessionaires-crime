@@ -78,7 +78,7 @@ SHADER = "res://levels/villa/shaders/villa_surface.gdshader"
 # blotch: aged colour patches; runs: water runs down walls; dirt: dirt along the skirting;
 # rvar: roughness wander (uneven polish); sheen: grazing-angle pile on fabrics; uv: texture density.
 SURFACE: dict[str, dict] = {
-    "M_Mosaic": dict(tint=(0.74, 0.7, 0.63), nstrength=0.9, blotch=0.35, rvar=0.3),
+    "M_Mosaic": dict(tint=(0.68, 0.64, 0.57), nstrength=0.9, blotch=0.35, rvar=0.3),
     "M_MosaicBorder": dict(tint=(0.76, 0.72, 0.66), rough=0.34, blotch=0.3, rvar=0.25),
     "M_Damask": dict(tint=(0.7, 0.64, 0.56), nstrength=0.4, blotch=0.4, runs=0.35),
     "M_Plaster": dict(tint=(0.8, 0.7, 0.56), blotch=0.45, runs=0.35, dirt=0.25),
