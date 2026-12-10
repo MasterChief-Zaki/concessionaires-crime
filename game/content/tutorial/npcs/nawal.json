@@ -1,0 +1,12 @@
+{
+  "npc": "nawal",
+  "questions": [
+    { "id": "tut.q.nawal.earring", "answers": [ { "answer": "tut.a.nawal.earring" } ] },
+    { "id": "tut.q.nawal.crash", "answers": [ { "answer": "tut.a.nawal.crash" } ] },
+    {
+      "id": "tut.q.nawal.found",
+      "showIf": { "clue": "c.evidence.samir-3" },
+      "answers": [ { "answer": "tut.a.nawal.found" } ]
+    }
+  ]
+}

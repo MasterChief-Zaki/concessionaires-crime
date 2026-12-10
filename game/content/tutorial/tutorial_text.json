@@ -1,0 +1,245 @@
+{
+  "lines": {
+    "tut.name.gamal": {
+      "en_GB": "Gamal",
+      "ar_EG": "جمال",
+      "fr": "Gamal"
+    },
+    "tut.name.samir": {
+      "en_GB": "Samir Dawoud",
+      "ar_EG": "سمير داود",
+      "fr": "Samir Dawoud"
+    },
+    "tut.name.nawal": {
+      "en_GB": "Madame Nawal El-Kholy",
+      "ar_EG": "مدام نوال الخولي",
+      "fr": "Madame Nawal El-Kholy"
+    },
+    "tut.name.fouad": {
+      "en_GB": "Dr Fouad Mansour",
+      "ar_EG": "الدكتور فؤاد منصور",
+      "fr": "le docteur Fouad Mansour"
+    },
+    "tut.name.yassin": {
+      "en_GB": "Yassin El-Khatib",
+      "ar_EG": "الأستاذ ياسين الخطيب",
+      "fr": "Maître Yassin El-Khatib"
+    },
+
+    "case.evidence.samir-1": {
+      "en_GB": "A page torn from Nadia's pocket notebook, found under the buffet: 'G. on the stairs with the Pasha. Raised voices. G. says something was taken from the office.' Gamal quarrelled with Metwally upstairs that night.",
+      "ar_EG": "ورقة مقطوعة من نوتة نادية اللي في جيبها، لقيناها تحت البوفيه: «ج. على السلم مع الباشا. صوتهم عالي. ج. بيقول إن حاجة اتاخدت من المكتب». جمال اتخانق مع متولي فوق الليلة دي.",
+      "fr": "Une page arrachée au carnet de poche de Nadia, trouvée sous le buffet : « G. dans l'escalier avec le Pacha. Ton qui monte. G. dit qu'on a pris quelque chose dans le bureau. » Gamal s'est disputé avec Metwally à l'étage ce soir-là."
+    },
+    "case.evidence.samir-2": {
+      "en_GB": "A moneylender's final demand, tucked inside a library book and addressed to Samir Dawoud: pay in full by the first day of the new year, or lose the lease of his club.",
+      "ar_EG": "إنذار أخير من مرابي، متخبّي جوّه كتاب في المكتبة ومبعوت لسمير داود: يدفع المبلغ كله قبل أول يوم في السنة الجديدة، وإلا يخسر عقد إيجار الكلوب بتاعه.",
+      "fr": "Une dernière mise en demeure d'un usurier, glissée dans un livre de la bibliothèque et adressée à Samir Dawoud : tout rembourser avant le premier jour de l'année nouvelle, ou perdre le bail de son cabaret."
+    },
+    "case.evidence.samir-3": {
+      "en_GB": "Beside the bodies in the office: Madame Nawal's missing earring. Its hook has caught a thread of wine-red velvet, the cloth of Samir's dinner jacket.",
+      "ar_EG": "جنب الجثث في المكتب: الحلق اللي ضاع من مدام نوال. وفي الشنكل بتاعه خيط قطيفة لونه نبيتي، نفس قماش جاكتة السهرة بتاعة سمير.",
+      "fr": "À côté des corps, dans le bureau : la boucle d'oreille perdue de Madame Nawal. Son crochet a retenu un fil de velours lie-de-vin, l'étoffe du smoking de Samir."
+    },
+    "case.evidence.samir-4": {
+      "en_GB": "On the landing runner, Gamal's rain-wet footprints come up the stairs and cross the spilt champagne towards the office door. He reached the door after the tray had fallen, not before.",
+      "ar_EG": "على سجادة البسطة، آثار رجلين جمال المبلولة من المطر طالعة من السلم وماشية فوق الشمبانيا المدلوقة ناحية باب المكتب. يعني وصل الباب بعد ما الصينية وقعت، مش قبلها.",
+      "fr": "Sur le tapis du palier, les empreintes de Gamal, mouillées de pluie, montent l'escalier et traversent le champagne renversé vers la porte du bureau. Il est arrivé à la porte après la chute du plateau, pas avant."
+    },
+    "case.evidence.samir-5": {
+      "en_GB": "A card from Samir's private archive, in his own hand: 'The Pasha meets his guest in the office before midnight. What lies under this house changes hands tonight.' He knew of the meeting, and of the treasure.",
+      "ar_EG": "كارت من الأرشيف الخاص بتاع سمير، بخط إيده: «الباشا هيقابل ضيفه في المكتب قبل نص الليل. اللي تحت البيت ده هيغيّر صاحبه الليلة». كان عارف بالميعاد، وبالكنز.",
+      "fr": "Une fiche des archives privées de Samir, de sa main : « Le Pacha reçoit son invité dans le bureau avant minuit. Ce qui dort sous cette maison change de mains ce soir. » Il savait pour le rendez-vous, et pour le trésor."
+    },
+    "case.evidence.samir-6": {
+      "en_GB": "Samir's velvet jacket, left over a chair in the hall. The cuff is soaked in champagne and holds a sliver of the glasses that broke upstairs. He told everyone he never left the hall.",
+      "ar_EG": "جاكتة سمير القطيفة، مرمية على كرسي في الصالة. الكُم غرقان شمبانيا وفيه حتة صغيرة من الكاسات اللي اتكسرت فوق. وهو قال للكل إنه ما سابش الصالة خالص.",
+      "fr": "La veste de velours de Samir, laissée sur une chaise du hall. La manchette est trempée de champagne et retient un éclat des coupes brisées à l'étage. Il a dit à tout le monde qu'il n'avait jamais quitté le hall."
+    },
+
+    "tut.q.nawal.earring": {
+      "en_GB": "What did you lose tonight, Madame?",
+      "ar_EG": "ضاع منك إيه الليلة يا مدام؟",
+      "fr": "Qu'avez-vous perdu ce soir, Madame ?"
+    },
+    "tut.a.nawal.earring": {
+      "en_GB": "An earring, Inspector. One of a pair my mother wore to the King's ball. It slipped off by my table early in the evening, and I would swear that clown Samir was hovering there just after, being amusing at my expense. When I looked down, the floor was bare.",
+      "ar_EG": "حلق يا حضرة المفتش. فردة من جوز ماما لبسته في حفلة الملك. وقع مني جنب الترابيزة بدري في السهرة، وأحلف إن المهرّج سمير ده كان بيلف حواليها بعدها على طول، بيتظرّف على حسابي. ولما بصّيت في الأرض، ما لقيتش حاجة.",
+      "fr": "Une boucle d'oreille, Inspecteur. L'une de la paire que ma mère portait au bal du Roi. Elle a glissé près de ma table en début de soirée, et je jurerais que ce bouffon de Samir tournait par là juste après, à faire de l'esprit à mes dépens. Quand j'ai baissé les yeux, le sol était nu."
+    },
+    "tut.q.nawal.crash": {
+      "en_GB": "Who was in the hall when the crash came from upstairs?",
+      "ar_EG": "مين كان في الصالة لما الخبطة جت من فوق؟",
+      "fr": "Qui était dans le hall quand le fracas est venu de l'étage ?"
+    },
+    "tut.a.nawal.crash": {
+      "en_GB": "Everyone looked up at once, darling; it was the only interesting moment of the night. Gamal came in from the terrace, wet as a cat, and ran for the stairs. And I remember thinking how restful it was, because for once nobody was doing impressions at my table.",
+      "ar_EG": "الكل بصّ لفوق مرة واحدة يا حبيبي؛ دي كانت اللحظة الوحيدة اللي ليها طعم في السهرة كلها. جمال دخل من التراس مبلول زي القطة، وجري على السلم. وفاكرة إني قلت في سرّي: يا سلام على الهدوء، لأن لأول مرة محدش كان بيقلّد حد على ترابيزتي.",
+      "fr": "Tout le monde a levé les yeux d'un coup, mon cher ; ce fut le seul moment intéressant de la soirée. Gamal est rentré de la terrasse, trempé comme un chat, et s'est précipité vers l'escalier. Et je me souviens d'avoir trouvé cela reposant, car pour une fois personne ne faisait d'imitations à ma table."
+    },
+    "tut.q.nawal.found": {
+      "en_GB": "Your earring was found beside the bodies, Madame.",
+      "ar_EG": "الحلق بتاعك اتلقى جنب الجثث يا مدام.",
+      "fr": "Votre boucle d'oreille a été retrouvée à côté des corps, Madame."
+    },
+    "tut.a.nawal.found": {
+      "en_GB": "Upstairs? I never set foot on those stairs tonight; my knees and my standards forbid it. Then someone carried it up for me. Someone who picks things up, Inspector. Ask yourself who in this house collects what other people drop.",
+      "ar_EG": "فوق؟ أنا ما حطّيتش رجلي على السلم ده الليلة؛ ركبي ومقامي ما يسمحوش. يبقى حد طلّعه بداله. حد بيلمّ الحاجات يا حضرة المفتش. اسأل نفسك مين في البيت ده بيجمّع اللي الناس بتوقّعه.",
+      "fr": "À l'étage ? Je n'ai pas posé le pied dans cet escalier ce soir ; mes genoux et mon rang me l'interdisent. Quelqu'un l'y a donc porté pour moi. Quelqu'un qui ramasse, Inspecteur. Demandez-vous qui, dans cette maison, collectionne ce que les autres laissent tomber."
+    },
+
+    "tut.q.fouad.invited": {
+      "en_GB": "Why did the Pasha invite you tonight, Doctor?",
+      "ar_EG": "الباشا عزمك الليلة ليه يا دكتور؟",
+      "fr": "Pourquoi le Pacha vous a-t-il invité ce soir, Docteur ?"
+    },
+    "tut.a.fouad.invited": {
+      "en_GB": "I… the Pasha asked me to look at some objects. Old ones. That is all. I am an inspector; people ask me to look at things. Please, I would rather not say more in this house tonight. Not with them still upstairs.",
+      "ar_EG": "أنا… الباشا طلب مني أبصّ على شوية حاجات. حاجات قديمة. بس كده. أنا مفتش؛ الناس بتطلب مني أبصّ على حاجات. أرجوك، مش عايز أقول أكتر من كده في البيت ده الليلة. مش وهم لسه فوق.",
+      "fr": "Je… le Pacha m'a demandé d'examiner quelques objets. Anciens. C'est tout. Je suis inspecteur ; on me demande d'examiner des choses. Je vous en prie, je préfère ne rien dire de plus dans cette maison ce soir. Pas avec eux encore là-haut."
+    },
+    "tut.q.fouad.asked": {
+      "en_GB": "Did anyone ask you about the Pasha's meeting tonight?",
+      "ar_EG": "حد سألك عن ميعاد الباشا الليلة؟",
+      "fr": "Quelqu'un vous a-t-il interrogé sur le rendez-vous du Pacha ce soir ?"
+    },
+    "tut.a.fouad.asked": {
+      "en_GB": "Yes. Monsieur Samir, by the gramophone, around ten. He made a joke about mummies, and then he asked, very quietly and not as a joke at all, what time the Pasha's guest was expected upstairs. I told him I did not know. I did know. God forgive me, I did.",
+      "ar_EG": "أيوه. الأستاذ سمير، جنب الجرامافون، حوالي الساعة عشرة. قال نكتة عن المومياوات، وبعدين سألني، بصوت واطي قوي ومن غير أي هزار، ضيف الباشا مستنيينه فوق الساعة كام. قلتله ما أعرفش. وأنا كنت عارف. ربنا يسامحني، كنت عارف.",
+      "fr": "Oui. Monsieur Samir, près du gramophone, vers dix heures. Il a fait une plaisanterie sur les momies, puis il m'a demandé, très bas et sans plaisanter du tout, à quelle heure l'invité du Pacha était attendu à l'étage. Je lui ai dit que je ne savais pas. Je savais. Que Dieu me pardonne, je savais."
+    },
+
+    "tut.q.yassin.money": {
+      "en_GB": "You knew the Pasha's affairs, Maître. Who here needed money?",
+      "ar_EG": "إنت كنت عارف شغل الباشا يا أستاذ. مين هنا كان محتاج فلوس؟",
+      "fr": "Vous connaissiez les affaires du Pacha, Maître. Qui, ici, avait besoin d'argent ?"
+    },
+    "tut.a.yassin.money": {
+      "en_GB": "I would advise you to be careful with that question; half this hall would raise a hand. But since you ask a lawyer: I drew up no papers for Gamal. I did, last month, decline to act for a certain moneylender in a matter concerning a certain club. Draw your own conclusions; I am not paid to draw them for you.",
+      "ar_EG": "أنصحك تاخد بالك من السؤال ده؛ نص الصالة هيرفع إيده. بس طالما بتسأل محامي: أنا ما عملتش ولا ورقة لجمال. لكن الشهر اللي فات، رفضت أمسك قضية لمرابي معيّن في مسألة تخص كلوب معيّن. استنتج إنت؛ أنا مش واخد أتعاب علشان أستنتج لك.",
+      "fr": "Je vous conseille de manier cette question avec prudence ; la moitié de ce hall lèverait la main. Mais puisque vous interrogez un avocat : je n'ai rédigé aucun acte pour Gamal. J'ai, le mois dernier, refusé de défendre un certain usurier dans une affaire concernant un certain cabaret. Tirez vos conclusions ; on ne me paie pas pour les tirer à votre place."
+    },
+    "tut.q.yassin.quarrel": {
+      "en_GB": "Nadia's notebook says Gamal quarrelled with the Pasha on the stairs.",
+      "ar_EG": "نوتة نادية بتقول إن جمال اتخانق مع الباشا على السلم.",
+      "fr": "Le carnet de Nadia dit que Gamal s'est disputé avec le Pacha dans l'escalier."
+    },
+    "tut.a.yassin.quarrel": {
+      "en_GB": "They did quarrel. I heard the word 'painting' twice. Gamal was angry that something had been taken down from the office wall, and the Pasha laughed at him. A man who argues about a missing picture, Inspector, is not usually the man who took it.",
+      "ar_EG": "اتخانقوا فعلًا. سمعت كلمة «اللوحة» مرتين. جمال كان متضايق إن حاجة اتشالت من على حيطة المكتب، والباشا ضحك عليه. والراجل اللي بيتخانق على صورة ضايعة يا حضرة المفتش، عادةً ما بيكونش هو اللي خدها.",
+      "fr": "Ils se sont bien disputés. J'ai entendu deux fois le mot « tableau ». Gamal était furieux qu'on ait décroché quelque chose du mur du bureau, et le Pacha s'est moqué de lui. Un homme qui se dispute pour un tableau disparu, Inspecteur, n'est généralement pas celui qui l'a pris."
+    },
+
+    "tut.q.gamal.night": {
+      "en_GB": "Where were you this evening?",
+      "ar_EG": "كنت فين السهرة دي؟",
+      "fr": "Où étiez-vous ce soir ?"
+    },
+    "tut.a.gamal.night": {
+      "en_GB": "On the terrace, mostly, with the rain and my cigarettes. It is easier to think where the music is quieter. When the glass broke upstairs I was already coming in. I ran. I was not quick enough. I seem to make a habit of that.",
+      "ar_EG": "في التراس أغلب الوقت، مع المطر والسجاير. التفكير أسهل في الحتة اللي المزيكا فيها واطية. لما الإزاز اتكسر فوق كنت أصلًا داخل. جريت. وما لحقتش. شكلي متعوّد على كده.",
+      "fr": "Sur la terrasse, surtout, avec la pluie et mes cigarettes. On pense mieux là où la musique se fait discrète. Quand le verre s'est brisé à l'étage, je rentrais déjà. J'ai couru. Je n'ai pas été assez rapide. On dirait que j'en ai pris l'habitude."
+    },
+    "tut.q.gamal.quarrel": {
+      "en_GB": "Nadia wrote that you argued with the Pasha on the stairs.",
+      "ar_EG": "نادية كتبت إنك اتخانقت مع الباشا على السلم.",
+      "fr": "Nadia a écrit que vous vous êtes disputé avec le Pacha dans l'escalier."
+    },
+    "tut.a.gamal.quarrel": {
+      "en_GB": "She wrote well, that girl. Yes, we argued. A painting left his office wall this week, and he would not tell me where it went. I warned him that what he keeps under this house has ruined better men than him. He laughed. That is all I will give you until you have more than a page of a dead girl's notebook.",
+      "ar_EG": "كانت بتكتب كويس البنت دي. أيوه، اتخانقنا. لوحة اتشالت من على حيطة مكتبه الأسبوع ده، وما رضيش يقولّي راحت فين. حذّرته إن اللي مخبّيه تحت البيت ده خرب بيوت ناس أحسن منه. ضحك. ودي كل حاجة هقولهالك لحد ما يبقى معاك أكتر من ورقة من نوتة بنت ميتة.",
+      "fr": "Elle écrivait bien, cette petite. Oui, nous nous sommes disputés. Un tableau a quitté le mur de son bureau cette semaine, et il refusait de me dire où il était passé. Je l'ai prévenu que ce qu'il garde sous cette maison a ruiné des hommes meilleurs que lui. Il a ri. C'est tout ce que je vous donnerai tant que vous n'aurez pas plus qu'une page du carnet d'une jeune morte."
+    },
+    "tut.a.gamal.quarrel.cleared": {
+      "en_GB": "Then you have seen the landing too. My footprints go one way, towards the door, through the champagne. I came after. You are asking who argued with Metwally; ask instead who did not need to argue, because he already knew where to stand.",
+      "ar_EG": "يبقى شفت البسطة كمان. آثار رجلي رايحة ناحية واحدة، ناحية الباب، فوق الشمبانيا. أنا جيت بعدين. إنت بتسأل مين اتخانق مع متولي؛ اسأل بدالها مين ما كانش محتاج يتخانق، لأنه كان عارف من الأول يقف فين.",
+      "fr": "Alors vous avez vu le palier, vous aussi. Mes empreintes ne vont que dans un sens, vers la porte, à travers le champagne. Je suis arrivé après. Vous demandez qui s'est disputé avec Metwally ; demandez plutôt qui n'avait pas besoin de se disputer, parce qu'il savait déjà où se tenir."
+    },
+    "tut.q.gamal.samir": {
+      "en_GB": "What do you make of Samir Dawoud?",
+      "ar_EG": "إيه رأيك في سمير داود؟",
+      "fr": "Que pensez-vous de Samir Dawoud ?"
+    },
+    "tut.a.gamal.samir": {
+      "en_GB": "Samir watches people the way I watch doors. He laughs before anyone else, so that no one notices when he stops. Tonight, around the time the tray fell, I did not hear him laugh at all.",
+      "ar_EG": "سمير بيراقب الناس زي ما أنا براقب الأبواب. بيضحك قبل أي حد، علشان محدش ياخد باله لما يبطّل. الليلة، حوالين الوقت اللي الصينية وقعت فيه، ما سمعتوش بيضحك خالص.",
+      "fr": "Samir observe les gens comme j'observe les portes. Il rit avant tout le monde, pour que personne ne remarque quand il s'arrête. Ce soir, vers le moment où le plateau est tombé, je ne l'ai pas entendu rire du tout."
+    },
+
+    "tut.q.samir.night": {
+      "en_GB": "Where were you when the crash came from upstairs?",
+      "ar_EG": "كنت فين لما الخبطة جت من فوق؟",
+      "fr": "Où étiez-vous quand le fracas est venu de l'étage ?"
+    },
+    "tut.a.samir.night": {
+      "en_GB": "Darling Inspector, where I always am: in the middle of the hall, doing my Pasha for Madame Nawal's table. 'Champagne for my friends, and the bill for my enemies!' They roared. Ask anyone. Well, ask anyone sober.",
+      "ar_EG": "يا حبيبي يا حضرة المفتش، في المكان اللي أنا دايمًا فيه: في نص الصالة، بقلّد الباشا لترابيزة مدام نوال. «الشمبانيا لأصحابي، والحساب على أعدائي!» ماتوا من الضحك. اسأل أي حد. قصدي، اسأل أي حد لسه صاحي.",
+      "fr": "Mon cher Inspecteur, là où je suis toujours : au milieu du hall, à faire mon Pacha pour la table de Madame Nawal. « Le champagne pour mes amis, et l'addition pour mes ennemis ! » Ils se sont tordus de rire. Demandez à n'importe qui. Enfin, à n'importe qui de sobre."
+    },
+    "tut.a.samir.night.cracked": {
+      "en_GB": "In the hall. I said in the hall. … You have the jacket, haven't you. Then you know where I was when the glass broke. Write it down yourself, Inspector; my hand is not steady enough tonight.",
+      "ar_EG": "في الصالة. قلتلك في الصالة. … الجاكتة معاك، مش كده؟ يبقى إنت عارف أنا كنت فين لما الإزاز اتكسر. اكتبها إنت يا حضرة المفتش؛ إيدي مش ثابتة كفاية الليلة.",
+      "fr": "Dans le hall. J'ai dit dans le hall. … Vous avez la veste, n'est-ce pas. Alors vous savez où j'étais quand le verre s'est brisé. Écrivez-le vous-même, Inspecteur ; ma main ne tient pas assez ce soir."
+    },
+    "tut.q.samir.debt": {
+      "en_GB": "A moneylender wants his money by New Year's Day.",
+      "ar_EG": "فيه مرابي عايز فلوسه قبل أول السنة.",
+      "fr": "Un usurier réclame son argent pour le jour de l'An."
+    },
+    "tut.a.samir.debt": {
+      "en_GB": "Debts are a gentleman's ornament, my dear. Every man in this hall owes someone; I am merely more honest about my creditors. Besides, a dead Pasha pays nobody's debts. Think about that, and then think about something else.",
+      "ar_EG": "الديون زينة الرجالة يا عزيزي. كل راجل في الصالة دي مديون لحد؛ أنا بس أصرح من غيري مع الداينين بتوعي. وبعدين، الباشا الميت ما بيسدّدش ديون حد. فكّر في دي، وبعدين فكّر في حاجة تانية.",
+      "fr": "Les dettes sont la parure d'un gentilhomme, mon cher. Chaque homme de ce hall doit quelque chose à quelqu'un ; je suis simplement plus franc avec mes créanciers. D'ailleurs, un Pacha mort ne paie les dettes de personne. Réfléchissez à cela, puis réfléchissez à autre chose."
+    },
+    "tut.a.samir.debt.cracked": {
+      "en_GB": "He gave me until the new year to find what my father spent forty years failing to earn. You would have listened at doors too. Don't look at me like that. I said listened.",
+      "ar_EG": "إداني لحد السنة الجديدة علشان ألاقي اللي أبويا فضل أربعين سنة ومعرفش يكسبه. وإنت كمان كنت هتتصنّت على الأبواب. ما تبصليش كده. قلت اتصنّت.",
+      "fr": "Il m'avait donné jusqu'à la nouvelle année pour trouver ce que mon père a passé quarante ans à ne pas gagner. Vous aussi, vous auriez écouté aux portes. Ne me regardez pas comme ça. J'ai dit écouté."
+    },
+    "tut.q.samir.earring": {
+      "en_GB": "Madame Nawal's earring was found beside the bodies, caught with a thread of velvet.",
+      "ar_EG": "حلق مدام نوال اتلقى جنب الجثث، ومعلّق فيه خيط قطيفة.",
+      "fr": "La boucle d'oreille de Madame Nawal a été retrouvée près des corps, avec un fil de velours accroché."
+    },
+    "tut.a.samir.earring": {
+      "en_GB": "Velvet! Half of Cairo wears velvet at New Year. I did pick up a pretty earring this evening, I confess, and I gave it straight back to the floor where it belonged. I never went up those stairs. Stairs are for people with somewhere to be.",
+      "ar_EG": "قطيفة! نص القاهرة لابسة قطيفة في رأس السنة. أيوه، أعترف، لقطت حلق حلو كده النهارده، ورجّعته على طول للأرض اللي هي مكانه. أنا ما طلعتش السلم ده خالص. السلالم دي للناس اللي وراها مشوار.",
+      "fr": "Du velours ! La moitié du Caire porte du velours au Nouvel An. J'ai bien ramassé une jolie boucle d'oreille ce soir, je l'avoue, et je l'ai rendue aussitôt au parquet, qui est sa place. Je ne suis jamais monté. Les escaliers sont faits pour les gens qui ont quelque part où aller."
+    },
+    "tut.a.samir.earring.cracked": {
+      "en_GB": "I picked it up to tease her. I meant to hand it back at midnight with a speech. I forgot it was in my pocket. I forgot a great many things on that landing.",
+      "ar_EG": "لقطته علشان أغيظها. كنت ناوي أرجّعهولها نص الليل ومعاه خطبة. نسيت إنه في جيبي. نسيت حاجات كتير قوي على البسطة دي.",
+      "fr": "Je l'ai ramassée pour la taquiner. Je comptais la lui rendre à minuit, avec un discours. J'ai oublié qu'elle était dans ma poche. J'ai oublié bien des choses sur ce palier."
+    },
+    "tut.q.samir.card": {
+      "en_GB": "Your own card says you knew of the Pasha's meeting tonight.",
+      "ar_EG": "الكارت اللي بخط إيدك بيقول إنك كنت عارف بميعاد الباشا الليلة.",
+      "fr": "Votre propre fiche dit que vous saviez pour le rendez-vous du Pacha ce soir."
+    },
+    "tut.a.samir.card": {
+      "en_GB": "I collect gossip the way other men collect stamps. Knowing about a meeting is not attending it, Inspector, or every servant in Zamalek would be in your notebook.",
+      "ar_EG": "أنا بجمّع القيل والقال زي ما غيري بيجمّع طوابع. إنك تعرف بميعاد مش معناه إنك حضرته يا حضرة المفتش، وإلا كان كل خدّامين الزمالك اتكتبوا في النوتة بتاعتك.",
+      "fr": "Je collectionne les ragots comme d'autres collectionnent les timbres. Savoir qu'un rendez-vous a lieu, ce n'est pas y assister, Inspecteur, sinon tous les domestiques de Zamalek seraient dans votre carnet."
+    },
+    "tut.a.samir.card.cracked": {
+      "en_GB": "Yes, I knew. I have known for months what lies under this house, and who was buying it. I only wanted to hear the price. Is that so terrible? Everybody in this hall has a price; I only wanted to hear one said aloud.",
+      "ar_EG": "أيوه، كنت عارف. بقالي شهور عارف إيه اللي تحت البيت ده، ومين كان هيشتريه. كنت عايز بس أسمع السعر. هي دي مصيبة؟ كل واحد في الصالة دي ليه تمن؛ أنا بس كنت عايز أسمع واحد فيهم بيتقال بصوت عالي.",
+      "fr": "Oui, je savais. Je sais depuis des mois ce qui dort sous cette maison, et qui l'achetait. Je voulais seulement entendre le prix. Est-ce si terrible ? Tout le monde a un prix dans ce hall ; je voulais seulement en entendre un prononcé à voix haute."
+    },
+    "tut.q.samir.cuff": {
+      "en_GB": "Your jacket cuff is soaked in champagne, with glass from upstairs in it.",
+      "ar_EG": "كُم الجاكتة بتاعتك غرقان شمبانيا، وفيه إزاز من فوق.",
+      "fr": "La manchette de votre veste est trempée de champagne, avec du verre de l'étage dedans."
+    },
+    "tut.a.samir.cuff": {
+      "en_GB": "Someone spilt a glass on me in the hall. People do, when I make them laugh. You should see my other jacket; it has been christened by half the Gezira Club.",
+      "ar_EG": "حد دلق عليّا كاس في الصالة. الناس بتعمل كده لما أضحّكهم. لو تشوف الجاكتة التانية بتاعتي؛ نص نادي الجزيرة عمّدها.",
+      "fr": "Quelqu'un m'a renversé une coupe dessus dans le hall. Ça arrive, quand je fais rire les gens. Vous devriez voir mon autre veste ; la moitié du Gezira Club l'a baptisée."
+    },
+    "tut.a.samir.cuff.cracked": {
+      "en_GB": "… That is not hall champagne. You know it isn't. Please, Inspector, ask me something else.",
+      "ar_EG": "… دي مش شمبانيا الصالة. وإنت عارف إنها مش هي. أرجوك يا حضرة المفتش، اسألني أي حاجة تانية.",
+      "fr": "… Ce n'est pas du champagne du hall. Vous le savez bien. Je vous en prie, Inspecteur, demandez-moi autre chose."
+    }
+  }
+}

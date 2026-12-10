@@ -1,0 +1,40 @@
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Concessionaire.Core.Case;
+
+/// <summary>
+/// Judges the player's free-text answers to topic puzzles and their final accusation. <see cref="LearningEvaluator"/>
+/// asks a model; an offline judge can match authored answers with no model at all.
+/// </summary>
+public interface ILearningJudge
+{
+    /// <summary>
+    /// Judges an answer to the given <paramref name="version"/> of a slot's puzzle, at the slot's
+    /// <paramref name="currentHintLevel"/>. The hint for a partial or misconception verdict is at the level the slot
+    /// reaches after that verdict (see <see cref="SlotProgress.NextHintLevel"/>), and is null at level 0 or when correct.
+    /// Feedback is written in <paramref name="locale"/>.
+    /// </summary>
+    Task<Verdict> JudgeAsync(
+        TopicIdea idea,
+        PuzzleContent puzzle,
+        string answer,
+        PuzzleVersion version,
+        int currentHintLevel,
+        string locale,
+        CancellationToken ct);
+
+    /// <summary>
+    /// Judges the final accusation: whether <paramref name="accusedId"/> is the case's killer, and whether the
+    /// explanation connects the evidence soundly. <paramref name="displayNames"/> maps actor ids to shown names.
+    /// </summary>
+    Task<AccusationVerdict> JudgeAccusationAsync(
+        GeneratedCase c,
+        IReadOnlyCollection<string> suspectIds,
+        IReadOnlyList<string> revealedEvidenceText,
+        string accusedId,
+        string explanation,
+        IReadOnlyDictionary<string, string>? displayNames,
+        CancellationToken ct);
+}

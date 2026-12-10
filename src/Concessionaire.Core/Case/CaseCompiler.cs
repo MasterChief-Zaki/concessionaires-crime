@@ -36,10 +36,36 @@ public static class CaseCompiler
         IReadOnlyDictionary<string, AgentProfile> baseProfiles,
         ILineText strings)
     {
+        ArgumentNullException.ThrowIfNull(baseProfiles);
+        return Build(c, t, testimony, null, baseProfiles, strings);
+    }
+
+    /// <summary>
+    /// Compiles a case to play with no model: every suspect becomes a scripted NPC with the authored menu in
+    /// <paramref name="suspects"/> (keyed by agent id), and no agent profile is built.
+    /// </summary>
+    public static CompiledCase CompileOffline(
+        GeneratedCase c,
+        CaseTemplate t,
+        IReadOnlyDictionary<string, StaticNpcDef> testimony,
+        IReadOnlyDictionary<string, StaticNpcDef> suspects,
+        ILineText strings)
+    {
+        ArgumentNullException.ThrowIfNull(suspects);
+        return Build(c, t, testimony, suspects, null, strings);
+    }
+
+    private static CompiledCase Build(
+        GeneratedCase c,
+        CaseTemplate t,
+        IReadOnlyDictionary<string, StaticNpcDef> testimony,
+        IReadOnlyDictionary<string, StaticNpcDef>? suspects,
+        IReadOnlyDictionary<string, AgentProfile>? baseProfiles,
+        ILineText strings)
+    {
         ArgumentNullException.ThrowIfNull(c);
         ArgumentNullException.ThrowIfNull(t);
         ArgumentNullException.ThrowIfNull(testimony);
-        ArgumentNullException.ThrowIfNull(baseProfiles);
         ArgumentNullException.ThrowIfNull(strings);
 
         if (!t.Evidence.TryGetValue(c.KillerId, out var evidence))
@@ -60,6 +86,19 @@ public static class CaseCompiler
         }
 
         var staticNpcs = t.StaticNpcs.Select(n => BuildStaticNpc(c, n, testimony, text)).ToList();
+        if (suspects is not null)
+        {
+            foreach (var id in t.Agents)
+            {
+                if (!suspects.TryGetValue(id, out var suspect) || suspect.Npc.Value != id)
+                {
+                    throw Fail($"No scripted menu was loaded for suspect '{id}'.");
+                }
+
+                staticNpcs.Add(suspect);
+            }
+        }
+
         var catalog = BuildCatalog(c, t, evidence, staticNpcs);
         var problems = new List<string>();
         foreach (var npc in staticNpcs)
@@ -77,7 +116,9 @@ public static class CaseCompiler
             throw new CaseGenerationException("The case does not compile into valid content.", problems);
         }
 
-        var agents = t.Agents.Select(id => BuildAgent(c, t, id, evidence, baseProfiles, strings)).ToList();
+        var agents = baseProfiles is null
+            ? []
+            : t.Agents.Select(id => BuildAgent(c, t, id, evidence, baseProfiles, strings)).ToList();
         return new CompiledCase(catalog, staticNpcs.AsReadOnly(), agents.AsReadOnly(), evidenceBySlot, text);
     }
 

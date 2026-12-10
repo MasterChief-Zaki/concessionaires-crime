@@ -57,6 +57,19 @@ public sealed class InvestigationSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task Injected_judge_decides_answers_without_the_model()
+    {
+        var judge = new FixedJudge();
+        using var session = new InvestigationSession(_case, _template, Compile(_case), _model, judge, new ManualClock());
+
+        var result = await session.SubmitAnswerAsync("slot1", "The moon pulls the sea.", CancellationToken.None);
+
+        Assert.Equal(VerdictKind.Correct, result.Verdict!.Kind);
+        Assert.Equal(1, judge.Calls);
+        Assert.Empty(_model.Requests);
+    }
+
+    [Fact]
     public async Task Misconception_switches_to_remedial()
     {
         Judge("misconception");
@@ -456,6 +469,28 @@ public sealed class InvestigationSessionTests : IDisposable
         Judge("correct");
         var result = await _session.SubmitAnswerAsync(slotId, "A sound answer.", CancellationToken.None);
         Assert.Equal(VerdictKind.Correct, result.Verdict!.Kind);
+    }
+
+    private sealed class FixedJudge : ILearningJudge
+    {
+        public int Calls { get; private set; }
+
+        public Task<Verdict> JudgeAsync(
+            TopicIdea idea, PuzzleContent puzzle, string answer, PuzzleVersion version, int currentHintLevel, string locale, CancellationToken ct)
+        {
+            Calls++;
+            return Task.FromResult(new Verdict(VerdictKind.Correct, "Fixed.", null));
+        }
+
+        public Task<AccusationVerdict> JudgeAccusationAsync(
+            GeneratedCase c,
+            IReadOnlyCollection<string> suspectIds,
+            IReadOnlyList<string> revealedEvidenceText,
+            string accusedId,
+            string explanation,
+            IReadOnlyDictionary<string, string>? displayNames,
+            CancellationToken ct) =>
+            Task.FromResult(new AccusationVerdict(accusedId == c.KillerId, true, "Fixed."));
     }
 
     private sealed class Strings : ILineText
