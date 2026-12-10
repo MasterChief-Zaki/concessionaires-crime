@@ -153,24 +153,53 @@ def frieze() -> None:
 
 # ---------------------------------------------------------------- mashrabiya
 def mashrabiya() -> None:
-    n, cells = 512, 4
+    """Turned-bead lattice: barrel beads on short spindles meeting at ringed knots.
+
+    One tile holds 8 x 8 cells. A slight tint per spindle and a
+    few missing beads keep the repeat from reading as a perfect grid.
+    """
+    n, cells = 1024, 8
     u, v = grid(n, n)
-    cu, cv = (u * cells) % 1.0 - 0.5, (v * cells) % 1.0 - 0.5
+    gu, gv = u * cells, v * cells
+    cu, cv = gu % 1.0 - 0.5, gv % 1.0 - 0.5
     hgt = np.zeros((n, n), np.float32)
-    # Turned spindles along both axes, slightly bulged.
-    for a, b in ((cu, cv), (cv, cu)):
-        bulge = 0.075 + 0.02 * np.cos(a * 2 * math.pi * 2.0)
-        hgt = np.maximum(hgt, np.sqrt(np.clip(1.0 - (b / bulge) ** 2, 0.0, 1.0)) * 0.7)
-    # Central bead (barrel) and corner rings.
+    rnd = np.random.default_rng(31).random((cells, cells, 2))
+
+    def capsule(along: np.ndarray, across: np.ndarray, radius: np.ndarray) -> np.ndarray:
+        return np.sqrt(np.clip(1.0 - (across / radius) ** 2, 0.0, 1.0))
+
+    for along, across, g_along, g_across, k in ((cu, cv, gu, gv, 0), (cv, cu, gv, gu, 1)):
+        # Knots sit at the cell centres; between two knots the spindle swells into a barrel
+        # bead, with a collar either side.
+        t = 0.5 - np.abs(along)  # 0 at the bead's middle, 0.5 at a knot
+        radius = 0.05 + 0.075 * smooth(0.24, 0.06, t)
+        radius = np.maximum(radius, 0.085 * smooth(0.025, 0.0, np.abs(t - 0.3)))
+        bar = capsule(along, across, radius) * (0.6 + 0.4 * smooth(0.3, 0.0, t))
+        # A few spindles have dropped out of the lattice altogether.
+        bead_a = np.floor(g_along + 0.5).astype(int) % cells
+        bead_b = np.floor(g_across).astype(int) % cells
+        missing = rnd[bead_a, bead_b, k] < 0.03
+        bar = np.where(missing & (t < 0.38), 0.0, bar)
+        hgt = np.maximum(hgt, bar)
+    # Knots where the bars cross: a domed boss inside a thin ring.
     r = np.sqrt(cu**2 + cv**2)
-    hgt = np.maximum(hgt, np.sqrt(np.clip(1.0 - (r / 0.2) ** 2, 0.0, 1.0)))
-    ring = np.abs(r - 0.27)
-    hgt = np.maximum(hgt, np.sqrt(np.clip(1.0 - (ring / 0.03) ** 2, 0.0, 1.0)) * 0.5 * (r > 0.2))
-    alpha = (hgt > 0.02).astype(np.float32)
-    wood = load("dark_wood_diff_2k.jpg", n) * 0.55
-    col = wood * (0.45 + 0.55 * hgt[..., None])
+    hgt = np.maximum(hgt, np.sqrt(np.clip(1.0 - (r / 0.1) ** 2, 0.0, 1.0)))
+    hgt = np.maximum(hgt, np.sqrt(np.clip(1.0 - ((r - 0.125) / 0.022) ** 2, 0.0, 1.0)) * 0.7)
+    # Lathe rings on the beads.
+    rings = 0.5 + 0.5 * np.cos((0.5 - np.minimum(np.abs(cu), np.abs(cv))) * 2 * math.pi * 9)
+    hgt *= 0.9 + 0.1 * rings
+    hgt = np.asarray(Image.fromarray((hgt * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8)),
+                     np.float32) / 255.0
+    alpha = (hgt > 0.04).astype(np.float32)
+    wood = load("dark_wood_diff_2k.jpg", n) * 0.6
+    # Each spindle turned from a slightly different piece of wood; dust settles on the tops.
+    tint = 0.85 + 0.3 * value_noise(n, n, cells * 2, 32)[..., None]
+    col = wood * tint * (0.35 + 0.65 * hgt[..., None])
+    gy = np.gradient(hgt)[0]
+    dust = smooth(0.0, -0.04, gy) * 0.18
+    col = col * (1 - dust[..., None]) + np.array([0.42, 0.38, 0.32]) * dust[..., None]
     save(np.dstack([col, alpha]), "mashrabiya_diff.png")
-    save(normal_from_height(hgt, 6.0), "mashrabiya_nor.png")
+    save(normal_from_height(hgt, 9.0), "mashrabiya_nor.png")
 
 
 # ---------------------------------------------------------------- rug
@@ -367,7 +396,195 @@ def lantern_panel() -> None:
     save(np.dstack([brass, alpha]), "lantern_panel_diff.png")
 
 
-ALL = ("wallpaper", "frieze", "mashrabiya", "rug", "paper", "clock_face", "portrait", "inlay", "lantern_panel")
+# ---------------------------------------------------------------- tarnish
+def tarnish() -> None:
+    """Brass and gilt base colours with a dull bloom and rubbed pits, plus a shared roughness."""
+    n = 512
+    bloom = fbm(n, n, 61)
+    pits = smooth(0.82, 0.9, value_noise(n, n, 128, 62))
+    k = (0.75 + 0.35 * bloom - 0.3 * pits)[..., None]
+    green = smooth(0.6, 0.8, fbm(n, n, 63))[..., None] * 0.25  # verdigris in the hollows
+    for name, c in (("brass_diff.png", (0.62, 0.45, 0.2)), ("gilt_diff.png", (0.45, 0.33, 0.14))):
+        col = np.array(c, np.float32) * k
+        col = col * (1 - green) + np.array([0.2, 0.26, 0.18]) * green * k
+        save(col, name)
+    rough = 0.32 + 0.4 * smooth(0.35, 0.75, bloom) + 0.25 * pits
+    save(np.dstack([rough, rough, rough]), "tarnish_rough.png")
+
+
+# ---------------------------------------------------------------- overlays
+def floor_overlay() -> None:
+    """Room-sized RGBA decal over the floorboards: dust banked along the walls and under the
+    gallery, a cleaner worn path from the door to the camera, scuffs and heel marks."""
+    w, h = 1024, 1536  # 9 m x 14 m
+    u, v = grid(w, h)
+    x, y = -4.5 + u * 9.0, 7.0 - v * 14.0  # image top is the far wall
+    wall = np.minimum(np.minimum(x + 4.5, 4.5 - x), np.minimum(y + 7.0, 7.0 - y))
+    noise = fbm(w, h, 71)
+    fine = value_noise(w, h, 256, 72)
+    dust = 0.55 * smooth(0.9, 0.05, wall + 0.3 * noise)
+    dust += 0.25 * smooth(0.4, 0.75, noise)
+    # The worn path: from the door (0, 7) to the near wall, bending round the table.
+    path_x = 0.35 + 0.9 * np.sin((y - 1.5) * 0.35) * (y < 1.5) - 0.9 * (y > 3.5) * smooth(3.5, 6.5, y)
+    path = smooth(1.1, 0.35, np.abs(x - path_x) + 0.25 * noise)
+    dust *= 1.0 - 0.9 * path
+    dust *= 0.8 + 0.4 * fine
+    # Scuffs: short dark arcs where heels and chair legs dragged.
+    img = Image.new("L", (w, h), 0)
+    d = ImageDraw.Draw(img)
+    rng = np.random.default_rng(73)
+    for _ in range(140):
+        px = float(np.clip(rng.normal(0.35, 1.0), -4.2, 4.2))
+        py = float(rng.uniform(-6.5, 6.5))
+        cx, cy = (px + 4.5) / 9.0 * w, (7.0 - py) / 14.0 * h
+        rr = rng.uniform(6, 26)
+        a0 = rng.uniform(0, 360)
+        d.arc([cx - rr, cy - rr * 0.6, cx + rr, cy + rr * 0.6], a0, a0 + rng.uniform(30, 120),
+              fill=int(rng.uniform(60, 160)), width=int(rng.integers(1, 3)))
+    scuff = np.asarray(img.filter(ImageFilter.GaussianBlur(0.8)), np.float32) / 255.0
+    dust_col = np.array([0.46, 0.41, 0.34], np.float32)
+    scuff_col = np.array([0.05, 0.035, 0.025], np.float32)
+    col = dust_col * (0.9 + 0.2 * fine[..., None])
+    col = col * (1 - scuff[..., None]) + scuff_col * scuff[..., None]
+    alpha = np.clip(dust * 0.75 + scuff * 0.55, 0.0, 0.85)
+    save(np.dstack([col, alpha]), "floor_overlay.png")
+
+
+def wall_grime() -> None:
+    """Horizontally tiling RGBA strip: soot under the cornice and damp running down from it."""
+    w, h = 1024, 512
+    u, v = grid(w, h)
+    soot = smooth(0.35, 0.0, v) * (0.5 + 0.5 * fbm(w, h, 81))
+    streaks = np.zeros((h, w), np.float32)
+    rng = np.random.default_rng(82)
+    for _ in range(26):
+        cx = rng.random()
+        width = rng.uniform(0.004, 0.02)
+        length = rng.uniform(0.25, 0.95)
+        dx = np.minimum(np.abs(u - cx), 1.0 - np.abs(u - cx))
+        wob = 0.004 * np.sin(v * rng.uniform(20, 50) + rng.uniform(0, 6))
+        streaks = np.maximum(streaks, smooth(width, 0.0, np.abs(dx + wob)) * smooth(length, length * 0.4, v)
+                             * rng.uniform(0.3, 0.8))
+    tide = smooth(0.012, 0.0, np.abs(v - 0.55 - 0.08 * fbm(w, h, 83, 3))) * 0.35
+    alpha = np.clip(soot * 0.65 + streaks * 0.5 + tide, 0, 0.9)
+    col = np.array([0.07, 0.055, 0.04]) * (0.8 + 0.4 * fbm(w, h, 84)[..., None])
+    save(np.dstack([col, alpha]), "wall_grime.png")
+
+
+def dust() -> None:
+    """Tiling RGBA film of settled dust for ledges, sills and lids."""
+    n = 512
+    k = 0.55 + 0.45 * fbm(n, n, 91)
+    specks = smooth(0.8, 0.9, value_noise(n, n, 200, 92)) * 0.3
+    alpha = np.clip(k * 0.7 + specks, 0, 0.9)
+    col = np.array([0.5, 0.46, 0.4]) * (0.9 + 0.2 * value_noise(n, n, 128, 93)[..., None])
+    save(np.dstack([col, alpha]), "dust.png")
+
+
+def cobweb() -> None:
+    """A corner web: radial threads, a sagging spiral and a torn veil of old silk."""
+    n = 1024
+    ss = 2
+    img = Image.new("L", (n * ss, n * ss), 0)
+    d = ImageDraw.Draw(img)
+    rng = np.random.default_rng(101)
+    hub = np.array([0.18, 0.18]) * n * ss  # near the corner (top-left of the image)
+    spokes = []
+    for k in range(13):
+        a = math.radians(-8 + k * 8.4 + rng.uniform(-3, 3))
+        length = n * ss * rng.uniform(0.75, 1.15)
+        end = hub + length * np.array([math.cos(a), math.sin(a)])
+        spokes.append((a, length))
+        d.line([tuple(hub), tuple(end)], fill=200, width=ss)
+    # Anchor threads into the corner.
+    for p in ((0, 0), (0, n * ss * 0.4), (n * ss * 0.45, 0)):
+        d.line([tuple(hub), p], fill=180, width=ss)
+    # Spiral: sagging segments between neighbouring spokes.
+    ring = 0.05
+    while ring < 1.0:
+        for (a0, l0), (a1, l1) in zip(spokes, spokes[1:]):
+            if rng.random() < 0.12 + ring * 0.25:
+                continue  # torn
+            r0, r1 = min(ring * n * ss, l0), min(ring * n * ss, l1)
+            p0 = hub + r0 * np.array([math.cos(a0), math.sin(a0)])
+            p1 = hub + r1 * np.array([math.cos(a1), math.sin(a1)])
+            mid = (p0 + p1) / 2 + np.array([0.0, 1.0]) * ring * 22 * ss
+            pts = [tuple(p0 * (1 - t) ** 2 + 2 * mid * t * (1 - t) + p1 * t * t) for t in np.linspace(0, 1, 8)]
+            d.line(pts, fill=int(150 + rng.uniform(-40, 40)), width=1 if ring > 0.5 else ss)
+        ring += rng.uniform(0.035, 0.06)
+    lines = np.asarray(img.resize((n, n), Image.LANCZOS), np.float32) / 255.0
+    u, v = grid(n, n)
+    veil = smooth(0.62, 0.15, np.sqrt(u**2 + v**2) + 0.25 * fbm(n, n, 102)) * 0.35
+    veil *= smooth(0.35, 0.7, fbm(n, n, 103))
+    alpha = np.clip(lines * 0.85 + veil, 0, 1)
+    alpha *= smooth(1.05, 0.7, np.sqrt(u**2 + v**2))  # fade out at the free edge
+    col = np.ones((n, n, 3), np.float32) * np.array([0.74, 0.72, 0.68])
+    save(np.dstack([col, alpha]), "cobweb.png")
+
+
+# ---------------------------------------------------------------- small papers
+def envelope() -> None:
+    w, h = 512, 352
+    u, v = grid(w, h)
+    col = np.array([0.74, 0.66, 0.5]) * (0.85 + 0.2 * fbm(w, h, 111)[..., None])
+    edge = np.minimum(np.minimum(u, 1 - u), np.minimum(v, 1 - v))
+    col *= (0.8 + 0.2 * smooth(0.0, 0.06, edge))[..., None]
+    img = Image.fromarray((np.clip(col, 0, 1) * 255).astype(np.uint8))
+    d = ImageDraw.Draw(img)
+    # Flap fold lines, a stamp and a franking ring, an address in a hurried hand.
+    d.line([(0, 0), (w / 2, h * 0.55), (w, 0)], fill=(120, 100, 72), width=2)
+    d.rectangle([w - 92, 22, w - 30, 96], fill=(120, 44, 40), outline=(210, 190, 150), width=4)
+    d.ellipse([w - 150, 30, w - 70, 110], outline=(50, 40, 44), width=3)
+    rng = np.random.default_rng(112)
+    for row in range(3):
+        yy = h * 0.62 + row * 30
+        xx = w * 0.75
+        while xx > w * 0.3:
+            seg = int(rng.integers(16, 50))
+            d.line([(xx - i, yy + 3 * math.sin(i * 0.4 + row)) for i in range(0, seg, 3)], fill=(40, 34, 44), width=2)
+            xx -= seg + int(rng.integers(6, 16))
+    d.ellipse([w / 2 - 26, h * 0.55 - 26, w / 2 + 26, h * 0.55 + 26], fill=(118, 22, 20))  # wax seal
+    img = img.filter(ImageFilter.GaussianBlur(0.6))
+    save(np.asarray(img, np.float32) / 255.0, "envelope_diff.png")
+
+
+def newspaper() -> None:
+    w, h = 512, 704
+    u, v = grid(w, h)
+    col = np.array([0.7, 0.66, 0.56]) * (0.88 + 0.16 * fbm(w, h, 121)[..., None])
+    img = Image.fromarray((np.clip(col, 0, 1) * 255).astype(np.uint8))
+    d = ImageDraw.Draw(img)
+    ink = (38, 34, 32)
+    d.rectangle([30, 30, w - 30, 96], fill=None, outline=ink, width=3)
+    d.rectangle([150, 46, w - 150, 82], fill=(54, 48, 44))  # masthead block
+    d.line([(30, 108), (w - 30, 108)], fill=ink, width=2)
+    rng = np.random.default_rng(122)
+    cols = 4
+    cw = (w - 60) / cols
+    for c in range(cols):
+        x0 = 30 + c * cw + 6
+        x1 = 30 + (c + 1) * cw - 6
+        yy = 124
+        if c == 1:
+            d.rectangle([x0, yy, x1 + cw, yy + 150], fill=(98, 92, 84))  # photograph
+            yy += 162
+        while yy < h - 36:
+            if rng.random() < 0.08:
+                d.rectangle([x0, yy, x1, yy + 12], fill=ink)  # headline
+                yy += 22
+            stop = x1 - (rng.uniform(10, 50) if rng.random() < 0.15 else 0)
+            d.line([(x0, yy), (stop, yy)], fill=(90, 84, 78), width=3)
+            yy += 9
+        if c < cols - 1:
+            d.line([(x1 + 6, 118), (x1 + 6, h - 30)], fill=ink, width=1)
+    img = img.filter(ImageFilter.GaussianBlur(0.5))
+    arr = np.asarray(img, np.float32) / 255.0
+    arr *= (0.8 + 0.2 * smooth(0.0, 0.1, np.minimum(np.minimum(u, 1 - u), np.minimum(v, 1 - v))))[..., None]
+    save(arr, "newspaper_diff.png")
+
+
+ALL = ("wallpaper", "frieze", "mashrabiya", "rug", "paper", "clock_face", "portrait", "inlay", "lantern_panel",
+       "tarnish", "floor_overlay", "wall_grime", "dust", "cobweb", "envelope", "newspaper")
 
 
 def main(names: list[str]) -> None:
