@@ -9,11 +9,11 @@ public class WorldStateTests
 {
     private static readonly ActorId _player = new("player");
     private static readonly ActorId _npc = new("static:S1");
-    private static readonly FlagId _flag = new("f.door");
-    private static readonly ClueId _clue = new("c.glove");
-    private static readonly ItemId _ticket = new("i.ticket");
-    private static readonly LocationId _hall = new("l.hall");
-    private static readonly LocationId _kitchen = new("l.kitchen");
+    private static readonly FlagId _flag = new("f.test");
+    private static readonly ClueId _clue = new("c.test");
+    private static readonly ItemId _item = new("i.test");
+    private static readonly LocationId _roomA = new("l.test.a");
+    private static readonly LocationId _roomB = new("l.test.b");
 
     [Fact]
     public void FlagsDefaultToFalseAndOnlyChangesRaiseEvents()
@@ -37,7 +37,7 @@ public class WorldStateTests
     public void CluesAreRevealedPerActorOrGlobally()
     {
         var world = new WorldState();
-        var other = new ClueId("c.other");
+        var other = new ClueId("c.test.other");
 
         Assert.Equal(new WorldEvent.ClueRevealed(_clue, _player), world.Apply(new RevealClue(_clue, _player)));
         Assert.Null(world.Apply(new RevealClue(_clue, _player)));
@@ -70,18 +70,18 @@ public class WorldStateTests
     {
         var world = new WorldState();
 
-        Assert.Null(world.HolderOf(_ticket));
-        Assert.Equal(new WorldEvent.ItemMoved(_ticket, null, _npc), world.Apply(new MoveItem(_ticket, _npc)));
-        Assert.Equal(new WorldEvent.ItemMoved(_ticket, _npc, _player), world.Apply(new MoveItem(_ticket, _player)));
-        Assert.Null(world.Apply(new MoveItem(_ticket, _player)));
-        Assert.Equal(_player, world.HolderOf(_ticket));
-        Assert.Equal(new WorldEvent.ItemMoved(_ticket, _player, null), world.Apply(new MoveItem(_ticket, null)));
-        Assert.Null(world.HolderOf(_ticket));
+        Assert.Null(world.HolderOf(_item));
+        Assert.Equal(new WorldEvent.ItemMoved(_item, null, _npc), world.Apply(new MoveItem(_item, _npc)));
+        Assert.Equal(new WorldEvent.ItemMoved(_item, _npc, _player), world.Apply(new MoveItem(_item, _player)));
+        Assert.Null(world.Apply(new MoveItem(_item, _player)));
+        Assert.Equal(_player, world.HolderOf(_item));
+        Assert.Equal(new WorldEvent.ItemMoved(_item, _player, null), world.Apply(new MoveItem(_item, null)));
+        Assert.Null(world.HolderOf(_item));
 
-        Assert.Equal(new WorldEvent.ActorMoved(_npc, null, _hall), world.Apply(new MoveActor(_npc, _hall)));
-        Assert.Equal(new WorldEvent.ActorMoved(_npc, _hall, _kitchen), world.Apply(new MoveActor(_npc, _kitchen)));
-        Assert.Null(world.Apply(new MoveActor(_npc, _kitchen)));
-        Assert.Equal(_kitchen, world.LocationOf(_npc));
+        Assert.Equal(new WorldEvent.ActorMoved(_npc, null, _roomA), world.Apply(new MoveActor(_npc, _roomA)));
+        Assert.Equal(new WorldEvent.ActorMoved(_npc, _roomA, _roomB), world.Apply(new MoveActor(_npc, _roomB)));
+        Assert.Null(world.Apply(new MoveActor(_npc, _roomB)));
+        Assert.Equal(_roomB, world.LocationOf(_npc));
         Assert.Null(world.LocationOf(_player));
     }
 
@@ -89,7 +89,7 @@ public class WorldStateTests
     public void ClockCodexAndAskLog()
     {
         var world = new WorldState();
-        var entry = new CodexEntryId("x.concessions");
+        var entry = new CodexEntryId("x.test");
 
         Assert.Equal(new WorldEvent.ClockAdvanced(0, 15), world.Apply(new AdvanceClock(15)));
         Assert.Null(world.Apply(new AdvanceClock(0)));
@@ -118,8 +118,8 @@ public class WorldStateTests
         var asking = new WorldContext(_player, _npc);
         world.Apply(new SetFlag(_flag));
         world.Apply(new RevealClue(_clue, _player));
-        world.Apply(new MoveItem(_ticket, _npc));
-        world.Apply(new MoveActor(_player, _hall));
+        world.Apply(new MoveItem(_item, _npc));
+        world.Apply(new MoveActor(_player, _roomA));
         world.Apply(new LogAsk("q1"), asking);
 
         Assert.True(new FlagIs(_flag).Evaluate(world, default));
@@ -128,10 +128,10 @@ public class WorldStateTests
         Assert.False(new ClueKnown(_clue).Evaluate(world, default));
         Assert.True(new ClueKnown(_clue, _player).Evaluate(world, default));
         Assert.False(new ClueKnown(_clue, _npc).Evaluate(world, asking));
-        Assert.True(new ItemHeldBy(_ticket, _npc).Evaluate(world, default));
-        Assert.False(new ItemHeldBy(_ticket, _player).Evaluate(world, default));
-        Assert.True(new ActorIn(_player, _hall).Evaluate(world, default));
-        Assert.False(new ActorIn(_npc, _hall).Evaluate(world, default));
+        Assert.True(new ItemHeldBy(_item, _npc).Evaluate(world, default));
+        Assert.False(new ItemHeldBy(_item, _player).Evaluate(world, default));
+        Assert.True(new ActorIn(_player, _roomA).Evaluate(world, default));
+        Assert.False(new ActorIn(_npc, _roomA).Evaluate(world, default));
         Assert.True(new AskerIs(_player).Evaluate(world, asking));
         Assert.False(new AskerIs(_player).Evaluate(world, default));
         Assert.True(new Asked("q1").Evaluate(world, asking));
@@ -169,7 +169,7 @@ public class WorldStateTests
         world.Apply(new LogAsk("q1"), asking);
         ICondition condition = new All(
             new Any(new FlagIs(_flag), new ClueKnown(_clue)),
-            new Not(new ItemHeldBy(_ticket, _player)),
+            new Not(new ItemHeldBy(_item, _player)),
             new Asked("q1", Of: _npc),
             new AskerIs(_player));
         Assert.True(condition.Evaluate(world, asking));
@@ -192,8 +192,8 @@ public class WorldStateTests
             var events = Record(world);
             IEffect[] script =
             [
-                new MoveActor(_player, _hall), new SetFlag(_flag), new RevealClue(_clue, _player),
-                new MoveItem(_ticket, _player), new AdvanceClock(5), new UnlockCodexEntry(new("x.a")),
+                new MoveActor(_player, _roomA), new SetFlag(_flag), new RevealClue(_clue, _player),
+                new MoveItem(_item, _player), new AdvanceClock(5), new UnlockCodexEntry(new("x.test")),
             ];
             foreach (var effect in script)
             {
