@@ -1,0 +1,91 @@
+using System;
+using Concessionaire.Core.Audio;
+using Godot;
+
+namespace Concessionaire.Game.Audio;
+
+/// <summary>
+/// Autoload that runs the mix: applies the master slider on a perceptual curve and ducks the
+/// Music and Ambience buses under speech. Speech is whatever <see cref="SpeechPresence"/>
+/// reports (the prologue's subtitles, 0 to 1) or anything playing on the Voice bus.
+/// Buses are laid out in <c>default_bus_layout.tres</c>: Master ← Music, Ambience, Voice, SFX.
+/// </summary>
+public partial class AudioMix : Node
+{
+    public const string MasterBus = "Master";
+    public const string MusicBus = "Music";
+    public const string AmbienceBus = "Ambience";
+    public const string VoiceBus = "Voice";
+    public const string SfxBus = "SFX";
+
+    /// <summary>How far music drops under full speech; ambience drops by <see cref="AmbienceDuckDb"/>.</summary>
+    public const float MusicDuckDb = -9f;
+    public const float AmbienceDuckDb = -5f;
+
+    /// <summary>Duck in quickly so the first words are clear; recover slowly so it never pumps.</summary>
+    private const double AttackSeconds = 0.12;
+    private const double ReleaseSeconds = 0.9;
+
+    /// <summary>Voice-bus peaks from this level up count as speech, fully so by <see cref="VoiceFullDb"/>.</summary>
+    private const float VoiceFloorDb = -50f;
+    private const float VoiceFullDb = -30f;
+
+    private static AudioMix? _instance;
+    private float _musicDuckDb;
+    private float _ambienceDuckDb;
+
+    public static AudioMix? Instance => _instance;
+
+    /// <summary>A scene that shows speech sets this to report how present it is, 0 to 1; clear it on exit.</summary>
+    public Func<float>? SpeechPresence { get; set; }
+
+    /// <summary>Applies a 0-1 master slider: square-law taper to dB, and a hard mute at 0.</summary>
+    public static void ApplyMasterVolume(float slider)
+    {
+        var master = AudioServer.GetBusIndex(MasterBus);
+        AudioServer.SetBusMute(master, AudioMath.IsSilent(slider));
+        AudioServer.SetBusVolumeDb(master, AudioMath.SliderToDb(slider));
+    }
+
+    public override void _EnterTree() => _instance = this;
+
+    public override void _ExitTree()
+    {
+        if (_instance == this)
+        {
+            _instance = null;
+        }
+    }
+
+    public override void _Ready() => ProcessMode = ProcessModeEnum.Always;
+
+    public override void _Process(double delta)
+    {
+        var presence = Math.Max(SpeechPresence?.Invoke() ?? 0f, VoicePresence());
+        _musicDuckDb = AudioMath.FollowDb(_musicDuckDb, AudioMath.DuckDb(presence, MusicDuckDb), delta, AttackSeconds, ReleaseSeconds);
+        _ambienceDuckDb = AudioMath.FollowDb(_ambienceDuckDb, AudioMath.DuckDb(presence, AmbienceDuckDb), delta, AttackSeconds, ReleaseSeconds);
+        SetBus(MusicBus, _musicDuckDb);
+        SetBus(AmbienceBus, _ambienceDuckDb);
+    }
+
+    private static float VoicePresence()
+    {
+        var voice = AudioServer.GetBusIndex(VoiceBus);
+        if (voice < 0)
+        {
+            return 0f;
+        }
+
+        var peak = Math.Max(AudioServer.GetBusPeakVolumeLeftDb(voice, 0), AudioServer.GetBusPeakVolumeRightDb(voice, 0));
+        return Mathf.SmoothStep(VoiceFloorDb, VoiceFullDb, peak);
+    }
+
+    private static void SetBus(string name, float db)
+    {
+        var index = AudioServer.GetBusIndex(name);
+        if (index >= 0)
+        {
+            AudioServer.SetBusVolumeDb(index, db);
+        }
+    }
+}

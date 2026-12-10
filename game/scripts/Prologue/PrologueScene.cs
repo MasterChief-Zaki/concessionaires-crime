@@ -5,6 +5,7 @@ using Concessionaire.Core.Dialogue;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Prologue.Session;
 using Concessionaire.Core.Settings;
+using Concessionaire.Game.Audio;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Player;
 using Concessionaire.Game.Ui;
@@ -70,6 +71,10 @@ public partial class PrologueScene : Node3D
     {
         SettingsService.Instance.Changed -= OnSettingsChanged;
         Session?.Dispose();
+        if (AudioMix.Instance is { } mix)
+        {
+            mix.SpeechPresence = null;
+        }
         if (Current == this)
         {
             Current = null;
@@ -108,6 +113,11 @@ public partial class PrologueScene : Node3D
         BindZones();
         BindExit();
         BuildHud(content);
+        AddChild(new RainAmbience(RainAmbience.FindWindows(_level)));
+        if (AudioMix.Instance is { } mix)
+        {
+            mix.SpeechPresence = () => _subtitles.SpeechPresence;
+        }
 
         Director.GroupComplete += _ => _progress.SetProgress(Director.CompletedGroups, Director.GroupCount);
         Director.AllComplete += OnAllComplete;

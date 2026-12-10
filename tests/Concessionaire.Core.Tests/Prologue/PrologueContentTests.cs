@@ -73,9 +73,9 @@ public class PrologueContentTests
     }
 
     [Fact]
-    public void ShippedContentIsMarkedPlaceholder()
+    public void ShippedContentIsNotMarkedPlaceholder()
     {
-        Assert.True(PrologueContentParser.Parse(ShippedJson).IsPlaceholder);
+        Assert.False(PrologueContentParser.Parse(ShippedJson).IsPlaceholder);
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public class PrologueContentTests
     }
 
     [Fact]
-    public void EveryShippedLineAndNameHasPlaceholderTextInEveryLanguage()
+    public void EveryShippedLineAndNameHasWrittenTextInEveryLanguage()
     {
         var content = PrologueContentParser.Parse(ShippedJson);
         var keys = content.Groups.SelectMany(g => g.Beats.Concat(g.Chatter)).Concat(content.Ambient).Select(l => l.LineId)
@@ -105,7 +105,11 @@ public class PrologueContentTests
         foreach (var key in keys)
         {
             Assert.True(Strings.TryGetValue(key, out var row), $"{key} is missing from strings.csv");
-            Assert.All(row!.Skip(1), cell => Assert.Equal($"[PLACEHOLDER {key}]", cell));
+            Assert.All(row!.Skip(1), cell =>
+            {
+                Assert.False(string.IsNullOrWhiteSpace(cell), $"{key} has an empty cell");
+                Assert.DoesNotContain("PLACEHOLDER", cell, StringComparison.Ordinal);
+            });
         }
     }
 
