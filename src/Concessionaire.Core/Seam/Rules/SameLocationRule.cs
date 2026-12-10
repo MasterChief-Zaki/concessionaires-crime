@@ -10,7 +10,7 @@ namespace Concessionaire.Core.Seam.Rules;
 /// </summary>
 public sealed class SameLocationRule : IMessageRule
 {
-    private static readonly MessageRejection _notHere =
+    private static readonly MessageRejection NotHere =
         new(RejectionCode.NotSameLocation, "Move to the conversation's location to speak.");
 
     private readonly WorldState _world;
@@ -34,6 +34,6 @@ public sealed class SameLocationRule : IMessageRule
             return null;
         }
 
-        return _world.LocationOf(new ActorId(command.SenderId)) == Location ? null : _notHere;
+        return _world.LocationOf(new ActorId(command.SenderId)) == Location ? null : NotHere;
     }
 }

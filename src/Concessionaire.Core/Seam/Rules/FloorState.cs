@@ -11,10 +11,10 @@ namespace Concessionaire.Core.Seam.Rules;
 /// </summary>
 public sealed class FloorState
 {
-    private static readonly MessageRejection _notYourTurn =
+    private static readonly MessageRejection NotYourTurn =
         new(RejectionCode.NotYourTurn, "Wait for the addressed party to respond first.");
 
-    private static readonly MessageRejection _turnLimit =
+    private static readonly MessageRejection TurnLimit =
         new(RejectionCode.TurnLimitReached, "Wait for the player to speak again.");
 
     public FloorState(string playerId, int maxAgentTurns = 6)
@@ -46,10 +46,10 @@ public sealed class FloorState
 
         if (AddressedParty is not null && command.SenderId != AddressedParty)
         {
-            return _notYourTurn;
+            return NotYourTurn;
         }
 
-        return command.Payload is MessagePayload.Pass || AgentTurns < MaxAgentTurns ? null : _turnLimit;
+        return command.Payload is MessagePayload.Pass || AgentTurns < MaxAgentTurns ? null : TurnLimit;
     }
 
     /// <summary>Advances the floor for a committed message.</summary>

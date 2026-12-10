@@ -13,7 +13,7 @@ namespace Concessionaire.Core.Dialogue;
 /// </summary>
 public sealed class StaticNpc : IParticipant
 {
-    private static readonly IReadOnlySet<MessageKind> _accepts = new HashSet<MessageKind> { MessageKind.Ask };
+    private static readonly IReadOnlySet<MessageKind> AcceptedKinds = new HashSet<MessageKind> { MessageKind.Ask };
 
     private readonly WorldState _world;
     private readonly Dictionary<Guid, ConversationSeam> _seams = new();
@@ -30,7 +30,7 @@ public sealed class StaticNpc : IParticipant
 
     public string Id => Definition.Npc.Value;
 
-    public IReadOnlySet<MessageKind> Accepts => _accepts;
+    public IReadOnlySet<MessageKind> Accepts => AcceptedKinds;
 
     public void Attach(ConversationSeam seam)
     {

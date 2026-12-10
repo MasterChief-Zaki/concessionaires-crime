@@ -21,7 +21,7 @@ namespace Concessionaire.Core.Dialogue;
 /// </remarks>
 public static class StaticDialogueLoader
 {
-    private static readonly JsonDocumentOptions _options = new()
+    private static readonly JsonDocumentOptions Options = new()
     {
         AllowTrailingCommas = true,
         CommentHandling = JsonCommentHandling.Skip,
@@ -32,7 +32,7 @@ public static class StaticDialogueLoader
         ArgumentNullException.ThrowIfNull(stream);
         try
         {
-            using var document = JsonDocument.Parse(stream, _options);
+            using var document = JsonDocument.Parse(stream, Options);
             return ReadNpc(document.RootElement);
         }
         catch (JsonException exception)
@@ -46,7 +46,7 @@ public static class StaticDialogueLoader
         ArgumentNullException.ThrowIfNull(json);
         try
         {
-            using var document = JsonDocument.Parse(json, _options);
+            using var document = JsonDocument.Parse(json, Options);
             return ReadNpc(document.RootElement);
         }
         catch (JsonException exception)

@@ -7,13 +7,13 @@ namespace Concessionaire.Core.Tests.World;
 
 public class WorldStateTests
 {
-    private static readonly ActorId _player = new("player");
-    private static readonly ActorId _npc = new("static:S1");
-    private static readonly FlagId _flag = new("f.test");
-    private static readonly ClueId _clue = new("c.test");
-    private static readonly ItemId _item = new("i.test");
-    private static readonly LocationId _roomA = new("l.test.a");
-    private static readonly LocationId _roomB = new("l.test.b");
+    private static readonly ActorId Player = new("player");
+    private static readonly ActorId Npc = new("static:S1");
+    private static readonly FlagId Flag = new("f.test");
+    private static readonly ClueId Clue = new("c.test");
+    private static readonly ItemId Item = new("i.test");
+    private static readonly LocationId RoomA = new("l.test.a");
+    private static readonly LocationId RoomB = new("l.test.b");
 
     [Fact]
     public void FlagsDefaultToFalseAndOnlyChangesRaiseEvents()
@@ -21,15 +21,15 @@ public class WorldStateTests
         var world = new WorldState();
         var events = Record(world);
 
-        Assert.False(world.GetFlag(_flag));
-        Assert.Null(world.Apply(new SetFlag(_flag, false)));
-        Assert.Equal(new WorldEvent.FlagChanged(_flag, true), world.Apply(new SetFlag(_flag)));
-        Assert.Null(world.Apply(new SetFlag(_flag)));
-        Assert.True(world.GetFlag(_flag));
-        Assert.Equal(new WorldEvent.FlagChanged(_flag, false), world.Apply(new SetFlag(_flag, false)));
+        Assert.False(world.GetFlag(Flag));
+        Assert.Null(world.Apply(new SetFlag(Flag, false)));
+        Assert.Equal(new WorldEvent.FlagChanged(Flag, true), world.Apply(new SetFlag(Flag)));
+        Assert.Null(world.Apply(new SetFlag(Flag)));
+        Assert.True(world.GetFlag(Flag));
+        Assert.Equal(new WorldEvent.FlagChanged(Flag, false), world.Apply(new SetFlag(Flag, false)));
 
         Assert.Equal(
-            new WorldEvent[] { new WorldEvent.FlagChanged(_flag, true), new WorldEvent.FlagChanged(_flag, false) },
+            new WorldEvent[] { new WorldEvent.FlagChanged(Flag, true), new WorldEvent.FlagChanged(Flag, false) },
             events);
     }
 
@@ -39,30 +39,30 @@ public class WorldStateTests
         var world = new WorldState();
         var other = new ClueId("c.test.other");
 
-        Assert.Equal(new WorldEvent.ClueRevealed(_clue, _player), world.Apply(new RevealClue(_clue, _player)));
-        Assert.Null(world.Apply(new RevealClue(_clue, _player)));
-        Assert.True(world.IsClueKnownBy(_clue, _player));
-        Assert.False(world.IsClueKnownBy(_clue, _npc));
-        Assert.False(world.IsClueGlobal(_clue));
-        Assert.Contains(_clue, world.CluesRevealedTo(_player));
-        Assert.Empty(world.CluesRevealedTo(_npc));
+        Assert.Equal(new WorldEvent.ClueRevealed(Clue, Player), world.Apply(new RevealClue(Clue, Player)));
+        Assert.Null(world.Apply(new RevealClue(Clue, Player)));
+        Assert.True(world.IsClueKnownBy(Clue, Player));
+        Assert.False(world.IsClueKnownBy(Clue, Npc));
+        Assert.False(world.IsClueGlobal(Clue));
+        Assert.Contains(Clue, world.CluesRevealedTo(Player));
+        Assert.Empty(world.CluesRevealedTo(Npc));
 
         Assert.Equal(new WorldEvent.ClueRevealed(other, null), world.Apply(new RevealClue(other, Global: true)));
-        Assert.True(world.IsClueKnownBy(other, _npc));
+        Assert.True(world.IsClueKnownBy(other, Npc));
         Assert.Contains(other, world.GlobalClues);
-        Assert.Throws<InvalidOperationException>(() => world.Apply(new RevealClue(other, _player, Global: true)));
+        Assert.Throws<InvalidOperationException>(() => world.Apply(new RevealClue(other, Player, Global: true)));
     }
 
     [Fact]
     public void RevealClueDefaultsToTheContextAskerThenGlobal()
     {
         var world = new WorldState();
-        world.Apply(new RevealClue(_clue), new WorldContext(_player));
-        Assert.True(world.IsClueKnownBy(_clue, _player));
-        Assert.False(world.IsClueGlobal(_clue));
+        world.Apply(new RevealClue(Clue), new WorldContext(Player));
+        Assert.True(world.IsClueKnownBy(Clue, Player));
+        Assert.False(world.IsClueGlobal(Clue));
 
-        world.Apply(new RevealClue(_clue));
-        Assert.True(world.IsClueGlobal(_clue));
+        world.Apply(new RevealClue(Clue));
+        Assert.True(world.IsClueGlobal(Clue));
     }
 
     [Fact]
@@ -70,19 +70,19 @@ public class WorldStateTests
     {
         var world = new WorldState();
 
-        Assert.Null(world.HolderOf(_item));
-        Assert.Equal(new WorldEvent.ItemMoved(_item, null, _npc), world.Apply(new MoveItem(_item, _npc)));
-        Assert.Equal(new WorldEvent.ItemMoved(_item, _npc, _player), world.Apply(new MoveItem(_item, _player)));
-        Assert.Null(world.Apply(new MoveItem(_item, _player)));
-        Assert.Equal(_player, world.HolderOf(_item));
-        Assert.Equal(new WorldEvent.ItemMoved(_item, _player, null), world.Apply(new MoveItem(_item, null)));
-        Assert.Null(world.HolderOf(_item));
+        Assert.Null(world.HolderOf(Item));
+        Assert.Equal(new WorldEvent.ItemMoved(Item, null, Npc), world.Apply(new MoveItem(Item, Npc)));
+        Assert.Equal(new WorldEvent.ItemMoved(Item, Npc, Player), world.Apply(new MoveItem(Item, Player)));
+        Assert.Null(world.Apply(new MoveItem(Item, Player)));
+        Assert.Equal(Player, world.HolderOf(Item));
+        Assert.Equal(new WorldEvent.ItemMoved(Item, Player, null), world.Apply(new MoveItem(Item, null)));
+        Assert.Null(world.HolderOf(Item));
 
-        Assert.Equal(new WorldEvent.ActorMoved(_npc, null, _roomA), world.Apply(new MoveActor(_npc, _roomA)));
-        Assert.Equal(new WorldEvent.ActorMoved(_npc, _roomA, _roomB), world.Apply(new MoveActor(_npc, _roomB)));
-        Assert.Null(world.Apply(new MoveActor(_npc, _roomB)));
-        Assert.Equal(_roomB, world.LocationOf(_npc));
-        Assert.Null(world.LocationOf(_player));
+        Assert.Equal(new WorldEvent.ActorMoved(Npc, null, RoomA), world.Apply(new MoveActor(Npc, RoomA)));
+        Assert.Equal(new WorldEvent.ActorMoved(Npc, RoomA, RoomB), world.Apply(new MoveActor(Npc, RoomB)));
+        Assert.Null(world.Apply(new MoveActor(Npc, RoomB)));
+        Assert.Equal(RoomB, world.LocationOf(Npc));
+        Assert.Null(world.LocationOf(Player));
     }
 
     [Fact]
@@ -100,54 +100,54 @@ public class WorldStateTests
         Assert.Null(world.Apply(new UnlockCodexEntry(entry)));
         Assert.True(world.IsCodexUnlocked(entry));
 
-        var logged = world.Apply(new LogAsk("q1"), new WorldContext(_player, _npc));
-        var ask = new AskRecord(_player, _npc, "q1", 15);
+        var logged = world.Apply(new LogAsk("q1"), new WorldContext(Player, Npc));
+        var ask = new AskRecord(Player, Npc, "q1", 15);
         Assert.Equal(new WorldEvent.AskLogged(ask), logged);
         Assert.Equal(ask, Assert.Single(world.AskLog));
         Assert.True(world.HasAsked("q1"));
-        Assert.True(world.HasAsked("q1", _player, _npc));
-        Assert.False(world.HasAsked("q1", _npc));
+        Assert.True(world.HasAsked("q1", Player, Npc));
+        Assert.False(world.HasAsked("q1", Npc));
         Assert.False(world.HasAsked("q2"));
-        Assert.Throws<InvalidOperationException>(() => world.Apply(new LogAsk("q1"), new WorldContext(_player)));
+        Assert.Throws<InvalidOperationException>(() => world.Apply(new LogAsk("q1"), new WorldContext(Player)));
     }
 
     [Fact]
     public void ConditionsReadTheWorld()
     {
         var world = new WorldState();
-        var asking = new WorldContext(_player, _npc);
-        world.Apply(new SetFlag(_flag));
-        world.Apply(new RevealClue(_clue, _player));
-        world.Apply(new MoveItem(_item, _npc));
-        world.Apply(new MoveActor(_player, _roomA));
+        var asking = new WorldContext(Player, Npc);
+        world.Apply(new SetFlag(Flag));
+        world.Apply(new RevealClue(Clue, Player));
+        world.Apply(new MoveItem(Item, Npc));
+        world.Apply(new MoveActor(Player, RoomA));
         world.Apply(new LogAsk("q1"), asking);
 
-        Assert.True(new FlagIs(_flag).Evaluate(world, default));
-        Assert.False(new FlagIs(_flag, false).Evaluate(world, default));
-        Assert.True(new ClueKnown(_clue).Evaluate(world, asking));
-        Assert.False(new ClueKnown(_clue).Evaluate(world, default));
-        Assert.True(new ClueKnown(_clue, _player).Evaluate(world, default));
-        Assert.False(new ClueKnown(_clue, _npc).Evaluate(world, asking));
-        Assert.True(new ItemHeldBy(_item, _npc).Evaluate(world, default));
-        Assert.False(new ItemHeldBy(_item, _player).Evaluate(world, default));
-        Assert.True(new ActorIn(_player, _roomA).Evaluate(world, default));
-        Assert.False(new ActorIn(_npc, _roomA).Evaluate(world, default));
-        Assert.True(new AskerIs(_player).Evaluate(world, asking));
-        Assert.False(new AskerIs(_player).Evaluate(world, default));
+        Assert.True(new FlagIs(Flag).Evaluate(world, default));
+        Assert.False(new FlagIs(Flag, false).Evaluate(world, default));
+        Assert.True(new ClueKnown(Clue).Evaluate(world, asking));
+        Assert.False(new ClueKnown(Clue).Evaluate(world, default));
+        Assert.True(new ClueKnown(Clue, Player).Evaluate(world, default));
+        Assert.False(new ClueKnown(Clue, Npc).Evaluate(world, asking));
+        Assert.True(new ItemHeldBy(Item, Npc).Evaluate(world, default));
+        Assert.False(new ItemHeldBy(Item, Player).Evaluate(world, default));
+        Assert.True(new ActorIn(Player, RoomA).Evaluate(world, default));
+        Assert.False(new ActorIn(Npc, RoomA).Evaluate(world, default));
+        Assert.True(new AskerIs(Player).Evaluate(world, asking));
+        Assert.False(new AskerIs(Player).Evaluate(world, default));
         Assert.True(new Asked("q1").Evaluate(world, asking));
         Assert.True(new Asked("q1").Evaluate(world, default));
-        Assert.False(new Asked("q1").Evaluate(world, new WorldContext(_npc)));
-        Assert.True(new Asked("q1", Of: _npc).Evaluate(world, default));
-        Assert.False(new Asked("q1", Of: _player).Evaluate(world, default));
+        Assert.False(new Asked("q1").Evaluate(world, new WorldContext(Npc)));
+        Assert.True(new Asked("q1", Of: Npc).Evaluate(world, default));
+        Assert.False(new Asked("q1", Of: Player).Evaluate(world, default));
     }
 
     [Fact]
     public void CombinatorsComposeConditions()
     {
         var world = new WorldState();
-        world.Apply(new SetFlag(_flag));
-        ICondition yes = new FlagIs(_flag);
-        ICondition no = new FlagIs(_flag, false);
+        world.Apply(new SetFlag(Flag));
+        ICondition yes = new FlagIs(Flag);
+        ICondition no = new FlagIs(Flag, false);
 
         Assert.True(new All().Evaluate(world, default));
         Assert.True(new All(yes, yes).Evaluate(world, default));
@@ -164,14 +164,14 @@ public class WorldStateTests
     public void ConditionEvaluationDoesNotAllocate()
     {
         var world = new WorldState();
-        var asking = new WorldContext(_player, _npc);
-        world.Apply(new RevealClue(_clue, _player));
+        var asking = new WorldContext(Player, Npc);
+        world.Apply(new RevealClue(Clue, Player));
         world.Apply(new LogAsk("q1"), asking);
         ICondition condition = new All(
-            new Any(new FlagIs(_flag), new ClueKnown(_clue)),
-            new Not(new ItemHeldBy(_item, _player)),
-            new Asked("q1", Of: _npc),
-            new AskerIs(_player));
+            new Any(new FlagIs(Flag), new ClueKnown(Clue)),
+            new Not(new ItemHeldBy(Item, Player)),
+            new Asked("q1", Of: Npc),
+            new AskerIs(Player));
         Assert.True(condition.Evaluate(world, asking));
 
         var before = GC.GetAllocatedBytesForCurrentThread();
@@ -192,12 +192,12 @@ public class WorldStateTests
             var events = Record(world);
             IEffect[] script =
             [
-                new MoveActor(_player, _roomA), new SetFlag(_flag), new RevealClue(_clue, _player),
-                new MoveItem(_item, _player), new AdvanceClock(5), new UnlockCodexEntry(new("x.test")),
+                new MoveActor(Player, RoomA), new SetFlag(Flag), new RevealClue(Clue, Player),
+                new MoveItem(Item, Player), new AdvanceClock(5), new UnlockCodexEntry(new("x.test")),
             ];
             foreach (var effect in script)
             {
-                world.Apply(effect, new WorldContext(_player, _npc));
+                world.Apply(effect, new WorldContext(Player, Npc));
             }
 
             return events;

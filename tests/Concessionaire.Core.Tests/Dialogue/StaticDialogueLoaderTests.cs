@@ -10,14 +10,14 @@ namespace Concessionaire.Core.Tests.Dialogue;
 
 public class StaticDialogueLoaderTests
 {
-    private const string _briefExample = """
+    private const string BriefExample = """
         { "npc": "static:S1", "questions": [ { "id": "q3", "showIf": { "flag": "f.example" },
           "answers": [ { "when": { "all": [ { "clue": "c.example" }, { "askerIs": "player" } ] },
                          "answer": "a3.full", "effects": [ { "revealClue": "c.next" } ] },
                        { "answer": "a3.default" } ] } ] }
         """;
 
-    private const string _everyShape = """
+    private const string EveryShape = """
         {
           "placeholder": true,
           "npc": "static:test",
@@ -48,12 +48,12 @@ public class StaticDialogueLoaderTests
         }
         """;
 
-    private static readonly ActorId _player = new("player");
+    private static readonly ActorId Player = new("player");
 
     [Fact]
     public void ParsesTheBriefExample()
     {
-        var npc = StaticDialogueLoader.Parse(_briefExample);
+        var npc = StaticDialogueLoader.Parse(BriefExample);
 
         Assert.Equal(new ActorId("static:S1"), npc.Npc);
         var question = Assert.Single(npc.Questions);
@@ -64,7 +64,7 @@ public class StaticDialogueLoaderTests
         Assert.Equal("a3.full", full.AnswerId);
         var all = Assert.IsType<All>(full.When);
         Assert.Equal(
-            new ICondition[] { new ClueKnown(new ClueId("c.example")), new AskerIs(_player) },
+            new ICondition[] { new ClueKnown(new ClueId("c.example")), new AskerIs(Player) },
             all.Conditions);
         Assert.Equal(new IEffect[] { new RevealClue(new ClueId("c.next")) }, full.Effects);
         Assert.Null(question.Answers[1].When);
@@ -75,7 +75,7 @@ public class StaticDialogueLoaderTests
     [Fact]
     public void ParsesEveryConditionAndEffect()
     {
-        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(_everyShape));
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(EveryShape));
         var npc = StaticDialogueLoader.Load(stream);
         var rule = npc.Questions[0].Answers[0];
         var npcId = new ActorId("static:test");
@@ -84,21 +84,21 @@ public class StaticDialogueLoaderTests
             new ICondition[]
             {
                 new FlagIs(new FlagId("f.test"), false),
-                new ClueKnown(new ClueId("c.test"), _player),
-                new ItemHeldBy(new ItemId("i.test"), _player),
-                new ActorIn(_player, new LocationId("l.test")),
-                new Asked("q1", _player, npcId),
+                new ClueKnown(new ClueId("c.test"), Player),
+                new ItemHeldBy(new ItemId("i.test"), Player),
+                new ActorIn(Player, new LocationId("l.test")),
+                new Asked("q1", Player, npcId),
             },
             Assert.IsType<Any>(rule.When).Conditions.Take(5));
-        Assert.Equal(new Not(new AskerIs(_player)), Assert.IsType<Any>(rule.When).Conditions[5]);
+        Assert.Equal(new Not(new AskerIs(Player)), Assert.IsType<Any>(rule.When).Conditions[5]);
         Assert.Equal(
             new IEffect[]
             {
                 new SetFlag(new FlagId("f.test"), false),
-                new RevealClue(new ClueId("c.test"), _player),
+                new RevealClue(new ClueId("c.test"), Player),
                 new RevealClue(new ClueId("c.test.global"), Global: true),
                 new MoveItem(new ItemId("i.test"), null),
-                new MoveActor(_player, new LocationId("l.test")),
+                new MoveActor(Player, new LocationId("l.test")),
                 new UnlockCodexEntry(new CodexEntryId("x.test")),
                 new AdvanceClock(10),
             },
@@ -164,9 +164,9 @@ public class StaticDialogueLoaderTests
     [Fact]
     public void ValidateReportsUnknownReferencesAgainstTheCatalog()
     {
-        var npc = StaticDialogueLoader.Parse(_everyShape);
+        var npc = StaticDialogueLoader.Parse(EveryShape);
         var catalog = new WorldCatalog(
-            Actors: new HashSet<ActorId> { _player },
+            Actors: new HashSet<ActorId> { Player },
             Locations: new HashSet<LocationId>(),
             Items: new HashSet<ItemId> { new("i.test") },
             Clues: new HashSet<ClueId> { new("c.test") },
@@ -208,16 +208,16 @@ public class StaticDialogueLoaderTests
     [Fact]
     public void LoadedDialogueAnswersDeterministically()
     {
-        var npc = StaticDialogueLoader.Parse(_briefExample);
+        var npc = StaticDialogueLoader.Parse(BriefExample);
         var question = npc.Questions[0];
         var world = new WorldState();
-        var context = new WorldContext(_player, npc.Npc);
+        var context = new WorldContext(Player, npc.Npc);
 
-        Assert.Empty(QuestionMenu.For(npc, _player, world));
+        Assert.Empty(QuestionMenu.For(npc, Player, world));
         world.Apply(new SetFlag(new FlagId("f.example")));
-        Assert.Same(question, Assert.Single(QuestionMenu.For(npc, _player, world)));
+        Assert.Same(question, Assert.Single(QuestionMenu.For(npc, Player, world)));
         Assert.Equal("a3.default", question.Resolve(world, context).AnswerId);
-        world.Apply(new RevealClue(new ClueId("c.example"), _player));
+        world.Apply(new RevealClue(new ClueId("c.example"), Player));
         Assert.Equal("a3.full", question.Resolve(world, context).AnswerId);
         Assert.Equal("a3.full", question.Resolve(world, context).AnswerId);
     }

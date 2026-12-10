@@ -10,23 +10,23 @@ namespace Concessionaire.Core.Tests.Dialogue;
 
 public class StaticNpcTests
 {
-    private static readonly Guid _conversationId = new("0b7f3c2e-61f4-4f43-8d0e-3f0c1a9b2d11");
-    private static readonly ActorId _player = new("player");
-    private static readonly ActorId _other = new("other");
-    private static readonly ActorId _npcId = new("static:test");
-    private static readonly FlagId _flag = new("f.test");
-    private static readonly ClueId _clue = new("c.test");
-    private static readonly ClueId _next = new("c.test.next");
+    private static readonly Guid ConversationId = new("0b7f3c2e-61f4-4f43-8d0e-3f0c1a9b2d11");
+    private static readonly ActorId PlayerId = new("player");
+    private static readonly ActorId Other = new("other");
+    private static readonly ActorId NpcId = new("static:test");
+    private static readonly FlagId Flag = new("f.test");
+    private static readonly ClueId Clue = new("c.test");
+    private static readonly ClueId Next = new("c.test.next");
 
-    private static StaticNpcDef Definition() => new(_npcId,
+    private static StaticNpcDef Definition() => new(NpcId,
     [
         new QuestionDef("q1", null,
         [
-            new AnswerRule(new All(new ClueKnown(_clue), new AskerIs(_player)), "a1.full", [new RevealClue(_next)]),
+            new AnswerRule(new All(new ClueKnown(Clue), new AskerIs(PlayerId)), "a1.full", [new RevealClue(Next)]),
             new AnswerRule(new Asked("q1"), "a1.again", []),
             new AnswerRule("a1.default"),
         ]),
-        new QuestionDef("q2", new FlagIs(_flag), [new AnswerRule("a2.default", new SetFlag(new("f.test.done")))]),
+        new QuestionDef("q2", new FlagIs(Flag), [new AnswerRule("a2.default", new SetFlag(new("f.test.done")))]),
     ]);
 
     [Fact]
@@ -35,14 +35,14 @@ public class StaticNpcTests
         var world = new WorldState();
         var npc = Definition();
 
-        Assert.Equal(["q1"], QuestionMenu.For(npc, _player, world).Select(question => question.Id));
-        Assert.False(QuestionMenu.Contains(npc, _player, world, "q2"));
-        Assert.False(QuestionMenu.Contains(npc, _player, world, "missing"));
+        Assert.Equal(["q1"], QuestionMenu.For(npc, PlayerId, world).Select(question => question.Id));
+        Assert.False(QuestionMenu.Contains(npc, PlayerId, world, "q2"));
+        Assert.False(QuestionMenu.Contains(npc, PlayerId, world, "missing"));
 
-        world.Apply(new SetFlag(_flag));
+        world.Apply(new SetFlag(Flag));
 
-        Assert.Equal(["q1", "q2"], QuestionMenu.For(npc, _player, world).Select(question => question.Id));
-        Assert.True(QuestionMenu.Contains(npc, _player, world, "q2"));
+        Assert.Equal(["q1", "q2"], QuestionMenu.For(npc, PlayerId, world).Select(question => question.Id));
+        Assert.True(QuestionMenu.Contains(npc, PlayerId, world, "q2"));
     }
 
     [Fact]
@@ -50,14 +50,14 @@ public class StaticNpcTests
     {
         var world = new WorldState();
         var question = Definition().Questions[0];
-        var asking = new WorldContext(_player, _npcId);
+        var asking = new WorldContext(PlayerId, NpcId);
 
         Assert.Equal("a1.default", question.Resolve(world, asking).AnswerId);
-        world.Apply(new RevealClue(_clue, _player));
+        world.Apply(new RevealClue(Clue, PlayerId));
         Assert.Equal("a1.full", question.Resolve(world, asking).AnswerId);
-        Assert.Equal("a1.default", question.Resolve(world, new WorldContext(_other, _npcId)).AnswerId);
+        Assert.Equal("a1.default", question.Resolve(world, new WorldContext(Other, NpcId)).AnswerId);
 
-        var broken = new QuestionDef("q", null, [new AnswerRule(new FlagIs(_flag), "a", [])]);
+        var broken = new QuestionDef("q", null, [new AnswerRule(new FlagIs(Flag), "a", [])]);
         Assert.Throws<InvalidOperationException>(() => broken.Resolve(world, asking));
     }
 
@@ -65,7 +65,7 @@ public class StaticNpcTests
     public void AnswerIsSentThroughTheSeamAndCommitsOnTheNextPump()
     {
         var world = new WorldState();
-        world.Apply(new RevealClue(_clue, _player));
+        world.Apply(new RevealClue(Clue, PlayerId));
         var (seam, npc, player) = Setup(world);
         var events = new List<WorldEvent>();
         world.Changed += events.Add;
@@ -77,13 +77,13 @@ public class StaticNpcTests
         Assert.Single(seam.Ledger);
         var answerId = StaticNpc.AnswerCommandIdFor(ask.CommandId);
         Assert.Equal(CommandStatus.Queued, seam.GetResult(answerId)!.Status);
-        Assert.True(world.IsClueKnownBy(_next, _player));
-        Assert.Equal(new AskRecord(_player, _npcId, "q1", 0), Assert.Single(world.AskLog));
+        Assert.True(world.IsClueKnownBy(Next, PlayerId));
+        Assert.Equal(new AskRecord(PlayerId, NpcId, "q1", 0), Assert.Single(world.AskLog));
         Assert.Equal(
             new WorldEvent[]
             {
-                new WorldEvent.ClueRevealed(_next, _player),
-                new WorldEvent.AskLogged(new AskRecord(_player, _npcId, "q1", 0)),
+                new WorldEvent.ClueRevealed(Next, PlayerId),
+                new WorldEvent.AskLogged(new AskRecord(PlayerId, NpcId, "q1", 0)),
             },
             events);
 
@@ -122,7 +122,7 @@ public class StaticNpcTests
         static IReadOnlyList<ConversationMessage> Run()
         {
             var world = new WorldState();
-            world.Apply(new SetFlag(_flag));
+            world.Apply(new SetFlag(Flag));
             var (seam, _, _) = Setup(world);
             foreach (var question in new[] { "q1", "q2", "q1" })
             {
@@ -145,7 +145,7 @@ public class StaticNpcTests
         var (seam, npc, _) = Setup(world);
 
         Assert.Equal(new HashSet<MessageKind> { MessageKind.Ask }, npc.Accepts);
-        var say = new SendCommand(Guid.NewGuid(), _conversationId, "player", npc.Id, new MessagePayload.Say("Hi", "en_GB"));
+        var say = new SendCommand(Guid.NewGuid(), ConversationId, "player", npc.Id, new MessagePayload.Say("Hi", "en_GB"));
         Assert.Equal(RejectionCode.KindNotAccepted, seam.Send(say).Rejection!.Code);
 
         seam.Send(say with { CommandId = Guid.NewGuid(), To = null });
@@ -166,7 +166,7 @@ public class StaticNpcTests
         Assert.IsType<InvalidOperationException>(Assert.Single(seam.Pump()).Exception);
 
         var unattached = new StaticNpc(Definition(), world);
-        var other = new ConversationSeam(_conversationId, [new Recorder("player"), unattached]);
+        var other = new ConversationSeam(ConversationId, [new Recorder("player"), unattached]);
         other.Send(AskCommand("q1"));
         Assert.IsType<InvalidOperationException>(Assert.Single(other.Pump()).Exception);
         Assert.Empty(world.AskLog);
@@ -185,13 +185,13 @@ public class StaticNpcTests
     {
         var npc = new StaticNpc(Definition(), world);
         var player = new Recorder("player");
-        var seam = new ConversationSeam(_conversationId, [player, npc]);
+        var seam = new ConversationSeam(ConversationId, [player, npc]);
         npc.Attach(seam);
         return (seam, npc, player);
     }
 
     private static SendCommand AskCommand(string questionId) =>
-        new(Guid.NewGuid(), _conversationId, "player", _npcId.Value, new MessagePayload.Ask(questionId));
+        new(Guid.NewGuid(), ConversationId, "player", NpcId.Value, new MessagePayload.Ask(questionId));
 
     private sealed class Recorder(string id) : IParticipant
     {

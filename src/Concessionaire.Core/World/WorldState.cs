@@ -9,7 +9,7 @@ namespace Concessionaire.Core.World;
 /// </summary>
 public sealed class WorldState
 {
-    private static readonly IReadOnlySet<ClueId> _noClues = new HashSet<ClueId>();
+    private static readonly IReadOnlySet<ClueId> NoClues = new HashSet<ClueId>();
 
     private readonly Dictionary<FlagId, bool> _flags = new();
     private readonly HashSet<ClueId> _globalClues = new();
@@ -41,7 +41,7 @@ public sealed class WorldState
 
     /// <summary>Clues revealed to this actor specifically, excluding global clues.</summary>
     public IReadOnlySet<ClueId> CluesRevealedTo(ActorId actor) =>
-        _actorClues.TryGetValue(actor, out var clues) ? clues : _noClues;
+        _actorClues.TryGetValue(actor, out var clues) ? clues : NoClues;
 
     public bool IsClueGlobal(ClueId clue) => _globalClues.Contains(clue);
 

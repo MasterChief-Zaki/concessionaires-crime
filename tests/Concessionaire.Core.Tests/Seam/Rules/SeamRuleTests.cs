@@ -11,25 +11,25 @@ namespace Concessionaire.Core.Tests.Seam.Rules;
 
 public class SeamRuleTests
 {
-    private static readonly Guid _conversationId = new("3c9a1d4e-7b2f-4e8a-9c1d-5f6e7a8b9c0d");
-    private static readonly ActorId _player = new("player");
-    private static readonly ActorId _npc = new("static:test");
-    private static readonly LocationId _here = new("l.test.a");
-    private static readonly LocationId _there = new("l.test.b");
-    private static readonly FlagId _flag = new("f.test");
+    private static readonly Guid ConversationId = new("3c9a1d4e-7b2f-4e8a-9c1d-5f6e7a8b9c0d");
+    private static readonly ActorId Player = new("player");
+    private static readonly ActorId Npc = new("static:test");
+    private static readonly LocationId Here = new("l.test.a");
+    private static readonly LocationId There = new("l.test.b");
+    private static readonly FlagId Flag = new("f.test");
 
     [Fact]
     public void SameLocationRuleRejectsSendersElsewhere()
     {
         var world = new WorldState();
-        world.Apply(new MoveActor(_player, _here));
-        var rule = new SameLocationRule(world, _here, ["narrator"]);
+        world.Apply(new MoveActor(Player, Here));
+        var rule = new SameLocationRule(world, Here, ["narrator"]);
 
         Assert.Null(rule.Validate(Command("player")));
         Assert.Null(rule.Validate(Command("narrator")));
         Assert.Equal(RejectionCode.NotSameLocation, rule.Validate(Command("absent"))!.Code);
 
-        world.Apply(new MoveActor(_player, _there));
+        world.Apply(new MoveActor(Player, There));
         Assert.Equal(RejectionCode.NotSameLocation, rule.Validate(Command("player"))!.Code);
     }
 
@@ -37,13 +37,13 @@ public class SeamRuleTests
     public void SameLocationIsRevalidatedAtCommit()
     {
         var world = new WorldState();
-        world.Apply(new MoveActor(_player, _here));
+        world.Apply(new MoveActor(Player, Here));
         var seam = new ConversationSeam(
-            _conversationId, [new Member("player"), new Member("other")], [new SameLocationRule(world, _here)]);
+            ConversationId, [new Member("player"), new Member("other")], [new SameLocationRule(world, Here)]);
         var command = Command("player");
         Assert.Equal(CommandStatus.Queued, seam.Send(command).Status);
 
-        world.Apply(new MoveActor(_player, _there));
+        world.Apply(new MoveActor(Player, There));
         seam.Pump();
 
         Assert.Equal(RejectionCode.NotSameLocation, seam.GetResult(command.CommandId)!.Rejection!.Code);
@@ -54,10 +54,10 @@ public class SeamRuleTests
     public void QuestionOnMenuRuleChecksTheAskersCurrentMenu()
     {
         var world = new WorldState();
-        var definition = new StaticNpcDef(_npc,
+        var definition = new StaticNpcDef(Npc,
         [
             new QuestionDef("q1", null, [new AnswerRule("a1")]),
-            new QuestionDef("q2", new FlagIs(_flag), [new AnswerRule("a2")]),
+            new QuestionDef("q2", new FlagIs(Flag), [new AnswerRule("a2")]),
             new QuestionDef("q3", new AskerIs(new ActorId("other")), [new AnswerRule("a3")]),
         ]);
         var rule = new QuestionOnMenuRule(world, [definition]);
@@ -71,7 +71,7 @@ public class SeamRuleTests
         Assert.Equal(RejectionCode.QuestionNotAvailable, rule.Validate(Ask("q1") with { To = "unknown" })!.Code);
         Assert.Null(rule.Validate(Ask("q3") with { SenderId = "other" }));
 
-        world.Apply(new SetFlag(_flag));
+        world.Apply(new SetFlag(Flag));
         Assert.Null(rule.Validate(Ask("q2")));
     }
 
@@ -79,15 +79,15 @@ public class SeamRuleTests
     public void StaticNpcAnswersThroughTheMenuRule()
     {
         var world = new WorldState();
-        var definition = new StaticNpcDef(_npc,
+        var definition = new StaticNpcDef(Npc,
         [
-            new QuestionDef("q1", null, [new AnswerRule("a1", new SetFlag(_flag))]),
-            new QuestionDef("q2", new FlagIs(_flag), [new AnswerRule("a2")]),
+            new QuestionDef("q1", null, [new AnswerRule("a1", new SetFlag(Flag))]),
+            new QuestionDef("q2", new FlagIs(Flag), [new AnswerRule("a2")]),
         ]);
         var npc = new StaticNpc(definition, world);
         var floor = new FloorState("player");
         var seam = new ConversationSeam(
-            _conversationId, [new Member("player"), npc], [new QuestionOnMenuRule(world, [definition]), new FloorRule(floor)]);
+            ConversationId, [new Member("player"), npc], [new QuestionOnMenuRule(world, [definition]), new FloorRule(floor)]);
         npc.Attach(seam);
 
         Assert.Equal(RejectionCode.QuestionNotAvailable, seam.Send(Ask("q2")).Rejection!.Code);
@@ -161,7 +161,7 @@ public class SeamRuleTests
     {
         var floor = new FloorState("player", maxAgentTurns: 1);
         var seam = new ConversationSeam(
-            _conversationId, [new Member("player"), new Member("a"), new Member("b")], [new FloorRule(floor)]);
+            ConversationId, [new Member("player"), new Member("a"), new Member("b")], [new FloorRule(floor)]);
 
         seam.Send(Command("player", "a"));
         var early = Command("b");
@@ -220,7 +220,7 @@ public class SeamRuleTests
     }
 
     private static SendCommand Command(string sender, string? to = null) =>
-        new(Guid.NewGuid(), _conversationId, sender, to, new MessagePayload.Say("[test]", "en_GB"));
+        new(Guid.NewGuid(), ConversationId, sender, to, new MessagePayload.Say("[test]", "en_GB"));
 
     private static SendCommand Pass(string sender) => Command(sender) with { Payload = new MessagePayload.Pass() };
 
@@ -228,7 +228,7 @@ public class SeamRuleTests
         Command(sender) with { Payload = MessagePayload.Observe.Seen("a", "[test event]") };
 
     private static SendCommand Ask(string questionId) =>
-        Command("player", _npc.Value) with { Payload = new MessagePayload.Ask(questionId) };
+        Command("player", Npc.Value) with { Payload = new MessagePayload.Ask(questionId) };
 
     private static ConversationMessage Message(SendCommand command) => new(1, command);
 

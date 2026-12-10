@@ -8,7 +8,7 @@ namespace Concessionaire.Core.Seam.Rules;
 /// <summary>Admits an Ask only when it is addressed to a static NPC and on the asker's current menu.</summary>
 public sealed class QuestionOnMenuRule : IMessageRule
 {
-    private static readonly MessageRejection _notAvailable =
+    private static readonly MessageRejection NotAvailable =
         new(RejectionCode.QuestionNotAvailable, "Ask a question from the addressed NPC's current menu.");
 
     private readonly WorldState _world;
@@ -38,6 +38,6 @@ public sealed class QuestionOnMenuRule : IMessageRule
             _npcs.TryGetValue(new ActorId(command.To), out var npc) &&
             QuestionMenu.Contains(npc, new ActorId(command.SenderId), _world, ask.QuestionId)
             ? null
-            : _notAvailable;
+            : NotAvailable;
     }
 }
