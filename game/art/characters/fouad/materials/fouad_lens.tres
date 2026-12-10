@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Fouad_Lens"
+transparency = 1
+albedo_color = Color(0.86, 0.9, 0.92, 0.12)
+roughness = 0.04
+metallic_specular = 0.9
+cull_mode = 2
+texture_filter = 5
