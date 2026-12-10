@@ -15,6 +15,9 @@ public partial class SceneFader : CanvasLayer
 
     public bool IsBusy { get; private set; }
 
+    /// <summary>Raised as the screen starts fading to black, with the fade's length in seconds, so sound can fade with it.</summary>
+    public event Action<double>? FadingOut;
+
     public override void _EnterTree() => _instance = this;
 
     public override void _ExitTree()
@@ -79,6 +82,7 @@ public partial class SceneFader : CanvasLayer
 
     private SignalAwaiter FadeOut(double seconds)
     {
+        FadingOut?.Invoke(seconds);
         _tween?.Kill();
         _veil.MouseFilter = Control.MouseFilterEnum.Stop;
         _tween = CreateTween();
