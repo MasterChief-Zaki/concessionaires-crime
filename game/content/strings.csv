@@ -30,27 +30,42 @@ ui.credits.polyhaven,"Floor, panelling and wallpaper maps from Poly Haven",خا�
 ui.credits.original,"Hall, props, brush strokes, card stock and patterns made for this game",القاعة والقطع وضربات الفرشة والكرتون والزخارف معمولة مخصوص للعبة دي,"Salle, objets, coups de pinceau, carton et motifs créés pour ce jeu"
 ui.placeholder.title,This chapter is not written yet.,الفصل ده لسه ما اتكتبش.,Ce chapitre n’est pas encore écrit.
 ui.placeholder.body,The Sabri house keeps its secrets a little longer.,بيت صبري لسه مخبّي أسراره شوية كمان.,La maison Sabri garde ses secrets encore un peu.
-npc.agent_a.name,[PLACEHOLDER npc.agent_a.name],[PLACEHOLDER npc.agent_a.name],[PLACEHOLDER npc.agent_a.name]
-npc.agent_b.name,[PLACEHOLDER npc.agent_b.name],[PLACEHOLDER npc.agent_b.name],[PLACEHOLDER npc.agent_b.name]
-npc.static_s1.name,[PLACEHOLDER npc.static_s1.name],[PLACEHOLDER npc.static_s1.name],[PLACEHOLDER npc.static_s1.name]
-npc.static_s2.name,[PLACEHOLDER npc.static_s2.name],[PLACEHOLDER npc.static_s2.name],[PLACEHOLDER npc.static_s2.name]
-npc.static_s3.name,[PLACEHOLDER npc.static_s3.name],[PLACEHOLDER npc.static_s3.name],[PLACEHOLDER npc.static_s3.name]
-npc.filler.name,[PLACEHOLDER npc.filler.name],[PLACEHOLDER npc.filler.name],[PLACEHOLDER npc.filler.name]
-prologue.g1.beat1,[PLACEHOLDER prologue.g1.beat1],[PLACEHOLDER prologue.g1.beat1],[PLACEHOLDER prologue.g1.beat1]
-prologue.g1.beat2,[PLACEHOLDER prologue.g1.beat2],[PLACEHOLDER prologue.g1.beat2],[PLACEHOLDER prologue.g1.beat2]
-prologue.g1.chatter1,[PLACEHOLDER prologue.g1.chatter1],[PLACEHOLDER prologue.g1.chatter1],[PLACEHOLDER prologue.g1.chatter1]
-prologue.g2.beat1,[PLACEHOLDER prologue.g2.beat1],[PLACEHOLDER prologue.g2.beat1],[PLACEHOLDER prologue.g2.beat1]
-prologue.g2.beat2,[PLACEHOLDER prologue.g2.beat2],[PLACEHOLDER prologue.g2.beat2],[PLACEHOLDER prologue.g2.beat2]
-prologue.g2.chatter1,[PLACEHOLDER prologue.g2.chatter1],[PLACEHOLDER prologue.g2.chatter1],[PLACEHOLDER prologue.g2.chatter1]
-prologue.g3.beat1,[PLACEHOLDER prologue.g3.beat1],[PLACEHOLDER prologue.g3.beat1],[PLACEHOLDER prologue.g3.beat1]
-prologue.g3.chatter1,[PLACEHOLDER prologue.g3.chatter1],[PLACEHOLDER prologue.g3.chatter1],[PLACEHOLDER prologue.g3.chatter1]
-prologue.agent_a.chatter1,[PLACEHOLDER prologue.agent_a.chatter1],[PLACEHOLDER prologue.agent_a.chatter1],[PLACEHOLDER prologue.agent_a.chatter1]
-prologue.agent_b.chatter1,[PLACEHOLDER prologue.agent_b.chatter1],[PLACEHOLDER prologue.agent_b.chatter1],[PLACEHOLDER prologue.agent_b.chatter1]
-prologue.ambient1,[PLACEHOLDER prologue.ambient1],[PLACEHOLDER prologue.ambient1],[PLACEHOLDER prologue.ambient1]
-ui.prologue.progress,Conversations overheard,[PLACEHOLDER ui.prologue.progress],[PLACEHOLDER ui.prologue.progress]
-ui.prologue.stair_open,The stair is open.,[PLACEHOLDER ui.prologue.stair_open],[PLACEHOLDER ui.prologue.stair_open]
-ui.prologue.end_title,End of the prologue,[PLACEHOLDER ui.prologue.end_title],[PLACEHOLDER ui.prologue.end_title]
-ui.prologue.end_body,This end card is a placeholder.,[PLACEHOLDER ui.prologue.end_body],[PLACEHOLDER ui.prologue.end_body]
+npc.agent_a.name,Gamal,جمال,Gamal
+npc.agent_b.name,Samir Dawoud,سمير داود,Samir Dawoud
+npc.static_s1.name,Dr Fouad Mansour,دكتور فؤاد منصور,Dr Fouad Mansour
+npc.static_s2.name,Yassin El-Khatib,ياسين الخطيب,Yassin El-Khatib
+npc.static_s3.name,Madame Nawal El-Kholy,مدام نوال الخولي,Madame Nawal El-Kholy
+npc.filler.name,Guest,من المعازيم,Convive
+npc.metwally.name,Metwally,متولي,Metwally
+npc.mystery_guest.name,The guest,الضيف,L’invité
+npc.elegant_lady.name,An elegant lady,هانم شيك,Une dame élégante
+prologue.g1.beat1,The painting in his office is gone. Taken off the wall.,اللوحة اللي كانت في مكتبه راحت. حد شالها من على الحيطة.,Le tableau de son bureau a disparu. Décroché du mur.
+prologue.g1.beat2,"It was there at eight. At nine, only the nail. Someone has started packing.",كانت موجودة الساعة تمانية. الساعة تسعة، المسمار بس. في حد ابتدا يلمّ حاجته.,"Il y était à huit heures. À neuf, plus que le clou. Quelqu’un a commencé ses bagages."
+prologue.g1.chatter1,"A painting? Rich men redecorate, Gamal. Have a drink.",لوحة؟ الأغنيا بيغيّروا الديكور يا جمال. اشرب لك حاجة.,"Un tableau ? Les riches redécorent, Gamal. Prenez donc un verre."
+prologue.g1.beat3,Not that painting. He would sooner part with the house.,مش اللوحة دي. كان يفرّط في البيت ولا يفرّط فيها.,Pas ce tableau-là. Il se serait plutôt séparé de la maison.
+prologue.g2.beat1,"Three thousand pounds by New Year's Day, or they take the club. Charming timing.",تلات تلاف جنيه قبل أول السنة، وإلا ياخدوا الكلوب. توقيت يجنّن.,"Trois mille livres pour le jour de l’An, ou ils prennent le club. Charmant calendrier."
+prologue.g2.beat2,"If the old man won't help me tonight, I'm finished. Name, money, the lot.",لو الراجل الكبير ما ساعدنيش الليلة دي، أنا خلصت. الاسم والفلوس وكل حاجة.,"Si le vieux ne m’aide pas ce soir, je suis fini. Le nom, l’argent, tout."
+prologue.g2.chatter1,"Lower your voice, Samir. Half of Zamalek is listening.",وطّي صوتك يا سمير. نص الزمالك سامعك.,"Baissez la voix, Samir. La moitié de Zamalek vous écoute."
+prologue.g2.beat3,Let them listen. It's the best show they'll see all year.,خلّيهم يسمعوا. دي أحلى فُرجة هيتفرّجوا عليها السنة دي كلها.,Qu’ils écoutent. C’est le plus beau spectacle de leur année.
+prologue.g3.beat1,One of my earrings is gone. Somewhere in this house. My mother's diamonds!,فردة من حلقي ضاعت. في حتة في البيت ده. ألماظ ماما!,Une de mes boucles d’oreilles a disparu. Quelque part dans cette maison. Les diamants de ma mère !
+prologue.g3.chatter1,"Hush, Nawal. Shall I have the servants look for it?",وطّي صوتك يا نوال. أخلّي الخدّامين يدوّروا عليها؟,"Chut, Nawal. Voulez-vous que je fasse chercher les domestiques ?"
+prologue.g3.beat2,The servants? Then I shall never see it again.,الخدّامين؟ يبقى مش هشوفها تاني أبداً.,Les domestiques ? Alors je ne la reverrai jamais.
+prologue.g4.beat1,I was the only woman he ever truly loved. Everyone knows it.,أنا الست الوحيدة اللي حبّها بجد. الدنيا كلها عارفة.,J’ai été la seule femme qu’il ait vraiment aimée. Tout le monde le sait.
+prologue.g4.beat2,"He married her for her family, and he has regretted it every day since.",اتجوّزها عشان عيلتها، وهو ندمان من يومها.,"Il l’a épousée pour sa famille, et il le regrette depuis, chaque jour."
+prologue.g4.chatter1,"Then why are you staring up those stairs, darling?",أمال إنتي بتبصّي على السلم كده ليه يا حبيبتي؟,"Alors pourquoi fixez-vous cet escalier, ma chère ?"
+prologue.g4.beat3,"Because every New Year, at midnight, he still drinks from her crystal. Her glasses!",عشان كل راس سنة، الساعة اتناشر، لسه بيشرب في كاساتها الكريستال. كاساتها هي!,"Parce que chaque réveillon, à minuit, il boit encore dans ses cristaux à elle. Ses coupes !"
+prologue.door.beat1,And the pieces? Still where you put them?,والقطع؟ لسه في مكانها؟,Et les pièces ? Toujours là où vous les avez mises ?
+prologue.door.beat2,"Beneath our feet, walled up. Twenty years, and not a soul has touched them.",تحت رجلينا، ورا الحيطة. عشرين سنة وماحدّش لمسها.,"Sous nos pieds, emmurées. Vingt ans, et personne n’y a touché."
+prologue.door.beat3,A priest's gilded mask. My clients in Europe will pay anything.,قناع كاهن مدهّب. زباينّي في أوروبا هيدفعوا اللي تطلبه.,Le masque doré d’un prêtre. Mes clients en Europe paieront n’importe quel prix.
+prologue.door.beat4,Then we drink to it at midnight. And not a word of it downstairs.,يبقى نشرب نخبها الساعة اتناشر. ومش عايز ولا كلمة توصل تحت.,Alors nous y boirons à minuit. Et pas un mot de tout ça en bas.
+prologue.door.after1,"Broken glass, girl? Good: that's the evil broken. Come, drink with us for luck.",الكاسات اتكسرت يا بت؟ أحسن، انكسر الشر. تعالي اشربي معانا عشان الفال.,"Du verre brisé, petite ? Tant mieux : le malheur est brisé. Viens boire avec nous, pour la chance."
+prologue.agent_a.chatter1,"Rain, cigarette smoke and too much laughter. Something is wrong in this house tonight.",مطر، ودخان سجاير، وضحك زيادة عن اللزوم. في حاجة مش مظبوطة في البيت ده الليلة.,"La pluie, la fumée, et trop de rires. Quelque chose ne va pas dans cette maison ce soir."
+prologue.agent_b.chatter1,"Look at them, toasting a year they haven't paid for yet.",بصّوا عليهم، بيشربوا نخب سنة لسه ما دفعوش تمنها.,Regardez-les trinquer à une année qu’ils n’ont pas encore payée.
+prologue.ambient1,Rain on New Year's Eve. My grandmother said it washes the old year off the streets.,مطر ليلة راس السنة. ستّي كانت تقول إنه بيغسل السنة القديمة من الشوارع.,De la pluie un soir de réveillon. Ma grand-mère disait qu’elle lavait les rues de la vieille année.
+ui.prologue.progress,Conversations overheard,الكلام اللي اتسمع,Conversations surprises
+ui.prologue.stair_open,The stair is open.,السلم اتفتح.,L’escalier est ouvert.
+ui.prologue.end_title,End of the prologue,نهاية المقدمة,Fin du prologue
+ui.prologue.end_body,"Metwally, his guest and Nadia lie dead upstairs. The house is sealed; no one leaves before morning.",متولي وضيفه ونادية ميتين فوق. البيت اتقفل، وماحدّش هيخرج قبل الصبح.,"Metwally, son invité et Nadia gisent morts à l’étage. La maison est scellée ; personne ne sort avant le matin."
 ui.prologue.continue,Continue,متابعة,Continuer
 q.nawal.t1,"What did you see tonight, Madame?",شفتي إيه الليلة دي يا مدام؟,"Qu’avez-vous vu ce soir, Madame ?"
 a.nawal.t1,"Everything, darling; I always do. At half past eight a man arrived in a coat no one in Zamalek would be buried in, and Metwally fawned on him. At ten the secretary, Gamal, hissed at Metwally by the stair: 'You will sell what isn't yours to sell?' A secretary! And Samir Dawoud played the clown all night, except for the stretch when he vanished.",كل حاجة يا شيري، أنا عمري ما بيفوتني حاجة. الساعة تمانية ونص دخل واحد لابس بالطو ماحدّش في الزمالك يرضى يتدفن بيه، ومتولي فضل يتمسّح فيه. والساعة عشرة السكرتير، جمال، فحّ في وش متولي عند السلم: «هتبيع حاجة مش بتاعتك؟» سكرتير يا ناس! وسمير داود عامل فيها بلياتشو طول الليل، إلا الحتة اللي اختفى فيها.,"Tout, ma chère ; je vois toujours tout. À huit heures et demie, un homme est arrivé dans un manteau où personne à Zamalek ne voudrait être enterré, et Metwally lui a fait des courbettes. À dix heures, le secrétaire, Gamal, a sifflé à Metwally au pied de l’escalier : « Vous vendriez ce qui n’est pas à vous ? » Un secrétaire ! Et Samir Dawoud a fait le pitre toute la soirée, sauf le moment où il a disparu."

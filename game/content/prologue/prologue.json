@@ -1,6 +1,4 @@
 {
-  "placeholder": true,
-  "note": "PLACEHOLDER: no story is written yet. Every line, name and count below is a stand-in that exercises the mechanics; each line's text is [PLACEHOLDER <key>] in strings.csv.",
   "timing": {
     "lineSeconds": 4.0,
     "lineGap": 1.0,
@@ -30,7 +28,7 @@
       },
       "beats": [
         { "line": "prologue.g1.beat1", "speaker": "agent:A" },
-        { "line": "prologue.g1.beat2", "speaker": "static:S1" }
+        { "line": "prologue.g1.beat2", "speaker": "agent:A" }
       ],
       "chatter": [
         { "line": "prologue.g1.chatter1", "speaker": "filler:g1_guest" }
@@ -47,7 +45,7 @@
       },
       "beats": [
         { "line": "prologue.g2.beat1", "speaker": "agent:B" },
-        { "line": "prologue.g2.beat2", "speaker": "static:S2" }
+        { "line": "prologue.g2.beat2", "speaker": "agent:B" }
       ],
       "chatter": [
         { "line": "prologue.g2.chatter1", "speaker": "filler:g2_guest" }
