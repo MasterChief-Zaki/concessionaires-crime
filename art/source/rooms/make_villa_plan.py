@@ -190,8 +190,26 @@ def hall_details(pl: Plan) -> None:
         if s.key.startswith("main"):
             stairs(pl, s, True)
     pl.text((0.0, 16.6), "landing +2.70", 8)
-    pl.text((0.0, 1.6), "narthex (gallery over)", 8, italic=True)
-    pl.text((0.0, 5.0), "lounge", 9, italic=True)
+    pl.text((0.0, 0.6), "narthex (gallery over)", 8, italic=True)
+    pl.text((-5.0, 1.2), "lounge", 8, italic=True)
+    # Prologue reception: four dinner tables, the buffet group and the stair gate.
+    for key, ((cx, cy), seats) in L.PROLOGUE_TABLES.items():
+        pl.circle((cx, cy), 0.5, "#fbf6ea", INK, 0.8)
+        for k in range(seats):
+            a = math.pi / 4 + k * 2 * math.pi / seats
+            pl.rect(cx + 0.85 * math.cos(a) - 0.22, cy + 0.85 * math.sin(a) - 0.22, cx + 0.85 * math.cos(a) + 0.22,
+                    cy + 0.85 * math.sin(a) + 0.22, "#b98d4a", INK, 0.5)
+        pl.circle((cx, cy), 2.4, "none", "#3f7d4f", 1.0)
+        pl.text((cx, cy - 0.12), key, 8, weight="bold")
+    bx, by = L.PROLOGUE_BUFFET
+    pl.rect(bx, by - 1.2, bx + 0.45, by + 1.2, "#8a6644", INK, 0.6)
+    pl.circle((bx - 1.0, by), 2.4, "none", "#3f7d4f", 1.0)
+    pl.text((bx - 1.0, by - 1.6), "buffet group", 7, italic=True)
+    pl.line((-1.95, L.PROLOGUE_GATE_Y), (1.95, L.PROLOGUE_GATE_Y), stroke=CRIMSON, sw=2.6)
+    pl.text((0.0, L.PROLOGUE_GATE_Y - 0.6), "stair gate (prologue)", 7, fill=CRIMSON, weight="bold")
+    sx, sy = L.PROLOGUE_START
+    pl.circle((sx, sy), 0.3, CRIMSON)
+    pl.text((sx, sy - 0.85), "waitress start", 7, fill=CRIMSON, weight="bold")
     # Window to the Nile over the landing.
     pl.rect(-1.5, 18.0, 1.5, 18.5, "#9fb6c2", INK, 0.6)
 
@@ -215,26 +233,29 @@ def library_details(pl: Plan) -> None:
 
 def office_details(pl: Plan) -> None:
     pl.rect(-10.9, 13.9, -8.9, 14.9, "#6e4a2c", INK, 0.6)  # desk
-    pl.rect(-13.3, 10.2, -12.55, 10.85, "#2f2f2f", INK, 0.6)  # safe
-    pl.rect(-7.6, 13.9, -7.0, 15.7, "#8a6644", INK, 0.6)  # plan chest
-    pl.rect(-13.5, 11.3, -13.0, 13.7, "#8a6644", INK, 0.6)  # filing
+    pl.rect(-13.3, 10.5, -12.55, 11.15, "#2f2f2f", INK, 0.6)  # safe
+    pl.rect(-7.6, 12.0, -7.0, 14.0, "#8a6644", INK, 0.6)  # plan chest
+    pl.rect(-13.5, 14.0, -13.0, 15.6, "#8a6644", INK, 0.6)  # filing
     pl.rect(-10.9, 16.0, -8.9, 16.5, "#9fb6c2", INK, 0.6)  # Nile window
     pl.text((-9.9, 13.3), "desk", 8, italic=True)
-    pl.text((-12.4, 11.2), "safe", 8, italic=True, anchor="start")
+    pl.text((-12.4, 11.6), "safe", 8, italic=True, anchor="start")
 
 
 def routes(pl: Plan) -> None:
-    public = [(0.0, -6.8), (0.0, -2.8), (0.0, 1.5), (0.0, 5.4), (-5.0, 5.4), (-9.0, 5.4), (-12.0, 6.6),
-              (-9.5, 8.6), (-9.5, 11.2), (-8.0, 12.6), (-5.0, 12.6), (-5.0, 9.0), (-5.0, 5.4)]
+    public = [(0.0, -6.8), (0.0, -2.8), (0.0, 1.5), (-0.0, 3.0), (-5.0, 3.0), (-5.0, 5.4), (-9.0, 5.4),
+              (-12.0, 6.6)]
     pl.path(public, stroke=GOLD, sw=2.4, dash="9 4")
-    stair = [(0.0, 5.4), (0.0, 11.0), (0.0, 16.7), (2.7, 16.5), (2.7, 11.3)]
+    stair = [(0.0, 3.0), (0.0, 11.0), (0.0, 16.7), (-2.7, 16.5), (-2.7, 11.3)]
     pl.path(stair, stroke=GOLD, sw=2.4, dash="9 4", marker="arrowgold")
-    service = [(20.5, -3.6), (20.5, -1.2), (17.8, -1.2), (17.8, 12.0), (16.0, 12.0), (14.0, 12.0)]
+    service = [(20.5, -3.6), (20.5, -1.2), (17.8, -1.2), (17.8, 15.5), (12.0, 15.5), (8.4, 15.6)]
     pl.path(service, stroke=SERVICE, sw=2.2, dash="4 3")
+    waitress = [(8.4, 15.6), (5.0, 15.6), (5.0, 7.2), (0.0, 7.2), (0.0, 10.4)]
+    pl.path(waitress, stroke=CRIMSON, sw=1.6, dash="2 3", marker="arrowred")
     service2 = [(17.8, -1.7), (12.0, -1.7), (6.75, -1.7), (5.0, -2.5), (1.5, -2.5)]
     pl.path(service2, stroke=SERVICE, sw=2.2, dash="4 3")
     pl.path([(17.8, 5.7), (20.5, 5.7)], stroke=SERVICE, sw=2.2, dash="4 3", marker="arrowblue")
     pl.path([(-18.8, 13.0), (-15.9, 13.0), (-15.9, 8.4)], stroke=SERVICE, sw=2.2, dash="4 3")
+    pl.path([(17.8, 12.0), (16.0, 11.0), (14.0, 11.0)], stroke=SERVICE, sw=2.2, dash="4 3")
     for a, b, _ in L.SIGHT_LINES:
         pl.line(a, b, stroke=SIGHT, sw=1.0, dash="1 3", cap="round")
 
@@ -261,7 +282,7 @@ def labels(pl: Plan, level: int) -> None:
         x0, y0, x1, y1 = r.rect
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         if r.key == "grand_hall":
-            cx, cy = 0.0, 9.6
+            cx, cy = 0.0, 2.6
         elif r.key == "library":
             cy = 6.6
         elif r.key == "office":
@@ -291,7 +312,6 @@ def ground(pl: Plan) -> None:
     building(pl, 0)
     hall_details(pl)
     library_details(pl)
-    office_details(pl)
     stairs(pl, next(s for s in L.STAIRS if s.key == "back"), False)
     for d in L.DOORS:
         if d.level == 0:
@@ -320,11 +340,14 @@ def upper(pl: Plan) -> None:
     for s in L.STAIRS:
         if s.key in ("main_west", "main_east", "back"):
             stairs(pl, s, s.built)
+    office_details(pl)
     for d in L.DOORS:
         if d.level == 1:
             door_symbol(pl, d)
     boundaries(pl, 1)
     labels(pl, 1)
+    upstairs = [(-2.7, 12.0), (-2.7, 10.6), (-5.0, 10.0), (-5.0, 9.0), (-8.5, 9.0), (-8.5, 11.5), (-10.0, 13.2)]
+    pl.path(upstairs, stroke=GOLD, sw=2.0, dash="9 4", marker="arrowgold")
     pl.text((0.0, 6.0), "open to the hall", 9, italic=True)
     pl.text((20.5, 8.6), "back stair", 8, italic=True)
 
@@ -342,12 +365,15 @@ def legend(x: float, y: float) -> list[str]:
         (f'<rect x="7" y="-8" width="9" height="7" rx="1" fill="{CRIMSON}"/>', "Lockable door, locked for now (gate)"),
         (f'<rect x="7" y="-8" width="9" height="7" rx="1" fill="{GOLD}"/>', "Lockable door, open now"),
         (f'<line x1="0" y1="-4" x2="22" y2="-4" stroke="{GOLD}" stroke-width="2.4" stroke-dasharray="9 4"/>',
-         "Public route (front door - hall - library - office - hall - stair)"),
+         "Public route (front door - hall - library; stair - gallery - landing - office)"),
         (f'<line x1="0" y1="-4" x2="22" y2="-4" stroke="{SERVICE}" stroke-width="2.2" stroke-dasharray="4 3"/>',
-         "Servants' route (yard - corridor - pantry/back stair/porter; secretary)"),
+         "Servants' route (yard - corridor - servery/pantry/back stair/porter)"),
         (f'<line x1="0" y1="-4" x2="22" y2="-4" stroke="{SIGHT}" stroke-width="1.2" stroke-dasharray="1 3"/>',
          "Sight line across rooms"),
         (f'<circle cx="11" cy="-4" r="6" fill="#f5ecd8" stroke="{INK}"/>', "Fluted column (gallery over)"),
+        (f'<line x1="0" y1="-4" x2="22" y2="-4" stroke="{CRIMSON}" stroke-width="1.6" stroke-dasharray="2 3"/>',
+         "Prologue: the waitress's way in from the servery"),
+        (f'<circle cx="11" cy="-4" r="7" fill="none" stroke="#3f7d4f"/>', "Prologue: overhearing zone per group"),
     ]
     for i, (sym, label) in enumerate(rows):
         yy = 24 + i * 22
@@ -363,10 +389,10 @@ def legend(x: float, y: float) -> list[str]:
 
 
 def main() -> None:
-    W, H = 1500, 1600
+    W, H = 1500, 1960
     g = Plan(40, 96, 30.0, y_max=25.5)
     ground(g)
-    u = Plan(40, 1150, 14.0, x_min=-19.0, y_max=19.5)
+    u = Plan(40, 1160, 22.0, x_min=-19.0, y_max=19.5)
     upper(u)
     head = [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -377,6 +403,8 @@ def main() -> None:
         f'<path d="M 0 0 L 10 5 L 0 10 z" fill="{INK}"/></marker>',
         f'<marker id="arrowgold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" '
         f'orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="{GOLD}"/></marker>',
+        f'<marker id="arrowred" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" '
+        f'orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="{CRIMSON}"/></marker>',
         f'<marker id="arrowblue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" '
         f'orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="{SERVICE}"/></marker>',
         '<pattern id="void" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
@@ -384,27 +412,27 @@ def main() -> None:
         "</defs>",
         f'<rect width="{W}" height="{H}" fill="{PAPER}"/>',
         f'<text x="40" y="46" font-size="28" font-weight="bold" fill="{INK}">The Sabri villa, Zamalek</text>',
-        f'<text x="40" y="74" font-size="14" fill="#5a4d3e" font-style="italic">Ground floor plan. '
-        'Built now: grand hall, library, office. Everything else is planned for later chapters.</text>',
-        f'<text x="40" y="1128" font-size="16" font-weight="bold" fill="{INK}">Upper floor (partial, +5.40): '
-        'galleries and stair heads only</text>',
+        f'<text x="40" y="74" font-size="14" fill="#5a4d3e" font-style="italic">Ground floor (+0.00). Built now: '
+        'grand hall with its service lobby and library; upstairs the landing, corridor and office.</text>',
+        f'<text x="40" y="1128" font-size="16" font-weight="bold" fill="{INK}">Upper floor (+5.40): '
+        'galleries, west landing, bedroom corridor and office built; the rest planned</text>',
     ]
-    body = g.out + u.out + legend(660, 1170)
+    body = g.out + u.out + legend(1000, 1170)
     notes = [
-        '<g transform="translate(1110,1170)" font-size="11" fill="#2a211a">',
+        '<g transform="translate(1000,1600)" font-size="11" fill="#2a211a">',
         '<text x="0" y="0" font-size="13" font-weight="bold">Design notes</text>',
     ]
     lines = [
-        "Hub and spokes: every public room opens off the hall,",
-        "and every built room has two ways in (hall loop).",
-        "Library - office door makes the inner loop;",
-        "the secretary's jib door adds a hidden third.",
-        "Two cross-axes (+5.4 and +12.6) line up library/salon",
-        "and office/dining doors through the hall.",
-        "The U gallery overlooks the whole hall floor.",
-        "Servants keep to the east corridor and back stair,",
-        "reaching the front via the porter's room and the",
-        "west wing via the secretary's garden door.",
+        "Hub and spokes: every public room opens off the hall.",
+        "Ground floor: library and the future rooms; upstairs:",
+        "the patriarch's office, private, two floors from the street.",
+        "Loops: the U gallery and both stair returns; the library",
+        "jib door and the office's secretary door close loops later.",
+        "Prologue: dinner in the hall. The waitress enters from",
+        "the servery (red), works the 4 tables and the buffet,",
+        "and goes up only when the rope at the stair foot drops.",
+        "Green rings: overhearing zones, one per group.",
+        "Servants keep to the east corridor, servery, back stair.",
         "Locked doors (red) are the chapter gates.",
         "Ceilings: hall 9.0, library 5.0, office 4.2 m.",
     ]
