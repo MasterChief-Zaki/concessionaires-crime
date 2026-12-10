@@ -75,8 +75,8 @@ vec3 ex_sky(vec3 dir, float t, float flash, vec3 flash_dir) {
 	vec3 col = mix(base * 0.7, lit * shade, density);
 	// Lightning inside the cloud: soft, broad, never a bolt.
 	float fa = max(dot(dir, normalize(flash_dir)), 0.0);
-	float f = flash * (pow(fa, 6.0) * 1.6 + pow(fa, 1.5) * 0.25) * (0.35 + density * 0.9);
-	col += vec3(0.55, 0.62, 0.85) * f;
+	float f = flash * (pow(fa, 6.0) * 0.45 + pow(fa, 1.5) * 0.07) * (0.12 + density * shade);
+	col += vec3(0.5, 0.58, 0.8) * f;
 
 	// Below the horizon: the haze, never a black void.
 	float below = smoothstep(0.0, -0.06, el);

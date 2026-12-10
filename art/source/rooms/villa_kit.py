@@ -611,7 +611,15 @@ def door_leaf(name: str, hinge: Vector, along: Vector, width: float, height: flo
     def P(u, z, o=0.0):
         return hinge + d * u + Z * z + n * o
 
-    leaf.box(P(0, 0, -t / 2), P(width, height, t / 2), m_panel)
+    if glazed:
+        # Frame only (bottom panel, top rail, stiles): the glazed light is open to what lies beyond.
+        top = height - 0.14
+        leaf.box(P(0, 0, -t / 2), P(width, 1.0, t / 2), m_panel)
+        leaf.box(P(0, top, -t / 2), P(width, height, t / 2), m_panel)
+        leaf.box(P(0, 1.0, -t / 2), P(0.14, top, t / 2), m_panel)
+        leaf.box(P(width - 0.14, 1.0, -t / 2), P(width, top, t / 2), m_panel)
+    else:
+        leaf.box(P(0, 0, -t / 2), P(width, height, t / 2), m_panel)
     panes = [(0.15, 1.0), (1.15, height - 0.15)] if not glazed else [(0.15, 0.85)]
     for z0, z1 in panes:
         for o in (-t / 2 - 0.012, t / 2):

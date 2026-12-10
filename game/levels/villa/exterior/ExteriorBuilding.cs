@@ -60,7 +60,8 @@ public partial class ExteriorBuilding : Node3D
     [Export(PropertyHint.Range, "0,255,1")]
     public int Seed { get; set; } = 1;
 
-    /// <summary>A domed cupola on the front-right corner (belle-époque corner blocks).</summary>
+    /// <summary>A domed cupola on the street corner (belle-époque corner blocks): the front corner on
+    /// the windowed side, the right unless only the left side has windows.</summary>
     [Export]
     public bool Cupola { get; set; }
 
@@ -170,7 +171,8 @@ public partial class ExteriorBuilding : Node3D
     private ArrayMesh AddCupola(ArrayMesh mesh, float w, float h, Color c)
     {
         var m = new ExteriorMesh();
-        var centre = new Vector3(w - 2.2f, h + 0.9f, -2.2f);
+        var left = Windows.HasFlag(Faces.Left) && !Windows.HasFlag(Faces.Right);
+        var centre = new Vector3(left ? 2.2f : w - 2.2f, h + 0.9f, -2.2f);
         m.Tube([centre, centre + new Vector3(0, 3.2f, 0)], [2.0f, 2.0f], 16, c);
         var path = new System.Collections.Generic.List<Vector3>();
         var radii = new System.Collections.Generic.List<float>();
