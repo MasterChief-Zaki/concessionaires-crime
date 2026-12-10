@@ -79,9 +79,22 @@ public class StringsCsvTests
     }
 
     [Fact]
+    public void PlaceholdersNameTheirOwnKey()
+    {
+        foreach (var row in Rows.Skip(1))
+        {
+            Assert.All(
+                row.Skip(1).Where(cell => cell.Contains("PLACEHOLDER", System.StringComparison.Ordinal)),
+                cell => Assert.Equal($"[PLACEHOLDER {row[0]}]", cell));
+        }
+    }
+
+    [Fact]
     public void ArabicColumnIsActuallyArabic()
     {
-        foreach (var row in Rows.Skip(1).Where(r => !r[0].StartsWith("ui.key.", System.StringComparison.Ordinal)))
+        // Placeholders awaiting real text are the same in every language.
+        foreach (var row in Rows.Skip(1).Where(r => !r[0].StartsWith("ui.key.", System.StringComparison.Ordinal) &&
+            r[2] != $"[PLACEHOLDER {r[0]}]"))
         {
             Assert.True(row[2].Any(c => c is >= '؀' and <= 'ۿ'), $"{row[0]} has no Arabic letters in ar_EG");
         }
