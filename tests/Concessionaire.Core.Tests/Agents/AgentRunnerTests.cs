@@ -345,6 +345,23 @@ public sealed class AgentRunnerTests : IDisposable
     }
 
     [Fact]
+    public void ObservationsAreRememberedWithoutStartingAThought()
+    {
+        Start();
+        var source = Guid.NewGuid();
+
+        Send("player", "agent-a", MessagePayload.Observe.Overheard("npc", source, 3));
+        Send("player", null, MessagePayload.Observe.Seen("npc", "test event"));
+        _seam.Pump();
+        RunThoughts();
+
+        Assert.Contains(MessageKind.Observe, _runner.Register(Fixtures.Profile("agent-b")).Accepts);
+        Assert.False(_runner.HasPending("agent-a"));
+        Assert.Empty(_model.Requests);
+        Assert.Equal(2, _memories["agent-a"].Recent.Count(e => e.Message.Command.Payload is MessagePayload.Observe));
+    }
+
+    [Fact]
     public void UpdateRequiresASynchronizationContext()
     {
         Start();

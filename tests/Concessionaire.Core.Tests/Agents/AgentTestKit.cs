@@ -153,6 +153,11 @@ internal sealed class FakeWorld : IAgentWorldView
     public string? AnswerText(string questionId, string answerId) => $"text of {answerId}";
 
     public string ActorName(string actorId) => $"Name-{actorId}";
+
+    public Dictionary<(Guid Conversation, long Sequence), string> Overheard { get; } = new();
+
+    public string? OverheardText(Guid conversationId, long sequenceNumber) =>
+        Overheard.GetValueOrDefault((conversationId, sequenceNumber));
 }
 
 internal sealed class FakeGateway : IActionGateway

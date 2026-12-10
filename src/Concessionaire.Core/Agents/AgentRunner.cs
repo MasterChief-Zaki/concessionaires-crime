@@ -96,14 +96,17 @@ public sealed class AgentRunner : IDisposable
 
     public bool HasPending(string agentId) => Get(agentId).Pending.Count > 0;
 
-    /// <summary>Records a delivered message and enqueues a stimulus if it calls for a response.</summary>
+    /// <summary>
+    /// Records a delivered message and enqueues a stimulus if it calls for a response.
+    /// Passes and observations are only remembered.
+    /// </summary>
     public void Notify(string agentId, ConversationMessage message)
     {
         ArgumentNullException.ThrowIfNull(message);
         var state = Get(agentId);
         state.Memory.Record(message);
         var command = message.Command;
-        if (command.SenderId == agentId || command.Payload is MessagePayload.Pass)
+        if (command.SenderId == agentId || command.Payload is MessagePayload.Pass or MessagePayload.Observe)
         {
             return;
         }

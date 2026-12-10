@@ -56,6 +56,12 @@ public interface IAgentWorldView
 
     /// <summary>A display name for any actor, present or not.</summary>
     string ActorName(string actorId);
+
+    /// <summary>
+    /// The text of a committed line the agent overheard from another conversation, or null
+    /// when the game cannot or will not tell (the agent then only knows who spoke).
+    /// </summary>
+    string? OverheardText(Guid conversationId, long sequenceNumber) => null;
 }
 
 public sealed record ActionResult(bool Succeeded, string? Error = null)

@@ -222,6 +222,11 @@ public sealed class PromptBuilder
                 $"[{from} answered{(command.To is null ? string.Empty : " " + (command.To == selfId ? "you" : command.To))}: " +
                 $"\"{world.AnswerText(answer.QuestionId, answer.AnswerId) ?? answer.AnswerId}\"]",
             MessagePayload.Pass => $"[{from} stayed silent]",
+            MessagePayload.Observe { IsOverheardSpeech: true } observe =>
+                world.OverheardText(observe.SourceConversationId!.Value, observe.SourceSequenceNumber!.Value) is { } heard
+                    ? $"<speech from=\"{observe.SpeakerId}\" overheard=\"true\">{Escape(heard)}</speech>"
+                    : $"[you overheard {observe.SpeakerId} speaking nearby]",
+            MessagePayload.Observe observe => $"[you saw {observe.SpeakerId}: {Escape(observe.EventDescription ?? string.Empty)}]",
             _ => $"[{from}: unknown]",
         };
     }

@@ -65,6 +65,28 @@ public class PromptBuilderTests
     }
 
     [Fact]
+    public void OverheardSpeechIsRenderedFromTheWorldAndEscaped()
+    {
+        var source = new Guid("6a1f0c2b-3d4e-4f50-8a61-7b8c9d0e1f20");
+        _world.Overheard[(source, 4)] = "test <overheard>";
+        var entry = new MemoryEntry(1, Message(1, "narrator", "agent-a", MessagePayload.Observe.Overheard("npc", source, 4)));
+
+        var line = PromptBuilder.RenderEntry(entry, "agent-a", _world);
+
+        Assert.Equal("<speech from=\"npc\" overheard=\"true\">test &lt;overheard&gt;</speech>", line);
+    }
+
+    [Fact]
+    public void ObservationsWithoutKnownTextNameOnlyTheActor()
+    {
+        var unknown = new MemoryEntry(1, Message(1, "narrator", null, MessagePayload.Observe.Overheard("npc", Guid.NewGuid(), 2)));
+        var seen = new MemoryEntry(2, Message(2, "narrator", null, MessagePayload.Observe.Seen("npc", "test <event>")));
+
+        Assert.Equal("[you overheard npc speaking nearby]", PromptBuilder.RenderEntry(unknown, "agent-a", _world));
+        Assert.Equal("[you saw npc: test &lt;event&gt;]", PromptBuilder.RenderEntry(seen, "agent-a", _world));
+    }
+
+    [Fact]
     public void CompactionPromptIncludesSummaryAndNewLines()
     {
         var entries = new[] { new MemoryEntry(1, Message(1, "player", null, new MessagePayload.Say("test line", "en_GB"))) };

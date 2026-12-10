@@ -4,11 +4,15 @@ using Concessionaire.Core.Seam;
 
 namespace Concessionaire.Core.Agents;
 
-/// <summary>A seam participant driven by an <see cref="AgentRunner"/>. Receive only records and enqueues.</summary>
+/// <summary>
+/// A seam participant driven by an <see cref="AgentRunner"/>. Receive only records and enqueues.
+/// Observations (overheard speech, seen events) may be addressed to it; they are remembered
+/// but never call for a response.
+/// </summary>
 public sealed class AgentNpc : IParticipant
 {
     private static readonly IReadOnlySet<MessageKind> AcceptedKinds =
-        new HashSet<MessageKind> { MessageKind.Say, MessageKind.Answer, MessageKind.Pass };
+        new HashSet<MessageKind> { MessageKind.Say, MessageKind.Answer, MessageKind.Pass, MessageKind.Observe };
 
     private readonly AgentRunner _runner;
 
