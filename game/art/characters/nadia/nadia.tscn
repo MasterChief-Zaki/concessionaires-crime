@@ -2,6 +2,11 @@
 
 [ext_resource type="PackedScene" path="res://art/characters/nadia/nadia.glb" id="1_model"]
 [ext_resource type="PackedScene" path="res://art/props/serving_tray/serving_tray.tscn" id="2_tray"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_skin.tres" id="3_skin"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_hair.tres" id="4_hair"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_hair_cap.tres" id="5_cap"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_wool.tres" id="6_wool"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_lace.tres" id="7_lace"]
 
 [sub_resource type="AnimationNodeAnimation" id="Anim_idle"]
 animation = &"Idle_Tray"
@@ -81,33 +86,45 @@ bone_name = "TrayAnchor"
 [node name="ServingTray" parent="Model/Nadia/Skeleton3D/TraySocket" instance=ExtResource("2_tray")]
 
 [node name="Nadia_Head" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("3_skin")
 layers = 2
 
 [node name="Nadia_Eyes" parent="Model/Nadia/Skeleton3D"]
-layers = 2
-
-[node name="Nadia_Brows" parent="Model/Nadia/Skeleton3D"]
 layers = 2
 
 [node name="Nadia_Lashes" parent="Model/Nadia/Skeleton3D"]
 layers = 2
 
 [node name="Nadia_Hair" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("4_hair")
 layers = 2
 
-[node name="Nadia_HairRolls" parent="Model/Nadia/Skeleton3D"]
+[node name="Nadia_HairCap" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("5_cap")
 layers = 2
 
 [node name="Nadia_Headband" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("7_lace")
 layers = 2
 
 [node name="Nadia_Arms" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("3_skin")
 layers = 4
 
 [node name="Nadia_Sleeves" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("6_wool")
 layers = 4
 
 [node name="Nadia_Wrap" parent="Model/Nadia/Skeleton3D"]
 layers = 4
+
+[node name="Nadia_Legs" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("3_skin")
+
+[node name="Nadia_Dress" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("6_wool")
+
+[node name="Nadia_Skirt" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("6_wool")
 
 [editable path="Model"]

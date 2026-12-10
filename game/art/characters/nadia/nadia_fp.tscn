@@ -2,6 +2,8 @@
 
 [ext_resource type="PackedScene" path="res://art/characters/nadia/nadia_fp.glb" id="1_model"]
 [ext_resource type="PackedScene" path="res://art/props/serving_tray/serving_tray.tscn" id="2_tray"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_skin.tres" id="3_skin"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_wool.tres" id="4_wool"]
 
 [sub_resource type="AnimationNodeAnimation" id="Anim_idle"]
 animation = &"FP_Idle"
@@ -47,7 +49,7 @@ node_connections = [&"Listen", 0, &"Move", &"Listen", 1, &"ListenPose", &"Wobble
 [node name="NadiaFirstPerson" type="Node3D"]
 
 [node name="Model" parent="." instance=ExtResource("1_model")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.08, -0.03)
 
 [node name="AnimationTree" type="AnimationTree" parent="."]
 root_node = NodePath("../Model")
@@ -62,9 +64,11 @@ bone_name = "TrayAnchor"
 [node name="ServingTray" parent="Model/NadiaFP/Skeleton3D/TraySocket" instance=ExtResource("2_tray")]
 
 [node name="NadiaFP_Arms" parent="Model/NadiaFP/Skeleton3D"]
+surface_material_override/0 = ExtResource("3_skin")
 cast_shadow = 0
 
 [node name="NadiaFP_Sleeves" parent="Model/NadiaFP/Skeleton3D"]
+surface_material_override/0 = ExtResource("4_wool")
 cast_shadow = 0
 
 [node name="NadiaFP_Wrap" parent="Model/NadiaFP/Skeleton3D"]

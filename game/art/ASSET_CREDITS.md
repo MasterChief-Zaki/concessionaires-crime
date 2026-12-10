@@ -13,7 +13,7 @@ Everything else under `game/art/` is original work, built by the scripts in `art
 | Asset | Author | Licence | Source | Used in |
 | --- | --- | --- | --- | --- |
 | MakeHuman base mesh, morph targets, Mixamo-style rig and weights | MakeHuman team | CC0 1.0 | https://github.com/makehumancommunity/mpfb2 | Nadia's body, face shape and skeleton (`characters/nadia/`) |
-| MakeHuman system assets: young female skin, low-poly eyes, eyebrow009, eyelashes02 | MakeHuman team | CC0 1.0 | https://github.com/makehumancommunity/makehuman-assets | Nadia's skin texture base, eyes, brows and lashes |
+| MakeHuman system assets: young female skin, low-poly eyes, eyelashes02 | MakeHuman team | CC0 1.0 | https://github.com/makehumancommunity/makehuman-assets | Nadia's skin texture base (re-toned and repainted), eyes and lashes. Her hair, brows, lace, papers drawing and fabric textures are procedural, made in-house |
 
 ## Villa rooms (`game/art/rooms/`)
 
