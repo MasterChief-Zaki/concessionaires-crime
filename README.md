@@ -40,7 +40,7 @@ Requirements:
 - A model is optional for the prologue, and required for the full game once the investigation lands. See [docs/setup.md](docs/setup.md).
 
 ```sh
-git clone <repository-url>
+git clone https://github.com/MasterChief-Zaki/concessionaires-crime.git
 cd <repository-folder>
 dotnet build Concessionaire.sln
 ```

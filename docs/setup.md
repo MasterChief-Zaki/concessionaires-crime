@@ -16,7 +16,7 @@ dotnet --version
 ## 2. Get the code and build
 
 ```sh
-git clone <repository-url>
+git clone https://github.com/MasterChief-Zaki/concessionaires-crime.git
 cd <repository-folder>
 dotnet build Concessionaire.sln
 ```
