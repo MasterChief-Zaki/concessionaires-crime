@@ -9,14 +9,19 @@ namespace Concessionaire.Game.Player;
 /// mouse sensitivity from Settings. The tray rides in front of the camera and sways gently
 /// with her steps and turns. Esc releases the mouse; a click captures it again. She moves
 /// only on the player's input: nothing in the game walks, steers or turns her.
+/// <para>
+/// Her first-person arms play FP_Idle and FP_Walk by her walking speed, lean into FP_Listen
+/// while <see cref="Listening"/>, and fire FP_TrayWobble when she stops or turns sharply.
+/// Only her own movement and hearing drive them.
+/// </para>
 /// </summary>
 public partial class NadiaController : CharacterBody3D
 {
     /// <summary>
-    /// SWAP POINT: Nadia's first-person arms and tray from her art branch. When this scene
-    /// exists it replaces the placeholder tray; its root is parented to the camera.
+    /// Nadia's first-person arms with the serving tray. When this scene exists it replaces the
+    /// placeholder tray; its root sits on the camera, as authored.
     /// </summary>
-    public const string FirstPersonScene = "res://art/characters/nadia/nadia_first_person.tscn";
+    public const string FirstPersonScene = "res://art/characters/nadia/nadia_fp.tscn";
 
     /// <summary>Collision layer of the prologue stair gate (layer 2), which blocks her until it opens.</summary>
     public const uint GateLayer = 1u << 1;
@@ -28,11 +33,16 @@ public partial class NadiaController : CharacterBody3D
     private const float StickRadiansPerSecond = 2.4f;
     private const float MaxPitch = 1.25f;
     private const float Gravity = 9.8f;
+    private const float WobbleDeceleration = 2.2f;
 
     private Node3D _head = null!;
     private Camera3D _camera = null!;
     private Node3D _trayRig = null!;
     private Vector3 _trayRest;
+    private Vector3 _trayRestRotation;
+    private AnimationTree? _arms;
+    private float _listen;
+    private float _lastSpeed;
     private Vector2 _lookVelocity;
     private Vector2 _swayLook;
     private float _stepPhase;
@@ -42,6 +52,9 @@ public partial class NadiaController : CharacterBody3D
     public bool InputEnabled { get; set; } = true;
 
     public Camera3D Camera => _camera;
+
+    /// <summary>Whether she is listening in on a conversation; her arms settle into the listening pose.</summary>
+    public bool Listening { get; set; }
 
     public override void _Ready()
     {
@@ -64,6 +77,8 @@ public partial class NadiaController : CharacterBody3D
         _trayRig = LoadFirstPersonRig();
         _camera.AddChild(_trayRig);
         _trayRest = _trayRig.Position;
+        _trayRestRotation = _trayRig.Rotation;
+        _arms = _trayRig.GetNodeOrNull<AnimationTree>("AnimationTree");
 
         Input.MouseMode = Input.MouseModeEnum.Captured;
     }
@@ -115,6 +130,7 @@ public partial class NadiaController : CharacterBody3D
         MoveAndSlide();
 
         Sway(dt, horizontal.Length() / WalkSpeed);
+        Animate(dt, horizontal.Length());
     }
 
     private static float Sensitivity => SettingsService.Instance.Current.MouseSensitivity;
@@ -204,9 +220,31 @@ public partial class NadiaController : CharacterBody3D
         var bob = new Vector3(Mathf.Sin(_stepPhase) * 0.008f, -Mathf.Abs(Mathf.Cos(_stepPhase)) * 0.01f, 0) * walk;
         var target = _trayRest + bob + new Vector3(-_swayLook.X, -_swayLook.Y, 0) * 0.5f;
         _trayRig.Position = _trayRig.Position.Lerp(target, 1f - Mathf.Exp(-12f * dt));
-        _trayRig.Rotation = new Vector3(
-            Mathf.DegToRad(4f) + (_swayLook.Y * 0.8f),
+        _trayRig.Rotation = _trayRestRotation + new Vector3(
+            _swayLook.Y * 0.8f,
             _swayLook.X * 0.6f,
             (_swayLook.X * 1.2f) + (Mathf.Sin(_stepPhase * 0.5f) * 0.012f * walk));
+    }
+
+    /// <summary>Drives the first-person arms from her speed, her turning and her hearing.</summary>
+    private void Animate(float dt, float speed)
+    {
+        if (_arms is null)
+        {
+            return;
+        }
+
+        _listen = Mathf.MoveToward(_listen, Listening ? 1f : 0f, dt * 2.5f);
+        _arms.Set("parameters/Move/blend_position", speed);
+        _arms.Set("parameters/Listen/blend_amount", _listen);
+        var stopping = (_lastSpeed - speed) / Mathf.Max(dt, 1e-4f) > WobbleDeceleration && _lastSpeed > WalkSpeed * 0.5f;
+        // The sway saturates on a sharp turn: the tray tips.
+        var turning = Mathf.Abs(_swayLook.X) >= 0.057f && speed > 0.3f;
+        if ((stopping || turning) && !(bool)_arms.Get("parameters/Wobble/active"))
+        {
+            _arms.Set("parameters/Wobble/request", (int)AnimationNodeOneShot.OneShotRequest.Fire);
+        }
+
+        _lastSpeed = speed;
     }
 }
