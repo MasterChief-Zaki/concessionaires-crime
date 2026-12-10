@@ -3,7 +3,7 @@
 [ext_resource type="FontVariation" path="res://ui/fonts/archivo_500.tres" id="1_archivo_500"]
 [ext_resource type="FontVariation" path="res://ui/fonts/besley_700.tres" id="2_besley_700"]
 [ext_resource type="FontVariation" path="res://ui/fonts/besley_800.tres" id="3_besley_800"]
-[ext_resource type="FontVariation" path="res://ui/fonts/besley_900_title.tres" id="4_besley_900_title"]
+[ext_resource type="FontFile" path="res://fonts/almendra/Almendra-Bold.ttf" id="4_almendra"]
 [ext_resource type="FontFile" path="res://fonts/rakkas/Rakkas-Regular.ttf" id="5_Rakkas-Regular"]
 [ext_resource type="FontVariation" path="res://ui/fonts/archivo_600_tag.tres" id="6_archivo_600_tag"]
 [ext_resource type="FontVariation" path="res://ui/fonts/archivo_600_tnum.tres" id="7_archivo_600_tnum"]
@@ -70,8 +70,8 @@ TitleArabic/constants/word_gap = 34
 TitleArabic/font_sizes/font_size = 190
 TitleArabic/fonts/font = ExtResource("5_Rakkas-Regular")
 TitleLarge/font_sizes/font_size = 158
-TitleLarge/fonts/font = ExtResource("4_besley_900_title")
+TitleLarge/fonts/font = ExtResource("4_almendra")
 TitleSmall/font_sizes/font_size = 66
-TitleSmall/fonts/font = ExtResource("3_besley_800")
+TitleSmall/fonts/font = ExtResource("4_almendra")
 TooltipLabel/font_sizes/font_size = 20
 TooltipLabel/fonts/font = ExtResource("1_archivo_500")
