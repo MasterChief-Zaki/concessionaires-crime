@@ -1,0 +1,82 @@
+using Concessionaire.Core.Localization;
+using Concessionaire.Core.Settings;
+using Concessionaire.Game.Core;
+using Godot;
+using CoreWindowMode = Concessionaire.Core.Settings.WindowMode;
+
+namespace Concessionaire.Game.Ui;
+
+/// <summary>Language, volume, display mode and mouse sensitivity. Changes apply and save at once.</summary>
+public partial class OptionsPanel : MenuPanel
+{
+    private CycleRow _language = null!;
+    private SliderRow _volume = null!;
+    private ToggleRow _window = null!;
+    private SliderRow _sensitivity = null!;
+
+    private static SettingsService Settings => SettingsService.Instance;
+
+    public override void _Ready()
+    {
+        base._Ready();
+        Name = "OptionsPanel";
+        AddHeader("ui.options.title");
+
+        _language = new CycleRow(
+            "ui.options.language",
+            () => Settings.CurrentLocale.Endonym,
+            step => Settings.Update(s => s.WithLocale(Locales.Cycle(Settings.CurrentLocale, step).Code)));
+        _volume = new SliderRow(
+            "ui.options.master_volume", 0, 100, 1, 5,
+            () => Settings.Current.MasterVolume * 100.0,
+            v => Settings.Update(s => s.WithMasterVolume((float)(v / 100.0))),
+            v => NumberFormat.Percent(Mathf.RoundToInt(v), Settings.CurrentLocale));
+        _window = new ToggleRow(
+            "ui.options.window_mode",
+            "ui.options.window_mode.windowed",
+            "ui.options.window_mode.fullscreen",
+            () => Settings.Current.WindowMode == CoreWindowMode.Fullscreen ? 1 : 0,
+            i => Settings.Update(s => s.WithWindowMode(i == 1 ? CoreWindowMode.Fullscreen : CoreWindowMode.Windowed)));
+        _sensitivity = new SliderRow(
+            "ui.options.mouse_sensitivity", GameSettings.MinMouseSensitivity, GameSettings.MaxMouseSensitivity, 0.05, 0.1,
+            () => Settings.Current.MouseSensitivity,
+            v => Settings.Update(s => s.WithMouseSensitivity((float)v)),
+            v => NumberFormat.Fixed(v, 2, Settings.CurrentLocale));
+
+        Body.AddChild(_language);
+        Body.AddChild(_volume);
+        Body.AddChild(_window);
+        Body.AddChild(_sensitivity);
+        Body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 22) });
+
+        // The default button sits at the end edge, the secondary one at the start.
+        var buttons = new HBoxContainer();
+        Body.AddChild(buttons);
+        buttons.AddChild(new Control { CustomMinimumSize = new Vector2(2, 0) });
+        AddPanelButton(buttons, "ui.options.reset", () => Settings.Update(_ => GameSettings.Defaults
+            .WithLocale(Settings.Current.Locale)
+            .WithWindowMode(Settings.Current.WindowMode)));
+        buttons.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        AddPanelButton(buttons, "ui.common.back", RequestClose);
+        buttons.AddChild(new Control { CustomMinimumSize = new Vector2(16, 0) });
+        Body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 12) });
+
+        Settings.Changed += OnSettingsChanged;
+    }
+
+    public override void _ExitTree()
+    {
+        base._ExitTree();
+        Settings.Changed -= OnSettingsChanged;
+    }
+
+    public override void FocusFirst() => _language.GrabFocus();
+
+    private void OnSettingsChanged(GameSettings settings)
+    {
+        _language.Refresh();
+        _volume.Refresh();
+        _window.Refresh();
+        _sensitivity.Refresh();
+    }
+}

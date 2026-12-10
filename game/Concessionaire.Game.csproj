@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\src\Concessionaire.Core\Concessionaire.Core.csproj" />
+    <ProjectReference Include="..\src\Concessionaire.Llm\Concessionaire.Llm.csproj" />
   </ItemGroup>
 
 </Project>

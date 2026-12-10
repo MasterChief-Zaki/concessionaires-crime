@@ -1,0 +1,55 @@
+using Concessionaire.Core.Localization;
+using Xunit;
+
+namespace Concessionaire.Core.Tests;
+
+public class NumberFormatTests
+{
+    [Theory]
+    [InlineData("en_GB", 80, "80%")]
+    [InlineData("fr", 80, "80 %")]
+    [InlineData("ar_EG", 80, "٨٠٪")]
+    [InlineData("ar_EG", 0, "٠٪")]
+    [InlineData("ar_EG", 100, "١٠٠٪")]
+    public void PercentFollowsTheLocale(string code, int value, string expected)
+    {
+        Assert.Equal(expected, NumberFormat.Percent(value, Locales.Resolve(code)));
+    }
+
+    [Theory]
+    [InlineData("en_GB", 1.0, 2, "1.00")]
+    [InlineData("fr", 1.0, 2, "1,00")]
+    [InlineData("ar_EG", 1.0, 2, "١٫٠٠")]
+    [InlineData("ar_EG", 2.346, 2, "٢٫٣٥")]
+    [InlineData("ar_EG", 7.4, 0, "٧")]
+    public void FixedUsesTheLocaleDecimalSign(string code, double value, int decimals, string expected)
+    {
+        Assert.Equal(expected, NumberFormat.Fixed(value, decimals, Locales.Resolve(code)));
+    }
+
+    [Theory]
+    [InlineData("en_GB", 12500, "12,500")]
+    [InlineData("fr", 12500, "12 500")]
+    [InlineData("ar_EG", 12500, "١٢٬٥٠٠")]
+    [InlineData("ar_EG", 214, "٢١٤")]
+    public void IntegerGroupsThousands(string code, long value, string expected)
+    {
+        Assert.Equal(expected, NumberFormat.Integer(value, Locales.Resolve(code)));
+    }
+
+    [Fact]
+    public void EasternArabicMapsEveryDigitAndSeparator()
+    {
+        Assert.Equal("٠١٢٣٤٥٦٧٨٩", NumberFormat.ToEasternArabic("0123456789"));
+        Assert.Equal("-١٬٢٣٤٫٥", NumberFormat.ToEasternArabic("-1,234.5"));
+        Assert.Equal("رقم ٢١٤", NumberFormat.ToEasternArabic("رقم 214"));
+    }
+
+    [Fact]
+    public void OnlyArabicUsesEasternDigits()
+    {
+        Assert.True(NumberFormat.UsesEasternArabicDigits(Locales.ArabicEg));
+        Assert.False(NumberFormat.UsesEasternArabicDigits(Locales.EnglishGb));
+        Assert.False(NumberFormat.UsesEasternArabicDigits(Locales.French));
+    }
+}

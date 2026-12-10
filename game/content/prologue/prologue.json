@@ -1,0 +1,79 @@
+{
+  "placeholder": true,
+  "note": "PLACEHOLDER: no story is written yet. Every line, name and count below is a stand-in that exercises the mechanics; each line's text is [PLACEHOLDER <key>] in strings.csv.",
+  "timing": {
+    "lineSeconds": 4.0,
+    "lineGap": 1.0,
+    "repeatDelay": 6.0,
+    "ambientInterval": 9.0
+  },
+  "speakers": {
+    "agent:A": "npc.agent_a.name",
+    "agent:B": "npc.agent_b.name",
+    "static:S1": "npc.static_s1.name",
+    "static:S2": "npc.static_s2.name",
+    "static:S3": "npc.static_s3.name",
+    "filler:g1_guest": "npc.filler.name",
+    "filler:g2_guest": "npc.filler.name",
+    "filler:g3_guest": "npc.filler.name",
+    "filler:hall_guest": "npc.filler.name"
+  },
+  "groups": [
+    {
+      "id": "g1",
+      "zone": "OverhearZone_group1",
+      "startOffset": 0.5,
+      "seats": {
+        "agent:A": "NpcSeat_t1_a",
+        "static:S1": "NpcSeat_t1_b",
+        "filler:g1_guest": "NpcSeat_t1_c"
+      },
+      "beats": [
+        { "line": "prologue.g1.beat1", "speaker": "agent:A" },
+        { "line": "prologue.g1.beat2", "speaker": "static:S1" }
+      ],
+      "chatter": [
+        { "line": "prologue.g1.chatter1", "speaker": "filler:g1_guest" }
+      ]
+    },
+    {
+      "id": "g2",
+      "zone": "OverhearZone_group2",
+      "startOffset": 2.0,
+      "seats": {
+        "agent:B": "NpcSeat_t2_a",
+        "static:S2": "NpcSeat_t2_b",
+        "filler:g2_guest": "NpcSeat_t2_c"
+      },
+      "beats": [
+        { "line": "prologue.g2.beat1", "speaker": "agent:B" },
+        { "line": "prologue.g2.beat2", "speaker": "static:S2" }
+      ],
+      "chatter": [
+        { "line": "prologue.g2.chatter1", "speaker": "filler:g2_guest" }
+      ]
+    },
+    {
+      "id": "g3",
+      "zone": "OverhearZone_group3",
+      "startOffset": 1.0,
+      "seats": {
+        "static:S3": "NpcSeat_t3_a",
+        "filler:g3_guest": "NpcSeat_t3_b"
+      },
+      "beats": [
+        { "line": "prologue.g3.beat1", "speaker": "static:S3" }
+      ],
+      "chatter": [
+        { "line": "prologue.g3.chatter1", "speaker": "filler:g3_guest" }
+      ]
+    }
+  ],
+  "agentChatter": {
+    "agent:A": ["prologue.agent_a.chatter1"],
+    "agent:B": ["prologue.agent_b.chatter1"]
+  },
+  "ambient": [
+    { "line": "prologue.ambient1", "speaker": "filler:hall_guest" }
+  ]
+}

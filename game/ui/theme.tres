@@ -1,0 +1,86 @@
+[gd_resource type="Theme" load_steps=4 format=3]
+
+[sub_resource type="StyleBoxEmpty" id="empty"]
+
+[sub_resource type="StyleBoxEmpty" id="flush"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="panel_button"]
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+
+[resource]
+resource_name = "Affiche base: type variations and shared structure"
+BodyText/base_type = &"Label"
+Brush/constants/flare_ms = 60
+Brush/constants/focus_delay_ms = 40
+Brush/constants/height = 80
+Brush/constants/ink_ms = 90
+Brush/constants/lead = 40
+Brush/constants/past_text = 24
+Brush/constants/squash_ms = 120
+Brush/constants/squash_percent = 94
+Button/constants/outline_size = 0
+Button/styles/disabled = SubResource("panel_button")
+Button/styles/focus = SubResource("empty")
+Button/styles/hover = SubResource("panel_button")
+Button/styles/hover_pressed = SubResource("panel_button")
+Button/styles/normal = SubResource("panel_button")
+Button/styles/pressed = SubResource("panel_button")
+CardPanel/base_type = &"PanelContainer"
+CardShadow/base_type = &"Panel"
+CreditDetail/base_type = &"Label"
+CreditName/base_type = &"Label"
+CreditNameLatin/base_type = &"Label"
+CreditSource/base_type = &"Label"
+HSlider/styles/focus = SubResource("empty")
+HintKey/base_type = &"Label"
+HintLabel/base_type = &"Label"
+Label/constants/outline_size = 0
+Label/constants/shadow_offset_x = 0
+Label/constants/shadow_offset_y = 0
+Label/constants/shadow_outline_size = 0
+MenuItem/base_type = &"Button"
+MenuItem/styles/disabled = SubResource("flush")
+MenuItem/styles/focus = SubResource("flush")
+MenuItem/styles/hover = SubResource("flush")
+MenuItem/styles/hover_pressed = SubResource("flush")
+MenuItem/styles/normal = SubResource("flush")
+MenuItem/styles/pressed = SubResource("flush")
+OptionChoice/base_type = &"Label"
+OptionLabel/base_type = &"Label"
+OptionRow/base_type = &"Button"
+OptionRow/styles/disabled = SubResource("flush")
+OptionRow/styles/focus = SubResource("flush")
+OptionRow/styles/hover = SubResource("flush")
+OptionRow/styles/hover_pressed = SubResource("flush")
+OptionRow/styles/normal = SubResource("flush")
+OptionRow/styles/pressed = SubResource("flush")
+OptionValue/base_type = &"Label"
+PanelButton/base_type = &"Button"
+PanelButton/styles/disabled = SubResource("panel_button")
+PanelButton/styles/focus = SubResource("panel_button")
+PanelButton/styles/hover = SubResource("panel_button")
+PanelButton/styles/hover_pressed = SubResource("panel_button")
+PanelButton/styles/normal = SubResource("panel_button")
+PanelButton/styles/pressed = SubResource("panel_button")
+PanelHeader/base_type = &"Label"
+RichTextLabel/styles/focus = SubResource("empty")
+RichTextLabel/styles/normal = SubResource("empty")
+SectionLabel/base_type = &"Label"
+Subtitle/base_type = &"Label"
+Tag/base_type = &"Label"
+TitleArabic/base_type = &"Label"
+TitleArabic/constants/shadow_offset_x = -7
+TitleArabic/constants/shadow_offset_y = 7
+TitleLarge/base_type = &"Label"
+TitleLarge/constants/shadow_offset_x = 6
+TitleLarge/constants/shadow_offset_y = 6
+TitleSmall/base_type = &"Label"
+TitleSmall/constants/shadow_offset_x = 3
+TitleSmall/constants/shadow_offset_y = 3

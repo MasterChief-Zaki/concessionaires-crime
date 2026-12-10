@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/props/cairene_lantern/cairene_lantern.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/World/LampFlicker.cs" id="2_flicker"]
+
+[sub_resource type="BoxShape3D" id="Shape_body"]
+size = Vector3(0.3540, 0.9258, 0.3508)
+
+[node name="CaireneLantern" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, -0.4649, -0.0000)
+shape = SubResource("Shape_body")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, -0.5578, -0.0000)
+light_color = Color(1.0, 0.58, 0.28, 1)
+light_energy = 2.2
+light_volumetric_fog_energy = 0.8
+light_size = 0.04
+shadow_enabled = true
+shadow_blur = 1.5
+omni_range = 5.5
+omni_attenuation = 1.4
+
+[node name="Flicker" type="Node" parent="."]
+script = ExtResource("2_flicker")
+Light = NodePath("../Light")
+GlowMesh = "Glow"
+Amount = 0.12
+Speed = 3.0

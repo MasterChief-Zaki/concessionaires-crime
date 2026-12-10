@@ -1,0 +1,18 @@
+[gd_resource type="FontVariation" load_steps=4 format=3]
+
+[ext_resource type="FontFile" path="res://fonts/noto_naskh_arabic/CC-NaskhAR.ttf" id="1_naskh_ar"]
+[ext_resource type="FontFile" path="res://fonts/archivo/CC-ArchivoAR.ttf" id="2_archivo_ar"]
+
+[sub_resource type="FontVariation" id="fallback"]
+base_font = ExtResource("2_archivo_ar")
+variation_opentype = {
+2003265652: 500
+}
+
+[resource]
+resource_name = "Noto Naskh 500 + Archivo 0.89x"
+base_font = ExtResource("1_naskh_ar")
+fallbacks = Array[Font]([SubResource("fallback")])
+variation_opentype = {
+2003265652: 500
+}

@@ -1,0 +1,77 @@
+[gd_resource type="Theme" load_steps=10 format=3]
+
+[ext_resource type="FontVariation" path="res://ui/fonts/archivo_500.tres" id="1_archivo_500"]
+[ext_resource type="FontVariation" path="res://ui/fonts/besley_700.tres" id="2_besley_700"]
+[ext_resource type="FontVariation" path="res://ui/fonts/besley_800.tres" id="3_besley_800"]
+[ext_resource type="FontFile" path="res://fonts/almendra/Almendra-Bold.ttf" id="4_almendra"]
+[ext_resource type="FontFile" path="res://fonts/rakkas/Rakkas-Regular.ttf" id="5_Rakkas-Regular"]
+[ext_resource type="FontVariation" path="res://ui/fonts/archivo_600_tag.tres" id="6_archivo_600_tag"]
+[ext_resource type="FontVariation" path="res://ui/fonts/archivo_600_tnum.tres" id="7_archivo_600_tnum"]
+[ext_resource type="FontVariation" path="res://ui/fonts/archivo_600.tres" id="8_archivo_600"]
+[ext_resource type="FontVariation" path="res://ui/fonts/archivo_700_key.tres" id="9_archivo_700_key"]
+
+[resource]
+resource_name = "Locale fr: fonts and sizes"
+default_font = ExtResource("1_archivo_500")
+default_font_size = 24
+BodyText/constants/line_spacing = 8
+BodyText/font_sizes/font_size = 26
+BodyText/fonts/font = ExtResource("1_archivo_500")
+Button/constants/ascent_adjust = -8
+Button/constants/descent_adjust = -6
+Button/font_sizes/font_size = 26
+Button/fonts/font = ExtResource("2_besley_700")
+CreditDetail/constants/line_spacing = 6
+CreditDetail/font_sizes/font_size = 20
+CreditDetail/fonts/font = ExtResource("1_archivo_500")
+CreditName/font_sizes/font_size = 24
+CreditName/fonts/font = ExtResource("8_archivo_600")
+CreditNameLatin/font_sizes/font_size = 24
+CreditNameLatin/fonts/font = ExtResource("8_archivo_600")
+CreditSource/font_sizes/font_size = 20
+CreditSource/fonts/font = ExtResource("1_archivo_500")
+HintKey/font_sizes/font_size = 17
+HintKey/fonts/font = ExtResource("9_archivo_700_key")
+HintLabel/font_sizes/font_size = 20
+HintLabel/fonts/font = ExtResource("1_archivo_500")
+Label/constants/line_spacing = 6
+Label/font_sizes/font_size = 24
+Label/fonts/font = ExtResource("1_archivo_500")
+MenuItem/constants/ascent_adjust = -2
+MenuItem/constants/descent_adjust = 2
+MenuItem/constants/row_height = 72
+MenuItem/font_sizes/font_size = 42
+MenuItem/fonts/font = ExtResource("2_besley_700")
+OptionChoice/font_sizes/font_size = 24
+OptionChoice/fonts/font = ExtResource("8_archivo_600")
+OptionLabel/font_sizes/font_size = 24
+OptionLabel/fonts/font = ExtResource("1_archivo_500")
+OptionRow/constants/row_height = 58
+OptionRow/font_sizes/font_size = 24
+OptionRow/fonts/font = ExtResource("1_archivo_500")
+OptionValue/font_sizes/font_size = 24
+OptionValue/fonts/font = ExtResource("7_archivo_600_tnum")
+PanelButton/constants/ascent_adjust = -8
+PanelButton/constants/descent_adjust = -6
+PanelButton/font_sizes/font_size = 26
+PanelButton/fonts/font = ExtResource("2_besley_700")
+PanelHeader/constants/ascent_adjust = -12
+PanelHeader/constants/descent_adjust = -9
+PanelHeader/font_sizes/font_size = 36
+PanelHeader/fonts/font = ExtResource("3_besley_800")
+SectionLabel/font_sizes/font_size = 26
+SectionLabel/fonts/font = ExtResource("2_besley_700")
+Subtitle/font_sizes/font_size = 30
+Subtitle/fonts/font = ExtResource("8_archivo_600")
+Tag/font_sizes/font_size = 25
+Tag/fonts/font = ExtResource("6_archivo_600_tag")
+TitleArabic/constants/first_word_size = 112
+TitleArabic/constants/word_gap = 34
+TitleArabic/font_sizes/font_size = 190
+TitleArabic/fonts/font = ExtResource("5_Rakkas-Regular")
+TitleLarge/font_sizes/font_size = 158
+TitleLarge/fonts/font = ExtResource("4_almendra")
+TitleSmall/font_sizes/font_size = 66
+TitleSmall/fonts/font = ExtResource("4_almendra")
+TooltipLabel/font_sizes/font_size = 20
+TooltipLabel/fonts/font = ExtResource("1_archivo_500")

@@ -1,0 +1,54 @@
+keys,en_GB,ar_EG,fr
+ui.title.tagline,A Zamalek mystery,لغز في الزمالك,Un mystère à Zamalek
+ui.menu.campaign,Campaign,القصة,Campagne
+ui.menu.tutorial,Tutorial,التدريب,Tutoriel
+ui.menu.options,Options,الإعدادات,Options
+ui.menu.credits,Credits,فريق العمل,Crédits
+ui.menu.quit,Quit game,خروج,Quitter le jeu
+ui.common.back,Back,رجوع,Retour
+ui.hint.select,Select,اختيار,Valider
+ui.hint.back,Back,رجوع,Retour
+ui.hint.adjust,Adjust,غيّر,Régler
+ui.key.enter,Enter,Enter,Entrée
+ui.key.esc,Esc,Esc,Échap
+ui.options.title,Options,الإعدادات,Options
+ui.options.language,Language,اللغة,Langue
+ui.options.master_volume,Master volume,مستوى الصوت,Volume général
+ui.options.window_mode,Display mode,وضع الشاشة,Mode d’affichage
+ui.options.window_mode.windowed,Windowed,نافذة,Fenêtré
+ui.options.window_mode.fullscreen,Fullscreen,ملء الشاشة,Plein écran
+ui.options.mouse_sensitivity,Mouse sensitivity,حساسية الماوس,Sensibilité de la souris
+ui.options.reset,Restore defaults,رجّع الإعدادات الأصلية,Rétablir les réglages par défaut
+ui.credits.title,Credits,فريق العمل,Crédits
+ui.credits.typefaces,Typefaces,الخطوط,Polices de caractères
+ui.credits.textures,Textures,الخامات,Textures
+ui.credits.engine,Engine,المحرّك,Moteur
+ui.credits.licence_ofl,SIL Open Font Licence 1.1,رخصة ⁨SIL⁩ المفتوحة للخطوط ١٫١,Licence SIL Open Font 1.1
+ui.credits.licence_cc0,"CC0, public domain",⁨CC0⁩، ملكية عامة,"CC0, domaine public"
+ui.credits.licence_mit,MIT Licence,رخصة ⁨MIT⁩,Licence MIT
+ui.credits.polyhaven,"Floor, panelling and wallpaper maps from Poly Haven",خامات الأرضية والخشب وورق الحيطة من ⁨Poly Haven⁩,"Textures du parquet, des boiseries et du papier peint : Poly Haven"
+ui.credits.original,"Hall, props, brush strokes, card stock and patterns made for this game",القاعة والقطع وضربات الفرشة والكرتون والزخارف معمولة مخصوص للعبة دي,"Salle, objets, coups de pinceau, carton et motifs créés pour ce jeu"
+ui.placeholder.title,This chapter is not written yet.,الفصل ده لسه ما اتكتبش.,Ce chapitre n’est pas encore écrit.
+ui.placeholder.body,The Sabri house keeps its secrets a little longer.,بيت صبري لسه مخبّي أسراره شوية كمان.,La maison Sabri garde ses secrets encore un peu.
+npc.agent_a.name,[PLACEHOLDER npc.agent_a.name],[PLACEHOLDER npc.agent_a.name],[PLACEHOLDER npc.agent_a.name]
+npc.agent_b.name,[PLACEHOLDER npc.agent_b.name],[PLACEHOLDER npc.agent_b.name],[PLACEHOLDER npc.agent_b.name]
+npc.static_s1.name,[PLACEHOLDER npc.static_s1.name],[PLACEHOLDER npc.static_s1.name],[PLACEHOLDER npc.static_s1.name]
+npc.static_s2.name,[PLACEHOLDER npc.static_s2.name],[PLACEHOLDER npc.static_s2.name],[PLACEHOLDER npc.static_s2.name]
+npc.static_s3.name,[PLACEHOLDER npc.static_s3.name],[PLACEHOLDER npc.static_s3.name],[PLACEHOLDER npc.static_s3.name]
+npc.filler.name,[PLACEHOLDER npc.filler.name],[PLACEHOLDER npc.filler.name],[PLACEHOLDER npc.filler.name]
+prologue.g1.beat1,[PLACEHOLDER prologue.g1.beat1],[PLACEHOLDER prologue.g1.beat1],[PLACEHOLDER prologue.g1.beat1]
+prologue.g1.beat2,[PLACEHOLDER prologue.g1.beat2],[PLACEHOLDER prologue.g1.beat2],[PLACEHOLDER prologue.g1.beat2]
+prologue.g1.chatter1,[PLACEHOLDER prologue.g1.chatter1],[PLACEHOLDER prologue.g1.chatter1],[PLACEHOLDER prologue.g1.chatter1]
+prologue.g2.beat1,[PLACEHOLDER prologue.g2.beat1],[PLACEHOLDER prologue.g2.beat1],[PLACEHOLDER prologue.g2.beat1]
+prologue.g2.beat2,[PLACEHOLDER prologue.g2.beat2],[PLACEHOLDER prologue.g2.beat2],[PLACEHOLDER prologue.g2.beat2]
+prologue.g2.chatter1,[PLACEHOLDER prologue.g2.chatter1],[PLACEHOLDER prologue.g2.chatter1],[PLACEHOLDER prologue.g2.chatter1]
+prologue.g3.beat1,[PLACEHOLDER prologue.g3.beat1],[PLACEHOLDER prologue.g3.beat1],[PLACEHOLDER prologue.g3.beat1]
+prologue.g3.chatter1,[PLACEHOLDER prologue.g3.chatter1],[PLACEHOLDER prologue.g3.chatter1],[PLACEHOLDER prologue.g3.chatter1]
+prologue.agent_a.chatter1,[PLACEHOLDER prologue.agent_a.chatter1],[PLACEHOLDER prologue.agent_a.chatter1],[PLACEHOLDER prologue.agent_a.chatter1]
+prologue.agent_b.chatter1,[PLACEHOLDER prologue.agent_b.chatter1],[PLACEHOLDER prologue.agent_b.chatter1],[PLACEHOLDER prologue.agent_b.chatter1]
+prologue.ambient1,[PLACEHOLDER prologue.ambient1],[PLACEHOLDER prologue.ambient1],[PLACEHOLDER prologue.ambient1]
+ui.prologue.progress,Conversations overheard,[PLACEHOLDER ui.prologue.progress],[PLACEHOLDER ui.prologue.progress]
+ui.prologue.stair_open,The stair is open.,[PLACEHOLDER ui.prologue.stair_open],[PLACEHOLDER ui.prologue.stair_open]
+ui.prologue.end_title,End of the prologue,[PLACEHOLDER ui.prologue.end_title],[PLACEHOLDER ui.prologue.end_title]
+ui.prologue.end_body,This end card is a placeholder.,[PLACEHOLDER ui.prologue.end_body],[PLACEHOLDER ui.prologue.end_body]
+ui.prologue.continue,Continue,متابعة,Continuer

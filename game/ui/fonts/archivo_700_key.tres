@@ -1,0 +1,12 @@
+[gd_resource type="FontVariation" load_steps=2 format=3]
+
+[ext_resource type="FontFile" path="res://fonts/archivo/Archivo-Variable.ttf" id="1_archivo"]
+
+[resource]
+resource_name = "Archivo 700 width 85, key caps +3%"
+base_font = ExtResource("1_archivo")
+variation_opentype = {
+2003265652: 700,
+2003072104: 85
+}
+spacing_glyph = 1

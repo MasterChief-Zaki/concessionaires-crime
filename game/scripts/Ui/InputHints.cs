@@ -1,0 +1,79 @@
+using Godot;
+
+namespace Concessionaire.Game.Ui;
+
+/// <summary>
+/// The hint bar: key caps (cream painted tabs) each followed by a verb, 30 px between pairs.
+/// Key names stay Latin in every language. Gamepad glyphs replace the key caps when a pad
+/// was the last device used.
+/// </summary>
+public partial class InputHints : HBoxContainer
+{
+    private Label _selectKey = null!;
+    private Label _backKey = null!;
+    private bool _gamepad;
+
+    public override void _Ready()
+    {
+        MouseFilter = MouseFilterEnum.Ignore;
+        AddThemeConstantOverride("separation", 30);
+        _selectKey = Pair("ui.hint.select");
+        _backKey = Pair("ui.hint.back");
+        Refresh();
+    }
+
+    public override void _Input(InputEvent @event)
+    {
+        var pad = @event switch
+        {
+            InputEventJoypadButton => true,
+            InputEventJoypadMotion m => Mathf.Abs(m.AxisValue) > 0.4f || _gamepad,
+            InputEventKey or InputEventMouseButton => false,
+            InputEventMouseMotion mm => !(mm.Relative.LengthSquared() > 4f) && _gamepad,
+            _ => _gamepad,
+        };
+        if (pad != _gamepad)
+        {
+            _gamepad = pad;
+            Refresh();
+        }
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationTranslationChanged && _selectKey is not null)
+        {
+            Refresh();
+        }
+    }
+
+    private Label Pair(string verbKey)
+    {
+        var pair = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        pair.AddThemeConstantOverride("separation", 10);
+        AddChild(pair);
+        var key = new Label
+        {
+            ThemeTypeVariation = "HintKey",
+            AutoTranslateMode = AutoTranslateModeEnum.Disabled,
+            VerticalAlignment = VerticalAlignment.Center,
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            TextDirection = TextDirection.Ltr,
+        };
+        pair.AddChild(key);
+        pair.AddChild(new Label
+        {
+            Text = verbKey,
+            ThemeTypeVariation = "HintLabel",
+            VerticalAlignment = VerticalAlignment.Center,
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+        });
+        return key;
+    }
+
+    private void Refresh()
+    {
+        _selectKey.Text = _gamepad ? "A" : Tr("ui.key.enter").ToUpperInvariant();
+        _backKey.Text = _gamepad ? "B" : Tr("ui.key.esc").ToUpperInvariant();
+    }
+}

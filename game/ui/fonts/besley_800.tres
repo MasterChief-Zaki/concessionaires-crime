@@ -1,0 +1,15 @@
+[gd_resource type="FontVariation" load_steps=4 format=3]
+
+[ext_resource type="FontFile" path="res://fonts/besley/Besley-Variable.ttf" id="1_besley"]
+[ext_resource type="FontFile" path="res://fonts/aref_ruqaa/CC-RuqaaUI.ttf" id="2_ruqaa_ui"]
+
+[sub_resource type="FontVariation" id="fallback"]
+base_font = ExtResource("2_ruqaa_ui")
+
+[resource]
+resource_name = "Besley 800 + Ruq'ah 1.15x"
+base_font = ExtResource("1_besley")
+fallbacks = Array[Font]([SubResource("fallback")])
+variation_opentype = {
+2003265652: 800
+}
