@@ -1,16 +1,25 @@
-[gd_resource type="StandardMaterial3D" load_steps=4 format=3]
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
 
-[ext_resource type="Texture2D" path="res://art/rooms/textures/mosaic_diff.jpg" id="1_albedo"]
-[ext_resource type="Texture2D" path="res://art/rooms/textures/mosaic_rough.jpg" id="2_rough"]
-[ext_resource type="Texture2D" path="res://art/rooms/textures/mosaic_nor.png" id="3_normal"]
+[ext_resource type="Shader" path="res://levels/villa/shaders/villa_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/grime_noise.png" id="2_grime"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/mosaic_diff.jpg" id="3_albedo"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/mosaic_nor.png" id="4_normal"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/mosaic_rough.jpg" id="5_rough"]
 
 [resource]
 resource_name = "M_Mosaic"
-albedo_color = Color(1.000, 1.000, 1.000, 1.000)
-albedo_texture = ExtResource("1_albedo")
-roughness = 1.000
-roughness_texture = ExtResource("2_rough")
-normal_enabled = true
-normal_scale = 0.600
-normal_texture = ExtResource("3_normal")
-texture_filter = 5
+shader = ExtResource("1_shader")
+shader_parameter/tint = Color(0.740, 0.700, 0.630, 1)
+shader_parameter/albedo_tex = ExtResource("3_albedo")
+shader_parameter/normal_tex = ExtResource("4_normal")
+shader_parameter/normal_strength = 0.900
+shader_parameter/rough_tex = ExtResource("5_rough")
+shader_parameter/roughness = 1.000
+shader_parameter/metallic = 0.000
+shader_parameter/uv_scale = Vector2(1.000, 1.000)
+shader_parameter/grime_tex = ExtResource("2_grime")
+shader_parameter/blotch = 0.350
+shader_parameter/rough_variation = 0.300
+shader_parameter/skirting_dirt = 0.000
+shader_parameter/water_runs = 0.000
+shader_parameter/sheen = 0.000

@@ -771,10 +771,45 @@ def safe_door() -> None:
     save(arr, "safe_door_diff.jpg")
 
 
+def _stretched_noise(w: int, h: int, cols: int, rows: int, seed: int) -> np.ndarray:
+    """Tileable value noise with tall cells (cols across, rows down): vertical streaks."""
+    rng = np.random.default_rng(seed)
+    small = rng.random((rows + 1, cols + 1)).astype(np.float32)
+    small[-1, :] = small[0, :]
+    small[:, -1] = small[:, 0]
+    img = Image.fromarray((small * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)
+    return np.asarray(img, dtype=np.float32) / 255.0
+
+
+def grime_noise() -> None:
+    """World-space breakup for villa_surface.gdshader, tileable over 1 texture repeat.
+    R: soft blotches (age, sun-fade, damp); G: mid-frequency variation (sheen, wear);
+    B: vertical streaks (old water runs and soot below sconces)."""
+    n = 1024
+    blot = fbm(n, n, 101, 6)
+    blot = smooth(0.38, 0.78, (blot - blot.min()) / (np.ptp(blot) + 1e-6))
+    mid = fbm(n, n, 202, 6)
+    mid = (mid - mid.min()) / (np.ptp(mid) + 1e-6)
+    runs = smooth(0.62, 0.95, _stretched_noise(n, n, 96, 3, 303)) * _stretched_noise(n, n, 24, 2, 304)
+    runs = np.clip(runs * 1.6, 0.0, 1.0) * (0.5 + 0.5 * fbm(n, n, 305, 4))
+    save(np.dstack([blot, mid, runs]), "grime_noise.png")
+
+
+STEPS = {f.__name__: f for f in (
+    polyhaven_maps, mosaic, mosaic_border, wall_damask, runner, upholstery, linen, frieze_gilt, painted_ceiling,
+    mashrabiya, book_spines, map_nile, map_canal, map_delta, map_table, ledger, backdrop_nile, backdrop_garden,
+    safe_door, grime_noise)}
+
+
 def main() -> None:
     if "--fetch" in sys.argv:
         fetch()
     os.makedirs(OUT, exist_ok=True)
+    only = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if only:
+        for name in only:
+            STEPS[name]()
+        return
     polyhaven_maps()
     mosaic()
     mosaic_border()
@@ -794,6 +829,7 @@ def main() -> None:
     backdrop_nile()
     backdrop_garden()
     safe_door()
+    grime_noise()
 
 
 if __name__ == "__main__":
