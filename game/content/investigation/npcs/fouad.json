@@ -1,0 +1,14 @@
+{
+  "placeholder": true,
+  "npc": "fouad",
+  "questions": [
+    {
+      "id": "q.fouad.t1",
+      "answers": [ { "answer": "a.fouad.t1" } ]
+    },
+    {
+      "id": "q.fouad.t2",
+      "answers": [ { "answer": "a.fouad.t2" } ]
+    }
+  ]
+}

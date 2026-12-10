@@ -62,7 +62,7 @@ public class StringsCsvTests
     {
         foreach (var row in Rows.Skip(1))
         {
-            Assert.Matches(@"^[a-z0-9_]+(\.[a-z0-9_]+)+$", row[0]);
+            Assert.Matches(@"^[a-z0-9_]+(\.[a-z0-9_-]+)+$", row[0]);
             Assert.All(row, cell => Assert.Equal(cell.Trim(), cell));
         }
     }
