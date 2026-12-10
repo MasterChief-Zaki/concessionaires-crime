@@ -58,6 +58,31 @@ public class SpeechOptionsTests
         Assert.Throws<FormatException>(() => SpeechOptions.Load("{ not json", _ => null));
     }
 
+    [Theory]
+    [InlineData("apiKey")]
+    [InlineData("key")]
+    [InlineData("subscriptionKey")]
+    public void Literal_key_is_never_kept_or_printed(string field)
+    {
+        const string Planted = "planted-secret-9f8e7d6c5b4a";
+        var json = $$"""{"provider":"azure","region":"westeurope","apiKeyEnv":"MY_SPEECH_KEY","{{field}}":"{{Planted}}"}""";
+
+        var options = SpeechOptions.Load(json, _ => null, validate: false);
+        var error = Assert.Throws<FormatException>(() => SpeechOptions.Load(json, _ => null));
+
+        Assert.True(options.HasLiteralKey);
+        Assert.Throws<FormatException>(options.Validate);
+        Assert.DoesNotContain(Planted, options.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain(Planted, error.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Timeout_is_capped()
+    {
+        Assert.Throws<FormatException>(() => SpeechOptions.Load($$"""{"timeoutSeconds":{{SpeechOptions.MaxTimeoutSeconds + 1}}}""", _ => null));
+        Assert.Equal(SpeechOptions.MaxTimeoutSeconds, SpeechOptions.Load($$"""{"timeoutSeconds":{{SpeechOptions.MaxTimeoutSeconds}}}""", _ => null).TimeoutSeconds);
+    }
+
     [Fact]
     public void Shipped_example_parses_and_holds_no_key()
     {
@@ -67,7 +92,7 @@ public class SpeechOptionsTests
 
         Assert.Equal("azure", options.Provider);
         Assert.NotNull(options.ApiKeyEnv);
-        Assert.Null(options.ApiKey);
+        Assert.False(options.HasLiteralKey);
     }
 
     private static string RepoRoot()

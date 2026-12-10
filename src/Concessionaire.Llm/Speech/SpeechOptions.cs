@@ -30,8 +30,13 @@ public sealed partial record SpeechOptions(
     public const string Piper = "piper";
     public const string None = "none";
 
-    /// <summary>A literal key found in the file. It is never used; its presence makes <see cref="Validate"/> fail.</summary>
-    public string? ApiKey { get; init; }
+    public const int MaxTimeoutSeconds = 300;
+
+    /// <summary>
+    /// True when the file carried a literal key (apiKey, key or subscriptionKey). The key itself is never kept;
+    /// this flag makes <see cref="Validate"/> fail.
+    /// </summary>
+    public bool HasLiteralKey { get; init; }
 
     public TimeSpan Timeout => TimeSpan.FromSeconds(TimeoutSeconds);
 
@@ -69,7 +74,7 @@ public sealed partial record SpeechOptions(
                 PiperExe = file.PiperExe,
                 PiperVoicesDir = file.PiperVoicesDir,
                 TimeoutSeconds = file.TimeoutSeconds ?? options.TimeoutSeconds,
-                ApiKey = file.ApiKey ?? file.Key ?? file.SubscriptionKey,
+                HasLiteralKey = file.ApiKey is not null || file.Key is not null || file.SubscriptionKey is not null,
             };
         }
 
@@ -116,14 +121,14 @@ public sealed partial record SpeechOptions(
 
     public void Validate()
     {
-        if (ApiKey is not null)
+        if (HasLiteralKey)
         {
             throw new FormatException("speech.json must not contain a key. Put the key in an environment variable and name it in apiKeyEnv.");
         }
 
-        if (TimeoutSeconds < 1)
+        if (TimeoutSeconds is < 1 or > MaxTimeoutSeconds)
         {
-            throw new FormatException("Speech timeoutSeconds must be at least 1.");
+            throw new FormatException($"Speech timeoutSeconds must be between 1 and {MaxTimeoutSeconds}.");
         }
 
         switch (Provider)
