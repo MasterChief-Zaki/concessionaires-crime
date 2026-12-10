@@ -10,7 +10,7 @@
 
 [ext_resource type="PackedScene" path="res://art/props/crystal_glass/crystal_glass.tscn" id="prop_crystal_glass"]
 
-[ext_resource type="PackedScene" path="res://art/props/rug/rug.tscn" id="prop_rug"]
+[ext_resource type="PackedScene" path="res://art/rooms/props/rug.tscn" id="prop_rug"]
 
 [ext_resource type="PackedScene" path="res://art/props/gramophone/gramophone.tscn" id="prop_gramophone"]
 

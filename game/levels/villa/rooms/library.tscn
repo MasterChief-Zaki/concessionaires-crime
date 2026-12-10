@@ -12,7 +12,7 @@
 
 [ext_resource type="PackedScene" path="res://art/props/tripod_table/tripod_table.tscn" id="prop_tripod_table"]
 
-[ext_resource type="PackedScene" path="res://art/props/rug/rug.tscn" id="prop_rug"]
+[ext_resource type="PackedScene" path="res://art/rooms/props/rug.tscn" id="prop_rug"]
 
 [ext_resource type="PackedScene" path="res://art/props/book_cloth_a/book_cloth_a.tscn" id="prop_book_cloth_a"]
 

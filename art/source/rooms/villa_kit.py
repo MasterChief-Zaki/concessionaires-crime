@@ -30,8 +30,18 @@ SCENE_DIR = os.path.join(ROOT, "game", "levels", "villa", "rooms")
 PROPS_DIR = os.path.join(ROOT, "game", "art", "props")
 
 
+# Room dressing that is not part of the prop kit (game/art/props/): scenes under game/art/rooms/props/.
+ROOM_PROPS_DIR = os.path.join(ROOT, "game", "art", "rooms", "props")
+
+
 def kit_has(prop: str) -> bool:
-    return os.path.isdir(os.path.join(PROPS_DIR, prop))
+    return os.path.isdir(os.path.join(PROPS_DIR, prop)) or os.path.isfile(os.path.join(ROOM_PROPS_DIR, f"{prop}.tscn"))
+
+
+def prop_path(prop: str, lamp: bool) -> str:
+    if os.path.isfile(os.path.join(ROOM_PROPS_DIR, f"{prop}.tscn")):
+        return f"res://art/rooms/props/{prop}.tscn"
+    return f"res://art/props/{prop}/{prop}.{'glb' if lamp else 'tscn'}"
 Z = Vector((0, 0, 1))
 
 # Metres per texture repeat (u, v) for world-projected UVs.
@@ -771,7 +781,7 @@ class Room:
                 continue
             pid = f"prop_{prop}"
             prop_ids[prop] = pid
-            path = f"res://art/props/{prop}/{prop}.{'glb' if lamp else 'tscn'}"
+            path = prop_path(prop, lamp)
             ext.append(f'[ext_resource type="PackedScene" path="{path}" id="{pid}"]')
 
         if self.gates:

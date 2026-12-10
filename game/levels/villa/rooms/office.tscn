@@ -20,7 +20,7 @@
 
 [ext_resource type="PackedScene" path="res://art/props/rubber_plant/rubber_plant.tscn" id="prop_rubber_plant"]
 
-[ext_resource type="PackedScene" path="res://art/props/rug/rug.tscn" id="prop_rug"]
+[ext_resource type="PackedScene" path="res://art/rooms/props/rug.tscn" id="prop_rug"]
 
 [sub_resource type="BoxOccluder3D" id="occ_0"]
 size = Vector3(0.4000, 4.2000, 5.7000)
