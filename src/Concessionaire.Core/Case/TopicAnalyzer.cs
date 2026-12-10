@@ -55,7 +55,7 @@ public sealed partial class TopicAnalyzer(IChatModel model)
             _model, system, user, Tool, Parse, ideas => Validate(ideas, ideaCount), ct);
     }
 
-    private static string LanguageName(string locale) => locale switch
+    internal static string LanguageName(string locale) => locale switch
     {
         "en_GB" => "British English",
         "ar_EG" => "Egyptian Arabic",

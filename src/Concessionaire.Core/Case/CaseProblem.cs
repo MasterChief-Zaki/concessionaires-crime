@@ -15,6 +15,9 @@ public enum CaseProblemCode
     EmptyField,
     NpcLineLeaksAnswer,
     UnknownNpc,
+    AnswerInPropText,
+    MissingNpcLine,
+    PuzzleItems,
 }
 
 public sealed record CaseProblem(CaseProblemCode Code, string Path, string Message);
