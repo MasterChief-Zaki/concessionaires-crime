@@ -1,0 +1,252 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using Concessionaire.Core.Agents;
+
+namespace Concessionaire.Llm;
+
+/// <summary>
+/// An <see cref="IChatModel"/> over the OpenAI-compatible <c>/chat/completions</c> API with tools.
+/// Works with Ollama locally and with routers such as OpenRouter or Vercel AI Gateway.
+/// </summary>
+public sealed class OpenAiCompatibleChatModel : IChatModel
+{
+    private const int _maxErrorDetail = 300;
+
+    private readonly HttpClient _http;
+    private readonly LlmOptions _options;
+    private readonly string? _apiKey;
+    private readonly Uri _endpoint;
+
+    public OpenAiCompatibleChatModel(HttpClient http, LlmOptions options, Func<string, string?>? getEnvironment = null)
+    {
+        _http = http ?? throw new ArgumentNullException(nameof(http));
+        _options = options ?? throw new ArgumentNullException(nameof(options));
+        _options.Validate();
+        if (!_options.IsConfigured)
+        {
+            throw new ArgumentException("Name a model in the LLM options.", nameof(options));
+        }
+
+        _apiKey = _options.ResolveApiKey(getEnvironment ?? Environment.GetEnvironmentVariable);
+        _endpoint = new Uri(_options.BaseUrl.TrimEnd('/') + "/chat/completions");
+    }
+
+    public async Task<ChatResult> CompleteAsync(ChatRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(_options.Timeout);
+        using var message = new HttpRequestMessage(HttpMethod.Post, _endpoint)
+        {
+            Content = new StringContent(BuildRequestJson(request, _options), Encoding.UTF8, "application/json"),
+        };
+        if (_apiKey is not null)
+        {
+            message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
+        }
+
+        string body;
+        HttpStatusCode status;
+        try
+        {
+            using var response = await _http.SendAsync(message, timeout.Token).ConfigureAwait(false);
+            status = response.StatusCode;
+            body = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new ChatModelException(ChatErrorKind.Timeout, $"The model did not answer within {_options.Timeout.TotalSeconds:0.#} s.", null, exception);
+        }
+        catch (HttpRequestException exception)
+        {
+            throw new ChatModelException(ChatErrorKind.Network, "Could not reach the model endpoint: " + exception.Message, null, exception);
+        }
+
+        if ((int)status is < 200 or > 299)
+        {
+            var kind = status switch
+            {
+                HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => ChatErrorKind.Unauthorized,
+                HttpStatusCode.TooManyRequests => ChatErrorKind.RateLimited,
+                HttpStatusCode.RequestTimeout or HttpStatusCode.GatewayTimeout => ChatErrorKind.Timeout,
+                _ when (int)status >= 500 => ChatErrorKind.Server,
+                _ => ChatErrorKind.BadRequest,
+            };
+            throw new ChatModelException(kind, $"The model endpoint returned {(int)status}: {Detail(body)}", (int)status);
+        }
+
+        return ParseResponse(body);
+    }
+
+    /// <summary>Serialises a request in the OpenAI chat completions shape.</summary>
+    public static string BuildRequestJson(ChatRequest request, LlmOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(options);
+        using var stream = new MemoryStream();
+        using (var w = new Utf8JsonWriter(stream))
+        {
+            w.WriteStartObject();
+            w.WriteString("model", options.Model);
+            w.WriteStartArray("messages");
+            foreach (var m in request.Messages)
+            {
+                WriteMessage(w, m);
+            }
+
+            w.WriteEndArray();
+            if (request.Tools.Count > 0)
+            {
+                w.WriteStartArray("tools");
+                foreach (var tool in request.Tools)
+                {
+                    w.WriteStartObject();
+                    w.WriteString("type", "function");
+                    w.WriteStartObject("function");
+                    w.WriteString("name", tool.Name);
+                    w.WriteString("description", tool.Description);
+                    w.WritePropertyName("parameters");
+                    using (var schema = JsonDocument.Parse(tool.ParametersJsonSchema))
+                    {
+                        schema.RootElement.WriteTo(w);
+                    }
+
+                    w.WriteEndObject();
+                    w.WriteEndObject();
+                }
+
+                w.WriteEndArray();
+                w.WriteString("tool_choice", "auto");
+            }
+
+            w.WriteNumber("max_tokens", options.MaxTokens);
+            w.WriteNumber("temperature", options.Temperature);
+            w.WriteBoolean("stream", false);
+            w.WriteEndObject();
+        }
+
+        return Encoding.UTF8.GetString(stream.ToArray());
+    }
+
+    /// <summary>Parses the first choice of a chat completions response.</summary>
+    public static ChatResult ParseResponse(string body)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            var root = document.RootElement;
+            if (!root.TryGetProperty("choices", out var choices) || choices.ValueKind != JsonValueKind.Array || choices.GetArrayLength() == 0)
+            {
+                throw new ChatModelException(ChatErrorKind.BadResponse, "The model response has no choices: " + Detail(body));
+            }
+
+            var choice = choices[0];
+            var message = choice.GetProperty("message");
+            var content = message.TryGetProperty("content", out var c) && c.ValueKind == JsonValueKind.String ? c.GetString() : null;
+            var calls = new List<ToolCall>();
+            if (message.TryGetProperty("tool_calls", out var toolCalls) && toolCalls.ValueKind == JsonValueKind.Array)
+            {
+                var index = 0;
+                foreach (var call in toolCalls.EnumerateArray())
+                {
+                    var function = call.GetProperty("function");
+                    var id = call.TryGetProperty("id", out var i) && i.ValueKind == JsonValueKind.String ? i.GetString()! : $"call_{index}";
+                    var arguments = function.TryGetProperty("arguments", out var a)
+                        ? a.ValueKind == JsonValueKind.String ? a.GetString() ?? "{}" : a.GetRawText()
+                        : "{}";
+                    calls.Add(new ToolCall(id, function.GetProperty("name").GetString() ?? string.Empty, arguments));
+                    index++;
+                }
+            }
+
+            var stop = (choice.TryGetProperty("finish_reason", out var f) && f.ValueKind == JsonValueKind.String ? f.GetString() : null) switch
+            {
+                "stop" => StopReason.Stop,
+                "tool_calls" or "function_call" => StopReason.ToolCalls,
+                "length" => StopReason.Length,
+                "content_filter" => StopReason.ContentFilter,
+                _ => calls.Count > 0 ? StopReason.ToolCalls : StopReason.Other,
+            };
+            return new ChatResult(
+                new ChatMessage(ChatRole.Assistant, content, calls.Count > 0 ? calls : null),
+                ParseUsage(root),
+                stop);
+        }
+        catch (Exception exception) when (exception is JsonException or KeyNotFoundException or InvalidOperationException)
+        {
+            throw new ChatModelException(ChatErrorKind.BadResponse, "The model response was malformed: " + Detail(body), null, exception);
+        }
+    }
+
+    private static void WriteMessage(Utf8JsonWriter w, ChatMessage m)
+    {
+        w.WriteStartObject();
+        w.WriteString("role", m.Role switch
+        {
+            ChatRole.System => "system",
+            ChatRole.User => "user",
+            ChatRole.Assistant => "assistant",
+            _ => "tool",
+        });
+        if (m.Content is null)
+        {
+            w.WriteNull("content");
+        }
+        else
+        {
+            w.WriteString("content", m.Content);
+        }
+
+        if (m.ToolCalls is { Count: > 0 } calls)
+        {
+            w.WriteStartArray("tool_calls");
+            foreach (var call in calls)
+            {
+                w.WriteStartObject();
+                w.WriteString("id", call.Id);
+                w.WriteString("type", "function");
+                w.WriteStartObject("function");
+                w.WriteString("name", call.Name);
+                w.WriteString("arguments", call.ArgumentsJson);
+                w.WriteEndObject();
+                w.WriteEndObject();
+            }
+
+            w.WriteEndArray();
+        }
+
+        if (m.ToolCallId is not null)
+        {
+            w.WriteString("tool_call_id", m.ToolCallId);
+        }
+
+        w.WriteEndObject();
+    }
+
+    private static ChatUsage ParseUsage(JsonElement root)
+    {
+        if (!root.TryGetProperty("usage", out var usage) || usage.ValueKind != JsonValueKind.Object)
+        {
+            return ChatUsage.None;
+        }
+
+        static int Int(JsonElement e, string name) =>
+            e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var n) ? n : 0;
+
+        var cached = usage.TryGetProperty("prompt_tokens_details", out var details) && details.ValueKind == JsonValueKind.Object
+            ? Int(details, "cached_tokens")
+            : 0;
+        return new ChatUsage(Int(usage, "prompt_tokens"), Int(usage, "completion_tokens"), cached);
+    }
+
+    private static string Detail(string body) =>
+        body.Length <= _maxErrorDetail ? body : body[.._maxErrorDetail] + "...";
+}
