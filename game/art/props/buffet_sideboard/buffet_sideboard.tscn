@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/props/buffet_sideboard/buffet_sideboard.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Shape_body"]
+size = Vector3(2.4300, 0.9200, 0.5099)
+
+[node name="BuffetSideboard" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 0.4600, 0.2349)
+shape = SubResource("Shape_body")

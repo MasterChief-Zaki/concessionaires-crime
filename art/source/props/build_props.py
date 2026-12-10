@@ -869,9 +869,16 @@ def damask_runner():
     return [p.finish(50)]
 
 
+# ================================================================== furniture
+import furniture  # noqa: E402
+
+furniture.register(prop, Light, GLOW)
+
+
 # ================================================================== pipeline
 def kit_materials() -> None:
     K.std_materials()
+    furniture.materials()
     K.material("M_PiercedBrass", base="pierced_brass_diff.png", rough_map="brass_rough.png", metal=1.0, clip=True)
     K.material("M_LanternGlass", base="lantern_glass_diff.png", rough=0.3, emission_map="lantern_glass_diff.png",
                estrength=2.5)
