@@ -1,0 +1,46 @@
+[gd_resource type="Theme" load_steps=19 format=3]
+
+[ext_resource type="Texture2D" path="res://ui/textures/brush_sel_cream.png" id="1_brush_sel_cream"]
+[ext_resource type="Texture2D" path="res://ui/textures/brush_sel_cream_rtl.png" id="2_brush_sel_cream_rtl"]
+[ext_resource type="Texture2D" path="res://ui/textures/brush_sel_crimson.png" id="3_brush_sel_crimson"]
+[ext_resource type="Texture2D" path="res://ui/textures/brush_sel_crimson_rtl.png" id="4_brush_sel_crimson_rtl"]
+[ext_resource type="Texture2D" path="res://ui/textures/brush_tag_crimson.png" id="5_brush_tag_crimson"]
+[ext_resource type="Texture2D" path="res://ui/textures/brush_tag_crimson_rtl.png" id="6_brush_tag_crimson_rtl"]
+[ext_resource type="Texture2D" path="res://ui/textures/brush_sel_soot.png" id="7_brush_sel_soot"]
+[ext_resource type="Texture2D" path="res://ui/textures/brush_sel_soot_rtl.png" id="8_brush_sel_soot_rtl"]
+[ext_resource type="Texture2D" path="res://ui/textures/brush_sel_scorched.png" id="9_brush_sel_scorched"]
+[ext_resource type="Texture2D" path="res://ui/textures/brush_sel_scorched_rtl.png" id="10_brush_sel_scorched_rtl"]
+[ext_resource type="Texture2D" path="res://ui/textures/brush_tag_scorched.png" id="11_brush_tag_scorched"]
+[ext_resource type="Texture2D" path="res://ui/textures/brush_tag_scorched_rtl.png" id="12_brush_tag_scorched_rtl"]
+[ext_resource type="Texture2D" path="res://ui/textures/card_soot_overlay.png" id="13_card_soot_overlay"]
+[ext_resource type="Texture2D" path="res://ui/textures/card_soot_overlay_rtl.png" id="14_card_soot_overlay_rtl"]
+[ext_resource type="Texture2D" path="res://ui/textures/card_stock_tile.png" id="15_card_stock_tile"]
+[ext_resource type="Texture2D" path="res://ui/textures/paper_doc_tile.png" id="16_paper_doc_tile"]
+[ext_resource type="Texture2D" path="res://ui/textures/punch_hole.png" id="17_punch_hole"]
+[ext_resource type="Texture2D" path="res://ui/textures/edge_noise.png" id="18_edge_noise"]
+
+[resource]
+resource_name = "Every brush and card texture the UI uses. Swap scanned strokes here."
+BrushSet/constants/card_margin = 4
+BrushSet/constants/selection_start = 48
+BrushSet/constants/selection_tail = 320
+BrushSet/constants/tag_start = 40
+BrushSet/constants/tag_tail = 260
+BrushSet/icons/act1_on_card = ExtResource("3_brush_sel_crimson")
+BrushSet/icons/act1_on_card_rtl = ExtResource("4_brush_sel_crimson_rtl")
+BrushSet/icons/act1_on_dark = ExtResource("1_brush_sel_cream")
+BrushSet/icons/act1_on_dark_rtl = ExtResource("2_brush_sel_cream_rtl")
+BrushSet/icons/act1_tag = ExtResource("5_brush_tag_crimson")
+BrushSet/icons/act1_tag_rtl = ExtResource("6_brush_tag_crimson_rtl")
+BrushSet/icons/act2_card_overlay = ExtResource("13_card_soot_overlay")
+BrushSet/icons/act2_card_overlay_rtl = ExtResource("14_card_soot_overlay_rtl")
+BrushSet/icons/act2_on_card = ExtResource("9_brush_sel_scorched")
+BrushSet/icons/act2_on_card_rtl = ExtResource("10_brush_sel_scorched_rtl")
+BrushSet/icons/act2_on_dark = ExtResource("7_brush_sel_soot")
+BrushSet/icons/act2_on_dark_rtl = ExtResource("8_brush_sel_soot_rtl")
+BrushSet/icons/act2_tag = ExtResource("11_brush_tag_scorched")
+BrushSet/icons/act2_tag_rtl = ExtResource("12_brush_tag_scorched_rtl")
+BrushSet/icons/card_stock = ExtResource("15_card_stock_tile")
+BrushSet/icons/edge_noise = ExtResource("18_edge_noise")
+BrushSet/icons/paper_doc = ExtResource("16_paper_doc_tile")
+BrushSet/icons/punch_hole = ExtResource("17_punch_hole")

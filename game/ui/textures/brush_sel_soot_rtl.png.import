@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b3yf58ru8bosh"
-path="res://.godot/imported/brush_stroke.png-db77b650ce06a27d3b4671ad1801f8e3.ctex"
+uid="uid://snin4x7icirx"
+path="res://.godot/imported/brush_sel_soot_rtl.png-ac45e358d0fd46f4c41a5a0acaef0e18.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/textures/brush_stroke.png"
-dest_files=["res://.godot/imported/brush_stroke.png-db77b650ce06a27d3b4671ad1801f8e3.ctex"]
+source_file="res://ui/textures/brush_sel_soot_rtl.png"
+dest_files=["res://.godot/imported/brush_sel_soot_rtl.png-ac45e358d0fd46f4c41a5a0acaef0e18.ctex"]
 
 [params]
 
