@@ -8,7 +8,7 @@
 [resource]
 resource_name = "M_MarbleDark"
 shader = ExtResource("1_shader")
-shader_parameter/tint = Color(1.000, 1.000, 1.000, 1)
+shader_parameter/tint = Color(1.500, 1.450, 1.400, 1)
 shader_parameter/albedo_tex = ExtResource("3_albedo")
 shader_parameter/normal_tex = ExtResource("4_normal")
 shader_parameter/normal_strength = 0.200
