@@ -1,6 +1,9 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/Prologue/PrologueScene.cs" id="1_prologue"]
+[ext_resource type="PackedScene" path="res://levels/villa/villa_atmosphere.tscn" id="2_atmos"]
 
 [node name="Prologue" type="Node3D"]
 script = ExtResource("1_prologue")
+
+[node name="Atmosphere" parent="." instance=ExtResource("2_atmos")]

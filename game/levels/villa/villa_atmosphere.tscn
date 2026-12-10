@@ -1,0 +1,24 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Environment" path="res://levels/villa/villa_environment.tres" id="1_env"]
+[ext_resource type="Shader" path="res://levels/villa/shaders/film_finish.gdshader" id="2_finish"]
+
+[sub_resource type="ShaderMaterial" id="finish"]
+shader = ExtResource("2_finish")
+
+[node name="VillaAtmosphere" type="Node"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("1_env")
+
+[node name="FilmFinish" type="CanvasLayer" parent="."]
+layer = 1
+
+[node name="Frame" type="ColorRect" parent="FilmFinish"]
+material = SubResource("finish")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
