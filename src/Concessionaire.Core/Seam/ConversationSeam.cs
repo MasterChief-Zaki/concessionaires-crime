@@ -174,6 +174,10 @@ public sealed class ConversationSeam
             MessagePayload.Answer answer when string.IsNullOrWhiteSpace(answer.QuestionId) ||
                 string.IsNullOrWhiteSpace(answer.AnswerId) =>
                 new MessageRejection(RejectionCode.InvalidCommand, "Supply question and answer IDs."),
+            MessagePayload.Observe observe when !IsWellFormed(observe) =>
+                new MessageRejection(
+                    RejectionCode.InvalidCommand,
+                    "Supply the speaker and either a source message or an event description."),
             _ => null,
         };
         if (contentError is not null)
@@ -191,6 +195,19 @@ public sealed class ConversationSeam
         }
 
         return null;
+    }
+
+    private static bool IsWellFormed(MessagePayload.Observe observe)
+    {
+        if (string.IsNullOrWhiteSpace(observe.SpeakerId))
+        {
+            return false;
+        }
+
+        return observe.SourceSequenceNumber is null
+            ? observe.SourceConversationId is null && !string.IsNullOrWhiteSpace(observe.EventDescription)
+            : observe.SourceSequenceNumber > 0 && observe.EventDescription is null &&
+                observe.SourceConversationId is { } source && source != Guid.Empty;
     }
 
     private static CommandResult Rejected(RejectionCode code, string message) =>
