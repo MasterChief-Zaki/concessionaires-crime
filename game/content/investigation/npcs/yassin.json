@@ -1,0 +1,14 @@
+{
+  "placeholder": true,
+  "npc": "yassin",
+  "questions": [
+    {
+      "id": "q.yassin.t1",
+      "answers": [ { "answer": "a.yassin.t1" } ]
+    },
+    {
+      "id": "q.yassin.t2",
+      "answers": [ { "answer": "a.yassin.t2" } ]
+    }
+  ]
+}

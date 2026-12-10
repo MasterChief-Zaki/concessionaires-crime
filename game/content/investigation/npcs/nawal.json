@@ -1,0 +1,14 @@
+{
+  "placeholder": true,
+  "npc": "nawal",
+  "questions": [
+    {
+      "id": "q.nawal.t1",
+      "answers": [ { "answer": "a.nawal.t1" } ]
+    },
+    {
+      "id": "q.nawal.t2",
+      "answers": [ { "answer": "a.nawal.t2" } ]
+    }
+  ]
+}
