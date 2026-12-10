@@ -3,7 +3,7 @@ the beauty mark painted in 3D space and baked into the UV texture.
 Exec'd by build_nadia.py (needs nadia_lib in globals)."""
 
 SKIN_SIZE = 2048
-SKIN_TONE = np.array(hexc("B98462"))  # mean tone of the cheeks and nose (display values)
+SKIN_TONE = np.array(hexc("A27058"))  # mean tone of the cheeks (display values): warm olive-tan
 
 
 def rasterize_positions(obj, size, zmin):
@@ -49,104 +49,152 @@ def soft(d, r, feather):
     return np.clip(1 - (d - r) / feather, 0, 1)
 
 
+def dilate(img, mask, iters=32):
+    """Grows the UV islands' edge colours outwards into the unused texels, so mipmaps and
+    filtering at the seams never sample the source's background."""
+    img = img.copy()
+    filled = mask.astype(np.float32)
+    for _ in range(iters):
+        acc = np.zeros_like(img)
+        cnt = np.zeros_like(filled)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            acc += np.roll(np.roll(img * filled[..., None], dy, 0), dx, 1)
+            cnt += np.roll(np.roll(filled, dy, 0), dx, 1)
+        grow = (filled == 0) & (cnt > 0)
+        img[grow] = acc[grow] / cnt[grow][..., None]
+        filled[grow] = 1.0
+    return img
+
+
+def blend(out, mask, col, k=1.0):
+    m = (np.clip(mask, 0, 1) * k)[..., None]
+    return out * (1 - m) + np.asarray(col) * m
+
+
 def build_skin(info):
+    """Paints the skin in object space round the landmarks the morphs produced (eyes, mouth),
+    so the makeup follows the face if the shape is retuned."""
     body = info["body"]
     src = os.path.join(ASSETS, "skins", "young_asian_female")
     png = next(f for f in os.listdir(src) if f.endswith(".png"))
     img = load_image(os.path.join(src, png), "nadia_skin_src", max_size=SKIN_SIZE)
     base = image_to_array(img)[..., :3]
     bpy.data.images.remove(img)
-    srgb_base = base  # loaded as sRGB; pixels come back linear in Blender
 
-    pos, mask = rasterize_positions(body, SKIN_SIZE, 1.30)
+    pos, mask = rasterize_positions(body, SKIN_SIZE, 0.0)
     x, y, z = pos[..., 0], pos[..., 1], pos[..., 2]
     ax = np.abs(x)
+    ex, ey, ez = abs(info["eye_l"].x), info["eye_l"].y, info["eye_l"].z
+    # The lips sit a fixed distance under the nose tip (the mouth joint is inside the mouth).
+    co = np.array([v.co[:] for v in body.data.vertices])
+    mid = co[(np.abs(co[:, 0]) < 0.003) & (co[:, 2] > ez - 0.06) & (co[:, 2] < ez - 0.01)]
+    nose_z = float(mid[np.argmin(mid[:, 1]), 2])
+    mz = nose_z - 0.027
+    info["lips_z"] = mz
+    face_y = ey - 0.01  # in front of the eye centres: the face
 
-    # Re-tone: per-channel gain so the face averages the target olive-tan.
-    face = mask & (z > 1.47) & (z < 1.50) & (y < -0.08) & (ax > 0.025) & (ax < 0.05)
-    mean = np.median(srgb_base[face], axis=0)
-    gain = SKIN_TONE / mean
-    out = srgb_base * gain
-    # Slightly lift saturation into the warm olive range, keep the original value structure.
+    # Re-tone: per-channel gain so the cheeks average the target, then a little more warmth.
+    cheek = mask & (np.abs(z - (ez - 0.035)) < 0.012) & (ax > ex - 0.004) & (ax < ex + 0.012) & (y < face_y)
+    mean = np.median(base[cheek], axis=0)
+    out = base * (SKIN_TONE / mean)
     lum = out @ np.array([0.2126, 0.7152, 0.0722])
-    out = lum[..., None] + (out - lum[..., None]) * 1.08
+    out = lum[..., None] + (out - lum[..., None]) * 0.95
+    # Large-scale mottling, so the tone is not a flat fill.
+    mott = fbm(SKIN_SIZE, SKIN_SIZE, 5, seed=29, base=8)
+    out *= (0.95 + 0.1 * mott)[..., None]
+    frontal = mask & (y < face_y + 0.02) & (z > mz - 0.06)
 
-    frontal = mask & (y < -0.075)
+    # The MakeHuman skin paints stubble over the scalp; replace it with clean skin under the hair.
+    phi = np.arctan2(x - 0.0, -(y + 0.012))
+    hl = np.interp(np.abs(phi), [0, 0.45, 0.85, 1.25, 1.75, 2.05, 2.55, math.pi],
+                   [1.566, 1.559, 1.543, 1.536, 1.505, 1.445, 1.436, 1.434])
+    ears = (ax > 0.064) & (z > 1.45) & (z < 1.56) & (y > -0.045) & (y < 0.03)
+    above = (z - hl) * (~ears)
+    clean = np.median(out[cheek], axis=0) * 0.97 * (0.95 + 0.08 * fbm(SKIN_SIZE, SKIN_SIZE, 4, seed=13, base=32))[..., None]
+    k = np.clip((above + 0.012) / 0.01, 0, 1) * mask * (z > 1.38)
+    out = blend(out, k, 0, 0) * (1 - k[..., None]) + clean * k[..., None]
+    # A soft painted hairline: fine dark baby hair fading in just below the hair's edge.
+    wisp = fbm(SKIN_SIZE, SKIN_SIZE, 3, seed=31, base=96)
+    hair_zone = np.clip((above + 0.006) / 0.010, 0, 1) * (0.55 + 0.45 * wisp) * mask * (z > 1.40)
+    out = blend(out, hair_zone, hexc("2A1A12"), 0.85)
 
-    # The MakeHuman skin paints stubble over the scalp and nape; replace it with clean skin
-    # (the hair covers the scalp, the nape stays bare below the bun).
-    ears = (ax > 0.064) & (z > 1.47) & (z < 1.56) & (y > -0.045) & (y < 0.03)
-    scalp = (mask & ~ears & (z > 1.38)) * np.maximum(np.clip((y + 0.045) / 0.035, 0, 1), (z > 1.575)) \
-        * np.clip((z - 1.38) / 0.02, 0, 1)
-    clean = np.median(out[face], axis=0) * (0.93 + 0.1 * fbm(SKIN_SIZE, SKIN_SIZE, 4, seed=13, base=32))[..., None]
-    k = scalp[..., None].astype(np.float32)
-    out = out * (1 - k) + clean * k
-
-    # Lips: MakeHuman paints them redder than skin; reuse that, then tint to a dusky rose.
-    redness = (srgb_base[..., 0] - srgb_base[..., 1]) / np.maximum(srgb_base[..., 0], 1e-3)
-    mouth_zone = frontal & (z > 1.443) & (z < 1.474) & (ax < 0.03)
-    face_red = np.median(redness[face])
-    lips = np.clip((redness - face_red - 0.02) / 0.08, 0, 1) * mouth_zone
-    lips *= soft(np.hypot(x / 1.0, (z - 1.459) * 1.4), 0.022, 0.006)
-    lip_col = np.array(hexc("93443D"))
-    out = out * (1 - 0.85 * lips[..., None]) + lip_col * 0.85 * lips[..., None]
-
-    # Eyes: winged liner along the upper lid, a little shadow in the crease.
+    # Warmth: cheeks, nose tip, ears and chin carry more blood; a little shadow round the eyes.
     for s in (1, -1):
-        cx, cz = s * 0.0285, 1.5088
-        u = (x - cx) * s  # + towards the outer corner
-        w = 0.0145
+        blush = soft(np.hypot(x - s * (ex + 0.014), (z - (ez - 0.03)) * 1.2), 0.004, 0.022) * frontal
+        out = blend(out, blush, hexc("B5604C"), 0.18)
+        sock = soft(np.hypot((x - s * ex) * 0.9, (z - (ez - 0.002)) * 1.3), 0.010, 0.010) * frontal
+        out = blend(out, sock, hexc("6B4434"), 0.16)
+    nose = soft(np.hypot(x, (z - (ez - 0.035)) * 0.8), 0.004, 0.012) * frontal
+    out = blend(out, nose, hexc("B5604C"), 0.12)
+    ear = soft(ax - 0.07, 0.0, 0.01) * (z > 1.46) * (z < 1.55) * (y > -0.06) * (y < 0.03)
+    out = blend(out, ear * mask, hexc("A9553F"), 0.12)
+
+    # Lips, painted by shape: a cupid's bow on the upper lip, a fuller lower lip, dusky rose.
+    dz = z - mz
+    top = 0.0072 - 0.0016 * np.cos(np.clip(x / 0.0065, -1, 1) * math.pi) * (ax < 0.0065) + 0.0004
+    up_w = 0.0215 * np.sqrt(np.clip(1 - (dz / top) ** 2, 0, 1))
+    lo_w = 0.0200 * np.sqrt(np.clip(1 - (dz / 0.0105) ** 2, 0, 1))
+    half = np.where(dz >= 0, up_w, lo_w)
+    lips = np.clip((half - ax) / 0.0015, 0, 1) * frontal * (y < ey - 0.012)
+    out = blend(out, lips, hexc("8A3B36"), 0.78)
+    # A darker line where the lips meet, and a soft highlight on the lower lip.
+    seam = soft(np.abs(dz + 0.0004), 0.0002, 0.0006) * (ax < half) * frontal
+    out = blend(out, seam, hexc("3E1A17"), 0.6)
+
+    for s in (1, -1):
+        u = (x - s * ex) * s  # + towards the outer corner
+        # Winged liner along the upper lid, rising past the outer corner.
+        w = 0.0125
         t = np.clip(u / w, -1, 1)
-        lid = cz + 0.0058 * np.sqrt(np.clip(1 - t * t, 0, 1)) + 0.0006
-        thick = 0.0007 + 0.0011 * np.clip((u + w) / (2 * w), 0, 1) ** 1.5
-        liner = soft(np.abs(z - lid - thick * 0.5), thick * 0.5, 0.0005) * (np.abs(u) < w)
-        # The wing: from the outer corner, out and up.
-        wu = u - w * 0.92
-        wing_z = cz + 0.0012 + wu * 0.42
-        wing_len = 0.0085
+        lid = ez + 0.0050 * np.sqrt(np.clip(1 - t * t, 0, 1)) + 0.0004
+        thick = 0.0006 + 0.0012 * np.clip((u + w) / (2 * w), 0, 1) ** 1.5
+        liner = soft(np.abs(z - lid - thick * 0.5), thick * 0.5, 0.0004) * (np.abs(u) < w)
+        wu = u - w * 0.9
+        wing_len = 0.0075
         taper = np.clip(1 - wu / wing_len, 0, 1)
-        wing = soft(np.abs(z - wing_z), 0.0009 * taper, 0.0004) * (wu > -0.002) * (wu < wing_len)
+        wing = soft(np.abs(z - (ez + 0.0016 + wu * 0.45)), 0.0010 * taper, 0.0004) * (wu > -0.002) * (wu < wing_len)
         liner = np.maximum(liner, wing) * frontal
-        crease = soft(np.hypot(u * 0.8, (z - (cz + 0.0085)) * 1.6), 0.007, 0.006) * frontal
-        out = out * (1 - 0.22 * crease[..., None]) + np.array(hexc("6E4A3A")) * 0.22 * crease[..., None]
-        liner_col = np.array(hexc("1A110E"))
-        out = out * (1 - 0.92 * liner[..., None]) + liner_col * 0.92 * liner[..., None]
+        crease = soft(np.hypot(u * 0.8, (z - (ez + 0.0070)) * 2.2), 0.004, 0.004) * frontal
+        out = blend(out, crease, hexc("6A4232"), 0.18)
+        out = blend(out, liner, hexc("17100D"), 0.9)
 
-        # Strong brows painted under the brow cards, so they read at a distance.
-        bu = u
-        bt = np.clip((bu + 0.016) / 0.037, 0, 1)
-        # Straight, strong inner brow rising to an arch at two thirds, then a tapering tail.
-        arch = np.where(bt < 0.68, bt / 0.68, 1 - (bt - 0.68) / 0.32 * 1.6)
-        brow_z = cz + 0.0122 + 0.0042 * np.clip(arch, -0.5, 1)
-        brow_th = 0.0034 * (1 - 0.85 * bt ** 1.6) + 0.0005
-        ends = np.clip((bu + 0.0165) / 0.004, 0, 1) * np.clip((0.0215 - bu) / 0.003, 0, 1)
-        brow = soft(np.abs(z - brow_z), brow_th * 0.5, 0.0009) * ends * frontal
-        noise = fbm(SKIN_SIZE, SKIN_SIZE, 3, seed=7 + s, base=64)
-        brow *= 0.75 + 0.25 * noise
-        brow_col = np.array(hexc("1E130F"))
-        out = out * (1 - 0.9 * brow[..., None]) + brow_col * 0.9 * brow[..., None]
+        # Strong dark brows: full at the head, a lifted arch two thirds out, a tapering tail.
+        bt = np.clip((u + 0.0175) / 0.040, 0, 1)
+        arch = np.where(bt < 0.66, np.sin(bt / 0.66 * math.pi / 2), np.cos((bt - 0.66) / 0.34 * math.pi / 2) * 1.0 - 0.25 * ((bt - 0.66) / 0.34))
+        brow_z = ez + 0.0145 + 0.0055 * arch
+        brow_th = 0.0050 * (1 - 0.8 * bt ** 1.8) + 0.0008
+        ends = np.clip((u + 0.0175) / 0.004, 0, 1) * np.clip((0.0225 - u) / 0.003, 0, 1)
+        brow = soft(np.abs(z - brow_z), brow_th * 0.5, 0.0010) * ends * frontal
+        hairs = fbm(SKIN_SIZE, SKIN_SIZE, 3, seed=7 + s, base=128)
+        brow *= 0.80 + 0.20 * hairs
+        out = blend(out, brow, hexc("150D0A"), 1.0)
 
-        # Warmth on the cheekbones.
-        blush = soft(np.hypot(x - s * 0.043, (z - 1.483) * 1.2), 0.004, 0.02) * frontal
-        out = out * (1 - 0.12 * blush[..., None]) + np.array(hexc("B4614E")) * 0.12 * blush[..., None]
+    # Beauty mark: her right (-X), just outside and below the corner of the mouth.
+    mole = soft(np.hypot(x + 0.031, z - (mz - 0.008)), 0.0012, 0.0005) * frontal
+    out = blend(out, mole, hexc("24140F"), 0.92)
 
-    # Beauty mark: her right (-X), beside and just below the lower lip.
-    mole = soft(np.hypot(x + 0.0215, z - 1.4495), 0.0011, 0.0005) * frontal
-    out = out * (1 - 0.9 * mole[..., None]) + np.array(hexc("2B1712")) * 0.9 * mole[..., None]
-
-    out = np.clip(out, 0, 1)
-    # Image pixels are linear; image_from_array stores them as given (sRGB image, linear values).
+    out = dilate(np.clip(out, 0, 1), mask)
     tex = image_from_array("nadia_skin_diff", out.astype(np.float32),
                            path=os.path.join(TEX, "nadia_skin_diff.png"))
-    rough = np.full((SKIN_SIZE, SKIN_SIZE, 3), 0.55, np.float32)
-    rough[..., 1] = 0.52 - 0.12 * lips + 0.05 * fbm(SKIN_SIZE, SKIN_SIZE, 4, seed=3, base=32)
-    rough_img = image_from_array("nadia_skin_rough", rough, non_color=True,
+    # Roughness (green channel): a shinier T-zone and lips, matte cheeks, fine variation.
+    tz = np.maximum(soft(ax, 0.012, 0.02) * (z > ez - 0.05) * (z < ez + 0.06),
+                    soft(np.hypot(x, (z - (ez - 0.035)) * 0.8), 0.01, 0.01)) * frontal
+    rough = np.full((SKIN_SIZE, SKIN_SIZE, 3), 0.6, np.float32)
+    rough[..., 1] = (0.58 - 0.14 * tz - 0.2 * lips + 0.08 * fbm(SKIN_SIZE, SKIN_SIZE, 4, seed=3, base=48))
+    rough = dilate(rough, mask)
+    rough_img = image_from_array("nadia_skin_rough", np.clip(rough, 0, 1), non_color=True,
                                  path=os.path.join(TEX, "nadia_skin_rough.png"))
-    hgt = fbm(1024, 1024, 4, seed=11, base=128)
-    nor = image_from_array("nadia_skin_nor", height_to_normal(hgt, 1.2), non_color=True,
+    # Pores and fine creases.
+    pores = fbm(1024, 1024, 3, seed=11, base=256)
+    fine = fbm(1024, 1024, 4, seed=12, base=64)
+    nor = image_from_array("nadia_skin_nor", height_to_normal(0.6 * pores + 0.4 * fine, 1.6), non_color=True,
                            path=os.path.join(TEX, "nadia_skin_nor.png"))
     mat = material("Nadia_Skin", rough=0.5, base_tex=tex, rough_tex=rough_img, normal_tex=nor,
-                   normal_strength=0.25, spec=0.45)
+                   normal_strength=0.2, spec=0.5)
+    p = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    p.inputs["Subsurface Weight"].default_value = 0.15
+    p.inputs["Subsurface Radius"].default_value = (1.0, 0.35, 0.2)
+    p.inputs["Subsurface Scale"].default_value = 0.008
     body.data.materials.clear()
     body.data.materials.append(mat)
     return mat
@@ -167,7 +215,8 @@ def build_face_materials(info):
     m = material("Nadia_Eyes", rough=0.08, base_tex=eye_img, spec=0.6)
     eyes.data.materials.clear()
     eyes.data.materials.append(m)
-    for key, folder, col in (("brows", "eyebrows/eyebrow009", "2A1B15"), ("lashes", "eyelashes/eyelashes02", "140E0C")):
+    # Brows are painted into the skin (strong, groomed brows read better than cards).
+    for key, folder, col in (("lashes", "eyelashes/eyelashes02", "140E0C"),):
         d = os.path.join(ASSETS, folder)
         png = next(f for f in os.listdir(d) if f.endswith(".png"))
         src = load_image(os.path.join(d, png), max_size=512)
