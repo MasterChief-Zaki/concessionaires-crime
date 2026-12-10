@@ -1,0 +1,170 @@
+{
+  "placeholder": true,
+  "agents": [
+    "gamal",
+    "samir"
+  ],
+  "staticNpcs": [
+    {
+      "npcId": "nawal",
+      "testimonyDialoguePath": "res://content/investigation/npcs/nawal.json"
+    },
+    {
+      "npcId": "fouad",
+      "testimonyDialoguePath": "res://content/investigation/npcs/fouad.json"
+    },
+    {
+      "npcId": "yassin",
+      "testimonyDialoguePath": "res://content/investigation/npcs/yassin.json"
+    }
+  ],
+  "slots": [
+    {
+      "id": "slot1",
+      "roomId": "grand_hall",
+      "marker": "marker_slot1",
+      "type": "Document",
+      "rewardByKiller": {
+        "gamal": "gamal-1",
+        "samir": "samir-1"
+      }
+    },
+    {
+      "id": "slot2",
+      "roomId": "library",
+      "marker": "marker_slot2",
+      "type": "Sequence",
+      "rewardByKiller": {
+        "gamal": "gamal-2",
+        "samir": "samir-2"
+      }
+    },
+    {
+      "id": "slot3",
+      "roomId": "office",
+      "marker": "marker_slot3",
+      "type": "Match",
+      "rewardByKiller": {
+        "gamal": "gamal-3",
+        "samir": "samir-3"
+      }
+    },
+    {
+      "id": "slot4",
+      "roomId": "upper_landing",
+      "marker": "marker_slot4",
+      "type": "Contradiction",
+      "rewardByKiller": {
+        "gamal": "gamal-4",
+        "samir": "samir-4"
+      }
+    },
+    {
+      "id": "slot5",
+      "roomId": "library",
+      "marker": "marker_slot5",
+      "type": "Document",
+      "rewardByKiller": {
+        "gamal": "gamal-5",
+        "samir": "samir-5"
+      }
+    },
+    {
+      "id": "slot6",
+      "roomId": "grand_hall",
+      "marker": "marker_slot6",
+      "type": "Contradiction",
+      "rewardByKiller": {
+        "gamal": "gamal-6",
+        "samir": "samir-6"
+      }
+    }
+  ],
+  "evidence": {
+    "gamal": [
+      {
+        "id": "gamal-1",
+        "textKey": "case.evidence.gamal-1",
+        "implicates": "samir",
+        "clears": null
+      },
+      {
+        "id": "gamal-2",
+        "textKey": "case.evidence.gamal-2",
+        "implicates": "gamal",
+        "clears": null
+      },
+      {
+        "id": "gamal-3",
+        "textKey": "case.evidence.gamal-3",
+        "implicates": "gamal",
+        "clears": null
+      },
+      {
+        "id": "gamal-4",
+        "textKey": "case.evidence.gamal-4",
+        "implicates": null,
+        "clears": "gamal-1"
+      },
+      {
+        "id": "gamal-5",
+        "textKey": "case.evidence.gamal-5",
+        "implicates": "gamal",
+        "clears": null
+      },
+      {
+        "id": "gamal-6",
+        "textKey": "case.evidence.gamal-6",
+        "implicates": "gamal",
+        "clears": null
+      }
+    ],
+    "samir": [
+      {
+        "id": "samir-1",
+        "textKey": "case.evidence.samir-1",
+        "implicates": "gamal",
+        "clears": null
+      },
+      {
+        "id": "samir-2",
+        "textKey": "case.evidence.samir-2",
+        "implicates": "samir",
+        "clears": null
+      },
+      {
+        "id": "samir-3",
+        "textKey": "case.evidence.samir-3",
+        "implicates": "samir",
+        "clears": null
+      },
+      {
+        "id": "samir-4",
+        "textKey": "case.evidence.samir-4",
+        "implicates": null,
+        "clears": "samir-1"
+      },
+      {
+        "id": "samir-5",
+        "textKey": "case.evidence.samir-5",
+        "implicates": "samir",
+        "clears": null
+      },
+      {
+        "id": "samir-6",
+        "textKey": "case.evidence.samir-6",
+        "implicates": "samir",
+        "clears": null
+      }
+    ]
+  },
+  "killerSecretKeys": {
+    "gamal": "case.secret.gamal",
+    "samir": "case.secret.samir"
+  },
+  "npcVoices": {
+    "nawal": "sharp-tongued old-money Zamalek aristocrat, witty and condescending",
+    "fouad": "nervous, overly polite antiquities inspector",
+    "yassin": "formal, precise lawyer who answers with questions"
+  }
+}

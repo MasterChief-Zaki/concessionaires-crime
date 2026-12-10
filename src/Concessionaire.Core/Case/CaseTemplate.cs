@@ -1,0 +1,29 @@
+using System.Collections.Generic;
+
+namespace Concessionaire.Core.Case;
+
+/// <summary>A clue. <see cref="Implicates"/> is an agent id; <see cref="Clears"/> is the id of the evidence it explains away.</summary>
+public sealed record EvidencePiece(string Id, string TextKey, string? Implicates, string? Clears);
+
+/// <summary>A puzzle location. <see cref="RewardByKiller"/> maps a killer id to the evidence id the slot reveals in that run.</summary>
+public sealed record SlotTemplate(
+    string Id,
+    string RoomId,
+    string Marker,
+    PuzzleType Type,
+    IReadOnlyDictionary<string, string> RewardByKiller);
+
+public sealed record StaticNpcTemplate(string NpcId, string TestimonyDialoguePath);
+
+/// <summary>
+/// The fixed skeleton of a case. <see cref="Evidence"/> maps a killer id to every piece revealed in that run;
+/// <see cref="KillerSecretKeys"/> maps an agent id to the placeholder key of their confession secret;
+/// <see cref="NpcVoices"/> maps a static NPC id to a short voice description.
+/// </summary>
+public sealed record CaseTemplate(
+    IReadOnlyList<string> Agents,
+    IReadOnlyList<StaticNpcTemplate> StaticNpcs,
+    IReadOnlyList<SlotTemplate> Slots,
+    IReadOnlyDictionary<string, IReadOnlyList<EvidencePiece>> Evidence,
+    IReadOnlyDictionary<string, string> KillerSecretKeys,
+    IReadOnlyDictionary<string, string> NpcVoices);
