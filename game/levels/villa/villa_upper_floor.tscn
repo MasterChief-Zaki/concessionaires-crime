@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/villa/rooms/upper_landing.tscn" id="1_landing"]
+[ext_resource type="PackedScene" path="res://levels/villa/rooms/office.tscn" id="2_office"]
+
+[node name="UpperFloor" type="Node3D"]
+
+[node name="UpperLanding" parent="." instance=ExtResource("1_landing")]
+
+[node name="Office" parent="." instance=ExtResource("2_office")]
