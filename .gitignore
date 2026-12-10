@@ -1,7 +1,6 @@
 # Godot
 .godot/
 .import/
-export_presets.cfg
 *.translation
 /game/android/
 
@@ -34,3 +33,6 @@ AGENTS.md
 
 # Approval tests
 *.received.txt
+
+# Local model settings (never commit)
+llm.json
