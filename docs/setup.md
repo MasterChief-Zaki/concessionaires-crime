@@ -2,6 +2,27 @@
 
 How to build and run Concessionaire's Crime, and how to connect a language model.
 
+## Playing the packaged build
+
+The packaged Windows build needs neither Godot nor the .NET SDK.
+
+1. Download `ConcessionairesCrime-<version>-win64.zip` and, if you want to check it, its `.sha256` file. In PowerShell, `Get-FileHash ConcessionairesCrime-<version>-win64.zip` must print the same hash.
+2. Extract the zip to a folder of your choice.
+3. Run `ConcessionairesCrime.exe`. `ConcessionairesCrime.console.exe` starts the same game with its log in a terminal, which helps when something goes wrong.
+
+The folder also holds `HOW-TO-PLAY.md`, `CREDITS.md`, `LICENSE` and `llm.example.json`.
+
+**"Windows protected your PC".** The exe is not code-signed, so SmartScreen may say it comes from an unknown publisher. Choose **More info**, then **Run anyway**. Only do this for a zip whose hash matches the one published with it.
+
+**Connecting a model.** The build ships without `llm.json` and without any key. To connect a model, copy `llm.example.json` to `llm.json`, name a model (see [Configure the model](#4-configure-the-model)), and put it in either place:
+
+- next to `ConcessionairesCrime.exe`;
+- in `%APPDATA%\Godot\app_userdata\Concessionaire's Crime\llm.json`.
+
+The key always comes from the environment variable named in `apiKeyEnv`, never from the file. Set it system-wide (`setx CONCESSIONAIRE_API_KEY "..."`, then sign out and in) or start the exe from a terminal where it is set. `speech.json`, for voice, follows the same rules when it lands.
+
+Without `llm.json` the game still starts; the parts that need a model cannot run.
+
 ## 1. Install the tools
 
 1. Godot 4.7.2 .NET (the "Mono" build). Download it from the Godot website. The project file names `Godot.NET.Sdk/4.7.2`, so use that version.
@@ -156,7 +177,7 @@ dotnet test tests/Concessionaire.Llm.Tests
 
 ## 6. Command-line flags and headless runs
 
-Arguments after `--` are passed to the game. They are for developers and are read only by the debug capture tool:
+Arguments after `--` are passed to the game. They are for developers and are read by the debug capture tool and the smoke check:
 
 | Flag | Effect |
 | --- | --- |
@@ -167,6 +188,7 @@ Arguments after `--` are passed to the game. They are for developers and are rea
 | `--stage=2` | Show the interface as it looks in a later act (1 to 3). |
 | `--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn` | Debug builds only. A test tool plays the prologue with simulated input, saves captures to DIR, then quits. |
 | `--timescale=3` | Run the game that many times faster. |
+| `--smoke` | Release smoke check: after `--smoke-frames=N` frames (default 60), print `SMOKE OK` or `SMOKE FAIL` and quit with 0 or 1. Works in exported builds; see [tools/build/README.md](../tools/build/README.md). |
 
 Example:
 

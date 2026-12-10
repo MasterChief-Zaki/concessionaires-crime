@@ -1,0 +1,44 @@
+# Windows build
+
+`build-windows.ps1` makes the packaged Windows release: one exe that runs without Godot or the .NET SDK installed.
+
+## Requirements
+
+- Godot 4.7.2 .NET (`Godot_v4.7.2-stable_mono_win64.exe`).
+- The .NET SDK (for the gate and the C# build).
+- The free, official Godot 4.7.2 .NET export templates. Download `Godot_v4.7.2-stable_mono_export_templates.tpz` from the [4.7.2-stable release](https://github.com/godotengine/godot/releases/tag/4.7.2-stable), check it against `SHA512-SUMS.txt` on the same page, then install it in the editor with Editor > Manage Export Templates > Install From File. They end up in `%APPDATA%\Godot\export_templates\4.7.2.stable.mono\`.
+
+## Run
+
+From the repository root, in Windows PowerShell or PowerShell 7:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/build/build-windows.ps1 -Godot C:\path\to\Godot_v4.7.2-stable_mono_win64.exe -Version 0.1.0
+```
+
+`-Godot` defaults to `$env:GODOT`. `-Version` must match `application/product_version` in `game/export_presets.cfg` (change both together). `-SkipGate` skips the format, build and test gate.
+
+The script:
+
+1. Runs `dotnet format --verify-no-changes`, `dotnet build` and `dotnet test` (unless `-SkipGate`).
+2. Checks the export templates are installed.
+3. Refuses to build if `llm.json`, `speech.json`, `*.key` or `.env` is anywhere in `game/`, because the export packs every `*.json` there into the exe.
+4. Imports the project and exports the "Windows Desktop" preset to `build/windows/ConcessionairesCrime.exe`, with the game data and the .NET assemblies embedded, plus `ConcessionairesCrime.console.exe`, a small wrapper that shows the log in a terminal.
+5. Copies `llm.example.json`, `LICENSE`, `CREDITS.md` (from `game/art/ASSET_CREDITS.md`) and `HOW-TO-PLAY.md` (from `docs/how-to-play.md`).
+6. Fails if `llm.json`, `speech.json`, `*.key` or `.env` is anywhere in `build/windows`.
+7. Runs the release smoke check twice: headless through the console wrapper, then windowed for 120 frames. Both must exit 0.
+8. Writes `build/ConcessionairesCrime-<Version>-win64.zip` and its `.sha256`.
+
+It exits 0 on success. On failure it prints one line starting `BUILD FAILED:` and exits 1. `build/` is ignored by Git.
+
+If Godot ever writes a `data_*` folder beside the exe, the script warns and ships it inside the zip; it must stay next to the exe.
+
+## Smoke check
+
+Any build of the game runs the smoke check when started with `--smoke` after `--`:
+
+```powershell
+.\ConcessionairesCrime.console.exe --headless -- --smoke
+```
+
+After `--smoke-frames=N` frames (default 60) it prints `SMOKE OK` or `SMOKE FAIL` with one line per check, and exits 0 or 1. It checks the main menu loaded, the autoloads, the audio buses, the translations, the fonts, the case template, the model setup (offline passes) and the voice manifest when there is one.
