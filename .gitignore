@@ -42,3 +42,6 @@ speech.json
 
 # Python
 __pycache__/
+
+# Packaged builds
+/build/
