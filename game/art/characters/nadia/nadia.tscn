@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/characters/nadia/nadia.glb" id="1_model"]
+[ext_resource type="PackedScene" path="res://art/props/serving_tray/serving_tray.tscn" id="2_tray"]
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_idle"]
+animation = &"Idle_Tray"
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_walk"]
+animation = &"Walk_Tray"
+
+[sub_resource type="AnimationNodeBlendSpace1D" id="Move"]
+blend_point_0/node = SubResource("Anim_idle")
+blend_point_0/pos = 0.0
+blend_point_1/node = SubResource("Anim_walk")
+blend_point_1/pos = 0.93
+min_space = 0.0
+max_space = 0.93
+value_label = "speed m/s"
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_stairs"]
+animation = &"StairsUp_Tray"
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_turn_left"]
+animation = &"TurnLeft_Tray"
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_turn_right"]
+animation = &"TurnRight_Tray"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T_start"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T_move_stairs"]
+xfade_time = 0.25
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T_stairs_move"]
+xfade_time = 0.25
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T_move_left"]
+xfade_time = 0.15
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T_left_move"]
+xfade_time = 0.15
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T_move_right"]
+xfade_time = 0.15
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T_right_move"]
+xfade_time = 0.15
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachine" id="Locomotion"]
+states/Move/node = SubResource("Move")
+states/Move/position = Vector2(400, 100)
+states/StairsUp/node = SubResource("Anim_stairs")
+states/StairsUp/position = Vector2(400, 260)
+states/TurnLeft/node = SubResource("Anim_turn_left")
+states/TurnLeft/position = Vector2(640, 40)
+states/TurnRight/node = SubResource("Anim_turn_right")
+states/TurnRight/position = Vector2(640, 170)
+states/Start/position = Vector2(200, 100)
+transitions = ["Start", "Move", SubResource("T_start"), "Move", "StairsUp", SubResource("T_move_stairs"), "StairsUp", "Move", SubResource("T_stairs_move"), "Move", "TurnLeft", SubResource("T_move_left"), "TurnLeft", "Move", SubResource("T_left_move"), "Move", "TurnRight", SubResource("T_move_right"), "TurnRight", "Move", SubResource("T_right_move")]
+
+[node name="Nadia" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+root_node = NodePath("../Model")
+tree_root = SubResource("Locomotion")
+anim_player = NodePath("../Model/AnimationPlayer")
+root_motion_track = NodePath("Nadia/Skeleton3D:Root")
+parameters/Move/blend_position = 0.0
+
+[node name="TraySocket" type="BoneAttachment3D" parent="Model/Nadia/Skeleton3D"]
+bone_name = "TrayAnchor"
+
+[node name="ServingTray" parent="Model/Nadia/Skeleton3D/TraySocket" instance=ExtResource("2_tray")]
+
+[node name="Nadia_Head" parent="Model/Nadia/Skeleton3D"]
+layers = 2
+
+[node name="Nadia_Eyes" parent="Model/Nadia/Skeleton3D"]
+layers = 2
+
+[node name="Nadia_Brows" parent="Model/Nadia/Skeleton3D"]
+layers = 2
+
+[node name="Nadia_Lashes" parent="Model/Nadia/Skeleton3D"]
+layers = 2
+
+[node name="Nadia_Hair" parent="Model/Nadia/Skeleton3D"]
+layers = 2
+
+[node name="Nadia_HairRolls" parent="Model/Nadia/Skeleton3D"]
+layers = 2
+
+[node name="Nadia_Headband" parent="Model/Nadia/Skeleton3D"]
+layers = 2
+
+[node name="Nadia_Arms" parent="Model/Nadia/Skeleton3D"]
+layers = 4
+
+[node name="Nadia_Sleeves" parent="Model/Nadia/Skeleton3D"]
+layers = 4
+
+[node name="Nadia_Wrap" parent="Model/Nadia/Skeleton3D"]
+layers = 4
+
+[editable path="Model"]

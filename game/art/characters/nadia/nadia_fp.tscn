@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/characters/nadia/nadia_fp.glb" id="1_model"]
+[ext_resource type="PackedScene" path="res://art/props/serving_tray/serving_tray.tscn" id="2_tray"]
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_idle"]
+animation = &"FP_Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_walk"]
+animation = &"FP_Walk"
+
+[sub_resource type="AnimationNodeBlendSpace1D" id="Move"]
+blend_point_0/node = SubResource("Anim_idle")
+blend_point_0/pos = 0.0
+blend_point_1/node = SubResource("Anim_walk")
+blend_point_1/pos = 0.93
+min_space = 0.0
+max_space = 0.93
+value_label = "speed m/s"
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_listen"]
+animation = &"FP_Listen"
+
+[sub_resource type="AnimationNodeBlend2" id="Listen"]
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_wobble"]
+animation = &"FP_TrayWobble"
+
+[sub_resource type="AnimationNodeOneShot" id="Wobble"]
+fadein_time = 0.08
+fadeout_time = 0.3
+
+[sub_resource type="AnimationNodeBlendTree" id="Tree"]
+nodes/Move/node = SubResource("Move")
+nodes/Move/position = Vector2(-300, 80)
+nodes/ListenPose/node = SubResource("Anim_listen")
+nodes/ListenPose/position = Vector2(-300, 260)
+nodes/Listen/node = SubResource("Listen")
+nodes/Listen/position = Vector2(0, 120)
+nodes/WobbleAnim/node = SubResource("Anim_wobble")
+nodes/WobbleAnim/position = Vector2(0, 300)
+nodes/Wobble/node = SubResource("Wobble")
+nodes/Wobble/position = Vector2(240, 140)
+nodes/output/position = Vector2(480, 140)
+node_connections = [&"Listen", 0, &"Move", &"Listen", 1, &"ListenPose", &"Wobble", 0, &"Listen", &"Wobble", 1, &"WobbleAnim", &"output", 0, &"Wobble"]
+
+[node name="NadiaFirstPerson" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+root_node = NodePath("../Model")
+tree_root = SubResource("Tree")
+anim_player = NodePath("../Model/AnimationPlayer")
+parameters/Move/blend_position = 0.0
+parameters/Listen/blend_amount = 0.0
+
+[node name="TraySocket" type="BoneAttachment3D" parent="Model/NadiaFP/Skeleton3D"]
+bone_name = "TrayAnchor"
+
+[node name="ServingTray" parent="Model/NadiaFP/Skeleton3D/TraySocket" instance=ExtResource("2_tray")]
+
+[node name="NadiaFP_Arms" parent="Model/NadiaFP/Skeleton3D"]
+cast_shadow = 0
+
+[node name="NadiaFP_Sleeves" parent="Model/NadiaFP/Skeleton3D"]
+cast_shadow = 0
+
+[node name="NadiaFP_Wrap" parent="Model/NadiaFP/Skeleton3D"]
+cast_shadow = 0
+
+[editable path="Model"]

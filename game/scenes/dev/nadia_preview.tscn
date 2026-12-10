@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/characters/nadia/nadia.tscn" id="1_nadia"]
+[ext_resource type="PackedScene" path="res://art/characters/nadia/nadia_fp.tscn" id="2_nadia_fp"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.5, 0.48, 0.45, 1)
+sky_horizon_color = Color(0.62, 0.58, 0.52, 1)
+ground_bottom_color = Color(0.16, 0.14, 0.12, 1)
+ground_horizon_color = Color(0.4, 0.37, 0.33, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.11, 0.105, 0.1, 1)
+sky = SubResource("Sky")
+reflected_light_source = 2
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.6, 0.58, 1)
+ambient_light_energy = 0.45
+tonemap_mode = 3
+tonemap_exposure = 1.1
+ssao_enabled = true
+ssao_radius = 0.6
+ssil_enabled = true
+glow_enabled = true
+glow_intensity = 0.5
+glow_hdr_threshold = 1.2
+
+[sub_resource type="StandardMaterial3D" id="Floor"]
+albedo_color = Color(0.34, 0.33, 0.32, 1)
+roughness = 0.85
+
+[sub_resource type="PlaneMesh" id="FloorMesh"]
+material = SubResource("Floor")
+size = Vector2(12, 8)
+
+[sub_resource type="Animation" id="Spin"]
+resource_name = "spin"
+length = 12.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Turntable:rotation:y")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 12),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 6.2831855]
+}
+
+[sub_resource type="AnimationLibrary" id="Lib"]
+_data = {
+&"spin": SubResource("Spin")
+}
+
+[node name="NadiaPreview" type="Node3D"]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 4, 0)
+light_color = Color(1, 0.94, 0.86, 1)
+light_energy = 1.3
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_max_distance = 25.0
+
+[node name="Fill" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, 0.25, -0.433, 0, 0.866, 0.5, 0.5, -0.433, 0.75, 0, 4, 0)
+light_color = Color(0.75, 0.82, 1, 1)
+light_energy = 0.35
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("FloorMesh")
+
+[node name="Turntable" type="Node3D" parent="."]
+
+[node name="Nadia" parent="Turntable" instance=ExtResource("1_nadia")]
+
+[node name="Spinner" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("Lib")
+}
+autoplay = &"spin"
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9962, 0.0872, 0, -0.0872, 0.9962, 0, 1.05, 3.1)
+current = true
+fov = 40.0
+
+[node name="FirstPersonStand" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 0)
+
+[node name="Body" parent="FirstPersonStand" instance=ExtResource("1_nadia")]
+
+[node name="Head" type="Node3D" parent="FirstPersonStand"]
+transform = Transform3D(-1, 0, 0, 0, 0.9063, 0.4226, 0, 0.4226, -0.9063, 0, 1.509, 0.125)
+
+[node name="Arms" parent="FirstPersonStand/Head" instance=ExtResource("2_nadia_fp")]
+
+[node name="ViewFollow" type="RemoteTransform3D" parent="FirstPersonStand/Head"]
+remote_path = NodePath("../../../FirstPersonView/Viewport/Eyes")
+
+[node name="FirstPersonView" type="SubViewportContainer" parent="."]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -704.0
+offset_top = -416.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+stretch = true
+
+[node name="Viewport" type="SubViewport" parent="FirstPersonView"]
+handle_input_locally = false
+size = Vector2i(680, 392)
+render_target_update_mode = 4
+
+[node name="Eyes" type="Camera3D" parent="FirstPersonView/Viewport"]
+cull_mask = 1048569
+fov = 70.0
+near = 0.03
+
+[node name="ServingTray" parent="FirstPersonStand/Body/Model/Nadia/Skeleton3D/TraySocket"]
+visible = false
+
+[editable path="FirstPersonStand/Body"]
