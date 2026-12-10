@@ -8,6 +8,7 @@ using Concessionaire.Core.Case;
 using Concessionaire.Core.Dialogue;
 using Concessionaire.Core.Localization;
 using Concessionaire.Core.Prologue;
+using Concessionaire.Core.Save;
 using Concessionaire.Core.Seam;
 using Concessionaire.Core.Seam.Rules;
 using Concessionaire.Core.World;
@@ -55,6 +56,7 @@ public sealed class InvestigationSession : IDisposable
     private readonly CancellationTokenSource _stopping = new();
     private const int MaxClosingPumps = 8;
 
+    private readonly IReadOnlyList<string> _prologueMemory;
     private readonly double _tickSeconds;
     private readonly Action<string> _log;
     private string _locale;
@@ -166,10 +168,12 @@ public sealed class InvestigationSession : IDisposable
         _inbox.Heard += message => PlayerHeard?.Invoke(message);
         AgentWorld = new InvestigationAgentWorld(this, compiled.Text);
         Runner = new AgentRunner(model, AgentWorld, _registry, new Gateway(), options);
-        var memory = prologueMemory ?? [];
+        _prologueMemory = compiled.Agents.Count == 0
+            ? []
+            : (prologueMemory ?? []).Where(line => !string.IsNullOrWhiteSpace(line)).ToList().AsReadOnly();
         foreach (var profile in compiled.Agents)
         {
-            var knows = profile.Knows.Concat(memory.Where(line => !string.IsNullOrWhiteSpace(line))).ToList();
+            var knows = profile.Knows.Concat(_prologueMemory).ToList();
             _agents.Add(profile.Id, Runner.Register(profile with { Knows = knows.AsReadOnly() }));
             World.Apply(new MoveActor(new ActorId(profile.Id), HouseLocation));
         }
@@ -206,6 +210,66 @@ public sealed class InvestigationSession : IDisposable
         {
             IsOffline = true,
         };
+    }
+
+    /// <summary>
+    /// A session that continues a saved campaign case. The progress is checked against the case by
+    /// <see cref="ProgressValidator"/> first. The session is then built as the constructor builds it, and the saved state
+    /// is loaded without replaying effects: no <see cref="EvidenceFound"/> or world events are raised. The agents are
+    /// registered first and their memories loaded after.
+    /// </summary>
+    /// <param name="c">The generated case.</param>
+    /// <param name="t">The case template.</param>
+    /// <param name="compiled">The compiled case.</param>
+    /// <param name="model">The model for the agents and the evaluator.</param>
+    /// <param name="clock">The clock, advanced by <see cref="Update"/>.</param>
+    /// <param name="prologueMemory">
+    /// Null (recommended) to give the agents exactly the prologue lines saved in
+    /// <see cref="InvestigationProgress.PrologueMemory"/>; otherwise these lines replace them.
+    /// </param>
+    /// <param name="progress">The saved state, from <see cref="Capture"/>.</param>
+    /// <param name="options">Agent runner limits.</param>
+    /// <param name="tickSeconds">Seconds between idle ticks of the runner.</param>
+    /// <param name="log">Receives delivery failures on the seam.</param>
+    /// <param name="locale">The player's language to resume in (the save's locale); null keeps the case locale.</param>
+    /// <exception cref="ArgumentException">The progress does not belong to this case.</exception>
+    public static InvestigationSession Resume(
+        GeneratedCase c,
+        CaseTemplate t,
+        CompiledCase compiled,
+        IChatModel model,
+        ManualClock clock,
+        IReadOnlyList<string>? prologueMemory,
+        InvestigationProgress progress,
+        AgentRunnerOptions? options = null,
+        double tickSeconds = 45,
+        Action<string>? log = null,
+        string? locale = null)
+    {
+        Check(progress, c, t, offline: false);
+        var session = new InvestigationSession(c, t, compiled, model, clock, prologueMemory ?? progress.PrologueMemory, options, tickSeconds, log);
+        return Loaded(session, progress, locale);
+    }
+
+    /// <summary>
+    /// An <see cref="Offline"/> session that continues a saved case, such as the tutorial. Like
+    /// <see cref="Resume"/>, it raises no events while loading; the progress must hold no agent memory.
+    /// </summary>
+    /// <param name="c">The case.</param>
+    /// <param name="t">The case template.</param>
+    /// <param name="compiled">The case compiled offline.</param>
+    /// <param name="judge">Judges the puzzle answers and the accusation.</param>
+    /// <param name="clock">The clock, advanced by <see cref="Update"/>.</param>
+    /// <param name="progress">The saved state, from <see cref="Capture"/>.</param>
+    /// <param name="log">Receives delivery failures on the seam.</param>
+    /// <param name="locale">The player's language to resume in (the save's locale); null keeps the case locale.</param>
+    /// <exception cref="ArgumentException">The progress does not belong to this case.</exception>
+    public static InvestigationSession ResumeOffline(
+        GeneratedCase c, CaseTemplate t, CompiledCase compiled, ILearningJudge judge, ManualClock clock, InvestigationProgress progress,
+        Action<string>? log = null, string? locale = null)
+    {
+        Check(progress, c, t, offline: true);
+        return Loaded(Offline(c, t, compiled, judge, clock, log), progress, locale);
     }
 
     /// <summary>Everything committed in the player's conversations, said to or near the player, the player's own lines included.</summary>
@@ -334,6 +398,26 @@ public sealed class InvestigationSession : IDisposable
             _judging.Remove(slotId);
         }
     }
+
+    /// <summary>
+    /// The state to save: slot progress, the solve and evidence order, the world, the agents' memories and the unlocked
+    /// secrets. Everything is copied. An answer still being judged is not counted, since nothing changes until its
+    /// verdict is applied. The prologue lines the agents were given are saved too, so a resume gives them the same ones.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The accusation has been made: the case is over and is not saved.</exception>
+    public InvestigationProgress Capture() => AccusationMade
+        ? throw new InvalidOperationException("The case is over; there is nothing left to save.")
+        : new(
+        _case.Slots
+            .Select(s => Save(s.SlotId, _progress[s.SlotId]))
+            .ToList()
+            .AsReadOnly(),
+        _solvedOrder.ToList().AsReadOnly(),
+        _evidence.Found.Select(e => e.EvidenceId).ToList().AsReadOnly(),
+        World.Capture(),
+        _agents.ToDictionary(p => p.Key, p => p.Value.Memory.Capture(), StringComparer.Ordinal),
+        AgentWorld.UnlockedSecrets.Order(StringComparer.Ordinal).ToList().AsReadOnly(),
+        _prologueMemory);
 
     /// <summary>
     /// Brings an NPC into the player's conversation, opening one if there is none. The conversation is rebuilt with
@@ -506,6 +590,70 @@ public sealed class InvestigationSession : IDisposable
 
     internal StaticNpcDef? StaticDefinition(string npcId) =>
         _statics.TryGetValue(npcId, out var npc) ? npc.Definition : null;
+
+    private static SlotSave Save(string slotId, SlotProgress p) => new(slotId, p.Version, p.HintLevel, p.Solved, p.Attempts);
+
+    private static void Check(InvestigationProgress progress, GeneratedCase c, CaseTemplate t, bool offline)
+    {
+        ArgumentNullException.ThrowIfNull(progress);
+        ArgumentNullException.ThrowIfNull(c);
+        ArgumentNullException.ThrowIfNull(t);
+        var problems = ProgressValidator.Validate(progress, c, t, offline);
+        if (problems.Count > 0)
+        {
+            throw new ArgumentException(problems[0], nameof(progress));
+        }
+    }
+
+    private static InvestigationSession Loaded(InvestigationSession session, InvestigationProgress progress, string? locale)
+    {
+        try
+        {
+            session.Load(progress);
+            if (locale is not null)
+            {
+                session.Locale = locale;
+            }
+
+            return session;
+        }
+        catch
+        {
+            session.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Loads progress that <see cref="ProgressValidator"/> has accepted into a fresh session, without raising events.
+    /// The world is loaded before the evidence log, so a world event during loading would fill the log and make
+    /// <see cref="EvidenceLog.Restore"/> fail rather than pass unnoticed.
+    /// </summary>
+    private void Load(InvestigationProgress progress)
+    {
+        World.Load(progress.World);
+        _evidence.Restore(progress.EvidenceFound);
+        foreach (var save in progress.Slots)
+        {
+            _progress[save.SlotId] = SlotProgress.Restore(save.Version, save.HintLevel, save.Solved, save.Attempts);
+        }
+
+        _solvedOrder.AddRange(progress.SolvedOrder);
+        foreach (var secret in progress.UnlockedSecrets)
+        {
+            AgentWorld.Unlock(secret);
+        }
+
+        foreach (var (agentId, memory) in progress.AgentMemory)
+        {
+            if (!_agents.TryGetValue(agentId, out var agent))
+            {
+                throw new ArgumentException($"'{agentId}' is not an agent in this session.", nameof(progress));
+            }
+
+            agent.Memory.Load(memory);
+        }
+    }
 
     private SlotContent Slot(string slotId) => _slots.TryGetValue(slotId, out var slot)
         ? slot

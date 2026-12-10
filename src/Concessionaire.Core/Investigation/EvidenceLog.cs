@@ -55,6 +55,31 @@ public sealed class EvidenceLog
     public IReadOnlyList<EvidenceEntry> Implicating(string agentId) =>
         _all.Where(e => e.Implicates == agentId).ToList().AsReadOnly();
 
+    /// <summary>Marks saved evidence as found, in the saved order, without announcing it. Only an empty log can be restored.</summary>
+    /// <exception cref="ArgumentException">An id is not this run's evidence, or appears twice.</exception>
+    internal void Restore(IReadOnlyList<string> evidenceIds)
+    {
+        if (_found.Count > 0)
+        {
+            throw new InvalidOperationException("Evidence has already been found.");
+        }
+
+        var entries = new List<EvidenceEntry>();
+        foreach (var id in evidenceIds)
+        {
+            var entry = _all.FirstOrDefault(e => e.EvidenceId == id)
+                ?? throw new ArgumentException($"'{id}' is not evidence in this run.", nameof(evidenceIds));
+            if (entries.Contains(entry))
+            {
+                throw new ArgumentException($"Evidence '{id}' is listed twice.", nameof(evidenceIds));
+            }
+
+            entries.Add(entry);
+        }
+
+        _found.AddRange(entries);
+    }
+
     /// <summary>Records a revealed clue. Returns the newly found entry, or null if the clue is not evidence or was already found.</summary>
     internal EvidenceEntry? Record(ClueId clue)
     {

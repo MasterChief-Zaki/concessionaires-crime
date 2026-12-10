@@ -38,6 +38,31 @@ public sealed class SlotProgress
         };
     }
 
+    /// <summary>Progress as it was saved. A solved slot needs at least one attempt; hints run from 0 to <see cref="MaxHintLevel"/>.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A value is out of range.</exception>
+    public static SlotProgress Restore(PuzzleVersion version, int hintLevel, bool solved, int attempts)
+    {
+        if (!Enum.IsDefined(version))
+        {
+            throw new ArgumentOutOfRangeException(nameof(version), version, "Unknown puzzle version.");
+        }
+
+        ArgumentOutOfRangeException.ThrowIfLessThan(hintLevel, 0);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(hintLevel, MaxHintLevel);
+        ArgumentOutOfRangeException.ThrowIfNegative(attempts);
+        if (solved && attempts == 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(attempts), attempts, "A solved slot took at least one attempt.");
+        }
+
+        if (version == PuzzleVersion.Remedial && attempts == 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(attempts), attempts, "A remedial puzzle follows at least one attempt.");
+        }
+
+        return new SlotProgress { Version = version, HintLevel = hintLevel, Solved = solved, Attempts = attempts };
+    }
+
     public void Record(VerdictKind verdict)
     {
         if (Solved)

@@ -6,6 +6,7 @@ using Concessionaire.Core.Dialogue;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Localization;
 using Concessionaire.Core.Prologue;
+using Concessionaire.Core.Save;
 
 namespace Concessionaire.Core.Tutorial;
 
@@ -90,6 +91,10 @@ public sealed class TutorialCase
     /// <summary>Starts the offline investigation: no model is held or called.</summary>
     public InvestigationSession StartSession(ManualClock clock, Action<string>? log = null) =>
         InvestigationSession.Offline(Case, Template, Compiled, Judge, clock, log);
+
+    /// <summary>Continues a saved tutorial offline: no model is held or called, and loading raises no events.</summary>
+    public InvestigationSession ResumeSession(ManualClock clock, InvestigationProgress progress, Action<string>? log = null, string? locale = null) =>
+        InvestigationSession.ResumeOffline(Case, Template, Compiled, Judge, clock, progress, log, locale);
 
     /// <summary>An NPC's display name in <paramref name="locale"/>.</summary>
     public string DisplayName(string npcId, string locale) => Text.Resolve(NameId(npcId), locale);
