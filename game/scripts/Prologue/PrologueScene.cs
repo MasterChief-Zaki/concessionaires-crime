@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Concessionaire.Core.Dialogue;
 using Concessionaire.Core.Prologue;
+using Concessionaire.Core.Prologue.Session;
+using Concessionaire.Core.Settings;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Player;
 using Concessionaire.Game.Ui;
@@ -14,7 +17,10 @@ namespace Concessionaire.Game.Prologue;
 /// conversation group, and goes up the stair when it opens.
 /// <list type="bullet">
 /// <item>Loads the level (the villa's grand hall when present, else the greybox), the content
-/// and the <see cref="PrologueDirector"/>, which runs on a clock advanced every frame.</item>
+/// and any static dialogue, and composes the <see cref="PrologueSession"/>: the world state,
+/// the rule-checked group seams, the <see cref="PrologueDirector"/> and the agent runner, all
+/// pumped every frame on the main thread. Agents use the model from <c>llm.json</c> when one is
+/// configured (see <see cref="AgentModels"/>), else they run offline.</item>
 /// <item>Places Nadia on <c>PlayerStart_prologue</c> and stand-in NPCs on the seat, stand and
 /// filler markers.</item>
 /// <item>Reports her entering and leaving each <c>OverhearZone_*</c> Area3D to the director.</item>
@@ -30,6 +36,9 @@ public partial class PrologueScene : Node3D
 
     public const string ContentPath = "res://content/prologue/prologue.json";
 
+    /// <summary>Static NPC dialogue, one JSON file per NPC, loaded when present.</summary>
+    public const string DialogueDir = "res://content/dialogue";
+
     private const float DefaultZoneRadius = 2.4f;
 
     private readonly ManualClock _clock = new();
@@ -38,11 +47,15 @@ public partial class PrologueScene : Node3D
     private CanvasLayer _hud = null!;
     private ProgressCard _progress = null!;
     private SubtitleLayer _subtitles = null!;
+    private Control _hudRoot = null!;
     private bool _finished;
+    private bool _rtl;
 
     public static PrologueScene? Current { get; private set; }
 
-    public PrologueDirector Director { get; private set; } = null!;
+    public PrologueSession Session { get; private set; } = null!;
+
+    public PrologueDirector Director => Session.Director;
 
     public NadiaController Player { get; private set; } = null!;
 
@@ -55,6 +68,8 @@ public partial class PrologueScene : Node3D
 
     public override void _ExitTree()
     {
+        SettingsService.Instance.Changed -= OnSettingsChanged;
+        Session?.Dispose();
         if (Current == this)
         {
             Current = null;
@@ -74,12 +89,16 @@ public partial class PrologueScene : Node3D
             GD.PushError("The level has no PrologueStairGate; the stair is not blocked.");
         }
 
-        Director = new PrologueDirector(
+        var (model, description) = AgentModels.Create();
+        GD.Print($"[agents] model: {description}");
+        Session = new PrologueSession(
             content,
             _clock,
             text,
             gate is null ? new MissingGate() : new StairGate(gate),
-            new ScriptedAgentChatter(content.AgentChatter, text))
+            model,
+            LoadDialogue(),
+            message => GD.Print($"[prologue] {message}"))
         {
             Locale = SettingsService.Instance.CurrentLocale.Code,
         };
@@ -92,13 +111,13 @@ public partial class PrologueScene : Node3D
 
         Director.GroupComplete += _ => _progress.SetProgress(Director.CompletedGroups, Director.GroupCount);
         Director.AllComplete += OnAllComplete;
+        SettingsService.Instance.Changed += OnSettingsChanged;
     }
 
     public override void _Process(double delta)
     {
-        Director.Locale = SettingsService.Instance.CurrentLocale.Code;
-        _clock.Advance(delta);
-        Director.Update();
+        Session.Update(delta);
+        Player.Listening = Director.FocusedGroupId is not null;
     }
 
     /// <summary>Where a group's hearing zone is, and how far it reaches.</summary>
@@ -126,6 +145,37 @@ public partial class PrologueScene : Node3D
         using var file = FileAccess.Open(ContentPath, FileAccess.ModeFlags.Read)
             ?? throw new InvalidOperationException($"Could not open {ContentPath}: {FileAccess.GetOpenError()}");
         return PrologueContentParser.Parse(file.GetAsText());
+    }
+
+    private static List<StaticNpcDef> LoadDialogue()
+    {
+        var definitions = new List<StaticNpcDef>();
+        if (!DirAccess.DirExistsAbsolute(DialogueDir))
+        {
+            return definitions;
+        }
+
+        foreach (var name in DirAccess.GetFilesAt(DialogueDir).Where(n => n.EndsWith(".json", StringComparison.Ordinal)))
+        {
+            var path = $"{DialogueDir}/{name}";
+            try
+            {
+                using var file = FileAccess.Open(path, FileAccess.ModeFlags.Read);
+                var definition = StaticDialogueLoader.Parse(file.GetAsText());
+                foreach (var problem in StaticDialogueLoader.Validate(definition))
+                {
+                    GD.PushWarning($"{path}: {problem}");
+                }
+
+                definitions.Add(definition);
+            }
+            catch (DialogueFormatException exception)
+            {
+                GD.PushError($"{path}: {exception.Message}");
+            }
+        }
+
+        return definitions;
     }
 
     private void SpawnPlayer()
@@ -204,14 +254,14 @@ public partial class PrologueScene : Node3D
             {
                 if (body == Player)
                 {
-                    Director.PlayerEnteredZone(id);
+                    Session.PlayerEnteredZone(id);
                 }
             };
             zone.BodyExited += body =>
             {
                 if (body == Player)
                 {
-                    Director.PlayerExitedZone(id);
+                    Session.PlayerExitedZone(id);
                 }
             };
         }
@@ -248,12 +298,14 @@ public partial class PrologueScene : Node3D
         AddChild(_hud);
         var root = new Control { Name = "Root", MouseFilter = Control.MouseFilterEnum.Ignore };
         root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        root.LayoutDirection = SettingsService.Instance.CurrentLocale.IsRightToLeft ? Control.LayoutDirectionEnum.Rtl : Control.LayoutDirectionEnum.Ltr;
+        _rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
+        root.LayoutDirection = Direction(_rtl);
         _hud.AddChild(root);
+        _hudRoot = root;
 
         _subtitles = new SubtitleLayer(() => _clock.Now, Audibility, content.SpeakerNames);
         root.AddChild(_subtitles);
-        Director.Listener = _subtitles;
+        Session.PlayerEars = _subtitles;
 
         _progress = new ProgressCard();
         root.AddChild(_progress);
@@ -262,6 +314,31 @@ public partial class PrologueScene : Node3D
         _progress.OffsetLeft = _progress.OffsetRight = 64;
         _progress.OffsetTop = _progress.OffsetBottom = 56;
         _progress.SetProgress(0, Director.GroupCount);
+    }
+
+    private static Control.LayoutDirectionEnum Direction(bool rtl) =>
+        rtl ? Control.LayoutDirectionEnum.Rtl : Control.LayoutDirectionEnum.Ltr;
+
+    /// <summary>A locale switched mid-scene: new lines speak it, and the HUD flips its layout at once.</summary>
+    private void OnSettingsChanged(GameSettings settings)
+    {
+        var locale = SettingsService.Instance.CurrentLocale;
+        Session.Locale = locale.Code;
+        if (locale.IsRightToLeft == _rtl)
+        {
+            return;
+        }
+
+        _rtl = locale.IsRightToLeft;
+        foreach (var control in _hud.FindChildren("*", "Control", recursive: true, owned: false).OfType<Control>())
+        {
+            if (control == _hudRoot || control.LayoutDirection != Control.LayoutDirectionEnum.Inherited)
+            {
+                control.LayoutDirection = Direction(_rtl);
+            }
+        }
+
+        _progress.SetProgress(Director.CompletedGroups, Director.GroupCount);
     }
 
     /// <summary>How clearly she hears a group: full near its centre, fading to the zone's edge.</summary>
@@ -290,7 +367,7 @@ public partial class PrologueScene : Node3D
         holder.SetAnchorsPreset(Control.LayoutPreset.CenterTop);
         holder.OffsetTop = 150;
         holder.GrowHorizontal = Control.GrowDirection.Both;
-        holder.LayoutDirection = SettingsService.Instance.CurrentLocale.IsRightToLeft ? Control.LayoutDirectionEnum.Rtl : Control.LayoutDirectionEnum.Ltr;
+        holder.LayoutDirection = Direction(_rtl);
         holder.AddChild(toast);
         _hud.AddChild(holder);
         var tween = toast.CreateTween();
