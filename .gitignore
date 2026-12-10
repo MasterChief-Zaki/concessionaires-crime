@@ -36,3 +36,6 @@ AGENTS.md
 
 # Local model settings (never commit)
 llm.json
+
+# Local speech settings (never commit)
+speech.json
