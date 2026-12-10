@@ -29,9 +29,21 @@ public static class VoiceRenderPlan
         return new RenderPlan(jobs, jobs.Sum(job => job.Line.Text.Length));
     }
 
+    /// <exception cref="ArgumentException">The line ID or locale is not a plain file name (a separator, <c>..</c> or an invalid character).</exception>
     public static string FileFor(VoiceLine line)
     {
         ArgumentNullException.ThrowIfNull(line);
+        RequirePlainName(line.LineId, "line ID");
+        RequirePlainName(line.Locale, "locale");
         return $"{line.Locale}/{line.LineId}.wav";
+    }
+
+    private static void RequirePlainName(string name, string what)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name.Contains("..", StringComparison.Ordinal)
+            || name.IndexOfAny(['/', '\\']) >= 0 || name.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) >= 0)
+        {
+            throw new ArgumentException($"The {what} '{name}' cannot name a voice file: use no separators, '..' or invalid characters.");
+        }
     }
 }

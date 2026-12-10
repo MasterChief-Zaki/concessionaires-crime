@@ -92,6 +92,25 @@ public class VoiceManifestTests
     }
 
     [Fact]
+    public void Newer_manifest_version_is_rejected()
+    {
+        var error = Assert.Throws<System.FormatException>(() => VoiceManifest.Parse($$"""{"version": {{VoiceManifest.CurrentVersion + 1}}, "clips": []}"""));
+
+        Assert.Contains("version", error.Message, System.StringComparison.Ordinal);
+        Assert.Empty(VoiceManifest.Parse($$"""{"version": {{VoiceManifest.CurrentVersion}}, "clips": []}""").Clips);
+    }
+
+    [Fact]
+    public void Provider_case_does_not_make_clip_stale()
+    {
+        var line = new VoiceLine("a.gamal.t1", "gamal", "en_GB", "Good evening.");
+        var manifest = new VoiceManifest();
+        manifest.Put(ClipFor(line, Ryan with { Provider = "Azure" }));
+
+        Assert.Empty(manifest.Stale([line], CastWith(Ryan)));
+    }
+
+    [Fact]
     public void Malformed_manifest_is_a_format_error()
     {
         Assert.Throws<System.FormatException>(() => VoiceManifest.Parse("{ \"clips\": [ "));

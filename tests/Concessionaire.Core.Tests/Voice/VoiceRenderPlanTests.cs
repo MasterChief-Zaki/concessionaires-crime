@@ -35,4 +35,17 @@ public class VoiceRenderPlanTests
         var error = Assert.Throws<InvalidOperationException>(() => VoiceRenderPlan.Build([line], new VoiceManifest(), CastWith(Ryan)));
         Assert.Contains("nobody", error.Message, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("../../escape", "en_GB")]
+    [InlineData("a/b", "en_GB")]
+    [InlineData("a\\b", "en_GB")]
+    [InlineData("a.gamal.t1", "../fr")]
+    [InlineData("", "en_GB")]
+    public void Plan_rejects_line_ids_that_escape_the_voice_folder(string lineId, string locale)
+    {
+        var line = new VoiceLine(lineId, "gamal", locale, "Hello.");
+
+        Assert.Throws<ArgumentException>(() => VoiceRenderPlan.Build([line], new VoiceManifest(), CastWith(Ryan)));
+    }
 }

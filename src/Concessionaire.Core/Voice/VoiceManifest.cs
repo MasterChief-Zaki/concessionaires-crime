@@ -25,7 +25,7 @@ public sealed record VoiceClip(
     string? Style = null)
 {
     public bool IsRenderedWith(VoiceSpec voice) =>
-        string.Equals(Provider, voice.Provider, StringComparison.Ordinal)
+        string.Equals(Provider, voice.Provider, StringComparison.OrdinalIgnoreCase)
         && string.Equals(VoiceName, voice.VoiceName, StringComparison.Ordinal)
         && Rate.Equals(voice.Rate)
         && PitchSemitones.Equals(voice.PitchSemitones)
@@ -63,6 +63,11 @@ public sealed class VoiceManifest
         catch (JsonException exception)
         {
             throw new FormatException($"The voice manifest is not valid: {exception.Message}", exception);
+        }
+
+        if (root is not null && root.Version > CurrentVersion)
+        {
+            throw new FormatException($"The voice manifest is version {root.Version}; this build reads up to version {CurrentVersion}.");
         }
 
         var manifest = new VoiceManifest();
