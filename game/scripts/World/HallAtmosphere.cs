@@ -32,7 +32,6 @@ public partial class HallAtmosphere : Node3D
     private Node3D? _pendulum;
     private Node3D? _hourHand;
     private Node3D? _minuteHand;
-    private HallAmbience _ambience = null!;
     private double _time;
     private double _nextLightning = 9.0;
     private double _lightningAge = -1.0;
@@ -54,8 +53,6 @@ public partial class HallAtmosphere : Node3D
         SetUpLights();
         SetUpCamera();
         SetUpDust();
-        _ambience = new HallAmbience { Name = "Ambience", TickInterval = PendulumPeriod / 2.0 };
-        AddChild(_ambience);
         _pendulum = _hall.FindChild("Clock_Pendulum", true, false) as Node3D;
         _hourHand = _hall.FindChild("Clock_HandHour", true, false) as Node3D;
         _minuteHand = _hall.FindChild("Clock_HandMinute", true, false) as Node3D;
@@ -346,7 +343,6 @@ public partial class HallAtmosphere : Node3D
         {
             _lightningAge = 0;
             _nextLightning = _rng.RandfRange(14f, 32f);
-            _ambience.Thunder(_rng.RandfRange(1.2f, 3.5f));
         }
 
         var flash = 0f;

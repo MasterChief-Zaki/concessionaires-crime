@@ -1,11 +1,17 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://art/main_menu/hall.glb" id="1_hall"]
 [ext_resource type="Script" path="res://scripts/World/HallAtmosphere.cs" id="2_atmos"]
 [ext_resource type="Environment" path="res://art/main_menu/hall_environment.tres" id="3_env"]
 [ext_resource type="Script" path="res://scripts/Ui/MainMenu.cs" id="4_menu"]
+[ext_resource type="AudioStream" path="res://audio/main_menu/dark_oud.mp3" id="5_music"]
 
 [node name="MainMenuScene" type="Node"]
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_music")
+volume_db = -4.0
+autoplay = true
 
 [node name="World" type="Node3D" parent="."]
 script = ExtResource("2_atmos")
