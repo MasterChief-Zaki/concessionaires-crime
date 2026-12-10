@@ -1,7 +1,8 @@
 """Procedural textures for the main-menu hall.
 
 Run with a normal Python 3 (numpy + Pillow):
-    python art/source/make_textures.py
+    python art/source/make_textures.py            # all textures
+    python art/source/make_textures.py clock_face # only the ones named
 
 Writes PNGs into art/source/textures/gen/. The Blender build script
 (build_hall.py) picks them up together with the Poly Haven CC0 maps.
@@ -248,28 +249,65 @@ def paper() -> None:
 
 # ---------------------------------------------------------------- clock dial
 def clock_face() -> None:
+    """Aged enamel dial with Eastern Arabic hour numerals set in Noto Naskh Arabic Bold."""
     n = 1024
-    img = Image.new("RGB", (n, n), (196, 180, 146))
+    u, v = grid(n, n)
+    x, y = (u - 0.5) * 2.0, (v - 0.5) * 2.0
+    r = np.sqrt(x**2 + y**2)
+    enamel = np.array([0.80, 0.74, 0.60], np.float32) * (0.9 + 0.12 * fbm(n, n, 41)[..., None])
+    # Yellowed towards the rim, foxing spots, a faint tide mark from damp.
+    enamel *= (1.0 - 0.18 * smooth(0.55, 1.0, r))[..., None]
+    fox = smooth(0.9, 0.97, value_noise(n, n, 160, 43)) * 0.22 * smooth(0.2, 0.9, r)
+    enamel *= (1.0 - fox[..., None] * np.array([0.6, 0.75, 1.0], np.float32))
+    tide = np.abs(fbm(n, n, 44, 3) - 0.52) < 0.006
+    enamel[tide] *= 0.88
+    img = Image.fromarray((np.clip(enamel, 0, 1) * 255).astype(np.uint8))
     d = ImageDraw.Draw(img)
     c = n / 2
-    for r, wdt in ((490, 10), (410, 3), (330, 2)):
-        d.ellipse([c - r, c - r, c + r, c + r], outline=(40, 30, 22), width=wdt)
+    ink = (30, 22, 17)
+    # Minute track: two rings with ticks between, heavier five-minute marks.
+    for rr, wdt in ((496, 12), (468, 3), (430, 3), (300, 2)):
+        d.ellipse([c - rr, c - rr, c + rr, c + rr], outline=ink, width=wdt)
     for i in range(60):
         a = i / 60 * 2 * math.pi
-        r0 = 450 if i % 5 else 425
-        d.line([(c + r0 * math.sin(a), c - r0 * math.cos(a)), (c + 480 * math.sin(a), c - 480 * math.cos(a))],
-               fill=(40, 30, 22), width=6 if i % 5 == 0 else 3)
-    font = ImageFont.truetype(FONT_NASKH, 110)
-    digits = "٠١٢٣٤٥٦٧٨٩"
+        sa, ca = math.sin(a), math.cos(a)
+        if i % 5:
+            d.line([(c + 432 * sa, c - 432 * ca), (c + 466 * sa, c - 466 * ca)], fill=ink, width=3)
+        else:
+            px, py = c + 449 * sa, c - 449 * ca
+            d.ellipse([px - 9, py - 9, px + 9, py + 9], fill=ink)
+    # Numerals, upright, each digit placed by hand so two-digit hours stay tight.
+    font = ImageFont.truetype(FONT_NASKH, 118)
+    font.set_variation_by_name("Bold")
+    digits = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"
     for hour in range(1, 13):
         a = hour / 12 * 2 * math.pi
-        label = "".join(digits[int(ch)] for ch in str(hour))
-        x, y = c + 345 * math.sin(a), c - 345 * math.cos(a)
-        d.text((x, y), label, font=font, fill=(34, 24, 18), anchor="mm")
+        cx, cy = c + 365 * math.sin(a), c - 365 * math.cos(a)
+        glyphs = [digits[int(ch)] for ch in str(hour)]
+        widths = [font.getbbox(g)[2] - font.getbbox(g)[0] for g in glyphs]
+        gap = 6
+        total = sum(widths) + gap * (len(glyphs) - 1)
+        xx = cx - total / 2
+        for g, wdt in zip(glyphs, widths):
+            bb = font.getbbox(g)
+            # Centre on the ink, not the advance box, so 0 and 5 sit level with the rest.
+            d.text((xx - bb[0], cy - (bb[1] + bb[3]) / 2), g, font=font, fill=ink)
+            xx += wdt + gap
+    # Centre rosette: an eight-pointed star in a ring, as on Cairene dials.
+    pts = []
+    for k in range(16):
+        rr = 70 if k % 2 == 0 else 34
+        a = k / 16 * 2 * math.pi
+        pts.append((c + rr * math.sin(a), c - rr * math.cos(a)))
+    d.polygon(pts, outline=ink, width=3)
+    d.ellipse([c - 92, c - 92, c + 92, c + 92], outline=ink, width=2)
+    img = img.filter(ImageFilter.GaussianBlur(0.7))
     arr = np.asarray(img, np.float32) / 255.0
-    arr = arr * (0.8 + 0.25 * fbm(n, n, 41)[..., None])
-    u, v = grid(n, n)
-    vign = 1.0 - 0.35 * smooth(0.25, 0.5, np.sqrt((u - 0.5) ** 2 + (v - 0.5) ** 2))
+    # Crazed enamel: a fine web of hairline cracks, strongest near the rim.
+    cell = value_noise(n, n, 140, 45)
+    crack = smooth(0.012, 0.0, np.abs(cell - 0.5)) * smooth(0.3, 0.9, r) * 0.25
+    arr *= (1.0 - crack)[..., None]
+    vign = 1.0 - 0.3 * smooth(0.6, 1.05, r)
     save(arr * vign[..., None], "clock_face_diff.png")
 
 
@@ -329,18 +367,17 @@ def lantern_panel() -> None:
     save(np.dstack([brass, alpha]), "lantern_panel_diff.png")
 
 
-def main() -> None:
+ALL = ("wallpaper", "frieze", "mashrabiya", "rug", "paper", "clock_face", "portrait", "inlay", "lantern_panel")
+
+
+def main(names: list[str]) -> None:
+    """Writes every texture, or only the ones named on the command line."""
     os.makedirs(OUT, exist_ok=True)
-    wallpaper()
-    frieze()
-    mashrabiya()
-    rug()
-    paper()
-    clock_face()
-    portrait()
-    inlay()
-    lantern_panel()
+    for name in names or ALL:
+        globals()[name]()
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    main(sys.argv[1:])
