@@ -13,6 +13,7 @@ namespace Concessionaire.Game.Ui;
 public partial class MainMenu : Control
 {
     public const string PlaceholderScene = "res://scenes/chapter_placeholder.tscn";
+    public const string PrologueScene = "res://scenes/prologue/prologue.tscn";
 
     private const float SideMargin = 150f;
     private const float MenuTop = 590f;
@@ -64,7 +65,7 @@ public partial class MainMenu : Control
         _menu = new VBoxContainer { Name = "Menu" };
         _menu.AddThemeConstantOverride("separation", 0);
         AddChild(_menu);
-        AddItem("ui.menu.campaign", () => StartChapter("ui.menu.campaign"));
+        AddItem("ui.menu.campaign", () => SceneFader.Instance.ChangeScene(PrologueScene));
         AddItem("ui.menu.tutorial", () => StartChapter("ui.menu.tutorial"));
         AddItem("ui.menu.options", () => OpenPanel(_options));
         AddItem("ui.menu.credits", () => OpenPanel(_credits));
