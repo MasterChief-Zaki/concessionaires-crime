@@ -1,0 +1,23 @@
+[gd_resource type="Theme" load_steps=3 format=3]
+
+[ext_resource type="FontVariation" path="res://ui/fonts/naskh_700.tres" id="1_naskh_700"]
+[ext_resource type="FontVariation" path="res://ui/fonts/naskh_600.tres" id="2_naskh_600"]
+
+[resource]
+resource_name = "Act III Arabic: Besley and Ruq'ah are gone; Archivo and Noto Naskh only"
+Button/constants/ascent_adjust = 0
+Button/constants/descent_adjust = 0
+Button/fonts/font = ExtResource("1_naskh_700")
+MenuItem/constants/ascent_adjust = 0
+MenuItem/constants/descent_adjust = 0
+MenuItem/fonts/font = ExtResource("1_naskh_700")
+PanelButton/constants/ascent_adjust = 0
+PanelButton/constants/descent_adjust = 0
+PanelButton/fonts/font = ExtResource("1_naskh_700")
+PanelHeader/constants/ascent_adjust = 0
+PanelHeader/constants/descent_adjust = 0
+PanelHeader/fonts/font = ExtResource("1_naskh_700")
+SectionLabel/fonts/font = ExtResource("1_naskh_700")
+Tag/fonts/font = ExtResource("2_naskh_600")
+TitleLarge/fonts/font = ExtResource("1_naskh_700")
+TitleSmall/fonts/font = ExtResource("1_naskh_700")

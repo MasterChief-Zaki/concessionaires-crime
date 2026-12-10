@@ -1,4 +1,3 @@
-using System.Globalization;
 using Concessionaire.Core.Localization;
 using Concessionaire.Core.Settings;
 using Concessionaire.Game.Core;
@@ -12,7 +11,7 @@ public partial class OptionsPanel : MenuPanel
 {
     private CycleRow _language = null!;
     private SliderRow _volume = null!;
-    private CycleRow _window = null!;
+    private ToggleRow _window = null!;
     private SliderRow _sensitivity = null!;
 
     private static SettingsService Settings => SettingsService.Instance;
@@ -31,49 +30,47 @@ public partial class OptionsPanel : MenuPanel
             "ui.options.master_volume", 0, 100, 1, 5,
             () => Settings.Current.MasterVolume * 100.0,
             v => Settings.Update(s => s.WithMasterVolume((float)(v / 100.0))),
-            Percent);
-        _window = new CycleRow(
+            v => NumberFormat.Percent(Mathf.RoundToInt(v), Settings.CurrentLocale));
+        _window = new ToggleRow(
             "ui.options.window_mode",
-            () => Tr(Settings.Current.WindowMode == CoreWindowMode.Fullscreen
-                ? "ui.options.window_mode.fullscreen"
-                : "ui.options.window_mode.windowed"),
-            _ => Settings.Update(s => s.WithWindowMode(
-                s.WindowMode == CoreWindowMode.Fullscreen ? CoreWindowMode.Windowed : CoreWindowMode.Fullscreen)));
+            "ui.options.window_mode.windowed",
+            "ui.options.window_mode.fullscreen",
+            () => Settings.Current.WindowMode == CoreWindowMode.Fullscreen ? 1 : 0,
+            i => Settings.Update(s => s.WithWindowMode(i == 1 ? CoreWindowMode.Fullscreen : CoreWindowMode.Windowed)));
         _sensitivity = new SliderRow(
             "ui.options.mouse_sensitivity", GameSettings.MinMouseSensitivity, GameSettings.MaxMouseSensitivity, 0.05, 0.1,
             () => Settings.Current.MouseSensitivity,
             v => Settings.Update(s => s.WithMouseSensitivity((float)v)),
-            v => v.ToString("0.00", CultureInfo.InvariantCulture) + "×");
+            v => NumberFormat.Fixed(v, 2, Settings.CurrentLocale));
 
         Body.AddChild(_language);
         Body.AddChild(_volume);
         Body.AddChild(_window);
         Body.AddChild(_sensitivity);
-        Body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 26) });
+        Body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 22) });
 
+        // The default button sits at the end edge, the secondary one at the start.
         var buttons = new HBoxContainer();
-        buttons.AddThemeConstantOverride("separation", 18);
         Body.AddChild(buttons);
+        buttons.AddChild(new Control { CustomMinimumSize = new Vector2(2, 0) });
         AddPanelButton(buttons, "ui.options.reset", () => Settings.Update(_ => GameSettings.Defaults
             .WithLocale(Settings.Current.Locale)
             .WithWindowMode(Settings.Current.WindowMode)));
         buttons.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
         AddPanelButton(buttons, "ui.common.back", RequestClose);
+        buttons.AddChild(new Control { CustomMinimumSize = new Vector2(16, 0) });
+        Body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 12) });
 
         Settings.Changed += OnSettingsChanged;
     }
 
-    public override void _ExitTree() => Settings.Changed -= OnSettingsChanged;
+    public override void _ExitTree()
+    {
+        base._ExitTree();
+        Settings.Changed -= OnSettingsChanged;
+    }
 
     public override void FocusFirst() => _language.GrabFocus();
-
-    public override void _Notification(int what)
-    {
-        if (what == NotificationTranslationChanged && _window is not null)
-        {
-            _window.Refresh();
-        }
-    }
 
     private void OnSettingsChanged(GameSettings settings)
     {
@@ -81,11 +78,5 @@ public partial class OptionsPanel : MenuPanel
         _volume.Refresh();
         _window.Refresh();
         _sensitivity.Refresh();
-    }
-
-    private static string Percent(double value)
-    {
-        var n = Mathf.RoundToInt(value).ToString(CultureInfo.InvariantCulture);
-        return TranslationServer.GetLocale().StartsWith("fr", System.StringComparison.Ordinal) ? n + " %" : n + "%";
     }
 }

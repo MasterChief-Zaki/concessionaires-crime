@@ -1,0 +1,15 @@
+[gd_resource type="FontVariation" load_steps=4 format=3]
+
+[ext_resource type="FontFile" path="res://fonts/aref_ruqaa/ArefRuqaa-Bold.ttf" id="1_ruqaa_bold"]
+[ext_resource type="FontFile" path="res://fonts/besley/Besley-Variable.ttf" id="2_besley"]
+
+[sub_resource type="FontVariation" id="fallback"]
+base_font = ExtResource("2_besley")
+variation_opentype = {
+2003265652: 700
+}
+
+[resource]
+resource_name = "Aref Ruqaa Bold + Besley"
+base_font = ExtResource("1_ruqaa_bold")
+fallbacks = Array[Font]([SubResource("fallback")])

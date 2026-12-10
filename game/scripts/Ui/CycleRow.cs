@@ -4,64 +4,30 @@ using Godot;
 namespace Concessionaire.Game.Ui;
 
 /// <summary>
-/// A settings row that cycles through a short list: left/right (keys, d-pad, stick) step
-/// through values, click or accept steps forward. The value text comes from a callback so
-/// it can follow the current language.
+/// A stepper row: a centred value between two painted triangles. The previous arrow points
+/// to the reading start. Arrow keys step; a click on an arrow steps that way; Enter or a
+/// click elsewhere steps forward. The value text comes from a callback so it can follow
+/// the current language.
 /// </summary>
-public partial class CycleRow : Button
+public partial class CycleRow : OptionRow
 {
-    private readonly string _labelKey;
     private readonly Func<string> _valueText;
     private readonly Action<int> _step;
     private Label _value = null!;
 
     public CycleRow(string labelKey, Func<string> valueText, Action<int> step)
+        : base(labelKey)
     {
-        _labelKey = labelKey;
         _valueText = valueText;
         _step = step;
-        Name = labelKey.Replace('.', '_');
     }
 
-    public override void _Ready()
+    public CycleRow()
+        : this(string.Empty, () => string.Empty, _ => { })
     {
-        ThemeTypeVariation = "OptionRow";
-        FocusMode = FocusModeEnum.All;
-        CustomMinimumSize = new Vector2(0, 66);
-        MouseDefaultCursorShape = CursorShape.PointingHand;
-        MouseEntered += () => GrabFocus();
-        Pressed += () => _step(1);
-
-        var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        row.SetAnchorsPreset(LayoutPreset.FullRect);
-        row.OffsetLeft = 22;
-        row.OffsetRight = -22;
-        row.AddThemeConstantOverride("separation", 14);
-        AddChild(row);
-
-        row.AddChild(new Label
-        {
-            Text = _labelKey,
-            SizeFlagsHorizontal = SizeFlags.ExpandFill,
-            VerticalAlignment = VerticalAlignment.Center,
-            MouseFilter = MouseFilterEnum.Ignore,
-        });
-        row.AddChild(Arrow("‹"));
-        _value = new Label
-        {
-            ThemeTypeVariation = "OptionValue",
-            CustomMinimumSize = new Vector2(260, 0),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-            AutoTranslateMode = AutoTranslateModeEnum.Disabled,
-            MouseFilter = MouseFilterEnum.Ignore,
-        };
-        row.AddChild(_value);
-        row.AddChild(Arrow("›"));
-        Refresh();
     }
 
-    public void Refresh()
+    public override void Refresh()
     {
         if (_value is not null)
         {
@@ -69,27 +35,28 @@ public partial class CycleRow : Button
         }
     }
 
-    public override void _GuiInput(InputEvent @event)
+    protected override void BuildControl(HBoxContainer row)
     {
-        if (@event.IsActionPressed("ui_left", allowEcho: true))
+        var stepper = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ShrinkEnd };
+        stepper.AddThemeConstantOverride("separation", 14);
+        row.AddChild(stepper);
+        stepper.AddChild(new StepArrow(forward: false, () => Step(-1, false)));
+        _value = new Label
         {
-            _step(-1);
-            AcceptEvent();
-        }
-        else if (@event.IsActionPressed("ui_right", allowEcho: true))
-        {
-            _step(1);
-            AcceptEvent();
-        }
+            ThemeTypeVariation = "OptionValue",
+            CustomMinimumSize = new Vector2(150, 0),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            AutoTranslateMode = AutoTranslateModeEnum.Disabled,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        stepper.AddChild(_value);
+        stepper.AddChild(new StepArrow(forward: true, () => Step(1, false)));
     }
 
-    private static Label Arrow(string glyph) => new()
+    protected override void Step(int direction, bool fine)
     {
-        Text = glyph,
-        ThemeTypeVariation = "OptionValue",
-        Modulate = new Color(UiPalette.Gold, 0.95f),
-        VerticalAlignment = VerticalAlignment.Center,
-        AutoTranslateMode = AutoTranslateModeEnum.Disabled,
-        MouseFilter = MouseFilterEnum.Ignore,
-    };
+        GrabFocus();
+        _step(direction);
+    }
 }

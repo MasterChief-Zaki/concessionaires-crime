@@ -1,9 +1,0 @@
-[gd_resource type="FontVariation" load_steps=3 format=3]
-
-[ext_resource type="FontFile" path="res://fonts/cormorant_sc/CormorantSC-SemiBold.ttf" id="1_sc"]
-[ext_resource type="FontFile" path="res://fonts/amiri/Amiri-Bold.ttf" id="2_amiri"]
-
-[resource]
-base_font = ExtResource("1_sc")
-fallbacks = Array[Font]([ExtResource("2_amiri")])
-spacing_glyph = 9

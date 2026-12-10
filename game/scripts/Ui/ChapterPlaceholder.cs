@@ -3,14 +3,17 @@ using Godot;
 
 namespace Concessionaire.Game.Ui;
 
-/// <summary>Stand-in for chapters that are not built yet. Back (or Esc / B) returns to the menu.</summary>
+/// <summary>
+/// Stand-in for chapters that are not built yet: the chapter's name on a crimson tag, a line
+/// of copy, and Back painted with the cream brush, flush to the reading start. Back (or Esc,
+/// B, right-click) returns to the menu.
+/// </summary>
 public partial class ChapterPlaceholder : Control
 {
     public const string MenuScene = "res://scenes/main_menu.tscn";
 
-    private BrushHighlight _brush = null!;
     private MenuItemButton _back = null!;
-    private VBoxContainer _column = null!;
+    private ColorRect _ground = null!;
 
     /// <summary>Translation key of the chapter that was chosen (shown as the heading).</summary>
     public static string ChapterKey { get; set; } = "ui.menu.campaign";
@@ -19,47 +22,59 @@ public partial class ChapterPlaceholder : Control
     {
         SetAnchorsPreset(LayoutPreset.FullRect);
         var rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
-        UiTheme.ApplyLocale(SettingsService.Instance.CurrentLocale);
 
-        var bg = new ColorRect { Color = new Color(0.035f, 0.027f, 0.022f), MouseFilter = MouseFilterEnum.Ignore };
-        bg.SetAnchorsPreset(LayoutPreset.FullRect);
-        AddChild(bg);
-        var shade = new ColorRect
+        _ground = new ColorRect { MouseFilter = MouseFilterEnum.Ignore };
+        _ground.SetAnchorsPreset(LayoutPreset.FullRect);
+        AddChild(_ground);
+
+        var column = new VBoxContainer
         {
-            Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://ui/shaders/menu_shade.gdshader") },
-            MouseFilter = MouseFilterEnum.Ignore,
-        };
-        shade.SetAnchorsPreset(LayoutPreset.FullRect);
-        AddChild(shade);
-
-        _brush = new BrushHighlight();
-        AddChild(_brush);
-
-        _column = new VBoxContainer
-        {
+            Name = "Column",
             LayoutDirection = rtl ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr,
-            Alignment = BoxContainer.AlignmentMode.Center,
         };
-        _column.AddThemeConstantOverride("separation", 14);
-        _column.SetAnchorsPreset(LayoutPreset.FullRect);
-        _column.OffsetLeft = 200;
-        _column.OffsetRight = -200;
-        AddChild(_column);
+        column.AddThemeConstantOverride("separation", 0);
+        AddChild(column);
+        // Start side, a little above the middle; Godot mirrors the anchors for RTL.
+        column.AnchorLeft = column.AnchorRight = 0f;
+        column.AnchorTop = column.AnchorBottom = 0.5f;
+        column.GrowHorizontal = GrowDirection.End;
+        column.GrowVertical = GrowDirection.Both;
+        column.OffsetLeft = column.OffsetRight = 150f - 34f;
+        column.OffsetTop = column.OffsetBottom = -40f;
 
-        _column.AddChild(new Label { Text = ChapterKey, ThemeTypeVariation = "PanelHeader", HorizontalAlignment = HorizontalAlignment.Center });
-        var rule = UiTheme.GoldRule(160);
-        rule.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
-        _column.AddChild(rule);
-        _column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 18) });
-        _column.AddChild(new Label { Text = "ui.placeholder.title", ThemeTypeVariation = "Tagline", HorizontalAlignment = HorizontalAlignment.Center });
-        _column.AddChild(new Label { Text = "ui.placeholder.body", HorizontalAlignment = HorizontalAlignment.Center, Modulate = new Color(1, 1, 1, 0.7f) });
-        _column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 48) });
+        column.AddChild(new BrushTag(ChapterKey, "PanelHeader") { SizeFlagsHorizontal = SizeFlags.ShrinkBegin });
+        column.AddChild(Spacer(30));
+        column.AddChild(Indented(new Label { Text = "ui.placeholder.title", ThemeTypeVariation = "Subtitle" }));
+        column.AddChild(Spacer(6));
+        column.AddChild(Indented(new Label { Text = "ui.placeholder.body", ThemeTypeVariation = "BodyText" }));
+        column.AddChild(Spacer(56));
         _back = new MenuItemButton("ui.common.back");
-        _column.AddChild(_back);
-        _back.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        column.AddChild(Indented(_back));
         _back.Pressed += GoBack;
-        _back.FocusEntered += () => _brush.SweepTo(_back, rtl);
+
+        var hints = new InputHints { Name = "Hints", LayoutDirection = column.LayoutDirection };
+        AddChild(hints);
+        hints.AnchorLeft = hints.AnchorRight = 1f;
+        hints.AnchorTop = hints.AnchorBottom = 1f;
+        hints.GrowHorizontal = GrowDirection.Begin;
+        hints.GrowVertical = GrowDirection.Begin;
+        hints.OffsetLeft = hints.OffsetRight = -90f;
+        hints.OffsetTop = hints.OffsetBottom = -70f;
+
+        UiTheme.Changed += Recolour;
+        Recolour();
         Callable.From(() => _back.GrabFocus()).CallDeferred();
+    }
+
+    public override void _ExitTree() => UiTheme.Changed -= Recolour;
+
+    public override void _Input(InputEvent @event)
+    {
+        if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true })
+        {
+            GoBack();
+            GetViewport().SetInputAsHandled();
+        }
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -74,6 +89,21 @@ public partial class ChapterPlaceholder : Control
             _back.GrabFocus();
         }
     }
+
+    private static Control Spacer(float height) => new() { CustomMinimumSize = new Vector2(0, height), MouseFilter = MouseFilterEnum.Ignore };
+
+    private static MarginContainer Indented(Control child)
+    {
+        // Text lines up with the tag's text, 34 px in from the tag's start.
+        var margin = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        margin.AddThemeConstantOverride("margin_left", 34);
+        margin.AddThemeConstantOverride("margin_right", 34);
+        child.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+        margin.AddChild(child);
+        return margin;
+    }
+
+    private void Recolour() => _ground.Color = UiTheme.Palette("scrim");
 
     private void GoBack() => SceneFader.Instance.ChangeScene(MenuScene);
 }

@@ -3,113 +3,91 @@ using Godot;
 
 namespace Concessionaire.Game.Ui;
 
-/// <summary>A settings row with a label, a slider and its value. The slider owns focus.</summary>
-public partial class SliderRow : PanelContainer
+/// <summary>
+/// A slider row: a 10 px lamp-black track with a crimson fill from the reading start, the
+/// ticket-punch thumb, and the value at the end in tabular figures. The row owns focus;
+/// arrows step coarsely, Shift + arrow finely, and the mouse can drag the slider.
+/// </summary>
+public partial class SliderRow : OptionRow
 {
-    private readonly string _labelKey;
     private readonly double _min;
     private readonly double _max;
     private readonly double _step;
-    private readonly double _keyStep;
+    private readonly double _coarse;
     private readonly Func<double> _get;
     private readonly Action<double> _set;
     private readonly Func<double, string> _format;
+    private HSlider _slider = null!;
     private Label _value = null!;
-    private StyleBox _normal = null!;
-    private StyleBox _focus = null!;
 
-    public SliderRow(string labelKey, double min, double max, double step, double keyStep,
+    public SliderRow(string labelKey, double min, double max, double step, double coarse,
         Func<double> get, Action<double> set, Func<double, string> format)
+        : base(labelKey)
     {
-        _labelKey = labelKey;
         _min = min;
         _max = max;
         _step = step;
-        _keyStep = keyStep;
+        _coarse = coarse;
         _get = get;
         _set = set;
         _format = format;
-        Name = labelKey.Replace('.', '_');
     }
 
-    public HSlider Slider { get; private set; } = null!;
-
-    public override void _Ready()
+    public SliderRow()
+        : this(string.Empty, 0, 1, 0.01, 0.05, () => 0, _ => { }, _ => string.Empty)
     {
-        _normal = GetThemeStylebox("normal", "OptionRow");
-        _focus = GetThemeStylebox("focus", "OptionRow");
-        AddThemeStyleboxOverride("panel", _normal);
-        CustomMinimumSize = new Vector2(0, 66);
-        MouseFilter = MouseFilterEnum.Pass;
-
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 18);
-        AddChild(row);
-        row.AddChild(new Label
-        {
-            Text = _labelKey,
-            SizeFlagsHorizontal = SizeFlags.ExpandFill,
-            VerticalAlignment = VerticalAlignment.Center,
-            MouseFilter = MouseFilterEnum.Ignore,
-        });
-        Slider = new HSlider
-        {
-            MinValue = _min,
-            MaxValue = _max,
-            Step = _step,
-            CustomMinimumSize = new Vector2(300, 32),
-            SizeFlagsVertical = SizeFlags.ShrinkCenter,
-            FocusMode = FocusModeEnum.All,
-            MouseDefaultCursorShape = CursorShape.PointingHand,
-        };
-        row.AddChild(Slider);
-        _value = new Label
-        {
-            ThemeTypeVariation = "OptionValue",
-            CustomMinimumSize = new Vector2(110, 0),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-            AutoTranslateMode = AutoTranslateModeEnum.Disabled,
-            MouseFilter = MouseFilterEnum.Ignore,
-        };
-        row.AddChild(_value);
-
-        Slider.GuiInput += e =>
-        {
-            var dir = e.IsActionPressed("ui_left", allowEcho: true) ? -1 : e.IsActionPressed("ui_right", allowEcho: true) ? 1 : 0;
-            if (dir != 0)
-            {
-                if (Slider.IsLayoutRtl())
-                {
-                    dir = -dir;
-                }
-
-                Slider.Value = Mathf.Clamp(Slider.Value + dir * _keyStep, _min, _max);
-                Slider.AcceptEvent();
-            }
-        };
-        Slider.FocusEntered += () => AddThemeStyleboxOverride("panel", _focus);
-        Slider.FocusExited += () => AddThemeStyleboxOverride("panel", _normal);
-        Slider.ValueChanged += v =>
-        {
-            _value.Text = _format(v);
-            _set(v);
-        };
-        MouseEntered += () => Slider.GrabFocus();
-        Refresh();
     }
 
-    public void Refresh()
+    public override void Refresh()
     {
-        if (Slider is null)
+        if (_slider is null)
         {
             return;
         }
 
         var v = _get();
-        Slider.SetValueNoSignal(v);
+        _slider.SetValueNoSignal(v);
         _value.Text = _format(v);
     }
 
-    public void FocusSlider() => Slider.GrabFocus();
+    protected override void BuildControl(HBoxContainer row)
+    {
+        _slider = new HSlider
+        {
+            MinValue = _min,
+            MaxValue = _max,
+            Step = _step,
+            CustomMinimumSize = new Vector2(210, 32),
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            FocusMode = FocusModeEnum.None,
+            MouseDefaultCursorShape = CursorShape.PointingHand,
+        };
+        _slider.ValueChanged += v =>
+        {
+            _value.Text = _format(v);
+            _set(v);
+        };
+        _slider.MouseEntered += () => GrabFocus();
+        row.AddChild(_slider);
+        _value = new Label
+        {
+            ThemeTypeVariation = "OptionValue",
+            CustomMinimumSize = new Vector2(76, 0),
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Center,
+            AutoTranslateMode = AutoTranslateModeEnum.Disabled,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        row.AddChild(_value);
+    }
+
+    protected override void Step(int direction, bool fine)
+    {
+        var amount = fine ? _step : _coarse;
+        _slider.Value = Mathf.Clamp(Math.Round((_slider.Value + direction * amount) / _step) * _step, _min, _max);
+    }
+
+    protected override void Accept()
+    {
+    }
 }

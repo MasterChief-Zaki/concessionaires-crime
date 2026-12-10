@@ -6,25 +6,26 @@ using Godot;
 namespace Concessionaire.Game.Ui;
 
 /// <summary>
-/// The title-screen overlay: title, the five menu entries with the brush-stroke selection,
-/// input hints, and the Options and Credits panels. Mirrors to the right for RTL locales.
+/// The title screen, painted straight on the hall over the scrim: the title lockup and its
+/// strapline tag, the five menu entries with the cream brush selection, the hint bar, and
+/// the Options and Credits cards. Mirrors to the right for RTL locales.
 /// </summary>
 public partial class MainMenu : Control
 {
     public const string PlaceholderScene = "res://scenes/chapter_placeholder.tscn";
 
     private const float SideMargin = 150f;
-    private const float MenuBottom = 150f;
-    private const float TitleTop = 118f;
+    private const float MenuTop = 590f;
+    private const float MenuColumn = 560f;
+    private const int FrenchFallbackSize = 38;
 
     private readonly List<MenuItemButton> _items = [];
-    private ColorRect _shade = null!;
-    private ShaderMaterial _shadeMaterial = null!;
-    private VBoxContainer _titleBlock = null!;
-    private BrushHighlight _brush = null!;
+    private Scrim _scrimLayer = null!;
+    private TitleLockup _title = null!;
     private VBoxContainer _menu = null!;
     private InputHints _hints = null!;
-    private Control _scrim = null!;
+    private ColorRect _dim = null!;
+    private Control _catcher = null!;
     private OptionsPanel _options = null!;
     private CreditsPanel _credits = null!;
     private MenuPanel? _openPanel;
@@ -44,6 +45,7 @@ public partial class MainMenu : Control
         }
 
         SettingsService.Instance.Changed -= OnSettingsChanged;
+        UiTheme.Changed -= OnUiThemeChanged;
     }
 
     public override void _Ready()
@@ -52,18 +54,15 @@ public partial class MainMenu : Control
         MouseFilter = MouseFilterEnum.Ignore;
         LayoutDirection = LayoutDirectionEnum.Ltr;
 
-        _shadeMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://ui/shaders/menu_shade.gdshader") };
-        _shade = new ColorRect { Material = _shadeMaterial, MouseFilter = MouseFilterEnum.Ignore };
-        _shade.SetAnchorsPreset(LayoutPreset.FullRect);
-        AddChild(_shade);
+        _scrimLayer = new Scrim { Name = "Scrim" };
+        AddChild(_scrimLayer);
 
-        BuildTitle();
-
-        _brush = new BrushHighlight { Name = "Brush" };
-        AddChild(_brush);
+        _title = new TitleLockup { Name = "Title" };
+        _title.SetAnchorsPreset(LayoutPreset.FullRect);
+        AddChild(_title);
 
         _menu = new VBoxContainer { Name = "Menu" };
-        _menu.AddThemeConstantOverride("separation", 2);
+        _menu.AddThemeConstantOverride("separation", 0);
         AddChild(_menu);
         AddItem("ui.menu.campaign", () => StartChapter("ui.menu.campaign"));
         AddItem("ui.menu.tutorial", () => StartChapter("ui.menu.tutorial"));
@@ -72,27 +71,34 @@ public partial class MainMenu : Control
         AddItem("ui.menu.quit", () => SceneFader.Instance.QuitGame());
         for (var i = 0; i < _items.Count; i++)
         {
-            var prev = _items[(i + _items.Count - 1) % _items.Count];
-            var next = _items[(i + 1) % _items.Count];
+            // Lists stop at their ends; they do not wrap.
+            var prev = _items[Mathf.Max(i - 1, 0)];
+            var next = _items[Mathf.Min(i + 1, _items.Count - 1)];
             _items[i].FocusNeighborTop = _items[i].GetPathTo(prev);
             _items[i].FocusNeighborBottom = _items[i].GetPathTo(next);
             _items[i].FocusPrevious = _items[i].GetPathTo(prev);
             _items[i].FocusNext = _items[i].GetPathTo(next);
+            _items[i].FocusNeighborLeft = _items[i].GetPathTo(_items[i]);
+            _items[i].FocusNeighborRight = _items[i].GetPathTo(_items[i]);
         }
 
         _hints = new InputHints { Name = "Hints" };
         AddChild(_hints);
 
-        _scrim = new Control { Name = "Scrim", MouseFilter = MouseFilterEnum.Ignore };
-        _scrim.SetAnchorsPreset(LayoutPreset.FullRect);
-        _scrim.GuiInput += e =>
+        _dim = new ColorRect { Name = "Dim", MouseFilter = MouseFilterEnum.Ignore, Modulate = new Color(1, 1, 1, 0) };
+        _dim.SetAnchorsPreset(LayoutPreset.FullRect);
+        AddChild(_dim);
+
+        _catcher = new Control { Name = "ClickCatcher", MouseFilter = MouseFilterEnum.Ignore };
+        _catcher.SetAnchorsPreset(LayoutPreset.FullRect);
+        _catcher.GuiInput += e =>
         {
             if (e is InputEventMouseButton { Pressed: true } && _openPanel is not null)
             {
                 ClosePanel();
             }
         };
-        AddChild(_scrim);
+        AddChild(_catcher);
 
         _options = new OptionsPanel();
         _credits = new CreditsPanel();
@@ -101,7 +107,10 @@ public partial class MainMenu : Control
         _options.CloseRequested += ClosePanel;
         _credits.CloseRequested += ClosePanel;
 
+        AddChild(new UiFlicker { Name = "Flicker" });
+
         SettingsService.Instance.Changed += OnSettingsChanged;
+        UiTheme.Changed += OnUiThemeChanged;
         ApplyLocale();
         PlayIntro();
     }
@@ -132,19 +141,21 @@ public partial class MainMenu : Control
         }
     }
 
+    public override void _Input(InputEvent @event)
+    {
+        // Right-click backs out, wherever the pointer is.
+        if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true })
+        {
+            Back();
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
     public override void _UnhandledInput(InputEvent @event)
     {
         if (@event.IsActionPressed("ui_cancel"))
         {
-            if (_openPanel is not null)
-            {
-                ClosePanel();
-            }
-            else
-            {
-                _items[^1].GrabFocus();
-            }
-
+            Back();
             GetViewport().SetInputAsHandled();
             return;
         }
@@ -168,27 +179,16 @@ public partial class MainMenu : Control
         }
     }
 
-    private void BuildTitle()
+    private void Back()
     {
-        _titleBlock = new VBoxContainer { Name = "TitleBlock", MouseFilter = MouseFilterEnum.Ignore };
-        _titleBlock.AddThemeConstantOverride("separation", 10);
-        AddChild(_titleBlock);
-        _titleBlock.AddChild(new Label
+        if (_openPanel is not null)
         {
-            Text = "Concessionaire’s Crime",
-            ThemeTypeVariation = "Title",
-            AutoTranslateMode = AutoTranslateModeEnum.Disabled,
-            SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
-        });
-        var rule = UiTheme.GoldRule(220, 0.8f);
-        rule.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
-        _titleBlock.AddChild(rule);
-        _titleBlock.AddChild(new Label
+            ClosePanel();
+        }
+        else
         {
-            Text = "ui.title.tagline",
-            ThemeTypeVariation = "Tagline",
-            SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
-        });
+            _items[^1].GrabFocus();
+        }
     }
 
     private void AddItem(string key, System.Action action)
@@ -202,14 +202,7 @@ public partial class MainMenu : Control
                 action();
             }
         };
-        item.FocusEntered += () =>
-        {
-            _selected = item;
-            if (_openPanel is null)
-            {
-                _brush.SweepTo(item, _rtl);
-            }
-        };
+        item.FocusEntered += () => _selected = item;
         _items.Add(item);
     }
 
@@ -234,7 +227,7 @@ public partial class MainMenu : Control
             item.MouseFilter = MouseFilterEnum.Ignore;
         }
 
-        _scrim.MouseFilter = MouseFilterEnum.Stop;
+        _catcher.MouseFilter = MouseFilterEnum.Stop;
         Dim(true);
         panel.Open();
     }
@@ -254,7 +247,7 @@ public partial class MainMenu : Control
             item.MouseFilter = MouseFilterEnum.Stop;
         }
 
-        _scrim.MouseFilter = MouseFilterEnum.Ignore;
+        _catcher.MouseFilter = MouseFilterEnum.Ignore;
         Dim(false);
         (_selected ?? _items[0]).GrabFocus();
     }
@@ -263,48 +256,72 @@ public partial class MainMenu : Control
     {
         _dimTween?.Kill();
         _dimTween = CreateTween().SetParallel();
-        var a = on ? 0.35f : 1f;
-        _dimTween.TweenProperty(_menu, "modulate:a", a, 0.2);
-        _dimTween.TweenProperty(_brush, "modulate:a", on ? 0.3f : 1f, 0.2);
-        _dimTween.TweenProperty(_titleBlock, "modulate:a", on ? 0.12f : 1f, 0.2);
-        _dimTween.TweenMethod(Callable.From<float>(v => _shadeMaterial.SetShaderParameter("dim", v)),
-            on ? 0f : 1f, on ? 1f : 0f, 0.25);
+        _dimTween.TweenProperty(_dim, "modulate:a", on ? 1f : 0f, 0.2);
+        _dimTween.TweenProperty(_menu, "modulate:a", on ? 0.5f : 1f, 0.2);
+        _dimTween.TweenProperty(_title, "modulate:a", on ? 0.35f : 1f, 0.2);
+        _dimTween.TweenProperty(_hints, "modulate:a", on ? 0.5f : 1f, 0.2);
     }
 
     private void OnSettingsChanged(GameSettings settings) => ApplyLocale();
 
-    private async void ApplyLocale()
+    private void OnUiThemeChanged() => Callable.From(Relayout).CallDeferred();
+
+    private void ApplyLocale()
     {
         var locale = SettingsService.Instance.CurrentLocale;
         _rtl = locale.IsRightToLeft;
-        UiTheme.ApplyLocale(locale);
         var dir = _rtl ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr;
-        foreach (var c in new Control[] { _titleBlock, _menu, _hints, _options, _credits })
+        foreach (var c in new Control[] { _menu, _hints, _options, _credits })
         {
             c.LayoutDirection = dir;
         }
 
-        _shadeMaterial.SetShaderParameter("rtl", _rtl);
-        // The moonlit window sits on the right of the hall, so the RTL corner needs more shade.
-        _shadeMaterial.SetShaderParameter("corner_strength", _rtl ? 0.97f : 0.82f);
-        Pin(_titleBlock, top: true, SideMargin, TitleTop);
-        Pin(_menu, top: false, SideMargin, MenuBottom);
-        Pin(_hints, top: false, -90f, 58f, endSide: true);
-        PinPanel(_options, 40f);
-        PinPanel(_credits, 0f);
+        _scrimLayer.SetRtl(_rtl);
+        _title.Rtl = _rtl;
+        Relayout();
+    }
 
-        // Text widths change with the language; re-place the stroke once layout settles.
+    private void Relayout()
+    {
         if (!IsInsideTree())
         {
             return;
         }
 
-        var tree = GetTree();
-        await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
-        await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
-        if (IsInsideTree() && _selected is not null && IsInstanceValid(_selected))
+        _dim.Color = UiTheme.Palette("dim");
+        FitMenuColumn();
+        Pin(_menu, top: true, SideMargin, MenuTop);
+        Pin(_hints, top: false, 90f, 70f, endSide: true);
+        PinPanel(_options);
+        PinPanel(_credits);
+        _title.Layout();
+    }
+
+    /// <summary>
+    /// Every item must fit one line in the 560 px column; if any does not (French runs ~30%
+    /// longer), the whole list drops to 38 px. One item is never shrunk alone.
+    /// </summary>
+    private void FitMenuColumn()
+    {
+        foreach (var item in _items)
         {
-            _brush.SweepTo(_selected, _rtl, animate: _openPanel is null);
+            item.RemoveThemeFontSizeOverride("font_size");
+        }
+
+        var tooWide = false;
+        foreach (var item in _items)
+        {
+            var font = item.GetThemeFont("font");
+            var size = item.GetThemeFontSize("font_size");
+            tooWide |= font.GetStringSize(Tr(item.Key), HorizontalAlignment.Left, -1, size).X > MenuColumn;
+        }
+
+        if (tooWide)
+        {
+            foreach (var item in _items)
+            {
+                item.AddThemeFontSizeOverride("font_size", FrenchFallbackSize);
+            }
         }
     }
 
@@ -314,36 +331,32 @@ public partial class MainMenu : Control
     /// </summary>
     private static void Pin(Control c, bool top, float side, float vertical, bool endSide = false)
     {
-        var atRight = endSide;
-        var margin = Mathf.Abs(side);
-        c.AnchorLeft = c.AnchorRight = atRight ? 1f : 0f;
+        c.AnchorLeft = c.AnchorRight = endSide ? 1f : 0f;
         c.AnchorTop = c.AnchorBottom = top ? 0f : 1f;
-        c.GrowHorizontal = atRight ? GrowDirection.Begin : GrowDirection.End;
+        c.GrowHorizontal = endSide ? GrowDirection.Begin : GrowDirection.End;
         c.GrowVertical = top ? GrowDirection.End : GrowDirection.Begin;
-        c.OffsetLeft = c.OffsetRight = atRight ? -margin : margin;
+        c.OffsetLeft = c.OffsetRight = endSide ? -side : side;
         c.OffsetTop = c.OffsetBottom = top ? vertical : -vertical;
         c.ResetSize();
     }
 
-    private static void PinPanel(Control panel, float below)
+    private static void PinPanel(Control panel)
     {
-        // Opposite side from the menu (Godot mirrors this for RTL), just below centre.
-        const bool atRight = true;
-        panel.AnchorLeft = panel.AnchorRight = atRight ? 1f : 0f;
+        // The end side (Godot mirrors this for RTL), centred on the screen's height.
+        panel.AnchorLeft = panel.AnchorRight = 1f;
         panel.AnchorTop = panel.AnchorBottom = 0.5f;
-        panel.GrowHorizontal = atRight ? GrowDirection.Begin : GrowDirection.End;
+        panel.GrowHorizontal = GrowDirection.Begin;
         panel.GrowVertical = GrowDirection.Both;
-        panel.OffsetLeft = panel.OffsetRight = atRight ? -190f : 190f;
-        panel.OffsetTop = panel.OffsetBottom = below;
-        panel.ResetSize();
+        panel.OffsetLeft = panel.OffsetRight = -170f;
+        panel.OffsetTop = panel.OffsetBottom = 0f;
     }
 
     private void PlayIntro()
     {
-        _titleBlock.Modulate = new Color(1, 1, 1, 0);
+        _title.Modulate = new Color(1, 1, 1, 0);
         _hints.Modulate = new Color(1, 1, 1, 0);
         var tween = CreateTween().SetParallel();
-        tween.TweenProperty(_titleBlock, "modulate:a", 1f, 1.6).SetDelay(0.6).SetTrans(Tween.TransitionType.Sine);
+        tween.TweenProperty(_title, "modulate:a", 1f, 1.6).SetDelay(0.6).SetTrans(Tween.TransitionType.Sine);
         for (var i = 0; i < _items.Count; i++)
         {
             _items[i].Modulate = new Color(1, 1, 1, 0);
@@ -351,19 +364,10 @@ public partial class MainMenu : Control
         }
 
         tween.TweenProperty(_hints, "modulate:a", 1f, 0.8).SetDelay(1.9);
-        tween.Chain().TweenCallback(Callable.From(() =>
+        var focusTween = CreateTween();
+        focusTween.TweenInterval(1.3);
+        focusTween.TweenCallback(Callable.From(() =>
         {
-            if (GetViewport().GuiGetFocusOwner() is null)
-            {
-                _items[0].GrabFocus();
-            }
-        }));
-        _brush.Modulate = new Color(1, 1, 1, 0);
-        var brushTween = CreateTween();
-        brushTween.TweenInterval(1.3);
-        brushTween.TweenCallback(Callable.From(() =>
-        {
-            _brush.Modulate = Colors.White;
             if (GetViewport().GuiGetFocusOwner() is null)
             {
                 _items[0].GrabFocus();

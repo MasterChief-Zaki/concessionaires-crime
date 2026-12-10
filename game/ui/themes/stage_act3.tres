@@ -1,0 +1,135 @@
+[gd_resource type="Theme" load_steps=6 format=3]
+
+[sub_resource type="StyleBoxFlat" id="key_cap"]
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.8941, 0.8863, 0.7765, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 3
+
+[sub_resource type="StyleBoxFlat" id="card_shadow"]
+bg_color = Color(0.0000, 0.0000, 0.0000, 0)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0.0000, 0.0000, 0.0000, 0.35)
+shadow_size = 18
+shadow_offset = Vector2(0, 8)
+
+[sub_resource type="StyleBoxFlat" id="slider_track"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.1569, 0.1490, 0.1098, 0.22)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+corner_detail = 4
+
+[sub_resource type="StyleBoxFlat" id="slider_fill"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.6588, 0.5804, 0.4196, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+corner_detail = 4
+
+[sub_resource type="StyleBoxFlat" id="tooltip"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.1569, 0.1490, 0.1098, 0.94)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[resource]
+resource_name = "Act III, fluorescent maze: flat tube fills, no texture, flicker"
+BodyText/colors/font_color = Color(0.8941, 0.8863, 0.7765, 0.82)
+Brush/constants/act = 3
+Brush/constants/fade_ms = 120
+Brush/constants/flash_frames = 1
+Brush/constants/flat = 1
+Brush/constants/hold_frames = 0
+Brush/constants/wipe_ms = 0
+Button/colors/font_color = Color(0.8941, 0.8863, 0.7765, 1)
+Button/colors/font_disabled_color = Color(0.8941, 0.8863, 0.7765, 0.38)
+Button/colors/font_focus_color = Color(0.8941, 0.8863, 0.7765, 1)
+Button/colors/font_hover_color = Color(0.8941, 0.8863, 0.7765, 1)
+Button/colors/font_hover_pressed_color = Color(0.8941, 0.8863, 0.7765, 1)
+Button/colors/font_pressed_color = Color(0.8941, 0.8863, 0.7765, 1)
+CardShadow/styles/panel = SubResource("card_shadow")
+CreditDetail/colors/font_color = Color(0.1569, 0.1490, 0.1098, 0.78)
+CreditName/colors/font_color = Color(0.1569, 0.1490, 0.1098, 1)
+CreditNameLatin/colors/font_color = Color(0.1569, 0.1490, 0.1098, 1)
+CreditSource/colors/font_color = Color(0.1569, 0.1490, 0.1098, 0.78)
+HSlider/styles/grabber_area = SubResource("slider_fill")
+HSlider/styles/grabber_area_highlight = SubResource("slider_fill")
+HSlider/styles/slider = SubResource("slider_track")
+HintKey/colors/font_color = Color(0.1569, 0.1490, 0.1098, 1)
+HintKey/styles/normal = SubResource("key_cap")
+HintLabel/colors/font_color = Color(0.8941, 0.8863, 0.7765, 0.82)
+Label/colors/font_color = Color(0.8941, 0.8863, 0.7765, 1)
+MenuItem/colors/focus_ink = Color(0.1569, 0.1490, 0.1098, 1)
+MenuItem/colors/font_color = Color(0.8941, 0.8863, 0.7765, 1)
+MenuItem/colors/font_disabled_color = Color(0.8941, 0.8863, 0.7765, 0.38)
+MenuItem/colors/font_focus_color = Color(0.8941, 0.8863, 0.7765, 1)
+MenuItem/colors/font_hover_color = Color(0.8941, 0.8863, 0.7765, 1)
+MenuItem/colors/font_hover_pressed_color = Color(0.8941, 0.8863, 0.7765, 1)
+MenuItem/colors/font_pressed_color = Color(0.8941, 0.8863, 0.7765, 1)
+OptionChoice/colors/focus_ink = Color(0.1569, 0.1490, 0.1098, 1)
+OptionChoice/colors/font_color = Color(0.1569, 0.1490, 0.1098, 1)
+OptionLabel/colors/focus_ink = Color(0.1569, 0.1490, 0.1098, 1)
+OptionLabel/colors/font_color = Color(0.1569, 0.1490, 0.1098, 1)
+OptionRow/colors/font_color = Color(0.1569, 0.1490, 0.1098, 1)
+OptionRow/colors/font_focus_color = Color(0.1569, 0.1490, 0.1098, 1)
+OptionRow/colors/font_hover_color = Color(0.1569, 0.1490, 0.1098, 1)
+OptionRow/colors/font_hover_pressed_color = Color(0.1569, 0.1490, 0.1098, 1)
+OptionRow/colors/font_pressed_color = Color(0.1569, 0.1490, 0.1098, 1)
+OptionValue/colors/font_color = Color(0.1569, 0.1490, 0.1098, 1)
+Palette/colors/accent = Color(0.6588, 0.5804, 0.4196, 1)
+Palette/colors/card = Color(0.8941, 0.8863, 0.7765, 1)
+Palette/colors/dim = Color(0.1569, 0.1490, 0.1098, 0.45)
+Palette/colors/disabled = Color(0.8941, 0.8863, 0.7765, 0.38)
+Palette/colors/flash = Color(1.0000, 1.0000, 1.0000, 1)
+Palette/colors/hint = Color(0.8941, 0.8863, 0.7765, 0.82)
+Palette/colors/ink = Color(0.1569, 0.1490, 0.1098, 1)
+Palette/colors/milk = Color(1.0000, 1.0000, 1.0000, 1)
+Palette/colors/scrim = Color(0.1569, 0.1490, 0.1098, 1)
+Palette/colors/shadow = Color(0.0000, 0.0000, 0.0000, 0.28)
+Palette/colors/shadow_soft = Color(0.0000, 0.0000, 0.0000, 0.55)
+Palette/colors/text = Color(0.8941, 0.8863, 0.7765, 1)
+Palette/colors/track = Color(0.1569, 0.1490, 0.1098, 0.22)
+Palette/constants/card_overlay = 0
+Palette/constants/card_textured = 0
+Palette/constants/flicker = 1
+Palette/constants/title_shade = 0
+PanelButton/colors/focus_ink = Color(0.1569, 0.1490, 0.1098, 1)
+PanelButton/colors/font_color = Color(0.1569, 0.1490, 0.1098, 1)
+PanelButton/colors/font_disabled_color = Color(0.1569, 0.1490, 0.1098, 0.38)
+PanelButton/colors/font_focus_color = Color(0.1569, 0.1490, 0.1098, 1)
+PanelButton/colors/font_hover_color = Color(0.1569, 0.1490, 0.1098, 1)
+PanelButton/colors/font_hover_pressed_color = Color(0.1569, 0.1490, 0.1098, 1)
+PanelButton/colors/font_pressed_color = Color(0.1569, 0.1490, 0.1098, 1)
+PanelHeader/colors/font_color = Color(0.1569, 0.1490, 0.1098, 1)
+SectionLabel/colors/font_color = Color(0.1569, 0.1490, 0.1098, 1)
+Subtitle/colors/font_color = Color(0.8941, 0.8863, 0.7765, 1)
+Tag/colors/font_color = Color(0.1569, 0.1490, 0.1098, 1)
+TitleArabic/colors/font_color = Color(0.8941, 0.8863, 0.7765, 1)
+TitleArabic/colors/font_shadow_color = Color(0.6588, 0.5804, 0.4196, 0)
+TitleLarge/colors/font_color = Color(0.8941, 0.8863, 0.7765, 1)
+TitleLarge/colors/font_shadow_color = Color(0.6588, 0.5804, 0.4196, 0)
+TitleSmall/colors/font_color = Color(0.8941, 0.8863, 0.7765, 1)
+TitleSmall/colors/font_shadow_color = Color(0.6588, 0.5804, 0.4196, 0)
+TooltipLabel/colors/font_color = Color(0.8941, 0.8863, 0.7765, 1)
+TooltipPanel/styles/panel = SubResource("tooltip")

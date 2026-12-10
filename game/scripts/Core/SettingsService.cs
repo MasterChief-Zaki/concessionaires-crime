@@ -1,6 +1,7 @@
 using System;
 using Concessionaire.Core.Localization;
 using Concessionaire.Core.Settings;
+using Concessionaire.Game.Ui;
 using Godot;
 using CoreWindowMode = Concessionaire.Core.Settings.WindowMode;
 
@@ -42,6 +43,7 @@ public partial class SettingsService : Node
     {
         Current = Load();
         Apply(Current, previous: null);
+        UiTheme.TrackWindow(GetTree().Root);
     }
 
     public void Update(Func<GameSettings, GameSettings> change)
@@ -91,6 +93,10 @@ public partial class SettingsService : Node
     private static void Apply(GameSettings settings, GameSettings? previous)
     {
         TranslationServer.SetLocale(settings.Locale);
+        if (previous is null || previous.Locale != settings.Locale)
+        {
+            UiTheme.Apply(Locales.Resolve(settings.Locale));
+        }
 
         var master = AudioServer.GetBusIndex("Master");
         AudioServer.SetBusMute(master, settings.MasterVolume <= 0.001f);

@@ -1,0 +1,9 @@
+[gd_resource type="Theme" load_steps=1 format=3]
+
+[resource]
+resource_name = "720p and below: keep small text at 16 physical px (Arabic)"
+CreditDetail/font_sizes/font_size = 27
+CreditSource/font_sizes/font_size = 24
+HintKey/font_sizes/font_size = 21
+HintLabel/font_sizes/font_size = 27
+TooltipLabel/font_sizes/font_size = 27

@@ -1,47 +1,210 @@
+using System;
+using System.Collections.Generic;
 using Concessionaire.Core.Localization;
 using Godot;
 
 namespace Concessionaire.Game.Ui;
 
 /// <summary>
-/// Locale-aware adjustments to the shared theme. Latin display text uses Cormorant SC with
-/// wide tracking; tracking would break Arabic joining, so Arabic locales switch the display
-/// styles to Amiri Bold instead. Body text never changes: Amiri is a fallback of Garamond.
+/// Builds the shared UI theme from layers and installs it as the project theme:
+/// <list type="number">
+/// <item><c>ui/theme.tres</c>: type variations and structure.</item>
+/// <item><c>ui/textures/brush_set.tres</c>: every brush and card texture.</item>
+/// <item><c>ui/themes/stage_act{1,2,3}.tres</c>: colours, styles and motion timings per act.</item>
+/// <item><c>ui/themes/locale_{en,fr,ar}.tres</c>: fonts, sizes and line metrics per language.</item>
+/// <item><c>ui/themes/maze_{latin,arabic}.tres</c>: Act III only, drops Besley and Ruq'ah.</item>
+/// <item><c>ui/themes/compact_{latin,arabic}.tres</c>: windows 800 px tall or less.</item>
+/// </list>
+/// Later layers override earlier ones. Anything that reads the theme should listen to
+/// <see cref="Changed"/> or <c>NotificationThemeChanged</c>.
 /// </summary>
 public static class UiTheme
 {
-    private static readonly string[] DisplayStyles = ["MenuItem", "PanelHeader", "PanelButton", "HintKey", "SectionLabel"];
+    /// <summary>Windows this tall or shorter load the compact size layer.</summary>
+    public const int CompactHeight = 800;
 
-    private static readonly Font LatinDisplay = GD.Load<Font>("res://ui/fonts/menu_latin.tres");
-    private static readonly Font ArabicDisplay = GD.Load<Font>("res://ui/fonts/menu_arabic.tres");
+    private const string BrushSetPath = "res://ui/textures/brush_set.tres";
+
+    private static readonly string[] TrimmedTypes = ["MenuItem", "PanelButton", "PanelHeader", "Button"];
+    private static readonly Dictionary<string, Theme> Layers = [];
+    private static Theme? _pristine;
+
+    public static event Action? Changed;
+
+    public static UiStage Stage { get; private set; } = UiStage.Act1;
+
+    public static Locale Locale { get; private set; } = Locales.Default;
+
+    public static bool Compact { get; private set; }
+
+    /// <summary>Wipes become short fades and nothing squashes.</summary>
+    public static bool ReducedMotion { get; set; }
+
+    /// <summary>Turns off the Act III flicker and the Act II stutter.</summary>
+    public static bool SteadyInterface { get; set; }
 
     public static Theme Shared => ThemeDB.GetProjectTheme();
 
-    public static bool UsesArabicScript(Locale locale) => locale.Code.StartsWith("ar", System.StringComparison.Ordinal);
+    public static bool IsArabic => UsesArabicScript(Locale);
 
-    public static void ApplyLocale(Locale locale)
+    public static bool UsesArabicScript(Locale locale)
     {
-        var theme = Shared;
-        var arabic = UsesArabicScript(locale);
-        foreach (var style in DisplayStyles)
-        {
-            theme.SetFont("font", style, arabic ? ArabicDisplay : LatinDisplay);
-        }
-
-        // Amiri's Arabic sits larger on the line than Cormorant's small caps; even them out.
-        theme.SetFontSize("font_size", "MenuItem", arabic ? 44 : 46);
-        theme.SetFontSize("font_size", "PanelHeader", arabic ? 42 : 48);
-        theme.SetFontSize("font_size", "PanelButton", arabic ? 30 : 30);
-        theme.SetFontSize("font_size", "SectionLabel", arabic ? 26 : 26);
+        ArgumentNullException.ThrowIfNull(locale);
+        return locale.Code.StartsWith("ar", StringComparison.Ordinal);
     }
 
-    public static ColorRect GoldRule(float width, float alpha = 0.85f)
+    public static void Apply(Locale locale)
     {
-        return new ColorRect
+        ArgumentNullException.ThrowIfNull(locale);
+        Locale = locale;
+        Compose();
+    }
+
+    public static void SetStage(UiStage stage)
+    {
+        if (stage != Stage)
         {
-            Color = new Color(UiPalette.Gold, alpha),
-            CustomMinimumSize = new Vector2(width, 2),
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-        };
+            Stage = stage;
+            Compose();
+        }
+    }
+
+    /// <summary>Follows a window's height to switch the compact layer on and off.</summary>
+    public static void TrackWindow(Window window)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        void Update()
+        {
+            var compact = window.Size.Y <= CompactHeight;
+            if (compact != Compact)
+            {
+                Compact = compact;
+                Compose();
+            }
+        }
+
+        window.SizeChanged += Update;
+        Update();
+    }
+
+    public static Color Palette(string name) => Shared.GetColor(name, "Palette");
+
+    public static int Constant(string name, string type) => Shared.GetConstant(name, type);
+
+    /// <summary>The brush texture for this act, or null in Act III where the ground is a flat fill.</summary>
+    public static Texture2D? BrushTexture(BrushRole role, bool rtl)
+    {
+        var name = $"act{(int)Stage}_{RoleName(role)}{(rtl ? "_rtl" : string.Empty)}";
+        var theme = Shared;
+        return Constant("flat", "Brush") == 0 && theme.HasIcon(name, "BrushSet") ? theme.GetIcon(name, "BrushSet") : null;
+    }
+
+    /// <summary>The flat colour used for a brush in Act III.</summary>
+    public static Color FlatBrushColor(BrushRole role) => role == BrushRole.OnDark ? Palette("text") : Palette("accent");
+
+    public static Texture2D Icon(string name) => Shared.GetIcon(name, "BrushSet");
+
+    /// <summary>A card overlay for this act (Act II soot), or null.</summary>
+    public static Texture2D? CardOverlay(bool rtl) =>
+        Constant("card_overlay", "Palette") != 0 ? Icon($"act{(int)Stage}_card_overlay{(rtl ? "_rtl" : string.Empty)}") : null;
+
+    private static string RoleName(BrushRole role) => role switch
+    {
+        BrushRole.OnDark => "on_dark",
+        BrushRole.OnCard => "on_card",
+        _ => "tag",
+    };
+
+    private static void Compose()
+    {
+        var shared = Shared;
+        _pristine ??= (Theme)shared.Duplicate();
+        var arabic = UsesArabicScript(Locale);
+        var script = arabic ? "arabic" : "latin";
+
+        var theme = (Theme)_pristine.Duplicate();
+        theme.MergeWith(Layer(BrushSetPath));
+        theme.MergeWith(Layer($"res://ui/themes/stage_act{(int)Stage}.tres"));
+        theme.MergeWith(Layer($"res://ui/themes/locale_{LocaleLayer(Locale)}.tres"));
+        if (Stage == UiStage.Act3)
+        {
+            theme.MergeWith(Layer($"res://ui/themes/maze_{script}.tres"));
+        }
+
+        if (Compact)
+        {
+            theme.MergeWith(Layer($"res://ui/themes/compact_{script}.tres"));
+        }
+
+        AddDerivedItems(theme);
+        shared.Clear();
+        shared.MergeWith(theme);
+        Changed?.Invoke();
+    }
+
+    private static string LocaleLayer(Locale locale)
+    {
+        var code = locale.Code;
+        return code.StartsWith("ar", StringComparison.Ordinal) ? "ar"
+            : code.StartsWith("fr", StringComparison.Ordinal) ? "fr"
+            : "en";
+    }
+
+    private static Theme Layer(string path)
+    {
+        if (!Layers.TryGetValue(path, out var theme))
+        {
+            theme = GD.Load<Theme>(path);
+            Layers[path] = theme;
+        }
+
+        return theme;
+    }
+
+    private static void AddDerivedItems(Theme theme)
+    {
+        // Line metrics: trim the display faces' line boxes to the type scale's line heights,
+        // centred on the letters (Ruq'ah's tall ascent and deep descent would otherwise set
+        // the rhythm, and set it low).
+        foreach (var type in TrimmedTypes)
+        {
+            var ascent = theme.GetConstant("ascent_adjust", type);
+            var descent = theme.GetConstant("descent_adjust", type);
+            if (ascent != 0 || descent != 0)
+            {
+                // Copy the role's variation rather than wrapping it: a FontVariation over a
+                // FontVariation drops the inner one's weight and features.
+                var font = theme.GetFont("font", type);
+                var trimmed = font is FontVariation variation
+                    ? (FontVariation)variation.Duplicate()
+                    : new FontVariation { BaseFont = font };
+                trimmed.SpacingTop = ascent;
+                trimmed.SpacingBottom = descent;
+                theme.SetFont("font", type, trimmed);
+            }
+        }
+
+        // Card stock: a die-cut tile, or a flat fill in the maze.
+        var margin = theme.GetConstant("card_margin", "BrushSet");
+        StyleBox card = theme.GetConstant("card_textured", "Palette") != 0
+            ? new StyleBoxTexture
+            {
+                Texture = theme.GetIcon("card_stock", "BrushSet"),
+                TextureMarginLeft = margin,
+                TextureMarginTop = margin,
+                TextureMarginRight = margin,
+                TextureMarginBottom = margin,
+                AxisStretchHorizontal = StyleBoxTexture.AxisStretchMode.Tile,
+                AxisStretchVertical = StyleBoxTexture.AxisStretchMode.Tile,
+            }
+            : new StyleBoxFlat { BgColor = theme.GetColor("card", "Palette") };
+        card.ContentMarginLeft = card.ContentMarginRight = 14;
+        card.ContentMarginTop = card.ContentMarginBottom = 14;
+        theme.SetStylebox("panel", "CardPanel", card);
+
+        var punch = theme.GetIcon("punch_hole", "BrushSet");
+        theme.SetIcon("grabber", "HSlider", punch);
+        theme.SetIcon("grabber_highlight", "HSlider", punch);
+        theme.SetIcon("grabber_disabled", "HSlider", punch);
     }
 }

@@ -2,7 +2,11 @@ using Godot;
 
 namespace Concessionaire.Game.Ui;
 
-/// <summary>Small "Enter Select · Esc Back" legend that follows the last-used device.</summary>
+/// <summary>
+/// The hint bar: key caps (cream painted tabs) each followed by a verb, 30 px between pairs.
+/// Key names stay Latin in every language. Gamepad glyphs replace the key caps when a pad
+/// was the last device used.
+/// </summary>
 public partial class InputHints : HBoxContainer
 {
     private Label _selectKey = null!;
@@ -12,14 +16,9 @@ public partial class InputHints : HBoxContainer
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        AddThemeConstantOverride("separation", 12);
-        _selectKey = Key();
-        AddChild(_selectKey);
-        AddChild(new Label { Text = "ui.hint.select", ThemeTypeVariation = "HintLabel" });
-        AddChild(new Control { CustomMinimumSize = new Vector2(26, 0), MouseFilter = MouseFilterEnum.Ignore });
-        _backKey = Key();
-        AddChild(_backKey);
-        AddChild(new Label { Text = "ui.hint.back", ThemeTypeVariation = "HintLabel" });
+        AddThemeConstantOverride("separation", 30);
+        _selectKey = Pair("ui.hint.select");
+        _backKey = Pair("ui.hint.back");
         Refresh();
     }
 
@@ -28,9 +27,9 @@ public partial class InputHints : HBoxContainer
         var pad = @event switch
         {
             InputEventJoypadButton => true,
-            InputEventJoypadMotion m => Mathf.Abs(m.AxisValue) > 0.4f ? true : _gamepad,
+            InputEventJoypadMotion m => Mathf.Abs(m.AxisValue) > 0.4f || _gamepad,
             InputEventKey or InputEventMouseButton => false,
-            InputEventMouseMotion mm => mm.Relative.LengthSquared() > 4f ? false : _gamepad,
+            InputEventMouseMotion mm => !(mm.Relative.LengthSquared() > 4f) && _gamepad,
             _ => _gamepad,
         };
         if (pad != _gamepad)
@@ -48,16 +47,33 @@ public partial class InputHints : HBoxContainer
         }
     }
 
-    private void Refresh()
+    private Label Pair(string verbKey)
     {
-        _selectKey.Text = _gamepad ? "A" : Tr("ui.key.enter");
-        _backKey.Text = _gamepad ? "B" : Tr("ui.key.esc");
+        var pair = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        pair.AddThemeConstantOverride("separation", 10);
+        AddChild(pair);
+        var key = new Label
+        {
+            ThemeTypeVariation = "HintKey",
+            AutoTranslateMode = AutoTranslateModeEnum.Disabled,
+            VerticalAlignment = VerticalAlignment.Center,
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            TextDirection = TextDirection.Ltr,
+        };
+        pair.AddChild(key);
+        pair.AddChild(new Label
+        {
+            Text = verbKey,
+            ThemeTypeVariation = "HintLabel",
+            VerticalAlignment = VerticalAlignment.Center,
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+        });
+        return key;
     }
 
-    private static Label Key() => new()
+    private void Refresh()
     {
-        ThemeTypeVariation = "HintKey",
-        AutoTranslateMode = AutoTranslateModeEnum.Disabled,
-        VerticalAlignment = VerticalAlignment.Center,
-    };
+        _selectKey.Text = _gamepad ? "A" : Tr("ui.key.enter").ToUpperInvariant();
+        _backKey.Text = _gamepad ? "B" : Tr("ui.key.esc").ToUpperInvariant();
+    }
 }

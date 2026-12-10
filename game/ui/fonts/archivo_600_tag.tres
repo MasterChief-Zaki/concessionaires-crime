@@ -1,0 +1,19 @@
+[gd_resource type="FontVariation" load_steps=4 format=3]
+
+[ext_resource type="FontFile" path="res://fonts/archivo/Archivo-Variable.ttf" id="1_archivo"]
+[ext_resource type="FontFile" path="res://fonts/noto_naskh_arabic/CC-NaskhUI.ttf" id="2_naskh_ui"]
+
+[sub_resource type="FontVariation" id="fallback"]
+base_font = ExtResource("2_naskh_ui")
+variation_opentype = {
+2003265652: 600
+}
+
+[resource]
+resource_name = "Archivo 600 width 92 + Naskh 1.12x"
+base_font = ExtResource("1_archivo")
+fallbacks = Array[Font]([SubResource("fallback")])
+variation_opentype = {
+2003265652: 600,
+2003072104: 92
+}

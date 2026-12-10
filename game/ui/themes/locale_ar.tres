@@ -1,0 +1,76 @@
+[gd_resource type="Theme" load_steps=9 format=3]
+
+[ext_resource type="FontVariation" path="res://ui/fonts/naskh_500.tres" id="1_naskh_500"]
+[ext_resource type="FontVariation" path="res://ui/fonts/ruqaa_700.tres" id="2_ruqaa_700"]
+[ext_resource type="FontFile" path="res://fonts/rakkas/Rakkas-Regular.ttf" id="3_Rakkas-Regular"]
+[ext_resource type="FontVariation" path="res://ui/fonts/naskh_600_tnum.tres" id="4_naskh_600_tnum"]
+[ext_resource type="FontVariation" path="res://ui/fonts/naskh_600.tres" id="5_naskh_600"]
+[ext_resource type="FontVariation" path="res://ui/fonts/archivo_700_key.tres" id="6_archivo_700_key"]
+[ext_resource type="FontVariation" path="res://ui/fonts/archivo_600.tres" id="7_archivo_600"]
+[ext_resource type="FontVariation" path="res://ui/fonts/archivo_500.tres" id="8_archivo_500"]
+
+[resource]
+resource_name = "Locale ar_EG: fonts and sizes (Arabic sized up: Naskh 1.12x, Ruq'ah 1.15x, Rakkas 1.2x)"
+default_font = ExtResource("1_naskh_500")
+default_font_size = 26
+BodyText/constants/line_spacing = 0
+BodyText/font_sizes/font_size = 29
+BodyText/fonts/font = ExtResource("1_naskh_500")
+Button/constants/ascent_adjust = -12
+Button/constants/descent_adjust = 0
+Button/font_sizes/font_size = 30
+Button/fonts/font = ExtResource("2_ruqaa_700")
+CreditDetail/constants/line_spacing = 0
+CreditDetail/font_sizes/font_size = 22
+CreditDetail/fonts/font = ExtResource("1_naskh_500")
+CreditName/font_sizes/font_size = 26
+CreditName/fonts/font = ExtResource("5_naskh_600")
+CreditNameLatin/font_sizes/font_size = 24
+CreditNameLatin/fonts/font = ExtResource("7_archivo_600")
+CreditSource/font_sizes/font_size = 20
+CreditSource/fonts/font = ExtResource("8_archivo_500")
+HintKey/font_sizes/font_size = 17
+HintKey/fonts/font = ExtResource("6_archivo_700_key")
+HintLabel/font_sizes/font_size = 22
+HintLabel/fonts/font = ExtResource("1_naskh_500")
+Label/constants/line_spacing = 0
+Label/font_sizes/font_size = 26
+Label/fonts/font = ExtResource("1_naskh_500")
+MenuItem/constants/ascent_adjust = -16
+MenuItem/constants/descent_adjust = 5
+MenuItem/constants/row_height = 74
+MenuItem/font_sizes/font_size = 50
+MenuItem/fonts/font = ExtResource("2_ruqaa_700")
+OptionChoice/font_sizes/font_size = 26
+OptionChoice/fonts/font = ExtResource("5_naskh_600")
+OptionLabel/font_sizes/font_size = 26
+OptionLabel/fonts/font = ExtResource("1_naskh_500")
+OptionRow/constants/row_height = 58
+OptionRow/font_sizes/font_size = 26
+OptionRow/fonts/font = ExtResource("1_naskh_500")
+OptionValue/font_sizes/font_size = 26
+OptionValue/fonts/font = ExtResource("4_naskh_600_tnum")
+PanelButton/constants/ascent_adjust = -12
+PanelButton/constants/descent_adjust = 0
+PanelButton/font_sizes/font_size = 30
+PanelButton/fonts/font = ExtResource("2_ruqaa_700")
+PanelHeader/constants/ascent_adjust = -17
+PanelHeader/constants/descent_adjust = 0
+PanelHeader/font_sizes/font_size = 40
+PanelHeader/fonts/font = ExtResource("2_ruqaa_700")
+SectionLabel/font_sizes/font_size = 30
+SectionLabel/fonts/font = ExtResource("2_ruqaa_700")
+Subtitle/font_sizes/font_size = 32
+Subtitle/fonts/font = ExtResource("5_naskh_600")
+Tag/font_sizes/font_size = 34
+Tag/fonts/font = ExtResource("2_ruqaa_700")
+TitleArabic/constants/first_word_size = 112
+TitleArabic/constants/word_gap = 34
+TitleArabic/font_sizes/font_size = 190
+TitleArabic/fonts/font = ExtResource("3_Rakkas-Regular")
+TitleLarge/font_sizes/font_size = 190
+TitleLarge/fonts/font = ExtResource("3_Rakkas-Regular")
+TitleSmall/font_sizes/font_size = 112
+TitleSmall/fonts/font = ExtResource("3_Rakkas-Regular")
+TooltipLabel/font_sizes/font_size = 22
+TooltipLabel/fonts/font = ExtResource("1_naskh_500")
