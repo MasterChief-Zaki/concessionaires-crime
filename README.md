@@ -93,7 +93,7 @@ Warnings are treated as errors.
 
 - Third-party art (textures and character base meshes, mostly CC0) is listed in [game/art/ASSET_CREDITS.md](game/art/ASSET_CREDITS.md).
 - Fonts are under their own SIL Open Font License; see the folders in `game/fonts/`.
-- The menu music, `game/audio/main_menu/dark_oud.mp3`, has no confirmed licence yet.
+- The menu music, `game/audio/main_menu/dark_oud.mp3` ("DarkOud"), is the team's own work and is covered by the project licence.
 
 ## Licence
 
