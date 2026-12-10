@@ -1,0 +1,13 @@
+{
+  // Copy to speech.json next to llm.json (user://speech.json or next to the game executable).
+  // Never commit speech.json, and never put a key in it: name the environment variable that holds the key.
+  // provider: "azure", "piper" or "none" (subtitles only). Voices per character are in game/content/voice/cast.json.
+  // Azure: region of your Speech resource, and apiKeyEnv naming the variable with its key.
+  // Piper: piperExe and piperVoicesDir (holding <voiceName>.onnx files); Piper voices need their own cast entries.
+  "provider": "azure",
+  "region": "westeurope",
+  "apiKeyEnv": "CONCESSIONAIRE_AZURE_SPEECH_KEY",
+  "piperExe": null,
+  "piperVoicesDir": null,
+  "timeoutSeconds": 20
+}

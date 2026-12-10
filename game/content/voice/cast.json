@@ -1,0 +1,77 @@
+{
+  "provisional": true,
+  "note": "Proposed casting (plan decision D4), pending the user's choice of provider (D1) and per-character voices. Provider and voice are data: edit this file to recast. Check every name against the provider's live voice list before rendering.",
+  "speakers": {
+    "gamal": {
+      "en_GB": { "provider": "azure", "voiceName": "en-GB-RyanNeural" },
+      "ar_EG": { "provider": "azure", "voiceName": "ar-EG-ShakirNeural", "rate": 0.95, "pitchSemitones": -1 },
+      "fr": { "provider": "azure", "voiceName": "fr-FR-HenriNeural" }
+    },
+    "samir": {
+      "en_GB": { "provider": "azure", "voiceName": "en-GB-OliverNeural" },
+      "ar_EG": { "provider": "azure", "voiceName": "ar-EG-ShakirNeural", "rate": 1.05, "pitchSemitones": 1.5 },
+      "fr": { "provider": "azure", "voiceName": "fr-FR-ClaudeNeural" }
+    },
+    "nawal": {
+      "en_GB": { "provider": "azure", "voiceName": "en-GB-SoniaNeural" },
+      "ar_EG": { "provider": "azure", "voiceName": "ar-EG-SalmaNeural" },
+      "fr": { "provider": "azure", "voiceName": "fr-FR-DeniseNeural" }
+    },
+    "fouad": {
+      "en_GB": { "provider": "azure", "voiceName": "en-GB-ThomasNeural" },
+      "ar_EG": { "provider": "azure", "voiceName": "ar-EG-ShakirNeural", "rate": 0.9, "pitchSemitones": -3 },
+      "fr": { "provider": "azure", "voiceName": "fr-FR-AlainNeural" }
+    },
+    "yassin": {
+      "en_GB": { "provider": "azure", "voiceName": "en-GB-ElliotNeural" },
+      "ar_EG": { "provider": "azure", "voiceName": "ar-EG-ShakirNeural", "pitchSemitones": 0.5 },
+      "fr": { "provider": "azure", "voiceName": "fr-FR-JeromeNeural" }
+    },
+    "metwally": {
+      "en_GB": { "provider": "azure", "voiceName": "en-GB-NoahNeural" },
+      "ar_EG": { "provider": "azure", "voiceName": "ar-EG-ShakirNeural", "rate": 0.9, "pitchSemitones": -2 },
+      "fr": { "provider": "azure", "voiceName": "fr-FR-YvesNeural" }
+    },
+    "door_guest": {
+      "en_GB": { "provider": "azure", "voiceName": "en-GB-EthanNeural" },
+      "ar_EG": { "provider": "azure", "voiceName": "ar-EG-ShakirNeural", "rate": 1.1, "pitchSemitones": -0.5 },
+      "fr": { "provider": "azure", "voiceName": "fr-FR-MauriceNeural" }
+    },
+    "filler_m": {
+      "en_GB": { "provider": "azure", "voiceName": "en-GB-AlfieNeural" },
+      "ar_EG": { "provider": "azure", "voiceName": "ar-EG-ShakirNeural", "pitchSemitones": 2.5 },
+      "fr": { "provider": "azure", "voiceName": "fr-FR-AlainNeural", "pitchSemitones": 2 }
+    },
+    "filler_f": {
+      "en_GB": { "provider": "azure", "voiceName": "en-GB-HollieNeural" },
+      "ar_EG": { "provider": "azure", "voiceName": "ar-EG-SalmaNeural", "pitchSemitones": 1 },
+      "fr": { "provider": "azure", "voiceName": "fr-FR-CoralieNeural" }
+    },
+    "elegant_lady": {
+      "en_GB": { "provider": "azure", "voiceName": "en-GB-LibbyNeural" },
+      "ar_EG": { "provider": "azure", "voiceName": "ar-EG-SalmaNeural", "pitchSemitones": -1 },
+      "fr": { "provider": "azure", "voiceName": "fr-FR-BrigitteNeural" }
+    },
+    "nadia": {
+      "en_GB": { "provider": "azure", "voiceName": "en-GB-BellaNeural" },
+      "ar_EG": { "provider": "azure", "voiceName": "ar-EG-SalmaNeural", "pitchSemitones": 1 },
+      "fr": { "provider": "azure", "voiceName": "fr-FR-JosephineNeural" }
+    }
+  },
+  "speakerMap": {
+    "agent:A": "gamal",
+    "agent:B": "samir",
+    "static:S1": "fouad",
+    "static:S2": "yassin",
+    "static:S3": "nawal",
+    "scripted:elegant_lady": "elegant_lady",
+    "scripted:metwally": "metwally",
+    "scripted:door_guest": "door_guest",
+    "scripted:nadia": "nadia",
+    "filler:g1_guest": "filler_m",
+    "filler:g2_guest": "filler_m",
+    "filler:g3_guest": "filler_f",
+    "filler:hall_guest": "filler_f",
+    "filler:*": "filler_m"
+  }
+}
