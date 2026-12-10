@@ -419,18 +419,20 @@ def main() -> None:
     ]
     body = g.out + u.out + legend(1000, 1170)
     notes = [
-        '<g transform="translate(1000,1600)" font-size="11" fill="#2a211a">',
+        '<g transform="translate(1000,1625)" font-size="11" fill="#2a211a">',
         '<text x="0" y="0" font-size="13" font-weight="bold">Design notes</text>',
     ]
     lines = [
         "Hub and spokes: every public room opens off the hall.",
-        "Ground floor: library and the future rooms; upstairs:",
-        "the patriarch's office, private, two floors from the street.",
+        "Proposal to confirm: library downstairs; office upstairs,",
+        "private, overlooking the hall through a mashrabiya screen.",
+        "Uses of future rooms are proposals, not story facts.",
         "Loops: the U gallery and both stair returns; the library",
         "jib door and the office's secretary door close loops later.",
         "Prologue: dinner in the hall. The waitress enters from",
         "the servery (red), works the 4 tables and the buffet,",
-        "and goes up only when the rope at the stair foot drops.",
+        "and goes up only when the rope at the stair foot drops;",
+        "the prologue ends at the stair heads (PrologueExit).",
         "Green rings: overhearing zones, one per group.",
         "Servants keep to the east corridor, servery, back stair.",
         "Locked doors (red) are the chapter gates.",

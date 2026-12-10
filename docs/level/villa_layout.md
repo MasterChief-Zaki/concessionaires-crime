@@ -2,8 +2,8 @@
 
 ![Floor plans](villa_plan.svg)
 
-The Sabri villa stands on the Nile side of Zamalek. The street is to the south and the river
-to the north, beyond a terrace and a sloping garden. The house is a 1920s Italianate villa
+The Sabri villa stands on the Nile side of Zamalek. In this layout the street is to the south
+and the river to the north, beyond a terrace and a sloping garden. The house is a 1920s Italianate villa
 with Cairene craft inside: mashrabiya, carved and painted wood, geometric tile and brass.
 Its plan is the old Cairene *qa'a* set into a European villa: a tall, top-lit central hall
 with every public room opening off it.
@@ -21,14 +21,21 @@ the landing, the corridors and the back stair meet without steps.
 | Ground (+0.00) | Grand hall (13.0 x 18.0 m, 9.0 m high) with its service lobby; library (10.5 x 9.0 m, 5.0 m high) | Vestibule, cloakroom, porter; salon; dining room; smoking room; garden room; servery, service corridor, pantry, kitchen, back stairs, service entrance; terrace and garden |
 | Upper (+5.40) | U gallery round the hall's void; west landing and bedroom corridor (3.4 m); office (6.5 x 5.7 m, 4.2 m high) | Secretary's room; master bedroom and dressing room; east corridor and guest bedrooms; sitting landing over the vestibule |
 
+The uses given to future rooms (smoking room, garden room, secretary's room, master bedroom and
+so on) are proposals that suit a house of this kind and size. They are not story facts; rename
+them freely once the story needs those rooms.
+
 ### Why the office is upstairs and the library downstairs
+
+**Proposal to confirm.** This placement is a level-design proposal, not a story decision.
 
 - **Office upstairs.** The concessionaire's study is the most private room in the house. Upstairs it sits two floors from the street, past the family's own landing.
   - Its Nile window is raised a storey, over the terrace trees, so it has the best view in the house.
-  - It is reached only by the main stair and the gallery, which is a stage the whole hall can watch. That is the point of the prologue: the player has to earn the stair.
-  - A secretary's room (future) adjoins it. It is the second way in a story can use.
+  - It is reached only by the main stair and the gallery, which is a stage the whole hall can watch. The prologue ends at the head of that stair.
+  - A mashrabiya-screened inner window looks from the office down into the hall's west gallery, so someone in the office can watch the hall unseen.
+  - A secretary's room (future, proposed) adjoins it. It is a second way in, if the story wants one.
 - **Library downstairs.** A 1920s library was a public room: guests at a reception were shown into it. It stays on the hall's west cross axis, visible through its open double door, and is the natural place for the villa's antiquities and maps.
-- **Below the office.** The ground-floor room is now a future smoking room, with the library's old inner door and a terrace door. The garden room keeps the library's hidden jib door.
+- **Below the office.** The ground-floor room is a future smoking room (proposed use), with a door from the library and one from the hall. The proposed garden room is reached by the library's hidden jib door.
 
 ## How the spaces connect
 
@@ -47,6 +54,7 @@ the landing, the corridors and the back stair meet without steps.
   - The front door looks straight up the stair to the Nile window.
   - The service door looks across the foot of the stair.
   - From the galleries you can see the whole hall floor. NPCs can be watched from above, and can watch the player.
+  - The office's mashrabiya screen overlooks the west gallery and the stair head.
 - **Lockable doors as gates.** Every door between streaming cells can be locked.
   - Open now: the hall to the library, the hall to the service lobby, the gallery to the landing, and the landing to the office.
   - Locked now: everything else. These are the chapter gates.
@@ -62,9 +70,10 @@ The prologue is a dinner reception in the grand hall. The player is a waitress c
 - **Overhearing zones.** Each group has an `Area3D` overhearing zone, `OverhearZone_group1` to `_group5`, with a radius of 2.4 m. Neighbouring zones overlap by under a metre between tables. A game script decides which conversation wins when she stands in two at once.
 - **Filler NPCs.** Fillers (`FillerSpot_*`) sit in the lounge nook and stand along the colonnades and against the walls, out of the walking lines.
 - **Clearance.**
-  - The aisles she walks are at least 1.2 m wide everywhere: 1.6 m between the table columns, 1.6 m between the table rows, and the 3 m side aisles.
+  - The aisles she walks are at least 1.2 m wide everywhere: about 2.3 m between the two table columns and between the two table rows (chair backs to chair backs), 2.8 m in the west aisle and 2.3 m in front of the buffet.
   - The suitcases, luggage cart and lounge furniture stay in the narthex corners, away from her routes.
 - **Stair gate.** A velvet rope on brass stanchions across the foot of the stair is `PrologueStairGate`, a `StaticBody3D` on collision layer 2. The navmesh ignores that layer, so NPCs can still path upstairs. The prologue script frees or disables it once everything has been overheard, and she goes upstairs.
+- **Exit.** `PrologueExit` is an `Area3D` with a box at the head of each return flight, where the stair meets the gallery at +5.40. The prologue ends when she enters it.
 
 No dialogue or story objects are placed; the markers only say where people can be.
 
@@ -79,5 +88,30 @@ No dialogue or story objects are placed; the markers only say where people can b
 ## Heights and clearances
 
 - **Hall.** The hall is 9.0 m to the coffered ceiling, with an octagonal lantern rising above it. The aisles and narthex are groin-vaulted (crown at 4.75 m) under the gallery floor at +5.40.
-- **Main stair.** 32 risers of 168.75 mm and 300 mm treads, in two runs of 16 split at the landing at +2.70. The centre flight is 3.9 m wide and the return flights 1.35 m.
+- **Main stair.** 32 risers of 168.75 mm and 300 mm treads, in two runs of 16 split at the landing at +2.70. The centre flight is 3.6 m wide and the return flights 1.3 m. Collision is a ramp under each flight.
 - **Doors.** 1.8 m double doors to the library, salon and dining room; 1.1 m to 1.4 m single and swing doors elsewhere; every built doorway is at least 2.6 m high.
+
+## Navigation and route checks
+
+- **Navmesh.** One `NavigationRegion3D` in `villa.tscn` covers both floors and the stair. It is baked headless from static colliders on layer 1 (agent radius 0.3 m, height 1.75 m, climb 0.3 m, slope 45 degrees):
+  `godot --headless --path game --script res://levels/villa/tools/bake_navmesh.gd`
+- **Route check.** `godot --headless --path game res://levels/villa/tools/nav_check.tscn` paths from `PlayerStart_prologue` to every standing `NpcSpot_*` and `Entry_*` marker. Seated spots (`metadata/seated`) sit inside chair collision and are skipped.
+- **Walked route.** `villa_walkthrough.tscn` with `-- --tour --spawn=PlayerStart_prologue` walks the dev controller through every built doorway and up the stair, and prints frame times.
+
+## Lighting budget
+
+- Real-time lights for now: about 25 in the hall, 14 in the library, 8 in the office and 6 on the landing. Each room has two shadow casters. Most fixtures are emissive props with no light of their own; their neighbours light them.
+- Static room geometry is imported with UV2 and set to baked lighting, ready for a `LightmapGI` bake. None is baked yet.
+
+## Placeholders and open questions
+
+No story text or story objects are placed. Where text or a story object would go there is a red
+`[PLACEHOLDER ...]` on the texture or a blank surface, and a `Placeholder_*` marker (group
+`Placeholders`) whose `needs` metadata says what is missing.
+
+- Framed maps in the office and the map table in the library: titles, legends and place names.
+- The safe: maker's name and monogram.
+- The ledger on the office desk: blank ruled pages.
+- Book and ledger spines: blank by design.
+- Vitrines and the library wall case: empty, for antiquities chosen with the story.
+- Open question: confirm the office upstairs and the library downstairs, and the uses of the future rooms.
