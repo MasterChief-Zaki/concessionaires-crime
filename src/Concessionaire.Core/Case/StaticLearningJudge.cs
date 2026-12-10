@@ -1,0 +1,139 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Concessionaire.Core.Localization;
+
+namespace Concessionaire.Core.Case;
+
+/// <summary>
+/// Judges answers with no model, against authored <see cref="StaticJudgeContent"/>. An answer in any shipped language
+/// is folded by <see cref="AnswerText"/> and matched against each idea's concept groups:
+/// <list type="bullet">
+/// <item>correct when every required group is hit (an answer copied from the prop text is at most partial);</item>
+/// <item>misconception when a listed misconception is hit, when nothing is, or when the answer only repeats the question;</item>
+/// <item>partial otherwise: some groups are hit, such as the bare term without the reasoning.</item>
+/// </list>
+/// Feedback and hints follow the same escalation as <see cref="LearningEvaluator"/>: the hint is at the level the slot
+/// reaches after the verdict, and only level 3 comes close to the answer.
+/// </summary>
+public sealed class StaticLearningJudge : ILearningJudge
+{
+    private readonly StaticJudgeContent _content;
+
+    public StaticLearningJudge(StaticJudgeContent content)
+    {
+        _content = content ?? throw new ArgumentNullException(nameof(content));
+    }
+
+    public Task<Verdict> JudgeAsync(
+        TopicIdea idea,
+        PuzzleContent puzzle,
+        string answer,
+        PuzzleVersion version,
+        int currentHintLevel,
+        string locale,
+        CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(idea);
+        ArgumentNullException.ThrowIfNull(puzzle);
+        ThrowIfRejected(answer, nameof(answer));
+        ct.ThrowIfCancellationRequested();
+        var judge = _content.For(idea.Id)
+            ?? throw new ArgumentException($"There is no authored judge for idea '{idea.Id}'.", nameof(idea));
+
+        var kind = Classify(judge, puzzle, answer);
+        var level = SlotProgress.NextHintLevel(version, currentHintLevel, kind);
+        var feedback = kind switch
+        {
+            VerdictKind.Correct => judge.Feedback.Correct,
+            VerdictKind.Partial => judge.Feedback.Partial,
+            _ => judge.Feedback.Misconception,
+        };
+        var hint = kind == VerdictKind.Correct || level == 0 ? null : In(judge.Hints[level - 1], locale);
+        return Task.FromResult(new Verdict(kind, In(feedback, locale), hint));
+    }
+
+    public Task<AccusationVerdict> JudgeAccusationAsync(
+        GeneratedCase c,
+        IReadOnlyCollection<string> suspectIds,
+        IReadOnlyList<string> revealedEvidenceText,
+        string accusedId,
+        string explanation,
+        IReadOnlyDictionary<string, string>? displayNames,
+        CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(c);
+        ArgumentNullException.ThrowIfNull(suspectIds);
+        ArgumentNullException.ThrowIfNull(revealedEvidenceText);
+        ArgumentException.ThrowIfNullOrWhiteSpace(accusedId);
+        if (!suspectIds.Contains(accusedId, StringComparer.Ordinal))
+        {
+            throw new ArgumentException($"'{accusedId}' is not one of the case's suspects.", nameof(accusedId));
+        }
+
+        ThrowIfRejected(explanation, nameof(explanation));
+        ct.ThrowIfCancellationRequested();
+        var accusation = _content.Accusation;
+        if (accusation.KillerId != c.KillerId)
+        {
+            throw new InvalidOperationException($"The judge was written for killer '{accusation.KillerId}', not '{c.KillerId}'.");
+        }
+
+        var killerCorrect = string.Equals(accusedId, c.KillerId, StringComparison.Ordinal);
+        var normalised = AnswerText.Normalise(explanation);
+        var hits = accusation.Groups.Count(g => g.IsHitBy(normalised));
+        var sound = killerCorrect && hits >= accusation.MinGroups;
+        var feedback = !killerCorrect ? accusation.Feedback.WrongSuspect
+            : sound ? accusation.Feedback.Solved
+            : accusation.Feedback.WeakReasoning;
+        return Task.FromResult(new AccusationVerdict(killerCorrect, sound, In(feedback, c.Locale)));
+    }
+
+    /// <summary>The verdict kind of <paramref name="answer"/> to <paramref name="puzzle"/> under <paramref name="judge"/>.</summary>
+    internal static VerdictKind Classify(SlotJudge judge, PuzzleContent puzzle, string answer)
+    {
+        var normalised = AnswerText.Normalise(answer);
+        var core = normalised.Trim();
+        if (core.Length == 0 || AnswerText.Normalise(puzzle.Question).Contains(normalised, StringComparison.Ordinal))
+        {
+            return VerdictKind.Misconception;
+        }
+
+        var hit = judge.Groups.Where(g => g.IsHitBy(normalised)).ToList();
+        var allRequired = judge.Groups.Where(g => g.Required).All(hit.Contains);
+        if (allRequired)
+        {
+            var copied = AnswerText.Normalise(puzzle.PropText).Contains(normalised, StringComparison.Ordinal);
+            return copied ? VerdictKind.Partial : VerdictKind.Correct;
+        }
+
+        if (judge.Misconceptions.Any(m => m.IsHitBy(normalised)))
+        {
+            return VerdictKind.Misconception;
+        }
+
+        return hit.Count > 0 ? VerdictKind.Partial : VerdictKind.Misconception;
+    }
+
+    /// <summary>The text for the locale: the exact shipped locale, else British English.</summary>
+    private static string In(IReadOnlyDictionary<string, string> text, string locale)
+    {
+        var code = Locales.Resolve(locale).Code;
+        return text.TryGetValue(code, out var value) && !string.IsNullOrWhiteSpace(value)
+            ? value
+            : text[Locales.Default.Code];
+    }
+
+    private static void ThrowIfRejected(string text, string paramName)
+    {
+        switch (LearningEvaluator.Precheck(text))
+        {
+            case AnswerRejection.Blank:
+                throw new ArgumentException("The text is blank.", paramName);
+            case AnswerRejection.TooLong:
+                throw new ArgumentException($"The text is longer than {LearningEvaluator.MaxAnswerLength} characters.", paramName);
+        }
+    }
+}
