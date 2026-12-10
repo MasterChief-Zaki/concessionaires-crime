@@ -1,10 +1,16 @@
-"""Nadia's hair and lace headband, after the reference sheet: dark brown, a voluminous curly updo
-with rolled curls round the face, a low bun at the nape, loose curls in front of the ears and a
-white lace headband. Built as sculpted volumes with a curl texture painted in 3D space.
+"""Nadia's hair and lace headband, after the reference sheet: dark brown with warm lights, a
+full curly updo swept back from the face in waves, rolled curls over the temples, a large bun
+of rolled curls low at the back, loose ringlets in front of the ears, and a white eyelet-lace
+band over the crown.
+
+Built as strand cards: ribbons carrying an alpha strand texture, laid in layers over an opaque
+under-cap so no scalp shows between them. Card UVs run along the strands (U), so a renderer
+that shades along the tangent (Godot's anisotropy) gives the hair its stretched highlight.
 Exec'd by build_nadia.py (needs nadia_lib, nadia_skin in globals)."""
 
-HAIR_TEX = 1024
-HEAD_C = Vector((0.0, -0.012, 1.53))
+from mathutils.bvhtree import BVHTree
+
+HAIR_C = Vector((0.0, -0.018, 1.525))  # centre the scalp is measured from
 rng_h = np.random.default_rng(1947)
 
 
@@ -12,11 +18,11 @@ def hairline_z(phi):
     """Hairline height by azimuth round the head (0 = centre front)."""
     a = abs(phi)
     return float(np.interp(a, [0, 0.45, 0.85, 1.25, 1.75, 2.05, 2.55, math.pi],
-                           [1.574, 1.566, 1.546, 1.538, 1.505, 1.445, 1.436, 1.434]))
+                           [1.566, 1.559, 1.543, 1.536, 1.505, 1.445, 1.436, 1.434]))
 
 
 def azimuth(co):
-    return math.atan2(co.x - HEAD_C.x, -(co.y - HEAD_C.y))
+    return math.atan2(co.x - HAIR_C.x, -(co.y - HAIR_C.y))
 
 
 def on_scalp(co, margin=0.0):
@@ -27,145 +33,444 @@ def on_scalp(co, margin=0.0):
     return co.z > hairline_z(azimuth(co)) + margin
 
 
-BUN_C = Vector((0.0, 0.052, 1.485))
+def direction(az, el):
+    return Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
 
 
-def tube(path, radius, sides=10, uv_len=0.03, twist=1.5):
-    """Tube along a list of points. UV u runs along the length (strands), v around."""
-    n = len(path)
-    verts, faces, uvs = [], [], []
+def angles(d):
+    return math.atan2(d.x, -d.y), math.asin(max(-1.0, min(1.0, d.z / d.length)))
+
+
+class Scalp:
+    """Scalp radius from HAIR_C by direction, sampled on an (azimuth, elevation) grid and smoothed
+    so the ears do not dent the hair. thickness() is the hair's volume above the scalp."""
+
+    NA, NE = 96, 48
+    EL0, EL1 = -1.0, 1.5708
+
+    def __init__(self, body):
+        bm = bmesh.new()
+        bm.from_mesh(body.data)
+        # Only the head and neck: rays must not reach the shoulders.
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().z < 1.33], context="FACES")
+        self.bvh = BVHTree.FromBMesh(bm)
+        bm.free()
+        R = np.zeros((self.NE, self.NA))
+        for j in range(self.NE):
+            el = self.EL0 + (self.EL1 - self.EL0) * j / (self.NE - 1)
+            for i in range(self.NA):
+                az = -math.pi + 2 * math.pi * i / self.NA
+                d = direction(az, el)
+                hit = self.bvh.ray_cast(HAIR_C + d * 0.3, -d)
+                R[j, i] = (hit[0] - HAIR_C).length if hit[0] is not None else 0.08
+        # Smooth: a few passes of a 3x3 box, wrapping round in azimuth.
+        for _ in range(4):
+            R = (np.roll(R, 1, 1) + R + np.roll(R, -1, 1)) / 3
+            R[1:-1] = (R[:-2] + R[1:-1] + R[2:]) / 3
+        self.R = R
+        self.hl = [self.hairline_el(-math.pi + 2 * math.pi * i / self.NA) for i in range(self.NA)]
+
+    def radius(self, az, el):
+        fi = ((az + math.pi) / (2 * math.pi) * self.NA) % self.NA
+        fj = min(max((el - self.EL0) / (self.EL1 - self.EL0) * (self.NE - 1), 0), self.NE - 1.001)
+        i0, j0 = int(fi), int(fj)
+        i1 = (i0 + 1) % self.NA
+        a, b = fi - i0, fj - j0
+        R = self.R
+        return ((R[j0, i0] * (1 - a) + R[j0, i1] * a) * (1 - b) + (R[j0 + 1, i0] * (1 - a) + R[j0 + 1, i1] * a) * b)
+
+    def thickness(self, az, el):
+        """Volume of hair above the scalp: full on top, puffed over the temples, close at the nape,
+        growing in from the hairline."""
+        a = abs(az)
+        hl = self.hl[int(((az + math.pi) / (2 * math.pi) * self.NA)) % self.NA] if hasattr(self, "hl") else -2.0
+        grow = 0.35 + 0.65 * smoothstep(hl, hl + 0.3, el)
+        top = 0.016 + 0.016 * smoothstep(0.15, 0.95, el)
+        temple = 0.022 * math.exp(-((a - 1.2) / 0.5) ** 2) * math.exp(-((el - 0.32) / 0.32) ** 2)
+        front = 0.012 * math.exp(-(a / 0.7) ** 2) * smoothstep(0.1, 0.5, el)
+        nape = smoothstep(-0.25, 0.25, el) if a > 1.9 else 1.0
+        return (top + temple + front) * (0.45 + 0.55 * nape) * grow
+
+    def point(self, d, h):
+        az, el = angles(d)
+        dn = d.normalized()
+        return HAIR_C + dn * (self.radius(az, el) + h * self.thickness(az, el))
+
+    def hairline_el(self, az):
+        """Elevation of the hairline at this azimuth (bisection on the smoothed scalp)."""
+        lo, hi = -0.9, 1.4
+        zt = hairline_z(az)
+        for _ in range(30):
+            mid = 0.5 * (lo + hi)
+            if (HAIR_C + direction(az, mid) * self.radius(az, mid)).z < zt:
+                lo = mid
+            else:
+                hi = mid
+        return 0.5 * (lo + hi)
+
+
+# ------------------------------------------------------------------ geometry builders
+class Cards:
+    def __init__(self):
+        self.verts, self.faces, self.uvs = [], [], []
+
+    def ribbon(self, pts, normals, width, u_scale=1 / 0.09, v0=0.0, v1=1.0, cross=True, u0=0.0):
+        """A strand card along pts. normals: the surface normal at each point (the card lies
+        across it). width(t). With `cross`, a shallow V across the width so the card keeps
+        some body when seen edge-on."""
+        n = len(pts)
+        acc = [0.0]
+        for i in range(1, n):
+            acc.append(acc[-1] + (pts[i] - pts[i - 1]).length)
+        cols = 3 if cross else 2
+        base = len(self.verts)
+        for i, p in enumerate(pts):
+            tan = (pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized()
+            side = tan.cross(normals[i]).normalized()
+            w = width(i / (n - 1))
+            if cross:
+                self.verts.extend([p - side * w * 0.5, p + normals[i] * w * 0.12, p + side * w * 0.5])
+            else:
+                self.verts.extend([p - side * w * 0.5, p + side * w * 0.5])
+        vs = [v0 + (v1 - v0) * c / (cols - 1) for c in range(cols)]
+        for i in range(n - 1):
+            for c in range(cols - 1):
+                a = base + i * cols + c
+                self.faces.append((a, a + 1, a + cols + 1, a + cols))
+                ua, ub = u0 + acc[i] * u_scale, u0 + acc[i + 1] * u_scale
+                self.uvs.append([(ua, vs[c]), (ua, vs[c + 1]), (ub, vs[c + 1]), (ub, vs[c])])
+
+    def obj(self, name):
+        return mesh_object(name, self.verts, self.faces, uvs=self.uvs)
+
+
+def frame_along(pts):
+    """Rotation-minimising normals along a path."""
+    n = len(pts)
+    tans = [(pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized() for i in range(n)]
+    nor = [tans[0].orthogonal().normalized()]
+    for i in range(1, n):
+        v = nor[-1] - tans[i] * nor[-1].dot(tans[i])
+        nor.append(v.normalized())
+    return tans, nor
+
+
+def roll_curl(cards, axis_pts, radius, turns_per_m, strands=5, width=0.016, phase=0.0, taper_ends=True):
+    """A rolled curl: several strand cards wound round a curved axis, like hair set on a roller."""
+    tans, nor = frame_along(axis_pts)
+    n = len(axis_pts)
     acc = [0.0]
     for i in range(1, n):
-        acc.append(acc[-1] + (path[i] - path[i - 1]).length)
-    prev = None
-    for k, p in enumerate(path):
-        tan = (path[min(k + 1, n - 1)] - path[max(k - 1, 0)]).normalized()
-        if prev is None:
-            prev = tan.orthogonal().normalized()
-        n1 = (prev - tan * prev.dot(tan)).normalized()
-        prev = n1
-        n2 = tan.cross(n1)
-        r = radius(k / (n - 1)) if callable(radius) else radius
-        for i in range(sides):
-            a = 2 * math.pi * i / sides
-            verts.append(p + (n1 * math.cos(a) + n2 * math.sin(a)) * r)
-    for k in range(n - 1):
-        for i in range(sides):
-            a0, b0 = k * sides + i, k * sides + (i + 1) % sides
-            faces.append((a0, b0, b0 + sides, a0 + sides))
-            u0, u1 = acc[k] / uv_len, acc[k + 1] / uv_len
-            v0, v1 = i / sides, (i + 1) / sides
-            # Strands wind slightly round the roll, like a rolled curl.
-            uvs.append([(u0 + v0 * twist, v0), (u0 + v1 * twist, v1), (u1 + v1 * twist, v1), (u1 + v0 * twist, v0)])
+        acc.append(acc[-1] + (axis_pts[i] - axis_pts[i - 1]).length)
+    for k in range(strands):
+        ph = phase + 2 * math.pi * k / strands + rng_h.uniform(-0.3, 0.3)
+        r = radius * rng_h.uniform(0.85, 1.1)
+        pts, norms = [], []
+        steps = max(12, int(acc[-1] * turns_per_m * 14))
+        for s in range(steps):
+            t = s / (steps - 1)
+            # Position along the axis.
+            x = t * (n - 1)
+            i0 = min(int(x), n - 2)
+            f = x - i0
+            c = axis_pts[i0].lerp(axis_pts[i0 + 1], f)
+            tn = tans[i0].lerp(tans[i0 + 1], f).normalized()
+            nn = nor[i0].lerp(nor[i0 + 1], f).normalized()
+            bn = tn.cross(nn)
+            ang = ph + 2 * math.pi * turns_per_m * acc[-1] * t
+            # Uneven winding: each strand bulges and tucks as it goes round.
+            wob = 1 + 0.18 * math.sin(ang * 1.5 + ph * 2) + 0.1 * math.sin(t * 17 + k)
+            rr = r * wob * (1 - 0.35 * (1 - smoothstep(0.0, 0.15, t)) * taper_ends)
+            radial = nn * math.cos(ang) + bn * math.sin(ang)
+            pts.append(c + radial * rr)
+            norms.append(radial)
+        w = width * rng_h.uniform(0.85, 1.15)
+        cards.ribbon(pts, norms, lambda t, w=w: w * (0.35 + 0.65 * smoothstep(0.0, 0.12, t)) * (1 - 0.6 * smoothstep(0.85, 1.0, t)),
+                     u_scale=1 / 0.07, v0=rng_h.uniform(0, 0.5), v1=0.5 + rng_h.uniform(0, 0.5), u0=rng_h.uniform(0, 1))
+
+
+def ringlet(cards, start, down, length, coil_r, turns, width=0.008):
+    """A loose spiral ringlet hanging from `start`."""
+    d = down.normalized()
+    a = d.orthogonal().normalized()
+    b = d.cross(a)
+    pts, norms = [], []
+    steps = 40
+    ph = rng_h.uniform(0, 2 * math.pi)
+    for k in range(steps):
+        t = k / (steps - 1)
+        ang = ph + 2 * math.pi * turns * t
+        cr = coil_r * (0.35 + 0.65 * smoothstep(0.0, 0.3, t)) * (1 - 0.25 * t)
+        radial = a * math.cos(ang) + b * math.sin(ang)
+        pts.append(start + d * length * t + radial * cr)
+        norms.append(radial)
+    cards.ribbon(pts, norms, lambda t: width * (1 - 0.75 * t * t), u_scale=1 / 0.06, cross=True)
+
+
+# ------------------------------------------------------------------ textures
+def strand_texture(w=1024, h=512, n=260, seed=5):
+    """RGBA strand tile: U (columns) runs along the hair and tiles; V (rows) across the card.
+    Returns linear RGBA; strands thin out towards the card's edges."""
+    rng = np.random.default_rng(seed)
+    u = np.linspace(0, 1, w, endpoint=False)[None, :]
+    v = np.linspace(0, 1, h)[:, None]
+    acc_a = np.zeros((h, w), np.float32)
+    acc_c = np.zeros((h, w), np.float32)
+    keep = np.ones((h, w), np.float32)
+    for _ in range(n):
+        v0 = rng.beta(2.2, 2.2)
+        k = rng.integers(1, 4)
+        amp = rng.uniform(0.002, 0.02)
+        ph = rng.uniform(0, 2 * math.pi)
+        width = rng.uniform(0.0035, 0.010)
+        line = v0 + amp * np.sin(2 * math.pi * k * u + ph)
+        g = np.exp(-((v - line) / width) ** 2).astype(np.float32)
+        # Strands fade in and out along the tile, so the card is not a solid sheet.
+        gap = 0.5 + 0.5 * np.sin(2 * math.pi * rng.integers(1, 3) * u + rng.uniform(0, 6.3))
+        g *= (0.65 + 0.35 * gap).astype(np.float32)
+        a = rng.uniform(0.55, 1.0)
+        tone = rng.beta(1.6, 3.0)
+        contrib = g * a * keep
+        acc_c += contrib * tone
+        acc_a += contrib
+        keep *= (1 - g * a * 0.9)
+    alpha = 1 - keep
+    tone = acc_c / np.maximum(acc_a, 1e-4)
+    # Edge wisps: fewer strands at the card's long edges.
+    edge = np.clip(np.minimum(v, 1 - v) / 0.12, 0, 1)
+    alpha = alpha * (0.35 + 0.65 * edge)
+    return np.clip(alpha, 0, 1), np.clip(tone, 0, 1)
+
+
+HAIR_DARK = np.array(hexc("1E120B"))
+HAIR_MID = np.array(hexc("3A2316"))
+HAIR_LIGHT = np.array(hexc("7A4A2C"))
+
+
+def hair_colour(tone):
+    t = tone[..., None]
+    col = HAIR_DARK * (1 - t) + HAIR_MID * t
+    return col + (HAIR_LIGHT - HAIR_MID) * np.clip(t - 0.55, 0, 1) * 1.6
+
+
+def hair_materials():
+    alpha, tone = strand_texture()
+    rgba = np.concatenate([hair_colour(tone), alpha[..., None]], axis=2).astype(np.float32)
+    cards_img = image_from_array("nadia_hair_cards", rgba, path=os.path.join(TEX, "nadia_hair_cards.png"))
+    # The under-cap: the same strands, opaque and a shade darker (it reads as hair in shadow).
+    cap = np.concatenate([hair_colour(tone * 0.8) * 0.9, np.ones_like(alpha)[..., None]], axis=2).astype(np.float32)
+    cap_img = image_from_array("nadia_hair_cap", cap, path=os.path.join(TEX, "nadia_hair_cap.png"))
+    hgt = tone * alpha
+    nor = image_from_array("nadia_hair_nor", height_to_normal(hgt, 2.0), True, os.path.join(TEX, "nadia_hair_nor.png"))
+    cards = material("Nadia_Hair", rough=0.52, base_tex=cards_img, normal_tex=nor, normal_strength=0.4,
+                     alpha_clip=True, spec=0.35)
+    p = next(n for n in cards.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    p.inputs["Specular Tint"].default_value = srgb("9A7052") + (1.0,)
+    cards.use_backface_culling = False
+    capm = material("Nadia_HairCap", rough=0.95, base_tex=cap_img, normal_tex=nor, normal_strength=0.5, spec=0.1)
+    return cards, capm
+
+
+# ------------------------------------------------------------------ the hairstyle
+def sweep_locks(cards, scalp, d_bun):
+    """Locks from the hairline swept back over the head into the bun, in coherent waves."""
+    # Roots round the hairline, denser at the front; three layers from the cap outwards.
+    roots = []
+    for layer, (h0, h1, count) in enumerate(((0.45, 0.70, 80), (0.65, 0.90, 90), (0.85, 1.0, 80))):
+        for k in range(count):
+            az = -math.pi * 0.86 + 2 * math.pi * 0.86 * (k + rng_h.uniform(0.2, 0.8)) / count
+            roots.append((az, layer, rng_h.uniform(h0, h1)))
+    # Crown fill: roots inside the hairline so the top is dense.
+    for k in range(130):
+        az = rng_h.uniform(-math.pi * 0.85, math.pi * 0.85)
+        roots.append((az, 3, rng_h.uniform(0.7, 1.0)))
+    for az, layer, h in roots:
+        el0 = scalp.hairline_el(az) + (rng_h.uniform(-0.012, 0.03) if layer < 3 else rng_h.uniform(0.15, 0.75))
+        d0 = direction(az, el0)
+        steps = 18
+        pts, norms = [], []
+        wave_len = rng_h.uniform(0.045, 0.06)
+        amp = 0.006 if abs(az) < 1.6 else 0.004
+        # Over the forehead the hair is set in soft S-waves running across the head.
+        sweep = 0.009 * math.exp(-(az / 0.9) ** 2)
+        phase = rng_h.uniform(-0.4, 0.4)
+        end = rng_h.uniform(0.86, 0.95)
+        # Through a waypoint above the ear (over the crown for the front), then down into the
+        # bun from behind: a quadratic Bezier that passes through the waypoint half way.
+        side = 1.0 if az >= 0 else -1.0
+        az_m = 0.5 * (az + side * math.pi)
+        el_m = max(el0 + 0.25, 0.40 + 0.85 * (1 - abs(az) / math.pi) ** 2)
+        way = direction(az_m, el_m)
+        ctrl = way * 2 - (d0 + d_bun) * 0.5
+        for s in range(steps):
+            t = s / (steps - 1) * end
+            d = (d0 * (1 - t) ** 2 + ctrl * 2 * t * (1 - t) + d_bun * t * t).normalized()
+            # Rise off the hairline into the volume, then settle into the bun's base.
+            hh = 0.03 + h * smoothstep(0.0, 0.2, t)
+            p = scalp.point(d, hh)
+            pts.append(p)
+            norms.append(d.normalized())
+        # Waves: a sideways and outward undulation in step from lock to lock.
+        acc = 0.0
+        tans, _ = frame_along(pts)
+        out = []
+        for i, p in enumerate(pts):
+            if i:
+                acc += (pts[i] - pts[i - 1]).length
+            side = tans[i].cross(norms[i]).normalized()
+            w = 2 * math.pi * acc / wave_len + phase
+            fade = smoothstep(0.0, 0.05, acc)
+            out.append(p + side * (amp * 0.35 + sweep) * math.sin(w) * fade
+                       + norms[i] * amp * (0.5 + 0.5 * math.cos(w)) * fade)
+        width = rng_h.uniform(0.013, 0.020) if layer < 3 else rng_h.uniform(0.016, 0.024)
+        cards.ribbon(out, norms, lambda t, w=width: w * (0.45 + 0.55 * smoothstep(0.0, 0.12, t)) * (1 - 0.5 * smoothstep(0.85, 1.0, t)),
+                     u_scale=1 / 0.09, u0=rng_h.uniform(0, 1), cross=layer > 0)
+
+
+def bun(cards, scalp, d_bun):
+    """A large bun of rolled curls low at the back: a rosette of short rolls round a centre roll."""
+    base = scalp.point(d_bun, 1.0)
+    out = d_bun.normalized()
+    centre = base + out * 0.002
+    up = Vector((0, 0, 1))
+    ax1 = up.cross(out).normalized()   # across (her left/right)
+    ax2 = out.cross(ax1).normalized()  # up the back of the head
+    rx, rz = 0.060, 0.046
+    # Rings of rolled curls round the centre: each roll's axis is an arc of its ring.
+    for ring, nrolls, rr, depth, cr, span in ((0.70, 8, 0.0185, 0.000, 0.019, 1.35), (0.34, 5, 0.0150, 0.014, 0.015, 1.4)):
+        for k in range(nrolls):
+            a0 = 2 * math.pi * k / nrolls + 0.2 + ring
+            a1 = a0 + 2 * math.pi / nrolls * span
+            pts = []
+            for s in range(10):
+                a = a0 + (a1 - a0) * s / 9
+                p = centre + ax1 * math.cos(a) * rx * ring + ax2 * math.sin(a) * rz * ring
+                pts.append(p + out * (depth + 0.005 * math.sin(math.pi * s / 9)))
+            roll_curl(cards, pts, cr, 26, strands=6, width=0.02, phase=k + ring)
+    # The centre: one coil wound in.
+    coil = []
+    for s in range(40):
+        t = s / 39
+        a = 2 * math.pi * 1.6 * t
+        r = 0.022 * (1 - 0.7 * t)
+        coil.append(centre + ax1 * math.cos(a) * r * 1.2 + ax2 * math.sin(a) * r + out * (0.012 + 0.008 * t))
+    roll_curl(cards, coil, 0.009, 32, strands=5, width=0.013)
+    # An opaque core so nothing shows through the rolls.
+    core_v, core_f = [], []
+    nu, nv = 20, 10
+    for j in range(nv + 1):
+        b = -math.pi / 2 + math.pi * j / nv
+        for i in range(nu):
+            a = 2 * math.pi * i / nu
+            core_v.append(centre - out * 0.006 + ax1 * math.cos(a) * math.cos(b) * rx * 0.80
+                          + ax2 * math.sin(a) * math.cos(b) * rz * 0.80 + out * math.sin(b) * 0.024)
+    for j in range(nv):
+        for i in range(nu):
+            a, b2 = j * nu + i, j * nu + (i + 1) % nu
+            core_f.append((a, b2, b2 + nu, a + nu))
+    return core_v, core_f, centre
+
+
+def side_rolls(cards, scalp, d_bun):
+    """A rolled curl over each temple, swept back towards the bun, and curls at the front."""
+    for s in (1, -1):
+        pts = []
+        for k in range(14):
+            t = k / 13
+            az = s * (0.80 + 1.05 * t)
+            el = 0.42 - 0.32 * t
+            d = direction(az, el)
+            pts.append(scalp.point(d, 0.55))
+        roll_curl(cards, pts, 0.0125, 34, strands=6, width=0.017, phase=s)
+    # Front: the hair rolled up off the forehead into soft curls along the hairline, parted a
+    # little to her right; a second, higher row behind gives the crown its height.
+    for az0, az1, lift, r, h in ((-0.20, -1.05, 0.07, 0.0150, 0.30), (-0.30, 1.05, 0.07, 0.0160, 0.30),
+                                 (-0.70, 0.10, 0.30, 0.0140, 0.70), (0.05, 0.80, 0.30, 0.0135, 0.70)):
+        pts = []
+        for k in range(12):
+            t = k / 11
+            az = az0 + (az1 - az0) * t
+            d = direction(az, scalp.hairline_el(az) + lift + 0.03 * math.sin(math.pi * t))
+            pts.append(scalp.point(d, h) + d * r * 0.6)
+        roll_curl(cards, pts, r, 34, strands=6, width=0.017, phase=az0 * 3)
+
+
+def tendrils(cards, scalp):
+    """Loose ringlets in front of the ears and one at each temple."""
+    for s in (1, -1):
+        for az, el, length, cr, turns in ((0.98, 0.14, 0.080, 0.010, 1.9), (1.2, 0.04, 0.060, 0.009, 1.5)):
+            d = direction(s * az, el)
+            start = scalp.point(d, 0.4)
+            down = Vector((s * 0.12, -0.08, -1.0))
+            ringlet(cards, start, down, length, cr, turns, width=0.012)
+            ringlet(cards, start + Vector((s * 0.002, 0.003, 0.002)), down + Vector((s * 0.1, 0.05, 0)),
+                    length * 0.85, cr * 0.9, turns * 0.9, width=0.010)
+
+
+def build_cap(scalp):
+    """The opaque under-cap: the scalp inside the hairline, lifted to part of the volume."""
+    na, nt = 64, 14
+    verts, faces, uvs = [], [], []
+    for i in range(na):
+        az = -math.pi + 2 * math.pi * i / na
+        el0 = scalp.hairline_el(az) + 0.012
+        for j in range(nt):
+            t = j / (nt - 1)
+            el = el0 + (math.pi / 2 - 0.02 - el0) * t
+            h = 0.32 * smoothstep(0.0, 0.25, t)
+            verts.append(scalp.point(direction(az, el), h))
+    for i in range(na):
+        i2 = (i + 1) % na
+        for j in range(nt - 1):
+            a, b, c, d = i * nt + j, i2 * nt + j, i2 * nt + j + 1, i * nt + j + 1
+            faces.append((a, b, c, d))
+            uvs.append([(j / 3, i / na * 8), (j / 3, (i + 1) / na * 8), ((j + 1) / 3, (i + 1) / na * 8), ((j + 1) / 3, i / na * 8)])
+    top = len(verts)
+    verts.append(scalp.point(Vector((0, 0, 1)), 0.32))
+    for i in range(na):
+        i2 = (i + 1) % na
+        faces.append((i * nt + nt - 1, i2 * nt + nt - 1, top))
+        uvs.append([((nt - 1) / 3, i / na * 8), ((nt - 1) / 3, (i + 1) / na * 8), (nt / 3, i / na * 8)])
     return verts, faces, uvs
-
-
-def on_surface(obj, p, lift):
-    ok, loc, nor, _ = obj.closest_point_on_mesh(p)
-    return loc + nor * lift if ok else p
 
 
 def build_hair(info):
     body, rig = info["body"], info["rig"]
-    keep = [on_scalp(v.co, -0.006) for v in body.data.vertices]
-    me = body.data.copy()
-    me.name = "Nadia_Hair"
-    cap = bpy.data.objects.new("Nadia_Hair", me)
-    collection("Nadia").objects.link(cap)
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    bm.verts.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not keep[v.index]], context="VERTS")
-    bm.to_mesh(me)
-    bm.free()
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    edge_v = {v.index for v in bm.verts if v.is_boundary}
-    ring = set(edge_v)
-    for v in bm.verts:
-        if v.index in edge_v:
-            ring.update(e.other_vert(v).index for e in v.link_edges)
-    bm.free()
-    # Snap the stair-stepped mesh boundary onto a smooth hairline on the skin.
-    for i in edge_v:
-        v = me.vertices[i]
-        q = v.co.copy()
-        q.z = hairline_z(azimuth(q)) + 0.002
-        ok, loc, nor, _ = body.closest_point_on_mesh(q)
-        if ok:
-            v.co = loc
-    core = cap.vertex_groups.new(name="core")
-    core.add([i for i in range(len(me.vertices)) if i not in edge_v], 1.0, "REPLACE")
-    sm = cap.modifiers.new("s", "SMOOTH")
-    sm.factor, sm.iterations, sm.vertex_group = 0.8, 10, "core"
-    apply_modifiers(cap, {"SMOOTH"})
-    # A smooth, close volume swept back to the bun; the rolls supply the fullness.
-    for v in me.vertices:
-        co = v.co.copy()
-        phi = azimuth(co)
-        edge = smoothstep(0.0, 0.018, co.z - hairline_z(phi))
-        top = smoothstep(1.50, 1.62, co.z)
-        thick = 0.006 + 0.010 * top
-        v.co = co + v.normal * (0.0025 + thick * edge)
-    sm = cap.modifiers.new("s", "SMOOTH")
-    sm.factor, sm.iterations, sm.vertex_group = 0.6, 4, "core"
-    apply_modifiers(cap, {"SMOOTH"})
-    cap.vertex_groups.remove(cap.vertex_groups["core"])
-    for p in cap.data.polygons:
-        p.use_smooth = True
+    scalp = Scalp(body)
+    d_bun = direction(math.pi, -0.32)
 
-    # Rolled curls framing the face, a roll over each ear, a coiled bun, loose ringlets.
-    verts, faces, uvs = [], [], []
+    cards_mat, cap_mat = hair_materials()
+    cards = Cards()
+    sweep_locks(cards, scalp, d_bun)
+    side_rolls(cards, scalp, d_bun)
+    core_v, core_f, bun_c = bun(cards, scalp, d_bun)
+    tendrils(cards, scalp)
+    hair = cards.obj("Nadia_Hair")
+    hair.data.materials.append(cards_mat)
 
-    def add(vfu):
-        base = len(verts)
-        verts.extend(vfu[0])
-        faces.extend(tuple(i + base for i in f) for f in vfu[1])
-        uvs.extend(vfu[2])
+    cv, cf, cu = build_cap(scalp)
+    base = len(cv)
+    cv = cv + core_v
+    cf = cf + [tuple(i + base for i in f) for f in core_f]
+    cu = cu + [[(0.0, 0.0)] * len(f) for f in core_f]
+    cap = mesh_object("Nadia_HairCap", cv, cf, uvs=cu)
+    cap.data.materials.append(cap_mat)
+    # The core's UVs: wrap the strand texture round the bun.
+    layer = cap.data.uv_layers.active.data
+    for p in cap.data.polygons[len(cf) - len(core_f):]:
+        for li in p.loop_indices:
+            c = cap.data.vertices[cap.data.loops[li].vertex_index].co - bun_c
+            layer[li].uv = (math.atan2(c.z, c.x) / (2 * math.pi) * 6, c.length * 20)
 
-    def arc(points, steps, lift, r_mid):
-        pts = []
-        for k in range(steps):
-            t = k / (steps - 1)
-            p = spline(points, t)
-            pts.append(on_surface(cap, p, lift(t) if callable(lift) else lift))
-        return pts
-
-    # Front: three rolls side by side over the forehead, fullest at the centre.
-    front = [Vector((0.072, -0.040, 1.565)), Vector((0.055, -0.085, 1.592)), Vector((0.0, -0.103, 1.612)),
-             Vector((-0.055, -0.085, 1.592)), Vector((-0.072, -0.040, 1.565))]
-    rad = lambda t: 0.010 + 0.010 * math.sin(math.pi * t)
-    add(tube(arc(front, 28, lambda t: 0.6 * rad(t), 0.02), rad, 8))
-    upper = [Vector((0.060, -0.020, 1.610)), Vector((0.035, -0.060, 1.640)), Vector((-0.035, -0.060, 1.640)),
-             Vector((-0.060, -0.020, 1.610))]
-    rad2 = lambda t: 0.008 + 0.010 * math.sin(math.pi * t)
-    add(tube(arc(upper, 22, lambda t: 0.6 * rad2(t), 0.02), rad2, 8))
-    for s in (1, -1):
-        side = [Vector((s * 0.074, -0.055, 1.565)), Vector((s * 0.088, -0.015, 1.552)), Vector((s * 0.084, 0.030, 1.530)),
-                Vector((s * 0.050, 0.068, 1.500)), Vector((s * 0.018, 0.078, 1.488))]
-        rad3 = lambda t: 0.011 + 0.005 * math.sin(math.pi * t)
-        add(tube(arc(side, 22, lambda t: 0.6 * rad3(t), 0.016), rad3, 8))
-    # Bun: a coil wound in towards the centre, facing back.
-    coil = []
-    for k in range(50):
-        t = k / 49
-        a = 2 * math.pi * 1.9 * t
-        r = 0.036 * (1 - 0.75 * t)
-        coil.append(BUN_C + Vector((math.cos(a) * r * 1.15, 0.004 + 0.022 * t, math.sin(a) * r)))
-    add(tube(coil, lambda t: 0.019 - 0.008 * t, 8))
-    for st, d, ln, cr, tr, turns in loose_curl_specs():
-        add(helix(st, d, ln, cr, tr, turns))
-    rolls = mesh_object("Nadia_HairRolls", verts, faces, uvs=uvs)
-
-    hair_materials(cap, rolls)
-    for o in (cap, rolls):
+    for o in (hair, cap):
         set_weights(o, lambda co: {"Head": 1.0})
         skin(o, rig)
 
-    band = build_headband(cap, rolls)
+    band = build_headband(scalp, [hair, cap])
     set_weights(band, lambda co: {"Head": 1.0})
     skin(band, rig)
 
+    # The scalp under the cap is never seen: drop it.
     covered = [on_scalp(v.co, 0.012) for v in body.data.vertices]
     bm = bmesh.new()
     bm.from_mesh(body.data)
@@ -174,120 +479,115 @@ def build_hair(info):
     bmesh.ops.delete(bm, geom=kill, context="FACES")
     bm.to_mesh(body.data)
     bm.free()
-    info.update(hair=cap, hair_rolls=rolls, headband=band)
-    return cap
+    info.update(hair=hair, hair_cap=cap, headband=band, scalp=scalp)
+    return hair
 
 
-def loose_curl_specs():
-    specs = []
-    for s in (1, -1):
-        specs.append((Vector((s * 0.080, -0.048, 1.552)), Vector((s * 0.12, -0.12, -1)), 0.095, 0.010, 0.0062, 3.0))
-        specs.append((Vector((s * 0.086, -0.024, 1.545)), Vector((s * 0.15, 0.05, -1)), 0.072, 0.009, 0.0055, 2.4))
-    return specs
+# ------------------------------------------------------------------ headband
+def lace_texture(w=1024, h=192):
+    """Eyelet lace (broderie anglaise): a band of cut-work flowers between scalloped edges,
+    each scallop pierced by a small eyelet. RGBA, linear; alpha 0 where the lace is open."""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    v = yy / (h - 1)
+    u = xx / w
+    rep = 8  # motifs across the texture (it tiles along U)
+    cx = (u * rep) % 1.0 - 0.5
+    aspect = w / rep / h
+    # Scallops along both edges.
+    sc = np.abs(np.sin((u * rep * 2) * math.pi))
+    edge_lo = 0.03 + 0.11 * (1 - sc)
+    edge_hi = 1 - edge_lo
+    cloth = (v > edge_lo) & (v < edge_hi)
+    # Central flower: a round eyelet with six petals round it.
+    px, py = cx * aspect, (v - 0.5)
+    r = np.hypot(px, py)
+    ang = np.arctan2(py, px)
+    centre = r < 0.06
+    petals = (np.abs(r - 0.17) < 0.055 * (0.5 + 0.5 * np.cos(ang * 6))) & (r > 0.11)
+    # Small eyelets between the flowers and in each scallop.
+    bx = ((u * rep + 0.5) % 1.0 - 0.5) * aspect
+    between = np.hypot(bx, py) < 0.045
+    sx = ((u * rep * 2) % 1.0 - 0.5) * aspect / 2
+    scallop_holes = (np.hypot(sx, v - 0.13) < 0.028) | (np.hypot(sx, v - 0.87) < 0.028)
+    holes = centre | petals | between | scallop_holes
+    alpha = (cloth & ~holes).astype(np.float32)
+    # Stitching: a raised satin ring round every hole (brighter, used by the normal map).
+    ring = np.zeros_like(alpha)
+    for m in (centre, petals, between, scallop_holes):
+        mm = m.astype(np.float32)
+        grown = np.maximum.reduce([np.roll(np.roll(mm, dy, 0), dx, 1) for dy in (-2, 0, 2) for dx in (-2, 0, 2)])
+        ring = np.maximum(ring, grown - mm)
+    weave = fbm(h, w, 3, seed=4, base=32)
+    col = np.array(hexc("EFE8D8")) * (0.9 + 0.08 * weave[..., None] + 0.06 * ring[..., None])
+    rgba = np.concatenate([col, alpha[..., None]], axis=2).astype(np.float32)
+    hgt = 0.6 * ring + 0.25 * weave + 0.3 * alpha
+    return rgba, height_to_normal(hgt, 2.5)
 
 
-def helix(start, direction, length, coil_r, tube_r, turns, steps=28):
-    d = direction.normalized()
-    a = d.orthogonal().normalized()
-    b = d.cross(a)
-    pts = []
-    for k in range(steps):
-        t = k / (steps - 1)
-        ang = 2 * math.pi * turns * t
-        cr = coil_r * (0.5 + 0.5 * t)
-        pts.append(start + d * length * t + (a * math.cos(ang) + b * math.sin(ang)) * cr)
-    return tube(pts, lambda t: tube_r * (1 - 0.6 * t * t), 6, uv_len=0.02, twist=0.5)
-
-
-def spline(points, t):
-    x = min(0.999999, max(0.0, t)) * (len(points) - 1)
-    i = int(x)
-    d = x - i
-    p = [points[min(len(points) - 1, max(0, k))] for k in (i - 1, i, i + 1, i + 2)]
-    return 0.5 * ((2 * p[1]) + (-p[0] + p[2]) * d + (2 * p[0] - 5 * p[1] + 4 * p[2] - p[3]) * d * d
-                  + (-p[0] + 3 * p[1] - 3 * p[2] + p[3]) * d ** 3)
-
-
-def strand_tile(size=512, seed=3):
-    """Tileable strand texture: fine lines along U with clumps."""
-    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32) / size
-    n1 = fbm(size, size, 4, seed=seed, base=8)
-    clump = 0.5 + 0.5 * np.sin((yy * 9 + n1 * 1.5) * 2 * math.pi)
-    fine = 0.5 + 0.5 * np.sin((yy * 70 + n1 * 6) * 2 * math.pi)
-    h = 0.55 * clump + 0.45 * fine * (0.6 + 0.4 * clump)
-    return h
-
-
-def hair_materials(cap, rolls):
-    dark, mid, light = np.array(hexc("1E130D")), np.array(hexc("3B2619")), np.array(hexc("6B462C"))
-    h = strand_tile()
-    col = dark * (1 - h[..., None]) + mid * h[..., None]
-    col = col + (light - mid) * (h[..., None] ** 4) * 0.8
-    diff = image_from_array("nadia_hair_diff", col.astype(np.float32), path=os.path.join(TEX, "nadia_hair_diff.png"))
-    nor = image_from_array("nadia_hair_nor", height_to_normal(h, 3.0), True, os.path.join(TEX, "nadia_hair_nor.png"))
-    m = material("Nadia_Hair", rough=0.5, base_tex=diff, normal_tex=nor, normal_strength=0.7, spec=0.45)
-    for o in (cap, rolls):
-        o.data.materials.clear()
-        o.data.materials.append(m)
-    # The cap's strands flow from the hairline back to the bun: UV u along that flow.
-    me = cap.data
-    for l in list(me.uv_layers):
-        me.uv_layers.remove(l)
-    layer = me.uv_layers.new(name="UVMap")
-    axis = (BUN_C - Vector((0, -0.11, 1.60))).normalized()
-    ref = Vector((1, 0, 0))
-    up = axis.cross(ref).normalized()
-    for p in me.polygons:
-        for li in p.loop_indices:
-            c = me.vertices[me.loops[li].vertex_index].co - BUN_C
-            along = -c.dot(axis)
-            ang = math.atan2(c.dot(ref), c.dot(up))
-            layer.data[li].uv = (along / 0.03, ang / (2 * math.pi) * 9)
-
-
-def build_headband(hair, rolls=None):
-    """White lace band over the crown, from behind one ear to the other."""
-    seg = 40
+def build_headband(scalp, hair_objs):
+    """A ruffled strip of eyelet lace over the crown, from behind one ear to the other."""
+    seg = 64
     verts, faces, uvs = [], [], []
-    width = 0.020
-    # The band lies in a plane through both ears' backs and the crown, tilted forward at the top.
-    origin = Vector((0.0, -0.004, 1.500))
+    width = 0.030
+    # The band sits on the hair as built: measure how far out the hair reaches along each ray,
+    # then smooth that so the band follows the hair's overall shape, not every lock.
+    bm = bmesh.new()
+    for o in hair_objs:
+        bm.from_mesh(o.data)
+    bvh = BVHTree.FromBMesh(bm)
+    bm.free()
+    origin = Vector((0.0, -0.004, 1.50))
     up = Vector((0.0, -0.10, 0.14)).normalized()
     right = Vector((1.0, 0.0, 0.0))
     across = right.cross(up).normalized()
+    # First pass: the hair's reach along each of the band's rays, smoothed along the band.
+    radii = []
     for i in range(seg + 1):
-        a = math.radians(-84 + 168 * i / seg)
+        a = math.radians(-82 + 164 * i / seg)
         out = (right * math.sin(a) + up * math.cos(a)).normalized()
-        for s in (-0.5, 0.5):
-            start = origin + across * s * width + out * 0.25
-            hit, loc, nor, _ = hair.ray_cast(start, -out)
-            if rolls is not None:
-                hit2, loc2, _n2, _ = rolls.ray_cast(start, -out)
-                if hit2 and (not hit or (loc2 - start).length < (loc - start).length):
-                    hit, loc = hit2, loc2
-            if not hit:
-                loc = origin + out * 0.09
-            verts.append(loc + out * 0.005)
-    for i in range(seg):
-        a = 2 * i
-        faces.append((a, a + 2, a + 3, a + 1))
-        uvs.append([(i / seg * 8, 0), ((i + 1) / seg * 8, 0), ((i + 1) / seg * 8, 1), (i / seg * 8, 1)])
+        dd = (origin + out * 0.2 - HAIR_C).normalized()
+        reach = []
+        for da in (-0.5, -0.25, 0.0, 0.25, 0.5):
+            for db in (-0.03, 0.0, 0.03):
+                d2 = (dd + across * da * width * 4 + out.cross(across) * db).normalized()
+                hit = bvh.ray_cast(HAIR_C + d2 * 0.3, -d2)
+                if hit[0] is not None:
+                    reach.append((hit[0] - HAIR_C).dot(dd))
+        radii.append(max(reach) if reach else (scalp.point(dd, 1.0) - HAIR_C).length)
+    radii = np.array(radii)
+    for _ in range(6):
+        radii[1:-1] = np.maximum(radii[1:-1], 0.25 * radii[:-2] + 0.5 * radii[1:-1] + 0.25 * radii[2:]) * 0.5 + \
+            (0.25 * radii[:-2] + 0.5 * radii[1:-1] + 0.25 * radii[2:]) * 0.5
+    length = 0.0
+    prev = None
+    for i in range(seg + 1):
+        a = math.radians(-82 + 164 * i / seg)
+        out = (right * math.sin(a) + up * math.cos(a)).normalized()
+        row = []
+        for s in (-0.5, 0.0, 0.5):
+            q = origin + across * s * width
+            dd = (q + out * 0.2 - HAIR_C).normalized()
+            p = HAIR_C + dd * (radii[i] + 0.001)
+            # A gentle ruffle: the band's edges rise and fall.
+            p += out * (0.0025 * math.sin(i * 1.7) * abs(s) * 2)
+            row.append(p)
+        if prev is not None:
+            length += (row[1] - prev).length
+        prev = row[1]
+        for k, p in enumerate(row):
+            verts.append(p)
+        if i:
+            b = 3 * (i - 1)
+            for k in range(2):
+                faces.append((b + k, b + k + 3, b + k + 4, b + k + 1))
+                u0, u1 = (length - (row[1] - verts[b + 1]).length) / 0.05, length / 0.05
+                uvs.append([(u0, k / 2), (u1, k / 2), (u1, (k + 1) / 2), (u0, (k + 1) / 2)])
     band = mesh_object("Nadia_Headband", verts, faces, uvs=uvs)
-    # Lace: scalloped edges and a pierced pattern, alpha-clipped.
-    s = 256
-    yy, xx = np.mgrid[0:s, 0:s].astype(np.float32) / s
-    scallop = 0.10 + 0.08 * np.abs(np.sin(xx * math.pi * 8))
-    body_mask = (yy > scallop) & (yy < 1 - scallop)
-    cx, cy = (xx * 8) % 1 - 0.5, (yy - 0.5) * 2.2
-    r = np.hypot(cx, cy)
-    holes = (r < 0.12) | ((np.abs(r - 0.33) < 0.05) & (np.sin(np.arctan2(cy, cx) * 6) > 0.3))
-    pico = (np.hypot(cx, (yy - 0.12) * 4) < 0.08) | (np.hypot(cx, (yy - 0.88) * 4) < 0.08)
-    alpha = ((body_mask & ~holes) | (pico & ~body_mask)).astype(np.float32)
-    rgba = np.zeros((s, s, 4), np.float32)
-    rgba[..., :3] = np.array(hexc("F1ECE0")) * (0.92 + 0.08 * fbm(s, s, 3, seed=4, base=16)[..., None])
-    rgba[..., 3] = alpha
+    rgba, nor = lace_texture()
     img = image_from_array("nadia_lace_diff", rgba, path=os.path.join(TEX, "nadia_lace_diff.png"))
-    m = material("Nadia_Lace", rough=0.8, base_tex=img, alpha_clip=True, spec=0.3)
+    nimg = image_from_array("nadia_lace_nor", nor, True, os.path.join(TEX, "nadia_lace_nor.png"))
+    m = material("Nadia_Lace", rough=0.75, base_tex=img, normal_tex=nimg, normal_strength=0.6,
+                 alpha_clip=True, spec=0.35)
     m.use_backface_culling = False
     band.data.materials.append(m)
     return band
