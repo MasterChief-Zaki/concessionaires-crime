@@ -796,9 +796,10 @@ def dressing() -> None:
         # Old lamps smoke the wall above them.
         R.decal("decal_soot.png", p + Z * 0.55, nrm, (0.6, 1.1), depth=0.6, alpha=0.8 if energy > 0 else 0.55)
         if energy > 0:
-            # Inside the glass, so its highlight on the polished pilaster is the lamp's own.
-            R.light(name, p + nrm * 0.22 + Z * 0.21, energy=energy, rng=4.0, color=WARM_WHITE, size=0.08, fog=0.0,
-                    attenuation=1.6)
+            # Held off the wall with a gentle falloff: a light this close to the polished pilaster
+            # with a steep falloff burns a hot disc on it bigger than the globe.
+            R.light(name, p + nrm * 0.5 + Z * 0.21, energy=energy * 0.8, rng=4.5, color=WARM_WHITE, size=0.15, fog=0.0,
+                    attenuation=0.9)
 
     for side in (-1, 1):
         x = side * (X1 - 0.12)
