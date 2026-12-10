@@ -285,6 +285,48 @@ public class PrologueDirectorTests
     }
 
     [Fact]
+    public void ABeatAlreadyWaitingOrBeingSaidIsNotQueuedTwice()
+    {
+        var director = Create();
+        RunTo(director, 7);
+
+        Assert.Equal(SayBeatStatus.Queued, director.SayBeat("agent:A", "b3"));
+        Assert.Equal(SayBeatStatus.Queued, director.SayBeat("agent:A", "b3"));
+        director.Update();
+        Assert.Equal(SayBeatStatus.Queued, director.SayBeat("agent:A", "b3"));
+        RunTo(director, 16);
+
+        var beats = director.Conversation("g2").Ledger.Count(m => m.Command.Payload is MessagePayload.Say { Text: "b3@en_GB" });
+        Assert.Equal(3, beats);
+    }
+
+    [Fact]
+    public void SeamsComeFromTheHostWhichHandsOverTheFloorBeforeEachLine()
+    {
+        var seams = new RecordingSeams();
+        var director = new PrologueDirector(TwoGroups(), _clock, new Text(), _gate, _agent, _ears, seams);
+        RunTo(director, 4);
+
+        Assert.Equal(["g1", "g2", "hall"], seams.Created.Select(id => id ?? "hall").Order().ToArray());
+        Assert.Contains(PrologueDirector.ListenerId, seams.Members["g2"]);
+        Assert.Contains("agent:A", seams.Members["g2"]);
+        Assert.Equal(director.Conversation("g1").Ledger.Count + director.Conversation("g2").Ledger.Count, seams.LinesOpened);
+    }
+
+    [Fact]
+    public void RejectedAgentChatterFallsBackToScriptedChatter()
+    {
+        _agent.Ready = true;
+        var seams = new RecordingSeams { RejectText = "free speech 1" };
+        var director = new PrologueDirector(TwoGroups(), _clock, new Text(), _gate, _agent, _ears, seams);
+        RunTo(director, 4);
+
+        Assert.Single(_agent.Requests);
+        var chatter = director.Conversation("g2").Ledger.Last().Command;
+        Assert.Equal("filler:f2", chatter.SenderId);
+    }
+
+    [Fact]
     public void TheSameClockGivesTheSameConversationsWhateverTheFrameRate()
     {
         static string[] Run(double step)
@@ -330,5 +372,43 @@ public class PrologueDirectorTests
         var director = Create();
         Assert.Equal("g2", director.GroupForZone("Z2"));
         Assert.Null(director.GroupForZone("Z9"));
+    }
+
+    private sealed class RecordingSeams : IPrologueSeams
+    {
+        public List<string?> Created { get; } = [];
+
+        public Dictionary<string, string[]> Members { get; } = [];
+
+        public int LinesOpened { get; private set; }
+
+        public string? RejectText { get; init; }
+
+        public ConversationSeam Create(string? groupId, System.Guid conversationId, IReadOnlyList<string> speakerIds, IParticipant listener)
+        {
+            Created.Add(groupId);
+            Members[groupId ?? "hall"] = [.. speakerIds, listener.Id];
+            var members = speakerIds.Select(id => (IParticipant)new Member(id)).Append(listener);
+            return new ConversationSeam(conversationId, members, [new RejectText(RejectText)]);
+        }
+
+        public void BeforeLine(ConversationSeam seam) => LinesOpened++;
+    }
+
+    private sealed class Member(string id) : IParticipant
+    {
+        public string Id { get; } = id;
+
+        public IReadOnlySet<MessageKind> Accepts { get; } = new HashSet<MessageKind>();
+
+        public void Receive(ConversationMessage message)
+        {
+        }
+    }
+
+    private sealed class RejectText(string? text) : IMessageRule
+    {
+        public MessageRejection? Validate(SendCommand command) =>
+            command.Payload is MessagePayload.Say say && say.Text == text ? new MessageRejection(RejectionCode.NotYourTurn, "test") : null;
     }
 }

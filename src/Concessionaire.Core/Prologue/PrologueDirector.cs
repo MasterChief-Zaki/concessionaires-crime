@@ -21,9 +21,10 @@ public sealed record GroupProgress(string GroupId, int Heard, int Required)
 /// on that group for the whole line. When every group is heard, the stair gate opens.
 /// <para>
 /// Every line is a <see cref="MessagePayload.Say"/> committed to the group's own
-/// <see cref="ConversationSeam"/>; the director listens on each seam as a silent member.
-/// Agentic groups say their beats through <see cref="SayBeat"/> (the <c>say_beat</c> tool)
-/// and take free chatter from an <see cref="IAgentChatterSource"/>.
+/// <see cref="ConversationSeam"/>, built by an <see cref="IPrologueSeams"/>; the director
+/// listens on each seam as a silent member. Agentic groups take free chatter from an
+/// <see cref="IAgentChatterSource"/>, and their agents may say a beat early through
+/// <see cref="SayBeat"/> (the <c>say_beat</c> tool); the group's round says it anyway if they do not.
 /// </para>
 /// <para>
 /// Deterministic: lines are scheduled on the clock's timeline, not on frames, so the same
@@ -43,6 +44,7 @@ public sealed class PrologueDirector : ISayBeat
     private readonly ILineText _text;
     private readonly IStairGate _gate;
     private readonly IAgentChatterSource _agentChatter;
+    private readonly IPrologueSeams _seams;
     private readonly List<GroupRun> _groups = [];
     private readonly Dictionary<string, GroupRun> _byZone = new(StringComparer.Ordinal);
     private readonly List<GroupRun> _zones = [];
@@ -56,7 +58,8 @@ public sealed class PrologueDirector : ISayBeat
         ILineText text,
         IStairGate gate,
         IAgentChatterSource agentChatter,
-        IOverhearListener? listener = null)
+        IOverhearListener? listener = null,
+        IPrologueSeams? seams = null)
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(clock);
@@ -68,6 +71,7 @@ public sealed class PrologueDirector : ISayBeat
         _text = text;
         _gate = gate;
         _agentChatter = agentChatter;
+        _seams = seams ?? new StandInSeams();
         Listener = listener;
 
         for (var i = 0; i < content.Groups.Count; i++)
@@ -165,7 +169,11 @@ public sealed class PrologueDirector : ISayBeat
                     return SayBeatStatus.NotYourBeat;
                 }
 
-                group.Cue(beat, _clock.Now);
+                if (!group.IsPending(beat))
+                {
+                    group.Cue(beat, _clock.Now);
+                }
+
                 return SayBeatStatus.Queued;
             }
         }
@@ -224,19 +232,30 @@ public sealed class PrologueDirector : ISayBeat
         }
     }
 
-    /// <summary>The director's seat on a seam: it hears every committed line and remembers it.</summary>
+    /// <summary>The director's seat on a seam. It only listens: lines are read back from the seam's results.</summary>
     private sealed class SeamListener : IParticipant
     {
         public string Id => ListenerId;
 
         public IReadOnlySet<MessageKind> Accepts { get; } = new HashSet<MessageKind>();
 
-        public ConversationMessage? Last { get; private set; }
-
-        public void Receive(ConversationMessage message) => Last = message;
+        public void Receive(ConversationMessage message)
+        {
+        }
     }
 
-    /// <summary>A member of a group's conversation. Its speech is sent by the director (or, later, its agent).</summary>
+    /// <summary>Seats a silent stand-in for every speaker, with no rules.</summary>
+    private sealed class StandInSeams : IPrologueSeams
+    {
+        public ConversationSeam Create(string? groupId, Guid conversationId, IReadOnlyList<string> speakerIds, IParticipant listener) =>
+            new(conversationId, speakerIds.Select(id => (IParticipant)new Speaker(id)).Append(listener));
+
+        public void BeforeLine(ConversationSeam seam)
+        {
+        }
+    }
+
+    /// <summary>A stand-in member of a group's conversation. Its speech is sent by the director.</summary>
     private sealed class Speaker(string id) : IParticipant
     {
         public string Id { get; } = id;
@@ -258,35 +277,44 @@ public sealed class PrologueDirector : ISayBeat
     {
         private readonly SeamListener _listener = new();
 
-        protected SeamRun(PrologueDirector director, Guid conversationId, IEnumerable<string> speakers)
+        protected SeamRun(PrologueDirector director, string? groupId, Guid conversationId, IEnumerable<string> speakers)
         {
             Director = director;
-            Seam = new ConversationSeam(
-                conversationId,
-                speakers.Distinct(StringComparer.Ordinal).Select(id => (IParticipant)new Speaker(id)).Append(_listener));
+            Seam = director._seams.Create(groupId, conversationId, speakers.Distinct(StringComparer.Ordinal).ToArray(), _listener);
         }
 
         public ConversationSeam Seam { get; }
 
         protected PrologueDirector Director { get; }
 
-        /// <summary>Commits a line to the seam and returns the committed message.</summary>
-        protected ConversationMessage Commit(string speakerId, string text)
+        /// <summary>
+        /// Commits a line to the seam and returns the committed message, or the rejection. Sends
+        /// already queued (an answer, an agent's pass) commit first; then the host hands over the floor.
+        /// </summary>
+        protected (ConversationMessage? Message, MessageRejection? Rejection) TryCommit(string speakerId, string text, Guid? commandId = null)
         {
+            Seam.Pump();
+            Director._seams.BeforeLine(Seam);
             var command = new SendCommand(
-                Director.NextCommandId(),
+                commandId ?? Director.NextCommandId(),
                 Seam.ConversationId,
                 speakerId,
                 To: null,
                 new MessagePayload.Say(text, Director.Locale));
-            var result = Seam.Send(command);
-            if (result.Status == CommandStatus.Rejected)
-            {
-                throw new InvalidOperationException($"The seam rejected a prologue line: {result.Rejection!.Message}");
-            }
-
+            Seam.Send(command);
             Seam.Pump();
-            return _listener.Last ?? throw new InvalidOperationException("The seam did not deliver the line.");
+            var result = Seam.GetResult(command.CommandId);
+            return result?.Status == CommandStatus.Committed
+                ? (result.Message, null)
+                : (null, result?.Rejection ?? new MessageRejection(RejectionCode.InvalidCommand, "The line was not committed."));
+        }
+
+        /// <summary>Commits an authored line. The scene's own rules must admit it, so a rejection is a content error.</summary>
+        protected ConversationMessage Commit(string speakerId, string text)
+        {
+            var (message, rejection) = TryCommit(speakerId, text);
+            return message ?? throw new InvalidOperationException(
+                $"The seam rejected a prologue line from {speakerId}: {rejection!.Code}: {rejection.Message}");
         }
     }
 
@@ -302,7 +330,7 @@ public sealed class PrologueDirector : ISayBeat
         private Spoken? _current;
 
         public GroupRun(PrologueDirector director, ConversationGroupSpec spec, Guid conversationId, double start)
-            : base(director, conversationId, spec.Speakers)
+            : base(director, spec.Id, conversationId, spec.Speakers)
         {
             Spec = spec;
             _nextStart = start + spec.StartOffset;
@@ -314,6 +342,10 @@ public sealed class PrologueDirector : ISayBeat
         public int HeardCount => _heard.Count;
 
         public bool IsHeard(LineSpec beat) => _heard.Contains(beat.LineId);
+
+        /// <summary>Whether the beat is waiting in the cue queue or being said now.</summary>
+        public bool IsPending(LineSpec beat) =>
+            _current?.Beat == beat || _cued.Any(cue => cue.Beat == beat);
 
         public void Cue(LineSpec beat, double at) => _cued.Enqueue((beat, at));
 
@@ -366,19 +398,10 @@ public sealed class PrologueDirector : ISayBeat
                 {
                     SayChatter(_nextStart);
                 }
-                else if (!IsHeard(slot))
+                else if (!IsHeard(slot) && !IsPending(slot))
                 {
-                    if (Spec.IsAgentic && SpeakerIds.IsAgent(slot.SpeakerId))
-                    {
-                        // Agents deliver beats through the say_beat tool, like the runner will.
-                        Director.SayBeat(slot.SpeakerId, slot.LineId);
-                        var (beat, _) = _cued.Dequeue();
-                        Say(beat.SpeakerId, Director._text.Resolve(beat.LineId, Director.Locale), beat.LineId, beat, Director.Seconds(beat.Seconds), _nextStart);
-                    }
-                    else
-                    {
-                        Say(slot.SpeakerId, Director._text.Resolve(slot.LineId, Director.Locale), slot.LineId, slot, Director.Seconds(slot.Seconds), _nextStart);
-                    }
+                    // An agent may have said its beat early through say_beat; otherwise the round says it now.
+                    Say(slot.SpeakerId, Director._text.Resolve(slot.LineId, Director.Locale), slot.LineId, slot, Director.Seconds(slot.Seconds), _nextStart);
                 }
             }
         }
@@ -421,9 +444,10 @@ public sealed class PrologueDirector : ISayBeat
                 var agents = Spec.AgentSpeakers;
                 var agent = agents[_agentIndex++ % agents.Count];
                 var request = new AgentChatterRequest(Spec.Id, Seam.ConversationId, agent, Director.Locale, Seam.Ledger.ToArray(), at);
-                if (Director._agentChatter.TryGetChatter(request, out var chatter) && !string.IsNullOrWhiteSpace(chatter.Text))
+                if (Director._agentChatter.TryGetChatter(request, out var chatter) && !string.IsNullOrWhiteSpace(chatter.Text) &&
+                    TryCommit(agent, chatter.Text, chatter.CommandId).Message is { } said)
                 {
-                    Say(agent, chatter.Text, chatter.LineId, null, Director.Seconds(chatter.Seconds), at);
+                    Spoke(said, chatter.LineId, null, Director.Seconds(chatter.Seconds), at);
                     return;
                 }
             }
@@ -437,9 +461,11 @@ public sealed class PrologueDirector : ISayBeat
             Say(line.SpeakerId, Director._text.Resolve(line.LineId, Director.Locale), line.LineId, null, Director.Seconds(line.Seconds), at);
         }
 
-        private void Say(string speakerId, string text, string? lineId, LineSpec? beat, double seconds, double at)
+        private void Say(string speakerId, string text, string? lineId, LineSpec? beat, double seconds, double at) =>
+            Spoke(Commit(speakerId, text), lineId, beat, seconds, at);
+
+        private void Spoke(ConversationMessage message, string? lineId, LineSpec? beat, double seconds, double at)
         {
-            var message = Commit(speakerId, text);
             _current = new Spoken(beat, message, lineId, at, at + seconds) { Heard = Director.Focus == this };
             if (_current.Heard)
             {
@@ -478,7 +504,7 @@ public sealed class PrologueDirector : ISayBeat
         private double _nextStart;
 
         public AmbientRun(PrologueDirector director, Guid conversationId, double start)
-            : base(director, conversationId, director._content.Ambient.Select(l => l.SpeakerId))
+            : base(director, null, conversationId, director._content.Ambient.Select(l => l.SpeakerId))
         {
             _nextStart = start + director._content.Timing.AmbientInterval;
         }

@@ -85,7 +85,11 @@ public sealed record AgentChatterRequest(
     double Now);
 
 /// <summary>A line of free chatter from an agent. <paramref name="LineId"/> is set only by scripted stand-ins.</summary>
-public sealed record AgentChatter(string Text, string? LineId = null, double? Seconds = null);
+/// <param name="Text">What the agent says, in the request's locale.</param>
+/// <param name="LineId">The authored line, for scripted stand-ins.</param>
+/// <param name="Seconds">How long the line takes; null uses the content's default.</param>
+/// <param name="CommandId">The agent's own command ID, so the agent can follow the line's fate on the seam.</param>
+public sealed record AgentChatter(string Text, string? LineId = null, double? Seconds = null, Guid? CommandId = null);
 
 /// <summary>
 /// The agent host's side of free chatter. Polled from the main thread whenever an agentic
@@ -98,9 +102,28 @@ public interface IAgentChatterSource
     bool TryGetChatter(AgentChatterRequest request, [MaybeNullWhen(false)] out AgentChatter chatter);
 }
 
+/// <summary>
+/// Builds the director's conversations. The default seats a silent stand-in for every speaker;
+/// the game's host seats real participants and rules instead.
+/// </summary>
+public interface IPrologueSeams
+{
+    /// <summary>
+    /// Builds the seam of a group, or of the hall's ambient chatter when <paramref name="groupId"/>
+    /// is null. Every speaker and the <paramref name="listener"/> must be members.
+    /// </summary>
+    ConversationSeam Create(string? groupId, Guid conversationId, IReadOnlyList<string> speakerIds, IParticipant listener);
+
+    /// <summary>
+    /// Called just before the director commits a scheduled line, after queued sends were pumped:
+    /// the host hands the director the floor, as a player turn would.
+    /// </summary>
+    void BeforeLine(ConversationSeam seam);
+}
+
 public enum SayBeatStatus
 {
-    /// <summary>The beat will be said as the group's next line.</summary>
+    /// <summary>The beat will be said as the group's next line (or is already waiting or being said).</summary>
     Queued,
 
     /// <summary>No required beat has that line ID.</summary>
