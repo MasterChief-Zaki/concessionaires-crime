@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
@@ -47,8 +48,16 @@ public sealed class ProcessRunner : IProcessRunner
             using var stdout = new MemoryStream();
             var readOut = process.StandardOutput.BaseStream.CopyToAsync(stdout, ct);
             var readErr = process.StandardError.ReadToEndAsync(ct);
-            await process.StandardInput.WriteAsync(stdin.AsMemory(), ct).ConfigureAwait(false);
-            process.StandardInput.Close();
+            try
+            {
+                await process.StandardInput.WriteAsync(stdin.AsMemory(), ct).ConfigureAwait(false);
+                process.StandardInput.Close();
+            }
+            catch (IOException)
+            {
+                // The process closed stdin early (usually because it failed); its exit code and stderr tell why.
+            }
+
             await process.WaitForExitAsync(ct).ConfigureAwait(false);
             await readOut.ConfigureAwait(false);
             var stderr = await readErr.ConfigureAwait(false);
@@ -58,11 +67,6 @@ public sealed class ProcessRunner : IProcessRunner
         {
             Kill(process);
             throw;
-        }
-        catch (IOException) when (process.HasExited)
-        {
-            // Stdin closed early because the process died; report its exit code instead.
-            return new ProcessResult(process.ExitCode, [], await process.StandardError.ReadToEndAsync(CancellationToken.None).ConfigureAwait(false));
         }
     }
 
@@ -75,9 +79,9 @@ public sealed class ProcessRunner : IProcessRunner
                 process.Kill(entireProcessTree: true);
             }
         }
-        catch (InvalidOperationException)
+        catch (Exception exception) when (exception is InvalidOperationException or Win32Exception)
         {
-            // Already gone.
+            // Already gone, or exiting while being killed.
         }
     }
 }
