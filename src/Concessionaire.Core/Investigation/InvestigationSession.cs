@@ -1,0 +1,513 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Concessionaire.Core.Agents;
+using Concessionaire.Core.Case;
+using Concessionaire.Core.Dialogue;
+using Concessionaire.Core.Localization;
+using Concessionaire.Core.Prologue;
+using Concessionaire.Core.Seam;
+using Concessionaire.Core.Seam.Rules;
+using Concessionaire.Core.World;
+using DialogueMenu = Concessionaire.Core.Dialogue.QuestionMenu;
+
+namespace Concessionaire.Core.Investigation;
+
+/// <summary>
+/// The investigation on the real systems: one <see cref="WorldState"/>, the topic puzzles judged by the
+/// <see cref="LearningEvaluator"/>, the static NPCs' menus, the two agents on the <see cref="AgentRunner"/>, the
+/// evidence found so far and the one accusation.
+/// <list type="bullet">
+/// <item>The player talks in one conversation at a time. <see cref="Talk"/> joins an NPC to it, so the player can
+/// gather a group; the conversation is rebuilt with the new member, and <see cref="LeaveConversation"/> ends it.</item>
+/// <item>Conversations check the floor and the static menus, and static NPCs accept only menu asks.</item>
+/// <item>A correct answer sets the slot's solved flag and reveals its evidence globally. When every piece implicating
+/// the killer is found, the chain-complete flag is set and the killer's secret is unlocked for the leak guard; its
+/// policy stays <see cref="SecretPolicy.Lie"/>, so the killer still denies it during play.</item>
+/// </list>
+/// Single-threaded: create it and call everything on the main thread, which must have a
+/// <see cref="SynchronizationContext"/>. Only model calls run off it; their results are applied back on it.
+/// </summary>
+public sealed class InvestigationSession : IDisposable
+{
+    public const string PlayerId = "player";
+
+    /// <summary>Where everyone stands: rooms are the game's concern, not the seam's.</summary>
+    public static readonly LocationId HouseLocation = new("l.investigation.house");
+
+    private readonly GeneratedCase _case;
+    private readonly CaseTemplate _template;
+    private readonly CompiledCase _compiled;
+    private readonly ManualClock _clock;
+    private readonly LearningEvaluator _evaluator;
+    private readonly SeamRegistry _registry = new();
+    private readonly PlayerInbox _inbox = new(PlayerId);
+    private readonly Dictionary<string, AgentNpc> _agents = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, StaticNpc> _statics = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, SlotProgress> _progress = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, SlotContent> _slots = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _judging = new(StringComparer.Ordinal);
+    private readonly List<string> _solvedOrder = [];
+    private readonly List<string> _members = [];
+    private readonly EvidenceLog _evidence;
+    private readonly CancellationTokenSource _stopping = new();
+    private readonly double _tickSeconds;
+    private readonly Action<string> _log;
+    private string _locale;
+    private bool _accusing;
+    private double _sinceTick;
+
+    /// <param name="c">The generated case.</param>
+    /// <param name="template">The case template the case was generated from: the suspects and the evidence chains.</param>
+    /// <param name="compiled">The compiled case.</param>
+    /// <param name="model">The model for the agents and the evaluator.</param>
+    /// <param name="clock">The clock, advanced by <see cref="Update"/>.</param>
+    /// <param name="prologueMemory">The lines the agents said in the prologue, given to both as things they know.</param>
+    /// <param name="options">Agent runner limits.</param>
+    /// <param name="tickSeconds">Seconds between idle ticks of the runner.</param>
+    /// <param name="log">Receives delivery failures on the seam.</param>
+    public InvestigationSession(
+        GeneratedCase c,
+        CaseTemplate template,
+        CompiledCase compiled,
+        IChatModel model,
+        ManualClock clock,
+        IReadOnlyList<string>? prologueMemory = null,
+        AgentRunnerOptions? options = null,
+        double tickSeconds = 45,
+        Action<string>? log = null)
+    {
+        ArgumentNullException.ThrowIfNull(c);
+        ArgumentNullException.ThrowIfNull(template);
+        ArgumentNullException.ThrowIfNull(compiled);
+        ArgumentNullException.ThrowIfNull(model);
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(tickSeconds);
+        if (!template.Evidence.TryGetValue(c.KillerId, out var pieces))
+        {
+            throw new ArgumentException($"The template has no evidence for killer '{c.KillerId}'.", nameof(template));
+        }
+
+        _case = c;
+        _template = template;
+        _compiled = compiled;
+        _clock = clock;
+        _tickSeconds = tickSeconds;
+        _log = log ?? (_ => { });
+        _locale = c.Locale;
+        _evaluator = new LearningEvaluator(model);
+        foreach (var slot in c.Slots)
+        {
+            if (!compiled.EvidenceBySlot.ContainsKey(slot.SlotId) || c.Ideas.All(i => i.Id != slot.IdeaId))
+            {
+                throw new ArgumentException($"Slot '{slot.SlotId}' has no evidence or no idea in this case.", nameof(c));
+            }
+
+            _slots.Add(slot.SlotId, slot);
+            _progress.Add(slot.SlotId, new SlotProgress());
+        }
+
+        _evidence = new EvidenceLog(pieces, compiled.EvidenceBySlot, compiled.Text, c.Locale);
+        World = new WorldState();
+        World.Changed += OnWorldChanged;
+        World.Apply(new MoveActor(new ActorId(PlayerId), HouseLocation));
+        foreach (var definition in compiled.StaticNpcs)
+        {
+            _statics.Add(definition.Npc.Value, new StaticNpc(definition, World));
+            World.Apply(new MoveActor(definition.Npc, HouseLocation));
+        }
+
+        _inbox.Heard += message => PlayerHeard?.Invoke(message);
+        AgentWorld = new InvestigationAgentWorld(this, compiled.Text);
+        Runner = new AgentRunner(model, AgentWorld, _registry, new Gateway(), options);
+        var memory = prologueMemory ?? [];
+        foreach (var profile in compiled.Agents)
+        {
+            var knows = profile.Knows.Concat(memory.Where(line => !string.IsNullOrWhiteSpace(line))).ToList();
+            _agents.Add(profile.Id, Runner.Register(profile with { Knows = knows.AsReadOnly() }));
+            World.Apply(new MoveActor(new ActorId(profile.Id), HouseLocation));
+        }
+    }
+
+    /// <summary>Everything committed in the player's conversations, said to or near the player, the player's own lines included.</summary>
+    public event Action<ConversationMessage>? PlayerHeard;
+
+    /// <summary>A piece of evidence the player has just found, with its text in the case locale.</summary>
+    public event Action<EvidenceEntry>? EvidenceFound;
+
+    public WorldState World { get; }
+
+    public AgentRunner Runner { get; }
+
+    public InvestigationAgentWorld AgentWorld { get; }
+
+    /// <summary>The agent participants, by id.</summary>
+    public IReadOnlyDictionary<string, AgentNpc> Agents => _agents;
+
+    /// <summary>The evidence found so far, in the order found.</summary>
+    public IReadOnlyList<EvidenceEntry> Evidence => _evidence.Found;
+
+    /// <summary>The player's conversation, or null when the player is talking to nobody.</summary>
+    public ConversationSeam? CurrentConversation { get; private set; }
+
+    /// <summary>The NPCs in the player's conversation, in the order they joined.</summary>
+    public IReadOnlyList<string> CurrentMembers => _members;
+
+    public bool AccusationMade { get; private set; }
+
+    /// <summary>
+    /// The player's current language: the agents speak it, and the evaluator writes its feedback in it. Generated case
+    /// content stays in the case locale.
+    /// </summary>
+    public string Locale
+    {
+        get => _locale;
+        set => _locale = Locales.Resolve(value).Code;
+    }
+
+    public SlotProgress Progress(string slotId) => _progress.TryGetValue(slotId, out var progress)
+        ? progress
+        : throw new ArgumentException($"There is no slot '{slotId}'.", nameof(slotId));
+
+    /// <summary>The puzzle the player faces at the slot: the original, or the remedial after a misconception.</summary>
+    public PuzzleContent CurrentPuzzle(string slotId)
+    {
+        var slot = Slot(slotId);
+        return Progress(slotId).Version == PuzzleVersion.Original ? slot.Original : slot.Remedial;
+    }
+
+    /// <summary>
+    /// Judges an answer to the slot's current puzzle. Await it on the main thread. A judged answer counts as an
+    /// attempt; a correct one reveals the slot's evidence. Blank or overlong answers and examiner failures are
+    /// returned without counting. If <paramref name="ct"/> is cancelled, or the session is disposed, the result is
+    /// thrown away and the task is cancelled.
+    /// </summary>
+    public async Task<AnswerResult> SubmitAnswerAsync(string slotId, string answer, CancellationToken ct)
+    {
+        var slot = Slot(slotId);
+        var progress = _progress[slotId];
+        if (progress.Solved)
+        {
+            return new AnswerResult(AnswerStatus.AlreadySolved, Error: "This lock is already open.");
+        }
+
+        switch (LearningEvaluator.Precheck(answer))
+        {
+            case AnswerRejection.Blank:
+                return new AnswerResult(AnswerStatus.Blank, Error: "Write an answer first.");
+            case AnswerRejection.TooLong:
+                return new AnswerResult(
+                    AnswerStatus.TooLong, Error: $"Keep the answer to {LearningEvaluator.MaxAnswerLength} characters or fewer.");
+        }
+
+        if (!_judging.Add(slotId))
+        {
+            return new AnswerResult(AnswerStatus.Busy, Error: "The last answer here is still being weighed.");
+        }
+
+        try
+        {
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _stopping.Token);
+            var idea = _case.Ideas.First(i => i.Id == slot.IdeaId);
+            var version = progress.Version;
+            var puzzle = version == PuzzleVersion.Original ? slot.Original : slot.Remedial;
+            Verdict verdict;
+            try
+            {
+                verdict = await _evaluator.JudgeAsync(idea, puzzle, answer, version, progress.HintLevel, Locale, linked.Token);
+            }
+            catch (Exception exception) when (exception is CaseGenerationException or ChatModelException)
+            {
+                linked.Token.ThrowIfCancellationRequested();
+                return new AnswerResult(AnswerStatus.JudgeFailed, Error: $"The examiner could not decide; try again. ({exception.Message})");
+            }
+
+            // Back on the main thread: a cancelled or stale result changes nothing.
+            linked.Token.ThrowIfCancellationRequested();
+            if (progress.Solved || progress.Version != version)
+            {
+                throw new OperationCanceledException("The slot changed while the answer was judged.");
+            }
+
+            progress.Record(verdict.Kind);
+            if (verdict.Kind == VerdictKind.Correct)
+            {
+                Solve(slotId);
+            }
+
+            return new AnswerResult(AnswerStatus.Judged, verdict);
+        }
+        finally
+        {
+            _judging.Remove(slotId);
+        }
+    }
+
+    /// <summary>
+    /// Brings an NPC into the player's conversation, opening one if there is none. The conversation is rebuilt with
+    /// its members plus the NPC; nothing happens if the NPC is already there.
+    /// </summary>
+    public void Talk(string npcId)
+    {
+        RequireNpc(npcId);
+        if (CurrentConversation is not null && _members.Contains(npcId, StringComparer.Ordinal))
+        {
+            return;
+        }
+
+        var members = _members.Append(npcId).ToList();
+        Close();
+        Open(members);
+    }
+
+    /// <summary>Ends the player's conversation, delivering what was already said.</summary>
+    public void LeaveConversation() => Close();
+
+    /// <summary>The questions the player may ask a static NPC now, in order; empty for an agent.</summary>
+    public IReadOnlyList<QuestionDef> MenuFor(string npcId)
+    {
+        RequireNpc(npcId);
+        return _statics.TryGetValue(npcId, out var npc)
+            ? DialogueMenu.For(npc.Definition, new ActorId(PlayerId), World)
+            : [];
+    }
+
+    /// <summary>Asks a static NPC a menu question, joining it to the conversation first. The seam checks the menu.</summary>
+    public CommandResult Ask(string npcId, string questionId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(questionId);
+        return Send(npcId, new MessagePayload.Ask(questionId));
+    }
+
+    /// <summary>
+    /// Says free text to an NPC in the player's locale, joining it to the conversation first. The seam admits speech
+    /// only to agents; static NPCs take menu asks.
+    /// </summary>
+    public CommandResult Say(string npcId, string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return Send(npcId, new MessagePayload.Say(text.Trim(), Locale));
+    }
+
+    /// <summary>
+    /// The one accusation. The suspects are the template's agents; the judge sees only the evidence the player found.
+    /// A judged accusation ends the case; a blank or overlong explanation, or a judge failure, does not use it up.
+    /// A second accusation, or one while the first is being judged, throws.
+    /// </summary>
+    public async Task<AccusationResult> AccuseAsync(string accusedId, string explanation, CancellationToken ct)
+    {
+        if (AccusationMade || _accusing)
+        {
+            throw new InvalidOperationException("The accusation has already been made.");
+        }
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(accusedId);
+        if (!_template.Agents.Contains(accusedId, StringComparer.Ordinal))
+        {
+            throw new ArgumentException($"'{accusedId}' is not a suspect.", nameof(accusedId));
+        }
+
+        switch (LearningEvaluator.Precheck(explanation))
+        {
+            case AnswerRejection.Blank:
+                return new AccusationResult(AccusationStatus.Blank, Error: "Explain how the evidence connects.");
+            case AnswerRejection.TooLong:
+                return new AccusationResult(
+                    AccusationStatus.TooLong, Error: $"Keep the explanation to {LearningEvaluator.MaxAnswerLength} characters or fewer.");
+        }
+
+        _accusing = true;
+        try
+        {
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _stopping.Token);
+            var names = _template.Agents.ToDictionary(id => id, DisplayName, StringComparer.Ordinal);
+            AccusationVerdict verdict;
+            try
+            {
+                verdict = await _evaluator.JudgeAccusationAsync(
+                    _case,
+                    _template.Agents,
+                    _evidence.Found.Select(e => e.Text).ToList(),
+                    accusedId,
+                    explanation,
+                    names,
+                    linked.Token);
+            }
+            catch (Exception exception) when (exception is CaseGenerationException or ChatModelException)
+            {
+                linked.Token.ThrowIfCancellationRequested();
+                return new AccusationResult(
+                    AccusationStatus.JudgeFailed, Error: $"The judge could not decide; try again. ({exception.Message})");
+            }
+
+            linked.Token.ThrowIfCancellationRequested();
+            AccusationMade = true;
+            return new AccusationResult(AccusationStatus.Judged, Debrief(accusedId, verdict));
+        }
+        finally
+        {
+            _accusing = false;
+        }
+    }
+
+    /// <summary>
+    /// Advances the clock, pumps the player's conversation and starts ready agent thoughts.
+    /// Call once per frame on the main thread.
+    /// </summary>
+    public void Update(double delta)
+    {
+        _clock.Advance(delta);
+        if (CurrentConversation is { } seam)
+        {
+            Report(seam.Pump());
+        }
+
+        Runner.Update();
+        _sinceTick += delta;
+        if (_sinceTick >= _tickSeconds)
+        {
+            _sinceTick = 0;
+            Runner.Tick();
+        }
+    }
+
+    public void Dispose()
+    {
+        if (_stopping.IsCancellationRequested)
+        {
+            return;
+        }
+
+        _stopping.Cancel();
+        Runner.Dispose();
+        World.Changed -= OnWorldChanged;
+    }
+
+    /// <summary>The name shown for an actor: the investigator's name, an agent's profile name, else the id.</summary>
+    internal string DisplayName(string actorId) =>
+        actorId == PlayerId ? _case.InvestigatorName
+        : _agents.TryGetValue(actorId, out var agent) ? agent.Profile.Name
+        : actorId;
+
+    internal StaticNpcDef? StaticDefinition(string npcId) =>
+        _statics.TryGetValue(npcId, out var npc) ? npc.Definition : null;
+
+    private SlotContent Slot(string slotId) => _slots.TryGetValue(slotId, out var slot)
+        ? slot
+        : throw new ArgumentException($"There is no slot '{slotId}'.", nameof(slotId));
+
+    private void RequireNpc(string npcId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(npcId);
+        if (!_agents.ContainsKey(npcId) && !_statics.ContainsKey(npcId))
+        {
+            throw new ArgumentException($"There is no NPC '{npcId}' in this case.", nameof(npcId));
+        }
+    }
+
+    private CommandResult Send(string npcId, MessagePayload payload)
+    {
+        Talk(npcId);
+        return CurrentConversation!.Send(new SendCommand(Guid.NewGuid(), CurrentConversation.ConversationId, PlayerId, npcId, payload));
+    }
+
+    private void Open(IReadOnlyList<string> members)
+    {
+        var participants = new List<IParticipant> { _inbox };
+        foreach (var id in members)
+        {
+            participants.Add(_agents.TryGetValue(id, out var agent) ? agent : _statics[id]);
+        }
+
+        var seam = new ConversationSeam(
+            Guid.NewGuid(),
+            participants,
+            [new FloorRule(new FloorState(PlayerId)), new QuestionOnMenuRule(World, _compiled.StaticNpcs)]);
+        foreach (var id in members)
+        {
+            if (_statics.TryGetValue(id, out var npc))
+            {
+                npc.Attach(seam);
+            }
+        }
+
+        _members.AddRange(members);
+        CurrentConversation = seam;
+        _registry.Add(seam);
+    }
+
+    private void Close()
+    {
+        if (CurrentConversation is not { } seam)
+        {
+            return;
+        }
+
+        Report(seam.Pump());
+        _registry.Remove(seam.ConversationId);
+        CurrentConversation = null;
+        _members.Clear();
+    }
+
+    private void Report(IReadOnlyList<DeliveryFailure> failures)
+    {
+        foreach (var failure in failures)
+        {
+            _log($"Delivery to {failure.ParticipantId} failed: {failure.Exception.Message}");
+        }
+    }
+
+    private void Solve(string slotId)
+    {
+        _solvedOrder.Add(slotId);
+        World.Apply(new SetFlag(CaseCompiler.SolvedFlag(slotId)));
+        World.Apply(new RevealClue(CaseCompiler.EvidenceClue(_compiled.EvidenceBySlot[slotId]), Global: true));
+    }
+
+    private void OnWorldChanged(WorldEvent change)
+    {
+        if (change is not WorldEvent.ClueRevealed { Actor: null } revealed || _evidence.Record(revealed.Clue) is not { } entry)
+        {
+            return;
+        }
+
+        EvidenceFound?.Invoke(entry);
+        if (_evidence.Implicating(_case.KillerId).All(e => _evidence.IsFound(e.EvidenceId)))
+        {
+            World.Apply(new SetFlag(CaseCompiler.KillerChainComplete));
+            AgentWorld.Unlock(CaseCompiler.KillerSecretId);
+        }
+    }
+
+    private DebriefData Debrief(string accusedId, AccusationVerdict verdict)
+    {
+        var found = _solvedOrder
+            .Select(slotId => _case.Ideas.First(i => i.Id == _slots[slotId].IdeaId))
+            .ToList();
+        var unsolved = _case.Ideas.Where(i => found.All(f => f.Id != i.Id)).Select(i => i.Id).ToList();
+        return new DebriefData(
+            verdict.Solved,
+            _case.KillerId,
+            accusedId,
+            verdict.Feedback,
+            _evidence.Implicating(_case.KillerId),
+            found.AsReadOnly(),
+            unsolved.AsReadOnly());
+    }
+
+    /// <summary>The investigation keeps the agents in the house and has no clues for them to hand over.</summary>
+    private sealed class Gateway : IActionGateway
+    {
+        public ActionResult MoveTo(string agentId, string locationId) =>
+            ActionResult.Fail("you stay where you are while the house is sealed.");
+
+        public ActionResult Reveal(string agentId, string factId) =>
+            ActionResult.Fail("there is nothing to hand over; tell them in your own words.");
+
+        public void BeatDelivered(string agentId, string beatId, Guid commandId)
+        {
+        }
+    }
+}
