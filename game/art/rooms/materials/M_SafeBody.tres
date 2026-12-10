@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" load_steps=1 format=3]
+
+[resource]
+resource_name = "M_SafeBody"
+albedo_color = Color(0.055, 0.085, 0.070, 1.000)
+metallic = 0.300
+roughness = 0.350
+texture_filter = 3

@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://art/rooms/textures/leather_diff.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/leather_nor.jpg" id="2_normal"]
+
+[resource]
+resource_name = "M_LeatherGreen"
+albedo_color = Color(0.300, 0.420, 0.300, 1.000)
+albedo_texture = ExtResource("1_albedo")
+roughness = 0.500
+normal_enabled = true
+normal_scale = 1.000
+normal_texture = ExtResource("2_normal")
+texture_filter = 5

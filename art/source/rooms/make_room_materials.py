@@ -1,0 +1,143 @@
+"""Writes the shared Godot materials for the villa rooms.
+
+    python art/source/rooms/make_room_materials.py
+
+One StandardMaterial3D per M_* name the room GLBs use, in game/art/rooms/materials/.
+Each room GLB's .import maps its materials here, so every room shares them.
+"""
+
+from __future__ import annotations
+
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+OUT = os.path.join(ROOT, "game", "art", "rooms", "materials")
+TEX = "res://art/rooms/textures/"
+
+# name: properties. albedo / normal / rough / metal are texture names in game/art/rooms/textures.
+SPEC: dict[str, dict] = {
+    "M_Mosaic": dict(albedo="mosaic_diff.jpg", normal="mosaic_nor.png", rough_tex="mosaic_rough.jpg", rough=1.0,
+                     nstrength=0.6),
+    "M_MosaicBorder": dict(albedo="mosaic_border_diff.jpg", rough=0.32),
+    "M_Damask": dict(albedo="damask_wall_diff.jpg", normal="plaster_nor.jpg", nstrength=0.25, rough=0.75),
+    "M_Plaster": dict(albedo="plaster_diff.jpg", color=(1.0, 0.9, 0.74), normal="plaster_nor.jpg", nstrength=0.35,
+                      rough=0.9),
+    "M_Rib": dict(albedo="plaster_diff.jpg", color=(0.86, 0.74, 0.56), normal="plaster_nor.jpg", nstrength=0.3,
+                  rough=0.8),
+    "M_Scagliola": dict(albedo="marble_white_diff.jpg", color=(1.0, 0.95, 0.84), normal="marble_nor.jpg",
+                        nstrength=0.2, rough=0.2),
+    "M_MarbleDark": dict(albedo="marble_dark_diff.jpg", normal="marble_nor.jpg", nstrength=0.2, rough=0.16),
+    "M_MarbleWhite": dict(albedo="marble_white_diff.jpg", color=(0.95, 0.92, 0.86), normal="marble_nor.jpg",
+                          nstrength=0.25, rough=0.22),
+    "M_Gilt": dict(color=(0.6, 0.45, 0.22), metal=1.0, rough=0.4),
+    "M_GiltFrieze": dict(albedo="frieze_gilt_diff.jpg", normal="frieze_gilt_nor.png", nstrength=1.0,
+                         metal_tex="frieze_gilt_metal.png", metal=1.0, rough=0.5),
+    "M_Brass": dict(color=(0.72, 0.53, 0.26), metal=1.0, rough=0.3),
+    "M_Iron": dict(color=(0.05, 0.045, 0.04), metal=0.6, rough=0.55),
+    "M_Wood": dict(albedo="wood_dark_diff.jpg", normal="wood_nor.jpg", rough_tex="wood_rough.jpg", rough=1.0),
+    "M_WoodWarm": dict(albedo="wood_warm_diff.jpg", normal="wood_nor.jpg", nstrength=0.6, rough=0.38),
+    "M_Parquet": dict(albedo="parquet_diff.jpg", color=(0.62, 0.5, 0.42), normal="parquet_nor.jpg", rough=0.88),
+    "M_PaintedCeiling": dict(albedo="painted_ceiling_diff.jpg", rough=0.7),
+    "M_Mashrabiya": dict(albedo="mashrabiya_diff.png", normal="mashrabiya_nor.png", rough=0.55, scissor=True,
+                         cull_off=True),
+    "M_Leather": dict(albedo="leather_diff.jpg", color=(0.62, 0.32, 0.22), normal="leather_nor.jpg", rough=0.55),
+    "M_LeatherGreen": dict(albedo="leather_diff.jpg", color=(0.3, 0.42, 0.3), normal="leather_nor.jpg", rough=0.5),
+    "M_Upholstery": dict(albedo="upholstery_diff.jpg", rough=0.75),
+    "M_Linen": dict(albedo="linen_diff.jpg", rough=0.92),
+    "M_Velvet": dict(color=(0.36, 0.035, 0.045), rough=0.95),
+    "M_Baize": dict(color=(0.07, 0.16, 0.1), rough=0.95),
+    "M_Runner": dict(albedo="runner_diff.jpg", rough=0.95),
+    "M_Glass": dict(color=(0.7, 0.78, 0.8), alpha=0.14, rough=0.04),
+    "M_GlassFrosted": dict(color=(0.86, 0.8, 0.68), alpha=0.82, rough=0.5),
+    "M_Sky": dict(color=(0.07, 0.09, 0.2), unshaded=True),
+    "M_Void": dict(color=(0.012, 0.01, 0.009), rough=1.0, unshaded=True),
+    "M_BackdropNile": dict(albedo="backdrop_nile_diff.jpg", unshaded=True, color=(0.9, 0.9, 0.95)),
+    "M_BackdropGarden": dict(albedo="backdrop_garden_diff.jpg", unshaded=True, color=(0.75, 0.75, 0.8)),
+    "M_MapNile": dict(albedo="map_nile_diff.jpg", rough=0.85),
+    "M_MapCanal": dict(albedo="map_canal_diff.jpg", rough=0.85),
+    "M_MapDelta": dict(albedo="map_delta_diff.jpg", rough=0.85),
+    "M_MapTable": dict(albedo="map_table_diff.jpg", rough=0.85),
+    "M_Ledger": dict(albedo="ledger_diff.jpg", rough=0.9),
+    "M_BookPages": dict(color=(0.78, 0.71, 0.56), rough=0.9),
+    "M_SafeDoor": dict(albedo="safe_door_diff.jpg", metal=0.3, rough=0.35),
+    "M_SafeBody": dict(color=(0.055, 0.085, 0.07), metal=0.3, rough=0.35),
+    "M_LampGreen": dict(color=(0.03, 0.17, 0.08), rough=0.12, emission=(0.06, 0.3, 0.12), eenergy=0.25),
+    "M_Bulb": dict(color=(1.0, 0.92, 0.78), emission=(1.0, 0.82, 0.58), eenergy=8.0, unshaded=False),
+    "M_PaintGreen": dict(color=(0.15, 0.24, 0.19), rough=0.55),
+    "M_PaintCream": dict(albedo="plaster_diff.jpg", color=(0.95, 0.88, 0.72), rough=0.85),
+    "M_Zinc": dict(color=(0.55, 0.55, 0.52), metal=0.8, rough=0.45),
+}
+
+
+def tres(name: str, p: dict) -> str:
+    ext: list[str] = []
+    props: list[str] = []
+
+    def tex(key: str, file: str) -> str:
+        rid = f"{len(ext) + 1}_{key}"
+        ext.append(f'[ext_resource type="Texture2D" path="{TEX}{file}" id="{rid}"]')
+        return rid
+
+    props.append(f'resource_name = "{name}"')
+    if p.get("alpha") is not None:
+        props.append("transparency = 1")
+        props.append("depth_draw_mode = 1")
+    if p.get("scissor"):
+        props.append("transparency = 2")
+        props.append("alpha_scissor_threshold = 0.5")
+        props.append("alpha_antialiasing_mode = 1")
+    if p.get("cull_off"):
+        props.append("cull_mode = 2")
+    if p.get("unshaded"):
+        props.append("shading_mode = 0")
+        props.append("disable_receive_shadows = true")
+    color = p.get("color", (1.0, 1.0, 1.0))
+    alpha = p.get("alpha", 1.0)
+    props.append(f"albedo_color = Color({color[0]:.3f}, {color[1]:.3f}, {color[2]:.3f}, {alpha:.3f})")
+    if "albedo" in p:
+        props.append(f'albedo_texture = ExtResource("{tex("albedo", p["albedo"])}")')
+    if not p.get("unshaded"):
+        if "metal" in p:
+            props.append(f"metallic = {p['metal']:.3f}")
+        if "metal_tex" in p:
+            props.append(f'metallic_texture = ExtResource("{tex("metal", p["metal_tex"])}")')
+        props.append(f"roughness = {p.get('rough', 0.8):.3f}")
+        if "rough_tex" in p:
+            props.append(f'roughness_texture = ExtResource("{tex("rough", p["rough_tex"])}")')
+        if "normal" in p:
+            props.append("normal_enabled = true")
+            props.append(f"normal_scale = {p.get('nstrength', 1.0):.3f}")
+            props.append(f'normal_texture = ExtResource("{tex("normal", p["normal"])}")')
+        if "emission" in p:
+            e = p["emission"]
+            props.append("emission_enabled = true")
+            props.append(f"emission = Color({e[0]:.3f}, {e[1]:.3f}, {e[2]:.3f}, 1)")
+            props.append(f"emission_energy_multiplier = {p.get('eenergy', 1.0):.3f}")
+    props.append("texture_filter = 5" if "albedo" in p else "texture_filter = 3")
+    head = f'[gd_resource type="StandardMaterial3D" load_steps={len(ext) + 1} format=3]\n\n'
+    return head + ("\n".join(ext) + "\n\n" if ext else "") + "[resource]\n" + "\n".join(props) + "\n"
+
+
+def book_material() -> str:
+    return "\n".join([
+        '[gd_resource type="ShaderMaterial" load_steps=3 format=3]', "",
+        '[ext_resource type="Shader" path="res://levels/villa/shaders/book_spines.gdshader" id="1_shader"]',
+        f'[ext_resource type="Texture2D" path="{TEX}book_spines_diff.png" id="2_atlas"]', "",
+        "[resource]", 'resource_name = "M_BookSpines"', 'shader = ExtResource("1_shader")',
+        'shader_parameter/atlas = ExtResource("2_atlas")', "",
+    ])
+
+
+def main() -> None:
+    os.makedirs(OUT, exist_ok=True)
+    for name, p in SPEC.items():
+        with open(os.path.join(OUT, f"{name}.tres"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(tres(name, p))
+    with open(os.path.join(OUT, "M_BookSpines.tres"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(book_material())
+    print("wrote", len(SPEC) + 1, "materials to", OUT)
+
+
+if __name__ == "__main__":
+    main()

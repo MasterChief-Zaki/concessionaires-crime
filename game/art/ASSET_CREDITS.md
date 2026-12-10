@@ -8,4 +8,17 @@ Everything else under `game/art/` is original work, built by the scripts in `art
 | Old Wooden Floor 02 | Charlotte Baglioni (scanning), Jenelle van Heerden (processing) | CC0 1.0 | https://polyhaven.com/a/old_wooden_floor_02 | Hall floor |
 | Decrepit Wallpaper | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/decrepit_wallpaper | Hall walls |
 
+## Villa rooms (`game/art/rooms/`)
+
+Textures built by `art/source/rooms/make_room_textures.py` from these sources; everything else in
+the rooms (mosaic, damask, dark marble, maps, mashrabiya, book spines, backdrops) is drawn by that script.
+
+| Asset | Author | Licence | Source | Used in |
+| --- | --- | --- | --- | --- |
+| Herringbone Parquet | Sergej Majboroda (photography), Jenelle van Heerden (processing) | CC0 1.0 | https://polyhaven.com/a/herringbone_parquet | Gallery, library, landing and office floors |
+| Marble 01 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/marble_01 | Pale marble and scagliola columns, and the normal map of the dark marble |
+| Painted Plaster Wall | Amal Kumar | CC0 1.0 | https://polyhaven.com/a/painted_plaster_wall | Plaster vaults, ribs and office walls; its normal map also gives the damask walls their surface |
+| Fabric Leather 02 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/fabric_leather_02 | Leather chairs and desk tops |
+| Dark Wood (as above) | Dimitrios Savva, Dario Barresi, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/dark_wood | Room joinery, warm walnut and mashrabiya finishes |
+
 Fonts are credited in their own folders under `game/fonts/` (SIL Open Font License).

@@ -1,0 +1,914 @@
+"""Shared building kit for the villa rooms. Imported by build_*.py inside Blender.
+
+Conventions (as in art/source/build_hall.py): metres, Z up, every mesh is built in world
+space, in villa coordinates (villa_layout.py), so every room scene sits at the origin and the
+rooms line up. Objects that move in Godot (door leaves) keep their hinge as the origin.
+
+A Room collects:
+- meshes (one Blender object per Mesh), exported to game/art/rooms/<room>.glb with no images:
+  materials are named M_* and mapped by the .import file to the shared Godot materials in
+  game/art/rooms/materials/ (written by make_room_materials.py);
+- a collision mesh, exported with the -colonly suffix (static trimesh in Godot);
+- markers, lights, kit props, occluders, book rows and baluster runs, written straight into the
+  room scene game/levels/villa/rooms/<room>.tscn.
+"""
+
+from __future__ import annotations
+
+import math
+import os
+import random
+
+import bmesh
+import bpy
+from mathutils import Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+GLB_DIR = os.path.join(ROOT, "game", "art", "rooms")
+SCENE_DIR = os.path.join(ROOT, "game", "levels", "villa", "rooms")
+PROPS_DIR = os.path.join(ROOT, "game", "art", "props")
+
+
+def kit_has(prop: str) -> bool:
+    return os.path.isdir(os.path.join(PROPS_DIR, prop))
+Z = Vector((0, 0, 1))
+
+# Metres per texture repeat (u, v) for world-projected UVs.
+TILE: dict[str, tuple[float, float]] = {
+    "M_Mosaic": (1.6, 1.6), "M_Damask": (1.0, 1.4), "M_Plaster": (2.0, 2.0), "M_Rib": (2.0, 2.0),
+    "M_Scagliola": (1.2, 1.2), "M_MarbleDark": (1.0, 1.0), "M_MarbleWhite": (1.0, 1.0), "M_Wood": (1.6, 1.6),
+    "M_WoodWarm": (1.2, 1.2), "M_Parquet": (2.2, 2.2), "M_Leather": (0.8, 0.8), "M_LeatherGreen": (0.8, 0.8),
+    "M_Upholstery": (0.5, 0.5), "M_Linen": (0.8, 0.8), "M_Mashrabiya": (0.8, 0.8), "M_PaintGreen": (1.0, 1.0),
+}
+PREVIEW = {  # viewport colours only; Godot uses the shared .tres materials
+    "M_Mosaic": (0.85, 0.8, 0.7), "M_Damask": (0.8, 0.7, 0.5), "M_Plaster": (0.85, 0.8, 0.7),
+    "M_Gilt": (0.6, 0.45, 0.2), "M_Wood": (0.2, 0.12, 0.07), "M_WoodWarm": (0.35, 0.18, 0.08),
+    "M_MarbleDark": (0.06, 0.06, 0.05), "M_Glass": (0.6, 0.7, 0.8),
+}
+
+
+# ====================================================================== scene
+def reset() -> None:
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o, do_unlink=True)
+    for coll in (bpy.data.meshes, bpy.data.materials, bpy.data.images, bpy.data.lights, bpy.data.cameras):
+        for d in list(coll):
+            coll.remove(d)
+
+
+MATS: dict[str, bpy.types.Material] = {}
+
+
+def material(name: str) -> bpy.types.Material:
+    if name not in MATS:
+        m = bpy.data.materials.new(name)
+        m.diffuse_color = (*PREVIEW.get(name, (0.5, 0.5, 0.5)), 1.0)
+        MATS[name] = m
+    return MATS[name]
+
+
+# ================================================================ mesh builder
+def newell(pts: list[Vector]) -> Vector:
+    n = Vector((0, 0, 0))
+    for i, a in enumerate(pts):
+        b = pts[(i + 1) % len(pts)]
+        n.x += (a.y - b.y) * (a.z + b.z)
+        n.y += (a.z - b.z) * (a.x + b.x)
+        n.z += (a.x - b.x) * (a.y + b.y)
+    return n
+
+
+class Mesh:
+    """Accumulates faces in world space, then becomes one object."""
+
+    def __init__(self, name: str, origin=(0, 0, 0)) -> None:
+        self.name = name
+        self.origin = Vector(origin)
+        self.bm = bmesh.new()
+        self.uv = self.bm.loops.layers.uv.new("UVMap")
+        self.mats: list[str] = []
+
+    def _mi(self, m: str) -> int:
+        if m not in self.mats:
+            self.mats.append(m)
+        return self.mats.index(m)
+
+    def face(self, pts, m: str, facing=None, uvs=None, smooth: bool = False, tile=None):
+        pts = [Vector(p) for p in pts]
+        if len(pts) < 3:
+            return None
+        if facing is not None and newell(pts).dot(Vector(facing)) < 0:
+            pts.reverse()
+            if uvs:
+                uvs = list(reversed(uvs))
+        vs = [self.bm.verts.new(p - self.origin) for p in pts]
+        try:
+            f = self.bm.faces.new(vs)
+        except ValueError:
+            return None
+        f.material_index = self._mi(m)
+        f.smooth = smooth
+        if uvs:
+            for loop, uv in zip(f.loops, uvs):
+                loop[self.uv].uv = uv
+        else:
+            tu, tv = tile if isinstance(tile, tuple) else ((tile, tile) if tile else TILE.get(m, (1.0, 1.0)))
+            n = newell(pts)
+            ax = max(range(3), key=lambda i: abs(n[i]))
+            for loop, p in zip(f.loops, pts):
+                if ax == 2:
+                    u, v = p.x, p.y
+                elif ax == 0:
+                    u, v = (p.y if n.x < 0 else -p.y), p.z
+                else:
+                    u, v = (-p.x if n.y < 0 else p.x), p.z
+                loop[self.uv].uv = (u / tu, v / tv)
+        return f
+
+    def box(self, mn, mx, m: str, skip: tuple[str, ...] = (), tile=None) -> None:
+        x0, x1 = sorted((mn[0], mx[0]))
+        y0, y1 = sorted((mn[1], mx[1]))
+        z0, z1 = sorted((mn[2], mx[2]))
+        faces = {
+            "-z": [(x0, y0, z0), (x0, y1, z0), (x1, y1, z0), (x1, y0, z0)],
+            "+z": [(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)],
+            "-y": [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)],
+            "+y": [(x1, y1, z0), (x0, y1, z0), (x0, y1, z1), (x1, y1, z1)],
+            "-x": [(x0, y1, z0), (x0, y0, z0), (x0, y0, z1), (x0, y1, z1)],
+            "+x": [(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)],
+        }
+        for k, pts in faces.items():
+            if k not in skip:
+                self.face(pts, m, tile=tile)
+
+    def prism(self, outline, axis: Vector, depth: float, m: str, side_m: str | None = None, uvs=None,
+              back: bool = True, smooth_sides: bool = False) -> None:
+        """Extrude a planar outline (world points) along axis by depth."""
+        axis = Vector(axis)
+        front = [Vector(p) + axis * depth for p in outline]
+        base = [Vector(p) for p in outline]
+        self.face(front, m, facing=axis, uvs=uvs)
+        if back:
+            self.face(base, side_m or m, facing=-axis, uvs=uvs)
+        c = sum(base, Vector()) / len(base)
+        for i in range(len(base)):
+            a, b = base[i], base[(i + 1) % len(base)]
+            mid = (a + b) / 2
+            self.face([a, b, b + axis * depth, a + axis * depth], side_m or m, facing=mid - c, smooth=smooth_sides)
+
+    def lathe(self, profile, center, m: str, segs: int = 16, axis: str = "z", smooth: bool = True,
+              radial=None, cap_top: bool = False, cap_bottom: bool = False) -> None:
+        """Revolve [(radius, height), ...] around an axis through center.
+        radial(theta) -> scale lets a profile be fluted."""
+        c = Vector(center)
+        rings = []
+        for r, h in profile:
+            ring = []
+            for i in range(segs):
+                a = 2 * math.pi * i / segs
+                rr = r * (radial(a) if radial and r > 1e-6 else 1.0)
+                ca, sa = math.cos(a) * rr, math.sin(a) * rr
+                if axis == "z":
+                    p = c + Vector((ca, sa, h))
+                elif axis == "x":
+                    p = c + Vector((h, ca, sa))
+                else:
+                    p = c + Vector((ca, h, sa))
+                ring.append(self.bm.verts.new(p - self.origin))
+            rings.append(ring)
+        mi = self._mi(m)
+        total = sum(abs(profile[k + 1][1] - profile[k][1]) + abs(profile[k + 1][0] - profile[k][0])
+                    for k in range(len(profile) - 1)) or 1.0
+        acc, vcoord = 0.0, [0.0]
+        for k in range(len(profile) - 1):
+            acc += abs(profile[k + 1][1] - profile[k][1]) + abs(profile[k + 1][0] - profile[k][0])
+            vcoord.append(acc / total)
+        made = []
+        circ = 2 * math.pi * max(r for r, _ in profile)
+        for k in range(len(rings) - 1):
+            for i in range(segs):
+                j = (i + 1) % segs
+                quad = [rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]]
+                try:
+                    f = self.bm.faces.new(quad)
+                except ValueError:
+                    continue
+                f.material_index = mi
+                f.smooth = smooth
+                us = [i / segs, (i + 1) / segs, (i + 1) / segs, i / segs]
+                vs_ = [vcoord[k], vcoord[k], vcoord[k + 1], vcoord[k + 1]]
+                for loop, u, v in zip(f.loops, us, vs_):
+                    loop[self.uv].uv = (u * circ, v * total)
+                made.append(f)
+        for flag, ring in ((cap_bottom, rings[0]), (cap_top, rings[-1])):
+            if flag:
+                try:
+                    f = self.bm.faces.new(ring)
+                    f.material_index = mi
+                    made.append(f)
+                except ValueError:
+                    pass
+        bmesh.ops.recalc_face_normals(self.bm, faces=made)
+
+    def cylinder(self, a, b, r: float, m: str, segs: int = 8, caps: bool = True) -> None:
+        """Round bar from a to b."""
+        a, b = Vector(a), Vector(b)
+        d = (b - a)
+        L = d.length
+        if L < 1e-6:
+            return
+        d.normalize()
+        t = d.orthogonal().normalized()
+        s = d.cross(t)
+        ra = [a + (t * math.cos(2 * math.pi * i / segs) + s * math.sin(2 * math.pi * i / segs)) * r for i in range(segs)]
+        rb = [p + d * L for p in ra]
+        for i in range(segs):
+            j = (i + 1) % segs
+            mid = (ra[i] + ra[j]) / 2 - a
+            mid = mid - d * mid.dot(d)
+            self.face([ra[i], ra[j], rb[j], rb[i]], m, facing=mid, smooth=True,
+                      uvs=[(i / segs, 0), ((i + 1) / segs, 0), ((i + 1) / segs, L), (i / segs, L)])
+        if caps:
+            self.face(ra, m, facing=-d)
+            self.face(rb, m, facing=d)
+
+    def sweep(self, path: list[Vector], width: float, depth: float, m: str, up=None) -> None:
+        """Rectangular bar along a path (ribs, handrails). The section is width x depth,
+        'up' points from the bottom face to the top face (default: along -Z means below)."""
+        pts = [Vector(p) for p in path]
+        up = Vector(up) if up is not None else Z
+        frames = []
+        for i, p in enumerate(pts):
+            a = pts[max(i - 1, 0)]
+            b = pts[min(i + 1, len(pts) - 1)]
+            tdir = (b - a).normalized()
+            side = tdir.cross(up).normalized()
+            if side.length < 1e-6:
+                side = tdir.orthogonal().normalized()
+            nup = side.cross(tdir).normalized()
+            frames.append((p, side * (width / 2), nup * depth))
+        acc = 0.0
+        for i in range(len(frames) - 1):
+            (p0, s0, u0), (p1, s1, u1) = frames[i], frames[i + 1]
+            seg = (p1 - p0).length
+            corners0 = [p0 - s0, p0 + s0, p0 + s0 - u0, p0 - s0 - u0]
+            corners1 = [p1 - s1, p1 + s1, p1 + s1 - u1, p1 - s1 - u1]
+            for k in range(4):
+                j = (k + 1) % 4
+                c = (p0 + p1) / 2 - (u0 + u1) / 4
+                mid = (corners0[k] + corners0[j] + corners1[k] + corners1[j]) / 4
+                self.face([corners0[k], corners0[j], corners1[j], corners1[k]], m, facing=mid - c,
+                          uvs=[(acc, 0), (acc, 0.1), (acc + seg, 0.1), (acc + seg, 0)])
+            acc += seg
+
+    def grid(self, fn, u0, u1, v0, v1, nu: int, nv: int, m: str, facing_sign: float = -1.0, uvscale: float = 2.0):
+        """Surface z = fn(x, y) over a rectangle, faces facing down (sign -1) or up."""
+        verts = []
+        for j in range(nv + 1):
+            row = []
+            for i in range(nu + 1):
+                x = u0 + (u1 - u0) * i / nu
+                y = v0 + (v1 - v0) * j / nv
+                row.append(Vector((x, y, fn(x, y))))
+            verts.append(row)
+        for j in range(nv):
+            for i in range(nu):
+                q = [verts[j][i], verts[j][i + 1], verts[j + 1][i + 1], verts[j + 1][i]]
+                self.face(q, m, facing=Z * facing_sign, smooth=True,
+                          uvs=[(p.x / uvscale + p.z / uvscale * 0.3, p.y / uvscale + p.z / uvscale * 0.3) for p in
+                               (q if newell(q).z * facing_sign > 0 else list(reversed(q)))])
+
+    def finish(self, collection=None) -> bpy.types.Object | None:
+        if not self.bm.faces:
+            self.bm.free()
+            return None
+        me = bpy.data.meshes.new(self.name)
+        self.bm.to_mesh(me)
+        self.bm.free()
+        for m in self.mats:
+            me.materials.append(material(m))
+        ob = bpy.data.objects.new(self.name, me)
+        ob.location = self.origin
+        (collection or bpy.context.scene.collection).objects.link(ob)
+        return ob
+
+
+# ====================================================================== walls
+class Wall:
+    """A wall face: starts at p0, runs along d, faces n (into the room)."""
+
+    def __init__(self, p0, d, n, length: float, z0: float = 0.0) -> None:
+        self.p0 = Vector((p0[0], p0[1], z0))
+        self.d = Vector((*d, 0.0))
+        self.n = Vector((*n, 0.0))
+        self.length = length
+
+    def at(self, s: float, z: float, off: float = 0.0) -> Vector:
+        return self.p0 + self.d * s + Z * z + self.n * off
+
+    def s_of(self, x: float, y: float) -> float:
+        return (Vector((x, y, 0)) - Vector((self.p0.x, self.p0.y, 0))).dot(self.d)
+
+
+def room_walls(rect, z0: float = 0.0) -> dict[str, Wall]:
+    """The four inner wall faces of a rectangle, keyed by the side they are on."""
+    x0, y0, x1, y1 = rect
+    return {
+        "s": Wall((x0, y0), (1, 0), (0, 1), x1 - x0, z0),
+        "n": Wall((x1, y1), (-1, 0), (0, -1), x1 - x0, z0),
+        "w": Wall((x0, y1), (0, -1), (1, 0), y1 - y0, z0),
+        "e": Wall((x1, y0), (0, 1), (-1, 0), y1 - y0, z0),
+    }
+
+
+class Opening:
+    """Opening in a wall, in wall space: centre s, half width a, sill zb, springing zs.
+    head: flat | round | pointed | ellip (rise)."""
+
+    def __init__(self, s: float, a: float, zb: float, zs: float, depth: float, head: str = "flat",
+                 rise: float = 0.0) -> None:
+        self.s, self.a, self.zb, self.zs, self.depth, self.head, self.rise = s, a, zb, zs, depth, head, rise
+
+    def arch(self, extra: float = 0.0, n: int = 12) -> list[tuple[float, float]]:
+        a = self.a + extra
+        if self.head == "flat":
+            return [(self.s - a, self.zs + extra), (self.s + a, self.zs + extra)]
+        if self.head == "round":
+            return [(self.s - a * math.cos(math.pi * i / (2 * n)), self.zs + a * math.sin(math.pi * i / (2 * n)))
+                    for i in range(n + 1)] + \
+                   [(self.s + a * math.sin(math.pi * i / (2 * n)), self.zs + a * math.cos(math.pi * i / (2 * n)))
+                    for i in range(1, n + 1)]
+        if self.head == "ellip":
+            rise = self.rise + extra
+            return [(self.s - a * math.cos(math.pi * i / (2 * n)), self.zs + rise * math.sin(math.pi * i / (2 * n)))
+                    for i in range(n + 1)] + \
+                   [(self.s + a * math.sin(math.pi * i / (2 * n)), self.zs + rise * math.cos(math.pi * i / (2 * n)))
+                    for i in range(1, n + 1)]
+        # pointed: two-centred, radius 1.3 a
+        R0 = 1.3 * self.a
+        R = R0 + extra
+        cl, cr = self.s - self.a + R0, self.s + self.a - R0
+        tmax = math.acos(max(-1.0, min(1.0, (R0 - self.a) / R)))
+        left = [(cl - R * math.cos(tmax * i / n), self.zs + R * math.sin(tmax * i / n)) for i in range(n + 1)]
+        right = [(cr + R * math.cos(tmax * (n - i) / n), self.zs + R * math.sin(tmax * (n - i) / n))
+                 for i in range(n + 1)]
+        return left + right[1:]
+
+    def apex(self, extra: float = 0.0) -> float:
+        return max(z for _, z in self.arch(extra))
+
+    def outline(self, extra: float = 0.0, zb: float | None = None) -> list[tuple[float, float]]:
+        zb = self.zb if zb is None else zb
+        pts = self.arch(extra)
+        return [(self.s - self.a - extra, zb)] + pts + [(self.s + self.a + extra, zb)]
+
+
+def build_wall(mesh: Mesh, w: Wall, z_lo: float, z_hi: float, openings: list[Opening], m: str, reveal_m: str,
+               reveal: bool = True) -> None:
+    """Wall plane facing into the room between heights z_lo and z_hi, with openings
+    (openings are given with heights relative to the wall's z0)."""
+    ops = sorted(openings, key=lambda o: o.s)
+
+    def rect(s0: float, s1: float, z0: float, z1: float) -> None:
+        if s1 - s0 > 1e-5 and z1 - z0 > 1e-5:
+            mesh.face([w.at(s0, z0), w.at(s1, z0), w.at(s1, z1), w.at(s0, z1)], m, facing=w.n)
+
+    s = 0.0
+    for o in ops:
+        A = o.a
+        top = o.apex()
+        rect(s, o.s - A, z_lo, z_hi)
+        rect(o.s - A, o.s + A, z_lo, max(z_lo, o.zb))
+        pts = o.arch()
+        for (s0, z0), (s1, z1) in zip(pts, pts[1:]):
+            if abs(z0 - top) < 1e-6 and abs(z1 - top) < 1e-6:
+                continue
+            if z0 >= top - 1e-6:
+                mesh.face([w.at(s0, z0), w.at(s1, z1), w.at(s1, top)], m, facing=w.n)
+            elif z1 >= top - 1e-6:
+                mesh.face([w.at(s0, z0), w.at(s1, z1), w.at(s0, top)], m, facing=w.n)
+            else:
+                mesh.face([w.at(s0, z0), w.at(s1, z1), w.at(s1, top), w.at(s0, top)], m, facing=w.n)
+        rect(o.s - A, o.s + A, top, z_hi)
+        if reveal and o.depth > 0:
+            l, r, dep = o.s - o.a, o.s + o.a, -o.depth
+            mesh.face([w.at(l, o.zb), w.at(l, o.zs), w.at(l, o.zs, dep), w.at(l, o.zb, dep)], reveal_m, facing=w.d)
+            mesh.face([w.at(r, o.zb), w.at(r, o.zs), w.at(r, o.zs, dep), w.at(r, o.zb, dep)], reveal_m, facing=-w.d)
+            if o.zb > z_lo + 1e-4:
+                mesh.face([w.at(l, o.zb), w.at(r, o.zb), w.at(r, o.zb, dep), w.at(l, o.zb, dep)], reveal_m, facing=Z)
+            for (s0, z0), (s1, z1) in zip(pts, pts[1:]):
+                hint = w.d * (o.s - (s0 + s1) / 2) + Z * (o.zs - (z0 + z1) / 2 - 0.01)
+                mesh.face([w.at(s0, z0), w.at(s1, z1), w.at(s1, z1, dep), w.at(s0, z0, dep)], reveal_m, facing=hint)
+        s = o.s + A
+    rect(s, w.length, z_lo, z_hi)
+
+
+def architrave(mesh: Mesh, w: Wall, o: Opening, width: float, proud: float, m: str, zb: float | None = None) -> None:
+    inner = o.outline(0.0, zb)
+    outer = o.outline(width, zb)
+    for (a, b), (c, d) in zip(zip(inner, inner[1:]), zip(outer, outer[1:])):
+        mesh.face([w.at(*a, proud), w.at(*b, proud), w.at(*d, proud), w.at(*c, proud)], m, facing=w.n)
+        mesh.face([w.at(*a, 0), w.at(*b, 0), w.at(*b, proud), w.at(*a, proud)], m,
+                  facing=w.d * (o.s - (a[0] + b[0]) / 2) + Z * (o.zs - (a[1] + b[1]) / 2))
+        mesh.face([w.at(*c, 0), w.at(*d, 0), w.at(*d, proud), w.at(*c, proud)], m,
+                  facing=-(w.d * (o.s - (c[0] + d[0]) / 2) + Z * (o.zs - (c[1] + d[1]) / 2)))
+
+
+def wall_box(mesh: Mesh, w: Wall, s0, s1, z0, z1, o0, o1, m: str, skip=()) -> None:
+    """Axis-aligned box in wall space (s along, z up, o out from the wall)."""
+    a, b = w.at(s0, z0, o0), w.at(s1, z1, o1)
+    mesh.box((min(a.x, b.x), min(a.y, b.y), min(a.z, b.z)), (max(a.x, b.x), max(a.y, b.y), max(a.z, b.z)), m,
+             skip=skip)
+
+
+def spans_without(w: Wall, s_from: float, s_to: float, ops: list[Opening], pad: float = 0.14,
+                  below: float = 99.0) -> list[tuple[float, float]]:
+    """Pieces of [s_from, s_to] not covered by openings that come lower than 'below'."""
+    out = [(s_from, s_to)]
+    for o in ops:
+        if o.zb >= below:
+            continue
+        a, b = o.s - o.a - pad, o.s + o.a + pad
+        nxt = []
+        for s0, s1 in out:
+            if b <= s0 or a >= s1:
+                nxt.append((s0, s1))
+            else:
+                if a > s0:
+                    nxt.append((s0, a))
+                if b < s1:
+                    nxt.append((b, s1))
+        out = nxt
+    return [(a, b) for a, b in out if b - a > 0.05]
+
+
+def raised_panel(mesh: Mesh, w: Wall, s0, s1, z0, z1, m: str = "M_Wood", base: float = 0.03) -> None:
+    b = min(0.05, (s1 - s0) / 4, (z1 - z0) / 4)
+    back = [w.at(s0, z0, base), w.at(s1, z0, base), w.at(s1, z1, base), w.at(s0, z1, base)]
+    front = [w.at(s0 + b, z0 + b, base + 0.022), w.at(s1 - b, z0 + b, base + 0.022), w.at(s1 - b, z1 - b, base + 0.022),
+             w.at(s0 + b, z1 - b, base + 0.022)]
+    mesh.face(front, m, facing=w.n)
+    c = sum(front, Vector()) / 4
+    for i in range(4):
+        j = (i + 1) % 4
+        quad = [back[i], back[j], front[j], front[i]]
+        mid = sum(quad, Vector()) / 4
+        mesh.face(quad, m, facing=(mid - c) + w.n * 0.2)
+
+
+def wainscot(mesh: Mesh, w: Wall, s_from: float, s_to: float, top: float = 1.1, m: str = "M_Wood",
+             pitch: float = 0.9) -> None:
+    """Panelled dado: skirting, raised panels, dado rail."""
+    L = s_to - s_from
+    if L < 0.25:
+        return
+    mesh.face([w.at(s_from, 0, 0.03), w.at(s_to, 0, 0.03), w.at(s_to, top, 0.03), w.at(s_from, top, 0.03)], m,
+              facing=w.n)
+    wall_box(mesh, w, s_from, s_to, 0.0, 0.2, 0.0, 0.06, m, skip=("-z",))  # skirting
+    wall_box(mesh, w, s_from, s_to, 0.2, 0.23, 0.0, 0.05, m, skip=("-z",))
+    wall_box(mesh, w, s_from, s_to, top - 0.05, top + 0.02, 0.0, 0.065, m)  # dado rail
+    count = max(1, round(L / pitch))
+    p = L / count
+    for i in range(count):
+        a = s_from + i * p + 0.07
+        b = s_from + (i + 1) * p - 0.07
+        if b - a > 0.15:
+            raised_panel(mesh, w, a, b, 0.32, top - 0.13, m)
+
+
+def cornice(mesh: Mesh, w: Wall, s0: float, s1: float, z: float, m: str = "M_Plaster", frieze: float = 0.0,
+            frieze_m: str = "M_GiltFrieze") -> None:
+    """Stepped cornice under a ceiling at height z, with an optional carved frieze band below."""
+    wall_box(mesh, w, s0, s1, z - 0.08, z, 0.0, 0.22, m, skip=("+z",))
+    wall_box(mesh, w, s0, s1, z - 0.16, z - 0.08, 0.0, 0.14, m)
+    wall_box(mesh, w, s0, s1, z - 0.22, z - 0.16, 0.0, 0.07, "M_Gilt")
+    if frieze > 0:
+        zf = z - 0.22
+        L = s1 - s0
+        reps = max(1.0, round(L / (frieze * 4.0)))
+        mesh.face([w.at(s0, zf - frieze, 0.03), w.at(s1, zf - frieze, 0.03), w.at(s1, zf, 0.03), w.at(s0, zf, 0.03)],
+                  frieze_m, facing=w.n, uvs=[(0, 0), (reps, 0), (reps, 1), (0, 1)])
+        wall_box(mesh, w, s0, s1, zf - frieze - 0.05, zf - frieze, 0.0, 0.06, "M_Gilt")
+
+
+# ================================================================ furniture helpers
+def table_round(mesh: Mesh, c, r: float, h: float, top_m: str = "M_WoodWarm", cloth: bool = False) -> None:
+    cx, cy = c
+    if cloth:
+        mesh.lathe([(0.0, h + 0.012), (r + 0.02, h + 0.012), (r + 0.03, h - 0.02), (r + 0.08, h - 0.35),
+                    (r + 0.13, 0.12), (r + 0.13, 0.1)], (cx, cy, 0), "M_Linen", segs=28, cap_top=False)
+        mesh.lathe([(r + 0.128, 0.1), (r + 0.06, 0.1)], (cx, cy, 0), "M_Linen", segs=28)
+        return
+    mesh.lathe([(0.0, h), (r, h), (r, h - 0.035), (r - 0.04, h - 0.06), (0.0, h - 0.06)], (cx, cy, 0), top_m,
+               segs=28)
+    mesh.lathe([(0.06, h - 0.06), (0.05, 0.5), (0.08, 0.35), (0.05, 0.15), (0.0, 0.15)], (cx, cy, 0), top_m, segs=12)
+    for k in range(3):
+        a = k * 2 * math.pi / 3
+        mesh.sweep([Vector((cx, cy, 0.17)), Vector((cx + 0.25 * math.cos(a), cy + 0.25 * math.sin(a), 0.06)),
+                    Vector((cx + 0.36 * math.cos(a), cy + 0.36 * math.sin(a), 0.02))], 0.05, 0.05, top_m)
+
+
+def chair_gilt(mesh: Mesh, pos, facing: float) -> None:
+    """Gilded ballroom chair with an oval caned back; facing = yaw in radians (front direction)."""
+    cx, cy = pos
+    fx, fy = math.cos(facing), math.sin(facing)
+    sx, sy = -fy, fx
+
+    def P(u, v, z):  # u: right, v: forward
+        return Vector((cx + sx * u + fx * v, cy + sy * u + fy * v, z))
+
+    hw, hd = 0.22, 0.22
+    for u in (-hw + 0.02, hw - 0.02):
+        for v in (-hd + 0.02, hd - 0.02):
+            splay = 0.015 * (1 if v > 0 else -1)
+            mesh.cylinder(P(u, v + splay, 0.0), P(u, v, 0.45), 0.017, "M_Gilt", segs=6)
+    seat = [P(-hw, -hd, 0.45), P(hw, -hd, 0.45), P(hw + 0.02, hd, 0.45), P(-hw - 0.02, hd, 0.45)]
+    mesh.prism(seat, Z, 0.035, "M_Gilt")
+    cushion = [P(-hw + 0.02, -hd + 0.02, 0.485), P(hw - 0.02, -hd + 0.02, 0.485), P(hw, hd - 0.01, 0.485),
+               P(-hw, hd - 0.01, 0.485)]
+    mesh.prism(cushion, Z, 0.04, "M_Upholstery")
+    # Oval back: a ring of gilt with an upholstered pad.
+    bc = P(0, -hd + 0.01, 0.78)
+    ring = []
+    for i in range(16):
+        a = 2 * math.pi * i / 16
+        ring.append(bc + Vector((sx, sy, 0)) * (math.cos(a) * 0.17) + Z * (math.sin(a) * 0.23))
+    for i in range(16):
+        mesh.cylinder(ring[i], ring[(i + 1) % 16], 0.016, "M_Gilt", segs=5, caps=False)
+    pad = [bc + Vector((sx, sy, 0)) * (math.cos(2 * math.pi * i / 16) * 0.15) + Z * (math.sin(2 * math.pi * i / 16) * 0.2)
+           for i in range(16)]
+    mesh.prism(pad, Vector((fx, fy, 0)), 0.02, "M_Upholstery")
+    for u in (-hw + 0.02, hw - 0.02):
+        mesh.cylinder(P(u, -hd + 0.02, 0.48), bc + Vector((sx, sy, 0)) * (0.12 if u > 0 else -0.12) + Z * -0.17, 0.015,
+                      "M_Gilt", segs=5)
+
+
+def collect_tris() -> int:
+    tris = 0
+    for o in bpy.data.objects:
+        if o.type == "MESH":
+            o.data.calc_loop_triangles()
+            tris += len(o.data.loop_triangles)
+    return tris
+
+
+# ==================================================================== Godot side
+def g(p) -> tuple[float, float, float]:
+    """Villa (Blender) coordinates to Godot coordinates."""
+    return (p[0], p[2], -p[1])
+
+
+def xform(pos, fwd=(0.0, 1.0, 0.0), up=(0.0, 0.0, 1.0), scale: float = 1.0) -> str:
+    """Transform3D text placing a node at pos (villa coords) with its -Z axis along fwd
+    (villa coords) and +Y along up."""
+    f = Vector(g(fwd)).normalized()
+    u = Vector(g(up)).normalized()
+    zb = -f
+    xb = u.cross(zb).normalized()
+    yb = zb.cross(xb).normalized()
+    xb, yb, zb = xb * scale, yb * scale, zb * scale
+    o = g(pos)
+    vals = [xb.x, yb.x, zb.x, xb.y, yb.y, zb.y, xb.z, yb.z, zb.z, o[0], o[1], o[2]]
+    return "Transform3D(" + ", ".join(f"{v:.4f}" for v in vals) + ")"
+
+
+def vec3(p) -> str:
+    return f"Vector3({p[0]:.4f}, {p[1]:.4f}, {p[2]:.4f})"
+
+
+def door_leaf(name: str, hinge: Vector, along: Vector, width: float, height: float, angle: float, m_panel: str,
+              glazed: bool = False, porthole: bool = False, glass: str = "M_GlassFrosted") -> None:
+    """A panelled leaf with its origin on the hinge. along: from hinge to the free edge when
+    closed; angle: opening angle in radians (positive swings towards +normal of along x Z)."""
+    leaf = Mesh(name, origin=hinge)
+    ca, sa = math.cos(angle), math.sin(angle)
+    d = Vector((along.x * ca - along.y * sa, along.x * sa + along.y * ca, 0)).normalized()
+    n = Vector((-d.y, d.x, 0))
+    t = 0.055
+
+    def P(u, z, o=0.0):
+        return hinge + d * u + Z * z + n * o
+
+    leaf.box(P(0, 0, -t / 2), P(width, height, t / 2), m_panel)
+    panes = [(0.15, 1.0), (1.15, height - 0.15)] if not glazed else [(0.15, 0.85)]
+    for z0, z1 in panes:
+        for o in (-t / 2 - 0.012, t / 2):
+            leaf.box(P(0.12, z0, o), P(width - 0.12, z1, o + 0.012), m_panel)
+    if glazed:
+        for o in (-t / 2 - 0.002, t / 2 + 0.002):
+            leaf.face([P(0.14, 1.0, o), P(width - 0.14, 1.0, o), P(width - 0.14, height - 0.14, o),
+                       P(0.14, height - 0.14, o)], glass, facing=n if o > 0 else -n)
+        for k in range(1, 4):
+            z = 1.0 + (height - 1.14) * k / 4
+            leaf.box(P(0.14, z - 0.015, -0.02), P(width - 0.14, z + 0.015, 0.02), m_panel)
+    if porthole:
+        for o in (-t / 2 - 0.003, t / 2 + 0.003):
+            ring = [P(width / 2 + 0.16 * math.cos(2 * math.pi * i / 16), 1.55 + 0.16 * math.sin(2 * math.pi * i / 16), o)
+                    for i in range(16)]
+            leaf.face(ring, "M_GlassFrosted", facing=n if o > 0 else -n)
+    for o in (-1, 1):
+        leaf.lathe([(0.0, 0.0), (0.028, 0.0), (0.028, 0.02), (0.0, 0.035)], P(width - 0.09, 1.05, o * t / 2), "M_Brass",
+                   segs=10, axis="y" if abs(n.y) > 0.5 else "x")
+    leaf.finish()
+
+
+def wall_collision(room: "Room", w: Wall, h: float, gaps=(), t: float = 0.25) -> None:
+    """Collision boxes behind a wall face, leaving each gap (s0, s1, head) open below its head."""
+    spans = [(0.0, w.length)]
+    for g0, g1, _ in gaps:
+        nxt = []
+        for a, b in spans:
+            if g1 <= a or g0 >= b:
+                nxt.append((a, b))
+                continue
+            if g0 > a:
+                nxt.append((a, g0))
+            if g1 < b:
+                nxt.append((g1, b))
+        spans = nxt
+
+    def box(a, b, z0, z1):
+        p, q = w.at(a, z0, 0.0), w.at(b, z1, -t)
+        room.solid((min(p.x, q.x), min(p.y, q.y), p.z), (max(p.x, q.x), max(p.y, q.y), q.z))
+
+    for a, b in spans:
+        box(a, b, 0.0, h)
+    for g0, g1, head in gaps:
+        if head < h:
+            box(g0, g1, head, h)
+
+
+def closed_door(room: "Room", void: Mesh, w: Wall, s: float, width: float, height: float, name: str,
+                m: str = "M_Wood", depth: float = 0.25) -> None:
+    """A shut door in an opening at s: a panelled leaf set in the reveal and darkness beyond."""
+    door_leaf(name, w.at(s - width / 2, 0.0, -depth / 2), w.d, width, height, 0.0, m)
+    void.face([w.at(s - width / 2 - 0.1, 0.0, -depth + 0.01), w.at(s + width / 2 + 0.1, 0.0, -depth + 0.01),
+               w.at(s + width / 2 + 0.1, height + 0.3, -depth + 0.01), w.at(s - width / 2 - 0.1, height + 0.3,
+                                                                           -depth + 0.01)],
+              "M_Void", facing=w.n)
+
+
+class Room:
+    """Everything a room script makes, written to a GLB and a scene."""
+
+    def __init__(self, key: str, node_name: str) -> None:
+        self.key = key
+        self.node_name = node_name
+        self.col = Mesh(f"{node_name}Collision-colonly")
+        self.markers: list[tuple[str, str, str, dict]] = []  # (group, name, transform, meta)
+        self.lights: list[dict] = []
+        self.props: list[tuple[str, str, str, bool]] = []  # (slot, prop, transform, lamp)
+        self.occluders: list[tuple[tuple, tuple]] = []
+        self.book_rows: list[tuple[tuple, tuple, tuple, float]] = []
+        self.baluster_runs: list[tuple[tuple, tuple]] = []
+        self.zones: list[tuple[str, tuple, float]] = []
+        self.areas: list[tuple[str, list[tuple[tuple, tuple]]]] = []
+        self.gates: list[dict] = []
+        self.counters: dict[str, int] = {}
+
+    # ---------------------------------------------------------------- authoring
+    def solid(self, mn, mx) -> None:
+        self.col.box(mn, mx, "M_Collision")
+
+    def ramp(self, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, along: str = "y",
+             thick: float = 0.3) -> None:
+        """Sloped walking surface rising from (y0, z0) to (y1, z1) (or along x)."""
+        if along == "y":
+            top = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z1), (x0, y1, z1)]
+        else:
+            top = [(x0, y0, z0), (x0, y1, z0), (x1, y1, z1), (x1, y0, z1)]
+        bot = [(p[0], p[1], p[2] - thick) for p in top]
+        self.col.face(top, "M_Collision", facing=Z)
+        self.col.face(bot, "M_Collision", facing=-Z)
+        for i in range(4):
+            j = (i + 1) % 4
+            mid = (Vector(top[i]) + Vector(top[j])) / 2
+            c = sum((Vector(p) for p in top), Vector()) / 4
+            self.col.face([top[i], top[j], bot[j], bot[i]], "M_Collision", facing=mid - c)
+
+    def marker(self, group: str, name: str, pos, fwd=(0.0, 1.0, 0.0), **meta) -> None:
+        self.markers.append((group, name, xform(pos, fwd), meta))
+
+    def slot(self, prop: str, pos, fwd=(0.0, 1.0, 0.0), lamp: bool = False, scale: float = 1.0,
+             up=(0.0, 0.0, 1.0)) -> str:
+        n = self.counters.get(prop, 0) + 1
+        self.counters[prop] = n
+        name = f"PropSlot_{prop}_{n:02d}"
+        self.props.append((name, prop, xform(pos, fwd, up, scale), lamp))
+        return name
+
+    def light(self, name: str, pos, kind: str = "omni", color=(1.0, 0.82, 0.62), energy: float = 1.0,
+              rng: float = 5.0, shadow: bool = False, fwd=(0.0, 0.0, -1.0), angle: float = 40.0, size: float = 0.05,
+              fog: float = 0.6, specular: float = 0.25) -> None:
+        self.lights.append(dict(name=name, pos=pos, kind=kind, color=color, energy=energy, range=rng, shadow=shadow,
+                                fwd=fwd, angle=angle, size=size, fog=fog, specular=specular))
+
+    def occluder(self, mn, mx) -> None:
+        self.occluders.append((tuple(mn), tuple(mx)))
+
+    def books(self, a, b, outward, height: float) -> None:
+        self.book_rows.append((tuple(a), tuple(b), tuple(outward), height))
+
+    def balusters(self, a, b) -> None:
+        self.baluster_runs.append((tuple(a), tuple(b)))
+
+    def zone(self, name: str, pos, radius: float) -> None:
+        self.zones.append((name, tuple(pos), radius))
+
+    def box_area(self, name: str, boxes) -> None:
+        """A trigger Area3D made of boxes, each given as (min corner, max corner) in villa coordinates."""
+        self.areas.append((name, [(tuple(a), tuple(b)) for a, b in boxes]))
+
+    # ---------------------------------------------------------------- output
+    def export(self) -> None:
+        self.col.finish()
+        glb = os.path.join(GLB_DIR, f"{self.key}.glb")
+        os.makedirs(GLB_DIR, exist_ok=True)
+        for o in bpy.data.objects:
+            o.select_set(False)
+        bpy.ops.export_scene.gltf(filepath=glb, export_format="GLB", export_image_format="NONE",
+                                  export_cameras=False, export_lights=False, export_apply=True, export_yup=True)
+        names = sorted({m.name for m in bpy.data.materials if m.users > 0 and m.name != "M_Collision"})
+        self.write_import(glb, names)
+        self.write_scene()
+        print("exported", glb, "triangles", collect_tris())
+
+    def write_import(self, glb: str, mats: list[str]) -> None:
+        sub = ",\n".join(f'"{m}": {{\n"use_external/enabled": true,\n'
+                         f'"use_external/path": "res://art/rooms/materials/{m}.tres"\n}}' for m in mats)
+        text = "\n".join([
+            "[remap]", "", 'importer="scene"', 'importer_version=1', 'type="PackedScene"', "", "[params]", "",
+            'nodes/root_type=""', 'nodes/root_name=""', "nodes/apply_root_scale=true", "nodes/root_scale=1.0",
+            "nodes/use_name_suffixes=true", "nodes/use_node_type_suffixes=true", "meshes/ensure_tangents=true",
+            "meshes/generate_lods=true", "meshes/create_shadow_meshes=true", "meshes/light_baking=2",
+            "meshes/lightmap_texel_size=0.25", "meshes/force_disable_compression=false", "animation/import=false",
+            "materials/extract=0", "gltf/naming_version=2", "gltf/embedded_image_handling=0",
+            "_subresources={\n\"materials\": {\n" + sub + "\n}\n}", "",
+        ])
+        with open(glb + ".import", "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+
+    def write_scene(self) -> None:
+        ext: list[str] = []
+        subs: list[str] = []
+        nodes: list[str] = []
+        ext.append(f'[ext_resource type="PackedScene" path="res://art/rooms/{self.key}.glb" id="model"]')
+        ext.append('[ext_resource type="Script" path="res://levels/villa/scripts/VillaRoom.cs" id="room"]')
+        prop_ids: dict[str, str] = {}
+        for _, prop, _, lamp in self.props:
+            if prop in prop_ids or not kit_has(prop):
+                continue
+            pid = f"prop_{prop}"
+            prop_ids[prop] = pid
+            path = f"res://art/props/{prop}/{prop}.{'glb' if lamp else 'tscn'}"
+            ext.append(f'[ext_resource type="PackedScene" path="{path}" id="{pid}"]')
+
+        if self.gates:
+            ext.append('[ext_resource type="Material" path="res://art/rooms/materials/M_Brass.tres" id="brass"]')
+            ext.append('[ext_resource type="Material" path="res://art/rooms/materials/M_Velvet.tres" id="velvet"]')
+        root = [f'[node name="{self.node_name}" type="Node3D"]', 'script = ExtResource("room")']
+        if self.book_rows:
+            root.append("BookRowStarts = PackedVector3Array(" + ", ".join(
+                f"{v:.4f}" for r in self.book_rows for v in g(r[0])) + ")")
+            root.append("BookRowEnds = PackedVector3Array(" + ", ".join(
+                f"{v:.4f}" for r in self.book_rows for v in g(r[1])) + ")")
+            root.append("BookRowOutward = PackedVector3Array(" + ", ".join(
+                f"{v:.4f}" for r in self.book_rows for v in g(r[2])) + ")")
+            root.append("BookRowHeights = PackedFloat32Array(" + ", ".join(f"{r[3]:.3f}" for r in self.book_rows) + ")")
+        if self.baluster_runs:
+            root.append("BalusterStarts = PackedVector3Array(" + ", ".join(
+                f"{v:.4f}" for r in self.baluster_runs for v in g(r[0])) + ")")
+            root.append("BalusterEnds = PackedVector3Array(" + ", ".join(
+                f"{v:.4f}" for r in self.baluster_runs for v in g(r[1])) + ")")
+        nodes.append("\n".join(root))
+        nodes.append('[node name="Model" parent="." instance=ExtResource("model")]')
+
+        nodes.append('[node name="Lights" type="Node3D" parent="."]')
+        for L in self.lights:
+            kind = "SpotLight3D" if L["kind"] == "spot" else "OmniLight3D"
+            fwd = L["fwd"]
+            up = (0, 1, 0) if abs(fwd[2]) > 0.9 else (0, 0, 1)
+            lines = [f'[node name="{L["name"]}" type="{kind}" parent="Lights"]',
+                     f"transform = {xform(L['pos'], fwd, up)}",
+                     "light_color = Color({:.3f}, {:.3f}, {:.3f}, 1)".format(*L["color"]),
+                     f"light_energy = {L['energy']:.3f}", f"light_size = {L['size']:.3f}",
+                     f"light_volumetric_fog_energy = {L['fog']:.2f}", f"light_specular = {L['specular']:.2f}",
+                     "light_bake_mode = 1", f"shadow_enabled = {'true' if L['shadow'] else 'false'}"]
+            if L["shadow"]:
+                lines += ["shadow_bias = 0.04", "shadow_normal_bias = 1.5", "shadow_blur = 1.5"]
+            if kind == "OmniLight3D":
+                lines += [f"omni_range = {L['range']:.3f}", "omni_attenuation = 1.2"]
+            else:
+                lines += [f"spot_range = {L['range']:.3f}", f"spot_angle = {L['angle']:.2f}", "spot_attenuation = 1.2"]
+            nodes.append("\n".join(lines))
+
+        nodes.append('[node name="PropSlots" type="Node3D" parent="."]')
+        for slot, prop, tf, _ in self.props:
+            nodes.append(f'[node name="{slot}" type="Marker3D" parent="PropSlots"]\ntransform = {tf}\n'
+                         f'gizmo_extents = 0.15\nmetadata/kit_prop = "{prop}"' +
+                         ('' if kit_has(prop) else '\nmetadata/kit_missing = true'))
+            if kit_has(prop):
+                nodes.append(f'[node name="Prop" parent="PropSlots/{slot}" instance=ExtResource("{prop_ids[prop]}")]')
+
+        groups: list[str] = []
+        for group, name, tf, meta in self.markers:
+            if group not in groups:
+                groups.append(group)
+                nodes.append(f'[node name="{group}" type="Node3D" parent="."]')
+            lines = [f'[node name="{name}" type="Marker3D" parent="{group}"]', f"transform = {tf}",
+                     "gizmo_extents = 0.3"]
+            for k, v in meta.items():
+                if isinstance(v, bool):
+                    lines.append(f"metadata/{k} = {'true' if v else 'false'}")
+                elif isinstance(v, (int, float)):
+                    lines.append(f"metadata/{k} = {v}")
+                else:
+                    lines.append(f'metadata/{k} = "{v}"')
+            nodes.append("\n".join(lines))
+
+        if self.occluders:
+            nodes.append('[node name="Occluders" type="Node3D" parent="."]')
+            for i, (mn, mx) in enumerate(self.occluders):
+                sid = f"occ_{i}"
+                size = (abs(mx[0] - mn[0]), abs(mx[2] - mn[2]), abs(mx[1] - mn[1]))
+                subs.append(f'[sub_resource type="BoxOccluder3D" id="{sid}"]\nsize = {vec3(size)}')
+                c = ((mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2)
+                nodes.append(f'[node name="Occluder{i:02d}" type="OccluderInstance3D" parent="Occluders"]\n'
+                             f"transform = {xform(c)}\noccluder = SubResource(\"{sid}\")")
+
+        if (self.zones or self.gates or self.areas) and "Prologue" not in groups:
+            nodes.append('[node name="Prologue" type="Node3D" parent="."]')
+        for i, (name, pos, radius) in enumerate(self.zones):
+            sid = f"zone_{i}"
+            subs.append(f'[sub_resource type="CylinderShape3D" id="{sid}"]\nheight = 2.4\nradius = {radius:.3f}')
+            nodes.append(f'[node name="{name}" type="Area3D" parent="Prologue"]\ntransform = {xform(pos)}\n'
+                         "collision_layer = 0\ncollision_mask = 1\nmonitorable = false")
+            nodes.append(f'[node name="Shape" type="CollisionShape3D" parent="Prologue/{name}"]\n'
+                         f"transform = {xform((0, 0, 1.2))}\nshape = SubResource(\"{sid}\")")
+        for name, boxes in self.areas:
+            nodes.append(f'[node name="{name}" type="Area3D" parent="Prologue"]\n'
+                         "collision_layer = 0\ncollision_mask = 1\nmonitorable = false")
+            for k, (a, b) in enumerate(boxes):
+                sid = f"area_{name}_{k}"
+                size = (abs(b[0] - a[0]), abs(b[2] - a[2]), abs(b[1] - a[1]))
+                centre = tuple((a[j] + b[j]) / 2 for j in range(3))
+                subs.append(f'[sub_resource type="BoxShape3D" id="{sid}"]\n'
+                            f"size = Vector3({size[0]:.3f}, {size[1]:.3f}, {size[2]:.3f})")
+                nodes.append(f'[node name="Shape{k + 1}" type="CollisionShape3D" parent="Prologue/{name}"]\n'
+                             f"transform = {xform(centre)}\nshape = SubResource(\"{sid}\")")
+        for i, gate in enumerate(self.gates):
+            self._write_gate(i, gate, subs, nodes)
+
+        body = ext + subs
+        text = f"[gd_scene load_steps={len(body) + 1} format=3]\n\n" + "\n\n".join(body) + "\n\n" + "\n\n".join(nodes) + "\n"
+        os.makedirs(SCENE_DIR, exist_ok=True)
+        with open(os.path.join(SCENE_DIR, f"{self.key}.tscn"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+
+    def _write_gate(self, i: int, gate: dict, subs: list[str], nodes: list[str]) -> None:
+        """A velvet rope between two brass stanchions, blocking on collision layer 2 only."""
+        (ax, ay), (bx, by), name = gate["a"], gate["b"], gate["name"]
+        z = gate.get("z", 0.0)
+        mid = ((ax + bx) / 2, (ay + by) / 2, z)
+        length = math.hypot(bx - ax, by - ay)
+        fwd = (-(by - ay) / length, (bx - ax) / length, 0.0)
+        subs.append(f'[sub_resource type="BoxShape3D" id="gate_box_{i}"]\nsize = Vector3({length:.3f}, 1.6, 0.4)')
+        subs.append(f'[sub_resource type="CylinderMesh" id="gate_post_{i}"]\ntop_radius = 0.025\nbottom_radius = 0.03\n'
+                    'height = 0.95\nradial_segments = 12\nrings = 1\nmaterial = ExtResource("brass")')
+        subs.append(f'[sub_resource type="CylinderMesh" id="gate_foot_{i}"]\ntop_radius = 0.05\nbottom_radius = 0.14\n'
+                    'height = 0.05\nradial_segments = 16\nrings = 1\nmaterial = ExtResource("brass")')
+        subs.append(f'[sub_resource type="SphereMesh" id="gate_knob_{i}"]\nradius = 0.045\nheight = 0.09\n'
+                    'radial_segments = 12\nrings = 6\nmaterial = ExtResource("brass")')
+        seg = length / 2 / math.cos(math.radians(8))
+        subs.append(f'[sub_resource type="CylinderMesh" id="gate_rope_{i}"]\ntop_radius = 0.022\nbottom_radius = 0.022\n'
+                    f'height = {seg:.3f}\nradial_segments = 8\nrings = 1\nmaterial = ExtResource("velvet")')
+        nodes.append(f'[node name="{name}" type="StaticBody3D" parent="Prologue"]\ntransform = {xform(mid, fwd)}\n'
+                     "collision_layer = 2\ncollision_mask = 0\nmetadata/opens_when = \"prologue_overheard\"")
+        nodes.append(f'[node name="Blocker" type="CollisionShape3D" parent="Prologue/{name}"]\n'
+                     f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)\n"
+                     f'shape = SubResource("gate_box_{i}")')
+        half = length / 2
+        for k, sx in enumerate((-half, half)):
+            nodes.append(f'[node name="Post{k}" type="MeshInstance3D" parent="Prologue/{name}"]\n'
+                         f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {sx:.3f}, 0.475, 0)\n"
+                         f'mesh = SubResource("gate_post_{i}")')
+            nodes.append(f'[node name="Foot{k}" type="MeshInstance3D" parent="Prologue/{name}"]\n'
+                         f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {sx:.3f}, 0.025, 0)\n"
+                         f'mesh = SubResource("gate_foot_{i}")')
+            nodes.append(f'[node name="Knob{k}" type="MeshInstance3D" parent="Prologue/{name}"]\n'
+                         f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {sx:.3f}, 0.97, 0)\n"
+                         f'mesh = SubResource("gate_knob_{i}")')
+        sag = math.radians(8)
+        for k, sx in enumerate((-half / 2, half / 2)):
+            ang = (math.pi / 2 + sag) if k == 0 else (math.pi / 2 - sag)
+            c, s = math.cos(ang), math.sin(ang)
+            # Cylinder axis is +Y; rotate about Z so it lies along X with a small sag.
+            yc = 0.93 - math.tan(sag) * half / 2
+            nodes.append(f'[node name="Rope{k}" type="MeshInstance3D" parent="Prologue/{name}"]\n'
+                         f"transform = Transform3D({c:.4f}, {-s:.4f}, 0, {s:.4f}, {c:.4f}, 0, 0, 0, 1, {sx:.3f}, "
+                         f"{yc:.3f}, 0)\nmesh = SubResource(\"gate_rope_{i}\")")
+
+
+def seeded(seed: int) -> random.Random:
+    return random.Random(seed)
