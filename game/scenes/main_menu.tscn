@@ -1,0 +1,35 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://art/main_menu/hall.glb" id="1_hall"]
+[ext_resource type="Script" path="res://scripts/World/HallAtmosphere.cs" id="2_atmos"]
+[ext_resource type="Environment" path="res://art/main_menu/hall_environment.tres" id="3_env"]
+[ext_resource type="Script" path="res://scripts/Ui/MainMenu.cs" id="4_menu"]
+
+[node name="MainMenuScene" type="Node"]
+
+[node name="World" type="Node3D" parent="."]
+script = ExtResource("2_atmos")
+
+[node name="Hall" parent="World" instance=ExtResource("1_hall")]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="World"]
+environment = ExtResource("3_env")
+
+[node name="Camera" type="Camera3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 1.62, 5.9)
+current = true
+fov = 56.0
+near = 0.05
+far = 60.0
+
+[node name="Ui" type="CanvasLayer" parent="."]
+
+[node name="MainMenu" type="Control" parent="Ui"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_menu")
