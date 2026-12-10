@@ -1,0 +1,198 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://b8w3aan0arist"
+path="res://.godot/imported/grand_hall.glb-65c8482b47b1a4d76aecd59267897d81.scn"
+
+[deps]
+
+source_file="res://art/rooms/grand_hall.glb"
+dest_files=["res://.godot/imported/grand_hall.glb-65c8482b47b1a4d76aecd59267897d81.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=2
+meshes/lightmap_texel_size=0.25
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=false
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"M_BackdropNile": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_BackdropNile.tres",
+"use_external/path": "res://art/rooms/materials/M_BackdropNile.tres"
+},
+"M_Baize": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Baize.tres",
+"use_external/path": "res://art/rooms/materials/M_Baize.tres"
+},
+"M_Brass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Brass.tres",
+"use_external/path": "res://art/rooms/materials/M_Brass.tres"
+},
+"M_Bulb": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Bulb.tres",
+"use_external/path": "res://art/rooms/materials/M_Bulb.tres"
+},
+"M_Damask": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Damask.tres",
+"use_external/path": "res://art/rooms/materials/M_Damask.tres"
+},
+"M_Gilt": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Gilt.tres",
+"use_external/path": "res://art/rooms/materials/M_Gilt.tres"
+},
+"M_GiltFrieze": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_GiltFrieze.tres",
+"use_external/path": "res://art/rooms/materials/M_GiltFrieze.tres"
+},
+"M_Glass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Glass.tres",
+"use_external/path": "res://art/rooms/materials/M_Glass.tres"
+},
+"M_GlassFrosted": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_GlassFrosted.tres",
+"use_external/path": "res://art/rooms/materials/M_GlassFrosted.tres"
+},
+"M_Iron": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Iron.tres",
+"use_external/path": "res://art/rooms/materials/M_Iron.tres"
+},
+"M_Linen": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Linen.tres",
+"use_external/path": "res://art/rooms/materials/M_Linen.tres"
+},
+"M_MarbleDark": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_MarbleDark.tres",
+"use_external/path": "res://art/rooms/materials/M_MarbleDark.tres"
+},
+"M_MarbleWhite": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_MarbleWhite.tres",
+"use_external/path": "res://art/rooms/materials/M_MarbleWhite.tres"
+},
+"M_Mashrabiya": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Mashrabiya.tres",
+"use_external/path": "res://art/rooms/materials/M_Mashrabiya.tres"
+},
+"M_Mosaic": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Mosaic.tres",
+"use_external/path": "res://art/rooms/materials/M_Mosaic.tres"
+},
+"M_MosaicBorder": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_MosaicBorder.tres",
+"use_external/path": "res://art/rooms/materials/M_MosaicBorder.tres"
+},
+"M_PaintCream": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_PaintCream.tres",
+"use_external/path": "res://art/rooms/materials/M_PaintCream.tres"
+},
+"M_PaintGreen": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_PaintGreen.tres",
+"use_external/path": "res://art/rooms/materials/M_PaintGreen.tres"
+},
+"M_PaintedCeiling": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_PaintedCeiling.tres",
+"use_external/path": "res://art/rooms/materials/M_PaintedCeiling.tres"
+},
+"M_Parquet": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Parquet.tres",
+"use_external/path": "res://art/rooms/materials/M_Parquet.tres"
+},
+"M_Plaster": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Plaster.tres",
+"use_external/path": "res://art/rooms/materials/M_Plaster.tres"
+},
+"M_Rib": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Rib.tres",
+"use_external/path": "res://art/rooms/materials/M_Rib.tres"
+},
+"M_Runner": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Runner.tres",
+"use_external/path": "res://art/rooms/materials/M_Runner.tres"
+},
+"M_Scagliola": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Scagliola.tres",
+"use_external/path": "res://art/rooms/materials/M_Scagliola.tres"
+},
+"M_Sky": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Sky.tres",
+"use_external/path": "res://art/rooms/materials/M_Sky.tres"
+},
+"M_Upholstery": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Upholstery.tres",
+"use_external/path": "res://art/rooms/materials/M_Upholstery.tres"
+},
+"M_Void": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Void.tres",
+"use_external/path": "res://art/rooms/materials/M_Void.tres"
+},
+"M_Wood": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Wood.tres",
+"use_external/path": "res://art/rooms/materials/M_Wood.tres"
+},
+"M_WoodWarm": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_WoodWarm.tres",
+"use_external/path": "res://art/rooms/materials/M_WoodWarm.tres"
+},
+"M_Zinc": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Zinc.tres",
+"use_external/path": "res://art/rooms/materials/M_Zinc.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=0
+gltf/texture_map_mode=0

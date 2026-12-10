@@ -147,10 +147,10 @@ DOORS: list[Door] = [
 ]
 
 STAIRS: list[Stair] = [
-    Stair("main_centre", "Main stair, centre flight", (-1.95, 11.1, 1.95, 15.6), 0.0, 2.7, True, "public"),
-    Stair("main_landing", "Main stair, landing", (-3.4, 15.6, 3.4, 18.0), 2.7, 2.7, True, "public"),
-    Stair("main_west", "Main stair, west return", (-3.4, 11.1, -2.05, 15.6), 2.7, UPPER_Z, True, "public"),
-    Stair("main_east", "Main stair, east return", (2.05, 11.1, 3.4, 15.6), 2.7, UPPER_Z, True, "public"),
+    Stair("main_centre", "Main stair, centre flight", (-1.8, 11.1, 1.8, 15.6), 0.0, 2.7, True, "public"),
+    Stair("main_landing", "Main stair, landing", (-3.3, 15.6, 3.3, 18.0), 2.7, 2.7, True, "public"),
+    Stair("main_west", "Main stair, west return", (-3.25, 11.1, -1.95, 15.6), 2.7, UPPER_Z, True, "public"),
+    Stair("main_east", "Main stair, east return", (1.95, 11.1, 3.25, 15.6), 2.7, UPPER_Z, True, "public"),
     Stair("back", "Back stairs (service, to the bedroom floor and cellar)", (19.3, 3.7, 21.8, 7.8), 0.0, UPPER_Z,
           False, "service"),
 ]
