@@ -17,6 +17,17 @@ public sealed record Attitude(double Trust, double Fear)
 }
 
 /// <summary>
+/// A copy of an <see cref="AgentMemory"/>. <see cref="Order"/> is the last order handed out.
+/// </summary>
+public sealed record AgentMemorySnapshot(
+    long Order,
+    string Summary,
+    IReadOnlyList<MemoryEntry> Recent,
+    IReadOnlyList<MemoryEntry> Unsummarised,
+    IReadOnlyList<Belief> Beliefs,
+    IReadOnlyDictionary<string, Attitude> Attitudes);
+
+/// <summary>
 /// What one agent remembers. Recent entries are bounded; evicted entries wait in
 /// <see cref="Unsummarised"/> until the runner folds them into <see cref="Summary"/>.
 /// </summary>
@@ -102,6 +113,73 @@ public sealed class AgentMemory
             Clamp(current.Fear + Finite(fearDelta), 0, 1));
         _attitudes[actorId] = next;
         return next;
+    }
+
+    /// <summary>A copy of everything remembered. Later changes do not touch it.</summary>
+    public AgentMemorySnapshot Capture() => new(
+        _order,
+        Summary,
+        _recent.ToList().AsReadOnly(),
+        _unsummarised.ToList().AsReadOnly(),
+        _beliefs.Values.ToList().AsReadOnly(),
+        new Dictionary<string, Attitude>(_attitudes, StringComparer.Ordinal));
+
+    /// <summary>
+    /// Fills an unused memory from a snapshot. Entries past <see cref="RecentCapacity"/> move to
+    /// <see cref="Unsummarised"/>, the weakest beliefs past <see cref="MaxBeliefs"/> are dropped, and values are clamped
+    /// as they are when recorded. The next <see cref="Record"/> continues after the highest order seen.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The memory has already been used.</exception>
+    public void Load(AgentMemorySnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        if (_order != 0 || _recent.Count > 0 || _unsummarised.Count > 0 || _beliefs.Count > 0 || _attitudes.Count > 0
+            || Summary.Length > 0)
+        {
+            throw new InvalidOperationException("Only an unused memory can be loaded.");
+        }
+
+        if (snapshot.Recent is null || snapshot.Unsummarised is null || snapshot.Beliefs is null || snapshot.Attitudes is null
+            || snapshot.Recent.Concat(snapshot.Unsummarised).Any(e => e?.Message is null) || snapshot.Beliefs.Any(b => b is null)
+            || snapshot.Attitudes.Values.Any(a => a is null))
+        {
+            throw new ArgumentException("The memory snapshot is incomplete.", nameof(snapshot));
+        }
+
+        _unsummarised.AddRange(snapshot.Unsummarised);
+        foreach (var entry in snapshot.Recent)
+        {
+            _recent.AddLast(entry);
+        }
+
+        while (_recent.Count > RecentCapacity)
+        {
+            _unsummarised.Add(_recent.First!.Value);
+            _recent.RemoveFirst();
+        }
+
+        var summary = snapshot.Summary ?? string.Empty;
+        Summary = summary.Length > MaxSummaryLength ? summary[^MaxSummaryLength..] : summary;
+        // Strongest first, so a smaller memory keeps the strongest beliefs.
+        foreach (var belief in snapshot.Beliefs.OrderByDescending(b => b.Confidence).Take(MaxBeliefs))
+        {
+            if (!string.IsNullOrWhiteSpace(belief.Key) && !string.IsNullOrWhiteSpace(belief.Text))
+            {
+                NoteBelief(belief.Key, belief.Text, belief.Confidence);
+            }
+        }
+
+        foreach (var (actorId, attitude) in snapshot.Attitudes)
+        {
+            if (!string.IsNullOrWhiteSpace(actorId))
+            {
+                _attitudes[actorId] = new Attitude(
+                    Clamp(Finite(attitude.Trust), -1, 1),
+                    Clamp(Finite(attitude.Fear), 0, 1));
+            }
+        }
+
+        _order = snapshot.Recent.Concat(snapshot.Unsummarised).Select(e => e.Order).Append(Math.Max(snapshot.Order, 0)).Max();
     }
 
     private static double Finite(double value) => double.IsFinite(value) ? value : 0;

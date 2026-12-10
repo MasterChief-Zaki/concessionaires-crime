@@ -8,6 +8,7 @@ using Concessionaire.Core.Case;
 using Concessionaire.Core.Dialogue;
 using Concessionaire.Core.Localization;
 using Concessionaire.Core.Prologue;
+using Concessionaire.Core.Save;
 using Concessionaire.Core.Seam;
 using Concessionaire.Core.Seam.Rules;
 using Concessionaire.Core.World;
@@ -208,6 +209,58 @@ public sealed class InvestigationSession : IDisposable
         };
     }
 
+    /// <summary>
+    /// A session that continues a saved campaign case. It is built as the constructor builds it, then the saved state is
+    /// loaded without replaying effects: no <see cref="EvidenceFound"/> or world events are raised. The agents are
+    /// registered first and their memories loaded after.
+    /// </summary>
+    /// <param name="c">The generated case.</param>
+    /// <param name="t">The case template.</param>
+    /// <param name="compiled">The compiled case.</param>
+    /// <param name="model">The model for the agents and the evaluator.</param>
+    /// <param name="clock">The clock, advanced by <see cref="Update"/>.</param>
+    /// <param name="prologueMemory">The lines the agents said in the prologue.</param>
+    /// <param name="progress">The saved state, from <see cref="Capture"/>.</param>
+    /// <param name="options">Agent runner limits.</param>
+    /// <param name="tickSeconds">Seconds between idle ticks of the runner.</param>
+    /// <param name="log">Receives delivery failures on the seam.</param>
+    /// <exception cref="ArgumentException">The progress does not belong to this case.</exception>
+    public static InvestigationSession Resume(
+        GeneratedCase c,
+        CaseTemplate t,
+        CompiledCase compiled,
+        IChatModel model,
+        ManualClock clock,
+        IReadOnlyList<string>? prologueMemory,
+        InvestigationProgress progress,
+        AgentRunnerOptions? options = null,
+        double tickSeconds = 45,
+        Action<string>? log = null)
+    {
+        ArgumentNullException.ThrowIfNull(progress);
+        return Loaded(new InvestigationSession(c, t, compiled, model, clock, prologueMemory, options, tickSeconds, log), progress);
+    }
+
+    /// <summary>
+    /// An <see cref="Offline"/> session that continues a saved case, such as the tutorial. Like
+    /// <see cref="Resume"/>, it raises no events while loading; the progress must hold no agent memory.
+    /// </summary>
+    /// <param name="c">The case.</param>
+    /// <param name="t">The case template.</param>
+    /// <param name="compiled">The case compiled offline.</param>
+    /// <param name="judge">Judges the puzzle answers and the accusation.</param>
+    /// <param name="clock">The clock, advanced by <see cref="Update"/>.</param>
+    /// <param name="progress">The saved state, from <see cref="Capture"/>.</param>
+    /// <param name="log">Receives delivery failures on the seam.</param>
+    /// <exception cref="ArgumentException">The progress does not belong to this case.</exception>
+    public static InvestigationSession ResumeOffline(
+        GeneratedCase c, CaseTemplate t, CompiledCase compiled, ILearningJudge judge, ManualClock clock, InvestigationProgress progress,
+        Action<string>? log = null)
+    {
+        ArgumentNullException.ThrowIfNull(progress);
+        return Loaded(Offline(c, t, compiled, judge, clock, log), progress);
+    }
+
     /// <summary>Everything committed in the player's conversations, said to or near the player, the player's own lines included.</summary>
     public event Action<ConversationMessage>? PlayerHeard;
 
@@ -334,6 +387,22 @@ public sealed class InvestigationSession : IDisposable
             _judging.Remove(slotId);
         }
     }
+
+    /// <summary>
+    /// The state to save: slot progress, the solve and evidence order, the world, the agents' memories and the unlocked
+    /// secrets. Everything is copied. An answer still being judged is not counted, since nothing changes until its
+    /// verdict is applied.
+    /// </summary>
+    public InvestigationProgress Capture() => new(
+        _case.Slots
+            .Select(s => Save(s.SlotId, _progress[s.SlotId]))
+            .ToList()
+            .AsReadOnly(),
+        _solvedOrder.ToList().AsReadOnly(),
+        _evidence.Found.Select(e => e.EvidenceId).ToList().AsReadOnly(),
+        World.Capture(),
+        _agents.ToDictionary(p => p.Key, p => p.Value.Memory.Capture(), StringComparer.Ordinal),
+        AgentWorld.UnlockedSecrets.Order(StringComparer.Ordinal).ToList().AsReadOnly());
 
     /// <summary>
     /// Brings an NPC into the player's conversation, opening one if there is none. The conversation is rebuilt with
@@ -506,6 +575,93 @@ public sealed class InvestigationSession : IDisposable
 
     internal StaticNpcDef? StaticDefinition(string npcId) =>
         _statics.TryGetValue(npcId, out var npc) ? npc.Definition : null;
+
+    private static SlotSave Save(string slotId, SlotProgress p) => new(slotId, p.Version, p.HintLevel, p.Solved, p.Attempts);
+
+    private static InvestigationSession Loaded(InvestigationSession session, InvestigationProgress progress)
+    {
+        try
+        {
+            session.Load(progress);
+            return session;
+        }
+        catch
+        {
+            session.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>Loads saved state into a fresh session, without raising events. Checks the progress against the case first.</summary>
+    private void Load(InvestigationProgress progress)
+    {
+        if (progress.Slots is null || progress.SolvedOrder is null || progress.EvidenceFound is null || progress.World is null
+            || progress.AgentMemory is null || progress.UnlockedSecrets is null)
+        {
+            throw new ArgumentException("The saved progress is missing a section.", nameof(progress));
+        }
+
+        var slots = new Dictionary<string, SlotProgress>(StringComparer.Ordinal);
+        foreach (var save in progress.Slots)
+        {
+            if (save?.SlotId is null || !_slots.ContainsKey(save.SlotId))
+            {
+                throw new ArgumentException($"The saved slot '{save?.SlotId}' is not in this case.", nameof(progress));
+            }
+
+            if (slots.ContainsKey(save.SlotId))
+            {
+                throw new ArgumentException($"The slot '{save.SlotId}' is saved twice.", nameof(progress));
+            }
+
+            try
+            {
+                slots.Add(save.SlotId, SlotProgress.Restore(save.Version, save.HintLevel, save.Solved, save.Attempts));
+            }
+            catch (ArgumentOutOfRangeException exception)
+            {
+                throw new ArgumentException($"The slot '{save.SlotId}' is out of range: {exception.Message}", nameof(progress), exception);
+            }
+        }
+
+        var solved = slots.Where(p => p.Value.Solved).Select(p => p.Key).ToHashSet(StringComparer.Ordinal);
+        if (progress.SolvedOrder.Count != solved.Count || !progress.SolvedOrder.All(solved.Contains)
+            || progress.SolvedOrder.Distinct(StringComparer.Ordinal).Count() != solved.Count)
+        {
+            throw new ArgumentException("The solve order does not match the solved slots.", nameof(progress));
+        }
+
+        foreach (var agentId in progress.AgentMemory.Keys)
+        {
+            if (!_agents.ContainsKey(agentId))
+            {
+                throw new ArgumentException($"'{agentId}' is not an agent in this session.", nameof(progress));
+            }
+        }
+
+        if (progress.UnlockedSecrets.Any(string.IsNullOrWhiteSpace))
+        {
+            throw new ArgumentException("A saved secret id is blank.", nameof(progress));
+        }
+
+        _evidence.Restore(progress.EvidenceFound);
+        World.Load(progress.World);
+        foreach (var (slotId, slot) in slots)
+        {
+            _progress[slotId] = slot;
+        }
+
+        _solvedOrder.AddRange(progress.SolvedOrder);
+        foreach (var secret in progress.UnlockedSecrets)
+        {
+            AgentWorld.Unlock(secret);
+        }
+
+        foreach (var (agentId, memory) in progress.AgentMemory)
+        {
+            _agents[agentId].Memory.Load(memory);
+        }
+    }
 
     private SlotContent Slot(string slotId) => _slots.TryGetValue(slotId, out var slot)
         ? slot

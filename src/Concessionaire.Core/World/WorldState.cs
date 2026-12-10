@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using Concessionaire.Core.Save;
 
 namespace Concessionaire.Core.World;
 
@@ -69,6 +71,92 @@ public sealed class WorldState
         }
 
         return false;
+    }
+
+    /// <summary>A copy of the whole state. Later changes do not touch it.</summary>
+    public WorldSnapshot Capture() => new(
+        Clock,
+        _flags.Where(p => p.Value).Select(p => p.Key.Value).Order(StringComparer.Ordinal).ToList().AsReadOnly(),
+        _globalClues.Select(c => c.Value).Order(StringComparer.Ordinal).ToList().AsReadOnly(),
+        _actorClues
+            .Where(p => p.Value.Count > 0)
+            .OrderBy(p => p.Key.Value, StringComparer.Ordinal)
+            .ToDictionary(
+                p => p.Key.Value,
+                p => (IReadOnlyList<string>)p.Value.Select(c => c.Value).Order(StringComparer.Ordinal).ToList().AsReadOnly(),
+                StringComparer.Ordinal),
+        _positions.ToDictionary(p => p.Key.Value, p => p.Value.Value, StringComparer.Ordinal),
+        _itemHolders.ToDictionary(p => p.Key.Value, p => p.Value.Value, StringComparer.Ordinal),
+        _codex.Select(e => e.Value).Order(StringComparer.Ordinal).ToList().AsReadOnly(),
+        _askLog.Select(a => new AskSnapshot(a.Asker.Value, a.Npc.Value, a.QuestionId, a.Time)).ToList().AsReadOnly());
+
+    /// <summary>A world holding exactly the snapshot's state. Raises no <see cref="Changed"/> events.</summary>
+    /// <exception cref="ArgumentException">The snapshot has a negative clock, a blank id or a missing section.</exception>
+    public static WorldState Restore(WorldSnapshot snapshot)
+    {
+        var world = new WorldState();
+        world.Load(snapshot);
+        return world;
+    }
+
+    /// <summary>Replaces the whole state with the snapshot's without raising events. Validates before changing anything.</summary>
+    internal void Load(WorldSnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        ArgumentOutOfRangeException.ThrowIfNegative(snapshot.Clock, nameof(snapshot));
+        RequireIds(snapshot.Flags, "flag");
+        RequireIds(snapshot.GlobalClues, "global clue");
+        RequireIds(snapshot.Codex, "codex entry");
+        RequirePairs(snapshot.Positions, "position");
+        RequirePairs(snapshot.ItemHolders, "item holder");
+        ArgumentNullException.ThrowIfNull(snapshot.CluesByActor, nameof(snapshot));
+        foreach (var (actor, clues) in snapshot.CluesByActor)
+        {
+            RequireId(actor, "actor");
+            RequireIds(clues, "actor clue");
+        }
+
+        ArgumentNullException.ThrowIfNull(snapshot.Asks, nameof(snapshot));
+        foreach (var ask in snapshot.Asks)
+        {
+            if (ask is null || string.IsNullOrWhiteSpace(ask.Asker) || string.IsNullOrWhiteSpace(ask.Npc)
+                || string.IsNullOrWhiteSpace(ask.QuestionId) || ask.Time < 0)
+            {
+                throw new ArgumentException("The snapshot has an incomplete ask.", nameof(snapshot));
+            }
+        }
+
+        _flags.Clear();
+        _globalClues.Clear();
+        _actorClues.Clear();
+        _itemHolders.Clear();
+        _positions.Clear();
+        _askLog.Clear();
+        _codex.Clear();
+        Clock = snapshot.Clock;
+        foreach (var flag in snapshot.Flags)
+        {
+            _flags[new FlagId(flag)] = true;
+        }
+
+        _globalClues.UnionWith(snapshot.GlobalClues.Select(c => new ClueId(c)));
+        foreach (var (actor, clues) in snapshot.CluesByActor)
+        {
+            _actorClues[new ActorId(actor)] = clues.Select(c => new ClueId(c)).ToHashSet();
+        }
+
+        foreach (var (actor, location) in snapshot.Positions)
+        {
+            _positions[new ActorId(actor)] = new LocationId(location);
+        }
+
+        foreach (var (item, holder) in snapshot.ItemHolders)
+        {
+            _itemHolders[new ItemId(item)] = new ActorId(holder);
+        }
+
+        _codex.UnionWith(snapshot.Codex.Select(e => new CodexEntryId(e)));
+        _askLog.AddRange(snapshot.Asks.Select(a => new AskRecord(new ActorId(a.Asker), new ActorId(a.Npc), a.QuestionId, a.Time)));
     }
 
     /// <summary>Applies an effect without an actor context.</summary>
@@ -159,6 +247,41 @@ public sealed class WorldState
         var from = Clock;
         Clock = checked(from + minutes);
         return Raise(new WorldEvent.ClockAdvanced(from, Clock));
+    }
+
+    private static void RequireId(string? id, string what)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            throw new ArgumentException($"The snapshot has a blank {what} id.", "snapshot");
+        }
+    }
+
+    private static void RequireIds(IReadOnlyList<string>? ids, string what)
+    {
+        if (ids is null)
+        {
+            throw new ArgumentException($"The snapshot has no {what} list.", "snapshot");
+        }
+
+        foreach (var id in ids)
+        {
+            RequireId(id, what);
+        }
+    }
+
+    private static void RequirePairs(IReadOnlyDictionary<string, string>? pairs, string what)
+    {
+        if (pairs is null)
+        {
+            throw new ArgumentException($"The snapshot has no {what} map.", "snapshot");
+        }
+
+        foreach (var (key, value) in pairs)
+        {
+            RequireId(key, what);
+            RequireId(value, what);
+        }
     }
 
     private WorldEvent Raise(WorldEvent change)
