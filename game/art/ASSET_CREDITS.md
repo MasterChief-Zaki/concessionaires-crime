@@ -33,12 +33,13 @@ regraded and recoloured; the book spine atlas, linen and gilt are drawn by that 
 ## Villa rooms (`game/art/rooms/`)
 
 Textures built by `art/source/rooms/make_room_textures.py` from these sources; everything else in
-the rooms (mosaic, damask, dark marble, maps, mashrabiya, book spines, backdrops) is drawn by that script.
+the rooms (mosaic, damask, dark marble, scagliola, maps, mashrabiya, book spines, backdrops, grime
+decals and the window-light projector) is drawn by that script.
 
 | Asset | Author | Licence | Source | Used in |
 | --- | --- | --- | --- | --- |
 | Herringbone Parquet | Sergej Majboroda (photography), Jenelle van Heerden (processing) | CC0 1.0 | https://polyhaven.com/a/herringbone_parquet | Gallery, library, landing and office floors |
-| Marble 01 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/marble_01 | Pale marble and scagliola columns, and the normal map of the dark marble |
+| Marble 01 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/marble_01 | Pale marble, and the normal map of the dark marble |
 | Painted Plaster Wall | Amal Kumar | CC0 1.0 | https://polyhaven.com/a/painted_plaster_wall | Plaster vaults, ribs and office walls; its normal map also gives the damask walls their surface |
 | Fabric Leather 02 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/fabric_leather_02 | Leather chairs and desk tops |
 | Dark Wood (as above) | Dimitrios Savva, Dario Barresi, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/dark_wood | Room joinery, warm walnut and mashrabiya finishes |

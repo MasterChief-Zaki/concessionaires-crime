@@ -144,8 +144,8 @@ def furnish() -> None:
         R.slot("milk_glass_sconce", p, fwd=(0, 1, 0), lamp=True)
         R.light(f"Sconce_corridor_{i + 1}", p + Vector((0, -0.3, 0.15)), energy=0.6, rng=4.0, color=WARM)
     R.light("Fill_corridor", (-13.7, 8.8, GZ + 3.0), energy=0.35, rng=5.0, color=WARM, specular=0.0, fog=0.0)
-    R.light("Moon_corridor", (cx0 - 3.0, 8.8, GZ + 3.6), kind="spot", fwd=(1.0, 0.0, -0.5), angle=30, energy=2.0,
-            rng=10.0, color=(0.55, 0.66, 1.0), fog=1.4)
+    R.light("Storm_corridor", (cx0 - 3.0, 8.8, GZ + 3.2), kind="spot", fwd=(1.0, 0.0, -0.4), angle=30, energy=3.0,
+            rng=10.0, color=(0.6, 0.7, 0.92), fog=1.4, projector="rain_projector.png")
     R.probe("Probe_landing", (lx0, ly0, GZ), (lx1, ly1, GZ + H))
     R.probe("Probe_corridor", (cx0, cy0, GZ), (cx1, cy1, GZ + H))
     R.dust((cx0 + 0.3, cy0 + 0.3, GZ + 0.3), (lx1 - 0.3, cy1 - 0.3, GZ + H - 0.3))

@@ -27,9 +27,9 @@ SPEC: dict[str, dict] = {
                       rough=0.9),
     "M_Rib": dict(albedo="plaster_diff.jpg", color=(0.86, 0.74, 0.56), normal="plaster_nor.jpg", nstrength=0.3,
                   rough=0.8),
-    "M_Scagliola": dict(albedo="marble_white_diff.jpg", color=(1.0, 0.95, 0.84), normal="marble_nor.jpg",
+    "M_Scagliola": dict(albedo="scagliola_diff.jpg", color=(1.0, 0.95, 0.84), normal="plaster_nor.jpg",
                         nstrength=0.2, rough=0.2),
-    "M_MarbleDark": dict(albedo="marble_dark_diff.jpg", normal="marble_nor.jpg", nstrength=0.2, rough=0.16),
+    "M_MarbleDark": dict(albedo="marble_dark_diff.jpg", normal="marble_nor.jpg", nstrength=0.2, rough=0.34),
     "M_MarbleWhite": dict(albedo="marble_white_diff.jpg", color=(0.95, 0.92, 0.86), normal="marble_nor.jpg",
                           nstrength=0.25, rough=0.22),
     "M_Gilt": dict(color=(0.6, 0.45, 0.22), metal=1.0, rough=0.4),
@@ -78,13 +78,15 @@ SHADER = "res://levels/villa/shaders/villa_surface.gdshader"
 # blotch: aged colour patches; runs: water runs down walls; dirt: dirt along the skirting;
 # rvar: roughness wander (uneven polish); sheen: grazing-angle pile on fabrics; uv: texture density.
 SURFACE: dict[str, dict] = {
-    "M_Mosaic": dict(tint=(0.68, 0.64, 0.57), nstrength=0.9, blotch=0.35, rvar=0.3),
+    "M_Mosaic": dict(tint=(0.68, 0.64, 0.57), nstrength=0.9, blotch=0.45, rvar=0.3, tesserae=80, chips=0.012,
+                     grout=0.9, polish=1.0),
     "M_MosaicBorder": dict(tint=(0.76, 0.72, 0.66), rough=0.34, blotch=0.3, rvar=0.25),
     "M_Damask": dict(tint=(0.7, 0.64, 0.56), uv=(1.3, 1.3), nstrength=0.4, blotch=0.4, runs=0.35),
     "M_Plaster": dict(tint=(0.8, 0.7, 0.56), blotch=0.45, runs=0.35, dirt=0.25),
     "M_Rib": dict(tint=(0.7, 0.58, 0.44), blotch=0.4, runs=0.2),
-    "M_Scagliola": dict(tint=(0.86, 0.8, 0.68), rough=0.34, blotch=0.3, runs=0.15, dirt=0.3, rvar=0.2),
-    "M_MarbleDark": dict(tint=(1.5, 1.45, 1.4), blotch=0.15, rvar=0.15),
+    "M_Scagliola": dict(tint=(0.9, 0.84, 0.72), rough=0.68, nstrength=0.25, blotch=0.18, dirt=0.3, rvar=0.2,
+                        spec=0.3),
+    "M_MarbleDark": dict(tint=(1.5, 1.45, 1.4), blotch=0.15, rvar=0.25, spec=0.35),
     "M_MarbleWhite": dict(tint=(0.86, 0.82, 0.74), blotch=0.25, rvar=0.2),
     "M_Wood": dict(tint=(0.6, 0.52, 0.47), blotch=0.25, rvar=0.15),
     "M_WoodWarm": dict(tint=(0.66, 0.56, 0.5), uv=(1.6, 1.6), rough=0.42, blotch=0.25, rvar=0.2),
@@ -125,6 +127,8 @@ def surface(name: str, p: dict) -> str:
         tex("rough", q["rough_tex"])
     props.append(f"shader_parameter/roughness = {q.get('rough', 0.8):.3f}")
     props.append(f"shader_parameter/metallic = {q.get('metal', 0.0):.3f}")
+    if "spec" in q:
+        props.append(f"shader_parameter/specular = {q['spec']:.3f}")
     uv = q.get("uv", (1.0, 1.0))
     props.append(f"shader_parameter/uv_scale = Vector2({uv[0]:.3f}, {uv[1]:.3f})")
     props.append('shader_parameter/grime_tex = ExtResource("2_grime")')
@@ -133,6 +137,11 @@ def surface(name: str, p: dict) -> str:
     props.append(f"shader_parameter/skirting_dirt = {q.get('dirt', 0.0):.3f}")
     props.append(f"shader_parameter/water_runs = {q.get('runs', 0.0):.3f}")
     props.append(f"shader_parameter/sheen = {q.get('sheen', 0.0):.3f}")
+    if "tesserae" in q:
+        props.append(f"shader_parameter/tesserae = {q['tesserae']:.1f}")
+        props.append(f"shader_parameter/chips = {q.get('chips', 0.0):.4f}")
+        props.append(f"shader_parameter/grout_dirt = {q.get('grout', 0.0):.3f}")
+        props.append(f"shader_parameter/polish_wear = {q.get('polish', 0.0):.3f}")
     head = f'[gd_resource type="ShaderMaterial" load_steps={len(ext) + 1} format=3]\n\n'
     return head + "\n".join(ext) + "\n\n[resource]\n" + "\n".join(props) + "\n"
 

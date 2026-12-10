@@ -25,6 +25,12 @@ uniform float skirting_dirt = 0.0;
 uniform float skirting_height = 0.45;
 uniform float water_runs = 0.0;
 uniform float sheen = 0.0;
+// Tessellated floors (the mosaic): tesserae per texture repeat, the share chipped out, dirt
+// packed into the grout lines, and polish worn into paths and dulled at the edges.
+uniform float tesserae = 0.0;
+uniform float chips = 0.0;
+uniform float grout_dirt = 0.0;
+uniform float polish_wear = 0.0;
 // Floor levels of the villa (ground and upper floor), for dirt along the skirting.
 uniform vec2 floor_levels = vec2(0.0, 5.4);
 
@@ -40,7 +46,8 @@ void fragment() {
 	vec2 uv = UV * uv_scale;
 	vec3 albedo = texture(albedo_tex, uv).rgb * tint.rgb;
 
-	vec3 w = pow(abs(world_normal), vec3(4.0));
+	// A soft blend, so fluted and curved faces do not flip between projections in stripes.
+	vec3 w = pow(abs(world_normal), vec3(2.0));
 	w /= (w.x + w.y + w.z);
 	vec3 p = world_pos * grime_scale;
 	vec3 g = texture(grime_tex, p.zy).rgb * w.x
@@ -59,13 +66,36 @@ void fragment() {
 	float runs = water_runs * wall * texture(grime_tex, vec2(along * 0.31, world_pos.y * 0.07)).b;
 	albedo *= (1.0 - dirt) * (1.0 - runs * 0.55);
 
+	float floor_face = smoothstep(0.6, 0.9, w.y);
+	float extra_rough = 0.0;
+	float chip = 0.0;
+	if (tesserae > 0.0) {
+		vec2 cell = uv * tesserae;
+		vec2 id = floor(cell);
+		vec2 f = fract(cell);
+		float edge = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
+		float grout = 1.0 - smoothstep(0.04, 0.12, edge);
+		float h = fract(sin(dot(id, vec2(127.1, 311.7))) * 43758.5453);
+		float h2 = fract(sin(dot(id, vec2(269.5, 183.3))) * 43758.5453);
+		// Chips cluster where the floor is old (blotches), so they read as damage, not noise.
+		chip = step(h, chips * (0.3 + 1.6 * g.r)) * floor_face;
+		vec3 mortar = vec3(0.26, 0.22, 0.18);
+		albedo = mix(albedo, mortar * (0.7 + 0.5 * h2), chip * smoothstep(0.02, 0.1, edge));
+		float gd = grout_dirt * grout * (0.45 + 0.9 * g.g) * floor_face;
+		albedo *= 1.0 - gd * 0.6;
+		// Each tessera sits at a slightly different polish.
+		extra_rough += (h2 - 0.5) * 0.12 * floor_face + gd * 0.3 + chip * 0.5;
+	}
+	// Polish: worn bright along the busy middle (low g.r), dull and dirty in the corners (high g.r).
+	extra_rough += polish_wear * floor_face * (g.r - 0.35) * 0.6;
+
 	ALBEDO = albedo;
 	METALLIC = metallic;
 	SPECULAR = specular;
 	float r = roughness * texture(rough_tex, uv).r;
-	r += (g.g - 0.5) * rough_variation + dirt * 0.35 + runs * 0.2;
+	r += (g.g - 0.5) * rough_variation + dirt * 0.35 + runs * 0.2 + extra_rough;
 	ROUGHNESS = clamp(r, 0.03, 1.0);
-	NORMAL_MAP = texture(normal_tex, uv).rgb;
+	NORMAL_MAP = mix(texture(normal_tex, uv).rgb, vec3(0.5, 0.5, 1.0), chip * 0.6);
 	NORMAL_MAP_DEPTH = normal_strength;
 	if (sheen > 0.0) {
 		// Velvet and pile: light catches the fibres at grazing angles.

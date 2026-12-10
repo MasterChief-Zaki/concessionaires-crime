@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import math
 import os
+import re
 import sys
 import urllib.request
 
@@ -61,7 +62,13 @@ def write_import(name: str, normal: bool) -> None:
         "mipmaps/generate=true", "mipmaps/limit=-1", "process/fix_alpha_border=true",
         "process/normal_map_invert_y=false", "detect_3d/compress_to=0", "",
     ])
-    with open(os.path.join(OUT, name + ".import"), "w", encoding="utf-8", newline="\n") as f:
+    path = os.path.join(OUT, name + ".import")
+    if os.path.isfile(path):  # keep the uid Godot gave the texture
+        with open(path, encoding="utf-8") as f:
+            m = re.search(r'^uid="[^"]+"$', f.read(), re.M)
+        if m:
+            text = text.replace('type="CompressedTexture2D"\n', f'type="CompressedTexture2D"\n{m.group(0)}\n', 1)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
 
 
@@ -759,6 +766,107 @@ def backdrop_garden() -> None:
 
 
 # ---------------------------------------------------------------- the safe
+def rain_projector() -> None:
+    """Light projector for the cold key through the rain-wet windows: mostly clear, with the
+    shadows of running drops and their trails and a few bright lensing beads. Static: the
+    window glass itself carries the moving rain."""
+    n = 512
+    rng = np.random.default_rng(1207)
+    img = Image.new("L", (n, n), 200)
+    d = ImageDraw.Draw(img)
+    for _ in range(90):  # running drops: a dark trail with a darker head
+        x = float(rng.integers(0, n))
+        y0 = float(rng.integers(-60, n))
+        ln = float(rng.integers(40, 220))
+        pts = [(x + 3 * math.sin(t * 0.08 + x), y0 + t) for t in range(0, int(ln), 4)]
+        d.line(pts, fill=int(rng.integers(110, 160)), width=int(rng.integers(2, 4)))
+        hx, hy = pts[-1]
+        r = float(rng.uniform(2.5, 5))
+        d.ellipse([hx - r, hy - r * 1.3, hx + r, hy + r * 1.3], fill=90)
+        d.ellipse([hx - r * 0.4, hy - r * 0.2, hx + r * 0.3, hy + r * 0.5], fill=255)
+    for _ in range(700):  # beads
+        x, y = rng.integers(0, n, 2)
+        r = float(rng.uniform(0.8, 2.6))
+        d.ellipse([x - r, y - r, x + r, y + r], fill=int(rng.integers(120, 170)))
+        d.point((int(x), int(y - r * 0.3)), fill=255)
+    arr = np.asarray(img.filter(ImageFilter.GaussianBlur(1.1)), np.float32) / 255.0
+    # Soft vignette so the shaft has no hard square edge.
+    u, v = grid(n, n)
+    r = np.sqrt((u - 0.5) ** 2 + (v - 0.5) ** 2) * 2
+    arr = arr * (1 - smooth(0.7, 1.0, r))
+    save(np.dstack([arr] * 3), "rain_projector.png")
+
+
+def _rgba(col, alpha: np.ndarray) -> np.ndarray:
+    h, w = alpha.shape
+    return np.dstack([np.broadcast_to(np.array(col, np.float32), (h, w, 3)), np.clip(alpha, 0, 1)])
+
+
+def grime_decals() -> None:
+    """RGBA decals for the villa walls and floors (placed by the room scripts as Godot Decals):
+    soot rising above a lamp, a damp stain with tide lines, a mottled grime patch, a scuffed
+    and dulled patch of floor, and the clean ghost of a picture that once hung on the wall."""
+    n = 512
+    u, v = grid(n, n)
+    x, y = u - 0.5, v - 0.5
+    noise = fbm(n, n, 4401, 6)
+    noise = (noise - noise.min()) / (np.ptp(noise) + 1e-6)
+    fine = fbm(n, n, 4402, 4)
+    fine = (fine - fine.min()) / (np.ptp(fine) + 1e-6)
+    # Soot: a plume narrow at the bottom (the lamp), widening and fading upwards.
+    t = 1.0 - v  # 0 bottom .. 1 top
+    width = 0.08 + 0.32 * t
+    plume = np.exp(-(x / width) ** 2 * 2.2) * smooth(0.0, 0.18, t) * (1 - smooth(0.5, 1.0, t))
+    save(_rgba((0.05, 0.035, 0.025), plume * (0.55 + 0.6 * noise) * 0.85), "decal_soot.png")
+    # Damp: an irregular blot with darker tide lines and a paler, salt-bloomed middle.
+    r = np.sqrt(x ** 2 + (y * 1.2) ** 2) * 2 + (noise - 0.5) * 0.55
+    body = 1 - smooth(0.62, 0.8, r)
+    tide = np.exp(-((r - 0.74) / 0.025) ** 2) + 0.6 * np.exp(-((r - 0.55) / 0.02) ** 2)
+    alpha = body * (0.25 + 0.3 * fine) + tide * 0.5
+    col = np.dstack([0.2 + 0.0 * u, 0.16 + 0.0 * u, 0.1 + 0.0 * u])
+    save(np.dstack([col, np.clip(alpha, 0, 1)]), "decal_damp.png")
+    # Grime patch: mottled, soft edged, for wall bases and corners.
+    edge = 1 - smooth(0.25, 0.5, np.sqrt(x ** 2 + y ** 2) + (noise - 0.5) * 0.25)
+    save(_rgba((0.09, 0.07, 0.05), edge * smooth(0.3, 0.8, noise * 0.6 + fine * 0.6) * 0.75), "decal_grime.png")
+    # Floor scuff: worn arcs and dull smears (alpha only darkens a little; read mostly in roughness).
+    arcs = np.zeros((n, n), np.float32)
+    rng = np.random.default_rng(4403)
+    img = Image.new("L", (n, n), 0)
+    d = ImageDraw.Draw(img)
+    for _ in range(60):
+        cx, cy = rng.integers(60, n - 60, 2)
+        rr = int(rng.integers(20, 120))
+        a0 = int(rng.integers(0, 360))
+        d.arc([cx - rr, cy - rr, cx + rr, cy + rr], a0, a0 + int(rng.integers(20, 80)), fill=int(rng.integers(60, 160)),
+              width=int(rng.integers(1, 4)))
+    arcs = np.asarray(img.filter(ImageFilter.GaussianBlur(1.5)), np.float32) / 255.0
+    soft = 1 - smooth(0.2, 0.5, np.sqrt(x ** 2 + y ** 2))
+    save(_rgba((0.12, 0.1, 0.08), (arcs * 0.6 + smooth(0.45, 0.9, noise) * 0.35) * soft), "decal_scuff.png")
+
+
+def scagliola() -> None:
+    """Scagliola for the hall columns: polished plaster imitating a warm Siena marble, cream
+    with clouded ochre drifts and thin grey veins, no joints (the columns are cast, not laid).
+    Tileable; the texture covers 1.2 m."""
+    n = 1024
+    u, v = grid(n, n)
+    cloud = fbm(n, n, 611, 6)
+    cloud = (cloud - cloud.min()) / (np.ptp(cloud) + 1e-6)
+    warp = fbm(n, n, 612, 5)
+    vein_f = np.sin((u * 3.0 + v * 1.2 + warp * 2.6) * 2 * math.pi)
+    veins = np.exp(-(vein_f / 0.05) ** 2) * smooth(0.35, 0.75, fbm(n, n, 613, 4))
+    fine = np.exp(-(np.sin((u * 7.0 - v * 2.0 + warp * 4.0) * 2 * math.pi) / 0.03) ** 2) * 0.5
+    cream = np.array([0.86, 0.79, 0.64])
+    ochre = np.array([0.8, 0.69, 0.5])
+    grey = np.array([0.5, 0.46, 0.42])
+    drift = smooth(0.5, 0.95, cloud) * 0.8
+    col = cream * (1 - drift)[..., None] + ochre * drift[..., None]
+    col = col * (1 - (veins * 0.6 + fine * 0.25)[..., None]) + grey * (veins * 0.6 + fine * 0.25)[..., None]
+    col *= (0.94 + 0.08 * value_noise(n, n, 256, 9))[..., None]
+    save(col, "scagliola_diff.jpg")
+
+
+# ---------------------------------------------------------------- the safe
 def safe_door() -> None:
     """Front of the safe: green-black enamel, gilt pinstripe panel, a blank cartouche and a
     brass plate. Monogram and maker are story data: placeholders until supplied."""
@@ -878,7 +986,7 @@ def grime_noise() -> None:
 STEPS = {f.__name__: f for f in (
     polyhaven_maps, mosaic, mosaic_border, wall_damask, runner, upholstery, linen, frieze_gilt, painted_ceiling,
     mashrabiya, book_spines, map_nile, map_canal, map_delta, map_table, ledger, backdrop_nile, backdrop_garden,
-    safe_door, grime_noise, rug_mamluk)}
+    safe_door, grime_noise, rug_mamluk, rain_projector, grime_decals, scagliola)}
 
 
 def main() -> None:
@@ -911,6 +1019,9 @@ def main() -> None:
     safe_door()
     grime_noise()
     rug_mamluk()
+    rain_projector()
+    grime_decals()
+    scagliola()
 
 
 if __name__ == "__main__":

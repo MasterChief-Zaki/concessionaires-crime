@@ -139,34 +139,13 @@ def book_proto() -> None:
     p.finish()
 
 
-def banker_lamp(m: Mesh, x: float, y: float, z: float, name: str) -> None:
-    m.lathe([(0.0, z), (0.075, z), (0.075, z + 0.015), (0.05, z + 0.03), (0.0, z + 0.035)], (x, y, 0), "M_Brass",
-            segs=16)
-    m.cylinder((x, y, z + 0.03), (x, y, z + 0.33), 0.009, "M_Brass", segs=8)
-    m.cylinder((x - 0.17, y, z + 0.36), (x + 0.17, y, z + 0.36), 0.07, "M_LampGreen", segs=14)
-    m.cylinder((x - 0.15, y, z + 0.32), (x + 0.15, y, z + 0.32), 0.03, "M_Bulb", segs=8)
-    R.light(name, (x, y - 0.05, z + 0.26), energy=0.8, rng=2.8, color=(1.0, 0.82, 0.55), size=0.03)
-
-
 def desk(m: Mesh) -> None:
-    """Partners' desk: two drawer pedestals, leather top, a blotter, inkstand and an open ledger."""
-    cx, cy, w, d, h = -10.25, 13.9, 1.9, 1.0, 0.78
+    """Partners' desk (kit) with a blotter, inkstand and an open ledger on its leather top, the kit
+    banker lamp and telephone, the desk chair behind and two visitor chairs in front."""
+    cx, cy, w, d, h = -10.25, 13.9, 1.9, 1.0, 0.781
     x0, x1, y0, y1 = cx - w / 2, cx + w / 2, cy - d / 2, cy + d / 2
-    for px0, px1 in ((x0, x0 + 0.5), (x1 - 0.5, x1)):
-        m.box((px0, y0, 0.0 + GZ), (px1, y1, h - 0.05 + GZ), "M_Wood")
-        for side, yy in ((-1, y0), (1, y1)):
-            for k in range(3):
-                z0 = GZ + 0.08 + k * 0.21
-                m.box((px0 + 0.04, yy - 0.006 if side < 0 else yy, z0),
-                      (px1 - 0.04, yy if side < 0 else yy + 0.006, z0 + 0.18), "M_WoodWarm")
-                m.box(((px0 + px1) / 2 - 0.05, yy - 0.02 if side < 0 else yy + 0.006, z0 + 0.08),
-                      ((px0 + px1) / 2 + 0.05, yy - 0.006 if side < 0 else yy + 0.02, z0 + 0.1), "M_Brass")
-    m.box((x0 + 0.5, y0 + 0.05, GZ + h - 0.17), (x1 - 0.5, y1 - 0.05, GZ + h - 0.05), "M_Wood")
-    m.box((x0 - 0.03, y0 - 0.03, GZ + h - 0.05), (x1 + 0.03, y1 + 0.03, GZ + h), "M_Wood")
-    m.face([(x0 + 0.08, y0 + 0.08, GZ + h + 0.002), (x1 - 0.08, y0 + 0.08, GZ + h + 0.002),
-            (x1 - 0.08, y1 - 0.08, GZ + h + 0.002), (x0 + 0.08, y1 - 0.08, GZ + h + 0.002)], "M_LeatherGreen",
-           facing=Z, uvs=[(0, 0), (1.7, 0), (1.7, 0.85), (0, 0.85)])
-    z = GZ + h + 0.004
+    R.slot("partners_desk", (cx, cy, GZ), front=(0, -1))
+    z = GZ + h + 0.002
     m.box((cx - 0.32, y1 - 0.62, z), (cx + 0.32, y1 - 0.18, z + 0.008), "M_Leather")
     m.face([(cx - 0.29, y1 - 0.6, z + 0.009), (cx + 0.29, y1 - 0.6, z + 0.009), (cx + 0.29, y1 - 0.2, z + 0.009),
             (cx - 0.29, y1 - 0.2, z + 0.009)], "M_Ledger", facing=Z, uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
@@ -174,38 +153,18 @@ def desk(m: Mesh) -> None:
     for xx in (cx + 0.52, cx + 0.68):
         m.lathe([(0.0, z + 0.03), (0.03, z + 0.03), (0.03, z + 0.07), (0.012, z + 0.08), (0.0, z + 0.08)],
                 (xx, y1 - 0.21, 0), "M_Glass", segs=10)
-    banker_lamp(m, cx - 0.62, y1 - 0.22, z, "Lamp_desk")
+    R.slot("banker_lamp", (cx - 0.62, y1 - 0.22, z), front=(0, -1))
     R.solid((x0 - 0.03, y0 - 0.03, GZ), (x1 + 0.03, y1 + 0.03, GZ + h))
     R.slot("rotary_telephone", (cx + 0.62, y0 + 0.35, z), fwd=(0.3, 1, 0))
     R.marker("Placeholders", "Placeholder_office_desk_ledger", (cx, y1 - 0.4, z + 0.01), (0, 1, 0),
              needs="ledger page contents (texture ledger_diff is ruled and blank)")
     R.marker("Placeholders", "Placeholder_office_desk_papers", (cx - 0.1, y0 + 0.35, z), (0, 1, 0),
              needs="documents or correspondence on the desk, if the story needs any (none placed)")
-    # Desk chair behind, two visitor chairs in front.
-    chair(m, cx, y1 + 0.55, -math.pi / 2, arms=True)
-    chair(m, cx - 0.55, y0 - 0.85, math.pi / 2)
-    chair(m, cx + 0.55, y0 - 0.85, math.pi / 2)
-
-
-def chair(m: Mesh, cx: float, cy: float, facing: float, arms: bool = False) -> None:
-    fx, fy = math.cos(facing), math.sin(facing)
-    sx, sy = -fy, fx
-
-    def P(u, v, z):
-        return Vector((cx + sx * u + fx * v, cy + sy * u + fy * v, GZ + z))
-
-    m.prism([P(-0.25, -0.22, 0.4), P(0.25, -0.22, 0.4), P(0.25, 0.24, 0.4), P(-0.25, 0.24, 0.4)], Z, 0.08,
-            "M_Leather")
-    m.prism([P(-0.25, -0.27, 0.45), P(0.25, -0.27, 0.45), P(0.25, -0.21, 0.45), P(-0.25, -0.21, 0.45)], Z, 0.5,
-            "M_Leather")
-    for u in (-0.22, 0.22):
-        for v in (-0.2, 0.21):
-            m.cylinder(P(u, v, 0.0), P(u, v, 0.4), 0.02, "M_Wood", segs=8)
-        if arms:
-            m.box(P(u - 0.03, -0.24, 0.62), P(u + 0.03, 0.22, 0.66), "M_Wood")
-            m.cylinder(P(u, 0.18, 0.48), P(u, 0.18, 0.62), 0.015, "M_Wood", segs=6)
-    c = Vector((cx, cy, GZ))
-    R.solid(c - Vector((0.28, 0.28, 0)), c + Vector((0.28, 0.28, 0.9)))
+    R.slot("desk_chair", (cx, y1 + 0.55, GZ), front=(0, -1))
+    for x in (cx - 0.55, cx + 0.55):
+        R.slot("side_chair", (x, y0 - 0.85, GZ), front=(0, 1))
+    for x, y in ((cx, y1 + 0.55), (cx - 0.55, y0 - 0.85), (cx + 0.55, y0 - 0.85)):
+        R.solid((x - 0.28, y - 0.28, GZ), (x + 0.28, y + 0.28, GZ + 0.9))
 
 
 def safe(m: Mesh) -> None:
@@ -338,8 +297,9 @@ def fan_and_lights() -> None:
     m.finish()
     R.light("Fan_bowl", (cx, cy, z - 1.05), energy=3.0, rng=6.5, shadow=True, color=WARM, size=0.12)
     R.light("Fill_office", (-10.25, 11.3, GZ + 3.4), energy=0.45, rng=5.5, color=WARM, specular=0.0, fog=0.0)
-    R.light("Moon_Nile", (-10.6, Y1 + 4.0, GZ + 4.6), kind="spot", fwd=(0.0, -1.0, -0.55), angle=34, energy=2.8,
-            rng=12.0, shadow=True, color=(0.55, 0.66, 1.0), fog=0.35)
+    # The street lamps on the Nile road, through the rain on the balcony door and window.
+    R.light("Street_Nile", (-10.6, Y1 + 4.0, GZ + 3.2), kind="spot", fwd=(0.0, -1.0, -0.35), angle=34, energy=4.5,
+            rng=12.0, shadow=True, color=(0.62, 0.72, 0.95), fog=0.8, projector="rain_projector.png")
     R.probe("Probe_office", (X0, Y0, GZ), (X1, Y1, GZ + H))
     R.dust((X0 + 0.6, Y0 + 0.6, GZ + 0.3), (X1 - 0.6, Y1 - 0.6, GZ + H - 0.3))
     for i, (x, y) in enumerate(((X1 - 0.02, 13.6),)):

@@ -149,62 +149,35 @@ def windows(walls) -> None:
 
 
 # ====================================================================== shelving
-def bookcase(m: Mesh, w: K.Wall, s0: float, s1: float, books: bool = True) -> None:
-    """Walnut bookcase from s0 to s1: panelled base cupboard, open shelves to TOP, cornice."""
-    wall_box(m, w, s0, s1, 0.0, 0.1, 0.0, BASE_D - 0.03, "M_Wood")  # plinth
-    wall_box(m, w, s0, s1, 0.1, BASE_H, 0.0, BASE_D, "M_WoodWarm")
-    wall_box(m, w, s0 - 0.02, s1 + 0.02, BASE_H, BASE_H + 0.04, 0.0, BASE_D + 0.02, "M_WoodWarm")
-    bays = max(1, round((s1 - s0) / 0.92))
+BAY = 0.92  # width of the kit bookcase_bay
+ROWS = [0.94 + PITCH * q for q in range(8)]  # the bay's shelf tops
+
+
+def bookcase(w: K.Wall, s0: float, s1: float, seed: int) -> None:
+    """A run of kit bookcase bays from s0 to s1, each stretched a little to fill the run, with
+    kit book rows on the eight shelves. A few shelves hold a lying stack instead of a row, so the
+    walls do not read as one even block."""
+    rng = K.seeded(seed)
+    bays = max(1, round((s1 - s0) / BAY))
     bw = (s1 - s0) / bays
+    out = (-w.n.x, -w.n.y, 0.0)
     for i in range(bays):
-        a, b = s0 + i * bw, s0 + (i + 1) * bw
-        for dz0, dz1 in ((0.18, 0.82),):
-            wall_box(m, w, a + 0.07, b - 0.07, dz0, dz1, BASE_D, BASE_D + 0.012, "M_Wood")
-            wall_box(m, w, a + 0.12, b - 0.12, dz0 + 0.05, dz1 - 0.05, BASE_D + 0.012, BASE_D + 0.022, "M_WoodWarm")
-        wall_box(m, w, a + bw / 2 - 0.006, a + bw / 2 + 0.006, 0.45, 0.55, BASE_D + 0.012, BASE_D + 0.03, "M_Brass")
-    wall_box(m, w, s0, s1, BASE_H + 0.04, TOP, 0.0, 0.012, "M_Wood")  # back
-    z = BASE_H + 0.04
-    shelves = []
-    while z + PITCH <= TOP - 0.05:
-        shelves.append(z)
-        z += PITCH
-    for i in range(bays + 1):
-        s = s0 + i * bw
-        wall_box(m, w, s - 0.022, s + 0.022, BASE_H + 0.04, TOP, 0.0, SHELF_D + 0.01, "M_WoodWarm")
-        wall_box(m, w, s - 0.03, s + 0.03, TOP - 0.3, TOP, SHELF_D, SHELF_D + 0.03, "M_Gilt")
-    for zs in shelves[1:]:
-        wall_box(m, w, s0, s1, zs - 0.028, zs, 0.0, SHELF_D, "M_WoodWarm")
-    wall_box(m, w, s0 - 0.04, s1 + 0.04, TOP, TOP + 0.12, 0.0, SHELF_D + 0.05, "M_WoodWarm")
-    wall_box(m, w, s0 - 0.06, s1 + 0.06, TOP + 0.12, TOP + 0.16, 0.0, SHELF_D + 0.08, "M_Gilt")
-    wall_box(m, w, s0 - 0.07, s1 + 0.07, TOP + 0.16, TOP + 0.26, 0.0, SHELF_D + 0.1, "M_WoodWarm")
+        sc = s0 + (i + 0.5) * bw
+        R.slot("bookcase_bay", w.at(sc, 0.0, 0.0), fwd=out, lamp=True, sx=bw / BAY)
+        for j, zs in enumerate(ROWS):
+            if rng.random() < 0.06:
+                R.slot("book_stack", w.at(sc + rng.uniform(-0.2, 0.2), zs, 0.2), fwd=out)
+                continue
+            row = "abc"[(i + j + seed + rng.randrange(2)) % 3]
+            R.slot(f"book_row_{row}", w.at(sc + rng.uniform(-0.02, 0.02), zs, 0.35), fwd=out, lamp=True,
+                   sx=bw / BAY)
     p, q = w.at(s0, 0, 0), w.at(s1, 0, BASE_D)
     R.solid((min(p.x, q.x), min(p.y, q.y), 0), (max(p.x, q.x), max(p.y, q.y), TOP))
-    if not books:
-        return
-    for zs in shelves:
-        for i in range(bays):
-            a, b = s0 + i * bw + 0.03, s0 + (i + 1) * bw - 0.03
-            R.books(w.at(a, zs, SHELF_D - 0.01), w.at(b, zs, SHELF_D - 0.01), tuple(w.n), PITCH - 0.06)
-
-
-def book_proto() -> None:
-    """Unit book: x -0.5..0.5, z 0..1, spine on the -Y face (Godot +Z), atlas cell 0 in UV."""
-    p = Mesh("Proto_Book")
-    v = [(-0.5, -0.5, 0), (0.5, -0.5, 0), (0.5, -0.5, 1), (-0.5, -0.5, 1)]
-    p.face(v, "M_BookSpines", facing=(0, -1, 0), uvs=[(0.0, 0.5), (0.125, 0.5), (0.125, 1.0), (0.0, 1.0)])
-    p.face([(-0.5, -0.5, 1), (0.5, -0.5, 1), (0.5, 0.5, 1), (-0.5, 0.5, 1)], "M_BookPages", facing=Z)
-    for x, f in ((-0.5, -1), (0.5, 1)):
-        p.face([(x, -0.5, 0), (x, 0.5, 0), (x, 0.5, 1), (x, -0.5, 1)], "M_BookSpines", facing=(f, 0, 0),
-               uvs=[(0.02, 0.52), (0.03, 0.52), (0.03, 0.98), (0.02, 0.98)])
-    p.finish()
 
 
 def shelving(walls) -> None:
-    m = Mesh("Library_Shelving")
-    for k, s0, s1 in RUNS:
-        bookcase(m, walls[k], s0, s1)
-    m.finish()
-    book_proto()
+    for k, (wall, s0, s1) in enumerate(RUNS):
+        bookcase(walls[wall], s0, s1, k)
     # Jib door into the future garden room: a bookcase section on hinges, seams only.
     w = walls["n"]
     jib = Mesh("DoorLeaf_library_garden_room")
@@ -321,77 +294,6 @@ def fireplace(w: K.Wall) -> None:
 
 
 # ====================================================================== furniture
-def club_chair(m: Mesh, cx: float, cy: float, facing: float) -> None:
-    fx, fy = math.cos(facing), math.sin(facing)
-    sx, sy = -fy, fx
-
-    def P(u, v, z):
-        return Vector((cx + sx * u + fx * v, cy + sy * u + fy * v, z))
-
-    m.prism([P(-0.32, -0.36, 0.08), P(0.32, -0.36, 0.08), P(0.32, 0.38, 0.08), P(-0.32, 0.38, 0.08)], Z, 0.34,
-            "M_Leather")
-    m.prism([P(-0.3, -0.3, 0.42), P(0.3, -0.3, 0.42), P(0.3, 0.36, 0.42), P(-0.3, 0.36, 0.42)], Z, 0.08,
-            "M_Leather")
-    m.prism([P(-0.42, -0.44, 0.08), P(0.42, -0.44, 0.08), P(0.42, -0.26, 0.08), P(-0.42, -0.26, 0.08)], Z, 0.78,
-            "M_Leather")
-    for u in (-0.42, 0.3):
-        m.prism([P(u, -0.4, 0.08), P(u + 0.12, -0.4, 0.08), P(u + 0.12, 0.4, 0.08), P(u, 0.4, 0.08)], Z, 0.5,
-                "M_Leather")
-        m.cylinder(P(u + 0.06, -0.38, 0.6), P(u + 0.06, 0.42, 0.6), 0.075, "M_Leather", segs=12)
-    m.cylinder(P(-0.42, -0.36, 0.86), P(0.42, -0.36, 0.86), 0.08, "M_Leather", segs=12)
-    for u in (-0.36, 0.36):
-        for v in (-0.36, 0.36):
-            m.cylinder(P(u, v, 0.0), P(u, v, 0.08), 0.03, "M_WoodWarm", segs=8)
-    c = Vector((cx, cy, 0))
-    R.solid(c - Vector((0.45, 0.45, 0)), c + Vector((0.45, 0.45, 0.85)))
-
-
-def side_chair(m: Mesh, cx: float, cy: float, facing: float) -> None:
-    fx, fy = math.cos(facing), math.sin(facing)
-    sx, sy = -fy, fx
-
-    def P(u, v, z):
-        return Vector((cx + sx * u + fx * v, cy + sy * u + fy * v, z))
-
-    m.prism([P(-0.22, -0.2, 0.42), P(0.22, -0.2, 0.42), P(0.22, 0.22, 0.42), P(-0.22, 0.22, 0.42)], Z, 0.05,
-            "M_WoodWarm")
-    m.prism([P(-0.2, -0.18, 0.47), P(0.2, -0.18, 0.47), P(0.2, 0.2, 0.47), P(-0.2, 0.2, 0.47)], Z, 0.03,
-            "M_LeatherGreen")
-    for u in (-0.19, 0.19):
-        m.cylinder(P(u, 0.19, 0.0), P(u, 0.19, 0.42), 0.02, "M_WoodWarm", segs=8)
-        m.box(P(u - 0.02, -0.2, 0.0), P(u + 0.02, -0.17, 0.95), "M_WoodWarm")
-    m.prism([P(-0.2, -0.21, 0.62), P(0.2, -0.21, 0.62), P(0.2, -0.17, 0.62), P(-0.2, -0.17, 0.62)], Z, 0.3,
-            "M_LeatherGreen")
-    c = Vector((cx, cy, 0))
-    R.solid(c - Vector((0.24, 0.24, 0)), c + Vector((0.24, 0.24, 0.95)))
-
-
-def table(m: Mesh, x0, y0, x1, y1, h, top_m="M_WoodWarm", inlay: str | None = None, uv=None) -> None:
-    m.box((x0, y0, h - 0.05), (x1, y1, h), top_m)
-    m.box((x0 + 0.06, y0 + 0.06, h - 0.17), (x1 - 0.06, y1 - 0.06, h - 0.05), "M_WoodWarm")
-    if inlay:
-        m.face([(x0 + 0.08, y0 + 0.08, h + 0.002), (x1 - 0.08, y0 + 0.08, h + 0.002),
-                (x1 - 0.08, y1 - 0.08, h + 0.002), (x0 + 0.08, y1 - 0.08, h + 0.002)], inlay, facing=Z,
-               uvs=uv or [(0, 0), (1, 0), (1, 1), (0, 1)])
-    for x in (x0 + 0.1, x1 - 0.1):
-        for y in (y0 + 0.1, y1 - 0.1):
-            m.lathe([(0.045, 0.0), (0.06, 0.06), (0.04, 0.12), (0.04, 0.3), (0.06, 0.42), (0.035, 0.55),
-                     (0.035, h - 0.17), (0.0, h - 0.17)], (x, y, 0), "M_WoodWarm", segs=12)
-    R.solid((x0, y0, 0), (x1, y1, h))
-
-
-def banker_lamp(m: Mesh, x: float, y: float, z: float, yaw: float, name: str) -> None:
-    m.lathe([(0.0, z), (0.075, z), (0.075, z + 0.015), (0.05, z + 0.03), (0.0, z + 0.035)], (x, y, 0), "M_Brass",
-            segs=16)
-    m.cylinder((x, y, z + 0.03), (x, y, z + 0.33), 0.009, "M_Brass", segs=8)
-    dx, dy = math.cos(yaw), math.sin(yaw)
-    a = Vector((x - dy * 0.17, y + dx * 0.17, z + 0.36))
-    b = Vector((x + dy * 0.17, y - dx * 0.17, z + 0.36))
-    m.cylinder(a, b, 0.07, "M_LampGreen", segs=14)
-    m.cylinder(a + Vector((0, 0, -0.04)), b + Vector((0, 0, -0.04)), 0.03, "M_Bulb", segs=8)
-    R.light(name, (x, y, z + 0.27), energy=0.6, rng=2.4, color=(1.0, 0.82, 0.55), size=0.03, specular=0.3)
-
-
 def vitrine(m: Mesh, g: Mesh, cx: float, cy: float, name: str) -> None:
     """Table vitrine: turned legs, apron, a lined tray under a sloped glass lid. Empty."""
     w, d = 1.5, 0.74
@@ -422,45 +324,53 @@ def vitrine(m: Mesh, g: Mesh, cx: float, cy: float, name: str) -> None:
              needs="objects for this table vitrine (antiquities, documents; to be chosen with the story)")
 
 
+def facing(deg: float) -> tuple[float, float]:
+    return (math.cos(math.radians(deg)), math.sin(math.radians(deg)))
+
+
 def furniture() -> None:
     f = Mesh("Library_Furniture")
     g = Mesh("Library_FurnitureGlass")
-    # Map table: heavy walnut, the map under glass, brass corner straps.
+    # Map table (kit library table): the map lies on its leather top under glass, brass corner clips.
     mx0, mx1, my0, my1 = -13.55, -10.95, 4.35, 5.75
-    table(f, mx0, my0, mx1, my1, 0.86, inlay="M_MapTable")
-    g.face([(mx0 + 0.06, my0 + 0.06, 0.866), (mx1 - 0.06, my0 + 0.06, 0.866), (mx1 - 0.06, my1 - 0.06, 0.866),
-            (mx0 + 0.06, my1 - 0.06, 0.866)], "M_Glass", facing=Z)
-    for x, y in ((mx0, my0), (mx1, my0), (mx1, my1), (mx0, my1)):
-        f.box((x - 0.04, y - 0.04, 0.8), (x + 0.04, y + 0.04, 0.865), "M_Brass")
-    for i, (x, y, yaw) in enumerate(((-12.9, my0 - 0.55, 90), (-11.6, my0 - 0.55, 90), (-12.9, my1 + 0.55, -90),
-                                     (-11.6, my1 + 0.55, -90))):
-        side_chair(f, x, y, math.radians(yaw))
-    banker_lamp(f, -12.25, (my0 + my1) / 2, 0.865, 0.0, "Lamp_map_table")
+    top = 0.861
+    R.slot("library_table", (-12.25, 5.05, 0.0), front=(0, -1))
+    R.solid((mx0, my0, 0), (mx1, my1, 0.87))
+    f.face([(mx0 + 0.16, my0 + 0.16, top + 0.002), (mx1 - 0.16, my0 + 0.16, top + 0.002),
+            (mx1 - 0.16, my1 - 0.16, top + 0.002), (mx0 + 0.16, my1 - 0.16, top + 0.002)], "M_MapTable", facing=Z,
+           uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
+    g.face([(mx0 + 0.14, my0 + 0.14, top + 0.007), (mx1 - 0.14, my0 + 0.14, top + 0.007),
+            (mx1 - 0.14, my1 - 0.14, top + 0.007), (mx0 + 0.14, my1 - 0.14, top + 0.007)], "M_Glass", facing=Z)
+    for x, y in ((mx0 + 0.14, my0 + 0.14), (mx1 - 0.14, my0 + 0.14), (mx1 - 0.14, my1 - 0.14),
+                 (mx0 + 0.14, my1 - 0.14)):
+        f.box((x - 0.035, y - 0.035, top), (x + 0.035, y + 0.035, top + 0.011), "M_Brass")
+    for x, y, yaw in ((-12.9, my0 - 0.55, 90), (-11.6, my0 - 0.55, 90), (-12.9, my1 + 0.55, -90),
+                      (-11.6, my1 + 0.55, -90)):
+        R.slot("side_chair", (x, y, 0.0), front=facing(yaw))
+        R.solid((x - 0.24, y - 0.24, 0), (x + 0.24, y + 0.24, 0.95))
+    R.slot("banker_lamp", (-12.25, my1 - 0.2, top + 0.011), front=(0, -1))
     R.marker("Placeholders", "Placeholder_library_map_table", (-12.25, 5.05, 0.87), (0, -1, 0),
              needs="map title, legend and site names for the map table (texture map_table_diff, red placeholder)")
-    # Reading group at the fireplace (cold grate; still room).
-    club_chair(f, -13.5, 2.0, math.radians(-55))
-    club_chair(f, -11.0, 2.0, math.radians(-125))
-    f.box((-12.55, 2.35, 0.42), (-11.95, 2.95, 0.46), "M_WoodWarm")
-    f.box((-12.5, 2.4, 0.0), (-12.0, 2.9, 0.06), "M_WoodWarm")
-    for x in (-12.48, -12.02):
-        for y in (2.42, 2.88):
-            f.cylinder((x, y, 0.06), (x, y, 0.42), 0.016, "M_WoodWarm", segs=6)
+    # Reading group at the fireplace (cold grate; still room): kit club chairs and inlaid table.
+    for x, yaw in ((-13.5, -55), (-11.0, -125)):
+        R.slot("club_chair", (x, 2.0, 0.0), front=facing(yaw))
+        R.solid((x - 0.45, 1.55, 0), (x + 0.45, 2.45, 0.85))
+    R.slot("low_table_inlaid", (-12.25, 2.65, 0.0))
     R.solid((-12.55, 2.35, 0), (-11.95, 2.95, 0.46))
-    R.slot("book_stack", (-12.2, 2.6, 0.46), fwd=(0.3, -1, 0))
+    R.slot("book_stack", (-12.2, 2.6, 0.462), fwd=(0.3, -1, 0))
     R.slot("tripod_table", (-14.25, 2.55, 0.0))
-    R.slot("crystal_glass", (-14.25, 2.55, 0.66))
+    R.slot("crystal_glass", (-14.25, 2.55, 0.642))
     R.slot("rug", (-12.25, 2.1, 0.0), fwd=(0, -1, 0))
-    # Reading table under the west windows with two green lamps.
-    rx0, rx1, ry0, ry1 = -16.3, -15.4, 3.9, 6.1
-    table(f, rx0, ry0, rx1, ry1, 0.78, top_m="M_WoodWarm", inlay="M_LeatherGreen",
-          uv=[(0, 0), (0.9, 0), (0.9, 2.2), (0, 2.2)])
-    banker_lamp(f, (rx0 + rx1) / 2 - 0.15, ry0 + 0.45, 0.785, math.pi / 2, "Lamp_reading_s")
-    banker_lamp(f, (rx0 + rx1) / 2 - 0.15, ry1 - 0.45, 0.785, math.pi / 2, "Lamp_reading_n")
-    side_chair(f, -14.95, 4.55, math.radians(180))
-    side_chair(f, -14.95, 5.45, math.radians(180))
-    R.slot("book_cloth_a", (-15.75, 4.75, 0.785), fwd=(1, 0.2, 0))
-    R.slot("book_cloth_b", (-15.7, 5.35, 0.785), fwd=(1, -0.3, 0))
+    # Reading table under the west windows with two green lamps (kit).
+    R.slot("reading_table", (-15.85, 5.0, 0.0), front=(1, 0))
+    R.solid((-16.3, 3.9, 0), (-15.4, 6.1, 0.78))
+    for y in (4.35, 5.65):
+        R.slot("banker_lamp", (-16.05, y, 0.781), front=(1, 0))
+    for y in (4.55, 5.45):
+        R.slot("side_chair", (-14.95, y, 0.0), front=(-1, 0))
+        R.solid((-15.19, y - 0.24, 0), (-14.71, y + 0.24, 0.95))
+    R.slot("book_cloth_a", (-15.75, 4.75, 0.781), fwd=(1, 0.2, 0))
+    R.slot("book_cloth_b", (-15.7, 5.35, 0.781), fwd=(1, -0.3, 0))
     f.finish()
     g.finish()
     vm = Mesh("Library_Vitrines")
@@ -507,8 +417,10 @@ def lights_and_markers() -> None:
     for i, (x, y) in enumerate(((-15.5, 2.6), (-9.0, 2.6), (-15.5, 7.6), (-9.0, 7.6))):
         R.light(f"Fill_{i + 1}", (x, y, 3.9), energy=1.1, rng=6.5, color=WARM, specular=0.0, fog=0.0)
     R.light("Fill_north", (-12.25, 8.0, 3.2), energy=0.7, rng=6.0, color=WARM, specular=0.0, fog=0.0)
-    R.light("Moon_West", (X0 - 3.0, 5.0, 5.5), kind="spot", fwd=(1.0, 0.0, -0.75), angle=38, energy=3.2, rng=12.0,
-            shadow=True, color=(0.55, 0.66, 1.0), specular=0.4, fog=1.6)
+    # The rainy night at the garden windows: a cold storm glow and a garden lamp beyond the
+    # wet glass, laying the window bars and the rain across the floor.
+    R.light("Storm_West", (X0 - 3.0, 5.0, 4.6), kind="spot", fwd=(1.0, 0.0, -0.6), angle=40, energy=5.0, rng=12.0,
+            shadow=True, color=(0.6, 0.7, 0.92), specular=0.4, fog=1.8, projector="rain_projector.png")
     R.probe("Probe_library", (X0, Y0, 0.0), (X1, Y1, H))
     R.dust((X0 + 0.8, Y0 + 0.8, 0.3), (X1 - 0.8, Y1 - 0.8, H - 0.4))
     for name, p, f in (("NpcSpot_library_reading", (-13.5, 2.0, 0.45), (0.57, -0.82, 0)),

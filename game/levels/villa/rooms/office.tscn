@@ -1,10 +1,18 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="PackedScene" path="res://art/rooms/office.glb" id="model"]
 
 [ext_resource type="Script" path="res://levels/villa/scripts/VillaRoom.cs" id="room"]
 
+[ext_resource type="PackedScene" path="res://art/props/partners_desk/partners_desk.tscn" id="prop_partners_desk"]
+
+[ext_resource type="PackedScene" path="res://art/props/banker_lamp/banker_lamp.tscn" id="prop_banker_lamp"]
+
 [ext_resource type="PackedScene" path="res://art/props/rotary_telephone/rotary_telephone.tscn" id="prop_rotary_telephone"]
+
+[ext_resource type="PackedScene" path="res://art/props/desk_chair/desk_chair.tscn" id="prop_desk_chair"]
+
+[ext_resource type="PackedScene" path="res://art/props/side_chair/side_chair.tscn" id="prop_side_chair"]
 
 [ext_resource type="PackedScene" path="res://art/props/book_stack/book_stack.tscn" id="prop_book_stack"]
 
@@ -21,6 +29,8 @@
 [ext_resource type="PackedScene" path="res://art/props/rubber_plant/rubber_plant.tscn" id="prop_rubber_plant"]
 
 [ext_resource type="PackedScene" path="res://art/rooms/props/rug.tscn" id="prop_rug"]
+
+[ext_resource type="Texture2D" path="res://art/rooms/textures/rain_projector.png" id="tex_0"]
 
 [sub_resource type="BoxOccluder3D" id="occ_0"]
 size = Vector3(0.4000, 4.2000, 5.7000)
@@ -44,18 +54,6 @@ DustMax = PackedVector3Array(-7.6000, 9.3000, -10.9000)
 
 [node name="Lights" type="Node3D" parent="."]
 
-[node name="Lamp_desk" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -10.8700, 6.4440, -14.1300)
-light_color = Color(1.000, 0.820, 0.550, 1)
-light_energy = 0.800
-light_size = 0.030
-light_volumetric_fog_energy = 0.60
-light_specular = 0.25
-light_bake_mode = 1
-shadow_enabled = false
-omni_range = 2.800
-omni_attenuation = 1.2
-
 [node name="MapLight_nile" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(0.8575, 0.0000, -0.5145, 0.5145, 0.0000, 0.8575, 0.0000, -1.0000, -0.0000, -7.3500, 8.2750, -11.2500)
 light_color = Color(1.000, 0.760, 0.500, 1)
@@ -67,7 +65,7 @@ light_bake_mode = 1
 shadow_enabled = false
 spot_range = 2.000
 spot_angle = 45.00
-spot_attenuation = 1.2
+spot_attenuation = 1.20
 
 [node name="MapLight_canal" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, -0.5145, 0.8575, 0.0000, -0.8575, -0.5145, -11.7500, 8.1500, -10.6500)
@@ -80,7 +78,7 @@ light_bake_mode = 1
 shadow_enabled = false
 spot_range = 2.000
 spot_angle = 45.00
-spot_attenuation = 1.2
+spot_attenuation = 1.20
 
 [node name="MapLight_delta" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(0.8575, 0.0000, 0.5145, -0.5145, -0.0000, 0.8575, 0.0000, -1.0000, -0.0000, -13.1500, 8.3000, -11.6000)
@@ -93,7 +91,7 @@ light_bake_mode = 1
 shadow_enabled = false
 spot_range = 2.000
 spot_angle = 45.00
-spot_attenuation = 1.2
+spot_attenuation = 1.20
 
 [node name="Fan_bowl" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -10.2500, 8.5500, -13.2000)
@@ -108,7 +106,7 @@ shadow_bias = 0.04
 shadow_normal_bias = 1.5
 shadow_blur = 1.5
 omni_range = 6.500
-omni_attenuation = 1.2
+omni_attenuation = 1.20
 
 [node name="Fill_office" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -10.2500, 8.8000, -11.3000)
@@ -120,23 +118,24 @@ light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
 omni_range = 5.500
-omni_attenuation = 1.2
+omni_attenuation = 1.20
 
-[node name="Moon_Nile" type="SpotLight3D" parent="Lights"]
-transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 0.8762, 0.4819, 0.0000, 0.4819, -0.8762, -10.6000, 10.0000, -20.0000)
-light_color = Color(0.550, 0.660, 1.000, 1)
-light_energy = 2.800
+[node name="Street_Nile" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 0.9439, 0.3304, 0.0000, 0.3304, -0.9439, -10.6000, 8.6000, -20.0000)
+light_color = Color(0.620, 0.720, 0.950, 1)
+light_energy = 4.500
 light_size = 0.050
-light_volumetric_fog_energy = 0.35
+light_volumetric_fog_energy = 0.80
 light_specular = 0.25
 light_bake_mode = 1
 shadow_enabled = true
 shadow_bias = 0.04
 shadow_normal_bias = 1.5
 shadow_blur = 1.5
+light_projector = ExtResource("tex_0")
 spot_range = 12.000
 spot_angle = 34.00
-spot_attenuation = 1.2
+spot_attenuation = 1.20
 
 [node name="Sconce_office_1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -7.3200, 7.5500, -13.6000)
@@ -148,7 +147,7 @@ light_specular = 0.25
 light_bake_mode = 1
 shadow_enabled = false
 omni_range = 3.500
-omni_attenuation = 1.2
+omni_attenuation = 1.20
 
 [node name="Probes" type="Node3D" parent="."]
 
@@ -162,12 +161,47 @@ mesh_lod_threshold = 4.0
 
 [node name="PropSlots" type="Node3D" parent="."]
 
+[node name="PropSlot_partners_desk_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -10.2500, 5.4000, -13.9000)
+gizmo_extents = 0.15
+metadata/kit_prop = "partners_desk"
+
+[node name="Prop" parent="PropSlots/PropSlot_partners_desk_01" instance=ExtResource("prop_partners_desk")]
+
+[node name="PropSlot_banker_lamp_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -10.8700, 6.1830, -14.1800)
+gizmo_extents = 0.15
+metadata/kit_prop = "banker_lamp"
+
+[node name="Prop" parent="PropSlots/PropSlot_banker_lamp_01" instance=ExtResource("prop_banker_lamp")]
+
 [node name="PropSlot_rotary_telephone_01" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.9578, -0.0000, -0.2873, 0.0000, 1.0000, -0.0000, 0.2873, 0.0000, 0.9578, -9.6300, 6.1840, -13.7500)
+transform = Transform3D(0.9578, -0.0000, -0.2873, 0.0000, 1.0000, -0.0000, 0.2873, 0.0000, 0.9578, -9.6300, 6.1830, -13.7500)
 gizmo_extents = 0.15
 metadata/kit_prop = "rotary_telephone"
 
 [node name="Prop" parent="PropSlots/PropSlot_rotary_telephone_01" instance=ExtResource("prop_rotary_telephone")]
+
+[node name="PropSlot_desk_chair_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -10.2500, 5.4000, -14.9500)
+gizmo_extents = 0.15
+metadata/kit_prop = "desk_chair"
+
+[node name="Prop" parent="PropSlots/PropSlot_desk_chair_01" instance=ExtResource("prop_desk_chair")]
+
+[node name="PropSlot_side_chair_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, -1.0000, -10.8000, 5.4000, -12.5500)
+gizmo_extents = 0.15
+metadata/kit_prop = "side_chair"
+
+[node name="Prop" parent="PropSlots/PropSlot_side_chair_01" instance=ExtResource("prop_side_chair")]
+
+[node name="PropSlot_side_chair_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, -1.0000, -9.7000, 5.4000, -12.5500)
+gizmo_extents = 0.15
+metadata/kit_prop = "side_chair"
+
+[node name="Prop" parent="PropSlots/PropSlot_side_chair_02" instance=ExtResource("prop_side_chair")]
 
 [node name="PropSlot_book_stack_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, -7.3700, 6.7500, -10.9000)
@@ -228,12 +262,12 @@ metadata/kit_prop = "rug"
 [node name="Placeholders" type="Node3D" parent="."]
 
 [node name="Placeholder_office_desk_ledger" type="Marker3D" parent="Placeholders"]
-transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -10.2500, 6.1940, -14.0000)
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -10.2500, 6.1930, -14.0000)
 gizmo_extents = 0.3
 metadata/needs = "ledger page contents (texture ledger_diff is ruled and blank)"
 
 [node name="Placeholder_office_desk_papers" type="Marker3D" parent="Placeholders"]
-transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -10.3500, 6.1840, -13.7500)
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -10.3500, 6.1830, -13.7500)
 gizmo_extents = 0.3
 metadata/needs = "documents or correspondence on the desk, if the story needs any (none placed)"
 

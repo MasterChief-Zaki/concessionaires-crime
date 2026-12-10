@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://art/shaders/lamp_glass.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "M_Opal"
+shader = ExtResource("1_shader")
+shader_parameter/glow_color = Color(1.000, 0.800, 0.550, 1)
+shader_parameter/core_color = Color(1.000, 0.900, 0.700, 1)
+shader_parameter/energy = 1.600
+shader_parameter/bulb = Vector3(0.000, 0.330, 0.000)
+shader_parameter/radius = 0.070
+shader_parameter/core_size = 0.450
+shader_parameter/rim_floor = 0.350
+shader_parameter/rings = 0.000

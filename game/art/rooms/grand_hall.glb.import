@@ -91,11 +91,6 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_Iron.tres",
 "use_external/path": "res://art/rooms/materials/M_Iron.tres"
 },
-"M_Linen": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_Linen.tres",
-"use_external/path": "res://art/rooms/materials/M_Linen.tres"
-},
 "M_MarbleDark": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_MarbleDark.tres",
@@ -165,11 +160,6 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_Sky.tres",
 "use_external/path": "res://art/rooms/materials/M_Sky.tres"
-},
-"M_Upholstery": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_Upholstery.tres",
-"use_external/path": "res://art/rooms/materials/M_Upholstery.tres"
 },
 "M_Void": {
 "use_external/enabled": true,

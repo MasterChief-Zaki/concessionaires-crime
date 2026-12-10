@@ -10,7 +10,9 @@ namespace Concessionaire.Game.World;
 /// </summary>
 public partial class LampFlicker : Node
 {
+    private static readonly StringName EnergyParameter = "energy";
     private readonly List<(StandardMaterial3D Material, float Energy)> _glow = [];
+    private readonly List<(ShaderMaterial Material, float Energy)> _shaderGlow = [];
     private Light3D? _light;
     private float _baseEnergy;
     private FastNoiseLite _noise = null!;
@@ -51,11 +53,19 @@ public partial class LampFlicker : Node
         // Each lamp gets its own copy of the glowing material, so lamps flicker independently.
         for (var s = 0; s < mesh.Mesh.GetSurfaceCount(); s++)
         {
-            if (mesh.Mesh.SurfaceGetMaterial(s) is StandardMaterial3D m && m.EmissionEnabled)
+            var material = mesh.Mesh.SurfaceGetMaterial(s);
+            if (material is StandardMaterial3D m && m.EmissionEnabled)
             {
                 var copy = (StandardMaterial3D)m.Duplicate();
                 mesh.SetSurfaceOverrideMaterial(s, copy);
                 _glow.Add((copy, copy.EmissionEnergyMultiplier));
+            }
+            else if (material is ShaderMaterial shader && shader.GetShaderParameter(EnergyParameter).VariantType == Variant.Type.Float)
+            {
+                // Lamp glass shaders (art/shaders/lamp_glass.gdshader) glow by an energy parameter.
+                var copy = (ShaderMaterial)shader.Duplicate();
+                mesh.SetSurfaceOverrideMaterial(s, copy);
+                _shaderGlow.Add((copy, (float)copy.GetShaderParameter(EnergyParameter)));
             }
         }
     }
@@ -72,6 +82,11 @@ public partial class LampFlicker : Node
         foreach (var (material, energy) in _glow)
         {
             material.EmissionEnergyMultiplier = energy * k;
+        }
+
+        foreach (var (material, energy) in _shaderGlow)
+        {
+            material.SetShaderParameter(EnergyParameter, energy * k);
         }
     }
 }
