@@ -175,6 +175,39 @@ public sealed class InvestigationSession : IDisposable
         }
     }
 
+    /// <summary>
+    /// A session that needs no model: the suspects are scripted NPCs in <paramref name="compiled"/> (see
+    /// <see cref="CaseCompiler.CompileOffline"/>), and <paramref name="judge"/> judges without a model, such as a
+    /// <see cref="StaticLearningJudge"/>. No <see cref="IChatModel"/> is held, so nothing can call one.
+    /// </summary>
+    /// <param name="c">The case.</param>
+    /// <param name="template">The case template: the suspects and the evidence chains.</param>
+    /// <param name="compiled">The case compiled offline: no agent profiles, every suspect a static NPC.</param>
+    /// <param name="judge">Judges the puzzle answers and the accusation.</param>
+    /// <param name="clock">The clock, advanced by <see cref="Update"/>.</param>
+    /// <param name="log">Receives delivery failures on the seam.</param>
+    public static InvestigationSession Offline(
+        GeneratedCase c, CaseTemplate template, CompiledCase compiled, ILearningJudge judge, ManualClock clock, Action<string>? log = null)
+    {
+        ArgumentNullException.ThrowIfNull(compiled);
+        ArgumentNullException.ThrowIfNull(template);
+        if (compiled.Agents.Count > 0)
+        {
+            throw new ArgumentException("An offline session has no agents; compile the case with CaseCompiler.CompileOffline.", nameof(compiled));
+        }
+
+        var missing = template.Agents.Where(a => compiled.StaticNpcs.All(n => n.Npc.Value != a)).ToList();
+        if (missing.Count > 0)
+        {
+            throw new ArgumentException($"An offline session needs every suspect as a scripted NPC; missing: {string.Join(", ", missing)}.", nameof(compiled));
+        }
+
+        return new InvestigationSession(c, template, compiled, NoModel.Instance, judge, clock, log: log)
+        {
+            IsOffline = true,
+        };
+    }
+
     /// <summary>Everything committed in the player's conversations, said to or near the player, the player's own lines included.</summary>
     public event Action<ConversationMessage>? PlayerHeard;
 
@@ -200,6 +233,9 @@ public sealed class InvestigationSession : IDisposable
     public IReadOnlyList<string> CurrentMembers => _members;
 
     public bool AccusationMade { get; private set; }
+
+    /// <summary>Whether the session runs without a model: scripted suspects and an offline judge.</summary>
+    public bool IsOffline { get; private init; }
 
     /// <summary>
     /// The player's current language: the agents speak it, and the evaluator writes its feedback in it. Generated case
@@ -625,6 +661,15 @@ public sealed class InvestigationSession : IDisposable
             command.Payload is MessagePayload.Ask ask && command.SenderId != PlayerId && InvestigationAgentWorld.IsTopicId(ask.QuestionId)
                 ? PlayerOnly
                 : null;
+    }
+
+    /// <summary>The offline session's model: it has no agents, so the runner never calls it; if anything did, it fails loudly.</summary>
+    private sealed class NoModel : IChatModel
+    {
+        public static readonly NoModel Instance = new();
+
+        public Task<ChatResult> CompleteAsync(ChatRequest request, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("An offline session makes no model calls.");
     }
 
     /// <summary>The investigation keeps the agents in the house and has no clues for them to hand over.</summary>
