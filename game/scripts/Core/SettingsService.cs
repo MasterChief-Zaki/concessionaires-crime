@@ -1,0 +1,106 @@
+using System;
+using Concessionaire.Core.Localization;
+using Concessionaire.Core.Settings;
+using Godot;
+using CoreWindowMode = Concessionaire.Core.Settings.WindowMode;
+
+namespace Concessionaire.Game.Core;
+
+/// <summary>
+/// Autoload that owns the player's settings: loads <c>user://settings.cfg</c> at start,
+/// applies every value to the engine, and saves whenever something changes.
+/// </summary>
+public partial class SettingsService : Node
+{
+    public const string FilePath = "user://settings.cfg";
+
+    private static SettingsService? _instance;
+
+    public static SettingsService Instance =>
+        _instance ?? throw new InvalidOperationException("The Settings autoload is not ready yet.");
+
+    public GameSettings Current { get; private set; } = GameSettings.Defaults;
+
+    public Locale CurrentLocale => Locales.Resolve(Current.Locale);
+
+    /// <summary>When false (debug captures), changes apply but are not written to disk.</summary>
+    public bool PersistChanges { get; set; } = true;
+
+    public event Action<GameSettings>? Changed;
+
+    public override void _EnterTree() => _instance = this;
+
+    public override void _ExitTree()
+    {
+        if (_instance == this)
+        {
+            _instance = null;
+        }
+    }
+
+    public override void _Ready()
+    {
+        Current = Load();
+        Apply(Current, previous: null);
+    }
+
+    public void Update(Func<GameSettings, GameSettings> change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        var previous = Current;
+        var next = change(previous);
+        if (next == previous)
+        {
+            return;
+        }
+
+        Current = next;
+        Apply(next, previous);
+        if (PersistChanges)
+        {
+            Save(next);
+        }
+
+        Changed?.Invoke(next);
+    }
+
+    private static GameSettings Load()
+    {
+        if (!FileAccess.FileExists(FilePath))
+        {
+            // First run: follow the system language when we ship it.
+            return GameSettings.Defaults.WithLocale(OS.GetLocale());
+        }
+
+        using var file = FileAccess.Open(FilePath, FileAccess.ModeFlags.Read);
+        return SettingsFile.Parse(file?.GetAsText());
+    }
+
+    private static void Save(GameSettings settings)
+    {
+        using var file = FileAccess.Open(FilePath, FileAccess.ModeFlags.Write);
+        if (file is null)
+        {
+            GD.PushWarning($"Could not write {FilePath}: {FileAccess.GetOpenError()}");
+            return;
+        }
+
+        file.StoreString(SettingsFile.Serialize(settings));
+    }
+
+    private static void Apply(GameSettings settings, GameSettings? previous)
+    {
+        TranslationServer.SetLocale(settings.Locale);
+
+        var master = AudioServer.GetBusIndex("Master");
+        AudioServer.SetBusMute(master, settings.MasterVolume <= 0.001f);
+        AudioServer.SetBusVolumeDb(master, (float)Mathf.LinearToDb(Mathf.Max(settings.MasterVolume, 0.0001f)));
+
+        if (previous is null || previous.WindowMode != settings.WindowMode)
+        {
+            DisplayServer.WindowSetMode(settings.WindowMode == CoreWindowMode.Fullscreen
+                ? DisplayServer.WindowMode.Fullscreen
+                : DisplayServer.WindowMode.Windowed);
+        }
+    }
+}
