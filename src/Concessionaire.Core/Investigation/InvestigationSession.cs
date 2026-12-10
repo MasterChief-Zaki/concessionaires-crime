@@ -17,7 +17,7 @@ namespace Concessionaire.Core.Investigation;
 
 /// <summary>
 /// The investigation on the real systems: one <see cref="WorldState"/>, the topic puzzles judged by the
-/// <see cref="LearningEvaluator"/>, the static NPCs' menus, the two agents on the <see cref="AgentRunner"/>, the
+/// <see cref="ILearningJudge"/>, the static NPCs' menus, the two agents on the <see cref="AgentRunner"/>, the
 /// evidence found so far and the one accusation.
 /// <list type="bullet">
 /// <item>The player talks in one conversation at a time. <see cref="Talk"/> joins an NPC to it, so the player can
@@ -41,7 +41,7 @@ public sealed class InvestigationSession : IDisposable
     private readonly CaseTemplate _template;
     private readonly CompiledCase _compiled;
     private readonly ManualClock _clock;
-    private readonly LearningEvaluator _evaluator;
+    private readonly ILearningJudge _evaluator;
     private readonly SeamRegistry _registry = new();
     private readonly PlayerInbox _inbox = new(PlayerId);
     private readonly Dictionary<string, AgentNpc> _agents = new(StringComparer.Ordinal);
@@ -62,6 +62,7 @@ public sealed class InvestigationSession : IDisposable
     private bool _ended;
     private double _sinceTick;
 
+    /// <summary>A session whose puzzles and accusation are judged by a <see cref="LearningEvaluator"/> on <paramref name="model"/>.</summary>
     /// <param name="c">The generated case.</param>
     /// <param name="template">The case template the case was generated from: the suspects and the evidence chains.</param>
     /// <param name="compiled">The compiled case.</param>
@@ -81,11 +82,38 @@ public sealed class InvestigationSession : IDisposable
         AgentRunnerOptions? options = null,
         double tickSeconds = 45,
         Action<string>? log = null)
+        : this(c, template, compiled, model, new LearningEvaluator(model), clock, prologueMemory, options, tickSeconds, log)
+    {
+    }
+
+    /// <summary>A session with its own <paramref name="judge"/>; <paramref name="model"/> drives the agents only.</summary>
+    /// <param name="c">The generated case.</param>
+    /// <param name="template">The case template the case was generated from: the suspects and the evidence chains.</param>
+    /// <param name="compiled">The compiled case.</param>
+    /// <param name="model">The model for the agents.</param>
+    /// <param name="judge">Judges the puzzle answers and the accusation.</param>
+    /// <param name="clock">The clock, advanced by <see cref="Update"/>.</param>
+    /// <param name="prologueMemory">The lines the agents said in the prologue, given to both as things they know.</param>
+    /// <param name="options">Agent runner limits.</param>
+    /// <param name="tickSeconds">Seconds between idle ticks of the runner.</param>
+    /// <param name="log">Receives delivery failures on the seam.</param>
+    public InvestigationSession(
+        GeneratedCase c,
+        CaseTemplate template,
+        CompiledCase compiled,
+        IChatModel model,
+        ILearningJudge judge,
+        ManualClock clock,
+        IReadOnlyList<string>? prologueMemory = null,
+        AgentRunnerOptions? options = null,
+        double tickSeconds = 45,
+        Action<string>? log = null)
     {
         ArgumentNullException.ThrowIfNull(c);
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(compiled);
         ArgumentNullException.ThrowIfNull(model);
+        ArgumentNullException.ThrowIfNull(judge);
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(tickSeconds);
         if (!template.Evidence.TryGetValue(c.KillerId, out var pieces))
@@ -100,7 +128,7 @@ public sealed class InvestigationSession : IDisposable
         _tickSeconds = tickSeconds;
         _log = log ?? (_ => { });
         _locale = c.Locale;
-        _evaluator = new LearningEvaluator(model);
+        _evaluator = judge;
         foreach (var slot in c.Slots)
         {
             if (!compiled.EvidenceBySlot.ContainsKey(slot.SlotId) || c.Ideas.All(i => i.Id != slot.IdeaId))
