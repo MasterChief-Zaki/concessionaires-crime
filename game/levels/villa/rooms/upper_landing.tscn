@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://art/rooms/upper_landing.glb" id="model"]
 
@@ -17,6 +17,8 @@
 [ext_resource type="PackedScene" path="res://art/props/caged_pendant/caged_pendant.glb" id="prop_caged_pendant"]
 
 [ext_resource type="PackedScene" path="res://art/props/milk_glass_sconce/milk_glass_sconce.glb" id="prop_milk_glass_sconce"]
+
+[ext_resource type="Texture2D" path="res://art/rooms/textures/rain_projector.png" id="tex_0"]
 
 [sub_resource type="BoxOccluder3D" id="occ_0"]
 size = Vector3(7.5000, 3.4000, 0.4000)
@@ -49,7 +51,7 @@ shadow_bias = 0.04
 shadow_normal_bias = 1.5
 shadow_blur = 1.5
 omni_range = 6.000
-omni_attenuation = 1.2
+omni_attenuation = 1.20
 
 [node name="Sconce_corridor_1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -16.0000, 7.5000, -9.4800)
@@ -61,7 +63,7 @@ light_specular = 0.25
 light_bake_mode = 1
 shadow_enabled = false
 omni_range = 4.000
-omni_attenuation = 1.2
+omni_attenuation = 1.20
 
 [node name="Sconce_corridor_2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -13.2000, 7.5000, -9.4800)
@@ -73,7 +75,7 @@ light_specular = 0.25
 light_bake_mode = 1
 shadow_enabled = false
 omni_range = 4.000
-omni_attenuation = 1.2
+omni_attenuation = 1.20
 
 [node name="Sconce_corridor_3" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -10.8000, 7.5000, -9.4800)
@@ -85,7 +87,7 @@ light_specular = 0.25
 light_bake_mode = 1
 shadow_enabled = false
 omni_range = 4.000
-omni_attenuation = 1.2
+omni_attenuation = 1.20
 
 [node name="Fill_corridor" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -13.7000, 8.4000, -8.8000)
@@ -97,20 +99,21 @@ light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
 omni_range = 5.000
-omni_attenuation = 1.2
+omni_attenuation = 1.20
 
-[node name="Moon_corridor" type="SpotLight3D" parent="Lights"]
-transform = Transform3D(0.0000, 0.4472, -0.8944, -0.0000, 0.8944, 0.4472, 1.0000, 0.0000, 0.0000, -20.5000, 9.0000, -8.8000)
-light_color = Color(0.550, 0.660, 1.000, 1)
-light_energy = 2.000
+[node name="Storm_corridor" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(0.0000, 0.3714, -0.9285, -0.0000, 0.9285, 0.3714, 1.0000, 0.0000, 0.0000, -20.5000, 8.6000, -8.8000)
+light_color = Color(0.600, 0.700, 0.920, 1)
+light_energy = 3.000
 light_size = 0.050
 light_volumetric_fog_energy = 1.40
 light_specular = 0.25
 light_bake_mode = 1
 shadow_enabled = false
+light_projector = ExtResource("tex_0")
 spot_range = 10.000
 spot_angle = 30.00
-spot_attenuation = 1.2
+spot_attenuation = 1.20
 
 [node name="Probes" type="Node3D" parent="."]
 
