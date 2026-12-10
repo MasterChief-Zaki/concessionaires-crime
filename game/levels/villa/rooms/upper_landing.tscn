@@ -1,0 +1,284 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="PackedScene" path="res://art/rooms/upper_landing.glb" id="model"]
+
+[ext_resource type="Script" path="res://levels/villa/scripts/VillaRoom.cs" id="room"]
+
+[ext_resource type="PackedScene" path="res://art/props/gilded_frame_cairo/gilded_frame_cairo.tscn" id="prop_gilded_frame_cairo"]
+
+[ext_resource type="PackedScene" path="res://art/props/rubber_plant/rubber_plant.tscn" id="prop_rubber_plant"]
+
+[ext_resource type="PackedScene" path="res://art/props/book_stack/book_stack.tscn" id="prop_book_stack"]
+
+[ext_resource type="PackedScene" path="res://art/props/damask_runner/damask_runner.tscn" id="prop_damask_runner"]
+
+[ext_resource type="PackedScene" path="res://art/props/gilded_frame_nile/gilded_frame_nile.tscn" id="prop_gilded_frame_nile"]
+
+[ext_resource type="PackedScene" path="res://art/props/caged_pendant/caged_pendant.glb" id="prop_caged_pendant"]
+
+[ext_resource type="PackedScene" path="res://art/props/milk_glass_sconce/milk_glass_sconce.glb" id="prop_milk_glass_sconce"]
+
+[sub_resource type="BoxOccluder3D" id="occ_0"]
+size = Vector3(7.5000, 3.4000, 0.4000)
+
+[sub_resource type="BoxOccluder3D" id="occ_1"]
+size = Vector3(3.0000, 3.4000, 0.4000)
+
+[sub_resource type="BoxOccluder3D" id="occ_2"]
+size = Vector3(8.3000, 3.4000, 0.4000)
+
+[node name="UpperLanding" type="Node3D"]
+script = ExtResource("room")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Pendant_landing" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -8.5000, 7.5000, -7.8000)
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 2.200
+light_size = 0.100
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+shadow_blur = 1.5
+omni_range = 6.000
+omni_attenuation = 1.2
+
+[node name="Sconce_corridor_1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -16.0000, 7.5000, -9.4800)
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 0.600
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 4.000
+omni_attenuation = 1.2
+
+[node name="Sconce_corridor_2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -13.2000, 7.5000, -9.4800)
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 0.600
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 4.000
+omni_attenuation = 1.2
+
+[node name="Sconce_corridor_3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -10.8000, 7.5000, -9.4800)
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 0.600
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 4.000
+omni_attenuation = 1.2
+
+[node name="Fill_corridor" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -13.7000, 8.4000, -8.8000)
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 0.800
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 5.000
+omni_attenuation = 1.2
+
+[node name="Moon_corridor" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(0.0000, 0.4472, -0.8944, -0.0000, 0.8944, 0.4472, 1.0000, 0.0000, 0.0000, -20.5000, 9.0000, -8.8000)
+light_color = Color(0.550, 0.650, 0.950, 1)
+light_energy = 1.500
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+spot_range = 10.000
+spot_angle = 30.00
+spot_attenuation = 1.2
+
+[node name="PropSlots" type="Node3D" parent="."]
+
+[node name="PropSlot_gilded_frame_cairo_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, -8.5000, 7.1500, -5.8200)
+gizmo_extents = 0.15
+metadata/kit_prop = "gilded_frame_cairo"
+
+[node name="Prop" parent="PropSlots/PropSlot_gilded_frame_cairo_01" instance=ExtResource("prop_gilded_frame_cairo")]
+
+[node name="PropSlot_rubber_plant_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -7.4000, 5.4000, -6.2000)
+gizmo_extents = 0.15
+metadata/kit_prop = "rubber_plant"
+
+[node name="Prop" parent="PropSlots/PropSlot_rubber_plant_01" instance=ExtResource("prop_rubber_plant")]
+
+[node name="PropSlot_book_stack_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -9.0000, 6.2200, -6.0200)
+gizmo_extents = 0.15
+metadata/kit_prop = "book_stack"
+
+[node name="Prop" parent="PropSlots/PropSlot_book_stack_01" instance=ExtResource("prop_book_stack")]
+
+[node name="PropSlot_damask_runner_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -15.6000, 5.4000, -8.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "damask_runner"
+
+[node name="Prop" parent="PropSlots/PropSlot_damask_runner_01" instance=ExtResource("prop_damask_runner")]
+
+[node name="PropSlot_damask_runner_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -12.4000, 5.4000, -8.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "damask_runner"
+
+[node name="Prop" parent="PropSlots/PropSlot_damask_runner_02" instance=ExtResource("prop_damask_runner")]
+
+[node name="PropSlot_damask_runner_03" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -8.5000, 5.4000, -7.9000)
+gizmo_extents = 0.15
+metadata/kit_prop = "damask_runner"
+
+[node name="Prop" parent="PropSlots/PropSlot_damask_runner_03" instance=ExtResource("prop_damask_runner")]
+
+[node name="PropSlot_gilded_frame_nile_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -12.0000, 7.1000, -9.7800)
+gizmo_extents = 0.15
+metadata/kit_prop = "gilded_frame_nile"
+
+[node name="Prop" parent="PropSlots/PropSlot_gilded_frame_nile_01" instance=ExtResource("prop_gilded_frame_nile")]
+
+[node name="PropSlot_gilded_frame_cairo_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, -12.0000, 7.1000, -7.8200)
+gizmo_extents = 0.15
+metadata/kit_prop = "gilded_frame_cairo"
+
+[node name="Prop" parent="PropSlots/PropSlot_gilded_frame_cairo_02" instance=ExtResource("prop_gilded_frame_cairo")]
+
+[node name="PropSlot_caged_pendant_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.8500, -0.0000, -0.0000, 0.0000, 0.8500, -0.0000, 0.0000, 0.0000, 0.8500, -8.5000, 8.1500, -7.8000)
+gizmo_extents = 0.15
+metadata/kit_prop = "caged_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_caged_pendant_01" instance=ExtResource("prop_caged_pendant")]
+
+[node name="PropSlot_milk_glass_sconce_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -16.0000, 7.3500, -9.7800)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_01" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_milk_glass_sconce_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -13.2000, 7.3500, -9.7800)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_02" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="PropSlot_milk_glass_sconce_03" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -10.8000, 7.3500, -9.7800)
+gizmo_extents = 0.15
+metadata/kit_prop = "milk_glass_sconce"
+
+[node name="Prop" parent="PropSlots/PropSlot_milk_glass_sconce_03" instance=ExtResource("prop_milk_glass_sconce")]
+
+[node name="Anchors" type="Node3D" parent="."]
+
+[node name="NpcSpot_upper_landing" type="Marker3D" parent="Anchors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -8.5000, 5.4000, -7.6000)
+gizmo_extents = 0.3
+
+[node name="NpcSpot_upper_landing_bench" type="Marker3D" parent="Anchors"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -9.5000, 5.8500, -6.8500)
+gizmo_extents = 0.3
+
+[node name="NpcSpot_upper_corridor_window" type="Marker3D" parent="Anchors"]
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, -16.7000, 5.4000, -8.8000)
+gizmo_extents = 0.3
+
+[node name="NpcSpot_upper_corridor_mid" type="Marker3D" parent="Anchors"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -13.0000, 5.4000, -8.8000)
+gizmo_extents = 0.3
+
+[node name="Entry_upper_from_gallery" type="Marker3D" parent="Anchors"]
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, -7.6000, 5.4000, -9.0000)
+gizmo_extents = 0.3
+
+[node name="Entry_upper_to_office" type="Marker3D" parent="Anchors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -8.5000, 5.4000, -9.3000)
+gizmo_extents = 0.3
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="Door_gallery_landing" type="Marker3D" parent="Doors"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -6.7500, 5.4000, -9.0000)
+gizmo_extents = 0.3
+metadata/cells = "hall|upper"
+metadata/lockable = true
+metadata/locked = false
+metadata/open = true
+metadata/width = 1.2
+
+[node name="Door_landing_office" type="Marker3D" parent="Doors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -8.5000, 5.4000, -10.0500)
+gizmo_extents = 0.3
+metadata/cells = "upper|office"
+metadata/lockable = true
+metadata/locked = false
+metadata/open = true
+metadata/width = 1.2
+
+[node name="Door_corridor_secretary" type="Marker3D" parent="Doors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -15.6000, 5.4000, -10.0500)
+gizmo_extents = 0.3
+metadata/cells = "upper|office"
+metadata/lockable = true
+metadata/locked = true
+metadata/open = false
+metadata/width = 0.9
+
+[node name="Door_corridor_master" type="Marker3D" parent="Doors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -14.0000, 5.4000, -7.5500)
+gizmo_extents = 0.3
+metadata/cells = "upper|upper"
+metadata/lockable = true
+metadata/locked = true
+metadata/open = false
+metadata/width = 1.1
+
+[node name="Door_landing_dressing" type="Marker3D" parent="Doors"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -8.5000, 5.4000, -5.5500)
+gizmo_extents = 0.3
+metadata/cells = "upper|upper"
+metadata/lockable = true
+metadata/locked = true
+metadata/open = false
+metadata/width = 0.9
+
+[node name="Occluders" type="Node3D" parent="."]
+
+[node name="Occluder00" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -13.7500, 7.1000, -7.5500)
+occluder = SubResource("occ_0")
+
+[node name="Occluder01" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -8.5000, 7.1000, -5.5500)
+occluder = SubResource("occ_1")
+
+[node name="Occluder02" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -13.3500, 7.1000, -10.0500)
+occluder = SubResource("occ_2")
