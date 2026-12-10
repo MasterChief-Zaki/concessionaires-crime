@@ -1,0 +1,11 @@
+{
+  // Copy to llm.json next to the game. Never put an API key in this file.
+  // Local Ollama: "http://localhost:11434/v1", apiKeyEnv null.
+  // A router: its OpenAI-compatible base URL, and apiKeyEnv naming the variable that holds the key.
+  "baseUrl": "http://localhost:11434/v1",
+  "model": "[PLACEHOLDER model id]",
+  "apiKeyEnv": null,
+  "timeoutSeconds": 30,
+  "maxTokens": 400,
+  "temperature": 0.7
+}
