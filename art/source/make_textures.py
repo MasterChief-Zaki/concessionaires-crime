@@ -19,7 +19,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "textures")
 OUT = os.path.join(SRC, "gen")
-FONT_AMIRI = os.path.join(HERE, "..", "..", "game", "fonts", "amiri", "Amiri-Bold.ttf")
+FONT_NASKH = os.path.join(HERE, "..", "..", "game", "fonts", "noto_naskh_arabic", "NotoNaskhArabic-Variable.ttf")
 RNG = np.random.default_rng(1927)
 
 
@@ -259,7 +259,7 @@ def clock_face() -> None:
         r0 = 450 if i % 5 else 425
         d.line([(c + r0 * math.sin(a), c - r0 * math.cos(a)), (c + 480 * math.sin(a), c - 480 * math.cos(a))],
                fill=(40, 30, 22), width=6 if i % 5 == 0 else 3)
-    font = ImageFont.truetype(FONT_AMIRI, 110)
+    font = ImageFont.truetype(FONT_NASKH, 110)
     digits = "٠١٢٣٤٥٦٧٨٩"
     for hour in range(1, 13):
         a = hour / 12 * 2 * math.pi
