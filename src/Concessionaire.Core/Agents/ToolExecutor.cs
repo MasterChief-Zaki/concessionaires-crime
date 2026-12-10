@@ -18,7 +18,8 @@ public sealed record ToolOutcome(bool Succeeded, string Content, bool EndsThough
 
 /// <summary>
 /// Maps one agent's tool calls to seam commands, memory updates or gateway actions.
-/// Every failure is returned to the model with corrective information.
+/// Every failure is returned to the model with corrective information, including a message
+/// admitted when sent but rejected when the seam pumped it: see <see cref="TakeLateRejections"/>.
 /// </summary>
 public sealed class ToolExecutor
 {
@@ -29,6 +30,7 @@ public sealed class ToolExecutor
     private readonly IActionGateway _gateway;
     private readonly ILeakGuard _leakGuard;
     private readonly Func<Guid> _newId;
+    private readonly List<Sent> _awaiting = new();
 
     public ToolExecutor(
         AgentProfile profile,
@@ -86,6 +88,34 @@ public sealed class ToolExecutor
         };
     }
 
+    /// <summary>
+    /// Tool errors for messages that were admitted but then rejected when the seam pumped them,
+    /// for example because another speaker took the floor first. Each is reported once;
+    /// messages still queued are checked again on the next call.
+    /// </summary>
+    public IReadOnlyList<string> TakeLateRejections()
+    {
+        var errors = new List<string>();
+        for (var i = _awaiting.Count - 1; i >= 0; i--)
+        {
+            var sent = _awaiting[i];
+            var result = _seam.GetResult(sent.ConversationId, sent.CommandId);
+            if (result is { Status: CommandStatus.Queued })
+            {
+                continue;
+            }
+
+            _awaiting.RemoveAt(i);
+            if (result is { Status: CommandStatus.Rejected, Rejection: { } rejection })
+            {
+                errors.Add($"error: your earlier {sent.Tool} was not heard. {rejection.Code}: {rejection.Message}{Hint(rejection.Code)}");
+            }
+        }
+
+        errors.Reverse();
+        return errors;
+    }
+
     /// <summary>Sends a Pass for an agent whose thought ended without speaking.</summary>
     public ToolOutcome Pass(AgentScene scene)
     {
@@ -95,7 +125,7 @@ public sealed class ToolExecutor
             return ToolOutcome.Ok("you stay silent.", endsThought: true);
         }
 
-        return Send(scene, conversationId, null, new MessagePayload.Pass(), "you pass.");
+        return Send(scene, conversationId, null, new MessagePayload.Pass(), "you pass.", AgentTools.Pass);
     }
 
     private ToolOutcome Say(AgentScene scene, string? text, string? to)
@@ -117,7 +147,7 @@ public sealed class ToolExecutor
                 $"that line would give away your secret '{leaked.Id}', which is still locked. Say something else in character.");
         }
 
-        return Send(scene, conversationId, to, new MessagePayload.Say(text.Trim(), scene.Locale), "said.");
+        return Send(scene, conversationId, to, new MessagePayload.Say(text.Trim(), scene.Locale), "said.", AgentTools.Say);
     }
 
     private ToolOutcome SayBeat(AgentScene scene, string? beatId, string? to)
@@ -141,7 +171,7 @@ public sealed class ToolExecutor
             return ToolOutcome.Error($"beat '{beat.BeatId}' has no text in {scene.Locale}; use say instead.");
         }
 
-        var outcome = Send(scene, conversationId, to, new MessagePayload.Say(text, scene.Locale), "beat spoken.");
+        var outcome = Send(scene, conversationId, to, new MessagePayload.Say(text, scene.Locale), "beat spoken.", AgentTools.SayBeat);
         if (outcome.Succeeded && outcome.CommandId is { } commandId)
         {
             _gateway.BeatDelivered(AgentId, beat.BeatId, commandId);
@@ -172,7 +202,7 @@ public sealed class ToolExecutor
             return ToolOutcome.Error("you are not in a conversation with them.");
         }
 
-        return Send(scene, conversationId, target.Id, new MessagePayload.Ask(questionId!), "asked.");
+        return Send(scene, conversationId, target.Id, new MessagePayload.Ask(questionId!), "asked.", AgentTools.Ask);
     }
 
     private ToolOutcome Reveal(AgentScene scene, string? factId)
@@ -256,12 +286,17 @@ public sealed class ToolExecutor
             : null;
     }
 
-    private ToolOutcome Send(AgentScene scene, Guid conversationId, string? to, MessagePayload payload, string success)
+    private ToolOutcome Send(AgentScene scene, Guid conversationId, string? to, MessagePayload payload, string success, string tool)
     {
         var command = new SendCommand(_newId(), conversationId, AgentId, to, payload);
         var result = _seam.Send(command);
         if (result.Status != CommandStatus.Rejected)
         {
+            if (result.Status == CommandStatus.Queued && payload is not MessagePayload.Pass)
+            {
+                _awaiting.Add(new Sent(conversationId, command.CommandId, tool));
+            }
+
             return ToolOutcome.Ok(success, endsThought: true, command.CommandId);
         }
 
@@ -270,12 +305,17 @@ public sealed class ToolExecutor
         {
             RejectionCode.QuestionNotAvailable or RejectionCode.KindNotAccepted when to is not null => " " + DescribeMenu(scene, to),
             RejectionCode.RecipientNotPresent => $" Present: {string.Join(", ", OtherActors(scene))}.",
-            RejectionCode.NotYourTurn => " Wait for your turn: call pass.",
-            RejectionCode.TurnLimitReached or RejectionCode.ConversationClosed => " Call pass.",
-            _ => string.Empty,
+            _ => Hint(rejection.Code),
         };
         return ToolOutcome.Error($"{rejection.Code}: {rejection.Message}{hint}");
     }
+
+    private static string Hint(RejectionCode code) => code switch
+    {
+        RejectionCode.NotYourTurn => " Wait for your turn: call pass.",
+        RejectionCode.TurnLimitReached or RejectionCode.ConversationClosed => " Call pass.",
+        _ => string.Empty,
+    };
 
     private static string DescribeMenu(AgentScene scene, string npcId)
     {
@@ -310,4 +350,6 @@ public sealed class ToolExecutor
     }
 
     private static string Format(double value) => value.ToString("0.00", CultureInfo.InvariantCulture);
+
+    private sealed record Sent(Guid ConversationId, Guid CommandId, string Tool);
 }

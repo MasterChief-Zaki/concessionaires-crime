@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Concessionaire.Core.Agents;
 using Concessionaire.Core.Seam;
 using Xunit;
@@ -114,6 +115,31 @@ public class ToolExecutorTests
         Assert.False(outcome.EndsThought);
         Assert.StartsWith("error: NotYourTurn", outcome.Content);
         Assert.Contains("call pass", outcome.Content);
+    }
+
+    [Fact]
+    public void RejectionsAtPumpTimeAreReportedOnce()
+    {
+        var rule = new SwitchRule();
+        var seam = new ConversationSeam(
+            Fixtures.ConversationId,
+            [new TestParticipant("agent-a"), new TestParticipant("player")],
+            [rule]);
+        var registry = new SeamRegistry();
+        registry.Add(seam);
+        var executor = new ToolExecutor(Fixtures.Profile(), _memory, _world, registry, _gateway);
+
+        Assert.True(executor.Execute(FakeChatModel.Tool(AgentTools.Say, new { text = "first" })).Succeeded);
+        Assert.Empty(executor.TakeLateRejections());
+        seam.Pump();
+        Assert.True(executor.Execute(FakeChatModel.Tool(AgentTools.Say, new { text = "second" })).Succeeded);
+        rule.Rejection = new MessageRejection(RejectionCode.NotYourTurn, "Wait.");
+        seam.Pump();
+
+        var error = Assert.Single(executor.TakeLateRejections());
+        Assert.Equal("error: your earlier say was not heard. NotYourTurn: Wait. Wait for your turn: call pass.", error);
+        Assert.Empty(executor.TakeLateRejections());
+        Assert.Equal(["first"], seam.Ledger.Select(m => ((MessagePayload.Say)m.Command.Payload).Text));
     }
 
     [Fact]

@@ -87,6 +87,9 @@ public interface IActionGateway
 public interface ISeamSender
 {
     CommandResult Send(SendCommand command);
+
+    /// <summary>The latest result of a sent command, or null when its conversation is not open.</summary>
+    CommandResult? GetResult(Guid conversationId, Guid commandId);
 }
 
 /// <summary>An <see cref="ISeamSender"/> over the game's active conversation seams.</summary>
@@ -111,4 +114,7 @@ public sealed class SeamRegistry : ISeamSender
                 CommandStatus.Rejected,
                 Rejection: new MessageRejection(RejectionCode.ConversationClosed, "That conversation is not open."));
     }
+
+    public CommandResult? GetResult(Guid conversationId, Guid commandId) =>
+        _seams.TryGetValue(conversationId, out var seam) ? seam.GetResult(commandId) : null;
 }

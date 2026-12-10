@@ -345,6 +345,29 @@ public sealed class AgentRunnerTests : IDisposable
     }
 
     [Fact]
+    public void LateRejectionsAreFedBackOnTheNextStep()
+    {
+        var rule = new SwitchRule();
+        Start(rules: [rule]);
+        _model.Calls(FakeChatModel.Tool(AgentTools.Say, new { text = "test early" }))
+            .Calls(FakeChatModel.Tool(AgentTools.Pass, new { }));
+
+        PlayerSays("test one", to: "agent-a");
+        _runner.Update();
+        _context.RunUntil(() => _runner.ActiveThoughts == 0);
+        rule.Rejection = new MessageRejection(RejectionCode.TurnLimitReached, "Wait for the player.");
+        _seam.Pump();
+        rule.Rejection = null;
+        PlayerSays("test two", to: "agent-a");
+        RunThoughts();
+
+        Assert.DoesNotContain(_seam.Ledger, m => m.Command.Payload is MessagePayload.Say { Text: "test early" });
+        var notice = _model.Requests[1].Messages[^1];
+        Assert.Equal(ChatRole.User, notice.Role);
+        Assert.Equal("[game] error: your earlier say was not heard. TurnLimitReached: Wait for the player. Call pass.", notice.Content);
+    }
+
+    [Fact]
     public void ObservationsAreRememberedWithoutStartingAThought()
     {
         Start();
@@ -375,7 +398,8 @@ public sealed class AgentRunnerTests : IDisposable
 
     private readonly Dictionary<string, AgentMemory> _memories = new();
 
-    private void Start(AgentRunnerOptions? options = null, string[]? agents = null, int recentCapacity = 24)
+    private void Start(
+        AgentRunnerOptions? options = null, string[]? agents = null, int recentCapacity = 24, IMessageRule[]? rules = null)
     {
         agents ??= ["agent-a"];
         _runner = new AgentRunner(_model, _world, _registry, _gateway, options);
@@ -388,7 +412,7 @@ public sealed class AgentRunnerTests : IDisposable
             participants.Add(_runner.Register(Fixtures.Profile(id), _memories[id]));
         }
 
-        _seam = new ConversationSeam(Fixtures.ConversationId, participants);
+        _seam = new ConversationSeam(Fixtures.ConversationId, participants, rules);
         _registry.Add(_seam);
     }
 

@@ -214,6 +214,11 @@ public sealed class AgentRunner : IDisposable
             while (steps < _options.MaxStepsPerThought)
             {
                 steps++;
+                foreach (var error in state.Executor.TakeLateRejections())
+                {
+                    messages.Add(ChatMessage.User("[game] " + error));
+                }
+
                 var result = await _model.CompleteAsync(new ChatRequest(messages.ToArray(), AgentTools.All, turn), cancellation.Token);
                 usage = Add(usage, result.Usage);
                 if (IsStale())

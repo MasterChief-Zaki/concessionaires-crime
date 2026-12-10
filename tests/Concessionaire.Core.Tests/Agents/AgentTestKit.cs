@@ -194,6 +194,14 @@ internal sealed class TestParticipant(string id, params MessageKind[] accepts) :
     public void Receive(ConversationMessage message) => Received.Add(message);
 }
 
+/// <summary>Admits everything until switched to reject, so a test can reject a message at pump time.</summary>
+internal sealed class SwitchRule : IMessageRule
+{
+    public MessageRejection? Rejection { get; set; }
+
+    public MessageRejection? Validate(SendCommand command) => Rejection;
+}
+
 internal static class Fixtures
 {
     public static readonly Guid ConversationId = new("1d3c5b9e-0f4a-4a51-9a1b-2c3d4e5f6071");
