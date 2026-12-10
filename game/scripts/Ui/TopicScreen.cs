@@ -166,15 +166,17 @@ public partial class TopicScreen : Control
         }
 
         bool started;
+        var status = "ui.topic.model_unreachable";
         try
         {
             started = ok && cases.StartCase(topic, name);
         }
         catch (Exception exception)
         {
-            // A broken template or settings file: say the model cannot start, and let the player try again.
+            // A broken template or settings file: the model may be fine, the case could not start.
             GD.PushError($"[cases] could not start the case: {exception}");
             started = false;
+            status = "ui.topic.start_failed";
         }
 
         if (started)
@@ -184,7 +186,7 @@ public partial class TopicScreen : Control
         }
 
         _card.SetBusy(false);
-        _card.ShowStatus("ui.topic.model_unreachable", TopicCard.StatusKind.Error);
+        _card.ShowStatus(status, TopicCard.StatusKind.Error);
         _card.FocusBegin();
     }
 

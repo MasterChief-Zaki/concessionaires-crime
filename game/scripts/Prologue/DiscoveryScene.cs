@@ -6,6 +6,7 @@ using Concessionaire.Core.Settings;
 using Concessionaire.Game.Audio;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Player;
+using Concessionaire.Game.Ui;
 using Godot;
 
 namespace Concessionaire.Game.Prologue;
@@ -34,6 +35,7 @@ public partial class DiscoveryScene : Node3D
     public const string DoorZone = "OverhearZone_door";
     public const string AfterLine = "prologue.door.after1";
     public const string MetwallyId = "scripted:metwally";
+    public const string EarringScene = "res://art/characters/nawal/earring_single.tscn";
 
     /// <summary>Where she starts: just off the head of the west return flight, on the gallery.</summary>
     private static readonly Vector3 StartAt = new(-3.45f, 5.45f, -10.45f);
@@ -58,6 +60,10 @@ public partial class DiscoveryScene : Node3D
     private PrologueContent _content = null!;
     private Phase _phase = Phase.Door;
     private bool _doorHeard;
+    private RainAmbience? _rain;
+    private Camera3D? _cardCamera;
+    private Node3D? _droppedTray;
+    private Node3D[]? _droppedGlasses;
 
     private enum Phase
     {
@@ -68,6 +74,9 @@ public partial class DiscoveryScene : Node3D
     }
 
     public static DiscoveryScene? Current { get; private set; }
+
+    /// <summary>TEST TOOL (debug builds, <c>--test-drive --stumble-fault</c>): the cut-scene throws after the cut to black.</summary>
+    public static bool DebugFaultStumble { get; set; }
 
     public PrologueDirector Director { get; private set; } = null!;
 
@@ -127,7 +136,7 @@ public partial class DiscoveryScene : Node3D
         BuildHud();
         Director.Listener = _subtitles;
         Director.BeatHeard += e => PrologueScene.Remember(_content, e);
-        Director.AllComplete += () => _ = Stumble();
+        Director.AllComplete += OnConversationOver;
         zone.BodyEntered += body =>
         {
             if (body == Player)
@@ -146,7 +155,8 @@ public partial class DiscoveryScene : Node3D
 
         _crash = new CrashSounds();
         AddChild(_crash);
-        AddChild(new RainAmbience(RainAmbience.FindWindows(this)));
+        _rain = new RainAmbience(RainAmbience.FindWindows(this));
+        AddChild(_rain);
         if (AudioMix.Instance is { } mix)
         {
             mix.SpeechPresence = () => _subtitles.SpeechPresence;
@@ -177,12 +187,16 @@ public partial class DiscoveryScene : Node3D
     /// <summary>A glass coupe of champagne, built to sit on the tray: a foot, a stem, a shallow round bowl and the wine in it.</summary>
     private static Node3D Coupe(string name)
     {
+        // Clear crystal: almost no body colour, so it reads by its highlights and rim, not as milk glass.
         var glass = new StandardMaterial3D
         {
-            AlbedoColor = new Color(0.9f, 0.93f, 0.95f, 0.2f),
+            AlbedoColor = new Color(0.92f, 0.95f, 0.97f, 0.07f),
             Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-            Roughness = 0.14f,
-            MetallicSpecular = 0.6f,
+            Roughness = 0.07f,
+            MetallicSpecular = 0.7f,
+            RimEnabled = true,
+            Rim = 0.35f,
+            RimTint = 0.2f,
             CullMode = BaseMaterial3D.CullModeEnum.Disabled,
         };
         var wine = new StandardMaterial3D
@@ -230,15 +244,24 @@ public partial class DiscoveryScene : Node3D
 
         // Two coupes of champagne in place of the reception's tray, one for the host and one for his guest.
         var tray = Player.Tray;
+        Node3D contents;
         if (tray.FindChild("ContentsPlaceholder", recursive: true, owned: false) is Node3D placeholder)
         {
             placeholder.Visible = false;
-            var contents = placeholder.GetParent<Node3D>();
-            contents.AddChild(Coupe("Coupe_host"));
-            contents.AddChild(Coupe("Coupe_guest"));
-            contents.GetNode<Node3D>("Coupe_host").Position = new Vector3(-0.075f, 0.012f, 0.02f);
-            contents.GetNode<Node3D>("Coupe_guest").Position = new Vector3(0.07f, 0.012f, -0.035f);
+            contents = placeholder.GetParent<Node3D>();
         }
+        else
+        {
+            GD.PushWarning($"[discovery] the tray {tray.Name} has no ContentsPlaceholder; the coupes sit on the tray itself.");
+            contents = tray;
+        }
+
+        var host = Coupe("Coupe_host");
+        var guest = Coupe("Coupe_guest");
+        contents.AddChild(host);
+        contents.AddChild(guest);
+        host.Position = new Vector3(-0.075f, 0.012f, 0.02f);
+        guest.Position = new Vector3(0.07f, 0.012f, -0.035f);
     }
 
     /// <summary>The office door, a dark panelled leaf, standing a hand's breadth open into the office, with a stop across the doorway.</summary>
@@ -360,6 +383,48 @@ public partial class DiscoveryScene : Node3D
         _hudRoot.LayoutDirection = Direction(locale.IsRightToLeft);
     }
 
+    /// <summary>
+    /// The door conversation is over. Fire and forget, but never silently: whatever goes wrong
+    /// in the cut-scene is logged and the player still reaches the cards on black, never a
+    /// dead screen.
+    /// </summary>
+    private async void OnConversationOver()
+    {
+        try
+        {
+            await Stumble();
+        }
+        catch (Exception exception)
+        {
+            Recover(exception);
+        }
+    }
+
+    /// <summary>The cut-scene failed: black, no control, and on to the cards (or straight to the hand-off).</summary>
+    private void Recover(Exception exception)
+    {
+        GD.PushError($"[discovery] the end of the prologue failed; going on to the cards: {exception}");
+        if (!Alive)
+        {
+            return;
+        }
+
+        Player.InputEnabled = false;
+        Player.Listening = false;
+        _black.Visible = true;
+        _black.Modulate = Colors.White;
+        if (_phase == Phase.Failed || Card is not null || WaitCard is not null)
+        {
+            return;
+        }
+
+        _phase = Phase.Cards;
+        _ = ShowCardsSafely(staged: false);
+    }
+
+    /// <summary>False once the scene has been freed or left the tree (the player quit mid-sequence).</summary>
+    private bool Alive => IsInstanceValid(this) && IsInsideTree();
+
     /// <summary>The stumble, the crash, black, his voice, then the cards.</summary>
     private async Task Stumble()
     {
@@ -372,6 +437,11 @@ public partial class DiscoveryScene : Node3D
         Player.InputEnabled = false;
         Player.Listening = false;
         await Seconds(0.9);
+        if (!Alive)
+        {
+            return;
+        }
+
         Beat?.Invoke("stumble");
 
         // Her foot catches: the view dips and rolls, and the tray goes.
@@ -381,9 +451,14 @@ public partial class DiscoveryScene : Node3D
         dip.TweenProperty(camera, "rotation", new Vector3(Mathf.DegToRad(-26f), Mathf.DegToRad(5f), Mathf.DegToRad(-12f)), 0.5)
             .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
         await Seconds(0.1);
+        if (!Alive)
+        {
+            return;
+        }
+
         var floor = Player.GlobalPosition.Y + 0.02f;
-        var tray = Player.DropTray(this);
-        var glasses = tray.FindChildren("Coupe_*", "Node3D", recursive: true, owned: false).OfType<Node3D>().ToArray();
+        var tray = _droppedTray = Player.DropTray(this);
+        var glasses = _droppedGlasses = tray.FindChildren("Coupe_*", "Node3D", recursive: true, owned: false).OfType<Node3D>().ToArray();
         var forward = -Player.GlobalBasis.Z;
         Fall(tray, floor, forward * 0.35f, new Vector3(Mathf.DegToRad(68f), 0.3f, Mathf.DegToRad(24f)), 0.5);
         for (var i = 0; i < glasses.Length; i++)
@@ -395,14 +470,32 @@ public partial class DiscoveryScene : Node3D
         }
 
         await Seconds(0.3);
+        if (!Alive)
+        {
+            return;
+        }
+
         Beat?.Invoke("falling");
         await Seconds(0.22);
+        if (!Alive)
+        {
+            return;
+        }
 
         // The crash, and black.
         _crash.Play();
         _black.Visible = true;
         Beat?.Invoke("black");
+        if (OS.IsDebugBuild() && DebugFaultStumble)
+        {
+            throw new InvalidOperationException("Test drive: a fault injected into the cut-scene after the cut to black.");
+        }
+
         await Seconds(1.6);
+        if (!Alive)
+        {
+            return;
+        }
 
         // His voice in the dark.
         var text = new GodotLineText().Resolve(AfterLine, Director.Locale);
@@ -410,10 +503,268 @@ public partial class DiscoveryScene : Node3D
         _subtitles.Overhear(new OverheardLine(null, MetwallyId, AfterLine, text, Director.Locale, false, _clock.Now, _clock.Now + seconds, 0));
         Beat?.Invoke("voice");
         await Seconds(seconds + 1.4);
+        if (!Alive)
+        {
+            return;
+        }
 
         _phase = Phase.Cards;
-        ShowCard(new PrologueEndCard("ui.prologue.end_title", "prologue.discovery.three_dead"), () =>
-            ShowCard(new PrologueEndCard(null, "ui.case.sealed"), ShowHandoff));
+        await ShowCardsSafely(staged: true);
+    }
+
+    /// <summary>The cards, with a fall-back: if they cannot be shown, the hand-off still comes up.</summary>
+    private async Task ShowCardsSafely(bool staged)
+    {
+        try
+        {
+            await ShowCards(staged);
+        }
+        catch (Exception exception)
+        {
+            GD.PushError($"[discovery] the cards failed; going on to the hand-off: {exception}");
+            if (Alive && WaitCard is null)
+            {
+                _black.Visible = true;
+                _black.Modulate = Colors.White;
+                Card?.QueueFree();
+                Card = null;
+                ShowHandoff();
+            }
+        }
+    }
+
+    /// <summary>
+    /// The two cards, each over a held shot set while the screen is black: the landing at the
+    /// office door, then the hall in the rain. Without <paramref name="staged"/> (after a fault)
+    /// they stand on plain black.
+    /// </summary>
+    private async Task ShowCards(bool staged)
+    {
+        var discovery = staged && Stage(StageDiscoveryShot);
+        await Present(new PrologueEndCard("ui.prologue.end_title", "prologue.discovery.three_dead", null, overScene: discovery), discovery);
+        if (!Alive)
+        {
+            return;
+        }
+
+        await FadeBlack(toBlack: true, 0.9);
+        if (!Alive)
+        {
+            return;
+        }
+
+        var hall = staged && Stage(StageSealedShot);
+        await Present(new PrologueEndCard(null, "ui.case.sealed_title", "ui.case.sealed_body", overScene: hall, brushHeadline: true), hall);
+        if (!Alive)
+        {
+            return;
+        }
+
+        await FadeBlack(toBlack: true, 0.9);
+        if (Alive)
+        {
+            ShowHandoff();
+        }
+    }
+
+    /// <summary>Sets a shot up; a failure is logged and the card stands on black instead.</summary>
+    private bool Stage(Action stage)
+    {
+        try
+        {
+            stage();
+            return true;
+        }
+        catch (Exception exception)
+        {
+            GD.PushError($"[discovery] a held shot could not be set; the card stands on black: {exception}");
+            return false;
+        }
+    }
+
+    /// <summary>Shows a card, lifting the black off its shot, and waits for Continue.</summary>
+    private async Task Present(PrologueEndCard card, bool overScene)
+    {
+        var pressed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        card.Continued += () => pressed.TrySetResult();
+        Card = card;
+        _hudRoot.AddChild(card);
+        if (overScene)
+        {
+            _ = FadeBlack(toBlack: false, UiTheme.ReducedMotion ? 0.6 : 2.6);
+        }
+
+        await pressed.Task;
+        if (!Alive)
+        {
+            return;
+        }
+
+        card.Dismiss();
+        Card = null;
+    }
+
+    private async Task FadeBlack(bool toBlack, double seconds)
+    {
+        _black.Visible = true;
+        var tween = CreateTween();
+        tween.TweenProperty(_black, "modulate:a", toBlack ? 1f : 0f, seconds).SetTrans(Tween.TransitionType.Sine);
+        await ToSignal(tween, Tween.SignalName.Finished);
+    }
+
+    /// <summary>
+    /// After the crash. Metwally has opened the door wide; on the landing the tray lies upturned,
+    /// the coupes on their sides in a pool of champagne, and just inside the threshold a single
+    /// earring catches the office lamp. No one is in the frame. Graded down and pushing in slowly.
+    /// </summary>
+    private void StageDiscoveryShot()
+    {
+        var door = Marker(this, "Door_landing_office", OfficeDoor);
+        if (GetNodeOrNull<Node3D>("OfficeDoor") is { } leaf)
+        {
+            leaf.RotationDegrees = new Vector3(0, 82f, 0);
+        }
+
+        Player.Visible = false;
+        var floorY = door.Y;
+        if (_droppedTray is { } tray && IsInstanceValid(tray))
+        {
+            // Landed face up and askew, its beaded rim catching what light there is.
+            tray.GlobalPosition = door + new Vector3(0.5f, 0.03f, 0.72f);
+            tray.GlobalRotation = new Vector3(0.1f, 0.5f, -0.07f);
+        }
+
+        var lying = new[]
+        {
+            (At: new Vector3(0.16f, 0.05f, 0.06f), Turn: new Vector3(0, 0.6f, Mathf.Pi / 2)),
+            (At: new Vector3(0.5f, 0.05f, 0.3f), Turn: new Vector3(0, -2.2f, -Mathf.Pi / 2)),
+        };
+        for (var i = 0; i < (_droppedGlasses?.Length ?? 0) && i < lying.Length; i++)
+        {
+            var glass = _droppedGlasses![i];
+            if (IsInstanceValid(glass))
+            {
+                glass.GlobalPosition = door + lying[i].At;
+                glass.GlobalRotation = lying[i].Turn;
+                if (glass.GetNodeOrNull<Node3D>("Wine") is { } wine)
+                {
+                    // Spilt.
+                    wine.Visible = false;
+                }
+            }
+        }
+
+        AddChild(Spill(new Vector3(door.X + 0.08f, floorY + 0.004f, door.Z + 0.1f)));
+
+        // The earring she had pocketed: it fell from her apron in the doorway.
+        var earringAt = door + new Vector3(-0.12f, 0.006f, -0.18f);
+        if (GD.Load<PackedScene>(EarringScene)?.Instantiate<Node3D>() is { } earring)
+        {
+            earring.Name = "Earring";
+            AddChild(earring);
+            earring.GlobalPosition = earringAt;
+            earring.GlobalRotation = new Vector3(-Mathf.Pi / 2, 0.6f, 0);
+        }
+
+        // The office lamp through the open door, falling across the threshold; and the glint on the earring.
+        AddChild(new SpotLight3D
+        {
+            Name = "OfficeSpill",
+            Position = door + new Vector3(-0.2f, 2.1f, -1.4f),
+            RotationDegrees = new Vector3(-48f, 0, 0),
+            LightColor = new Color(1f, 0.78f, 0.5f),
+            LightEnergy = 2.4f,
+            SpotRange = 4.5f,
+            SpotAngle = 32f,
+            SpotAngleAttenuation = 1.6f,
+            ShadowEnabled = true,
+        });
+        var glint = new SpotLight3D
+        {
+            Name = "EarringGlint",
+            LightColor = new Color(1f, 0.86f, 0.66f),
+            LightEnergy = 2.2f,
+            SpotRange = 1.2f,
+            SpotAngle = 5f,
+            SpotAngleAttenuation = 2f,
+            ShadowEnabled = false,
+        };
+        AddChild(glint);
+        glint.GlobalPosition = earringAt + new Vector3(-0.15f, 0.7f, -0.25f);
+        glint.LookAt(earringAt, Vector3.Up);
+
+        // Low along the floor, past the tray and the glasses, to the threshold and the earring.
+        var from = earringAt + new Vector3(0.34f, 0.26f, 0.82f);
+        var look = earringAt + new Vector3(-0.12f, 0.04f, 0f);
+        HoldShot("DiscoveryCamera", from, look, 28f, new GradeSettings(0.95f, 1.12f, 0.62f), push: 0.18f);
+    }
+
+    /// <summary>
+    /// The hall from the foot of the house, the guests still at their tables, the stair and the
+    /// tall window black with rain beyond. The rain comes up: no one is leaving tonight.
+    /// </summary>
+    private void StageSealedShot()
+    {
+        HoldShot("SealedCamera", new Vector3(0f, 2.3f, -1.0f), new Vector3(0f, 3.3f, -15f), 50f, new GradeSettings(0.84f, 1.08f, 0.64f), push: 0.6f);
+        _rain?.Swell(6f, 4.0);
+    }
+
+    /// <summary>A still camera at <paramref name="from"/>, graded, easing slowly forward unless motion is reduced.</summary>
+    private void HoldShot(string name, Vector3 from, Vector3 look, float fov, GradeSettings grade, float push)
+    {
+        _cardCamera?.QueueFree();
+        var camera = _cardCamera = new Camera3D { Name = name, Fov = fov, Environment = Graded(grade) };
+        AddChild(camera);
+        camera.GlobalPosition = from;
+        camera.LookAt(look, Vector3.Up);
+        camera.MakeCurrent();
+        if (!UiTheme.ReducedMotion)
+        {
+            var to = from + ((look - from).Normalized() * push);
+            camera.CreateTween().TweenProperty(camera, "global_position", to, 16.0).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
+        }
+    }
+
+    /// <summary>The villa's own environment, dimmed and drained a little: the night has turned.</summary>
+    private Godot.Environment? Graded(GradeSettings grade)
+    {
+        if (FindChild("WorldEnvironment", recursive: true, owned: false) is not WorldEnvironment { Environment: { } world })
+        {
+            return null;
+        }
+
+        var environment = (Godot.Environment)world.Duplicate();
+        environment.AdjustmentEnabled = true;
+        environment.AdjustmentBrightness = grade.Brightness;
+        environment.AdjustmentContrast = grade.Contrast;
+        environment.AdjustmentSaturation = grade.Saturation;
+        return environment;
+    }
+
+    /// <summary>Spilt champagne: a thin, glossy, irregular pool, built from a few overlapping discs.</summary>
+    private static Node3D Spill(Vector3 at)
+    {
+        // Wet, not mirrored: a faint champagne tint with a soft sheen (a hard mirror reads as a hole).
+        var wet = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(0.8f, 0.64f, 0.32f, 0.38f),
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            Roughness = 0.12f,
+            MetallicSpecular = 0.45f,
+        };
+        var pool = new Node3D { Name = "Spill", Position = at };
+        foreach (var (x, z, sx, sz) in new[] { (0f, 0f, 0.18f, 0.11f), (0.13f, 0.06f, 0.1f, 0.07f), (-0.12f, -0.04f, 0.08f, 0.06f), (0.05f, 0.12f, 0.06f, 0.04f) })
+        {
+            pool.AddChild(new MeshInstance3D
+            {
+                Mesh = new CylinderMesh { TopRadius = 1f, BottomRadius = 1f, Height = 0.002f, RadialSegments = 32, Material = wet },
+                Position = new Vector3(x, 0, z),
+                Scale = new Vector3(sx, 1, sz),
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+        }
+
+        return pool;
     }
 
     /// <summary>Drops a node to the floor with a little gravity, drifting and tumbling as it goes.</summary>
@@ -423,18 +774,6 @@ public partial class DiscoveryScene : Node3D
         var tween = CreateTween().SetParallel();
         tween.TweenProperty(node, "global_position", to, seconds).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
         tween.TweenProperty(node, "rotation", node.Rotation + tumble, seconds).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.In);
-    }
-
-    private void ShowCard(PrologueEndCard card, Action next)
-    {
-        Card = card;
-        _hudRoot.AddChild(card);
-        card.Continued += () =>
-        {
-            card.Dismiss();
-            Card = null;
-            next();
-        };
     }
 
     private void ShowHandoff()
@@ -454,6 +793,9 @@ public partial class DiscoveryScene : Node3D
 
     private async Task Seconds(double seconds) =>
         await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+
+    /// <summary>How a held shot is graded: brightness, contrast and saturation of the villa's environment.</summary>
+    private readonly record struct GradeSettings(float Brightness, float Contrast, float Saturation);
 
     /// <summary>Upstairs there is no gate to open.</summary>
     private sealed class NoGate : IStairGate

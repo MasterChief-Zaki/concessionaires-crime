@@ -12,7 +12,8 @@ namespace Concessionaire.Game.Prologue;
 /// <item>Ready: straight on to <see cref="InvestigationScene"/>. Until that scene exists, the
 /// chapter placeholder card stands in for it and returns to the menu.</item>
 /// <item>Still being written: "Preparing the case…" with the current stage on a row of pips; it
-/// goes on by itself the moment the case is ready.</item>
+/// goes on by itself the moment the case is ready. A slow model can take minutes, so Back to
+/// menu (or Esc) is offered here too: it stops the case and abandons the run.</item>
 /// <item>Failed, or no case at all: the error card and Back to menu (or Esc), which abandons the run.</item>
 /// </list>
 /// Laid out like the prologue's other cards, flush to the reading start and mirrored in Arabic.
@@ -34,8 +35,11 @@ public partial class CaseWaitCard : Control
     /// <summary>True when the run's case was being written and failed or gave up.</summary>
     public static bool HasFailed => CaseGenerationService.Instance.Job is { State: JobState.Failed or JobState.Cancelled };
 
-    /// <summary>Back to menu on the error card; null while waiting.</summary>
+    /// <summary>Back to menu, on the waiting card and the error card alike.</summary>
     public MenuItemButton? BackButton { get; private set; }
+
+    /// <summary>True while the error card is up.</summary>
+    public bool ShowsFailure => _shown == HandoffStep.Fail;
 
     public override void _Ready()
     {
@@ -58,6 +62,15 @@ public partial class CaseWaitCard : Control
         _column.OffsetLeft = _column.OffsetRight = 150f - 34f;
         _column.OffsetTop = _column.OffsetBottom = -40f;
 
+        var hints = new InputHints { Name = "Hints", LayoutDirection = _column.LayoutDirection };
+        AddChild(hints);
+        hints.AnchorLeft = hints.AnchorRight = 1f;
+        hints.AnchorTop = hints.AnchorBottom = 1f;
+        hints.GrowHorizontal = GrowDirection.Begin;
+        hints.GrowVertical = GrowDirection.Begin;
+        hints.OffsetLeft = hints.OffsetRight = -90f;
+        hints.OffsetTop = hints.OffsetBottom = -70f;
+
         Modulate = new Color(1, 1, 1, 0);
         CreateTween().TweenProperty(this, "modulate:a", 1f, 0.8).SetTrans(Tween.TransitionType.Sine);
         Input.MouseMode = Input.MouseModeEnum.Visible;
@@ -78,8 +91,10 @@ public partial class CaseWaitCard : Control
             BackToMenu();
             GetViewport().SetInputAsHandled();
         }
-        else if (GetViewport().GuiGetFocusOwner() is null && @event is InputEventKey or InputEventJoypadButton)
+        else if (ShowsFailure && GetViewport().GuiGetFocusOwner() is null && @event is InputEventKey or InputEventJoypadButton)
         {
+            // Only on the error card, where Back is the one way on. While waiting, a stray
+            // Enter left over from the cards before must not abandon a case about to be ready.
             back.GrabFocus();
         }
     }
@@ -161,6 +176,17 @@ public partial class CaseWaitCard : Control
             _pulse.TweenProperty(_stage, "modulate:a", 0.55f, 1.3).SetTrans(Tween.TransitionType.Sine);
             _pulse.TweenProperty(_stage, "modulate:a", 1f, 1.3).SetTrans(Tween.TransitionType.Sine);
         }
+
+        // The way out, should the wait be too long; the card still goes on by itself when the case is ready.
+        _column.AddChild(Spacer(56));
+        AddBack();
+    }
+
+    private void AddBack()
+    {
+        var back = BackButton = new MenuItemButton("ui.case.back_to_menu") { Name = "BackButton" };
+        _column.AddChild(Indented(back));
+        back.Pressed += BackToMenu;
     }
 
     private void ShowFailure(string? detail)
@@ -179,18 +205,7 @@ public partial class CaseWaitCard : Control
             CustomMinimumSize = new Vector2(980, 0),
         }));
         _column.AddChild(Spacer(56));
-        var back = BackButton = new MenuItemButton("ui.case.back_to_menu");
-        _column.AddChild(Indented(back));
-        back.Pressed += BackToMenu;
-
-        var hints = new InputHints { Name = "Hints", LayoutDirection = _column.LayoutDirection };
-        AddChild(hints);
-        hints.AnchorLeft = hints.AnchorRight = 1f;
-        hints.AnchorTop = hints.AnchorBottom = 1f;
-        hints.GrowHorizontal = GrowDirection.Begin;
-        hints.GrowVertical = GrowDirection.Begin;
-        hints.OffsetLeft = hints.OffsetRight = -90f;
-        hints.OffsetTop = hints.OffsetBottom = -70f;
+        AddBack();
         Callable.From(() => BackButton?.GrabFocus()).CallDeferred();
     }
 

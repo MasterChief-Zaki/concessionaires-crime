@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+albedo_color = Color(0.927, 0.899, 0.843, 1)
+resource_name = "Nawal_Pearl"
+roughness = 0.22
+metallic_specular = 0.7
+clearcoat_enabled = true
+clearcoat = 0.8
+clearcoat_roughness = 0.15
+rim_enabled = true
+rim = 0.3
+rim_tint = 0.9
+texture_filter = 5

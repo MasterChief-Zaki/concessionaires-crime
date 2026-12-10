@@ -178,6 +178,13 @@ public partial class CaseGenerationService : Node
 
         var hold = _debugHold = new TaskCompletionSource<GeneratedCase>(TaskCreationOptions.RunContinuationsAsynchronously);
         _debugHeldFrom = Job is { State: JobState.Ready } ready ? ready : null;
+
+        // A job still being written is replaced for good: stop it, so it does not run on unseen.
+        if (Job is { } replaced && replaced != _debugHeldFrom)
+        {
+            replaced.Cancel();
+        }
+
         var debug = IsDebugCase;
         var job = new GenerationJob(_ => hold.Task);
         Replace(job, null, debug);

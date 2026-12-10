@@ -54,6 +54,8 @@ public partial class PrologueScene : Node3D
     private Control _hudRoot = null!;
     private bool _finished;
     private bool _failed;
+    private bool _changePending;
+    private bool _sessionStopped;
     private bool _rtl;
 
     public static PrologueScene? Current { get; private set; }
@@ -74,7 +76,7 @@ public partial class PrologueScene : Node3D
     public override void _ExitTree()
     {
         SettingsService.Instance.Changed -= OnSettingsChanged;
-        Session?.Dispose();
+        StopSession();
         if (AudioMix.Instance is { } mix)
         {
             mix.SpeechPresence = null;
@@ -90,6 +92,8 @@ public partial class PrologueScene : Node3D
         _level = LoadLevel();
         AddChild(_level);
 
+        // A new prologue: nothing has been overheard yet in this run.
+        CaseGenerationService.Instance.Memory.Clear();
         var content = LoadContent(ContentPath);
         var text = new GodotLineText();
         var gate = FindIn<StaticBody3D>("PrologueStairGate");
@@ -131,9 +135,20 @@ public partial class PrologueScene : Node3D
 
     public override void _Process(double delta)
     {
+        if (_finished && _changePending)
+        {
+            ChangeToDiscovery();
+        }
+
+        // Behind the error card the prologue is over: no more conversation, and no more model calls.
+        if (_failed)
+        {
+            return;
+        }
+
         Session.Update(delta);
         Player.Listening = Director.FocusedGroupId is not null;
-        if (!_failed && !_finished && CaseWaitCard.HasFailed)
+        if (!_finished && CaseWaitCard.HasFailed)
         {
             ShowCaseFailure();
         }
@@ -431,13 +446,39 @@ public partial class PrologueScene : Node3D
         _subtitles.Visible = false;
         _progress.Visible = false;
         Finished?.Invoke();
+        _changePending = true;
+        ChangeToDiscovery();
+    }
+
+    /// <summary>Mid-fade the fader ignores a change: it is tried again each frame until it takes.</summary>
+    private void ChangeToDiscovery()
+    {
+        if (SceneFader.Instance.IsBusy)
+        {
+            return;
+        }
+
+        _changePending = false;
         SceneFader.Instance.ChangeScene(DiscoveryScene.ScenePath);
+    }
+
+    /// <summary>Stops the session once: its agents' thoughts are cancelled.</summary>
+    private void StopSession()
+    {
+        if (_sessionStopped || Session is null)
+        {
+            return;
+        }
+
+        _sessionStopped = true;
+        Session.Dispose();
     }
 
     /// <summary>The case being written failed: the prologue stops on the error card.</summary>
     private void ShowCaseFailure()
     {
         _failed = true;
+        StopSession();
         Player.InputEnabled = false;
         _subtitles.Visible = false;
         _progress.Visible = false;

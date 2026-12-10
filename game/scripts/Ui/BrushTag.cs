@@ -4,7 +4,8 @@ namespace Concessionaire.Game.Ui;
 
 /// <summary>
 /// A label on a crimson brush tag (headings, tags, toasts): the text starts 34 px in from the
-/// tag's start and the dry tail runs on past it. Sizes itself to the text.
+/// tag's start and the dry tail runs on past it. Sizes itself to the text. <see cref="TypeScale"/>
+/// enlarges the type and the brush together, for a headline.
 /// </summary>
 public partial class BrushTag : MarginContainer
 {
@@ -12,10 +13,11 @@ public partial class BrushTag : MarginContainer
     private readonly string _type;
     private BrushGround _brush = null!;
 
-    public BrushTag(string text, string type)
+    public BrushTag(string text, string type, float scale = 1f)
     {
         _text = text;
         _type = type;
+        TypeScale = scale;
     }
 
     public BrushTag()
@@ -23,16 +25,24 @@ public partial class BrushTag : MarginContainer
     {
     }
 
+    /// <summary>The size of the type and of the brush's margins, against the theme's (1 = a heading tag).</summary>
+    public float TypeScale { get; }
+
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        AddThemeConstantOverride("margin_left", 34);
-        AddThemeConstantOverride("margin_right", 200);
-        AddThemeConstantOverride("margin_top", 10);
-        AddThemeConstantOverride("margin_bottom", 10);
+        ApplyMargins();
+        AddThemeConstantOverride("margin_top", Scaled(10));
+        AddThemeConstantOverride("margin_bottom", Scaled(10));
         _brush = new BrushGround(BrushRole.Tag) { Name = "Brush" };
         AddChild(_brush);
-        AddChild(new Label { Text = _text, ThemeTypeVariation = _type, VerticalAlignment = VerticalAlignment.Center });
+        var label = new Label { Name = "Text", Text = _text, ThemeTypeVariation = _type, VerticalAlignment = VerticalAlignment.Center };
+        if (!Mathf.IsEqualApprox(TypeScale, 1f))
+        {
+            label.AddThemeFontSizeOverride("font_size", Mathf.RoundToInt(GetThemeFontSize("font_size", _type) * TypeScale));
+        }
+
+        AddChild(label);
         SortChildren += Layout;
         _brush.Paint(animate: false);
     }
@@ -41,12 +51,23 @@ public partial class BrushTag : MarginContainer
     {
         if (what == NotificationLayoutDirectionChanged && _brush is not null)
         {
-            // Swap the margins so the text keeps its 34 px from the reading start.
-            var rtl = IsLayoutRtl();
-            AddThemeConstantOverride("margin_left", rtl ? 200 : 34);
-            AddThemeConstantOverride("margin_right", rtl ? 34 : 200);
+            ApplyMargins();
         }
     }
+
+    /// <summary>
+    /// The text keeps its 34 px from the reading start and the tail runs on past its end. Set on
+    /// ready as well: a tag added to an RTL container that is already in the tree inherits its
+    /// direction without being told it changed, and would otherwise sit its text on the tail.
+    /// </summary>
+    private void ApplyMargins()
+    {
+        var rtl = IsLayoutRtl();
+        AddThemeConstantOverride("margin_left", Scaled(rtl ? 200 : 34));
+        AddThemeConstantOverride("margin_right", Scaled(rtl ? 34 : 200));
+    }
+
+    private int Scaled(int pixels) => Mathf.RoundToInt(pixels * TypeScale);
 
     private void Layout()
     {

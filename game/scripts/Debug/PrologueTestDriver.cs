@@ -123,6 +123,14 @@ public partial class PrologueTestDriver : Node
             GD.Print($"[test-drive] cut-scene: {b}");
         };
         scene.Director.BeatHeard += e => GD.Print($"[test-drive] heard {e.GroupId}/{e.Beat.LineId} ({e.HeardInGroup}/{e.RequiredInGroup}) at {scene.Now:0.0}s");
+        // --stumble-fault: the cut-scene throws after the cut to black; the cards must still come.
+        var fault = OS.GetCmdlineUserArgs().Contains("--stumble-fault");
+        DiscoveryScene.DebugFaultStumble = fault;
+        if (fault)
+        {
+            GD.Print("[test-drive] a fault will be injected into the cut-scene.");
+        }
+
         var cases = CaseGenerationService.Instance;
         var releasesInto = cases.Job is { State: JobState.Ready } ? "the hand-off" : "the error card";
         cases.DebugHold(GenerationStage.WritingTestimony);
@@ -140,8 +148,8 @@ public partial class PrologueTestDriver : Node
             return false;
         }
 
-        await Seconds(0.8);
         await Shot("06_door");
+        LogSubtitles("06_door");
         if (!await WaitFor(() => beats.Contains("stumble"), 120, "the door conversation did not end in the stumble"))
         {
             return false;
@@ -149,11 +157,26 @@ public partial class PrologueTestDriver : Node
 
         await Seconds(0.28);
         await Shot("07_stumble");
-        await WaitFor(() => beats.Contains("falling"), 10, "the tray did not fall");
+        if (!await WaitFor(() => beats.Contains("falling"), 10, "the tray did not fall"))
+        {
+            return false;
+        }
+
         await Shot("08_falling");
-        await WaitFor(() => beats.Contains("voice"), 10, "there was no voice over black");
-        await Seconds(1.0);
-        await Shot("09_voice");
+        if (fault)
+        {
+            GD.Print("[test-drive] the cut-scene faulted; the cards should follow on black.");
+        }
+        else
+        {
+            if (!await WaitFor(() => beats.Contains("voice"), 10, "there was no voice over black"))
+            {
+                return false;
+            }
+
+            await Seconds(1.0);
+            await Shot("09_voice");
+        }
 
         if (!await PressCard(scene, "10_discovery_card") || !await PressCard(scene, "11_sealed_card"))
         {
@@ -182,7 +205,7 @@ public partial class PrologueTestDriver : Node
             return true;
         }
 
-        if (!await WaitFor(() => scene.WaitCard?.BackButton is not null, 10, "the error card did not show"))
+        if (!await WaitFor(() => scene.WaitCard is { ShowsFailure: true, BackButton: not null }, 10, "the error card did not show"))
         {
             return false;
         }
@@ -202,11 +225,12 @@ public partial class PrologueTestDriver : Node
         }
 
         var card = scene.Card!;
-        await Seconds(1.6);
+
+        // The black lifts off the held shot and the words follow: let both settle.
+        await Seconds(4.0);
         await Shot(shot);
         card.Button.EmitSignal(BaseButton.SignalName.Pressed);
-        await WaitFor(() => scene.Card != card, 5, "the card did not go");
-        return true;
+        return await WaitFor(() => scene.Card != card, 5, "the card did not go");
     }
 
     private async Task<bool> DriveHall(PrologueScene scene)
@@ -311,6 +335,13 @@ public partial class PrologueTestDriver : Node
         }
 
         return map;
+    }
+
+    private void LogSubtitles(string shot)
+    {
+        var layer = GetTree().CurrentScene?.FindChild("Subtitles", recursive: true, owned: false) as SubtitleLayer;
+        var rows = layer?.GetChild<Control>(0).GetChildren().OfType<Control>().Select(r => r.Modulate.A.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture));
+        GD.Print($"[test-drive] {shot}: subtitles visible={layer?.IsVisibleInTree()} lines={layer?.VisibleLines} rows=[{string.Join(", ", rows ?? [])}]");
     }
 
     private bool SubtitleShowing() =>
