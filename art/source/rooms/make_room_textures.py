@@ -269,17 +269,25 @@ def damask_motif(u: np.ndarray, v: np.ndarray) -> np.ndarray:
 
 
 def wall_damask() -> None:
-    """Cream silk damask wallpaper, tone on tone, one repeat = 0.5 m x 0.7 m (texture 1 x 1.4 m)."""
+    """Silk-and-paper damask wallpaper, one repeat = 0.5 m x 0.7 m (texture 1 x 1.4 m): a sheen
+    figure on a warmer matt ground, printed slightly out of register, on a paper whose grain
+    comes from the menu hall's scanned wallpaper (Decrepit Wallpaper, CC0)."""
     w, h = 1024, 1434
     u, v = grid(w, h)
     m = damask_motif(u * 2.0, v * 2.0)
-    m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.0)),
+    m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2)),
                    np.float32) / 255.0
-    ground = np.array([0.8, 0.71, 0.53])
-    figure = np.array([0.9, 0.82, 0.62])
-    silk = 0.96 + 0.05 * np.sin(v * h * 1.3)[..., None]
-    col = (ground * (1 - m[..., None]) + figure * m[..., None]) * silk
-    col *= (0.93 + 0.1 * fbm(w, h, 9))[..., None]
+    ghost = np.roll(np.roll(m, 3, axis=1), 2, axis=0)
+    ground = np.array([0.66, 0.55, 0.38])
+    figure = np.array([0.77, 0.67, 0.48])
+    shade = np.array([0.5, 0.4, 0.27])
+    col = ground * (1 - m[..., None]) + figure * m[..., None]
+    col = col * (1 - 0.25 * np.clip(ghost - m, 0, 1)[..., None]) + shade * 0.0
+    paper = load(os.path.join(MENU_TEX, "decrepit_wallpaper_diff_2k.jpg"), (w, h)).mean(axis=2)
+    paper = (paper - paper.mean()) / (paper.std() + 1e-6)
+    col *= (1.0 + 0.05 * np.clip(paper, -2.5, 2.5))[..., None]
+    silk = 0.97 + 0.04 * np.sin(v * h * 1.3)[..., None]
+    col *= silk * (0.92 + 0.12 * fbm(w, h, 9))[..., None]
     save(col, "damask_wall_diff.jpg")
 
 
@@ -771,6 +779,78 @@ def safe_door() -> None:
     save(arr, "safe_door_diff.jpg")
 
 
+# ---------------------------------------------------------------- carpets
+def rug_mamluk() -> None:
+    """A Cairene (Mamluk-style) carpet, 2 m x 3 m: wine-red ground, a central octagonal
+    medallion of nested stars, a field of small octagons and cypress-like sprays in green and
+    sky blue, and a border of alternating cartouches and roundels. Original design in the
+    manner of the 15th-16th century Cairo looms. Pile, wear and dirt are in the texture;
+    rug_pile_nor is the knotted pile."""
+    w, h = 1024, 1536
+    u, v = grid(w, h)
+    x, y = (u - 0.5) * 2.0, (v - 0.5) * 3.0
+    wine = np.array([0.38, 0.06, 0.07])
+    green = np.array([0.16, 0.3, 0.2])
+    sky = np.array([0.3, 0.45, 0.55])
+    ivory = np.array([0.74, 0.66, 0.5])
+    gold = np.array([0.66, 0.48, 0.2])
+    dark = np.array([0.08, 0.06, 0.06])
+    col = np.broadcast_to(wine, (h, w, 3)).copy()
+
+    def paint(mask, c) -> None:
+        m = mask.astype(np.float32)[..., None]
+        col[:] = col * (1.0 - m) + c * m
+
+    edge = np.minimum(1.0 - np.abs(x), 1.5 - np.abs(y))
+    border = edge < 0.24
+    paint(border, dark * 1.6)
+    for a, b, c in ((0.02, 0.035, gold), (0.205, 0.22, gold), (0.235, 0.245, ivory)):
+        paint((edge > a) & (edge < b), c)
+    along = np.where(np.abs(x) > 1.0 - (1.5 - np.abs(y)), y, x)
+    bx = (along * 4.0) % 1.0 - 0.5
+    across = (edge - 0.12) / 0.08
+    cart = (np.abs(bx) < 0.3) & (np.abs(across) < 0.75) & ((np.abs(bx) / 0.3) ** 2 + across ** 2 < 1.4)
+    round_ = (np.sqrt(((bx + 0.5) % 1.0 - 0.5) ** 2 * 4 + across ** 2) < 0.5)
+    paint(cart & (edge > 0.04) & (edge < 0.2), green)
+    paint(round_ & ~cart & (edge > 0.04) & (edge < 0.2), sky)
+    paint((np.abs(star8(bx * 2, across * 0.5, 0.12)) < 0.02) & cart, ivory)
+
+    field = edge > 0.26
+    fx, fy = (x * 2.5) % 1.0 - 0.5, (y * 2.5) % 1.0 - 0.5
+    oct_ = star8(fx, fy, 0.14)
+    paint(field & (oct_ < 0), green)
+    paint(field & (np.abs(oct_) < 0.012), ivory)
+    paint(field & (np.sqrt(fx ** 2 + fy ** 2) < 0.04), gold)
+    gx, gy = ((x * 2.5 + 0.5) % 1.0) - 0.5, ((y * 2.5 + 0.5) % 1.0) - 0.5
+    spray = (np.abs(gx) < 0.03 + 0.12 * np.clip(0.3 - np.abs(gy), 0, 1)) & (np.abs(gy) < 0.28)
+    paint(field & spray, sky)
+
+    med = star8(x * 0.95, y * 0.72, 0.42)
+    paint(med < 0, green)
+    paint(np.abs(med) < 0.02, gold)
+    ring = star8((x + y * 0.75) * 0.7071, (x - y * 0.75) * 0.7071, 0.27)
+    paint(ring < 0, wine)
+    paint(np.abs(ring) < 0.014, ivory)
+    core = star8(x, y * 0.75, 0.13)
+    paint(core < 0, sky)
+    paint(np.sqrt(x ** 2 + (y * 0.75) ** 2) < 0.05, gold)
+    for sx, sy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        lob = np.sqrt((x - sx * 0.5) ** 2 + ((y - sy * 0.62) * 0.9) ** 2)
+        paint(field & (lob < 0.09), sky)
+        paint(field & (np.abs(lob - 0.09) < 0.01), gold)
+
+    knots = value_noise(w, h, 384, 11)
+    col *= (0.84 + 0.22 * knots)[..., None]
+    abrash = fbm(w, h, 12, 4)  # dye-lot banding across the weave
+    col *= (0.9 + 0.16 * np.sin(v * 9.0 + abrash * 4.0) * 0.5 + 0.08)[..., None]
+    wear = smooth(0.5, 0.82, fbm(w, h, 13) * (1.2 - 0.35 * np.clip(edge, 0, 1)))[..., None]
+    col = col * (1.0 - wear * 0.45) + np.array([0.33, 0.26, 0.2]) * wear * 0.45
+    save(col * 0.92, "rug_mamluk_diff.jpg")
+    pile = 0.6 * knots + 0.4 * value_noise(w, h, 768, 14)
+    small = Image.fromarray((pile * 255).astype(np.uint8)).resize((512, 768), Image.LANCZOS)
+    save(normal_from_height(np.asarray(small, np.float32) / 255.0, 2.5), "rug_pile_nor.png", normal=True)
+
+
 def _stretched_noise(w: int, h: int, cols: int, rows: int, seed: int) -> np.ndarray:
     """Tileable value noise with tall cells (cols across, rows down): vertical streaks."""
     rng = np.random.default_rng(seed)
@@ -798,7 +878,7 @@ def grime_noise() -> None:
 STEPS = {f.__name__: f for f in (
     polyhaven_maps, mosaic, mosaic_border, wall_damask, runner, upholstery, linen, frieze_gilt, painted_ceiling,
     mashrabiya, book_spines, map_nile, map_canal, map_delta, map_table, ledger, backdrop_nile, backdrop_garden,
-    safe_door, grime_noise)}
+    safe_door, grime_noise, rug_mamluk)}
 
 
 def main() -> None:
@@ -830,6 +910,7 @@ def main() -> None:
     backdrop_garden()
     safe_door()
     grime_noise()
+    rug_mamluk()
 
 
 if __name__ == "__main__":

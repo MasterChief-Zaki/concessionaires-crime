@@ -1,0 +1,44 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/shaders/villa_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/rug_mamluk_diff.jpg" id="2_diff"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/rug_pile_nor.png" id="3_nor"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/grime_noise.png" id="4_grime"]
+
+[sub_resource type="ShaderMaterial" id="Pile"]
+resource_name = "M_RugMamluk"
+shader = ExtResource("1_shader")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/albedo_tex = ExtResource("2_diff")
+shader_parameter/normal_tex = ExtResource("3_nor")
+shader_parameter/normal_strength = 1.2
+shader_parameter/roughness = 0.97
+shader_parameter/specular = 0.3
+shader_parameter/grime_tex = ExtResource("4_grime")
+shader_parameter/blotch = 0.2
+shader_parameter/rough_variation = 0.03
+shader_parameter/sheen = 0.45
+
+[sub_resource type="PlaneMesh" id="Top"]
+material = SubResource("Pile")
+size = Vector2(2, 3)
+
+[sub_resource type="StandardMaterial3D" id="Edge"]
+albedo_color = Color(0.16, 0.08, 0.06, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Body"]
+material = SubResource("Edge")
+size = Vector3(2, 0.012, 3)
+
+[node name="Rug" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)
+cast_shadow = 0
+mesh = SubResource("Body")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0125, 0)
+cast_shadow = 0
+mesh = SubResource("Top")
