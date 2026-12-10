@@ -311,6 +311,24 @@ public class ConversationSeamTests
     }
 
     [Fact]
+    public void CommitObserversSeeMessagesBeforeParticipants()
+    {
+        var order = new List<string>();
+        var rule = new ObservingRule { OnCommit = message => order.Add($"rule:{message.SequenceNumber}") };
+        var broken = new ObservingRule { OnCommit = _ => throw new InvalidOperationException("Observer failed.") };
+        var player = new Participant("player") { OnReceive = message => order.Add($"player:{message.SequenceNumber}") };
+        var seam = new ConversationSeam(ConversationId, [player], [rule, broken]);
+        var command = Speech() with { To = null };
+        seam.Send(command);
+
+        var failure = Assert.Single(seam.Pump());
+
+        Assert.Equal(nameof(ObservingRule), failure.ParticipantId);
+        Assert.Equal(["rule:1", "player:1"], order);
+        Assert.Equal(CommandStatus.Committed, seam.GetResult(command.CommandId)!.Status);
+    }
+
+    [Fact]
     public void CallersCannotMutateTheLedger()
     {
         var seam = new ConversationSeam(ConversationId, [new Participant("player")]);
@@ -350,5 +368,14 @@ public class ConversationSeamTests
             Calls++;
             return Rejection;
         }
+    }
+
+    private sealed class ObservingRule : IMessageRule, ICommitObserver
+    {
+        public Action<ConversationMessage>? OnCommit { get; set; }
+
+        public MessageRejection? Validate(SendCommand command) => null;
+
+        public void OnCommitted(ConversationMessage message) => OnCommit?.Invoke(message);
     }
 }

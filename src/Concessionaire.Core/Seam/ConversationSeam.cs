@@ -88,7 +88,8 @@ public sealed class ConversationSeam
     /// <summary>
     /// Processes the commands queued at entry, in order, delivering each message to members
     /// in the order they were passed to the constructor. Sends from callbacks wait for
-    /// the next pump; nested pumps do nothing. Receiver exceptions are returned to the caller.
+    /// the next pump; nested pumps do nothing. Rules that observe commits see each message
+    /// first. Observer and receiver exceptions are returned to the caller.
     /// </summary>
     public IReadOnlyList<DeliveryFailure> Pump()
     {
@@ -116,6 +117,23 @@ public sealed class ConversationSeam
                 var message = new ConversationMessage(_ledger.Count + 1L, command);
                 _ledger.Add(message);
                 _results[command.CommandId] = new CommandResult(CommandStatus.Committed, message);
+                foreach (var rule in _rules)
+                {
+                    if (rule is not ICommitObserver observer)
+                    {
+                        continue;
+                    }
+
+                    try
+                    {
+                        observer.OnCommitted(message);
+                    }
+                    catch (Exception exception)
+                    {
+                        failures.Add(new DeliveryFailure(rule.GetType().Name, message, exception));
+                    }
+                }
+
                 foreach (var participant in _deliveryOrder)
                 {
                     try
