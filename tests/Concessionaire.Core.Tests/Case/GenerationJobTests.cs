@@ -112,6 +112,39 @@ public sealed class GenerationJobTests
     }
 
     [Fact]
+    public async Task A_cancelled_job_keeps_the_cause_of_the_cancellation()
+    {
+        // An HTTP timeout surfaces as a cancellation wrapping the real reason.
+        var job = new GenerationJob(async _ =>
+        {
+            await Task.Yield();
+            throw new OperationCanceledException("The request was canceled.", new TimeoutException("The model did not answer within 100 seconds."));
+        });
+
+        job.Start();
+        await PollUntilSettled(job);
+
+        Assert.Equal(JobState.Cancelled, job.State);
+        Assert.Contains("The model did not answer within 100 seconds.", job.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_cancelled_job_without_an_inner_cause_keeps_the_cancellation_message()
+    {
+        var job = new GenerationJob(async _ =>
+        {
+            await Task.Yield();
+            throw new OperationCanceledException("The writer stopped early.");
+        });
+
+        job.Start();
+        await PollUntilSettled(job);
+
+        Assert.Equal(JobState.Cancelled, job.State);
+        Assert.Contains("The writer stopped early.", job.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_failure_after_cancel_is_observed()
     {
         var gate = new TaskCompletionSource<GeneratedCase>(TaskCreationOptions.RunContinuationsAsynchronously);

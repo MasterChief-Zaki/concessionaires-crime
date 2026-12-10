@@ -115,7 +115,7 @@ public sealed class GenerationJob
 
         if (task.IsCanceled)
         {
-            Error = "The generation gave up before it finished.";
+            Error = $"The generation gave up before it finished: {CancellationCause(task)}";
             State = JobState.Cancelled;
             return;
         }
@@ -129,6 +129,20 @@ public sealed class GenerationJob
         if (Interlocked.Exchange(ref _released, 1) == 0)
         {
             _cancel.Dispose();
+        }
+    }
+
+    /// <summary>Why a cancelled task gave up: the wrapped cause (a timeout, say) or the cancellation's own message.</summary>
+    private static string CancellationCause(Task task)
+    {
+        try
+        {
+            task.GetAwaiter().GetResult();
+            return "no reason was given.";
+        }
+        catch (OperationCanceledException cancelled)
+        {
+            return cancelled.InnerException?.Message ?? cancelled.Message;
         }
     }
 
