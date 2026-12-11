@@ -86,6 +86,8 @@ ui.case.stage.done,The case is ready,القضية جاهزة,L’affaire est pr�
 ui.case.failed_title,The case is not ready,القضية مش جاهزة,L’affaire n’est pas prête
 ui.case.failed,The case could not be written. Go back to the menu and try again.,ماقدرناش نكتب القضية. ارجع للقائمة وجرّب تاني.,L’affaire n’a pas pu être écrite. Revenez au menu et réessayez.
 ui.case.back_to_menu,Back to menu,رجوع للقائمة,Retour au menu
+ui.case.retry,Try again,جرّب تاني,Réessayer
+ui.case.failed_retry,The case could not be finished. Try again: what was already written is kept.,ماقدرناش نكمّل القضية. جرّب تاني: اللي اتكتب هيفضل زي ما هو.,L’affaire n’a pas pu être terminée. Réessayez : ce qui a déjà été écrit est conservé.
 ui.case.open_failed,The case could not be opened. Go back to the menu and try again.,ماقدرناش نفتح القضية. ارجع للقائمة وجرّب تاني.,L’affaire n’a pas pu être ouverte. Revenez au menu et réessayez.
 ui.pause.title,Paused,استراحة,Pause
 ui.pause.resume,Resume,كمّل,Reprendre

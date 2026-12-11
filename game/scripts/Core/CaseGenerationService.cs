@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Threading.Tasks;
 using Concessionaire.Core.Agents;
 using Concessionaire.Core.Case;
@@ -44,11 +46,28 @@ public partial class CaseGenerationService : Node
     private TaskCompletionSource<GeneratedCase>? _debugHold;
     private GenerationJob? _debugHeldFrom;
 
+    // What the current job was started from, so a failed run can be tried again from its last checkpoint.
+    private CaseRequest? _request;
+    private CaseTemplate? _template;
+    private StrongBox<GenerationCheckpoint?>? _checkpoint;
+    private GenerationStage? _heldStage;
+
     public static CaseGenerationService Instance =>
         _instance ?? throw new InvalidOperationException("The Cases autoload is not ready yet.");
 
     /// <summary>The current job, or null before the first case.</summary>
     public GenerationJob? Job { get; private set; }
+
+    /// <summary>
+    /// True when the current job failed or gave up and can be tried again: a generated case, from its last checkpoint
+    /// (what was already written is kept), or a test drive's held job.
+    /// </summary>
+    public bool CanRetry =>
+        Job is { State: JobState.Failed or JobState.Cancelled }
+        && (_heldStage is not null || (_request is not null && _template is not null && Model is not null));
+
+    /// <summary>The checkpoint the current job last reached, if any. Safe to read once the job has finished.</summary>
+    public GenerationCheckpoint? Checkpoint => _checkpoint is { } box ? Volatile.Read(ref box.Value) : null;
 
     /// <summary>The finished case, once <see cref="Job"/> is Ready.</summary>
     public GeneratedCase? ActiveCase => Job is { State: JobState.Ready } job ? job.Result : null;
@@ -177,21 +196,58 @@ public partial class CaseGenerationService : Node
 
         var template = CaseJson.DeserializeTemplate(Godot.FileAccess.GetFileAsString(TemplatePath));
         var request = new CaseRequest(topic.Trim(), SettingsService.Instance.CurrentLocale.Code, investigatorName.Trim());
-        var generator = new MysteryGenerator(model, new Random());
 
         Cancel(force: true);
         Memory.Clear();
-        var job = default(GenerationJob);
-        var progress = new MainThreadProgress(stage => OnStage(job!, stage));
-        job = new GenerationJob(ct => generator.GenerateAsync(request, template, progress, ct));
-        Replace(job, model, debug: false);
         var options = AgentModels.LoadOptions();
-        UsesOpenRouter = options is { IsOpenRouter: true };
-        UsesFreeModels = UsesOpenRouter && OpenRouterAccount.UsesOnlyFreeModels(options!);
-        job.Start();
-        _reported = job.State;
+        var openRouter = options is { IsOpenRouter: true };
+        Generate(model, request, template, null, openRouter, openRouter && OpenRouterAccount.UsesOnlyFreeModels(options!));
         GD.Print($"[cases] generating a {request.Locale} case with {description}");
         return true;
+    }
+
+    /// <summary>
+    /// Tries a failed or abandoned generation again, on the same model and request, from its last checkpoint: the
+    /// killer, ideas and checked puzzles already written are kept. The prologue's memory is kept too. False, with
+    /// nothing started, when <see cref="CanRetry"/> is false.
+    /// </summary>
+    public bool RetryCase()
+    {
+        if (!CanRetry)
+        {
+            return false;
+        }
+
+        if (_heldStage is { } held)
+        {
+            DebugHold(held);
+            GD.Print("[cases] test drive: the held case is held again");
+            return true;
+        }
+
+        var checkpoint = Checkpoint;
+        Generate(Model!, _request!, _template!, checkpoint, UsesOpenRouter, UsesFreeModels);
+        LastStage = checkpoint?.ResumesAt ?? GenerationStage.AnalyzingTopic;
+        GD.Print($"[cases] trying the case again from {LastStage}");
+        return true;
+    }
+
+    private void Generate(IChatModel model, CaseRequest request, CaseTemplate template, GenerationCheckpoint? resumeFrom, bool openRouter, bool freeModels)
+    {
+        var generator = new MysteryGenerator(model, new Random());
+        var reached = new StrongBox<GenerationCheckpoint?>(resumeFrom);
+        var job = default(GenerationJob);
+        var progress = new MainThreadProgress(stage => OnStage(job!, stage));
+        job = new GenerationJob(ct => generator.GenerateAsync(
+            request, template, progress, resumeFrom, c => Volatile.Write(ref reached.Value, c), ct));
+        Replace(job, model, debug: false);
+        _request = request;
+        _template = template;
+        _checkpoint = reached;
+        UsesOpenRouter = openRouter;
+        UsesFreeModels = freeModels;
+        job.Start();
+        _reported = job.State;
     }
 
     /// <summary>
@@ -282,6 +338,7 @@ public partial class CaseGenerationService : Node
         job.Start();
         _reported = job.State;
         LastStage = stage;
+        _heldStage = stage;
     }
 
     /// <summary>TEST TOOL: ends a held job, with the case it held (if any) or a generation failure.</summary>
@@ -326,6 +383,10 @@ public partial class CaseGenerationService : Node
         HandedOff = false;
         UsesFreeModels = false;
         UsesOpenRouter = false;
+        _request = null;
+        _template = null;
+        _checkpoint = null;
+        _heldStage = null;
         _reported = job?.State ?? JobState.Idle;
     }
 

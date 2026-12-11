@@ -16,7 +16,9 @@ namespace Concessionaire.Game.Prologue;
 /// goes on by itself the moment the case is ready. A slow model can take minutes, so Back to
 /// menu (or Esc) is offered here too: it stops the case and abandons the run.</item>
 /// <item>Failed, or no case at all: the error card and Back to menu (or Esc), which abandons the run. When a
-/// model call failed it, a second line says why (no credit, a rate limit and how long to wait...).</item>
+/// model call failed it, a second line says why (no credit, a rate limit and how long to wait...). When the case can
+/// be tried again (<see cref="CaseGenerationService.CanRetry"/>), Try again comes first and has the focus: it resumes
+/// the generation from its last checkpoint, keeping what was already written, and the waiting card returns.</item>
 /// <item>With <see cref="OpenFailed"/>, the investigation could not open the case it was handed: the error card,
 /// saying so, whatever the case's state.</item>
 /// </list>
@@ -44,6 +46,9 @@ public partial class CaseWaitCard : Control
 
     /// <summary>Back to menu, on the waiting card and the error card alike.</summary>
     public MenuItemButton? BackButton { get; private set; }
+
+    /// <summary>Try again, on the error card when the case can be tried again; otherwise null.</summary>
+    public MenuItemButton? RetryButton { get; private set; }
 
     /// <summary>True while the error card is up.</summary>
     public bool ShowsFailure => _shown == HandoffStep.Fail;
@@ -102,7 +107,7 @@ public partial class CaseWaitCard : Control
         {
             // Only on the error card, where Back is the one way on. While waiting, a stray
             // Enter left over from the cards before must not abandon a case about to be ready.
-            back.GrabFocus();
+            (RetryButton ?? back).GrabFocus();
         }
     }
 
@@ -156,6 +161,7 @@ public partial class CaseWaitCard : Control
         _stage = null;
         _pips = null;
         BackButton = null;
+        RetryButton = null;
         foreach (var child in _column.GetChildren())
         {
             child.QueueFree();
@@ -203,12 +209,13 @@ public partial class CaseWaitCard : Control
         GD.PushWarning(OpenFailed
             ? "[investigation] the error card is up: the case could not be opened"
             : $"[cases] the prologue cannot hand on: {detail ?? "there is no case"}");
+        var retry = !OpenFailed && CaseGenerationService.Instance.CanRetry;
         _column.AddChild(new BrushTag("ui.case.failed_title", "PanelHeader") { SizeFlagsHorizontal = SizeFlags.ShrinkBegin });
         _column.AddChild(Spacer(30));
         _column.AddChild(Indented(new Label
         {
             Name = "Body",
-            Text = OpenFailed ? "ui.case.open_failed" : "ui.case.failed",
+            Text = OpenFailed ? "ui.case.open_failed" : retry ? "ui.case.failed_retry" : "ui.case.failed",
             ThemeTypeVariation = "Subtitle",
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             CustomMinimumSize = new Vector2(980, 0),
@@ -230,8 +237,26 @@ public partial class CaseWaitCard : Control
         }
 
         _column.AddChild(Spacer(56));
+        if (retry)
+        {
+            var again = RetryButton = new MenuItemButton("ui.case.retry") { Name = "RetryButton" };
+            _column.AddChild(Indented(again));
+            again.Pressed += Retry;
+        }
+
         AddBack();
-        Callable.From(() => BackButton?.GrabFocus()).CallDeferred();
+        Callable.From(() => (RetryButton ?? BackButton)?.GrabFocus()).CallDeferred();
+    }
+
+    private void Retry()
+    {
+        if (_leaving || SceneFader.Instance.IsBusy)
+        {
+            return;
+        }
+
+        // The job is Running again: the next refresh puts the waiting card back up.
+        CaseGenerationService.Instance.RetryCase();
     }
 
     private void Leave()
