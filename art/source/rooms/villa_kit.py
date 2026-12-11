@@ -61,11 +61,13 @@ TILE: dict[str, tuple[float, float]] = {
     "M_Scagliola": (1.2, 1.2), "M_MarbleDark": (1.0, 1.0), "M_MarbleWhite": (1.0, 1.0), "M_Wood": (1.6, 1.6),
     "M_WoodWarm": (1.2, 1.2), "M_Parquet": (2.2, 2.2), "M_Leather": (0.8, 0.8), "M_LeatherGreen": (0.8, 0.8),
     "M_Upholstery": (0.5, 0.5), "M_Linen": (0.8, 0.8), "M_Mashrabiya": (0.8, 0.8), "M_PaintGreen": (1.0, 1.0),
+    "M_Brass": (0.35, 0.35), "M_Terrazzo": (0.6, 0.6), "M_PlasterWorn": (2.0, 2.0),
 }
 PREVIEW = {  # viewport colours only; Godot uses the shared .tres materials
     "M_Mosaic": (0.85, 0.8, 0.7), "M_Damask": (0.8, 0.7, 0.5), "M_Plaster": (0.85, 0.8, 0.7),
     "M_Gilt": (0.6, 0.45, 0.2), "M_Wood": (0.2, 0.12, 0.07), "M_WoodWarm": (0.35, 0.18, 0.08),
-    "M_MarbleDark": (0.06, 0.06, 0.05), "M_Glass": (0.6, 0.7, 0.8),
+    "M_MarbleDark": (0.06, 0.06, 0.05), "M_Glass": (0.6, 0.7, 0.8), "M_Terrazzo": (0.82, 0.78, 0.72),
+    "M_PlasterWorn": (0.85, 0.8, 0.7),
 }
 
 

@@ -650,7 +650,7 @@ def service_lobby() -> None:
            "n": [], "s": []}
     m = Mesh("Lobby_Shell")
     for k, w in walls.items():
-        build_wall(m, w, 0.0, h, ops[k], "M_PaintCream", "M_Wood")
+        build_wall(m, w, 0.0, h, ops[k], "M_PlasterWorn", "M_Wood")
         for s0, s1 in K.spans_without(w, 0.0, w.length, ops[k], pad=0.08, below=1.4):
             m.face([w.at(s0, 0.0, 0.005), w.at(s1, 0.0, 0.005), w.at(s1, 1.3, 0.005), w.at(s0, 1.3, 0.005)],
                    "M_PaintGreen", facing=w.n)
@@ -666,9 +666,9 @@ def service_lobby() -> None:
     R.solid((lx0 - 0.25, 15.6 - 0.7, 2.6), (lx0, 15.6 + 0.7, h))
     # The hall's east wall is 0.5 thick: fill the reveal between the two faces.
     m.face([(X1, 14.9, 2.6), (lx0, 14.9, 2.6), (lx0, 16.3, 2.6), (X1, 16.3, 2.6)], "M_Wood", facing=-Z)
-    m.face([(lx0, ly0, 0), (lx1, ly0, 0), (lx1, ly1, 0), (lx0, ly1, 0)], "M_Mosaic", facing=Z)
+    m.face([(lx0, ly0, 0), (lx1, ly0, 0), (lx1, ly1, 0), (lx0, ly1, 0)], "M_Terrazzo", facing=Z)
     m.face([(X1, 14.9, 0), (lx0, 14.9, 0), (lx0, 16.3, 0), (X1, 16.3, 0)], "M_MarbleWhite", facing=Z)
-    m.face([(lx0, ly0, h), (lx1, ly0, h), (lx1, ly1, h), (lx0, ly1, h)], "M_Plaster", facing=-Z)
+    m.face([(lx0, ly0, h), (lx1, ly0, h), (lx1, ly1, h), (lx0, ly1, h)], "M_PlasterWorn", facing=-Z)
     R.solid((lx0 - 0.5, ly0, -0.3), (lx1, ly1, 0))
     # Dresser on the north wall, zinc-topped servery shelf on the south wall.
     m.box((7.25, ly1 - 0.45, 0), (8.85, ly1, 0.9), "M_Wood")
