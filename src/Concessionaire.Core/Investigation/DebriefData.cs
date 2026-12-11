@@ -15,7 +15,17 @@ public sealed record DebriefData(
     string Feedback,
     IReadOnlyList<EvidenceEntry> KillerChain,
     IReadOnlyList<TopicIdea> IdeasInFoundOrder,
-    IReadOnlyList<string> UnsolvedIdeaIds);
+    IReadOnlyList<string> UnsolvedIdeaIds)
+{
+    /// <summary>
+    /// The killer's confession, in the case locale: the secret the agent kept. Null when the suspects were scripted
+    /// (an offline case), as they never held one.
+    /// </summary>
+    public string? Confession { get; init; }
+
+    /// <summary>The ideas whose slots stayed unsolved, in the case's order (<see cref="UnsolvedIdeaIds"/>, in full).</summary>
+    public IReadOnlyList<TopicIdea> UnsolvedIdeas { get; init; } = [];
+}
 
 public enum AnswerStatus
 {

@@ -298,6 +298,9 @@ public sealed class InvestigationSession : IDisposable
 
     public bool AccusationMade { get; private set; }
 
+    /// <summary>The suspects, the ones who may be accused: the template's agents, in its order.</summary>
+    public IReadOnlyList<string> Suspects => _template.Agents;
+
     /// <summary>Whether the session runs without a model: scripted suspects and an offline judge.</summary>
     public bool IsOffline { get; private init; }
 
@@ -323,6 +326,9 @@ public sealed class InvestigationSession : IDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(lineId);
         return _compiled.Text.Resolve(lineId, _locale);
     }
+
+    /// <summary>The evidence found so far, laid out on the board: a column per suspect, then the rest.</summary>
+    public IReadOnlyList<BoardColumn> Board() => BoardLayout.Arrange(_evidence.Found, _template.Agents, _template.Slots);
 
     public SlotProgress Progress(string slotId) => _progress.TryGetValue(slotId, out var progress)
         ? progress
@@ -798,7 +804,12 @@ public sealed class InvestigationSession : IDisposable
         var found = _solvedOrder
             .Select(slotId => _case.Ideas.First(i => i.Id == _slots[slotId].IdeaId))
             .ToList();
-        var unsolved = _case.Ideas.Where(i => found.All(f => f.Id != i.Id)).Select(i => i.Id).ToList();
+        var unsolved = _case.Ideas.Where(i => found.All(f => f.Id != i.Id)).ToList();
+
+        // Scripted suspects (offline) never held a confession: only an agent keeps the killer's secret.
+        var confession = !IsOffline && _template.KillerSecretKeys.TryGetValue(_case.KillerId, out var key)
+            ? _compiled.Text.Resolve(key, _case.Locale)
+            : null;
         return new DebriefData(
             verdict.Solved,
             _case.KillerId,
@@ -806,7 +817,11 @@ public sealed class InvestigationSession : IDisposable
             verdict.Feedback,
             _evidence.Implicating(_case.KillerId),
             found.AsReadOnly(),
-            unsolved.AsReadOnly());
+            unsolved.Select(i => i.Id).ToList().AsReadOnly())
+        {
+            Confession = confession,
+            UnsolvedIdeas = unsolved.AsReadOnly(),
+        };
     }
 
     /// <summary>

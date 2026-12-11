@@ -110,6 +110,18 @@ public sealed class OfflineSessionTests : IDisposable
         Assert.Equal(_case.InvestigatorName, session.InvestigatorName);
     }
 
+    [Fact]
+    public async Task Offline_debrief_has_no_confession_the_scripted_suspects_never_made()
+    {
+        using var session = InvestigationSession.Offline(_case, _template, _compiled, new AlwaysCorrect(), new ManualClock());
+
+        var debrief = (await session.AccuseAsync(_case.KillerId, "The evidence points there.", CancellationToken.None)).Debrief!;
+
+        Assert.True(debrief.Solved);
+        Assert.Null(debrief.Confession);
+        Assert.Equal(6, debrief.UnsolvedIdeas.Count);
+    }
+
     private Dictionary<string, StaticNpcDef> Testimony() => _template.StaticNpcs.ToDictionary(
         n => n.NpcId,
         n => StaticDialogueLoader.Parse(File.ReadAllText(Path.Combine(RepoPaths.Root, "game", "content", "investigation", "npcs", n.NpcId + ".json"))));
