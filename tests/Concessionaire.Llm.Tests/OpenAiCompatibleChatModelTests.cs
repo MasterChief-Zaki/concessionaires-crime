@@ -193,6 +193,10 @@ public class OpenAiCompatibleChatModelTests
     [InlineData(KeySource.Session, "https://example.invalid/v1")]
     [InlineData(KeySource.Session, "https://openrouter.ai.example.invalid/api/v1")]
     [InlineData(KeySource.Session, "http://openrouter.ai/api/v1")]
+    [InlineData(KeySource.Session, "https://u@openrouter.ai/api/v1")]
+    [InlineData(KeySource.Session, "https://openrouter.ai@example.invalid/v1")]
+    [InlineData(KeySource.Session, "https://openrouter.ai:8443/api/v1")]
+    [InlineData(KeySource.Stored, "https://openrouter.ai./api/v1")]
     public async Task RefusesToSendAStoredKeyToAnotherHost(KeySource source, string baseUrl)
     {
         var handler = new FakeHandler(() => Json(HttpStatusCode.OK, TextResponse));
