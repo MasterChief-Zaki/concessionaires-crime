@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Concessionaire.Game.Characters;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Investigation;
 using Concessionaire.Game.Prologue;
@@ -27,6 +28,8 @@ namespace Concessionaire.Game.Debug;
 /// while they answer the first question, and the conversation left. <c>--player-view</c> keeps the player's own camera.</item>
 /// <item><c>group</c> (with <c>--scene=res://scenes/prologue/prologue.tscn</c>): Nadia walks to the prologue group with
 /// the most of the party in it and listens until it is heard out (at most 40 s).</item>
+/// <item><c>cast</c> (with any scene that has actors, e.g. <c>--scene=res://scenes/prologue/discovery.tscn</c>): a still
+/// camera on each character in turn, two seconds on their face, for checking them in that scene. No input.</item>
 /// </list>
 /// Everything is real input: walking and looking hold the <c>move_*</c> and <c>look_*</c> actions with eased stick
 /// values (no teleports), and keys and typed characters go through <see cref="Input.ParseInputEvent"/>, a character at
@@ -125,6 +128,9 @@ public partial class DemoReelDriver : Node
                     break;
                 case "group":
                     await Group();
+                    break;
+                case "cast":
+                    await Cast();
                     break;
                 default:
                     throw new DemoFailure($"unknown segment '{_segment}'");
@@ -422,6 +428,30 @@ public partial class DemoReelDriver : Node
     }
 
     // ---------------------------------------------------------------- the prologue
+
+    /// <summary>Each character in the scene in turn, face on, from 1.6 m.</summary>
+    private async Task Cast()
+    {
+        await Seconds(4.0);
+        var actors = GetTree().Root.FindChildren("*", recursive: true, owned: false).OfType<CharacterActor>().Where(a => a.Loaded).ToList();
+        if (actors.Count == 0)
+        {
+            throw new DemoFailure("no characters in the scene");
+        }
+
+        var camera = new Camera3D { Name = "DemoCast", Fov = 40 };
+        GetTree().CurrentScene.AddChild(camera);
+        camera.MakeCurrent();
+        foreach (var actor in actors)
+        {
+            var eye = actor.EyePoint;
+            var facing = -actor.GlobalBasis.Z with { Y = 0 };
+            camera.GlobalPosition = eye + (facing.Normalized() * 1.6f) + (Vector3.Down * 0.1f);
+            camera.LookAt(eye + (Vector3.Down * 0.25f), Vector3.Up);
+            GD.Print($"[demo] MARK cast {actor.CharacterId} seated={actor.Seated} at {actor.GlobalPosition}");
+            await Seconds(2.0);
+        }
+    }
 
     /// <summary>One prologue group talking, the party among them acting their lines.</summary>
     private async Task Group()
