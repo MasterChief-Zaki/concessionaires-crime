@@ -217,6 +217,16 @@ The tests (xUnit) live in `tests/Concessionaire.Core.Tests` and `tests/Concessio
 dotnet test tests/Concessionaire.Llm.Tests
 ```
 
+GitHub Actions runs the same three checks on every push to `main` and every pull request (`.github/workflows/ci.yml`).
+
+To run them before every push on your own machine, turn on the repository's pre-push hook once per clone:
+
+```sh
+git config core.hooksPath tools/hooks
+```
+
+The hook also refuses a push if a commit message contains an attribution line (`Co-Authored-By` or `Generated with`).
+
 ## 6. Command-line flags and headless runs
 
 Arguments after `--` are passed to the game. They are for developers and are read by the debug capture tool and the smoke check:
