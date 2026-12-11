@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Concessionaire.Core.Agents;
 using Concessionaire.Core.Case;
 using Concessionaire.Core.Prologue;
+using Concessionaire.Core.Tutorial;
 using Concessionaire.Game.Prologue;
 using Godot;
 
@@ -19,7 +20,12 @@ namespace Concessionaire.Game.Core;
 /// <para>
 /// Debug builds only: <c>--case=PATH</c> loads a saved case JSON as a Ready job, with no
 /// network, so automated (and headless) runs can play past the topic screen. That case stays
-/// for the whole run: returning to the menu does not cancel it.
+/// for the whole run: returning to the menu does not cancel it. <c>--tutorial</c> loads the
+/// offline tutorial the same way.
+/// </para>
+/// <para>
+/// The tutorial (<see cref="StartTutorial"/>) is a Ready job too, with its <see cref="Tutorial"/>
+/// alongside: the investigation plays it offline, with no model.
 /// </para>
 /// </summary>
 public partial class CaseGenerationService : Node
@@ -55,7 +61,10 @@ public partial class CaseGenerationService : Node
     /// <summary>Where the finished case was saved, if it was.</summary>
     public string? SavedPath { get; private set; }
 
-    /// <summary>True when the case came from <c>--case=</c> rather than the model.</summary>
+    /// <summary>The offline tutorial, when <see cref="ActiveCase"/> is its case; otherwise null.</summary>
+    public TutorialCase? Tutorial { get; private set; }
+
+    /// <summary>True when the case came from <c>--case=</c> (or <c>--tutorial</c>) rather than the player's choice.</summary>
     public bool IsDebugCase { get; private set; }
 
     /// <summary>
@@ -90,6 +99,11 @@ public partial class CaseGenerationService : Node
         if (OS.IsDebugBuild() && DebugCasePath() is { } path)
         {
             LoadDebugCase(path);
+        }
+        else if (OS.IsDebugBuild() && Array.IndexOf(OS.GetCmdlineUserArgs(), "--tutorial") >= 0)
+        {
+            // Deferred, so a debug capture's --locale is applied first.
+            Callable.From(LoadDebugTutorial).CallDeferred();
         }
     }
 
@@ -156,6 +170,21 @@ public partial class CaseGenerationService : Node
         _reported = job.State;
         GD.Print($"[cases] generating a {request.Locale} case with {description}");
         return true;
+    }
+
+    /// <summary>
+    /// Cancels any earlier job and makes the offline tutorial, in the current language, the case to play: it is
+    /// Ready at once and needs no model or network. Throws <see cref="CaseGenerationException"/> if the tutorial's
+    /// content does not hold together.
+    /// </summary>
+    public void StartTutorial(string? investigatorName = null)
+    {
+        var tutorial = TutorialCaseLoader.Load(SettingsService.Instance.CurrentLocale.Code, investigatorName);
+        Cancel(force: true);
+        Memory.Clear();
+        Replace(GenerationJob.Completed(tutorial.Case), null, debug: false);
+        Tutorial = tutorial;
+        GD.Print($"[cases] tutorial loaded ({tutorial.Case.Locale})");
     }
 
     /// <summary>Abandons the current case (the player left for the menu). A <c>--case=</c> debug case is kept.</summary>
@@ -227,6 +256,7 @@ public partial class CaseGenerationService : Node
     {
         Job = job;
         Model = model;
+        Tutorial = null;
         IsDebugCase = debug;
         LastStage = null;
         SavedPath = null;
@@ -271,6 +301,21 @@ public partial class CaseGenerationService : Node
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or ArgumentException)
         {
             GD.PushError($"[cases] --case={path} could not be loaded: {exception.Message}");
+        }
+    }
+
+    /// <summary>TEST TOOL: <c>--tutorial</c>. Kept like a <c>--case=</c> case: arriving at the menu does not cancel it.</summary>
+    private void LoadDebugTutorial()
+    {
+        try
+        {
+            StartTutorial();
+            IsDebugCase = true;
+        }
+        catch (Exception exception) when (exception is CaseGenerationException or InvalidOperationException or System.Text.Json.JsonException)
+        {
+            var problems = exception is CaseGenerationException g ? " " + string.Join("; ", g.Problems) : string.Empty;
+            GD.PushError($"[cases] --tutorial could not be loaded: {exception.Message}{problems}");
         }
     }
 

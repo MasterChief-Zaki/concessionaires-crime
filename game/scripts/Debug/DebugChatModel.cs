@@ -1,0 +1,47 @@
+using System;
+using System.Linq;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using Concessionaire.Core.Agents;
+
+namespace Concessionaire.Game.Debug;
+
+/// <summary>
+/// TEST TOOL (debug builds, <c>--case=</c> runs only): a model that needs no network, so a saved case can be
+/// played through without one. The agents get the <see cref="ScriptedChatModel"/>'s placeholder turns; every
+/// puzzle answer is judged correct and every accusation's reasoning sound, with placeholder feedback. Never used
+/// for a real run: there is no offline mode.
+/// </summary>
+public sealed class DebugChatModel : IChatModel
+{
+    private const string VerdictTool = "submit_verdict";
+    private const string AccusationTool = "submit_accusation_verdict";
+
+    private readonly ScriptedChatModel _agents = new();
+    private long _calls;
+
+    public Task<ChatResult> CompleteAsync(ChatRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (request.Tools.Any(t => t.Name == VerdictTool))
+        {
+            return Call(VerdictTool, new { kind = "correct", feedback = "[PLACEHOLDER debug verdict]", hint = (string?)null });
+        }
+
+        if (request.Tools.Any(t => t.Name == AccusationTool))
+        {
+            return Call(AccusationTool, new { reasoningSound = true, feedback = "[PLACEHOLDER debug verdict]" });
+        }
+
+        return _agents.CompleteAsync(request, cancellationToken);
+    }
+
+    private Task<ChatResult> Call(string tool, object arguments)
+    {
+        var id = "debug-" + Interlocked.Increment(ref _calls).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var message = new ChatMessage(ChatRole.Assistant, null, [new ToolCall(id, tool, JsonSerializer.Serialize(arguments))]);
+        return Task.FromResult(new ChatResult(message, ChatUsage.None, StopReason.ToolCalls));
+    }
+}
