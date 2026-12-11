@@ -195,7 +195,8 @@ public partial class InvestigationScene : Node3D
             var delay = DebugArg("model-delay") is { } d && double.TryParse(d, System.Globalization.CultureInfo.InvariantCulture, out var seconds)
                 ? TimeSpan.FromSeconds(seconds)
                 : TimeSpan.Zero;
-            return new DebugChatModel { Delay = delay };
+            var fail = OS.GetCmdlineUserArgs().Contains("--model-fail");
+            return new DebugChatModel { Delay = delay, FailVerdicts = fail };
         }
 
         var (network, description) = AgentModels.CreateNetwork();

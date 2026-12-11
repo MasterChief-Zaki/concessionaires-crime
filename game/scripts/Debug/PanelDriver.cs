@@ -16,9 +16,10 @@ namespace Concessionaire.Game.Debug;
 /// keeps "Solved" up.</item>
 /// <item><c>--open=talk:nawal</c> starts a conversation; <c>--ask=0,1</c> asks the menu's
 /// questions by position; <c>--say="first|second"</c> says each line, waiting for each reply
-/// but the last.</item>
+/// but the last; <c>--reopen</c> leaves the conversation straight after and comes back.</item>
 /// </list>
-/// Pair with <c>--model-delay=SECONDS</c> on a <c>--case=</c> run to catch the waiting states.
+/// Pair with <c>--model-delay=SECONDS</c> on a <c>--case=</c> run to catch the waiting states, or
+/// <c>--model-fail</c> to have every puzzle verdict fail.
 /// </summary>
 public partial class PanelDriver : Node
 {
@@ -65,7 +66,7 @@ public partial class PanelDriver : Node
         }
         else if (parts[0] == "talk")
         {
-            await DriveTalk(parts[1], Arg("ask"), Split(Arg("say")));
+            await DriveTalk(parts[1], Arg("ask"), Split(Arg("say")), Flag("reopen"));
         }
     }
 
@@ -99,7 +100,7 @@ public partial class PanelDriver : Node
         }
     }
 
-    private async Task DriveTalk(string npcId, string? asks, string[] lines)
+    private async Task DriveTalk(string npcId, string? asks, string[] lines, bool reopen)
     {
         _scene.OpenConversation(npcId);
         var panel = _scene.ConversationPanel;
@@ -119,6 +120,16 @@ public partial class PanelDriver : Node
             {
                 await Until(() => !panel.DebugAwaiting);
             }
+        }
+
+        if (reopen)
+        {
+            await Wait(0.6);
+            GD.Print($"[panel-driver] left {npcId} while awaited: {panel.DebugAwaiting}");
+            panel.Close();
+            await Wait(0.6);
+            _scene.OpenConversation(npcId);
+            GD.Print($"[panel-driver] came back to {npcId}");
         }
     }
 

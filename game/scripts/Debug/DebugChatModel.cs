@@ -24,6 +24,9 @@ public sealed class DebugChatModel : IChatModel
     /// <summary>How long each call takes, off the main thread (<c>--model-delay=</c>), to show the waiting states.</summary>
     public TimeSpan Delay { get; init; }
 
+    /// <summary>Every puzzle verdict fails as a model error would (<c>--model-fail</c>), to show the judge-failed state.</summary>
+    public bool FailVerdicts { get; init; }
+
     public async Task<ChatResult> CompleteAsync(ChatRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -40,6 +43,11 @@ public sealed class DebugChatModel : IChatModel
         cancellationToken.ThrowIfCancellationRequested();
         if (request.Tools.Any(t => t.Name == VerdictTool))
         {
+            if (FailVerdicts)
+            {
+                throw new ChatModelException("[PLACEHOLDER debug judge failure]");
+            }
+
             return Call(VerdictTool, new { kind = "correct", feedback = "[PLACEHOLDER debug verdict]", hint = (string?)null });
         }
 
