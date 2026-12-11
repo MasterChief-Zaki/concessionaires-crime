@@ -45,6 +45,9 @@
 .PARAMETER GifLength
     Length of the GIF loop in seconds.
 
+.PARAMETER SkipImport
+    Skip the headless asset import, for a project already imported (for example by a separate headless run).
+
 .PARAMETER ReuseTake
     With clip: re-encode the last demo take in build/media-capture/ instead of recording a new one, to try another
     cut. The defaults cut the walk to the first clue, the Examine close-up, the cards, typing and the first hint
@@ -64,7 +67,8 @@ param(
     [double]$ClipLength = 26,
     [double]$GifStart = 4.5,
     [double]$GifLength = 8,
-    [switch]$ReuseTake
+    [switch]$ReuseTake,
+    [switch]$SkipImport
 )
 
 $ErrorActionPreference = 'Stop'
@@ -170,8 +174,10 @@ Remove-Item Env:CONCESSIONAIRE_API_KEY -ErrorAction SilentlyContinue
 Write-Step 'Building and importing'
 & dotnet build (Join-Path $Repo 'Concessionaire.sln') --nologo -v q
 if ($LASTEXITCODE -ne 0) { Stop-Capture 'dotnet build failed.' }
-$code = Invoke-Godot @('--headless', '--import') @() (Join-Path $Scratch 'import.log')
-if ($code -ne 0) { Stop-Capture "the import failed (exit $code)." }
+if (-not $SkipImport) {
+    $code = Invoke-Godot @('--headless', '--import') @() (Join-Path $Scratch 'import.log')
+    if ($code -ne 0) { Stop-Capture "the import failed (exit $code)." }
+}
 
 if ($Selected -contains 'menu') {
     Write-Step 'Main menu, English and Arabic'
