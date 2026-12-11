@@ -10,10 +10,12 @@
   // The same waits as the budget set: 30 seconds for the suspects, 40 for the judge. Free
   // models can be slower; if calls often time out, raise these.
   "timeoutSeconds": 30,
-  "maxTokens": 800,
+  // More tokens than the paid set: these free models think before they answer, and the thinking
+  // counts against maxTokens. At 800 a suspect's reply can be cut off and the turn passes.
+  "maxTokens": 2400,
   "roles": {
     "generation": { "maxTokens": 16000, "timeoutSeconds": 180 },
-    "judge": { "maxTokens": 1500, "timeoutSeconds": 40 },
+    "judge": { "maxTokens": 3000, "timeoutSeconds": 40 },
     "probe": { "timeoutSeconds": 30, "maxTokens": 16 }
   },
   "openRouter": {
