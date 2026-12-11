@@ -47,7 +47,7 @@ Not built yet:
 ## Features
 
 - First-person exploration of Metwally's two-floor villa in Zamalek, lit by lamps and window light, with scanned marble, brass, terrazzo and plaster.
-- A prologue in which you overhear the party's conversations table by table, as Nadia the waitress.
+- A prologue in which you overhear the party's conversations table by table, as Nadia the waitress, in a hall full of guests.
 - Any topic, turned into a case with puzzles ordered from foundations to the deepest ideas.
 - Clue props shown in a close-up before their puzzle, so you can study them.
 - Free-text answers judged by meaning, with unlimited tries and hints that get more direct each time.
@@ -57,6 +57,7 @@ Not built yet:
 - English (`en_GB`), Egyptian Arabic (`ar_EG`, right to left, Eastern Arabic numerals) and French (`fr`), switchable in game.
 - An offline Tutorial case on "Game Development" that needs no model, no API key and no network.
 - Keyboard and mouse, or a gamepad.
+- Windows, and Linux (x86_64) as an experimental build; the first packaged Linux release will be v0.4.0.
 
 ## Quick start
 
