@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Concessionaire.Core.Seam;
 
 namespace Concessionaire.Core.Investigation;
@@ -17,9 +18,12 @@ public enum TranscriptKind
 
     /// <summary>The speaker let the turn pass without a word.</summary>
     Silence,
+
+    /// <summary>The player left before the speaker could answer: a note kept locally, never said on the seam.</summary>
+    Unanswered,
 }
 
-/// <summary>One line of a conversation as the player reads it. <see cref="Text"/> is empty for a silence.</summary>
+/// <summary>One line of a conversation as the player reads it. <see cref="Text"/> is empty for a silence or an unanswered line.</summary>
 public sealed record TranscriptLine(string SpeakerId, TranscriptKind Kind, string Text);
 
 /// <summary>
@@ -59,6 +63,18 @@ public sealed class ConversationTranscript
 
     /// <summary>Stops waiting on <paramref name="agentId"/> without a line, as when its thought was dropped.</summary>
     public void Release(string agentId) => _awaiting.Remove(agentId);
+
+    /// <summary>
+    /// The player has left with replies still awaited: each awaited agent gets an <see cref="TranscriptKind.Unanswered"/>
+    /// line, so no question stands unanswered, and nothing is awaited any more. Returns the lines added.
+    /// </summary>
+    public IReadOnlyList<TranscriptLine> LeaveUnanswered()
+    {
+        var added = _awaiting.Select(id => new TranscriptLine(id, TranscriptKind.Unanswered, string.Empty)).ToList();
+        _lines.AddRange(added);
+        _awaiting.Clear();
+        return added;
+    }
 
     /// <summary>
     /// Adds a committed message as a line, and stops waiting on its speaker. Returns the line, or null for an

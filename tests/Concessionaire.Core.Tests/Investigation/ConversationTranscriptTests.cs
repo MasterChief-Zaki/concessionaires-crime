@@ -70,6 +70,21 @@ public sealed class ConversationTranscriptTests
         Assert.Empty(transcript.Lines);
     }
 
+    [Fact]
+    public void Leaving_before_a_reply_leaves_a_line_for_each_awaited_agent()
+    {
+        var transcript = new ConversationTranscript(id => id);
+        transcript.Add(Message(1, "player", "gamal", new MessagePayload.Say("Where were you?", "en_GB")));
+        transcript.Expect("gamal");
+
+        var lines = transcript.LeaveUnanswered();
+
+        Assert.Equal([new TranscriptLine("gamal", TranscriptKind.Unanswered, string.Empty)], lines);
+        Assert.Equal(TranscriptKind.Unanswered, transcript.Lines[^1].Kind);
+        Assert.Empty(transcript.Awaiting);
+        Assert.Empty(transcript.LeaveUnanswered());
+    }
+
     private static ConversationMessage Message(long sequence, string sender, string? to, MessagePayload payload) =>
         new(sequence, new SendCommand(Guid.NewGuid(), Conversation, sender, to, payload));
 }
