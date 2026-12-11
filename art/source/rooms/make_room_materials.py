@@ -41,7 +41,7 @@ SPEC: dict[str, dict] = {
     "M_Wood": dict(albedo="wood_dark_diff.jpg", normal="wood_nor.jpg", rough_tex="wood_rough.jpg", rough=1.0),
     "M_WoodWarm": dict(albedo="wood_warm_diff.jpg", normal="wood_nor.jpg", nstrength=0.6, rough=0.38),
     "M_Parquet": dict(albedo="parquet_diff.jpg", color=(0.62, 0.5, 0.42), normal="parquet_nor.jpg", rough=0.88),
-    "M_Terrazzo": dict(albedo="terrazzo_diff.jpg", normal="terrazzo_nor.jpg", nstrength=0.45,
+    "M_Terrazzo": dict(albedo="terrazzo_diff.jpg", normal="terrazzo_nor.jpg", nstrength=0.3,
                        rough_tex="terrazzo_rough.jpg", rough=1.0),
     "M_PlasterWorn": dict(albedo="plaster_worn_diff.jpg", color=(0.95, 0.88, 0.72), normal="plaster_worn_nor.jpg",
                           nstrength=0.45, rough=0.9),

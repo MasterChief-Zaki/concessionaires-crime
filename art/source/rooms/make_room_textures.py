@@ -209,6 +209,8 @@ def terrazzo() -> None:
     """Antique terrazzo for the service lobby floor: cream ground and brown chips, as in Cairo service rooms
     of the period. The scan is warmed a little towards the villa's cream."""
     src = load(acg("Terrazzo008", "Color"), 2048)
+    ground = np.median(src.reshape(-1, 3), axis=0)
+    src = ground + (src - ground) * 0.7
     save(np.clip(src * np.array([1.0, 0.97, 0.9]), 0, 1), "terrazzo_diff.jpg")
     save(load(acg("Terrazzo008", "NormalGL"), 1024), "terrazzo_nor.jpg", normal=True)
     save(load(acg("Terrazzo008", "Roughness"), 1024), "terrazzo_rough.jpg")
@@ -219,7 +221,7 @@ def plaster_worn(plaster: np.ndarray) -> None:
     cracked-plaster scan's light and shade (its colour is not used), and that scan's relief."""
     craze = load(ph("worn_cracked_plaster", "diff"), 2048).mean(axis=2)
     craze = (craze - craze.mean()) / (craze.std() + 1e-6)
-    shade = np.clip(1.0 + craze * 0.07, 0.8, 1.08)[..., None]
+    shade = np.clip(1.0 + craze * 0.035, 0.9, 1.04)[..., None]
     save(np.clip(plaster * shade, 0, 1), "plaster_worn_diff.jpg")
     save(load(ph("worn_cracked_plaster", "nor_gl"), 1024), "plaster_worn_nor.jpg", normal=True)
 
