@@ -1,0 +1,21 @@
+{
+  // OPTIONAL: OpenRouter free models only. Free models are limited to 20 requests a minute and
+  // 50 requests a day (1000 a day once you have bought at least 10 credits in total). A case
+  // needs roughly 270 to 420 requests, so this is for trying the game, not for finishing a case.
+  // Quality and uptime vary. Copy to llm.json. Never put an API key in this file.
+  "provider": "openrouter",
+  // List only ids ending in ":free". A paid fallback would bill you silently.
+  "model": "meta/muse-ember-1.1:free",
+  "fallbackModels": ["nvidia/nemotron-3.5-super-vl:free"],
+  "timeoutSeconds": 60,
+  "maxTokens": 800,
+  "roles": {
+    "generation": { "maxTokens": 16000, "timeoutSeconds": 180 },
+    "judge": { "maxTokens": 1500, "timeoutSeconds": 60 },
+    "probe": { "timeoutSeconds": 30, "maxTokens": 16 }
+  },
+  "openRouter": {
+    // Must be "allow": most free providers may collect prompts, so "deny" leaves almost none.
+    "dataCollection": "allow"
+  }
+}

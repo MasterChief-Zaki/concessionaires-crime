@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using Xunit;
 
 namespace Concessionaire.Llm.Tests;
@@ -184,6 +186,66 @@ public class LlmOptionsTests
 
         Assert.Equal("minimal", o.ForRole(LlmRole.Probe).ReasoningEffort);
         Assert.Equal("low", o.ForRole(LlmRole.Agents).ReasoningEffort);
+    }
+
+    [Fact]
+    public void ShippedTemplatesLoadAndHoldNoKey()
+    {
+        var folder = TemplateFolder();
+        var files = Directory.GetFiles(folder, "llm*.example.json");
+        Assert.True(files.Length >= 3, "expected the generic, OpenRouter and free templates");
+        foreach (var file in files)
+        {
+            var text = File.ReadAllText(file);
+            Assert.DoesNotContain("sk-or-", text);
+            Assert.DoesNotContain("\"apiKey\"", text, StringComparison.OrdinalIgnoreCase);
+            var options = LlmOptions.Load(text, _ => null);
+            Assert.NotNull(options);
+        }
+    }
+
+    [Fact]
+    public void FreeTemplateListsOnlyFreeModelsAndAllowsDataCollection()
+    {
+        var options = LoadTemplate("llm.openrouter-free.example.json");
+
+        Assert.True(options.IsOpenRouter);
+        Assert.Equal("allow", options.DataCollection);
+        foreach (var role in Enum.GetValues<LlmRole>())
+        {
+            var forRole = options.ForRole(role);
+            Assert.All(forRole.FallbackModels.Prepend(forRole.Model), id => Assert.EndsWith(":free", id, StringComparison.Ordinal));
+        }
+    }
+
+    [Fact]
+    public void OpenRouterTemplateUsesTheBudgetModelAndDeniesDataCollection()
+    {
+        var options = LoadTemplate("llm.openrouter.example.json");
+
+        Assert.Equal("openai/gpt-6-luna", options.Model);
+        Assert.Equal("deny", options.DataCollection);
+        Assert.Equal(16000, options.ForRole(LlmRole.Generation).MaxTokens);
+        Assert.Equal(TimeSpan.FromSeconds(180), options.ForRole(LlmRole.Generation).Timeout);
+        Assert.Equal("minimal", options.ForRole(LlmRole.Probe).ReasoningEffort);
+        Assert.Null(options.Temperature);
+    }
+
+    private static LlmOptions LoadTemplate(string name) =>
+        LlmOptions.Load(File.ReadAllText(Path.Combine(TemplateFolder(), name)), _ => null);
+
+    private static string TemplateFolder()
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        {
+            var candidate = Path.Combine(directory.FullName, "src", "Concessionaire.Llm");
+            if (File.Exists(Path.Combine(candidate, "llm.example.json")))
+            {
+                return candidate;
+            }
+        }
+
+        throw new DirectoryNotFoundException("src/Concessionaire.Llm was not found above the test output.");
     }
 
     [Theory]
