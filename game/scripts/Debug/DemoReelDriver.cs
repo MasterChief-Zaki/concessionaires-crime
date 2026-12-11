@@ -24,7 +24,7 @@ namespace Concessionaire.Game.Debug;
 /// clue, its puzzle answered by typing, a question put to a suspect, the evidence board, the accusation and the debrief.</item>
 /// <item><c>answer</c> (with <c>--scene=res://scenes/investigation/investigation.tscn --tutorial</c>, and
 /// <c>--npc=ID</c>, default <c>samir</c>): a walk up to a suspect, then a close camera on their face beside the panel
-/// while they answer the first question, and the conversation left.</item>
+/// while they answer the first question, and the conversation left. <c>--player-view</c> keeps the player's own camera.</item>
 /// <item><c>group</c> (with <c>--scene=res://scenes/prologue/prologue.tscn</c>): Nadia walks to the prologue group with
 /// the most of the party in it and listens until it is heard out (at most 40 s).</item>
 /// </list>
@@ -386,7 +386,8 @@ public partial class DemoReelDriver : Node
         await Press(Godot.Key.E);
         await WaitFor(() => scene.ConversationPanel.OpenNpc == npcId, 5, $"E did not start talking to {npcId}");
 
-        // Close on the face, on the side of the screen the panel leaves free.
+        // Close on the face, on the side of the screen the panel leaves free (or as the player sees it).
+        var playerView = OS.GetCmdlineUserArgs().Contains("--player-view");
         var eye = actor.EyePoint;
         var toward = scene.Player.Camera.GlobalPosition - eye;
         toward.Y = 0;
@@ -397,8 +398,14 @@ public partial class DemoReelDriver : Node
         var right = toward.Cross(Vector3.Up).Normalized();
         var side = SettingsService.Instance.CurrentLocale.IsRightToLeft ? -1f : 1f;
         close.LookAt(eye + (right * 0.3f * side), Vector3.Up);
-        close.MakeCurrent();
-        actor.LookAt(close);
+        if (!playerView)
+        {
+            close.MakeCurrent();
+            actor.LookAt(close);
+        }
+
+        var cam = GetViewport().GetCamera3D();
+        GD.Print($"[demo] face at {cam.UnprojectPosition(actor.EyePoint)} of {GetViewport().GetVisibleRect().Size}, card {scene.ConversationPanel.CardRect}");
         GD.Print("[demo] MARK talk_open");
         await Seconds(2.0);
         var before = heard.Count(h => h == npcId);
