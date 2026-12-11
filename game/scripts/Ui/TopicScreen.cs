@@ -182,7 +182,10 @@ public partial class TopicScreen : Control
             _freeWarningShown = true;
             var locale = SettingsService.Instance.CurrentLocale;
             _card.SetBusy(false);
-            _card.ShowStatusText(Tr("ui.topic.free_requests_left").Replace("{0}", NumberFormat.Integer(freeLeft, locale), StringComparison.Ordinal), TopicCard.StatusKind.Working);
+            var warning = Tr("ui.topic.free_requests_left")
+                .Replace("{0}", NumberFormat.Integer(freeLeft, locale), StringComparison.Ordinal)
+                .Replace("{1}", NumberFormat.Integer(OpenRouterAccount.RequestsPerCase, locale), StringComparison.Ordinal);
+            _card.ShowStatusText(warning, TopicCard.StatusKind.Error);
             _card.FocusBegin();
             return;
         }
