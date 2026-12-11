@@ -17,8 +17,9 @@ public sealed record GroupProgress(string GroupId, int Heard, int Required)
 /// <summary>
 /// Runs the prologue's reception. Each conversation group speaks its required beats with
 /// chatter between them, then, after a pause, repeats only the beats the player missed, so
-/// a beat can never be lost for good. A beat counts as heard only if the player's hearing was
-/// on that group for the whole line. When every group is heard, the stair gate opens.
+/// a beat can never be lost for good. A beat counts as heard once the player's hearing was on
+/// that group for <see cref="HeardFraction"/> of the line; a step out of the zone shorter than
+/// <see cref="HearingGraceSeconds"/> is forgiven. When every group is heard, the stair gate opens.
 /// <para>
 /// Every line is a <see cref="MessagePayload.Say"/> committed to the group's own
 /// <see cref="ConversationSeam"/>, built by an <see cref="IPrologueSeams"/>; the director
@@ -36,6 +37,12 @@ public sealed class PrologueDirector : ISayBeat
 {
     /// <summary>Participant ID of the director's silent listener on every seam.</summary>
     public const string ListenerId = "prologue:director";
+
+    /// <summary>Share of a beat the player must hear for it to count.</summary>
+    public const double HeardFraction = 0.8;
+
+    /// <summary>A step out of the zone this short, mid-line, still counts as hearing.</summary>
+    public const double HearingGraceSeconds = 0.6;
 
     private const double Epsilon = 1e-9;
 
@@ -134,6 +141,8 @@ public sealed class PrologueDirector : ISayBeat
             return;
         }
 
+        // Lines that ended before the step are settled with the hearing they had.
+        Settle();
         var previous = Focus;
         _zones.Add(run);
         OnFocusChanged(previous);
@@ -146,6 +155,7 @@ public sealed class PrologueDirector : ISayBeat
             return;
         }
 
+        Settle();
         var previous = Focus;
         _zones.Remove(run);
         OnFocusChanged(previous);
@@ -161,6 +171,15 @@ public sealed class PrologueDirector : ISayBeat
         }
 
         _ambient.Update(now);
+    }
+
+    /// <summary>Finishes every line that has ended by now, without starting new ones.</summary>
+    private void Settle()
+    {
+        foreach (var group in _groups)
+        {
+            group.Settle(_clock.Now);
+        }
     }
 
     public SayBeatStatus SayBeat(string speakerId, string lineId)
@@ -214,7 +233,7 @@ public sealed class PrologueDirector : ISayBeat
             return;
         }
 
-        previous?.LoseHearing();
+        previous?.LoseHearing(_clock.Now);
         focus?.GainHearing(_clock.Now);
     }
 
@@ -273,10 +292,59 @@ public sealed class PrologueDirector : ISayBeat
         }
     }
 
-    /// <summary>A line being said: what was committed, until when, and whether the player is hearing it.</summary>
+    /// <summary>A line being said: what was committed, until when, and how much of it the player has heard.</summary>
     private sealed record Spoken(LineSpec? Beat, ConversationMessage Message, string? LineId, double StartedAt, double EndsAt)
     {
-        public bool Heard { get; set; }
+        private double _heardSeconds;
+        private double? _hearingFrom;
+        private double? _lostAt;
+
+        /// <summary>Whether the player has already heard some of it (and so already has its subtitle).</summary>
+        public bool WasHeardBefore => _lostAt is not null || _heardSeconds > 0;
+
+        public void StartHearing(double at)
+        {
+            at = Clamp(at);
+            if (_lostAt is { } lost && at - lost <= HearingGraceSeconds + Epsilon)
+            {
+                _heardSeconds += at - lost;
+            }
+
+            _lostAt = null;
+            _hearingFrom = at;
+        }
+
+        public void StopHearing(double at)
+        {
+            if (_hearingFrom is not { } from)
+            {
+                return;
+            }
+
+            at = Clamp(at);
+            _heardSeconds += at - from;
+            _hearingFrom = null;
+            _lostAt = at;
+        }
+
+        /// <summary>Whether, at its end, enough of the line was heard to count.</summary>
+        public bool WasHeard()
+        {
+            var heard = _heardSeconds;
+            if (_hearingFrom is { } from)
+            {
+                heard += EndsAt - from;
+            }
+            else if (_lostAt is { } lost && EndsAt - lost <= HearingGraceSeconds + Epsilon)
+            {
+                // Stepped out just before the end: forgiven like any short step.
+                heard += EndsAt - lost;
+            }
+
+            return heard + Epsilon >= HeardFraction * (EndsAt - StartedAt);
+        }
+
+        private double Clamp(double at) => Math.Clamp(at, StartedAt, EndsAt);
     }
 
     private abstract class SeamRun
@@ -361,15 +429,10 @@ public sealed class PrologueDirector : ISayBeat
             {
                 if (_current is not null)
                 {
-                    if (now + Epsilon < _current.EndsAt)
+                    if (!Settle(now))
                     {
                         return;
                     }
-
-                    Finish(_current);
-                    _lastEnd = _current.EndsAt;
-                    _nextStart = Math.Max(_nextStart, _lastEnd + Director._content.Timing.LineGap);
-                    _current = null;
                 }
 
                 if (_cued.Count > 0)
@@ -412,20 +475,40 @@ public sealed class PrologueDirector : ISayBeat
             }
         }
 
-        public void LoseHearing()
+        /// <summary>Finishes the line being said if it has ended by <paramref name="now"/>; false while it goes on.</summary>
+        public bool Settle(double now)
         {
-            if (_current is not null)
+            if (_current is null)
             {
-                _current.Heard = false;
+                return true;
             }
+
+            if (now + Epsilon < _current.EndsAt)
+            {
+                return false;
+            }
+
+            var ended = _current;
+            _current = null;
+            _lastEnd = ended.EndsAt;
+            _nextStart = Math.Max(_nextStart, _lastEnd + Director._content.Timing.LineGap);
+            Finish(ended);
+            return true;
         }
+
+        public void LoseHearing(double now) => _current?.StopHearing(now);
 
         public void GainHearing(double now)
         {
-            // Catch the rest of a line already under way; it is shown but cannot count.
+            // Catch the rest of a line already under way: it counts if enough of it is left.
             if (_current is not null && now + Epsilon < _current.EndsAt)
             {
-                Director.Overhear(Overheard(_current));
+                var returning = _current.WasHeardBefore;
+                _current.StartHearing(now);
+                if (!returning)
+                {
+                    Director.Overhear(Overheard(_current));
+                }
             }
         }
 
@@ -472,10 +555,11 @@ public sealed class PrologueDirector : ISayBeat
 
         private void Spoke(ConversationMessage message, string? lineId, LineSpec? beat, double seconds, double at)
         {
-            _current = new Spoken(beat, message, lineId, at, at + seconds) { Heard = Director.Focus == this };
+            _current = new Spoken(beat, message, lineId, at, at + seconds);
             var line = Overheard(_current);
-            if (_current.Heard)
+            if (Director.Focus == this)
             {
+                _current.StartHearing(at);
                 Director.Overhear(line);
             }
 
@@ -500,7 +584,7 @@ public sealed class PrologueDirector : ISayBeat
 
         private void Finish(Spoken spoken)
         {
-            if (spoken.Beat is { } beat && spoken.Heard && _heard.Add(beat.LineId))
+            if (spoken.Beat is { } beat && spoken.WasHeard() && _heard.Add(beat.LineId))
             {
                 Director.OnBeatHeard(this, beat);
             }

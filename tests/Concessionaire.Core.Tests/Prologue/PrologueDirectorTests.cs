@@ -103,7 +103,7 @@ public class PrologueDirectorTests
     }
 
     [Fact]
-    public void LeavingTheZoneMidLineLosesTheBeat()
+    public void LeavingTheZoneForGoodMidLineLosesTheBeat()
     {
         var director = Create();
         director.PlayerEnteredZone("Z1");
@@ -115,7 +115,61 @@ public class PrologueDirectorTests
     }
 
     [Fact]
-    public void EnteringMidLineShowsTheRestButDoesNotCountIt()
+    public void AShortStepOutMidLineIsForgiven()
+    {
+        var director = Create();
+        director.PlayerEnteredZone("Z1");
+        RunTo(director, 1);
+        director.PlayerExitedZone("Z1");
+        RunTo(director, 1.5);
+        director.PlayerEnteredZone("Z1");
+        RunTo(director, 2.5);
+
+        Assert.Equal(["b1"], _heard.Select(h => h.Beat.LineId));
+        Assert.Single(_ears.Lines, l => l.LineId == "b1");
+    }
+
+    [Fact]
+    public void AStepOutLongerThanTheGraceCountsOnlyWhatWasHeard()
+    {
+        var director = Create();
+        director.PlayerEnteredZone("Z1");
+        RunTo(director, 0.5);
+        director.PlayerExitedZone("Z1");
+        RunTo(director, 1.25);
+        director.PlayerEnteredZone("Z1");
+        RunTo(director, 2.5);
+
+        // 0.5 s + 0.75 s of a 2 s line: under 80%.
+        Assert.Empty(_heard);
+    }
+
+    [Fact]
+    public void SteppingOutJustBeforeTheEndStillCounts()
+    {
+        var director = Create();
+        director.PlayerEnteredZone("Z1");
+        RunTo(director, 1.75);
+        director.PlayerExitedZone("Z1");
+        RunTo(director, 2.5);
+
+        Assert.Equal(["b1"], _heard.Select(h => h.Beat.LineId));
+    }
+
+    [Fact]
+    public void EnteringEarlyInALineCountsIt()
+    {
+        var director = Create();
+        RunTo(director, 0.25);
+        director.PlayerEnteredZone("Z1");
+        RunTo(director, 2.5);
+
+        // 1.75 s of a 2 s line: over 80%.
+        Assert.Equal(["b1"], _heard.Select(h => h.Beat.LineId));
+    }
+
+    [Fact]
+    public void EnteringLateInALineShowsTheRestButDoesNotCountIt()
     {
         var director = Create();
         RunTo(director, 1);
