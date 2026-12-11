@@ -5,9 +5,9 @@
 [resource]
 resource_name = "M_MilkGlass"
 shader = ExtResource("1_shader")
-shader_parameter/glow_color = Color(1.000, 0.720, 0.440, 1)
+shader_parameter/glow_color = Color(1.000, 0.800, 0.560, 1)
 shader_parameter/core_color = Color(1.000, 0.860, 0.620, 1)
-shader_parameter/energy = 0.850
+shader_parameter/energy = 1.600
 shader_parameter/bulb = Vector3(0.000, 0.211, 0.220)
 shader_parameter/radius = 0.093
 shader_parameter/core_size = 0.300

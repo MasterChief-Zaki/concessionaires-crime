@@ -9,16 +9,16 @@
 [resource]
 resource_name = "M_Wood"
 shader = ExtResource("1_shader")
-shader_parameter/tint = Color(0.600, 0.520, 0.470, 1)
+shader_parameter/tint = Color(0.720, 0.660, 0.630, 1)
 shader_parameter/albedo_tex = ExtResource("3_albedo")
 shader_parameter/normal_tex = ExtResource("4_normal")
 shader_parameter/normal_strength = 1.000
 shader_parameter/rough_tex = ExtResource("5_rough")
-shader_parameter/roughness = 1.000
+shader_parameter/roughness = 0.550
 shader_parameter/metallic = 0.000
 shader_parameter/uv_scale = Vector2(1.000, 1.000)
 shader_parameter/grime_tex = ExtResource("2_grime")
-shader_parameter/blotch = 0.250
+shader_parameter/blotch = 0.200
 shader_parameter/rough_variation = 0.150
 shader_parameter/skirting_dirt = 0.000
 shader_parameter/water_runs = 0.000

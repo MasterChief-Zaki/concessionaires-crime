@@ -7,13 +7,13 @@
 [resource]
 resource_name = "M_PaintedCeiling"
 shader = ExtResource("1_shader")
-shader_parameter/tint = Color(0.780, 0.740, 0.680, 1)
+shader_parameter/tint = Color(0.950, 0.920, 0.880, 1)
 shader_parameter/albedo_tex = ExtResource("3_albedo")
 shader_parameter/roughness = 0.700
 shader_parameter/metallic = 0.000
 shader_parameter/uv_scale = Vector2(1.000, 1.000)
 shader_parameter/grime_tex = ExtResource("2_grime")
-shader_parameter/blotch = 0.450
+shader_parameter/blotch = 0.250
 shader_parameter/rough_variation = 0.150
 shader_parameter/skirting_dirt = 0.000
 shader_parameter/water_runs = 0.000

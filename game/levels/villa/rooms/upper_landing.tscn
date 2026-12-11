@@ -40,65 +40,69 @@ DustMax = PackedVector3Array(-7.3000, 8.5000, -8.1000)
 
 [node name="Pendant_landing" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -8.5000, 7.5000, -7.8000)
-light_color = Color(1.000, 0.760, 0.500, 1)
-light_energy = 2.200
-light_size = 0.100
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 4.000
+light_size = 0.250
 light_volumetric_fog_energy = 0.60
-light_specular = 0.25
+light_specular = 0.90
 light_bake_mode = 1
 shadow_enabled = true
 shadow_bias = 0.04
 shadow_normal_bias = 1.5
 shadow_blur = 1.5
-omni_range = 6.000
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_shadow = 18.0
+distance_fade_length = 6.0
+omni_range = 9.000
 omni_attenuation = 1.20
 
 [node name="Sconce_corridor_1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -16.0000, 7.5000, -9.4800)
-light_color = Color(1.000, 0.760, 0.500, 1)
-light_energy = 0.600
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 1.100
 light_size = 0.050
 light_volumetric_fog_energy = 0.60
-light_specular = 0.25
+light_specular = 0.50
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 4.000
+omni_range = 5.500
 omni_attenuation = 1.20
 
 [node name="Sconce_corridor_2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -13.2000, 7.5000, -9.4800)
-light_color = Color(1.000, 0.760, 0.500, 1)
-light_energy = 0.600
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 1.100
 light_size = 0.050
 light_volumetric_fog_energy = 0.60
-light_specular = 0.25
+light_specular = 0.50
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 4.000
+omni_range = 5.500
 omni_attenuation = 1.20
 
 [node name="Sconce_corridor_3" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -10.8000, 7.5000, -9.4800)
-light_color = Color(1.000, 0.760, 0.500, 1)
-light_energy = 0.600
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 1.100
 light_size = 0.050
 light_volumetric_fog_energy = 0.60
-light_specular = 0.25
+light_specular = 0.50
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 4.000
+omni_range = 5.500
 omni_attenuation = 1.20
 
 [node name="Fill_corridor" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -13.7000, 8.4000, -8.8000)
-light_color = Color(1.000, 0.760, 0.500, 1)
-light_energy = 0.350
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 0.700
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 5.000
+omni_range = 8.000
 omni_attenuation = 1.20
 
 [node name="Storm_corridor" type="SpotLight3D" parent="Lights"]
@@ -107,7 +111,7 @@ light_color = Color(0.600, 0.700, 0.920, 1)
 light_energy = 3.000
 light_size = 0.050
 light_volumetric_fog_energy = 1.40
-light_specular = 0.25
+light_specular = 0.90
 light_bake_mode = 1
 shadow_enabled = false
 light_projector = ExtResource("tex_0")

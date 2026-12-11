@@ -737,7 +737,7 @@ class Room:
 
     def light(self, name: str, pos, kind: str = "omni", color=(1.0, 0.82, 0.62), energy: float = 1.0,
               rng: float = 5.0, shadow: bool = False, fwd=(0.0, 0.0, -1.0), angle: float = 40.0, size: float = 0.05,
-              fog: float = 0.6, specular: float = 0.25, projector: str | None = None,
+              fog: float = 0.6, specular: float = 0.9, projector: str | None = None,
               attenuation: float = 1.2) -> None:
         """projector: a texture in game/art/rooms/textures the light shines through (spots)."""
         self.lights.append(dict(name=name, pos=pos, kind=kind, color=color, energy=energy, range=rng, shadow=shadow,
@@ -867,6 +867,9 @@ class Room:
                      "light_bake_mode = 1", f"shadow_enabled = {'true' if L['shadow'] else 'false'}"]
             if L["shadow"]:
                 lines += ["shadow_bias = 0.04", "shadow_normal_bias = 1.5", "shadow_blur = 1.5"]
+                # Far shadows fade out first, so a room can afford several shadowed lamps.
+                lines += ["distance_fade_enabled = true", "distance_fade_begin = 40.0", "distance_fade_shadow = 18.0",
+                          "distance_fade_length = 6.0"]
             if L.get("projector"):
                 lines.append(f'light_projector = ExtResource("{tex_ids[L["projector"]]}")')
             if kind == "OmniLight3D":

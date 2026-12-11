@@ -25,7 +25,7 @@ GZ = L.UPPER_Z
 H = 3.4
 LND = L.room("upper_landing").rect
 COR = L.room("upper_corridor").rect
-WARM = (1.0, 0.76, 0.5)
+WARM = (1.0, 0.86, 0.68)  # warm white, as in the grand hall
 
 R = K.Room("upper_landing", "UpperLanding")
 
@@ -137,13 +137,13 @@ def furnish() -> None:
     rods.cylinder(((lx0 + lx1) / 2, 7.8, GZ + H - 0.08), ((lx0 + lx1) / 2, 7.8, GZ + 2.75), 0.01, "M_Iron", segs=6)
     rods.finish()
     R.slot("caged_pendant", ((lx0 + lx1) / 2, 7.8, GZ + 2.75), lamp=True, scale=0.85)
-    R.light("Pendant_landing", ((lx0 + lx1) / 2, 7.8, GZ + 2.1), energy=2.2, rng=6.0, shadow=True, color=WARM,
-            size=0.1)
+    R.light("Pendant_landing", ((lx0 + lx1) / 2, 7.8, GZ + 2.1), energy=4.0, rng=9.0, shadow=True, color=WARM,
+            size=0.25)
     for i, x in enumerate((-16.0, -13.2, -10.8)):
         p = Vector((x, cy1 - 0.02, GZ + 1.95))
         R.slot("milk_glass_sconce", p, fwd=(0, 1, 0), lamp=True)
-        R.light(f"Sconce_corridor_{i + 1}", p + Vector((0, -0.3, 0.15)), energy=0.6, rng=4.0, color=WARM)
-    R.light("Fill_corridor", (-13.7, 8.8, GZ + 3.0), energy=0.35, rng=5.0, color=WARM, specular=0.0, fog=0.0)
+        R.light(f"Sconce_corridor_{i + 1}", p + Vector((0, -0.3, 0.15)), energy=1.1, rng=5.5, color=WARM, specular=0.5)
+    R.light("Fill_corridor", (-13.7, 8.8, GZ + 3.0), energy=0.7, rng=8.0, color=WARM, specular=0.0, fog=0.0)
     R.light("Storm_corridor", (cx0 - 3.0, 8.8, GZ + 3.2), kind="spot", fwd=(1.0, 0.0, -0.4), angle=30, energy=3.0,
             rng=10.0, color=(0.6, 0.7, 0.92), fog=1.4, projector="rain_projector.png")
     R.probe("Probe_landing", (lx0, ly0, GZ), (lx1, ly1, GZ + H))
