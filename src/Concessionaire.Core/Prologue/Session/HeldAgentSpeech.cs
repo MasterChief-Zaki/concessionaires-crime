@@ -10,7 +10,8 @@ namespace Concessionaire.Core.Prologue.Session;
 /// <see cref="SeamRegistry"/>, except an agent's speech in a director-run group: the director
 /// paces those conversations, so the line is held until the agent's next speaking slot
 /// (<see cref="TakeHeld"/>), or handed over as a beat (<see cref="Claim"/>). One line is held
-/// per agent; a newer one replaces it, and the replaced line reads as rejected.
+/// per agent; a newer one replaces it, and the replaced line reads as rejected. A line longer
+/// than <see cref="PrologueLineLimit"/> allows is refused at once, so the agent hears why.
 /// </summary>
 public sealed class HeldAgentSpeech : ISeamSender
 {
@@ -35,9 +36,15 @@ public sealed class HeldAgentSpeech : ISeamSender
     public CommandResult Send(SendCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
-        if (command.Payload is not MessagePayload.Say || !_isPaced(command.ConversationId))
+        if (command.Payload is not MessagePayload.Say say || !_isPaced(command.ConversationId))
         {
             return _registry.Send(command);
+        }
+
+        if (PrologueLineLimit.Check(say.Text) is { } tooLong)
+        {
+            _settled[command.CommandId] = new CommandResult(CommandStatus.Rejected, Rejection: tooLong);
+            return _settled[command.CommandId];
         }
 
         if (_held.TryGetValue(command.SenderId, out var previous))

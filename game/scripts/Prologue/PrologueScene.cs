@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Concessionaire.Core.Agents;
 using Concessionaire.Core.Dialogue;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Prologue;
@@ -44,6 +45,9 @@ public partial class PrologueScene : Node3D
     public const string VillaHallScene = "res://levels/villa/rooms/grand_hall.tscn";
 
     public const string ContentPath = "res://content/prologue/prologue.json";
+
+    /// <summary>The agents' prologue profiles, one JSON file per agent, keyed by the speaker ID inside.</summary>
+    public const string AgentsDir = "res://content/prologue/agents";
 
     /// <summary>Static NPC dialogue, one JSON file per NPC, loaded when present.</summary>
     public const string DialogueDir = "res://content/dialogue";
@@ -125,7 +129,8 @@ public partial class PrologueScene : Node3D
             gate is null ? new MissingGate() : new StairGate(gate),
             model,
             LoadDialogue(),
-            message => GD.Print($"[prologue] {message}"))
+            message => GD.Print($"[prologue] {message}"),
+            profiles: LoadProfiles())
         {
             Locale = SettingsService.Instance.CurrentLocale.Code,
         };
@@ -228,6 +233,33 @@ public partial class PrologueScene : Node3D
         }
 
         return new GreyboxHall { Name = "GreyboxHall" };
+    }
+
+    /// <summary>Reads every agent profile under <see cref="AgentsDir"/>; a broken one is reported and skipped.</summary>
+    public static Dictionary<string, AgentProfile> LoadProfiles()
+    {
+        var profiles = new Dictionary<string, AgentProfile>(StringComparer.Ordinal);
+        if (!DirAccess.DirExistsAbsolute(AgentsDir))
+        {
+            return profiles;
+        }
+
+        foreach (var name in DirAccess.GetFilesAt(AgentsDir).Where(n => n.EndsWith(".json", StringComparison.Ordinal)))
+        {
+            var path = $"{AgentsDir}/{name}";
+            try
+            {
+                using var file = FileAccess.Open(path, FileAccess.ModeFlags.Read);
+                var profile = AgentProfile.FromJson(file.GetAsText());
+                profiles[profile.Id] = profile;
+            }
+            catch (Exception exception) when (exception is FormatException or System.Text.Json.JsonException)
+            {
+                GD.PushError($"{path}: {exception.Message}");
+            }
+        }
+
+        return profiles;
     }
 
     private static List<StaticNpcDef> LoadDialogue()

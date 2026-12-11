@@ -47,7 +47,7 @@ public static class AgentModels
         var (network, description) = CreateNetwork(role);
         return network is null
             ? (new ScriptedChatModel(), description)
-            : (new FallbackChatModel(network, new ScriptedChatModel()), description + ", offline fallback");
+            : (new FallbackChatModel(network, new ScriptedChatModel(), failed: LogFallback), description + ", offline fallback");
     }
 
     /// <summary>
@@ -182,6 +182,19 @@ public static class AgentModels
     /// the key the model sends, which prints masked.
     /// </summary>
     internal sealed record NetworkModel(IChatModel? Model, string Description, bool NoKey, LlmOptions? Options, ResolvedKey? Key);
+
+    private static void LogFallback(ChatModelException failure, bool gaveUp)
+    {
+        if (!gaveUp)
+        {
+            GD.Print($"[agents] the model failed ({failure.Kind}); this turn uses the scripted fallback.");
+            return;
+        }
+
+        var message = $"[agents] the model failed {failure.Kind} too often; the agents now use the scripted fallback for the rest of the run.";
+        GD.Print(message);
+        GD.PushWarning(message);
+    }
 
     private static void LogRetry(ChatModelException failure, int attempt, TimeSpan wait) =>
         GD.Print($"[agents] {failure.Kind} on attempt {attempt}/{RetryingChatModel.MaxAttempts}; trying again in {wait.TotalSeconds:0.#} s");
