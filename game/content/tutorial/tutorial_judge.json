@@ -491,9 +491,9 @@
         "id": "foreknowledge",
         "required": false,
         "terms": {
-          "en_GB": ["his card", "the card", "archive", "knew about", "knew of", "the meeting", "treasure", "under this house", "under the house"],
-          "ar_EG": ["الكارت", "كارت", "ارشيف", "كان عارف", "الميعاد", "الاجتماع", "الكنز", "تحت البيت"],
-          "fr": ["carte", "archive", "savait", "rendez-vous", "trésor", "sous la maison", "sous cette maison"]
+          "en_GB": ["his card", "the card", "archive", "knew about", "knew of", "the meeting", "treasure", "under this house", "under the house", "in this house"],
+          "ar_EG": ["الكارت", "كارت", "ارشيف", "كان عارف", "الميعاد", "الاجتماع", "الكنز", "تحت البيت", "في البيت ده"],
+          "fr": ["carte", "archive", "savait", "rendez-vous", "trésor", "sous la maison", "sous cette maison", "dans cette maison"]
         }
       },
       {
