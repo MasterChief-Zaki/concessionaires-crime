@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+albedo_color = Color(0.899, 0.899, 0.899, 1)
+resource_name = "FillerWoman_Bag"
+cull_mode = 2
+roughness = 0.35
+metallic_specular = 0.6
+anisotropy_enabled = true
+anisotropy = 0.6
+texture_filter = 5
