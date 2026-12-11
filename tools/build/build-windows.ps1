@@ -6,7 +6,8 @@
     Runs the lint, build and test gate, exports the "Windows Desktop" preset to
     build/windows/ConcessionairesCrime.exe (one exe with the game data embedded, plus the
     ConcessionairesCrime.console.exe wrapper), copies the player files (README.txt from
-    tools/build/player-readme.txt), refuses to package any model or speech settings or keys,
+    tools/build/player-readme.txt) and the llm templates, refuses to package any model or speech settings, key file or
+    OpenRouter key (it also scans the packed text and the built exe for "sk-or-v1-"),
     runs the release smoke check twice (each killed after 120 s), checks the folder holds
     exactly the expected files, then zips the folder to build/ConcessionairesCrime-<Version>-win64.zip with a .sha256 beside it.
 
@@ -37,10 +38,15 @@ Set-StrictMode -Version Latest
 $GodotVersion = '4.7.2.stable.mono'
 $TemplateUrl = 'https://github.com/godotengine/godot/releases/tag/4.7.2-stable'
 $ExeName = 'ConcessionairesCrime'
-$Forbidden = @('llm.json', 'speech.json', '*.key', '.env', '*.local.json', '*secret*')
+$Forbidden = @('llm.json', 'speech.json', '*.key', '.env', '*.local.json', '*secret*', 'openrouter_key.bin')
+$LlmTemplates = @('llm.example.json', 'llm.openrouter.example.json', 'llm.openrouter-free.example.json')
 $SmokeTimeoutMs = 120000
+$TextExtensions = @('.json', '.cs', '.cfg', '.csv', '.tscn', '.tres', '.gd', '.md', '.txt', '.import')
 $HowToPlayLink = 'For installation, see [setup.md](setup.md).'
 $HowToPlayLocal = 'For installation and connecting a model, see README.txt in this folder.'
+
+# Find-KeyLeak: refuses any OpenRouter key marker in the packed files or the build.
+. (Join-Path $PSScriptRoot 'KeyGuard.ps1')
 
 function Stop-Build([string]$Reason) {
     Write-Host "BUILD FAILED: $Reason" -ForegroundColor Red
@@ -56,7 +62,7 @@ function Find-Forbidden([string]$Root, [string[]]$SkipDirectories = @()) {
         Where-Object {
             $name = $_.Name
             $path = $_.FullName
-            ($Forbidden | Where-Object { $name -like $_ }) -and
+            (($Forbidden | Where-Object { $name -like $_ }) -or ($name -like '*.bin' -and $path -match '[\\/]user[\\/]')) -and
             -not ($SkipDirectories | Where-Object { $path.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) })
         }
 }
@@ -152,6 +158,11 @@ try {
         Stop-Build "Local settings or keys in game/ would be packed into the build: $($leaked.FullName -join ', ')."
     }
 
+    $leaked = @(Find-KeyLeak $GameDir $TextExtensions @((Join-Path $GameDir '.godot')))
+    if ($leaked.Count -gt 0) {
+        Stop-Build "An OpenRouter key (sk-or-v1-) is in game/ and would be packed into the build: $($leaked.FullName -join ', ')."
+    }
+
     # 3. Import and export.
     if (Test-Path -LiteralPath $OutDir) {
         Remove-Item -LiteralPath $OutDir -Recurse -Force
@@ -178,7 +189,9 @@ try {
 
     # 5. Player files.
     Write-Step 'Copying player files'
-    Copy-Item -LiteralPath (Join-Path $Repo 'src\Concessionaire.Llm\llm.example.json') -Destination $OutDir
+    foreach ($llmFile in $LlmTemplates) {
+        Copy-Item -LiteralPath (Join-Path $Repo "src\Concessionaire.Llm\$llmFile") -Destination $OutDir
+    }
     Copy-Item -LiteralPath (Join-Path $Repo 'LICENSE') -Destination $OutDir
     Copy-Item -LiteralPath (Join-Path $Repo 'game\art\ASSET_CREDITS.md') -Destination (Join-Path $OutDir 'CREDITS.md')
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'player-readme.txt') -Destination (Join-Path $OutDir 'README.txt')
@@ -199,6 +212,12 @@ try {
         Stop-Build "Settings or keys found in the build: $($leaked.FullName -join ', ')."
     }
 
+    # The exe holds the game data and the assemblies, and the folder the player files: no key may be in any of them.
+    $leaked = @(Find-KeyLeak $OutDir)
+    if ($leaked.Count -gt 0) {
+        Stop-Build "An OpenRouter key (sk-or-v1-) is in the build: $($leaked.FullName -join ', ')."
+    }
+
     # 7. Smoke runs.
     Write-Step 'Smoke check, headless'
     $smoke = Invoke-Smoke 'headless' $ConsolePath @('--headless', '--', '--smoke') -Capture
@@ -217,7 +236,7 @@ try {
     if ($leaked.Count -gt 0) {
         Stop-Build "Settings or keys found in the build: $($leaked.FullName -join ', ')."
     }
-    $expected = @("$ExeName.exe", "$ExeName.console.exe", 'llm.example.json', 'LICENSE', 'CREDITS.md', 'HOW-TO-PLAY.md', 'README.txt') +
+    $expected = @("$ExeName.exe", "$ExeName.console.exe") + $LlmTemplates + @('LICENSE', 'CREDITS.md', 'HOW-TO-PLAY.md', 'README.txt') +
         @($dataDirs | ForEach-Object { $_.Name })
     $actual = @(Get-ChildItem -LiteralPath $OutDir -Force | ForEach-Object { $_.Name })
     $extra = @($actual | Where-Object { $expected -notcontains $_ })

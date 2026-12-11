@@ -35,7 +35,7 @@ Not built yet:
 - Free-text answers judged by meaning, with unlimited tries and hints that get more direct each time.
 - Two LLM-driven suspects who talk freely, and three scripted witnesses with a shared question menu.
 - One accusation with a typed explanation, then a debrief that recaps the topic.
-- Works with any OpenAI-compatible endpoint, hosted or local (Ollama). Campaign needs a model; the Tutorial does not.
+- Connect with OpenRouter, or paste a key, and Campaign starts with a built-in budget model (about $0.13 a case, an estimate). Any other OpenAI-compatible endpoint, hosted or local (Ollama), works through `llm.json`. Campaign needs a model; the Tutorial does not.
 - English (`en_GB`), Egyptian Arabic (`ar_EG`, right to left, Eastern Arabic numerals) and French (`fr`), switchable in game.
 - An offline Tutorial case on "Game Development" that needs no model, no API key and no network.
 - Keyboard and mouse, or a gamepad.
@@ -50,7 +50,7 @@ Requirements:
 
 - Godot 4.7.2 .NET (the "Mono" build, not the standard build). The project is set to `Godot.NET.Sdk/4.7.2`.
 - The .NET SDK. The projects target `net8.0`; a newer SDK builds them too.
-- A model is needed for Campaign only. The menu, options and the whole Tutorial work without one. See [docs/setup.md](docs/setup.md).
+- A model is needed for Campaign only (an OpenRouter key is the quickest way). The menu, options and the whole Tutorial work without one. See [docs/setup.md](docs/setup.md).
 
 ```sh
 git clone https://github.com/MasterChief-Zaki/concessionaires-crime.git
@@ -66,7 +66,7 @@ godot --path game
 
 Use your Godot .NET executable in place of `godot`.
 
-To set up a model, copy `src/Concessionaire.Llm/llm.example.json` to `llm.json`, name a model, and put your API key in an environment variable. The full steps, with hosted and Ollama examples, are in [docs/setup.md](docs/setup.md). Never commit `llm.json` or a key.
+For Campaign, open Options and choose Connect with OpenRouter (or paste a key); no file is needed, and the Tutorial needs no key. To use another provider or a local model instead, copy `src/Concessionaire.Llm/llm.example.json` to `llm.json`, name a model, and put your API key in an environment variable. The full steps, with hosted and Ollama examples, are in [docs/setup.md](docs/setup.md). Never commit `llm.json` or a key.
 
 ## How to play
 

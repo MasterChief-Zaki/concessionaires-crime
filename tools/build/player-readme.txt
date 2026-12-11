@@ -24,11 +24,36 @@ PowerShell in the folder that holds the zip:
     Get-FileHash ConcessionairesCrime-<version>-win64.zip
 
 
-Connecting a language model (llm.json)
---------------------------------------
+Connecting a language model
+---------------------------
 
 The suspects Gamal and Samir, and the full case, are driven by a language
-model. This build ships without one and without any key.
+model. This build ships without one and without any key. The Tutorial needs
+no key and no network.
+
+The quickest way is OpenRouter (openrouter.ai), with no file to edit:
+
+1. Start the game, open Options, and find the OpenRouter section.
+2. Choose "Connect with OpenRouter". Your browser opens: sign in to OpenRouter
+   and approve. Or choose "Paste a key" and paste a key from the Keys page of
+   your OpenRouter account.
+3. Add credits on openrouter.ai. The game then uses a built-in budget model,
+   which costs about $0.13 a case. That is an estimate, not a measured bill.
+
+The key is kept until you quit. Switch on "Remember on this computer" to keep
+it between runs; it is then stored encrypted for your Windows user only.
+"Forget key" deletes it. The key is sent only to openrouter.ai.
+
+To revoke a key, sign in at openrouter.ai, open Keys in your account
+settings, and delete the key labelled "Concessionaire's Crime".
+
+Free models are an option, but limited to 20 requests a minute and 50 a day
+(1000 a day after you have bought 10 credits), and a case needs hundreds of
+requests. Copy llm.openrouter-free.example.json to llm.json to try them. To
+change the paid models, copy llm.openrouter.example.json instead.
+
+Any other OpenAI-compatible service, or a local Ollama server, works through
+llm.json:
 
 1. Copy llm.example.json to a file named llm.json.
 2. Fill in "baseUrl" (any OpenAI-compatible API, or a local Ollama server)
@@ -51,7 +76,7 @@ so the game can see it. A local server that needs no key uses
 Without a model
 ---------------
 
-With no llm.json, or one that names no model, the game still starts:
+With no key and no llm.json, or an llm.json that names no model, the game still starts:
 
 - Campaign plays the prologue. Gamal and Samir run on an offline stand-in:
   they keep to their scripted lines instead of talking freely.
@@ -67,7 +92,9 @@ Files
 
 ConcessionairesCrime.exe          the game
 ConcessionairesCrime.console.exe  the game, with its log in a terminal
-llm.example.json                  template for llm.json
+llm.example.json                  template for llm.json (any provider)
+llm.openrouter.example.json       template for OpenRouter
+llm.openrouter-free.example.json  template for OpenRouter free models
 HOW-TO-PLAY.md                    controls and how the game works
 CREDITS.md                        third-party art and its licences
 LICENSE                           the game's licence
