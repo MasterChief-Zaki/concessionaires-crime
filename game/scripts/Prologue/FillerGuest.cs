@@ -55,6 +55,18 @@ public partial class FillerGuest : Node3D
     {
     }
 
+    /// <summary>The guest bodies' scenes, so the loading screen can read them ahead of the hall.</summary>
+    public static IEnumerable<string> ScenePaths
+    {
+        get
+        {
+            foreach (var (scene, _) in Bodies.Values)
+            {
+                yield return scene;
+            }
+        }
+    }
+
     public string SpeakerId { get; }
 
     public bool Seated { get; }

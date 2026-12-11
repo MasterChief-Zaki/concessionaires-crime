@@ -205,6 +205,15 @@ public partial class SceneFader : CanvasLayer
                 yield return character;
             }
         }
+
+        if (path == MainMenu.PrologueScene)
+        {
+            // The party's background guests fill the hall.
+            foreach (var guest in FillerGuest.ScenePaths)
+            {
+                yield return guest;
+            }
+        }
     }
 
     /// <summary>The new scene renders under the card for this long, and at least <see cref="SettleFrames"/> frames.</summary>
