@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Concessionaire.Core.Agents;
 using Concessionaire.Core.Case;
 using Xunit;
 
@@ -62,6 +63,34 @@ public sealed class GenerationJobTests
         Assert.NotNull(job.Error);
         Assert.Contains("The generated case is not valid.", job.Error, StringComparison.Ordinal);
         Assert.Contains("slots[2]: missing question", job.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ChatFailureKeepsItsKind()
+    {
+        var job = new GenerationJob(_ => Task.FromException<GeneratedCase>(
+            new ChatModelException(ChatErrorKind.RateLimited, "Too many requests.", 429, new InvalidOperationException("socket"), TimeSpan.FromSeconds(20))));
+
+        job.Start();
+        await PollUntilSettled(job);
+
+        Assert.Equal(JobState.Failed, job.State);
+        Assert.Equal(ChatErrorKind.RateLimited, job.FailureKind);
+        Assert.Equal(TimeSpan.FromSeconds(20), job.FailureRetryAfter);
+    }
+
+    [Fact]
+    public async Task OtherFailuresHaveNoKind()
+    {
+        var job = new GenerationJob(_ => Task.FromException<GeneratedCase>(
+            new CaseGenerationException("The generated case is not valid.", ["x"])));
+
+        job.Start();
+        await PollUntilSettled(job);
+
+        Assert.Equal(JobState.Failed, job.State);
+        Assert.Null(job.FailureKind);
+        Assert.Null(job.FailureRetryAfter);
     }
 
     [Fact]

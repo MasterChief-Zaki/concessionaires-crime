@@ -23,6 +23,10 @@ ui.options.window_mode.windowed,Windowed,نافذة,Fenêtré
 ui.options.window_mode.fullscreen,Fullscreen,ملء الشاشة,Plein écran
 ui.options.mouse_sensitivity,Mouse sensitivity,حساسية الماوس,Sensibilité de la souris
 ui.options.reset,Restore defaults,رجّع الإعدادات الأصلية,Rétablir les réglages par défaut
+ui.options.openrouter.denied,"OpenRouter did not give access. Try again, or paste a key.",⁨OpenRouter⁩ ماادّاش إذن. جرّب تاني، أو حط مفتاح.,"OpenRouter n’a pas accordé l’accès. Réessayez, ou collez une clé."
+ui.options.openrouter.timed_out,Signing in took too long. Try again.,الدخول اتأخر قوي. جرّب تاني.,La connexion a pris trop de temps. Réessayez.
+ui.options.openrouter.no_browser,The browser would not open. Paste a key instead.,المتصفح ماافتحش. حط مفتاح بدل كده.,Le navigateur ne s’est pas ouvert. Collez plutôt une clé.
+ui.options.openrouter.failed,"Could not connect. Try again, or paste a key.",ماقدرناش نوصل. جرّب تاني، أو حط مفتاح.,"Connexion impossible. Réessayez, ou collez une clé."
 ui.credits.title,Credits,فريق العمل,Crédits
 ui.credits.typefaces,Typefaces,الخطوط,Polices de caractères
 ui.credits.textures,Textures,الخامات,Textures
@@ -42,6 +46,16 @@ ui.topic.model_unreachable,"The language model did not answer. It may still be s
 ui.topic.required,Fill in both lines to begin.,اكتب الاتنين علشان تبدأ.,Remplissez les deux lignes pour commencer.
 ui.topic.start_failed,"The case could not be started. Try again; if it keeps failing, check the game’s files.",ماقدرناش نبدأ القضية. جرّب تاني، ولو فضلت تقف اتأكد من ملفات اللعبة.,"L’affaire n’a pas pu commencer. Réessayez ; si cela se reproduit, vérifiez les fichiers du jeu."
 ui.topic.checking,Reaching the model…,بنتصل بالنموذج…,Connexion au modèle…
+ui.model.no_key,"No OpenRouter key found. Connect or paste a key in Options, or set OPENROUTER_API_KEY.",مفيش مفتاح ⁨OpenRouter⁩. اربط حسابك أو حط مفتاح من الإعدادات، أو اضبط ⁨OPENROUTER_API_KEY⁩.,"Aucune clé OpenRouter. Connectez-vous ou collez une clé dans Options, ou définissez OPENROUTER_API_KEY."
+ui.model.unauthorized,"OpenRouter refused the key. Check it in Options, or make a new one at openrouter.ai.",⁨OpenRouter⁩ رفض المفتاح. راجعه في الإعدادات، أو اعمل مفتاح جديد على ⁨openrouter.ai⁩.,"OpenRouter a refusé la clé. Vérifiez-la dans Options, ou créez-en une sur openrouter.ai."
+ui.model.no_credits,"Your OpenRouter account is out of credits. Add credits at openrouter.ai, then try again.",رصيدك في ⁨OpenRouter⁩ خلص. زوّد الرصيد على ⁨openrouter.ai⁩ وجرّب تاني.,"Votre compte OpenRouter n’a plus de crédits. Ajoutez-en sur openrouter.ai, puis réessayez."
+ui.model.rate_limited,The model is busy. Wait a minute and try again.,النموذج مشغول دلوقتي. استنى دقيقة وجرّب تاني.,"Le modèle est saturé. Attendez une minute, puis réessayez."
+ui.model.rate_limited_in,The model is busy. Try again in {0} s.,النموذج مشغول دلوقتي. جرّب تاني بعد {0} ثانية.,Le modèle est saturé. Réessayez dans {0} s.
+ui.model.free_limit,"The free models’ limit is used up for now. Wait, try tomorrow, or choose a paid model.",خلصت طلبات النماذج المجانية دلوقتي. استنى أو جرّب بكرة، أو اختار نموذج بفلوس.,"La limite des modèles gratuits est atteinte. Patientez, réessayez demain ou choisissez un modèle payant."
+ui.model.moderated,The provider refused this topic. Try wording it differently.,المزوّد رفض الموضوع ده. جرّب تكتبه بطريقة تانية.,Le fournisseur a refusé ce sujet. Formulez-le autrement.
+ui.model.no_provider,No provider offers this model with what the game needs. Choose another model in llm.json.,مفيش مزوّد بيقدّم النموذج ده باللي اللعبة محتاجاه. اختار نموذج تاني في ⁨llm.json⁩.,Aucun fournisseur ne propose ce modèle avec ce dont le jeu a besoin. Choisissez-en un autre dans llm.json.
+ui.model.timeout,The model took too long to answer. Try again.,النموذج اتأخر في الرد. جرّب تاني.,Le modèle a mis trop de temps à répondre. Réessayez.
+ui.model.network,Could not reach OpenRouter. Check your connection.,ماقدرناش نوصل لـ ⁨OpenRouter⁩. اتأكد من الإنترنت.,Impossible de joindre OpenRouter. Vérifiez votre connexion.
 ui.case.waiting,Preparing the case…,بنجهّز القضية…,Préparation de l’affaire…
 ui.case.stage.analyzing_topic,Reading up on your topic,بنقرا عن الموضوع بتاعك,Lecture de votre sujet
 ui.case.stage.writing_puzzles,Writing the puzzles,بنكتب الألغاز,Écriture des énigmes
