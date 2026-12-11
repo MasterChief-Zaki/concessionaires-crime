@@ -22,6 +22,11 @@ namespace Concessionaire.Game.Debug;
 /// hand-off into the Tutorial investigation. Started from the menu, with no <c>--tutorial</c>: it is the player's path.</item>
 /// <item><c>investigate</c> (with <c>--scene=res://scenes/investigation/investigation.tscn --tutorial</c>): a walk to a
 /// clue, its puzzle answered by typing, a question put to a suspect, the evidence board, the accusation and the debrief.</item>
+/// <item><c>answer</c> (with <c>--scene=res://scenes/investigation/investigation.tscn --tutorial</c>, and
+/// <c>--npc=ID</c>, default <c>samir</c>): a walk up to a suspect, then a close camera on their face beside the panel
+/// while they answer the first question, and the conversation left.</item>
+/// <item><c>group</c> (with <c>--scene=res://scenes/prologue/prologue.tscn</c>): Nadia walks to the prologue group with
+/// the most of the party in it and listens until it is heard out (at most 40 s).</item>
 /// </list>
 /// Everything is real input: walking and looking hold the <c>move_*</c> and <c>look_*</c> actions with eased stick
 /// values (no teleports), and keys and typed characters go through <see cref="Input.ParseInputEvent"/>, a character at
@@ -114,6 +119,12 @@ public partial class DemoReelDriver : Node
                     break;
                 case "investigate":
                     await Investigate();
+                    break;
+                case "answer":
+                    await Answer();
+                    break;
+                case "group":
+                    await Group();
                     break;
                 default:
                     throw new DemoFailure($"unknown segment '{_segment}'");
@@ -357,7 +368,74 @@ public partial class DemoReelDriver : Node
         await Seconds(4.0);
     }
 
+    /// <summary>A suspect answering, filmed close beside the panel so the face can be seen.</summary>
+    private async Task Answer()
+    {
+        await WaitFor(() => InvestigationScene.Current is { Session: not null, Desk: not null } s && s.IsNodeReady(), 40, "the investigation did not open");
+        var scene = InvestigationScene.Current!;
+        var heard = new List<string>();
+        scene.Session!.PlayerHeard += m => heard.Add(m.Command.SenderId);
+        _view = () => new FirstPersonWalkerView(scene.Player, scene.Player.Camera);
+        var npcId = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--npc=", StringComparison.Ordinal))?["--npc=".Length..] ?? "samir";
+        var npc = scene.Npcs[npcId];
+        var actor = npc.Actor ?? throw new DemoFailure($"{npcId} has no face to film");
+        var map = await AddNavmesh(scene);
+        await Seconds(1.0);
+        await Approach(map, npc, npcId, "DebugView_npcs");
+        await Seconds(0.5);
+        await Press(Godot.Key.E);
+        await WaitFor(() => scene.ConversationPanel.OpenNpc == npcId, 5, $"E did not start talking to {npcId}");
+
+        // Close on the face, on the side of the screen the panel leaves free.
+        var eye = actor.EyePoint;
+        var toward = scene.Player.Camera.GlobalPosition - eye;
+        toward.Y = 0;
+        toward = toward.Normalized();
+        var close = new Camera3D { Name = "DemoClose", Fov = 30 };
+        scene.AddChild(close);
+        close.GlobalPosition = eye + (toward * 1.15f) + (Vector3.Down * 0.05f);
+        var right = toward.Cross(Vector3.Up).Normalized();
+        var side = SettingsService.Instance.CurrentLocale.IsRightToLeft ? -1f : 1f;
+        close.LookAt(eye + (right * 0.3f * side), Vector3.Up);
+        close.MakeCurrent();
+        actor.LookAt(close);
+        GD.Print("[demo] MARK talk_open");
+        await Seconds(2.0);
+        var before = heard.Count(h => h == npcId);
+        await Press(Godot.Key.Enter);
+        await WaitFor(() => heard.Count(h => h == npcId) > before, 20, $"{npcId} did not answer");
+        GD.Print("[demo] MARK talk_answer");
+        await WaitFor(() => actor.IsSpeaking, 2, $"{npcId} did not start speaking");
+        await WaitFor(() => !actor.IsSpeaking, 30, $"{npcId} did not finish speaking");
+        GD.Print("[demo] MARK talk_done");
+        await Seconds(1.5);
+        await Press(Godot.Key.Escape);
+        await WaitFor(() => !scene.PanelOpen, 5, "Esc did not end the conversation");
+        await Seconds(2.0);
+    }
+
     // ---------------------------------------------------------------- the prologue
+
+    /// <summary>One prologue group talking, the party among them acting their lines.</summary>
+    private async Task Group()
+    {
+        await WaitFor(() => PrologueScene.Current is { } p && p.IsNodeReady(), 30, "the prologue did not open");
+        var scene = PrologueScene.Current!;
+        var director = scene.Director;
+        _view = () => new FirstPersonWalkerView(scene.Player, scene.Player.Camera);
+        var map = await AddNavmesh(scene);
+        await Seconds(1.5);
+        var group = director.Content.Groups.OrderByDescending(g => g.Seats.Keys.Count(id => scene.Acting.Actor(id) is not null)).First();
+        var (centre, radius) = scene.Zone(group.Id);
+        var others = director.Content.Groups.Where(g => g.Id != group.Id).Select(g => scene.Zone(g.Id)).ToArray();
+        GD.Print($"[demo] MARK walk_to_group {group.Id}");
+        await Walk(map, StandPoint(map, centre, radius, others));
+        await LookAt(centre + (Vector3.Up * 1.2f));
+        GD.Print($"[demo] MARK listen {group.Id} at {scene.Now:0.0}s");
+        var started = scene.Now;
+        await WaitFor(() => director.Progress.First(p => p.GroupId == group.Id).IsComplete || scene.Now - started > 40, 60, $"the group {group.Id} was not heard");
+        await Seconds(1.5);
+    }
 
     private async Task Hall(PrologueScene scene)
     {
