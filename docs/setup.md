@@ -26,6 +26,51 @@ The key always comes from the environment variable named in `apiKeyEnv`, never f
 - **Works offline:** the main menu, **Options**, **Credits**, the three languages, the prologue and the whole **Tutorial** (the offline "Game Development" case, with its prepared evaluator and scripted suspects). The Tutorial needs no model, no key and no network.
 - **Needs a model:** **Campaign**. Generating the case from your topic, free talk with Gamal and Samir, and the evaluator that judges your answers and your accusation all use it. The topic screen checks the model before the case starts. If the check fails, it shows an error and suggests trying again.
 
+## Playing on Linux (experimental)
+
+From v0.4.0 there is a Linux build for 64-bit x86 PCs. It is **experimental**: it is built and smoke-tested in a container (Ubuntu 24.04, software rendering), but has had little testing on real Linux hardware. There is no ARM build.
+
+**Requirements.** A 64-bit x86 PC running a current desktop Linux distribution, an X11 session or Wayland with XWayland, and a GPU with Vulkan drivers: Mesa RADV (AMD) or ANV (Intel), or the NVIDIA driver. Neither Godot nor .NET is needed; the .NET runtime is inside the binary.
+
+1. Download `ConcessionairesCrime-<version>-linux-x86_64.tar.gz` and its `.sha256` file into one folder, and check the archive:
+
+   ```sh
+   sha256sum -c ConcessionairesCrime-<version>-linux-x86_64.tar.gz.sha256
+   ```
+
+2. Extract it. Everything is in one folder, `ConcessionairesCrime-<version>-linux-x86_64/`:
+
+   ```sh
+   tar -xzf ConcessionairesCrime-<version>-linux-x86_64.tar.gz
+   cd ConcessionairesCrime-<version>-linux-x86_64
+   ```
+
+3. Run the game:
+
+   ```sh
+   ./ConcessionairesCrime.x86_64
+   ```
+
+   Started from a terminal, it prints its log there. `sha256sum -c MANIFEST.txt` in the folder checks every extracted file.
+
+The folder holds the same player files as the Windows zip (`README.txt` is the Linux version), plus `MANIFEST.txt`.
+
+**Where things live.** Settings, saves, the log and `llm.json` go in the user data folder, `~/.local/share/godot/app_userdata/Concessionaire's Crime/` (the game uses the first `llm.json` it finds there, then next to `ConcessionairesCrime.x86_64`). Linux file names are case-sensitive: the file must be called `llm.json` exactly.
+
+**The key from the environment.** A desktop launcher does not see variables set in a terminal. To set `OPENROUTER_API_KEY` (or the variable your `llm.json` names) for your whole session, add it to `~/.profile`:
+
+```sh
+export OPENROUTER_API_KEY="paste-your-key-here"
+```
+
+or, on a systemd desktop, put `OPENROUTER_API_KEY=paste-your-key-here` in a file such as `~/.config/environment.d/concessionaire.conf`. Then sign out and back in. Keep either file readable by you only (`chmod 600`).
+
+**Remember on this computer.** On Linux the key goes into your desktop keyring (GNOME Keyring, KWallet or another freedesktop Secret Service), not into a file; see [OpenRouter](#openrouter). The option appears only when the keyring is running and unlocked. With no keyring, or a locked one, the game never asks you to unlock it and never fails to start: the option is hidden and a pasted or connected key is kept for the session only. The log says which, never the key. `secret-tool search application concessionaires-crime` (from `libsecret-tools`) shows the stored item.
+
+**Connect with OpenRouter** opens your browser through `xdg-open`. If no browser opens, paste a key instead.
+
+**Without Vulkan.** If Vulkan is missing or broken, Godot falls back to its Compatibility renderer (OpenGL 3.3). The game still runs, but without global illumination (SDFGI), volumetric fog and screen-space reflections, so rooms look flatter and darker. To see which renderer you get, run `./ConcessionairesCrime.x86_64 -- --smoke` from a terminal: the game opens, closes after a few seconds, and its `renderer` line names the renderer, the driver and your GPU, and says when it fell back. Installing your distribution's Vulkan driver (for Mesa, the package is usually `mesa-vulkan-drivers` or `vulkan-radeon`/`vulkan-intel`) restores the full look.
+
 ## 1. Install the tools
 
 1. Godot 4.7.2 .NET (the "Mono" build). Download it from the Godot website. The project file names `Godot.NET.Sdk/4.7.2`, so use that version.
