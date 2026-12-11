@@ -287,19 +287,34 @@ def key_body(ctl, frame, hips=(0, 0, 0), hip_rot=(0, 0, 0), spine=(0, 0, 0), che
         key_rot(rig, f"{side}Shoulder", eul(), frame)
 
 
-def key_skirt(ctl, frame, swing_l, swing_r, sway=0.0, lift=0.0):
-    """Skirt panels follow the thighs (swing in degrees, + forward) with a little lag."""
+def key_skirt(ctl, frame, swing_l, swing_r, sway=0.0, lift=0.0, cap=24.0):
+    """Skirt panels follow the thighs (swing in degrees, + forward) with a little lag. The front follows enough
+    of the swing that the knee stays under the skirt and the apron in a stride, a step of a turn or on a stair,
+    capped (higher on a stair) so the hem does not lift off the shins."""
     rig = ctl.rig
     fwd = max(swing_l, swing_r, 0.0)
     back = min(swing_l, swing_r, 0.0)
-    key_rot(rig, "SkirtFront1", eul(x=-(fwd * 0.55 + lift)), frame)
-    key_rot(rig, "SkirtFront2", eul(x=-fwd * 0.25), frame)
+    front = min(fwd * 0.6, cap)
+    key_rot(rig, "SkirtFront1", eul(x=-(front + lift)), frame)
+    key_rot(rig, "SkirtFront2", eul(x=-front * 0.4), frame)
     key_rot(rig, "SkirtBack1", eul(x=-(back * 0.5) + lift * 0.3), frame)
     key_rot(rig, "SkirtBack2", eul(x=-back * 0.2), frame)
     key_rot(rig, "SkirtLeft1", eul(y=sway + (swing_l - swing_r) * 0.08), frame)
     key_rot(rig, "SkirtLeft2", eul(y=sway * 0.5), frame)
     key_rot(rig, "SkirtRight1", eul(y=sway - (swing_l - swing_r) * 0.08), frame)
     key_rot(rig, "SkirtRight2", eul(y=sway * 0.5), frame)
+
+
+def thigh_swing(rig, frame):
+    """The thighs' real forward swing at a frame (degrees, + forward), once the feet and body are keyed: what the
+    skirt has to clear, a raised knee on a stair included."""
+    bpy.context.scene.frame_set(frame)
+    out = []
+    for side in ("Left", "Right"):
+        pb = rig.pose.bones[f"{side}UpperLeg"]
+        d = pb.tail - pb.head
+        out.append(math.degrees(math.atan2(-d.y, -d.z)))
+    return out
 
 
 def rest_ankle(rig, side):
@@ -356,7 +371,6 @@ def clip_walk(ctl, n=30, fp=False, stairs=False):
     for f in range(n + 1):
         t = f / n
         w = 2 * math.pi * t
-        legs = {}
         for side, s, off in (("Left", 1, 0.0), ("Right", -1, 0.5)):
             ph = (t + off) % 1.0
             y, z, pitch, toe = walk_foot(ph, stride, 0.07 if not stairs else 0.12)
@@ -374,8 +388,6 @@ def clip_walk(ctl, n=30, fp=False, stairs=False):
                 pitch *= 0.4
             ctl.set_foot(side, ankle, yaw=s * 4, pitch=-pitch if pitch < 0 else pitch, frame=f,
                          toe=-toe if toe else 0.0)
-            # Thigh swing estimate for the skirt (+ forward).
-            legs[side] = -math.degrees(math.atan2(-(a.y - y) + rig.data.bones[f"{side}UpperLeg"].head_local.y, 0.8)) * -1
         # Pelvis: down at contact, up at passing; sways over the stance foot.
         bob = -0.022 * math.cos(2 * w) - 0.008
         if stairs:
@@ -390,8 +402,8 @@ def clip_walk(ctl, n=30, fp=False, stairs=False):
         p = tray0 + Vector((0.6 * sway, -0.01 if not stairs else -0.03, 0.6 * bob + 0.004 * math.cos(2 * w - 0.6) + (0.012 if stairs else 0)))
         ctl.set_tray(p, tilt=(0.6 * math.sin(2 * w - 0.8) + (FP_TILT if fp else 0.0), 0.8 * math.sin(w - 0.5), 0), frame=f)
         ctl.set_hands(f, fp)
-        swing_l = 22 * math.sin(w + math.pi / 2)
-        key_skirt(ctl, f, swing_l, -swing_l, sway=-2.5 * math.sin(w - 0.6), lift=4 if stairs else 0)
+        sl, sr = thigh_swing(rig, f)
+        key_skirt(ctl, f, sl, sr, sway=-2.5 * math.sin(w - 0.6), cap=30.0 if stairs else 24.0)
 
 
 def clip_turn(ctl, n=36, direction=1):
@@ -422,7 +434,8 @@ def clip_turn(ctl, n=36, direction=1):
         p = eul(z=yaw) @ TRAY_REST
         ctl.set_tray(p, tilt=(0.6 * wob, -1.5 * wob * direction, 0), yaw=yaw, frame=f)
         ctl.set_hands(f)
-        key_skirt(ctl, f, 0, 0, sway=-6 * direction * math.sin(math.pi * t))
+        sl, sr = thigh_swing(rig, f)
+        key_skirt(ctl, f, sl, sr, sway=-6 * direction * math.sin(math.pi * t))
 
 
 def clip_listen(ctl, n=24):

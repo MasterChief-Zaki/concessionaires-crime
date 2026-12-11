@@ -83,6 +83,10 @@ HAIR = dict(
     grey=dict(temples=0.6, all=0.25),
     style=dict(back=0.6, down=0.4, part=0.06, across=1.3, len_top=0.13, len_side=0.03, messy=0.08,
                clumps=200, base_cards=210, edge_cards=140, strays=30, per_clump=(2, 4), width=(0.004, 0.007)),
+    # Short back and sides, scissor-cut: short sideburns, over the ears, down to a natural nape line.
+    taper=dict(hairline=[(1.2, 0.18), (1.36, -0.22), (1.47, -0.06), (1.85, -0.08), (1.95, -0.45), (2.2, -0.75),
+                         (2.8, -0.95), (math.pi, -0.97)],
+               top=0.12, len=0.028, cards=800, lift=0.0025),
 )
 
 OUTFIT = dict(
@@ -110,7 +114,7 @@ POSE = dict(
                              hand="relaxed", pole=(0.4, 0.3, 1.0)),
                    Right=dict(wrist=("chest", -0.1, -0.26, -0.13), palm=(0.4, 0.3, 0.85), fingers=(0.1, -0.5, 0.85),
                               hand="cigarette", pole=(-0.35, 0.25, 0.95), move=(0, -0.015, 0.03), move_phase=1.0))),
-    seat=dict(lean=12.0, neck=5.0, head=(-2.0, -3.0, 0), spread=0.15, shin_fwd=0.06, look=2.0,
+    seat=dict(lap=dict(up=0.12), lean=12.0, neck=5.0, head=(-2.0, -3.0, 0), spread=0.15, shin_fwd=0.06, look=2.0,
               arms=dict(
                   Left=dict(wrist="thighL", palm=(0, 0.1, -1), fingers=(-0.2, -1, -0.3), hand="relaxed", pole=(0.5, 0.3, 0.75)),
                   Right=dict(wrist=("chest", -0.08, -0.28, -0.12), palm=(0.4, 0.3, 0.85), fingers=(0.1, -0.5, 0.85),

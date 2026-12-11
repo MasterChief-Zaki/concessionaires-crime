@@ -268,7 +268,7 @@ def build_pearls(info, rows=2, r=0.0042):
             th = -math.pi + 2 * math.pi * (i + 0.5) / n
             d = np.abs((ang - th + math.pi) % (2 * math.pi) - math.pi)
             rr = float(rad[d < 0.25].max()) if (d < 0.25).any() else float(np.median(rad))
-            rr += r * 0.9 + 0.002 + k * 0.004
+            rr += r * 0.9 + 0.002 + k * 0.004 + info.get("collar_lift", 0.0)  # over a high neckline, if any
             dip = 0.008 * (k + 1) * max(0.0, math.cos(th)) ** 2
             p = Vector((c[0] + math.sin(th) * rr, c[1] - math.cos(th) * rr, z - dip))
             _sphere(verts, faces, p, r * (1.0 if k == 0 else 0.92), 6, 4)

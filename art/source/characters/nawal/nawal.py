@@ -79,11 +79,17 @@ HAIR = dict(
     grey=dict(all=0.6),
     # Soft set waves swept back into a low chignon wound from strand groups, a few flyaways.
     style=dict(clumps=175, wave_len=0.05, bun=(0.05, 0.038, 0.032), bun_groups=11, flyaways=24),
+    # The sides and nape swept up into the chignon: hair over the tops of the ears and down to the nape line,
+    # combed upward, so no bare skin shows between the waves and the neck.
+    taper=dict(hairline=[(1.2, 0.2), (1.38, -0.15), (1.5, -0.3), (1.8, -0.34), (1.95, -0.6), (2.2, -0.8),
+                         (2.8, -0.92), (math.pi, -0.95)],
+               top=0.16, len=0.045, cards=900, lift=0.002, comb=dict(back=1.0, down=-0.9)),
 )
 
 OUTFIT = dict(
     kind="gown",
-    gown=dict(col="1B5C62", cloth="silk", rough=0.32, sleeve_t=0.55, hem_z=0.05),
+    # A jewel neckline: a chemisette of the same silk fills the boat neck to the base of the neck.
+    gown=dict(col="1B5C62", cloth="silk", rough=0.32, sleeve_t=0.55, hem_z=0.05, neck="jewel"),
     cape=dict(col="E9DFC9", cloth="flannel", rough=0.9),
     shoes=dict(col="1B5C62", rough=0.3),
 )
@@ -103,7 +109,7 @@ POSE = dict(
                              hand="clasp", pole=(0.5, 0.3, 1.0)),
                    Right=dict(wrist=("hip", -0.05, -0.19, 0.12), palm=(0.6, -0.2, -0.3), fingers=(1, -0.2, -0.1),
                               hand="clasp", pole=(-0.5, 0.3, 1.0)))),
-    seat=dict(lean=-2.0, neck=-2.0, head=(3.0, 2.0, 0), spread=0.06, shin_fwd=0.05, look=1.0,
+    seat=dict(lap=dict(up=0.13), lean=-2.0, neck=-2.0, head=(3.0, 2.0, 0), spread=0.06, shin_fwd=0.05, look=1.0,
               arms=dict(
                   Left=dict(wrist="thighL", palm=(0, 0.1, -1), fingers=(-0.6, -0.8, -0.2), hand="relaxed",
                             pole=(0.5, 0.3, 0.75)),

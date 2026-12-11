@@ -27,6 +27,9 @@ surface_material_override/0 = ExtResource("5_nawal_gown")
 [node name="Nawal_Cape" parent="Model/Nawal/Skeleton3D"]
 surface_material_override/0 = ExtResource("2_nawal_cape")
 
+[node name="Nawal_Chemisette" parent="Model/Nawal/Skeleton3D"]
+surface_material_override/0 = ExtResource("5_nawal_gown")
+
 [node name="Nawal_Earring" parent="Model/Nawal/Skeleton3D"]
 surface_material_override/1 = ExtResource("9_nawal_pearl")
 surface_material_override/2 = ExtResource("10_nawal_ruby")

@@ -33,10 +33,11 @@ class NpcScalp:
     NA, NE = 96, 48
     EL0, EL1 = -1.0, 1.5708
 
-    def __init__(self, info, hairline, thick, bald=None):
+    def __init__(self, info, hairline, thick, bald=None, also=()):
+        """also: more meshes that stand for the head (the hair's under-cap, over a saved build's dropped scalp)."""
         body = info["body"]
         ez = info["eye_l"].z
-        co = np.array([v.co[:] for v in body.data.vertices])
+        co = np.array([v.co[:] for o in (body, *also) for v in o.data.vertices])
         zc = ez + 0.02
         sl = co[(np.abs(co[:, 2] - zc) < 0.012) & (np.abs(co[:, 0]) < 0.08)]
         self.C = Vector((0.0, float(sl[:, 1].min() + sl[:, 1].max()) * 0.5, zc))
@@ -44,7 +45,8 @@ class NpcScalp:
         self._thick = thick
         self.bald = bald
         bm = bmesh.new()
-        bm.from_mesh(body.data)
+        for o in (body, *also):
+            bm.from_mesh(o.data)
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().z < ez - 0.17], context="FACES")
         self.bvh = BVHTree.FromBMesh(bm)
         bm.free()
@@ -699,6 +701,222 @@ def moustache_cards(cards, info, mo, rng):
                      shade=0.8, root_dark=0.7, tip_fade=0.6, u_scale=1 / 0.03, u0=rng.uniform(0, 1))
 
 
+def grey_fn(H):
+    g = H.get("grey", {})
+
+    def grey_at(az, el):
+        temples = g.get("temples", 0.0) * math.exp(-((abs(az) - 1.45) / 0.55) ** 2) * (1 - smoothstep(0.4, 0.9, el))
+        return min(1.0, g.get("all", 0.0) + temples)
+    return grey_at
+
+
+def build_hair_taper(info, spec):
+    """The short back and sides of a 1940s-50s cut (and the nape of a set chignon): close-cropped hair from the
+    main hair's edge down round the ears to a natural nape line, where the main hair alone ended high on the head
+    and left bare skin below it. An opaque band in the hair's cap colour lies on the scalp (no skin between the
+    cards), feathered by short dense cards combed back and down, their roots faded at the hairline.
+
+    spec.HAIR["taper"]: hairline=[(abs az, el)] round the back of the head (the new, lower line); in front of its
+    first point the main hairline holds, so the band only fills where the line comes down,
+    top=el above the main hairline over which the band rises off the skin (it runs on up under the main hair's
+    cap without a top), len=card length (m), cards=count,
+    lift=card height over the scalp (m), comb=dict(back, down).
+    Runs after build_npc_hair in a full build, and on a saved build in refit_pass.py: the head is the skin plus the
+    main hair's cap (a saved build has dropped the scalp under it). The band joins the cap, the cards the hair,
+    written first so they draw under it."""
+    name = info["name"]
+    H = spec.HAIR
+    T = H["taper"]
+    hair, cap, body = info["hair"], info["hair_cap"], info["body"]
+    rng = np.random.default_rng(H.get("seed", 1947) + 7)
+    lift = T.get("lift", 0.0025)
+    scalp = NpcScalp(info, T["hairline"], lambda az, el, sc: lift, also=(cap,))
+    C = np.array(scalp.C)
+    top = T.get("top", 0.10)
+    grey_at = grey_fn(H)
+    comb = T.get("comb", {"back": 0.5, "down": 1.0})
+    hl_a, hl_e = [p[0] for p in H["hairline"]], [p[1] for p in H["hairline"]]
+    t_a, t_e = [p[0] for p in T["hairline"]], [p[1] for p in T["hairline"]]
+
+    def span(a):
+        """(low, high) elevation of the band at |azimuth| a: from the new line up under the main hair."""
+        hi = np.interp(a, hl_a, hl_e)
+        lo = np.where(a >= t_a[0], np.minimum(hi, np.interp(a, t_a, t_e)), hi)
+        return lo, hi + top
+
+    # 1. The band: the head's own skin faces between the new line and the main hair, lifted off the skin, so it
+    # follows the head exactly. Only skin that faces out from the head: not the back of the ear (the ear itself
+    # lies below the line), nor the mouth's inside.
+    me = body.data
+    co = np.array([v.co[:] for v in me.vertices])
+    nrm = np.array([v.normal[:] for v in me.vertices])
+    gi = body.vertex_groups["Head"].index
+    hw = np.array([next((g.weight for g in v.groups if g.group == gi), 0.0) for v in me.vertices])
+    ni = body.vertex_groups["Neck"].index
+    nw = np.array([next((g.weight for g in v.groups if g.group == ni), 0.0) for v in me.vertices])
+    rel = co - C
+    r = np.linalg.norm(rel, axis=1) + 1e-9
+    az = np.arctan2(rel[:, 0], -rel[:, 1])
+    el = np.arcsin(np.clip(rel[:, 2] / r, -1, 1))
+    lo, hi = span(np.abs(az))
+    facing = (nrm * rel).sum(axis=1) / r
+    # Head and neck: the nape below the line is weighted to the neck.
+    near = (hw + nw > 0.5) & (el > lo - 0.15) & (np.abs(az) > t_a[0] - 0.1) & (facing > 0.2) & (r > 0.06) & (r < 0.16)
+    # The skin is coarse (a centimetre and more a face): cut the faces near the band finer, then keep the pieces
+    # inside the line, so the band's edge follows it rather than the skin's quads.
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.verts.ensure_lookup_table()
+    # Any face touching the band region: the big faces round the ear's root reach into it.
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if not any(near[v.index] for v in f.verts)], context="FACES")
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=4, use_grid_fill=True)  # flat: on the skin's own faces
+    bm.normal_update()
+
+    def ang(p):
+        q = np.array(p) - C
+        rr = np.linalg.norm(q) + 1e-9
+        return math.atan2(q[0], -q[1]), math.asin(max(-1.0, min(1.0, q[2] / rr)))
+
+    def inside(f):
+        c = f.calc_center_median()
+        a, e = ang(c)
+        # Only skin facing out from the head: not the ear's back or rim.
+        if f.normal.dot((c - scalp.C).normalized()) < 0.35:
+            return False
+        l, h = span(abs(a))
+        # No top: the band runs on up under the main hair's cap, whatever is left of the scalp there.
+        return e > l and abs(a) > t_a[0]
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if not inside(f)], context="FACES")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bm.normal_update()
+    for v in bm.verts:
+        a, e = ang(v.co)
+        l, h = span(abs(a))
+        t = min(1.0, max(0.0, (e - float(l)) / max(float(h - l), 1e-3)))
+        nv = v.normal if v.normal.dot(v.co - scalp.C) > 0 else -v.normal
+        v.co = v.co + nv * (0.0012 + 0.0012 * t)
+    # A clean mesh of the pieces (none of the skin's layers), mapped like the cap.
+    bverts = [v.co.copy() for v in bm.verts]
+    bm.verts.index_update()
+    bfaces = [tuple(v.index for v in f.verts) for f in bm.faces]
+    bm.free()
+    # Mapped as the cap is: U along the comb, V smooth round the head.
+    buvs = []
+    for f in bfaces:
+        pc = sum((bverts[k] for k in f), Vector()) / len(f)
+        d = (pc - scalp.C).normalized()
+        cv = comb_vector(d, comb)
+        cv = cv - d * cv.dot(d)
+        cv = cv.normalized() if cv.length > 1e-5 else Vector((0, 0, -1))
+        buvs.append([((bverts[k] - scalp.C).dot(cv) / 0.07, 0.125 + 0.09 * math.sin(ang(bverts[k])[0] * 3.0)
+                      + 0.02 * math.sin(ang(bverts[k])[0] * 11.0)) for k in f])
+    band = mesh_object(f"{name}_HairTaperBand", bverts, bfaces, col=name, uvs=buvs)
+    bm = bmesh.new()
+    bm.from_mesh(band.data)
+    bvh = BVHTree.FromBMesh(bm)
+    tris = [f for f in bm.faces]
+    areas = np.array([f.calc_area() for f in tris])
+
+    def on_band(p, h):
+        loc, n, _, dist = bvh.find_nearest(p)
+        if loc is None or dist > 0.006:
+            return None
+        if n.dot(loc - scalp.C) < 0:
+            n = -n
+        return loc + n * h
+
+    # 2. The cards: short strands rooted on the band, combed back and down, laid along it.
+    cards = NpcCards()
+    n = T.get("cards", 700)
+    made = 0
+    pick = rng.choice(len(tris), size=n * 3, p=areas / areas.sum()) if tris else []
+    for fi in pick:
+        if made >= n:
+            break
+        f = tris[fi]
+        w = rng.dirichlet((1, 1, 1)) if len(f.verts) == 3 else None
+        vs = [v.co for v in f.verts]
+        p0 = sum((v * float(x) for v, x in zip(vs, w)), Vector()) if w is not None else \
+            vs[0].lerp(vs[1], rng.random()).lerp(vs[3 % len(vs)].lerp(vs[2], rng.random()), rng.random())
+        d = (p0 - scalp.C).normalized()
+        a0, e0 = angles(d)
+        lo0, hi0 = span(abs(a0))
+        lo0, hi0 = float(lo0), float(hi0)
+        edge = e0 < lo0 + 0.05
+        L = T.get("len", 0.03) * rng.uniform(0.7, 1.1) * (0.6 if edge else 1.0)
+        pts, dirs, acc = [], [], 0.0
+        q = on_band(p0, 0.0006)
+        while q is not None and acc <= L:
+            d = (q - scalp.C).normalized()
+            pts.append(q + d * (lift * min(1.0, len(pts) / 3)))
+            dirs.append(d)
+            c = comb_vector(d, comb)
+            v = c - d * c.dot(d)
+            if v.length < 1e-4:
+                break
+            q = on_band(q + v.normalized() * 0.004, 0.0006)
+            acc += 0.004
+        if len(pts) < 3:
+            continue
+        g = rng.random() < grey_at(a0, e0)
+        b = (BAND_GREY_SPARSE if g else BAND_SPARSE) if edge else (BAND_GREY if g else BAND_DENSE)
+        wd = rng.uniform(0.006, 0.011) * (0.7 if edge else 1.0)
+        cards.strand(pts, dirs, lambda t, w=wd: w * (0.6 + 0.4 * smoothstep(0.0, 0.25, t)) * (1 - 0.5 * smoothstep(0.7, 1.0, t)),
+                     b, shade=rng.uniform(0.6, 0.85), root_dark=0.7, root_fade=0.3 if edge else 0.1, tip_fade=0.6,
+                     u_scale=1 / 0.05, u0=rng.uniform(0, 1))
+        made += 1
+    bm.free()
+    tc = cards.obj(f"{name}_HairTaper")
+    link(tc, name)
+
+    # Join: the cards go first in the hair (drawn under it), the band onto the cap.
+    def merge(first, second, keep):
+        bm = bmesh.new()
+        bm.from_mesh(first.data)
+        bm.from_mesh(second.data)
+        me = keep.data
+        bm.to_mesh(me)
+        bm.free()
+        me.update()
+
+    n_cards = len(tc.data.vertices)
+    n_cap = len(cap.data.vertices)
+    merge(tc, hair, hair)
+    merge(cap, band, cap)
+    for o in (tc, band):
+        me = o.data
+        bpy.data.objects.remove(o)
+        bpy.data.meshes.remove(me)
+    # The band and its cards low on the nape bend with the neck as the skin under them does.
+    kd = KDTree(len(co))
+    for k, p in enumerate(co):
+        kd.insert(p, k)
+    kd.balance()
+    low = info["eye_l"].z - 0.03
+
+    def weights(p):
+        if p.z > low:
+            return {"Head": 1.0}
+        k = kd.find(p)[1]
+        h, nk = float(hw[k]), float(nw[k])
+        return {"Head": h, "Neck": nk} if h + nk > 0.01 else {"Head": 1.0}
+    # Only the taper's own vertices (the cards first in the hair, the band last in the cap); the main hair stays
+    # on the head.
+    for o, ours in ((hair, range(n_cards)), (cap, range(n_cap, len(cap.data.vertices)))):
+        set_weights(o, lambda co: {"Head": 1.0})
+        neck = o.vertex_groups.get("Neck") or o.vertex_groups.new(name="Neck")
+        head = o.vertex_groups["Head"]
+        for i in ours:
+            ws = weights(o.data.vertices[i].co)
+            tot = sum(ws.values())
+            head.add([i], ws.get("Head", 0.0) / tot, "REPLACE")
+            if ws.get("Neck", 0.0) > 1e-4:
+                neck.add([i], ws["Neck"] / tot, "REPLACE")
+        skin(o, info["rig"])
+    print(f"  taper: {made} cards, {len(bfaces)} band faces")
+    return hair
+
+
 def build_npc_hair(info, spec):
     """spec.HAIR: dict(kind='short'|'updo', hairline=[(az, el)], top, side, back, front_lift,
     crown, bald=(el0, feather), style={...}, grey={'temples': g, 'all': g})."""
@@ -712,11 +930,7 @@ def build_npc_hair(info, spec):
     info["scalp"] = scalp
     cards_mat, cap_mat = npc_hair_materials(name, spec)
     cards = NpcCards()
-    g = H.get("grey", {})
-
-    def grey_at(az, el):
-        temples = g.get("temples", 0.0) * math.exp(-((abs(az) - 1.45) / 0.55) ** 2) * (1 - smoothstep(0.4, 0.9, el))
-        return min(1.0, g.get("all", 0.0) + temples)
+    grey_at = grey_fn(H)
 
     extra_core = None
     if H["kind"] == "short":
@@ -751,4 +965,6 @@ def build_npc_hair(info, spec):
         set_weights(o, lambda co: {"Head": 1.0})
         skin(o, rig)
     info.update(hair=hair, hair_cap=cap)
+    if H.get("taper"):
+        build_hair_taper(info, spec)
     return hair

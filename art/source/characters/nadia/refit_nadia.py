@@ -1,0 +1,57 @@
+"""Re-applies the parts of Nadia's build that do not need MakeHuman to her saved build, then re-exports the full body
+the way build_nadia.py does:
+
+    game/art/characters/nadia/nadia.glb
+
+What it redoes, each from the same code a full build runs:
+    the structured bodice front (nadia_outfit.structure_bodice), the buttons riding on it
+    the leg skin hidden under the skirt (nadia_outfit.leg_hidden)
+    the full-body clips (nadia_anim.bake_clips), for the skirt's follow
+
+The first-person arms and clips and the tray are unchanged and not re-exported. The repository's .blend is read,
+never written: set REFIT_BLEND_OUT to a path to keep the refitted scene.
+Run from Blender (5.x) on her blend:
+    blender --background art/source/characters/nadia/nadia.blend --python art/source/characters/nadia/refit_nadia.py
+"""
+import os
+
+import bpy
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_path = os.path.join(_HERE, "build_nadia.py")
+B = {"__name__": "build_nadia", "__file__": _path}
+with open(_path, encoding="utf8") as _fh:
+    exec(compile(_fh.read(), _path, "exec"), B)
+
+
+def refit_nadia():
+    rig = bpy.data.objects["Nadia"]
+    if bpy.context.object and bpy.context.object.mode != "OBJECT":
+        bpy.ops.object.mode_set(mode="OBJECT")
+    rig.animation_data.action = None
+    B["pose_clear"](rig)
+    bpy.context.view_layer.update()
+    dress = bpy.data.objects["Nadia_Dress"]
+    B["structure_bodice"](dress, [bpy.data.objects["Nadia_Buttons"]])
+    legs = bpy.data.objects["Nadia_Legs"]
+    B["hide_skin"](legs, B["leg_hidden"](legs, rig))
+    body_clips = [c[0] for c in B["CLIPS"] if not c[4]]
+    for a in [a for a in bpy.data.actions if a.name in body_clips]:
+        bpy.data.actions.remove(a)
+    actions = B["bake_clips"](rig, only=body_clips)
+    B["push_tracks"](rig, actions)
+    body_objs = [rig] + [o for o in B["collection"]("Nadia").objects if o.type == "MESH"]
+    B["report"](body_objs)
+    B["export"](os.path.join(B["OUT_CHAR"], "nadia.glb"), body_objs)
+    out = os.environ.get("REFIT_BLEND_OUT")
+    if out:
+        for o in bpy.context.view_layer.objects:
+            o.select_set(False)
+        rig.animation_data.action = bpy.data.actions.get("Idle_Tray")
+        bpy.context.preferences.filepaths.save_version = 0
+        bpy.ops.wm.save_as_mainfile(filepath=out, compress=True, copy=True)
+    print("Nadia: refitted; DONE")
+
+
+if __name__ == "__main__":
+    refit_nadia()

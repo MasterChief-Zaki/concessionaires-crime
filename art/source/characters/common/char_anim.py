@@ -167,8 +167,10 @@ class NpcPoser:
             key_rot(rig, f"{side}Toes", Quaternion(), frame)
         return K
 
-    def thigh_point(self, side, k=0.55, up=0.07, inward=0.02):
-        """A point on top of the seated thigh, k of the way from hip to knee."""
+    def thigh_point(self, side, k=0.62, up=0.09, inward=-0.025):
+        """A point on top of the seated thigh, k of the way from hip to knee. The wrist rests a little outside the
+        thigh's centre line (negative inward) and towards the knee, so the fingers lie over the thigh and never
+        drop between the legs. spec.POSE["seat"]["lap"] overrides k, up and inward (a full skirt needs more up)."""
         P, K = self._thigh[side]
         s = 1 if side == "Left" else -1
         return P.lerp(K, k) + Vector((-s * inward, 0, up))
@@ -239,7 +241,8 @@ def clip_npc(poser, n, seated, act=None):
         bpy.context.view_layer.update()
         extra = {}
         if seated:
-            extra = {"thighL": poser.thigh_point("Left"), "thighR": poser.thigh_point("Right")}
+            lap = P.get("lap", {})
+            extra = {"thighL": poser.thigh_point("Left", **lap), "thighR": poser.thigh_point("Right", **lap)}
         for side in ("Left", "Right"):
             A = P["arms"][side]
             Wt = A["wrist"]
@@ -406,7 +409,8 @@ def acting_layer(name, style):
     if name == "Idle_Seated_Adjust":
         def f(t):
             k = envelope(t, 0.3, 0.35)
-            return {"arms": {"Right": {"k": k * 0.8, "at": "thighL", "wrist": (-0.02, 0.0, 0.05),
+            # The right hand crosses to the far thigh, kept well out from the lap's centre.
+            return {"arms": {"Right": {"k": k * 0.8, "at": "thighL", "wrist": (0.06, -0.04, 0.05),
                                        "palm": (0.3, 0, -0.95), "fingers": (0.6, -0.8, -0.1)}},
                     "head": (9.0 * k, 0, 6.0 * k)}
         return f
