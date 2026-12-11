@@ -1,4 +1,4 @@
-[gd_scene load_steps=57 format=3]
+[gd_scene load_steps=59 format=3]
 
 [ext_resource type="PackedScene" path="res://art/rooms/grand_hall.glb" id="model"]
 
@@ -69,6 +69,16 @@
 [ext_resource type="Material" path="res://art/rooms/materials/M_Brass.tres" id="brass"]
 
 [ext_resource type="Material" path="res://art/rooms/materials/M_Velvet.tres" id="velvet"]
+
+[sub_resource type="FogMaterial" id="haze_0"]
+density = 0.0300
+albedo = Color(0.800, 0.820, 0.860, 1)
+edge_fade = 0.40
+
+[sub_resource type="FogMaterial" id="haze_1"]
+density = 0.0120
+albedo = Color(0.850, 0.800, 0.720, 1)
+edge_fade = 0.40
 
 [sub_resource type="BoxOccluder3D" id="occ_0"]
 size = Vector3(0.4000, 9.0000, 4.4000)
@@ -1175,6 +1185,18 @@ interior = true
 box_projection = true
 ambient_mode = 0
 mesh_lod_threshold = 4.0
+
+[node name="Haze" type="Node3D" parent="."]
+
+[node name="Haze_window_shaft" type="FogVolume" parent="Haze"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.2000, 4.5000, -13.9500)
+size = Vector3(7.6000, 9.0000, 7.9000)
+material = SubResource("haze_0")
+
+[node name="Haze_lantern" type="FogVolume" parent="Haze"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 6.5000, -7.2000)
+size = Vector3(4.8000, 4.6000, 5.2000)
+material = SubResource("haze_1")
 
 [node name="PropSlots" type="Node3D" parent="."]
 

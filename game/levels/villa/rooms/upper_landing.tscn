@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="PackedScene" path="res://art/rooms/upper_landing.glb" id="model"]
 
@@ -19,6 +19,11 @@
 [ext_resource type="PackedScene" path="res://art/props/milk_glass_sconce/milk_glass_sconce.glb" id="prop_milk_glass_sconce"]
 
 [ext_resource type="Texture2D" path="res://art/rooms/textures/rain_projector.png" id="tex_0"]
+
+[sub_resource type="FogMaterial" id="haze_0"]
+density = 0.0200
+albedo = Color(0.800, 0.820, 0.860, 1)
+edge_fade = 0.40
 
 [sub_resource type="BoxOccluder3D" id="occ_0"]
 size = Vector3(7.5000, 3.4000, 0.4000)
@@ -136,6 +141,13 @@ interior = true
 box_projection = true
 ambient_mode = 0
 mesh_lod_threshold = 4.0
+
+[node name="Haze" type="Node3D" parent="."]
+
+[node name="Haze_window" type="FogVolume" parent="Haze"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -15.9500, 7.0500, -8.8000)
+size = Vector3(2.9000, 3.3000, 1.8000)
+material = SubResource("haze_0")
 
 [node name="PropSlots" type="Node3D" parent="."]
 

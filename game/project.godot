@@ -115,8 +115,8 @@ anti_aliasing/quality/msaa_3d=1
 anti_aliasing/quality/screen_space_aa=2
 lights_and_shadows/directional_shadow/size=4096
 lights_and_shadows/positional_shadow/atlas_size=4096
-environment/volumetric_fog/volume_size=96
-environment/volumetric_fog/volume_depth=96
+environment/volumetric_fog/volume_size=64
+environment/volumetric_fog/volume_depth=64
 
 [navigation]
 

@@ -696,6 +696,7 @@ class Room:
         self.gates: list[dict] = []
         self.probes: list[tuple[str, tuple, tuple]] = []
         self.dust_boxes: list[tuple[tuple, tuple]] = []
+        self.hazes: list[dict] = []
         self.decals: list[dict] = []
         self.counters: dict[str, int] = {}
 
@@ -754,6 +755,12 @@ class Room:
     def probe(self, name: str, mn, mx) -> None:
         """A box reflection probe (interior, updated once) covering mn..mx in villa coordinates."""
         self.probes.append((name, tuple(mn), tuple(mx)))
+
+    def haze(self, name: str, mn, mx, density: float, albedo=(0.8, 0.8, 0.78), edge_fade: float = 0.4) -> None:
+        """Local haze: a FogVolume box over mn..mx (villa coordinates) adding density to the thin global fog, so
+        light shafts and lamps read where the air is thick and the rest of the room stays clear."""
+        self.hazes.append(dict(name=name, mn=tuple(mn), mx=tuple(mx), density=density, albedo=tuple(albedo),
+                               edge_fade=edge_fade))
 
     def dust(self, mn, mx) -> None:
         """Dust motes drifting in the box mn..mx (spawned by VillaRoom)."""
@@ -898,6 +905,20 @@ class Room:
             nodes.append(f'[node name="{name}" type="ReflectionProbe" parent="Probes"]\n'
                          f"transform = {xform(c)}\nsize = {vec3(size)}\ninterior = true\nbox_projection = true\n"
                          "ambient_mode = 0\nmesh_lod_threshold = 4.0")
+
+        if self.hazes:
+            nodes.append('[node name="Haze" type="Node3D" parent="."]')
+        for i, hz in enumerate(self.hazes):
+            mn, mx = hz["mn"], hz["mx"]
+            c = tuple((mn[j] + mx[j]) / 2 for j in range(3))
+            size = (abs(mx[0] - mn[0]), abs(mx[2] - mn[2]), abs(mx[1] - mn[1]))
+            sid = f"haze_{i}"
+            subs.append(f'[sub_resource type="FogMaterial" id="{sid}"]\n'
+                        f"density = {hz['density']:.4f}\n"
+                        "albedo = Color({:.3f}, {:.3f}, {:.3f}, 1)\n".format(*hz["albedo"]) +
+                        f"edge_fade = {hz['edge_fade']:.2f}")
+            nodes.append(f'[node name="{hz["name"]}" type="FogVolume" parent="Haze"]\n'
+                         f"transform = {xform(c)}\nsize = {vec3(size)}\nmaterial = SubResource(\"{sid}\")")
 
         nodes.append('[node name="PropSlots" type="Node3D" parent="."]')
         for slot, prop, tf, lamp in self.props:

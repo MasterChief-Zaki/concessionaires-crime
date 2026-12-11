@@ -423,6 +423,7 @@ def lights_and_markers() -> None:
             shadow=True, color=(0.6, 0.7, 0.92), specular=0.4, fog=1.8, projector="rain_projector.png")
     R.probe("Probe_library", (X0, Y0, 0.0), (X1, Y1, H))
     R.dust((X0 + 0.8, Y0 + 0.8, 0.3), (X1 - 0.8, Y1 - 0.8, H - 0.4))
+    R.haze("Haze_windows", (X0 + 0.1, Y0 + 0.5, 0.0), (X0 + 4.0, Y1 - 0.5, H - 0.2), 0.02, albedo=(0.8, 0.82, 0.86))
     for name, p, f in (("NpcSpot_library_reading", (-13.5, 2.0, 0.45), (0.57, -0.82, 0)),
                        ("NpcSpot_library_reading_b", (-11.0, 2.0, 0.45), (-0.57, -0.82, 0))):
         R.marker("Anchors", name, p, f, seated=True)

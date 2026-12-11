@@ -832,6 +832,10 @@ def dressing() -> None:
     R.probe("Probe_nave", (X0, Y0, 0.0), (X1, Y1, GZ))
     R.probe("Probe_gallery", (X0, Y0, GZ), (X1, Y1, H))
     R.dust((-3.2, 2.0, 0.3), (3.2, 17.5, 8.0))
+    # Haze where it belongs: thick over the stair and landing, where the street light falls through the
+    # great window, and a little round the great lantern; the global fog is kept thin.
+    R.haze("Haze_window_shaft", (-3.6, 10.0, 0.0), (4.0, Y1 - 0.1, 9.0), 0.03, albedo=(0.8, 0.82, 0.86))
+    R.haze("Haze_lantern", (-2.4, 4.6, 4.2), (2.4, 9.8, 8.8), 0.012, albedo=(0.85, 0.8, 0.72))
     grime()
 
     # Plants in relief-carved planters (kit), out of the walking lines.
