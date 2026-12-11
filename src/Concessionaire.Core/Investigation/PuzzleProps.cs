@@ -10,7 +10,7 @@ public static class PuzzleProps
     public static string Scene(PuzzleType type) => type switch
     {
         // A cloth-bound ledger: a page to read.
-        PuzzleType.Document => "res://art/props/book_cloth_a/book_cloth_a.tscn",
+        PuzzleType.Document => "res://art/props/book_stack/book_stack.tscn",
 
         // The gramophone and its records: things that come in order.
         PuzzleType.Sequence => "res://art/props/gramophone/gramophone.tscn",

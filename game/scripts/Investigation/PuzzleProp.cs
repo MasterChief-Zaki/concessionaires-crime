@@ -16,6 +16,12 @@ public partial class PuzzleProp : Interactable
     private const float SettleFrom = 0.35f;
     private const float SettleDepth = 2.5f;
 
+    /// <summary>The key light: just above and in front of the prop (the kit's props face +Z), short and soft.</summary>
+    private const float KeyHeight = 0.35f;
+    private const float KeyForward = 0.3f;
+    private const float KeyEnergy = 0.6f;
+    private const float KeyRange = 1.3f;
+
     private int _waitFrames = 2;
 
     public PuzzleProp(string slotId, PuzzleType type)
@@ -59,6 +65,20 @@ public partial class PuzzleProp : Interactable
         Model.Name = "Model";
         AddChild(Model);
         AddReach(Bounds(this), 0.12f);
+
+        // A faint warm key, so the prop reads in a dim room without looking spot-lit.
+        var top = Bounds(this).End.Y;
+        AddChild(new OmniLight3D
+        {
+            Name = "Key",
+            Position = new Vector3(0, top + KeyHeight, KeyForward),
+            LightColor = new Color(1f, 0.78f, 0.55f),
+            LightEnergy = KeyEnergy,
+            OmniRange = KeyRange,
+            OmniAttenuation = 1.6f,
+            ShadowEnabled = false,
+            LightSpecular = 0.2f,
+        });
     }
 
     public override void _PhysicsProcess(double delta)
