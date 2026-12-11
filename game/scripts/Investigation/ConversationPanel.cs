@@ -153,9 +153,18 @@ public partial class ConversationPanel : Control
         _session.LeaveConversation();
         if (_transcripts.TryGetValue(_npcId, out var transcript))
         {
-            foreach (var id in new List<string>(transcript.Awaiting))
+            // A reply still being thought is thrown away; the question gets a note that it went unanswered.
+            foreach (var id in transcript.Awaiting)
             {
-                transcript.Release(id);
+                if (_session.Agents.ContainsKey(id))
+                {
+                    _session.Runner.Invalidate(id);
+                }
+            }
+
+            foreach (var line in transcript.LeaveUnanswered())
+            {
+                GD.Print($"[talk] left {line.SpeakerId} before the reply");
             }
         }
 
@@ -329,10 +338,15 @@ public partial class ConversationPanel : Control
         var row = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         row.AddThemeConstantOverride("separation", 2);
         row.AddChild(SpeakerName(line.SpeakerId));
-        var silence = line.Kind == TranscriptKind.Silence;
+        var silence = line.Kind is TranscriptKind.Silence or TranscriptKind.Unanswered;
         var text = new Label
         {
-            Text = silence ? Tr("ui.talk.silence") : line.Text,
+            Text = line.Kind switch
+            {
+                TranscriptKind.Silence => Tr("ui.talk.silence"),
+                TranscriptKind.Unanswered => Tr("ui.talk.unanswered"),
+                _ => line.Text,
+            },
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             AutoTranslateMode = AutoTranslateModeEnum.Disabled,
             // Free speech follows its own script; authored lines follow the layout.

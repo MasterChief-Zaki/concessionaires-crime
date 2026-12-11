@@ -159,3 +159,4 @@ ui.talk.thinking,thinking…,بيفكّر…,réfléchit…
 ui.talk.silence,(says nothing),(ساكت),(ne dit rien)
 ui.talk.rejected,They are not listening just now. Wait a moment and try again.,مش سامعك دلوقتي. استنّى شوية وجرّب تاني.,"On ne vous écoute pas pour l’instant. Patientez un peu, puis réessayez."
 ui.talk.leave,Leave,امشي,Partir
+ui.talk.unanswered,(you left before they answered),(مشيت قبل ما الرد ييجي),(la réponse n’est pas venue avant votre départ)
