@@ -32,6 +32,7 @@ namespace Concessionaire.Game.Debug;
 public partial class InvestigationTestDriver : Node
 {
     private const double Patience = 25;
+    private const double WatchdogSeconds = 15 * 60;
 
     private static readonly Dictionary<string, string> Explanations = new(StringComparer.Ordinal)
     {
@@ -82,6 +83,13 @@ public partial class InvestigationTestDriver : Node
 
     private async void Start()
     {
+        // Real time, whatever --timescale says: a run that hangs must still end.
+        GetTree().CreateTimer(WatchdogSeconds, processAlways: true, processInPhysics: false, ignoreTimeScale: true).Timeout += () =>
+        {
+            GD.PushError("[test-drive] FAILED: watchdog");
+            GD.Print("[test-drive] FAILED: watchdog");
+            GetTree().Quit(1);
+        };
         try
         {
             await Run();

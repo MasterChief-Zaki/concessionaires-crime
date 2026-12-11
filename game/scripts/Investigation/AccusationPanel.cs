@@ -362,6 +362,7 @@ public partial class AccusationPanel : Control
 
     private void ToChoose()
     {
+        _hints.ShowSubmit(true);
         _choose.Visible = true;
         _chooseButtons.Visible = true;
         _confirm.Visible = false;
@@ -409,6 +410,7 @@ public partial class AccusationPanel : Control
                 return;
         }
 
+        _hints.ShowSubmit(false);
         _choose.Visible = false;
         _chooseButtons.Visible = false;
         _confirm.Visible = true;

@@ -17,6 +17,15 @@ public partial class InputHints : HBoxContainer
     /// <summary>Also shows the submit shortcut (Ctrl+Enter on a keyboard, Start on a pad), for panels with a box to write in. Set before the bar enters the tree.</summary>
     public bool Submit { get; set; }
 
+    /// <summary>Shows or hides the submit shortcut, for a panel with a step where it does nothing.</summary>
+    public void ShowSubmit(bool shown)
+    {
+        if (_submitKey?.GetParent() is Control pair)
+        {
+            pair.Visible = shown;
+        }
+    }
+
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
