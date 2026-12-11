@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/shaders/villa_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/grime_noise.png" id="2_grime"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/plaster_worn_diff.jpg" id="3_albedo"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/plaster_worn_nor.jpg" id="4_normal"]
+
+[resource]
+resource_name = "M_PlasterWorn"
+shader = ExtResource("1_shader")
+shader_parameter/tint = Color(0.920, 0.860, 0.750, 1)
+shader_parameter/albedo_tex = ExtResource("3_albedo")
+shader_parameter/normal_tex = ExtResource("4_normal")
+shader_parameter/normal_strength = 0.450
+shader_parameter/roughness = 0.900
+shader_parameter/metallic = 0.000
+shader_parameter/uv_scale = Vector2(1.000, 1.000)
+shader_parameter/grime_tex = ExtResource("2_grime")
+shader_parameter/blotch = 0.320
+shader_parameter/rough_variation = 0.150
+shader_parameter/skirting_dirt = 0.350
+shader_parameter/water_runs = 0.300
+shader_parameter/sheen = 0.000

@@ -116,11 +116,6 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_MosaicBorder.tres",
 "use_external/path": "res://art/rooms/materials/M_MosaicBorder.tres"
 },
-"M_PaintCream": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_PaintCream.tres",
-"use_external/path": "res://art/rooms/materials/M_PaintCream.tres"
-},
 "M_PaintGreen": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_PaintGreen.tres",
@@ -141,6 +136,11 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_Plaster.tres",
 "use_external/path": "res://art/rooms/materials/M_Plaster.tres"
 },
+"M_PlasterWorn": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_PlasterWorn.tres",
+"use_external/path": "res://art/rooms/materials/M_PlasterWorn.tres"
+},
 "M_Rib": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_Rib.tres",
@@ -160,6 +160,11 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_Sky.tres",
 "use_external/path": "res://art/rooms/materials/M_Sky.tres"
+},
+"M_Terrazzo": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Terrazzo.tres",
+"use_external/path": "res://art/rooms/materials/M_Terrazzo.tres"
 },
 "M_Void": {
 "use_external/enabled": true,

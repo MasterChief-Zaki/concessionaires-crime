@@ -4,8 +4,8 @@
 
 Writes into game/art/rooms/textures/ together with an .import file per texture
 (VRAM compressed, mipmaps, normal maps flagged). Hero surfaces are 2K, the rest 1K or less.
-Procedural art is original. The Poly Haven CC0 sources live in art/source/rooms/textures/
-(fetched by --fetch) and art/source/textures/ (the menu hall's dark wood).
+Procedural art is original. The CC0 sources (Poly Haven and ambientCG) live in
+art/source/rooms/textures/ (fetched by --fetch) and art/source/textures/ (the menu hall's dark wood).
 """
 
 from __future__ import annotations
@@ -30,11 +30,20 @@ OUT = os.path.join(ROOT, "game", "art", "rooms", "textures")
 FONTS = os.path.join(ROOT, "game", "fonts")
 TYPE = os.path.join(FONTS, "courier_prime", "CourierPrime-Regular.ttf")
 
+# Poly Haven asset: resolution of its (diff, nor_gl, rough) maps; None where the map is not used.
 POLYHAVEN = {
-    "herringbone_parquet": ("2k", "1k", "1k"),
+    "herringbone_parquet": ("2k", "2k", "2k"),
     "marble_01": ("1k", "1k", "1k"),
-    "painted_plaster_wall": ("1k", "1k", "1k"),
+    "painted_plaster_wall": ("2k", "2k", "1k"),
     "fabric_leather_02": ("1k", "1k", "1k"),
+    "worn_cracked_plaster": ("1k", "1k", None),
+}
+
+# ambientCG asset: resolution of its (Color, NormalGL, Roughness) maps, taken from the asset's JPG zips.
+AMBIENTCG = {
+    "Marble009": ("2K", "1K", None),  # green-black marble for the pilasters, hearths and stair cheeks
+    "Metal048B": ("1K", "1K", "1K"),  # gold with fingerprints, regraded to worn brass
+    "Terrazzo008": ("2K", "1K", "1K"),  # antique beige terrazzo for the service lobby floor
 }
 
 NORMALS: set[str] = set()
@@ -83,12 +92,39 @@ def ph(asset: str, kind: str) -> str:
     return os.path.join(PH, f"{asset}_{kind}_{res}.jpg")
 
 
+def acg(asset: str, kind: str) -> str:
+    res = dict(zip(("Color", "NormalGL", "Roughness"), AMBIENTCG[asset]))[kind]
+    return os.path.join(PH, f"{asset}_{res}-JPG_{kind}.jpg")
+
+
+def fetch_ambientcg() -> None:
+    """Takes only the named image maps out of each ambientCG zip; nothing else in the zip is written."""
+    import io
+    import zipfile
+    for asset, sizes in AMBIENTCG.items():
+        for res in sorted({r for r in sizes if r is not None}):
+            kinds = [k for k, r in zip(("Color", "NormalGL", "Roughness"), sizes) if r == res]
+            if all(os.path.exists(acg(asset, k)) for k in kinds):
+                continue
+            req = urllib.request.Request(f"https://ambientcg.com/get?file={asset}_{res}-JPG.zip",
+                                         headers={"User-Agent": "texture-fetch"})
+            with urllib.request.urlopen(req) as r:
+                archive = zipfile.ZipFile(io.BytesIO(r.read()))
+            for kind in kinds:
+                name = f"{asset}_{res}-JPG_{kind}.jpg"
+                with open(acg(asset, kind), "wb") as f:
+                    f.write(archive.read(name))
+                print("fetched", name)
+
+
 def fetch() -> None:
     os.makedirs(PH, exist_ok=True)
     keys = {"diff": "Diffuse", "nor_gl": "nor_gl", "rough": "Rough"}
     for asset, sizes in POLYHAVEN.items():
         info = None
         for kind, res in zip(("diff", "nor_gl", "rough"), sizes):
+            if res is None:
+                continue
             path = ph(asset, kind)
             if os.path.exists(path):
                 continue
@@ -103,6 +139,7 @@ def fetch() -> None:
             with urllib.request.urlopen(req) as r, open(path, "wb") as f:
                 f.write(r.read())
             print("fetched", os.path.basename(path))
+    fetch_ambientcg()
 
 
 def font(path: str, size: int, weight: int | None = None) -> ImageFont.FreeTypeFont:
@@ -128,28 +165,23 @@ def to_arr(img: Image.Image) -> np.ndarray:
 # ---------------------------------------------------------------- Poly Haven derived
 def polyhaven_maps() -> None:
     save(load(ph("herringbone_parquet", "diff"), 2048) * np.array([0.92, 0.82, 0.7]), "parquet_diff.jpg")
-    save(load(ph("herringbone_parquet", "nor_gl"), 1024), "parquet_nor.jpg", normal=True)
-    save(load(ph("herringbone_parquet", "rough"), 1024), "parquet_rough.jpg")
-    save(load(ph("painted_plaster_wall", "diff"), 1024), "plaster_diff.jpg")
-    save(load(ph("painted_plaster_wall", "nor_gl"), 1024), "plaster_nor.jpg", normal=True)
+    save(load(ph("herringbone_parquet", "nor_gl"), 2048), "parquet_nor.jpg", normal=True)
+    save(load(ph("herringbone_parquet", "rough"), 2048), "parquet_rough.jpg")
+    plaster = load(ph("painted_plaster_wall", "diff"), 2048)
+    save(plaster, "plaster_diff.jpg")
+    save(load(ph("painted_plaster_wall", "nor_gl"), 2048), "plaster_nor.jpg", normal=True)
     save(load(ph("fabric_leather_02", "diff"), 1024), "leather_diff.jpg")
     save(load(ph("fabric_leather_02", "nor_gl"), 1024), "leather_nor.jpg", normal=True)
     white = load(ph("marble_01", "diff"), 1024)
     save(white, "marble_white_diff.jpg")
     save(load(ph("marble_01", "nor_gl"), 1024), "marble_nor.jpg", normal=True)
-    # Dark Egyptian marble for the pilasters: the white marble's veins, lifted out of a
-    # deep green-black ground and warmed.
-    u, v = grid(1024, 1024)
-    warp = fbm(1024, 1024, 71, 6)
-    vein = np.zeros((1024, 1024), np.float32)
-    for k, (fx, fy, sharp, amp) in enumerate(((2.0, 1.2, 0.03, 1.0), (5.0, 3.0, 0.02, 0.6), (11.0, 7.0, 0.015, 0.35))):
-        phase = (u * fx + v * fy + warp * (3.0 + k)) * math.pi
-        vein = np.maximum(vein, smooth(sharp, 0.0, np.abs(np.sin(phase))) * amp)
-    cloud = fbm(1024, 1024, 77)[..., None]
-    ground = np.array([0.06, 0.065, 0.055]) * (0.65 + 0.7 * cloud) + np.array([0.04, 0.02, 0.01]) * fbm(1024, 1024, 5)[
-        ..., None]
-    veins = np.array([0.62, 0.55, 0.42])
-    save(ground * (1 - vein[..., None]) + veins * vein[..., None], "marble_dark_diff.jpg")
+    # Dark Egyptian marble for the pilasters: a green-black scan with pale veins, warmed a touch.
+    dark = load(acg("Marble009", "Color"), 2048)
+    save(dark * np.array([1.06, 1.0, 0.94]), "marble_dark_diff.jpg")
+    save(load(acg("Marble009", "NormalGL"), 1024), "marble_dark_nor.jpg", normal=True)
+    brass()
+    terrazzo()
+    plaster_worn(plaster)
     wood = load(os.path.join(MENU_TEX, "dark_wood_diff_2k.jpg"), 1024)
     save(wood, "wood_dark_diff.jpg")
     save(load(os.path.join(MENU_TEX, "dark_wood_nor_gl_2k.jpg"), 1024), "wood_nor.jpg", normal=True)
@@ -161,6 +193,37 @@ def polyhaven_maps() -> None:
 
 
 # ---------------------------------------------------------------- mosaic floor
+def brass() -> None:
+    """Worn brass for rails, fenders and fittings: a fingerprinted gold scan regraded to old brass, its polish
+    dulled and broken up by slow tarnish so the handled parts read brighter than the rest."""
+    src = load(acg("Metal048B", "Color"), 1024)
+    target = np.array([0.72, 0.53, 0.26])
+    save(np.clip(src * (target / src.reshape(-1, 3).mean(axis=0)), 0, 1), "brass_diff.jpg")
+    save(load(acg("Metal048B", "NormalGL"), 1024), "brass_nor.jpg", normal=True)
+    rough = load(acg("Metal048B", "Roughness"), 1024)[..., :1]
+    tarnish = smooth(0.35, 0.75, fbm(1024, 1024, 211, 5))[..., None]
+    save(np.repeat(np.clip(0.2 + rough * 1.4 + tarnish * 0.25, 0, 1), 3, axis=2), "brass_rough.jpg")
+
+
+def terrazzo() -> None:
+    """Antique terrazzo for the service lobby floor: cream ground and brown chips, as in Cairo service rooms
+    of the period. The scan is warmed a little towards the villa's cream."""
+    src = load(acg("Terrazzo008", "Color"), 2048)
+    save(np.clip(src * np.array([1.0, 0.97, 0.9]), 0, 1), "terrazzo_diff.jpg")
+    save(load(acg("Terrazzo008", "NormalGL"), 1024), "terrazzo_nor.jpg", normal=True)
+    save(load(acg("Terrazzo008", "Roughness"), 1024), "terrazzo_rough.jpg")
+
+
+def plaster_worn(plaster: np.ndarray) -> None:
+    """Older plaster for the service lobby: the house plaster with a faint craze of aged paint, taken from a
+    cracked-plaster scan's light and shade (its colour is not used), and that scan's relief."""
+    craze = load(ph("worn_cracked_plaster", "diff"), 2048).mean(axis=2)
+    craze = (craze - craze.mean()) / (craze.std() + 1e-6)
+    shade = np.clip(1.0 + craze * 0.07, 0.8, 1.08)[..., None]
+    save(np.clip(plaster * shade, 0, 1), "plaster_worn_diff.jpg")
+    save(load(ph("worn_cracked_plaster", "nor_gl"), 1024), "plaster_worn_nor.jpg", normal=True)
+
+
 def mosaic() -> None:
     """Pale marble mosaic: cream tesserae, an eight-point star lattice in ochre,
     terracotta and sage. The texture covers 1.6 m; tesserae are about 2 cm."""
