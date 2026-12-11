@@ -15,10 +15,10 @@ public enum KeySource
     Session,
 }
 
-/// <summary>An API key and its source. <see cref="ToString"/> is masked, so a log never prints the key.</summary>
+/// <summary>An API key and its source. <see cref="ToString"/> names only the source, so a log never prints any part of the key.</summary>
 public sealed record ResolvedKey(string Value, KeySource Source)
 {
-    public override string ToString() => $"{Source} key {ApiKeyStore.Mask(Value)}";
+    public override string ToString() => $"{Source} key";
 }
 
 /// <summary>Seals and opens the stored key's bytes.</summary>
@@ -57,7 +57,7 @@ public sealed class ApiKeyStore(string path, IKeyProtector protector)
 
     private readonly IKeyProtector _protector = protector ?? throw new ArgumentNullException(nameof(protector));
 
-    /// <summary>The key as shown in the UI and logs: an ellipsis and its last four characters.</summary>
+    /// <summary>The key as shown in the UI (never in logs): an ellipsis and its last four characters.</summary>
     public static string Mask(string key) =>
         key is { Length: > 4 } ? "…" + key[^4..] : "…";
 

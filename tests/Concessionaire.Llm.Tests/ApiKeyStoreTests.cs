@@ -67,11 +67,12 @@ public sealed class ApiKeyStoreTests : IDisposable
         Assert.Equal("…1234", ApiKeyStore.Mask(Key));
 
     [Fact]
-    public void ResolvedKeyToStringIsMasked()
+    public void ResolvedKeyToStringShowsNoPartOfTheKey()
     {
         var text = new ResolvedKey(Key, KeySource.Session).ToString();
 
-        Assert.Equal("Session key …1234", text);
+        Assert.Equal("Session key", text);
+        Assert.DoesNotContain("1234", text);
         Assert.DoesNotContain("abcd", text);
     }
 
