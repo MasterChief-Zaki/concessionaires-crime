@@ -29,6 +29,12 @@ namespace Concessionaire.Game.Debug;
 /// never turns the camera except in that same placement. Everything else is read, not driven.
 /// </para>
 /// <para>
+/// With <c>--walk-route</c> the props are walked to instead of stood at: from the start, the nearest prop by navmesh
+/// path next, each reached by holding the move and look actions (<see cref="InputWalker"/>), as a gamepad would. A walk
+/// that makes no headway for a few seconds fails the run naming the prop, so furniture moved across the way to a clue
+/// is caught even though its puzzle still solves. Each solved prop's evidence must reach the board before the next walk.
+/// </para>
+/// <para>
 /// With <c>--save-resume</c> it plays the save instead: two puzzles solved, the board looked at, Save and return to
 /// menu from the pause card, then Campaign (Tutorial with <c>--tutorial</c>) and Continue; the resumed case must hold
 /// the same evidence, pins, slot progress and room. Then it damages the save (truncated, a newer version, and for a
@@ -40,6 +46,9 @@ public partial class InvestigationTestDriver : Node
 {
     private const double Patience = 25;
     private const double WatchdogSeconds = 15 * 60;
+
+    /// <summary>Seconds with no headway before a <c>--walk-route</c> walk fails.</summary>
+    private const double WalkStuckSeconds = 6;
 
     private static readonly Dictionary<string, string> Explanations = new(StringComparer.Ordinal)
     {
@@ -140,11 +149,18 @@ public partial class InvestigationTestDriver : Node
         await Shot("start");
         await PauseAndResume();
 
-        var first = true;
-        foreach (var slotId in _scene.Props.Keys.OrderBy(k => k, StringComparer.Ordinal))
+        if (OS.GetCmdlineUserArgs().Contains("--walk-route"))
         {
-            await SolveSlot(slotId, first);
-            first = false;
+            await WalkRoute();
+        }
+        else
+        {
+            var first = true;
+            foreach (var slotId in _scene.Props.Keys.OrderBy(k => k, StringComparer.Ordinal))
+            {
+                await SolveSlot(slotId, first);
+                first = false;
+            }
         }
 
         foreach (var npcId in _scene.Npcs.Keys.OrderByDescending(k => session.Agents.ContainsKey(k) || cases.Tutorial?.Template.Agents.Contains(k) == true).ThenBy(k => k, StringComparer.Ordinal))
@@ -165,11 +181,70 @@ public partial class InvestigationTestDriver : Node
         GD.Print($"[test-drive] no HTTP model was created ({AgentModels.NetworkRequests} requests)");
     }
 
-    private async Task SolveSlot(string slotId, bool first)
+    /// <summary>
+    /// <c>--walk-route</c>: walks to every prop by input, nearest by navmesh path first, solves it, and checks that its
+    /// evidence reached the board; then opens the board to see all of it pinned.
+    /// </summary>
+    private async Task WalkRoute()
+    {
+        var session = _scene.Session!;
+        var player = _scene.Player;
+        var walker = new InputWalker(this, () => (player, player.Camera), "test-drive");
+        var map = await walker.AddNavmesh(_scene, "WalkRouteNavmesh");
+        var left = _scene.Props.Keys.ToList();
+        var first = true;
+        var timings = new List<string>();
+        while (left.Count > 0)
+        {
+            var here = player.GlobalPosition;
+            var slotId = left.OrderBy(k => InputWalker.PathLength(map, here, _scene.Props[k].GlobalPosition)).ThenBy(k => k, StringComparer.Ordinal).First();
+            left.Remove(slotId);
+            var prop = _scene.Props[slotId];
+            var what = $"the prop of {slotId} ({prop.Name})";
+            var started = Time.GetTicksMsec();
+            try
+            {
+                await walker.Approach(map, prop, what, failWhenStuck: true, stuckSeconds: WalkStuckSeconds, aimAt: InputWalker.ReachCentre(prop));
+            }
+            catch (WalkFailure failure)
+            {
+                await Shot($"{slotId}_walk_failed");
+                throw new DriveFailure(failure.Message);
+            }
+
+            var walked = (Time.GetTicksMsec() - started) / 1000.0;
+            var metres = here.DistanceTo(player.GlobalPosition);
+            GD.Print($"[test-drive] walked to {what} in {walked:0.0}s ({metres:0.0} m as the crow flies)");
+            await SolveSlot(slotId, first, stand: false);
+            first = false;
+
+            // Control comes back once the card is down (and any close-up has handed the view back).
+            await WaitFor(() => !_scene.PanelOpen && player.InputEnabled, 10, $"control did not come back after {slotId}");
+            var evidence = session.Evidence.Where(e => e.SlotId == slotId).Select(e => e.EvidenceId).ToList();
+            Require(evidence.Count > 0, $"solving {what} found no evidence");
+            var pinned = _scene.Board.Pins.Select(p => p.EvidenceId).ToHashSet(StringComparer.Ordinal);
+            Require(evidence.All(pinned.Contains), $"the evidence of {what} ({string.Join(",", evidence)}) is not on the board");
+            timings.Add($"{slotId} {prop.Name} {walked:0.0}s");
+        }
+
+        await KeyPresses.Send(this, "tab");
+        await WaitFor(() => _scene.Board.IsOpen, 5, "Tab did not open the evidence board");
+        await Seconds(1.0);
+        await Shot("board_walked");
+        Require(_scene.Board.Pins.Count == session.Evidence.Count && session.Evidence.Count >= _scene.Props.Count, $"the board holds {_scene.Board.Pins.Count} pins for {session.Evidence.Count} evidence from {_scene.Props.Count} props");
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => !_scene.PanelOpen, 5, "Esc did not put the board down");
+        GD.Print($"[test-drive] walked the route: {string.Join("; ", timings)}");
+    }
+
+    private async Task SolveSlot(string slotId, bool first, bool stand = true)
     {
         var session = _scene.Session!;
         var prop = _scene.Props[slotId];
-        await Stand(prop, $"the prop of {slotId}");
+        if (stand)
+        {
+            await Stand(prop, $"the prop of {slotId}");
+        }
         if (first)
         {
             await Seconds(0.6);
