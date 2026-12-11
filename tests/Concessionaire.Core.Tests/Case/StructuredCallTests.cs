@@ -149,6 +149,36 @@ public class StructuredCallTests
     }
 
     [Fact]
+    public async Task LengthStopDoesNotReplayTheCutOffArguments()
+    {
+        var truncated = new ChatResult(
+            new ChatMessage(ChatRole.Assistant, "partial", new[] { new ToolCall("call-1", "submit", "{\"ideas\":[{\"id\":\"a\"") }),
+            ChatUsage.None,
+            StopReason.Length);
+        var model = new FakeChatModel().Enqueue(truncated).EnqueueToolCall("submit", "{}");
+
+        await StructuredCall.CallAsync<string>(
+            model, "s", "u", Tool, json => json == "{}" ? json : throw new FormatException("broken"), _ => Array.Empty<string>(), CancellationToken.None);
+
+        var replayed = Assert.Single(model.Requests[1].Messages, m => m.Role == ChatRole.Assistant);
+        var call = Assert.Single(replayed.ToolCalls!);
+        Assert.Equal(new ToolCall("call-1", "submit", "{}"), call);
+        Assert.Equal("partial", replayed.Content);
+        Assert.Contains(model.Requests[1].Messages, m => m.Role == ChatRole.Tool && m.ToolCallId == "call-1");
+    }
+
+    [Fact]
+    public async Task InvalidRepliesThatWereNotCutOffAreReplayedAsSent()
+    {
+        var model = new FakeChatModel().EnqueueToolCall("submit", "bad").EnqueueToolCall("submit", "good");
+
+        await Run(model, v => v == "bad" ? new[] { "a problem" } : Array.Empty<string>());
+
+        var replayed = Assert.Single(model.Requests[1].Messages, m => m.Role == ChatRole.Assistant);
+        Assert.Equal("bad", Assert.Single(replayed.ToolCalls!).ArgumentsJson);
+    }
+
+    [Fact]
     public async Task Cancellation_propagates()
     {
         using var cts = new CancellationTokenSource();

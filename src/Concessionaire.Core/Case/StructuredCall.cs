@@ -66,7 +66,10 @@ public static class StructuredCall
                 break;
             }
 
-            messages.Add(result.Message);
+            // A cut-off call's arguments are invalid JSON, which some providers refuse in history.
+            messages.Add(result.StopReason == StopReason.Length && result.ToolCalls.Count > 0
+                ? result.Message with { ToolCalls = result.ToolCalls.Select(c => c with { ArgumentsJson = "{}" }).ToArray() }
+                : result.Message);
             var feedback = "The result was rejected. Fix these problems and call the tool again:\n- " + string.Join("\n- ", problems);
             foreach (var other in result.ToolCalls)
             {
