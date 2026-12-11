@@ -25,7 +25,8 @@ namespace Concessionaire.Game.Debug;
 /// office door, waits in its hearing zone through the conversation, watches the stumble, and
 /// continues through the cards. For the waiting card it holds the case Running
 /// (<see cref="CaseGenerationService.DebugHold"/>), then releases it: into the <c>--case=</c>
-/// case when one was loaded (the hand-off), else into a failure (the error card). It saves
+/// case when one was loaded (the hand-off), else into a failure (the error card), where it
+/// presses Try again, sees the waiting card return and fails it once more. It saves
 /// captures along the way (file names carry the locale), then quits: exit 0 only if the run got
 /// through.
 /// </para>
@@ -207,13 +208,45 @@ public partial class PrologueTestDriver : Node
             return true;
         }
 
-        if (!await WaitFor(() => scene.WaitCard is { ShowsFailure: true, BackButton: not null }, 10, "the error card did not show"))
+        if (!await WaitFor(() => scene.WaitCard is { ShowsFailure: true, BackButton: not null, RetryButton: not null }, 10, "the error card did not show, with Try again"))
         {
             return false;
         }
 
         await Seconds(1.4);
         await Shot("13_error");
+        var card = scene.WaitCard!;
+        if (GetViewport().GuiGetFocusOwner() != card.RetryButton)
+        {
+            GD.PushError("[test-drive] FAIL: Try again does not have the focus on the error card");
+            return false;
+        }
+
+        // Try again: the waiting card comes back up, and the run still remembers the prologue.
+        var heard = cases.PrologueLines.Count;
+        card.RetryButton!.EmitSignal(BaseButton.SignalName.Pressed);
+        if (!await WaitFor(() => scene.WaitCard is { ShowsFailure: false, BackButton: not null } && cases.Job is { State: JobState.Running }, 10, "Try again did not bring the waiting card back"))
+        {
+            return false;
+        }
+
+        if (cases.PrologueLines.Count != heard)
+        {
+            GD.PushError($"[test-drive] FAIL: Try again lost the prologue memory ({heard} lines before, {cases.PrologueLines.Count} after)");
+            return false;
+        }
+
+        await Seconds(1.6);
+        await Shot("14_retry_waiting");
+        GD.Print("[test-drive] Try again brought the waiting card back");
+        cases.DebugRelease();
+        if (!await WaitFor(() => scene.WaitCard is { ShowsFailure: true, BackButton: not null, RetryButton: not null }, 10, "the retried case did not end on the error card"))
+        {
+            return false;
+        }
+
+        await Seconds(1.4);
+        await Shot("15_error_again");
         GD.Print("[test-drive] the failed case ended on the error card");
         return true;
     }
