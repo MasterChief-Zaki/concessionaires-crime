@@ -98,18 +98,36 @@ public sealed class ApiKeyStore(string path, IKeyProtector protector)
         return key;
     }
 
-    /// <summary>Seals the normalised key and writes it atomically, replacing any earlier key.</summary>
+    /// <summary>
+    /// Seals the normalised key and writes it atomically, replacing any earlier key. When sealing or
+    /// writing fails, any earlier key is deleted (best effort) before the failure is rethrown, so an
+    /// older key never comes back on the next launch.
+    /// </summary>
     public void Save(string key)
     {
-        var sealedBytes = _protector.Protect(StrictUtf8.GetBytes(Header + Normalise(key)));
-        if (Path.GetDirectoryName(Path.GetFullPath(_path)) is { Length: > 0 } directory)
-        {
-            Directory.CreateDirectory(directory);
-        }
-
+        var plain = StrictUtf8.GetBytes(Header + Normalise(key));
         var temp = _path + ".tmp";
-        File.WriteAllBytes(temp, sealedBytes);
-        File.Move(temp, _path, overwrite: true);
+        try
+        {
+            var sealedBytes = _protector.Protect(plain);
+            if (Path.GetDirectoryName(Path.GetFullPath(_path)) is { Length: > 0 } directory)
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            File.WriteAllBytes(temp, sealedBytes);
+            File.Move(temp, _path, overwrite: true);
+        }
+        catch
+        {
+            DeleteQuietly(temp);
+            DeleteQuietly(_path);
+            throw;
+        }
+        finally
+        {
+            Array.Clear(plain);
+        }
     }
 
     /// <summary>The saved key, or null when there is none or the file is corrupt or cannot be opened. Never throws.</summary>
@@ -129,6 +147,21 @@ public sealed class ApiKeyStore(string path, IKeyProtector protector)
             or ArgumentException or FormatException or NotSupportedException or System.Security.SecurityException)
         {
             return null;
+        }
+    }
+
+    private static void DeleteQuietly(string file)
+    {
+        try
+        {
+            if (File.Exists(file))
+            {
+                File.Delete(file);
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            // Best effort: the original failure is the one to report.
         }
     }
 

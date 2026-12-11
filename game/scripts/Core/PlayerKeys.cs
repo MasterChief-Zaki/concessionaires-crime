@@ -101,7 +101,7 @@ public static class PlayerKeys
                 _sessionKey = key;
                 if (remember && Store() is { } store)
                 {
-                    store.Save(key);
+                    SaveOrForget(store, key);
                     _stored = key;
                     _storeRead = true;
 
@@ -134,7 +134,7 @@ public static class PlayerKeys
                 {
                     if (_sessionKey is { } key && Store() is { } store)
                     {
-                        store.Save(key);
+                        SaveOrForget(store, key);
                         _stored = key;
                         _storeRead = true;
                         _sessionKey = null;
@@ -167,6 +167,31 @@ public static class PlayerKeys
         finally
         {
             Changed?.Invoke();
+        }
+    }
+
+    /// <summary>
+    /// Saves <paramref name="key"/>; when that fails, an older saved key is forgotten too (best effort)
+    /// before the failure is rethrown, so it cannot come back on the next launch.
+    /// </summary>
+    private static void SaveOrForget(ApiKeyStore store, string key)
+    {
+        try
+        {
+            store.Save(key);
+        }
+        catch
+        {
+            try
+            {
+                ForgetStored();
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                // The save's failure is the one the player is told about.
+            }
+
+            throw;
         }
     }
 

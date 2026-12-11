@@ -137,6 +137,31 @@ public sealed class ApiKeyStoreTests : IDisposable
     }
 
     [Fact]
+    public void AFailedSealLeavesNoOlderKeyBehind()
+    {
+        new ApiKeyStore(KeyPath, new XorProtector()).Save("test-key-first");
+
+        Assert.Throws<System.Security.Cryptography.CryptographicException>(() => new ApiKeyStore(KeyPath, new FailingSealProtector()).Save("test-key-second"));
+
+        Assert.False(File.Exists(KeyPath));
+        Assert.Null(new ApiKeyStore(KeyPath, new XorProtector()).Load());
+    }
+
+    [Fact]
+    public void AFailedWriteLeavesNoOlderKeyBehind()
+    {
+        var store = new ApiKeyStore(KeyPath, new XorProtector());
+        store.Save("test-key-first");
+
+        // A folder where the temporary file goes: the write fails.
+        Directory.CreateDirectory(KeyPath + ".tmp");
+        Assert.ThrowsAny<Exception>(() => store.Save("test-key-second"));
+
+        Assert.False(File.Exists(KeyPath));
+        Assert.Null(store.Load());
+    }
+
+    [Fact]
     public void ForgetIsFineWhenTheFolderIsMissing()
     {
         var store = new ApiKeyStore(Path.Combine(_directory, "missing", "openrouter_key.bin"), new XorProtector());
@@ -208,6 +233,13 @@ public sealed class ApiKeyStoreTests : IDisposable
         public byte[] Protect(byte[] data) => data.Select(b => (byte)(b ^ 0x5A)).ToArray();
 
         public byte[] Unprotect(byte[] data) => Protect(data);
+    }
+
+    private sealed class FailingSealProtector : IKeyProtector
+    {
+        public byte[] Protect(byte[] data) => throw new System.Security.Cryptography.CryptographicException("test");
+
+        public byte[] Unprotect(byte[] data) => data;
     }
 
     private sealed class ThrowingProtector : IKeyProtector
