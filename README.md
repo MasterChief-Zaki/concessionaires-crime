@@ -1,31 +1,44 @@
 # Concessionaire's Crime
 
-A first-person learning mystery for Godot 4 (.NET, C#). You type any topic you want to understand. A language model turns it into a murder investigation in an old villa in Zamalek, Cairo. You solve the case by explaining ideas from that topic in your own words. An AI evaluator judges what you mean, not how you phrase it, and every idea you grasp unlocks a piece of evidence. You question two suspects driven by a language model (Gamal and Samir, one of whom is the killer) and three scripted witnesses (Nawal, Fouad and Yassin), then make one accusation and face the debrief. The game opens with a prologue: you are Nadia, a waitress at a rainy New Year's Eve party at the villa.
+A first-person learning mystery for Godot 4 (.NET, C#). You type any topic you want to understand. A language model turns it into a murder investigation in an old villa in Zamalek, Cairo. You solve the case by explaining ideas from that topic in your own words. An AI evaluator judges what you mean, not how you phrase it, and every idea you grasp unlocks a piece of evidence. You question two suspects driven by a language model (Gamal and Samir) and three scripted witnesses (Nawal, Fouad and Yassin), then make one accusation and face the debrief. Each case picks one of the two suspects at random. The game opens with a prologue: you are Nadia, a waitress at a rainy New Year's Eve party at the villa.
 
 ## Status
 
-The game is in development. This is what the current `main` build contains.
+This is a prototype. The game plays from the main menu to the debrief on the current `main` build.
 
 | Part | State |
 | --- | --- |
-| Main menu, options, credits, three languages | Built |
-| Prologue as Nadia (the villa's grand hall, overheard conversations, progress card, stair) | Built; ends on a placeholder end card |
-| Case engine in `Concessionaire.Core` (topic analysis, case generation, answer evaluation, conversation seam, agent loop) | Built and unit-tested; not yet wired to the game screens |
-| Topic screen, investigation scenes, puzzle panel, evidence board, accusation, debrief | In development |
-| Tutorial case (offline, "Game Development") | In development, on its own branch |
+| Main menu, options (five volume sliders), credits, three languages | Built |
+| Topic and name screen, with a model check before the case starts | Built |
+| Case generation, in the background during the prologue, with a waiting card | Built |
+| Prologue as Nadia (the overheard conversations, the stumble, the discovery, the sealed house) | Built |
+| Investigation: puzzle props and panel, question menus, free talk with two suspects, evidence board, accusation, debrief | Built |
+| Pause card (Esc) and controller support | Built |
+| Offline Tutorial case, "Game Development" | Built |
+| Packaged Windows build | [Pre-release v0.1.0-prototype](https://github.com/MasterChief-Zaki/concessionaires-crime/releases/tag/v0.1.0-prototype). It predates the investigation. A newer release will follow. |
 
-[docs/how-to-play.md](docs/how-to-play.md) describes both what you can do today and the intended full experience, and marks each part that is not built yet.
+[docs/how-to-play.md](docs/how-to-play.md) describes the whole experience, with controls.
+
+### Planned
+
+Not built yet:
+
+- voice acting;
+- talking animation and lip movement for the characters;
+- the investigator's first-person arms;
+- autosave and Continue.
 
 ## Features
 
-- First-person exploration of a two-floor Zamalek villa.
-- Any topic, turned into a case with puzzles ordered from foundations to the deepest ideas (in development).
-- Free-text answers judged by meaning, with hints and retries (in development).
+- First-person exploration of Metwally's two-floor villa in Zamalek.
+- Any topic, turned into a case with puzzles ordered from foundations to the deepest ideas.
+- Free-text answers judged by meaning, with unlimited tries and hints that get more direct each time.
 - Two LLM-driven suspects who talk freely, and three scripted witnesses with a shared question menu.
-- One accusation, then a debrief that recaps the topic (in development).
-- Works with any OpenAI-compatible endpoint, hosted or local (Ollama). Without a model, the agents fall back to an offline scripted mode.
+- One accusation with a typed explanation, then a debrief that recaps the topic.
+- Works with any OpenAI-compatible endpoint, hosted or local (Ollama). Campaign needs a model; the Tutorial does not.
 - English (`en_GB`), Egyptian Arabic (`ar_EG`, right to left, Eastern Arabic numerals) and French (`fr`), switchable in game.
-- An offline Tutorial case on "Game Development" that needs no AI (in development).
+- An offline Tutorial case on "Game Development" that needs no model, no API key and no network.
+- Keyboard and mouse, or a gamepad.
 
 ## Screenshots
 
@@ -37,7 +50,7 @@ Requirements:
 
 - Godot 4.7.2 .NET (the "Mono" build, not the standard build). The project is set to `Godot.NET.Sdk/4.7.2`.
 - The .NET SDK. The projects target `net8.0`; a newer SDK builds them too.
-- A model is optional for the prologue, and required for the full game once the investigation lands. See [docs/setup.md](docs/setup.md).
+- A model is needed for Campaign only. The menu, options and the whole Tutorial work without one. See [docs/setup.md](docs/setup.md).
 
 ```sh
 git clone https://github.com/MasterChief-Zaki/concessionaires-crime.git
@@ -57,7 +70,7 @@ To set up a model, copy `src/Concessionaire.Llm/llm.example.json` to `llm.json`,
 
 ## How to play
 
-Choose Campaign from the main menu. Walk with WASD or the arrow keys and look with the mouse. In the prologue, move among the guests and listen to their conversations; a card in the corner counts how many you have heard. When you have heard them all, the stair opens and you go up. After that the case begins: solve topic puzzles to unlock evidence, question the suspects and witnesses, then accuse. The full guide, with controls, is in [docs/how-to-play.md](docs/how-to-play.md).
+Choose Campaign from the main menu, or Tutorial for the offline case. Walk with WASD or the arrow keys and look with the mouse. In Campaign, type a topic and your investigator's name. The game checks that the model answers, then starts. In the prologue you are Nadia: move among the guests and listen to their conversations. The case is written in the background meanwhile. Then the house is sealed and you play the investigator. Solve topic puzzles in your own words to unlock evidence, question the suspects and witnesses, pin evidence on the board (Tab), then accuse once. Esc pauses. The full guide, with controls, is in [docs/how-to-play.md](docs/how-to-play.md).
 
 ## Languages
 
@@ -91,7 +104,7 @@ Warnings are treated as errors.
 
 ## Credits and third-party assets
 
-- Third-party art (textures and character base meshes, mostly CC0) is listed in [game/art/ASSET_CREDITS.md](game/art/ASSET_CREDITS.md).
+- Third-party art (textures and character base meshes, mostly CC0) keeps its own licences and is listed in [game/art/ASSET_CREDITS.md](game/art/ASSET_CREDITS.md).
 - Fonts are under their own SIL Open Font License; see the folders in `game/fonts/`.
 - The menu music, `game/audio/main_menu/dark_oud.mp3` ("DarkOud"), is the team's own work and is covered by the project licence.
 
