@@ -160,6 +160,8 @@ public partial class PrologueScene : Node3D
             return;
         }
 
+        // Where rings overlap, she listens to the nearest table.
+        Session.UpdatePlayerPosition(Player.GlobalPosition.X, Player.GlobalPosition.Z);
         Session.Update(delta);
         Player.Listening = Director.FocusedGroupId is not null;
         if (!_finished && CaseWaitCard.HasFailed)
@@ -382,6 +384,7 @@ public partial class PrologueScene : Node3D
                 _ => DefaultZoneRadius,
             }).DefaultIfEmpty(DefaultZoneRadius).Max();
             _zones[id] = (zone.GlobalPosition, radius);
+            Director.SetZoneCentre(id, zone.GlobalPosition.X, zone.GlobalPosition.Z);
             zone.Monitoring = true;
             zone.CollisionMask |= 1;
             zone.BodyEntered += body =>

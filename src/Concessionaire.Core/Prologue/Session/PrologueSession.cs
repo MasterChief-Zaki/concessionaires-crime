@@ -170,6 +170,13 @@ public sealed class PrologueSession : IDisposable
         FollowPlayer();
     }
 
+    /// <summary>Where Nadia stands on the floor plan, so overlapping zones go to the nearest table.</summary>
+    public void UpdatePlayerPosition(double x, double z)
+    {
+        Director.UpdatePlayerPosition(x, z);
+        FollowPlayer();
+    }
+
     /// <summary>
     /// Advances the clock, runs the director, pumps every seam and starts ready agent thoughts.
     /// Call once per frame on the main thread.

@@ -377,6 +377,45 @@ public class PrologueDirectorTests
     }
 
     [Fact]
+    public void OverlappingZonesFollowTheNearestTable()
+    {
+        var director = Create();
+        director.SetZoneCentre("Z1", 0, 0);
+        director.SetZoneCentre("Z2", 4, 0);
+        director.UpdatePlayerPosition(1.5, 0);
+        director.PlayerEnteredZone("Z1");
+        director.PlayerEnteredZone("Z2");
+
+        // Z2 was entered last, but the Z1 table is nearer.
+        Assert.Equal("g1", director.FocusedGroupId);
+    }
+
+    [Fact]
+    public void TheNearestTableTakesOverOnlyPastTheHysteresis()
+    {
+        var director = Create();
+        director.SetZoneCentre("Z1", 0, 0);
+        director.SetZoneCentre("Z2", 4, 0);
+        director.UpdatePlayerPosition(1.9, 0);
+        director.PlayerEnteredZone("Z1");
+        director.PlayerEnteredZone("Z2");
+        Assert.Equal("g1", director.FocusedGroupId);
+
+        // Just past the middle: Z2 is nearer, but by less than the hysteresis.
+        director.UpdatePlayerPosition(2.2, 0);
+        Assert.Equal("g1", director.FocusedGroupId);
+
+        director.UpdatePlayerPosition(2.3, 0);
+        Assert.Equal("g2", director.FocusedGroupId);
+
+        // And back the same way: g2 holds until g1 is clearly nearer.
+        director.UpdatePlayerPosition(1.8, 0);
+        Assert.Equal("g2", director.FocusedGroupId);
+        director.UpdatePlayerPosition(1.7, 0);
+        Assert.Equal("g1", director.FocusedGroupId);
+    }
+
+    [Fact]
     public void AgentChatterComesFromTheAgentHostBetweenBeats()
     {
         _agent.Ready = true;

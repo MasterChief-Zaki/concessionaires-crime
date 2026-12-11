@@ -45,6 +45,12 @@ public sealed class PrologueDirector : ISayBeat
     /// <summary>A step out of the zone this short, mid-line, still counts as hearing.</summary>
     public const double HearingGraceSeconds = 0.6;
 
+    /// <summary>
+    /// Where hearing zones overlap, the player listens to the nearest table; another table takes
+    /// over only once it is this much nearer, so standing between two never flickers.
+    /// </summary>
+    public const double FocusHysteresis = 0.5;
+
     private const double Epsilon = 1e-9;
 
     private readonly PrologueContent _content;
@@ -57,6 +63,9 @@ public sealed class PrologueDirector : ISayBeat
     private readonly Dictionary<string, GroupRun> _byZone = new(StringComparer.Ordinal);
     private readonly List<GroupRun> _zones = [];
     private readonly AmbientRun _ambient;
+    private readonly Dictionary<GroupRun, (double X, double Z)> _centres = [];
+    private (double X, double Z)? _player;
+    private GroupRun? _focus;
     private long _commandCounter;
     private int _completed;
 
@@ -120,7 +129,10 @@ public sealed class PrologueDirector : ISayBeat
 
     public bool IsStairOpen { get; private set; }
 
-    /// <summary>The group the player is listening to: the most recently entered zone she is still in.</summary>
+    /// <summary>
+    /// The group the player is listening to. Among the zones she is in, the nearest table (see
+    /// <see cref="FocusHysteresis"/>) once centres and her position are known, else the zone entered last.
+    /// </summary>
     public string? FocusedGroupId => Focus?.Spec.Id;
 
     public IReadOnlyList<GroupProgress> Progress =>
@@ -129,7 +141,7 @@ public sealed class PrologueDirector : ISayBeat
     /// <summary>The hall's ambient filler conversation.</summary>
     public ConversationSeam AmbientConversation => _ambient.Seam;
 
-    private GroupRun? Focus => _zones.Count > 0 ? _zones[^1] : null;
+    private GroupRun? Focus => _focus;
 
     public ConversationSeam Conversation(string groupId) => Group(groupId).Seam;
 
@@ -142,11 +154,8 @@ public sealed class PrologueDirector : ISayBeat
             return;
         }
 
-        // Lines that ended before the step are settled with the hearing they had.
-        Settle();
-        var previous = Focus;
         _zones.Add(run);
-        OnFocusChanged(previous);
+        Refocus();
     }
 
     public void PlayerExitedZone(string zoneId)
@@ -156,10 +165,24 @@ public sealed class PrologueDirector : ISayBeat
             return;
         }
 
-        Settle();
-        var previous = Focus;
         _zones.Remove(run);
-        OnFocusChanged(previous);
+        Refocus();
+    }
+
+    /// <summary>Where a hearing zone's table stands, on the floor plan.</summary>
+    public void SetZoneCentre(string zoneId, double x, double z)
+    {
+        if (_byZone.TryGetValue(zoneId, out var run))
+        {
+            _centres[run] = (x, z);
+        }
+    }
+
+    /// <summary>Where the player stands, on the floor plan: picks the nearest table where zones overlap.</summary>
+    public void UpdatePlayerPosition(double x, double z)
+    {
+        _player = (x, z);
+        Refocus();
     }
 
     /// <summary>Catches every group up to the clock's current time.</summary>
@@ -223,16 +246,44 @@ public sealed class PrologueDirector : ISayBeat
 
     private double Seconds(double? seconds) => seconds ?? _content.Timing.LineSeconds;
 
-    private void OnFocusChanged(GroupRun? previous)
+    private void Refocus()
     {
-        var focus = Focus;
-        if (focus == previous)
+        var focus = ChooseFocus();
+        if (focus == _focus)
         {
             return;
         }
 
+        // Lines that ended before the change are settled with the hearing they had.
+        Settle();
+        var previous = _focus;
+        _focus = focus;
         previous?.LoseHearing(_clock.Now);
         focus?.GainHearing(_clock.Now);
+    }
+
+    private GroupRun? ChooseFocus()
+    {
+        if (_zones.Count == 0)
+        {
+            return null;
+        }
+
+        if (_player is not { } player || _zones.Any(z => !_centres.ContainsKey(z)))
+        {
+            return _zones[^1];
+        }
+
+        double Distance(GroupRun run)
+        {
+            var (x, z) = _centres[run];
+            return Math.Sqrt(((x - player.X) * (x - player.X)) + ((z - player.Z) * (z - player.Z)));
+        }
+
+        var nearest = _zones.MinBy(Distance)!;
+        return _focus is not null && _focus != nearest && _zones.Contains(_focus) && Distance(_focus) - Distance(nearest) < FocusHysteresis
+            ? _focus
+            : nearest;
     }
 
     private void Overhear(OverheardLine line) => Listener?.Overhear(line);
