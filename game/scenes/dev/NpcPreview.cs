@@ -86,7 +86,7 @@ public partial class NpcPreview : Node3D
             }
 
             Node3D npc = _say.Length > 0 && !prop ? new CharacterActor(id, seated) : scene.Instantiate<Node3D>();
-            if (npc is CharacterActor actor)
+            if (npc is CharacterActor actor && actor.Load())
             {
                 _actors.Add(actor);
             }

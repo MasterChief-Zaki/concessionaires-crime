@@ -350,13 +350,12 @@ public partial class PrologueScene : Node3D
         if (content.SpeakerNames.TryGetValue(speaker, out var key) && InvestigationCast.IdForNameKey(key) is { } id)
         {
             var actor = new CharacterActor(id, seated, parent.GetChildCount());
-            parent.AddChild(actor);
-            if (actor.Loaded)
+            if (actor.Load())
             {
                 return actor;
             }
 
-            actor.QueueFree();
+            actor.Free();
         }
 
         return new StandInNpc(speaker, seated);
@@ -364,11 +363,7 @@ public partial class PrologueScene : Node3D
 
     private static void Place(Node3D parent, Node3D npc, Node3D marker)
     {
-        if (npc.GetParent() is null)
-        {
-            parent.AddChild(npc);
-        }
-
+        parent.AddChild(npc);
         var forward = -marker.GlobalBasis.Z;
         npc.GlobalPosition = marker.GlobalPosition;
         npc.Rotation = new Vector3(0, Mathf.Atan2(-forward.X, -forward.Z), 0);

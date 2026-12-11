@@ -17,13 +17,17 @@ namespace Concessionaire.Game.Characters;
 /// an upper-body filter, every change faded: nothing pops.</item>
 /// <item><see cref="FaceRig"/> turns the head and eyes and opens the jaw after the animation; the blend shapes
 /// (Blink_L/R, Mouth_Wide/Round, Brow_Raise) are set here.</item>
-/// <item>The face work pauses off screen and beyond <see cref="FaceDistance"/>; nothing is allocated per frame.</item>
+/// <item>The face work sleeps off screen and beyond <see cref="SleepDistance"/>, and wakes again on screen within
+/// <see cref="WakeDistance"/>: the gap keeps it from flickering at the edge, and it fades out and back in over
+/// <see cref="FaceFade"/> seconds rather than snapping. Nothing is allocated per frame.</item>
 /// </list>
 /// The root never moves: everything plays in place.
 /// </summary>
 public partial class CharacterActor : Node3D
 {
-    public const float FaceDistance = 15f;
+    public const float WakeDistance = 14f;
+    public const float SleepDistance = 16f;
+    public const float FaceFade = 0.3f;
 
     /// <summary>The player counts as near enough to be looked at within this distance.</summary>
     public const float NearPlayer = 4.5f;
@@ -64,6 +68,9 @@ public partial class CharacterActor : Node3D
     private IMouthTrack? _track;
     private double _trackStart;
     private MouthShape _mouth;
+    private bool _awake;
+    private float _faceWeight;
+    private bool _loadTried;
 
     private string _selfId;
     private IReadOnlyList<string> _present = [];
@@ -90,7 +97,7 @@ public partial class CharacterActor : Node3D
     }
 
     public CharacterActor()
-        : this("gamal", seated: false)
+        : this(string.Empty, seated: false)
     {
     }
 
@@ -106,6 +113,9 @@ public partial class CharacterActor : Node3D
     /// <summary>Speaking a line now.</summary>
     public bool IsSpeaking => _track is not null;
 
+    /// <summary>Who this character is attending to (the speaker they listen to, or the one they answer).</summary>
+    public string? SpeakerId => _speakerId;
+
     /// <summary>How far the jaw is open now, 0 to 1 (after easing).</summary>
     public float MouthOpen => _mouth.Open;
 
@@ -118,13 +128,24 @@ public partial class CharacterActor : Node3D
     /// <summary>The gesture playing (or last played), for captures and logs.</summary>
     public string? LastGesture { get; private set; }
 
-    /// <summary>Loads the model and builds the animation; call before adding to the tree (or from <c>_Ready</c>).</summary>
-    public override void _Ready()
+    public override void _Ready() => Load();
+
+    /// <summary>
+    /// Loads the model and builds the animation, once (later calls answer the same); true when it loaded. Callers call
+    /// it themselves, inside the tree or out, and put a stand-in in its place when it fails.
+    /// </summary>
+    public bool Load()
     {
-        _style = ActingStyle.For(CharacterId);
-        if (Loaded || !Load())
+        if (_loadTried)
         {
-            return;
+            return Loaded;
+        }
+
+        _loadTried = true;
+        _style = ActingStyle.For(CharacterId);
+        if (!LoadModel())
+        {
+            return false;
         }
 
         _blinks = new BlinkSchedule(Seed);
@@ -135,7 +156,11 @@ public partial class CharacterActor : Node3D
         if (_face is not null)
         {
             _face.LookScale = _style.LookScale;
+            _face.Influence = 0;
+            _face.Active = false;
         }
+
+        return true;
     }
 
     /// <summary>
@@ -197,27 +222,56 @@ public partial class CharacterActor : Node3D
         Act();
         Mouth(delta);
         var camera = GetViewport().GetCamera3D();
-        var near = camera is not null && camera.GlobalPosition.DistanceTo(GlobalPosition) < FaceDistance;
-        var awake = near && (_onScreen is null || _onScreen.IsOnScreen());
-        if (_face is not null)
+        var distance = camera is null ? float.MaxValue : camera.GlobalPosition.DistanceTo(GlobalPosition);
+        var seen = _onScreen is null || _onScreen.IsOnScreen();
+        _awake = _awake ? seen && distance <= SleepDistance : seen && distance < WakeDistance;
+        if (_awake && _faceWeight <= 0)
         {
-            _face.Active = awake;
+            _face?.ResetLook();
         }
 
-        if (!awake)
+        var was = _faceWeight;
+        _faceWeight = Mathf.MoveToward(_faceWeight, _awake ? 1f : 0f, (float)delta / FaceFade);
+        if (_face is not null)
         {
+            _face.Influence = _faceWeight;
+            _face.Active = _faceWeight > 0;
+        }
+
+        if (_faceWeight <= 0)
+        {
+            if (was > 0)
+            {
+                // Asleep: the shapes rest, written once.
+                Set(_blinkL, 0);
+                Set(_blinkR, 0);
+                Set(_wide, 0);
+                Set(_round, 0);
+                Set(_brow, 0);
+            }
+
             return;
         }
 
-        Look(delta, camera!);
+        if (camera is not null)
+        {
+            Look(delta, camera);
+        }
+
         Shapes();
         Blink();
     }
 
     // ---------------------------------------------------------------- loading
 
-    private bool Load()
+    private bool LoadModel()
     {
+        if (CharacterId.Length == 0)
+        {
+            GD.PushWarning("[actor] no character id to load.");
+            return false;
+        }
+
         var path = $"res://art/characters/{CharacterId}/{CharacterId}.tscn";
         if (!ResourceLoader.Exists(path) || ResourceLoader.Load<PackedScene>(path) is not { } scene)
         {
@@ -452,11 +506,11 @@ public partial class CharacterActor : Node3D
             _face.JawOpen = _mouth.Open;
         }
 
-        Set(_wide, _mouth.Wide * ShapeScale);
-        Set(_round, _mouth.Round * ShapeScale);
+        Set(_wide, _mouth.Wide * ShapeScale * _faceWeight);
+        Set(_round, _mouth.Round * ShapeScale * _faceWeight);
         var since = _now - _browStart;
         var brow = since is >= 0 and < 1.2 ? (float)Math.Sin(Math.PI * since / 1.2) * 0.5f * _style.GestureWeight : 0f;
-        Set(_brow, brow);
+        Set(_brow, brow * _faceWeight);
     }
 
     private void Blink()
@@ -467,7 +521,7 @@ public partial class CharacterActor : Node3D
             _nextBlink = _now + _blinks.NextInterval();
         }
 
-        var closure = BlinkSchedule.Closure(_now - _blinkStart);
+        var closure = BlinkSchedule.Closure(_now - _blinkStart) * _faceWeight;
         Set(_blinkL, closure);
         Set(_blinkR, closure);
     }

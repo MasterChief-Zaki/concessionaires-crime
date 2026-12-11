@@ -146,15 +146,14 @@ public partial class CaseNpc : Interactable
         {
             _ = InvestigationCast.ModelScene(NpcId);
             var actor = new CharacterActor(NpcId, Seated) { Name = "Character" };
-            AddChild(actor);
-            if (actor.Loaded)
+            if (actor.Load())
             {
+                AddChild(actor);
                 Actor = actor;
                 return;
             }
 
-            RemoveChild(actor);
-            actor.QueueFree();
+            actor.Free();
         }
         catch (ArgumentException exception)
         {
