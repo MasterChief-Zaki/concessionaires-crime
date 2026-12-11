@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="PackedScene" path="res://art/rooms/office.glb" id="model"]
 
@@ -31,6 +31,11 @@
 [ext_resource type="PackedScene" path="res://art/rooms/props/rug.tscn" id="prop_rug"]
 
 [ext_resource type="Texture2D" path="res://art/rooms/textures/rain_projector.png" id="tex_0"]
+
+[sub_resource type="FogMaterial" id="haze_0"]
+density = 0.0200
+albedo = Color(0.800, 0.820, 0.860, 1)
+edge_fade = 0.40
 
 [sub_resource type="BoxOccluder3D" id="occ_0"]
 size = Vector3(0.4000, 4.2000, 5.7000)
@@ -166,6 +171,13 @@ interior = true
 box_projection = true
 ambient_mode = 0
 mesh_lod_threshold = 4.0
+
+[node name="Haze" type="Node3D" parent="."]
+
+[node name="Haze_window" type="FogVolume" parent="Haze"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -10.6000, 7.4500, -14.2500)
+size = Vector3(4.4000, 4.1000, 3.3000)
+material = SubResource("haze_0")
 
 [node name="PropSlots" type="Node3D" parent="."]
 

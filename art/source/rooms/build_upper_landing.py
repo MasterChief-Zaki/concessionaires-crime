@@ -149,6 +149,8 @@ def furnish() -> None:
     R.probe("Probe_landing", (lx0, ly0, GZ), (lx1, ly1, GZ + H))
     R.probe("Probe_corridor", (cx0, cy0, GZ), (cx1, cy1, GZ + H))
     R.dust((cx0 + 0.3, cy0 + 0.3, GZ + 0.3), (lx1 - 0.3, cy1 - 0.3, GZ + H - 0.3))
+    R.haze("Haze_window", (cx0 + 0.1, cy0 + 0.1, GZ), (cx0 + 3.0, cy1 - 0.1, GZ + H - 0.1), 0.02,
+           albedo=(0.8, 0.82, 0.86))
     # Markers.
     for name, p, f in (("NpcSpot_upper_landing", (-8.5, 7.6, GZ), (0, 1, 0)),
                        ("NpcSpot_upper_landing_bench", (-9.5, 6.85, GZ + 0.45), (1, 0, 0)),

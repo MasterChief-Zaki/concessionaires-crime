@@ -302,6 +302,7 @@ def fan_and_lights() -> None:
             rng=12.0, shadow=True, color=(0.62, 0.72, 0.95), fog=0.8, projector="rain_projector.png")
     R.probe("Probe_office", (X0, Y0, GZ), (X1, Y1, GZ + H))
     R.dust((X0 + 0.6, Y0 + 0.6, GZ + 0.3), (X1 - 0.6, Y1 - 0.6, GZ + H - 0.3))
+    R.haze("Haze_window", (-12.8, Y1 - 3.4, GZ), (-8.4, Y1 - 0.1, GZ + H - 0.1), 0.02, albedo=(0.8, 0.82, 0.86))
     # Clear of the bureau along the east wall, so it does not burn the cabinet's edge.
     for i, (x, y) in enumerate(((X1 - 0.02, 14.4),)):
         p = Vector((x, y, GZ + 2.0))

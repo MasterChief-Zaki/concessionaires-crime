@@ -15,7 +15,8 @@ namespace Concessionaire.Game.Debug;
 /// for the run only and never written to disk. <c>--stage=2</c> shows the UI as it decays in
 /// Act II (or 3); <c>--settle=0.09</c> captures that many seconds after the last input,
 /// e.g. part way through a brush wipe. <c>--fill="topic|name"</c> fills the topic screen's lines.
-/// <c>--fps</c> measures the frame rate before the capture, uncapped; <c>--scale=1.3333</c> renders the 3D
+/// <c>--fps</c> measures the frame rate before the capture, uncapped; <c>--effect-costs</c> (debug builds) then measures
+/// what each rendering effect costs, switching them off one at a time (<c>RenderEffects</c>); <c>--scale=1.3333</c> renders the 3D
 /// at that multiple of the window (2560x1440 from 1920x1080), as the villa walkthrough does.
 /// <para>
 /// <c>--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn</c> (debug builds
@@ -149,6 +150,10 @@ public partial class ScreenshotRunner : Node
             MainMenu.Current?.OpenPanelByName(panel);
         }
 
+#if DEBUG
+        RenderEffects.ApplyOverrides(this, args);
+#endif
+
         var settle = args.TryGetValue("settle", out var st) && double.TryParse(st, System.Globalization.CultureInfo.InvariantCulture, out var settleSecs) ? settleSecs : 0.8;
         await ToSignal(GetTree().CreateTimer(settle), SceneTreeTimer.SignalName.Timeout);
         if (args.ContainsKey("fps"))
@@ -160,6 +165,14 @@ public partial class ScreenshotRunner : Node
             var fps = (Engine.GetFramesDrawn() - frames) / seconds;
             GD.Print($"Average {fps:0.0} fps ({1000.0 / fps:0.00} ms) over {seconds:0.0} s, uncapped");
         }
+
+#if DEBUG
+        // --effect-costs: what each rendering effect costs here, switched off one at a time (debug builds only).
+        if (OS.IsDebugBuild() && args.ContainsKey("effect-costs"))
+        {
+            await RenderEffects.MeasureCosts(this);
+        }
+#endif
 
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
 
