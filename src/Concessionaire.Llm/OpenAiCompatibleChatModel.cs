@@ -128,7 +128,11 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
             }
 
             w.WriteNumber("max_tokens", options.MaxTokens);
-            w.WriteNumber("temperature", options.Temperature);
+            if (options.Temperature is { } temperature)
+            {
+                w.WriteNumber("temperature", temperature);
+            }
+
             w.WriteBoolean("stream", false);
             w.WriteEndObject();
         }

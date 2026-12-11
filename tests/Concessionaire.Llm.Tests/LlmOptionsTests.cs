@@ -94,4 +94,119 @@ public class LlmOptionsTests
         Assert.Throws<FormatException>(() =>
             LlmOptions.Load(null, n => n == "CONCESSIONAIRE_LLM_MAX_TOKENS" ? "many" : null));
     }
+
+    [Fact]
+    public void OpenRouterPresetFillsBaseUrlKeyEnvAndRouting()
+    {
+        var o = LlmOptions.Load("""{"provider":"openrouter","model":"openai/gpt-6-luna"}""", _ => null);
+
+        Assert.Equal("https://openrouter.ai/api/v1", o.BaseUrl);
+        Assert.Equal("OPENROUTER_API_KEY", o.ApiKeyEnv);
+        Assert.True(o.RequireParameters);
+        Assert.True(o.SendAttribution);
+        Assert.True(o.ForceToolChoice);
+        Assert.Equal("deny", o.DataCollection);
+        Assert.True(o.IsOpenRouter);
+        Assert.Equal(LlmProvider.OpenRouter, o.Provider);
+    }
+
+    [Fact]
+    public void OpenRouterPresetOmitsTemperature() =>
+        Assert.Null(LlmOptions.Load("""{"provider":"openrouter","model":"m"}""", _ => null).Temperature);
+
+    [Fact]
+    public void GenericKeepsTheOldDefaults()
+    {
+        var o = LlmOptions.Load("""{"model":"m"}""", _ => null);
+
+        Assert.Equal(LlmProvider.Generic, o.Provider);
+        Assert.False(o.IsOpenRouter);
+        Assert.Equal("http://localhost:11434/v1", o.BaseUrl);
+        Assert.Null(o.ApiKeyEnv);
+        Assert.Equal(0.7, o.Temperature);
+        Assert.False(o.RequireParameters);
+        Assert.False(o.SendAttribution);
+        Assert.False(o.ForceToolChoice);
+        Assert.Null(o.DataCollection);
+        Assert.Null(o.ReasoningEffort);
+        Assert.Empty(o.FallbackModels);
+        Assert.Empty(o.Roles);
+        Assert.Equal(new LlmOptions { Model = "m" }, o);
+    }
+
+    [Fact]
+    public void GenericTemperatureCanBeOmittedWithNull() =>
+        Assert.Null(LlmOptions.Load("""{"model":"m","temperature":null}""", _ => null).Temperature);
+
+    [Fact]
+    public void ExplicitValuesBeatThePreset()
+    {
+        var o = LlmOptions.Load(
+            """
+            {"provider":"openrouter","model":"m","baseUrl":"https://proxy.test/v1","apiKeyEnv":"TEST_KEY_VAR","temperature":0.3,
+             "openRouter":{"requireParameters":false,"dataCollection":"allow","sendAttribution":false,"forceToolChoice":false}}
+            """,
+            _ => null);
+
+        Assert.Equal("https://proxy.test/v1", o.BaseUrl);
+        Assert.Equal("TEST_KEY_VAR", o.ApiKeyEnv);
+        Assert.Equal(0.3, o.Temperature);
+        Assert.False(o.RequireParameters);
+        Assert.Equal("allow", o.DataCollection);
+        Assert.False(o.SendAttribution);
+        Assert.False(o.ForceToolChoice);
+    }
+
+    [Fact]
+    public void ForRoleMergesOverridesOverTheBase()
+    {
+        var o = LlmOptions.Load(
+            """
+            {"provider":"openrouter","model":"a","fallbackModels":["b"],"maxTokens":400,
+             "roles":{"generation":{"model":"g","fallbackModels":["h"],"maxTokens":16000,"timeoutSeconds":180}}}
+            """,
+            _ => null);
+
+        var g = o.ForRole(LlmRole.Generation);
+        Assert.Equal(("g", 16000, TimeSpan.FromSeconds(180)), (g.Model, g.MaxTokens, g.Timeout));
+        Assert.Equal(["h"], g.FallbackModels);
+        var j = o.ForRole(LlmRole.Judge);
+        Assert.Equal(("a", 400), (j.Model, j.MaxTokens));
+        Assert.Equal(["b"], j.FallbackModels);
+    }
+
+    [Fact]
+    public void ForRoleKeepsTheBaseReasoningUnlessOverridden()
+    {
+        var o = LlmOptions.Load(
+            """{"provider":"openrouter","model":"a","reasoningEffort":"low","roles":{"probe":{"reasoningEffort":"minimal"}}}""",
+            _ => null);
+
+        Assert.Equal("minimal", o.ForRole(LlmRole.Probe).ReasoningEffort);
+        Assert.Equal("low", o.ForRole(LlmRole.Agents).ReasoningEffort);
+    }
+
+    [Theory]
+    [InlineData("""{"reasoningEffort":"loud"}""")]
+    [InlineData("""{"fallbackModels":[""]}""")]
+    [InlineData("""{"openRouter":{"dataCollection":"maybe"}}""")]
+    [InlineData("""{"roles":{"cook":{}}}""")]
+    [InlineData("""{"provider":"elsewhere"}""")]
+    [InlineData("""{"roles":{"judge":{"maxTokens":0}}}""")]
+    [InlineData("""{"roles":{"judge":{"reasoningEffort":"loud"}}}""")]
+    [InlineData("""{"roles":{"judge":{"fallbackModels":[" "]}}}""")]
+    public void RejectsInvalidOpenRouterValues(string json) =>
+        Assert.Throws<FormatException>(() => LlmOptions.Load(json, _ => null));
+
+    [Fact]
+    public void ProviderEnvironmentOverrideSwitchesToThePreset()
+    {
+        var o = LlmOptions.Load("""{"model":"m"}""", n => n == "CONCESSIONAIRE_LLM_PROVIDER" ? "openrouter" : null);
+
+        Assert.True(o.IsOpenRouter);
+        Assert.Equal("https://openrouter.ai/api/v1", o.BaseUrl);
+        Assert.Null(o.Temperature);
+        Assert.False(LlmOptions.Load("""{"provider":"openrouter"}""", n => n == "CONCESSIONAIRE_LLM_PROVIDER" ? "generic" : null).IsOpenRouter);
+        Assert.Throws<FormatException>(() => LlmOptions.Load(null, n => n == "CONCESSIONAIRE_LLM_PROVIDER" ? "other" : null));
+    }
 }
