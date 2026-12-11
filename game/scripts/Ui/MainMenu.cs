@@ -48,6 +48,9 @@ public partial class MainMenu : Control
 
     public static MainMenu? Current { get; private set; }
 
+    /// <summary>TEST TOOL (debug builds): Continue's model check fails at once, as if the model did not answer.</summary>
+    public static bool DebugModelUnreachable { get; set; }
+
     /// <summary>The Continue / New case card (shown only while it is the open panel).</summary>
     public CampaignChoiceCard Choice => _choice;
 
@@ -240,10 +243,6 @@ public partial class MainMenu : Control
     }
 
     /// <summary>
-    /// The Tutorial: the offline "Game Development" case, played from the prologue on. It needs no model and no
-    /// network, so the whole game can be played without an API key.
-    /// </summary>
-    /// <summary>
     /// Campaign or Tutorial: straight in with no save of its own waiting, else the Continue / New case card, which
     /// also says why a save cannot be read.
     /// </summary>
@@ -296,7 +295,8 @@ public partial class MainMenu : Control
         }
 
         var mode = _choice.Mode;
-        if (mode == SaveMode.Campaign && !CaseGenerationService.Instance.IsDebugCase)
+        var unreachable = DebugModelUnreachable && OS.IsDebugBuild();
+        if (mode == SaveMode.Campaign && (!CaseGenerationService.Instance.IsDebugCase || unreachable))
         {
             _choice.SetBusy(true);
             _choice.ShowStatus("ui.topic.checking", error: false);
@@ -304,7 +304,9 @@ public partial class MainMenu : Control
             bool ok;
             try
             {
-                var (healthy, detail) = await ModelHealth.CheckAsync(check.Token);
+                var (healthy, detail) = unreachable
+                    ? (false, "test: the model is unreachable")
+                    : await ModelHealth.CheckAsync(check.Token);
                 GD.Print($"[menu] model check for Continue: {(healthy ? "ok" : "failed")}, {detail}");
                 ok = healthy;
             }
@@ -331,7 +333,7 @@ public partial class MainMenu : Control
             _choice.SetBusy(false);
             if (!ok)
             {
-                _choice.ShowStatus("ui.topic.model_unreachable", error: true);
+                _choice.ShowStatus("ui.campaign.model_unreachable", error: true);
                 _choice.FocusFirst();
                 return;
             }
@@ -355,6 +357,10 @@ public partial class MainMenu : Control
         }
     }
 
+    /// <summary>
+    /// The Tutorial: the offline "Game Development" case, played from the prologue on. It needs no model and no
+    /// network, so the whole game can be played without an API key.
+    /// </summary>
     private void StartTutorial()
     {
         if (SceneFader.Instance.IsBusy)

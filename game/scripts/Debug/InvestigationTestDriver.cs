@@ -365,6 +365,30 @@ public partial class InvestigationTestDriver : Node
         await OpenChoice(tutorial);
         var choice = MainMenu.Current!.Choice;
         Require(FocusName() == "NewCaseButton", $"New case does not have focus on a damaged save's card (focus: {FocusName()})");
+        if (!tutorial)
+        {
+            // Continue with a model that does not answer: the card says so, naming Continue, and stays.
+            MainMenu.DebugModelUnreachable = true;
+            try
+            {
+                await OpenChoice(tutorial);
+                var card = MainMenu.Current!.Choice;
+                await KeyPresses.Send(this, "enter");
+                await WaitFor(() => card.Status == "ui.campaign.model_unreachable", 5, "Continue did not say the model is unreachable");
+                await Seconds(0.6);
+                Require(MainMenu.Current is not null && MainMenu.Current.ChoiceOpen, "an unreachable model left the card");
+                await Shot("continue_unreachable");
+            }
+            finally
+            {
+                MainMenu.DebugModelUnreachable = false;
+            }
+
+            await KeyPresses.Send(this, "esc");
+            await WaitFor(() => !MainMenu.Current!.ChoiceOpen, 3, "Esc did not put the card away");
+            await Seconds(0.4);
+        }
+
         await KeyPresses.Send(this, "enter");
         await WaitFor(() => choice.Status == "ui.campaign.replace_warning", 3, "New case did not warn that it replaces the save");
         await Seconds(0.5);

@@ -209,8 +209,9 @@ ui.save.too_new,The saved case comes from a newer version of the game.,القض�
 ui.save.case_missing,"The saved case's file is missing or has changed, so it cannot go on.",ملف القضية المحفوظة ضاع أو اتغيّر، فمش هينفع نكمّلها.,Le fichier de l’affaire sauvegardée a disparu ou a changé : elle ne peut pas reprendre.
 ui.save.saved,Saved,اتحفظت,Sauvegardé
 ui.campaign.continue,Continue,كمّل القضية,Continuer
-ui.campaign.continue_detail,{0} of {1} locks · saved {2},{0} من {1} أقفال · اتحفظت {2},{0} serrures sur {1} · sauvegardé le {2}
+ui.campaign.continue_detail,{0} of {1} puzzles solved · saved {2},{0} من {1} ألغاز اتحلّت · اتحفظت {2},{0} énigmes résolues sur {1} · sauvegardé le {2}
 ui.campaign.new_case,New case,قضية جديدة,Nouvelle affaire
 ui.campaign.replace_warning,A new case replaces the saved one as soon as it begins. Press New case again to go on.,القضية الجديدة هتاخد مكان القضية المحفوظة أول ما تبدأ. دوس «قضية جديدة» تاني عشان تكمّل.,Une nouvelle affaire remplace celle qui est sauvegardée dès qu’elle commence. Appuyez de nouveau sur Nouvelle affaire pour continuer.
+ui.campaign.model_unreachable,"The language model did not answer. It may still be starting: wait a moment and press Continue again. If it keeps failing, check that it is running and that llm.json names it.","نموذج اللغة مارَدّش. ممكن يكون لسه بيشتغل: استنى شوية ودوس «كمّل القضية» تاني. ولو فضل مايرُدّش، اتأكد إنه شغّال وإن ملف ⁨llm.json⁩ فيه اسمه.","Le modèle de langue n’a pas répondu. Il démarre peut-être encore : patientez un instant, puis appuyez de nouveau sur Continuer. Si cela se reproduit, vérifiez qu’il est lancé et que llm.json le désigne."
 ui.pause.options,Options,الإعدادات,Options
 ui.pause.save_quit,Save and return to menu,احفظ وارجع للقائمة,Sauvegarder et revenir au menu
