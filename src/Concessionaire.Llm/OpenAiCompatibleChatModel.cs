@@ -21,9 +21,9 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
 {
     private readonly HttpClient _http;
     private readonly LlmOptions _options;
-    private readonly string? _apiKey;
+    private readonly Func<ResolvedKey?> _key;
+    private readonly bool _keyRequired;
     private readonly Uri _endpoint;
-    private readonly bool _keyRefused;
 
     /// <summary>Reads the key from the environment variable named in the options, as before player keys.</summary>
     public OpenAiCompatibleChatModel(HttpClient http, LlmOptions options, Func<string, string?>? getEnvironment = null)
@@ -36,7 +36,25 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
     /// variable is only ever sent to https://openrouter.ai; any other endpoint refuses every call.
     /// </summary>
     public OpenAiCompatibleChatModel(HttpClient http, LlmOptions options, ResolvedKey? key)
+        : this(http, options, () => key, keyRequired: false)
     {
+    }
+
+    /// <summary>
+    /// Asks <paramref name="keySource"/> for the key on every call, so a key changed or forgotten in
+    /// Options applies to the next call. When it gives none, the call fails as
+    /// <see cref="ChatErrorKind.Unauthorized"/> before any request is built. A key that did not come
+    /// from the environment variable is only ever sent to https://openrouter.ai.
+    /// </summary>
+    public OpenAiCompatibleChatModel(HttpClient http, LlmOptions options, Func<ResolvedKey?> keySource)
+        : this(http, options, keySource, keyRequired: true)
+    {
+    }
+
+    private OpenAiCompatibleChatModel(HttpClient http, LlmOptions options, Func<ResolvedKey?> keySource, bool keyRequired)
+    {
+        _key = keySource ?? throw new ArgumentNullException(nameof(keySource));
+        _keyRequired = keyRequired;
         _http = http ?? throw new ArgumentNullException(nameof(http));
         _options = options ?? throw new ArgumentNullException(nameof(options));
         _options.Validate();
@@ -45,15 +63,21 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
             throw new ArgumentException("Name a model in the LLM options.", nameof(options));
         }
 
-        _apiKey = key?.Value;
         _endpoint = new Uri(_options.BaseUrl.TrimEnd('/') + "/chat/completions");
-        _keyRefused = key is not null && key.Source != KeySource.Environment && !IsOpenRouterHost(_endpoint);
     }
 
     public async Task<ChatResult> CompleteAsync(ChatRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (_keyRefused)
+        var key = _key();
+        if (key is null && _keyRequired)
+        {
+            throw new ChatModelException(
+                ChatErrorKind.Unauthorized,
+                $"There is no key for {_options.BaseUrl}: connect or paste one in Options, or set {_options.ApiKeyEnv ?? OpenRouterPreset.ApiKeyEnv}.");
+        }
+
+        if (key is not null && key.Source != KeySource.Environment && !IsOpenRouterHost(_endpoint))
         {
             // Checked before anything is built, so the player's key never leaves for another host.
             throw new ChatModelException(
@@ -61,15 +85,16 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
                 $"A key from Options or the saved key is only sent to https://{OpenRouterPreset.Host}; set baseUrl to {OpenRouterPreset.BaseUrl}, or put the key in the {_options.ApiKeyEnv ?? OpenRouterPreset.ApiKeyEnv} environment variable.");
         }
 
+        var apiKey = key?.Value;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(_options.Timeout);
         using var message = new HttpRequestMessage(HttpMethod.Post, _endpoint)
         {
             Content = new StringContent(BuildRequestJson(request, _options), Encoding.UTF8, "application/json"),
         };
-        if (_apiKey is not null)
+        if (apiKey is not null)
         {
-            message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
+            message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
         }
 
         if (_options.IsOpenRouter && _options.SendAttribution)
@@ -92,26 +117,26 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
         }
         catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new ChatModelException(ChatErrorKind.Timeout, $"The model did not answer within {_options.Timeout.TotalSeconds:0.#} s.", null, Safe(exception));
+            throw new ChatModelException(ChatErrorKind.Timeout, $"The model did not answer within {_options.Timeout.TotalSeconds:0.#} s.", null, Safe(exception, apiKey));
         }
         catch (HttpRequestException exception)
         {
-            throw new ChatModelException(ChatErrorKind.Network, OpenRouterErrors.Redact("Could not reach the model endpoint: " + exception.Message, _apiKey), null, Safe(exception));
+            throw new ChatModelException(ChatErrorKind.Network, OpenRouterErrors.Redact("Could not reach the model endpoint: " + exception.Message, apiKey), null, Safe(exception, apiKey));
         }
 
         if ((int)status is < 200 or > 299)
         {
-            var (kind, detail) = OpenRouterErrors.Classify((int)status, body, _apiKey);
+            var (kind, detail) = OpenRouterErrors.Classify((int)status, body, apiKey);
             throw new ChatModelException(kind, $"The model endpoint returned {(int)status}: {detail}", (int)status, null, retryAfter);
         }
 
         // OpenRouter may report a failure after the headers went out: a 200 whose body is an error.
-        if (OpenRouterErrors.InOkBody(body, _apiKey) is { } error)
+        if (OpenRouterErrors.InOkBody(body, apiKey) is { } error)
         {
             throw new ChatModelException(error.Kind, $"The model endpoint returned error {error.Code} in a 200 response: {error.Detail}", error.Code, null, retryAfter);
         }
 
-        return ParseResponse(body, _apiKey);
+        return ParseResponse(body, apiKey);
     }
 
     private static bool IsOpenRouterHost(Uri endpoint) =>
@@ -352,6 +377,6 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
     private static string Detail(string body, string? key) => OpenRouterErrors.Cap(OpenRouterErrors.Redact(body, key));
 
     /// <summary>The exception to keep as an inner exception, or null if its text would leak the key.</summary>
-    private Exception? Safe(Exception exception) =>
-        _apiKey is { Length: > 0 } key && exception.ToString().Contains(key, StringComparison.Ordinal) ? null : exception;
+    private static Exception? Safe(Exception exception, string? apiKey) =>
+        apiKey is { Length: > 0 } key && exception.ToString().Contains(key, StringComparison.Ordinal) ? null : exception;
 }

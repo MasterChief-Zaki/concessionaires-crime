@@ -225,6 +225,54 @@ public class OpenAiCompatibleChatModelTests
     }
 
     [Fact]
+    public async Task ForgottenKeyFailsUnauthorizedWithoutARequest()
+    {
+        var handler = new FakeHandler(() => Json(HttpStatusCode.OK, TextResponse));
+        ResolvedKey? current = new("test-key-abcd1234", KeySource.Session);
+        var model = new OpenAiCompatibleChatModel(new HttpClient(handler), OpenRouter, () => current);
+
+        await model.CompleteAsync(Request, CancellationToken.None);
+        current = null;
+        var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
+
+        Assert.Equal(ChatErrorKind.Unauthorized, exception.Kind);
+        var sent = Assert.Single(handler.Requests);
+        Assert.Equal("Bearer test-key-abcd1234", sent.Authorization);
+    }
+
+    [Fact]
+    public async Task ANewKeyIsUsedOnTheNextCall()
+    {
+        var handler = new FakeHandler(() => Json(HttpStatusCode.OK, TextResponse));
+        ResolvedKey? current = null;
+        var model = new OpenAiCompatibleChatModel(new HttpClient(handler), OpenRouter, () => current);
+
+        await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
+        current = new ResolvedKey("test-key-first111", KeySource.Session);
+        await model.CompleteAsync(Request, CancellationToken.None);
+        current = new ResolvedKey("test-key-second22", KeySource.Stored);
+        await model.CompleteAsync(Request, CancellationToken.None);
+
+        Assert.Equal(["Bearer test-key-first111", "Bearer test-key-second22"], handler.Requests.Select(r => r.Authorization));
+    }
+
+    [Theory]
+    [InlineData(KeySource.Stored)]
+    [InlineData(KeySource.Session)]
+    public async Task KeySourceStillRefusesAnotherHost(KeySource source)
+    {
+        var handler = new FakeHandler(() => Json(HttpStatusCode.OK, TextResponse));
+        var model = new OpenAiCompatibleChatModel(
+            new HttpClient(handler), OpenRouter with { BaseUrl = "https://example.invalid/v1" }, () => new ResolvedKey("test-key-abcd1234", source));
+
+        var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
+
+        Assert.Equal(ChatErrorKind.BadRequest, exception.Kind);
+        Assert.Empty(handler.Requests);
+        Assert.DoesNotContain("abcd", exception.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task SendsAnEnvironmentKeyToAnyHost()
     {
         var handler = new FakeHandler(() => Json(HttpStatusCode.OK, TextResponse));
