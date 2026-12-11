@@ -8,9 +8,10 @@ namespace Concessionaire.Game.Core;
 /// <summary>
 /// The player's OpenRouter key, from Options: pasted or issued by "Connect with OpenRouter". It is
 /// kept for the session, or, when the player ticks "Remember on this computer", sealed with Windows
-/// DPAPI in <see cref="StorePath"/>. The <c>OPENROUTER_API_KEY</c> environment variable (or the one
-/// <c>llm.json</c> names) always wins. Elsewhere than Windows nothing is written: keys live for the
-/// session only. Changes happen on the main thread; models read the key from their own threads, so
+/// DPAPI in <see cref="StorePath"/> on Windows, or kept in the desktop keyring (Secret Service) on
+/// Linux when its default collection is unlocked. The <c>OPENROUTER_API_KEY</c> environment variable
+/// (or the one <c>llm.json</c> names) always wins. Without a usable store (a Linux desktop with no
+/// unlocked keyring, or another system) nothing is written: keys live for the session only. Changes happen on the main thread; models read the key from their own threads, so
 /// the state is kept under a lock, and the saved file is first read on the main thread (when a model is
 /// built). The key itself is never logged; <see cref="ResolvedKey"/> prints masked.
 /// </summary>
@@ -20,7 +21,8 @@ public static class PlayerKeys
 
     // Models ask for the key on their worker threads; Options changes it on the main thread.
     private static readonly object Gate = new();
-    private static ApiKeyStore? _store;
+    private static IKeyStore? _store;
+    private static bool _storeChosen;
     private static bool _storeRead;
     private static string? _stored;
     private static string? _sessionKey;
@@ -48,8 +50,17 @@ public static class PlayerKeys
         }
     }
 
-    /// <summary>True where a key can be remembered on disk (Windows, with DPAPI).</summary>
-    public static bool CanRemember => OperatingSystem.IsWindows();
+    /// <summary>True where a key can be remembered: Windows (DPAPI), or Linux with an unlocked keyring.</summary>
+    public static bool CanRemember
+    {
+        get
+        {
+            lock (Gate)
+            {
+                return Store() is not null;
+            }
+        }
+    }
 
     /// <summary>True when a key is saved on this computer.</summary>
     public static bool HasStoredKey
@@ -174,7 +185,7 @@ public static class PlayerKeys
     /// Saves <paramref name="key"/>; when that fails, an older saved key is forgotten too (best effort)
     /// before the failure is rethrown, so it cannot come back on the next launch.
     /// </summary>
-    private static void SaveOrForget(ApiKeyStore store, string key)
+    private static void SaveOrForget(IKeyStore store, string key)
     {
         try
         {
@@ -213,11 +224,29 @@ public static class PlayerKeys
         return _stored;
     }
 
-    private static ApiKeyStore? Store()
+    /// <summary>
+    /// The store, chosen once per run. On Linux the keyring is probed (at most
+    /// <see cref="KeyStoreChoice.ProbeLimit"/>); a locked or missing keyring means session-only keys,
+    /// never a failure. The log names the choice, never a key.
+    /// </summary>
+    private static IKeyStore? Store()
     {
-        if (_store is null && OperatingSystem.IsWindows())
+        if (_storeChosen)
+        {
+            return _store;
+        }
+
+        _storeChosen = true;
+        if (OperatingSystem.IsWindows())
         {
             _store = new ApiKeyStore(ProjectSettings.GlobalizePath(StorePath), new DpapiKeyProtector());
+        }
+        else if (OperatingSystem.IsLinux())
+        {
+            ISecretService keyring = new LibSecretService();
+            var choice = KeyStoreChoice.ForKeyring(() => keyring, KeyStoreChoice.ProbeLimit);
+            _store = choice.Store;
+            GD.Print($"[openrouter] {choice.Description}");
         }
 
         return _store;

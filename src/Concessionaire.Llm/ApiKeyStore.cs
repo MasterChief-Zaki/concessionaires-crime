@@ -21,6 +21,22 @@ public sealed record ResolvedKey(string Value, KeySource Source)
     public override string ToString() => $"{Source} key";
 }
 
+/// <summary>
+/// Where a remembered key lives between runs: a DPAPI-sealed file on Windows (<see cref="ApiKeyStore"/>),
+/// the desktop keyring on Linux (<see cref="SecretServiceKeyStore"/>).
+/// </summary>
+public interface IKeyStore
+{
+    /// <summary>Saves the normalised key, replacing any earlier one. Throws when it cannot be kept; an older key is then gone too.</summary>
+    void Save(string key);
+
+    /// <summary>The saved key, or null when there is none or it cannot be read. Never throws.</summary>
+    string? Load();
+
+    /// <summary>Deletes the saved key; nothing saved is fine. Throws when a saved key cannot be deleted.</summary>
+    void Forget();
+}
+
 /// <summary>Seals and opens the stored key's bytes.</summary>
 public interface IKeyProtector
 {
@@ -44,7 +60,7 @@ public sealed class DpapiKeyProtector : IKeyProtector
 /// Keeps a player's key on disk only as a sealed blob (DPAPI in the game), written when the player
 /// opts in to "Remember on this computer". Also normalises pasted keys and masks keys for display.
 /// </summary>
-public sealed class ApiKeyStore(string path, IKeyProtector protector)
+public sealed class ApiKeyStore(string path, IKeyProtector protector) : IKeyStore
 {
     // Sealed with the key, so a corrupt or foreign file is recognised whatever the protector.
     private const string Header = "concessionaire-key-v1\n";
@@ -206,7 +222,7 @@ public static class ApiKeyResolver
     /// then the stored key. Session and stored keys apply only to OpenRouter; null when there is no key.
     /// The session key is normalised here; a session key that is not a valid key gives null.
     /// </summary>
-    public static ResolvedKey? Resolve(LlmOptions o, Func<string, string?> env, string? sessionKey, ApiKeyStore? store)
+    public static ResolvedKey? Resolve(LlmOptions o, Func<string, string?> env, string? sessionKey, IKeyStore? store)
     {
         ArgumentNullException.ThrowIfNull(o);
         ArgumentNullException.ThrowIfNull(env);
