@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -22,6 +21,9 @@ public sealed class LoopbackCallback : IAsyncDisposable
     private const int MaxRequestBytes = 16 * 1024;
 
     private const int BindAttempts = 3;
+
+    /// <summary>Connections served at once; more wait to be accepted.</summary>
+    private const int MaxConnections = 16;
 
     private static readonly TimeSpan ConnectionTimeout = TimeSpan.FromSeconds(10);
 
@@ -117,11 +119,11 @@ public sealed class LoopbackCallback : IAsyncDisposable
         ArgumentException.ThrowIfNullOrEmpty(expectedState);
         var outcome = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        var connections = new ConcurrentBag<Task>();
+        using var slots = new SemaphoreSlim(MaxConnections, MaxConnections);
         var loops = new List<Task>();
         foreach (var listener in _listeners)
         {
-            loops.Add(AcceptLoopAsync(listener, expectedState, outcome, connections, stop.Token));
+            loops.Add(AcceptLoopAsync(listener, expectedState, outcome, slots, stop.Token));
         }
 
         try
@@ -132,7 +134,15 @@ public sealed class LoopbackCallback : IAsyncDisposable
         {
             await stop.CancelAsync().ConfigureAwait(false);
             await Task.WhenAll(loops).ConfigureAwait(false);
-            await Task.WhenAll(connections).ConfigureAwait(false);
+
+            // Every connection holds a slot until it ends, so taking them all waits for the last one.
+            for (var i = 0; i < MaxConnections; i++)
+            {
+                await slots.WaitAsync(CancellationToken.None).ConfigureAwait(false);
+            }
+
+            // When the caller's cancellation won, a denial may still have faulted the outcome: observe it.
+            _ = outcome.Task.Exception;
         }
     }
 
@@ -146,34 +156,52 @@ public sealed class LoopbackCallback : IAsyncDisposable
         return ValueTask.CompletedTask;
     }
 
-    /// <summary>Accepts connections until stopped, serving each on its own task. Never throws.</summary>
+    /// <summary>Accepts connections until stopped, serving each on its own task while a slot is free. Never throws.</summary>
     private static async Task AcceptLoopAsync(
-        TcpListener listener, string expectedState, TaskCompletionSource<string> outcome, ConcurrentBag<Task> connections, CancellationToken stop)
+        TcpListener listener, string expectedState, TaskCompletionSource<string> outcome, SemaphoreSlim slots, CancellationToken stop)
     {
         while (!stop.IsCancellationRequested)
         {
             TcpClient client;
             try
             {
+                await slots.WaitAsync(stop).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            try
+            {
                 client = await listener.AcceptTcpClientAsync(stop).ConfigureAwait(false);
+            }
+            catch (SocketException exception) when (exception.SocketErrorCode == SocketError.ConnectionReset && !stop.IsCancellationRequested)
+            {
+                // A browser gave up on a connection before it was accepted.
+                slots.Release();
+                continue;
             }
             catch (Exception exception) when (exception is OperationCanceledException or ObjectDisposedException
                 || (exception is SocketException && stop.IsCancellationRequested))
             {
+                slots.Release();
                 return;
             }
             catch (SocketException exception)
             {
+                slots.Release();
                 outcome.TrySetException(new ChatModelException(ChatErrorKind.Network, "The sign-in listener stopped: " + exception.Message, null, exception));
                 return;
             }
 
-            connections.Add(ServeAsync(client, expectedState, outcome, stop));
+            // Not awaited or kept: the task releases its slot when it ends, and it never throws.
+            _ = ServeAsync(client, expectedState, outcome, slots, stop);
         }
     }
 
     /// <summary>Answers one connection and settles the outcome when it is the redirect. Never throws.</summary>
-    private static async Task ServeAsync(TcpClient client, string expectedState, TaskCompletionSource<string> outcome, CancellationToken stop)
+    private static async Task ServeAsync(TcpClient client, string expectedState, TaskCompletionSource<string> outcome, SemaphoreSlim slots, CancellationToken stop)
     {
         using var owned = client;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stop);
@@ -230,6 +258,10 @@ public sealed class LoopbackCallback : IAsyncDisposable
         catch (Exception exception) when (exception is IOException or SocketException or OperationCanceledException or ObjectDisposedException)
         {
             // A browser socket that stalled, closed early or outlived the wait: not the redirect.
+        }
+        finally
+        {
+            slots.Release();
         }
     }
 
