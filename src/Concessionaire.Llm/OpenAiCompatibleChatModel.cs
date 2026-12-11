@@ -76,29 +76,22 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
         }
         catch (HttpRequestException exception)
         {
-            throw new ChatModelException(ChatErrorKind.Network, Redact("Could not reach the model endpoint: " + exception.Message), null, Safe(exception));
+            throw new ChatModelException(ChatErrorKind.Network, OpenRouterErrors.Redact("Could not reach the model endpoint: " + exception.Message, _apiKey), null, Safe(exception));
         }
 
         if ((int)status is < 200 or > 299)
         {
-            var (kind, detail) = OpenRouterErrors.Classify((int)status, body);
-            throw new ChatModelException(kind, Redact($"The model endpoint returned {(int)status}: {detail}"), (int)status, null, retryAfter);
+            var (kind, detail) = OpenRouterErrors.Classify((int)status, body, _apiKey);
+            throw new ChatModelException(kind, $"The model endpoint returned {(int)status}: {detail}", (int)status, null, retryAfter);
         }
 
         // OpenRouter may report a failure after the headers went out: a 200 whose body is an error.
-        if (OpenRouterErrors.InOkBody(body) is { } error)
+        if (OpenRouterErrors.InOkBody(body, _apiKey) is { } error)
         {
-            throw new ChatModelException(error.Kind, Redact($"The model endpoint returned error {error.Code} in a 200 response: {error.Detail}"), error.Code, null, retryAfter);
+            throw new ChatModelException(error.Kind, $"The model endpoint returned error {error.Code} in a 200 response: {error.Detail}", error.Code, null, retryAfter);
         }
 
-        try
-        {
-            return ParseResponse(body);
-        }
-        catch (ChatModelException exception) when (_apiKey is { Length: > 0 } key && exception.ToString().Contains(key, StringComparison.Ordinal))
-        {
-            throw new ChatModelException(exception.Kind, Redact(exception.Message), exception.StatusCode);
-        }
+        return ParseResponse(body, _apiKey);
     }
 
     /// <summary>Serialises a request in the OpenAI chat completions shape.</summary>
@@ -209,7 +202,10 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
     }
 
     /// <summary>Parses the first choice of a chat completions response.</summary>
-    public static ChatResult ParseResponse(string body)
+    public static ChatResult ParseResponse(string body) => ParseResponse(body, null);
+
+    /// <summary>Parses a response; <paramref name="key"/> is removed from any body quoted in an error.</summary>
+    private static ChatResult ParseResponse(string body, string? key)
     {
         try
         {
@@ -218,7 +214,7 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
             if (!root.TryGetProperty("choices", out var choices) || choices.ValueKind != JsonValueKind.Array || choices.GetArrayLength() == 0)
             {
                 // A cold start or a provider failing after the headers: the caller may retry.
-                throw new ChatModelException(ChatErrorKind.Server, "The model response has no choices: " + Detail(body));
+                throw new ChatModelException(ChatErrorKind.Server, "The model response has no choices: " + Detail(body, key));
             }
 
             var choice = choices[0];
@@ -255,7 +251,7 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
         }
         catch (Exception exception) when (exception is JsonException or KeyNotFoundException or InvalidOperationException)
         {
-            throw new ChatModelException(ChatErrorKind.BadResponse, "The model response was malformed: " + Detail(body), null, exception);
+            throw new ChatModelException(ChatErrorKind.BadResponse, "The model response was malformed: " + Detail(body, key), null, exception);
         }
     }
 
@@ -321,11 +317,7 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
         return new ChatUsage(Int(usage, "prompt_tokens"), Int(usage, "completion_tokens"), cached, cost);
     }
 
-    private static string Detail(string body) => OpenRouterErrors.Cap(body);
-
-    /// <summary>Removes the API key from text bound for an exception message.</summary>
-    private string Redact(string text) =>
-        _apiKey is { Length: > 0 } key ? text.Replace(key, "[key]", StringComparison.Ordinal) : text;
+    private static string Detail(string body, string? key) => OpenRouterErrors.Cap(OpenRouterErrors.Redact(body, key));
 
     /// <summary>The exception to keep as an inner exception, or null if its text would leak the key.</summary>
     private Exception? Safe(Exception exception) =>

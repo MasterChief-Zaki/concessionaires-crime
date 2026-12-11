@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -427,23 +428,53 @@ public class OpenAiCompatibleChatModelTests
     }
 
     [Theory]
-    [InlineData(401)]
-    [InlineData(402)]
-    [InlineData(429)]
-    [InlineData(500)]
-    [InlineData(0)]
-    public async Task ErrorMessagesNeverContainTheKey(int status)
+    [InlineData("401")]
+    [InlineData("402")]
+    [InlineData("429")]
+    [InlineData("500")]
+    [InlineData("network")]
+    [InlineData("message-at-295")]
+    [InlineData("raw-at-295")]
+    [InlineData("ok-error-at-295")]
+    [InlineData("ok-no-choices")]
+    [InlineData("ok-no-choices-at-295")]
+    [InlineData("ok-malformed")]
+    [InlineData("message-at-285")]
+    [InlineData("raw-at-285")]
+    [InlineData("ok-error-at-285")]
+    [InlineData("ok-no-choices-at-285")]
+    public async Task ErrorMessagesNeverContainTheKey(string scenario)
     {
         // Built at run time so that no key-shaped literal sits in the source.
-        var key = "sk-or-" + "v1-TESTKEY0000";
-        var handler = status == 0
-            ? new FakeHandler(() => throw new HttpRequestException("test refused for " + key))
-            : new FakeHandler(() => Json((HttpStatusCode)status, "{\"error\":{\"code\":" + status + ",\"message\":\"bad key " + key + "\"}}"));
-        var model = new OpenAiCompatibleChatModel(new HttpClient(handler), Options, n => n == "TEST_KEY_VAR" ? key : null);
+        var key = "sk-or-" + "v1-TESTKEY0000abcdef0123456789";
+        // At offset 295 the 300-character cap leaves 5 key characters; at 285 it would leave 15.
+        var offset = scenario.EndsWith("-at-285", StringComparison.Ordinal) ? 285 : 295;
+        var pad = new string('x', offset);
+        string ErrorBody(int code, string message) => "{\"error\":{\"code\":" + code + ",\"message\":\"" + message + "\"}}";
+        string PaddedObject(string prefix)
+        {
+            var head = prefix + "\"pad\":\"";
+            return head + new string('x', offset - head.Length) + key + "\"}";
+        }
+
+        HttpResponseMessage Respond() => scenario.Replace("-at-285", "-at-295", StringComparison.Ordinal) switch
+        {
+            "network" => throw new HttpRequestException("test refused for " + key),
+            "message-at-295" => Json(HttpStatusCode.Unauthorized, ErrorBody(401, pad + key)),
+            "raw-at-295" => Json(HttpStatusCode.BadRequest, pad + key),
+            "ok-error-at-295" => Json(HttpStatusCode.OK, ErrorBody(402, pad + key)),
+            "ok-no-choices" => Json(HttpStatusCode.OK, "{\"id\":\"" + key + "\",\"choices\":[]}"),
+            "ok-no-choices-at-295" => Json(HttpStatusCode.OK, PaddedObject("{\"choices\":[],")),
+            "ok-malformed" => Json(HttpStatusCode.OK, "{\"choices\":[{\"nomessage\":\"" + key + "\"}]}"),
+            _ => Json((HttpStatusCode)int.Parse(scenario, CultureInfo.InvariantCulture), ErrorBody(int.Parse(scenario, CultureInfo.InvariantCulture), "bad key " + key)),
+        };
+        var model = new OpenAiCompatibleChatModel(new HttpClient(new FakeHandler(Respond)), Options, n => n == "TEST_KEY_VAR" ? key : null);
 
         var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
 
-        Assert.DoesNotContain("TESTKEY", exception.ToString());
+        var text = exception.ToString();
+        Assert.DoesNotContain("TESTKEY", text);
+        Assert.DoesNotContain(key[..12], text);
     }
 
     private const string ToolCallResponse = """

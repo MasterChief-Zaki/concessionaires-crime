@@ -20,15 +20,16 @@ internal static class OpenRouterErrors
     /// <summary>
     /// Maps an HTTP status (or a 200 body's <c>error.code</c>) and the body. The detail is
     /// <c>error.message</c>, or the moderation reasons; it never includes <c>flagged_input</c>.
+    /// <paramref name="key"/> is removed before the detail is capped, so no fragment of it survives the cut.
     /// </summary>
-    public static (ChatErrorKind Kind, string Detail) Classify(int status, string body)
+    public static (ChatErrorKind Kind, string Detail) Classify(int status, string body, string? key = null)
     {
         var error = Read(body);
         var detail = error.Reasons is { } reasons
-            ? Cap(reasons.Count == 0 ? "moderation" : "moderation: " + string.Join(", ", reasons))
-            : error.Message is { Length: > 0 } message ? Cap(message)
+            ? Cap(Redact(reasons.Count == 0 ? "moderation" : "moderation: " + string.Join(", ", reasons), key))
+            : error.Message is { Length: > 0 } message ? Cap(Redact(message, key))
             : error.IsErrorShape ? "(no message)"
-            : Cap(body);
+            : Cap(Redact(body, key));
         var kind = status switch
         {
             401 => ChatErrorKind.Unauthorized,
@@ -47,7 +48,7 @@ internal static class OpenRouterErrors
     /// The error inside a 2xx body, mapped by its <c>error.code</c> (a missing or non-numeric code counts
     /// as a server error), or null when the body carries no <c>error</c> object.
     /// </summary>
-    public static (ChatErrorKind Kind, string Detail, int Code)? InOkBody(string body)
+    public static (ChatErrorKind Kind, string Detail, int Code)? InOkBody(string body, string? key = null)
     {
         var error = Read(body);
         if (!error.IsErrorShape)
@@ -56,7 +57,7 @@ internal static class OpenRouterErrors
         }
 
         var code = error.Code ?? 500;
-        var (kind, detail) = Classify(code, body);
+        var (kind, detail) = Classify(code, body, key);
         return (kind, detail, code);
     }
 
@@ -70,6 +71,13 @@ internal static class OpenRouterErrors
     }
 
     public static string Cap(string text) => text.Length <= MaxDetail ? text : text[..MaxDetail] + "...";
+
+    /// <summary>
+    /// Replaces every occurrence of <paramref name="key"/> in text bound for a message. Apply it to
+    /// the whole text before <see cref="Cap"/>, or a key cut in half survives as a fragment.
+    /// </summary>
+    internal static string Redact(string text, string? key) =>
+        string.IsNullOrEmpty(key) ? text : text.Replace(key, "[key]", StringComparison.Ordinal);
 
     private static bool MentionsNoProvider(string message)
     {

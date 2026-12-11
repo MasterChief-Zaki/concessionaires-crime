@@ -29,8 +29,6 @@ public static class OpenRouterAccount
     {
         ArgumentNullException.ThrowIfNull(http);
         ArgumentNullException.ThrowIfNull(key);
-        string Redact(string text) => key.Value.Length > 0 ? text.Replace(key.Value, "[key]", StringComparison.Ordinal) : text;
-
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(Timeout);
         using var request = new HttpRequestMessage(HttpMethod.Get, KeyEndpoint);
@@ -52,18 +50,18 @@ public static class OpenRouterAccount
         }
         catch (HttpRequestException exception)
         {
-            throw new ChatModelException(ChatErrorKind.Network, Redact("Could not reach OpenRouter: " + exception.Message));
+            throw new ChatModelException(ChatErrorKind.Network, OpenRouterErrors.Redact("Could not reach OpenRouter: " + exception.Message, key.Value));
         }
 
         if (status is < 200 or > 299)
         {
-            var (kind, detail) = OpenRouterErrors.Classify(status, body);
-            throw new ChatModelException(kind, Redact($"OpenRouter returned {status} for the key check: {detail}"), status, null, retryAfter);
+            var (kind, detail) = OpenRouterErrors.Classify(status, body, key.Value);
+            throw new ChatModelException(kind, $"OpenRouter returned {status} for the key check: {detail}", status, null, retryAfter);
         }
 
-        if (OpenRouterErrors.InOkBody(body) is { } error)
+        if (OpenRouterErrors.InOkBody(body, key.Value) is { } error)
         {
-            throw new ChatModelException(error.Kind, Redact($"OpenRouter returned error {error.Code} for the key check: {error.Detail}"), error.Code, null, retryAfter);
+            throw new ChatModelException(error.Kind, $"OpenRouter returned error {error.Code} for the key check: {error.Detail}", error.Code, null, retryAfter);
         }
 
         return Parse(body);
