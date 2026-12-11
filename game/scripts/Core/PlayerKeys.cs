@@ -58,6 +58,8 @@ public static class PlayerKeys
     public static void Use(string pasted, bool remember)
     {
         var key = ApiKeyStore.Normalise(pasted);
+
+        // Kept for the session first, so a file that cannot be written still leaves the key working.
         SessionKey = key;
         try
         {
@@ -66,6 +68,9 @@ public static class PlayerKeys
                 store.Save(key);
                 _stored = key;
                 _storeRead = true;
+
+                // The saved key is the one in use: it reports as saved, and unticking Remember keeps it for the session.
+                SessionKey = null;
             }
             else
             {
@@ -93,6 +98,7 @@ public static class PlayerKeys
                     store.Save(key);
                     _stored = key;
                     _storeRead = true;
+                    SessionKey = null;
                 }
             }
             else if (StoredKey() is { } stored)

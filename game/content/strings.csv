@@ -23,6 +23,24 @@ ui.options.window_mode.windowed,Windowed,نافذة,Fenêtré
 ui.options.window_mode.fullscreen,Fullscreen,ملء الشاشة,Plein écran
 ui.options.mouse_sensitivity,Mouse sensitivity,حساسية الماوس,Sensibilité de la souris
 ui.options.reset,Restore defaults,رجّع الإعدادات الأصلية,Rétablir les réglages par défaut
+ui.options.openrouter,OpenRouter,حساب ⁨OpenRouter⁩,OpenRouter
+ui.options.openrouter.connect,Connect with OpenRouter,اربط حسابك على ⁨OpenRouter⁩,Se connecter avec OpenRouter
+ui.options.openrouter.paste,Paste a key,حط مفتاح,Coller une clé
+ui.options.openrouter.field,Your OpenRouter key,مفتاح ⁨OpenRouter⁩ بتاعك,Votre clé OpenRouter
+ui.options.openrouter.save,Save key,احفظ المفتاح,Enregistrer la clé
+ui.options.openrouter.remember,Remember on this computer,افتكره على الجهاز ده,Mémoriser sur cet ordinateur
+ui.options.openrouter.remember_off,No,لأ,Non
+ui.options.openrouter.remember_on,Yes,أيوه,Oui
+ui.options.openrouter.forget,Forget key,انسى المفتاح,Oublier la clé
+ui.options.openrouter.cancel,Cancel,إلغاء,Annuler
+ui.options.openrouter.status_env,Using the key from the environment,بنستخدم المفتاح اللي في إعدادات الجهاز,Clé lue dans l’environnement
+ui.options.openrouter.status_saved,Key saved on this computer ({0}),المفتاح محفوظ على الجهاز ده ({0}),Clé enregistrée sur cet ordinateur ({0})
+ui.options.openrouter.status_session,Key kept until you quit ({0}),المفتاح معانا لحد ما تقفل اللعبة ({0}),Clé gardée jusqu’à la fermeture ({0})
+ui.options.openrouter.status_none,Not connected,مش متوصّل,Non connecté
+ui.options.openrouter.waiting,Finish signing in in your browser…,كمّل الدخول من المتصفح…,Terminez la connexion dans votre navigateur…
+ui.options.openrouter.invalid,That does not look like a key. Copy it again from openrouter.ai.,ده مش شكل مفتاح. انسخه تاني من ⁨openrouter.ai⁩.,Ce n’est pas une clé valide. Copiez-la de nouveau depuis openrouter.ai.
+ui.options.openrouter.empty,Paste a key first.,حط المفتاح الأول.,Collez d’abord une clé.
+ui.options.openrouter.save_failed,The key could not be saved on this computer. It is kept until you quit.,ماقدرناش نحفظ المفتاح على الجهاز ده. هيفضل معانا لحد ما تقفل اللعبة.,La clé n’a pas pu être enregistrée sur cet ordinateur. Elle est gardée jusqu’à la fermeture.
 ui.options.openrouter.denied,"OpenRouter did not give access. Try again, or paste a key.",⁨OpenRouter⁩ ماادّاش إذن. جرّب تاني، أو حط مفتاح.,"OpenRouter n’a pas accordé l’accès. Réessayez, ou collez une clé."
 ui.options.openrouter.timed_out,Signing in took too long. Try again.,الدخول اتأخر قوي. جرّب تاني.,La connexion a pris trop de temps. Réessayez.
 ui.options.openrouter.no_browser,The browser would not open. Paste a key instead.,المتصفح ماافتحش. حط مفتاح بدل كده.,Le navigateur ne s’est pas ouvert. Collez plutôt une clé.
