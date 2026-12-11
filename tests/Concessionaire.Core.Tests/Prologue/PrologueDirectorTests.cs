@@ -72,6 +72,26 @@ public class PrologueDirectorTests
     }
 
     [Fact]
+    public void Line_spoken_comes_after_the_line_is_overheard()
+    {
+        var director = Create();
+        director.PlayerEnteredZone("Z1");
+        var heardWhenSpoken = new List<bool>();
+        director.LineSpoken += line =>
+        {
+            if (line.GroupId == "g1")
+            {
+                heardWhenSpoken.Add(_ears.Lines.Exists(l => l.LineId == line.LineId && l.SequenceNumber == line.SequenceNumber));
+            }
+        };
+
+        RunTo(director, 1);
+
+        Assert.NotEmpty(heardWhenSpoken);
+        Assert.All(heardWhenSpoken, Assert.True);
+    }
+
+    [Fact]
     public void BeatSpokenOutsideEveryZoneIsNotHeard()
     {
         var director = Create();

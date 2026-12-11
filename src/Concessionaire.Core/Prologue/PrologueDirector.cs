@@ -473,11 +473,14 @@ public sealed class PrologueDirector : ISayBeat
         private void Spoke(ConversationMessage message, string? lineId, LineSpec? beat, double seconds, double at)
         {
             _current = new Spoken(beat, message, lineId, at, at + seconds) { Heard = Director.Focus == this };
-            Director.LineSpoken?.Invoke(Overheard(_current));
+            var line = Overheard(_current);
             if (_current.Heard)
             {
-                Director.Overhear(Overheard(_current));
+                Director.Overhear(line);
             }
+
+            // After the listener has it: whoever acts on the line sees the subtitle already up.
+            Director.LineSpoken?.Invoke(line);
         }
 
         private OverheardLine Overheard(Spoken spoken)
@@ -528,11 +531,12 @@ public sealed class PrologueDirector : ISayBeat
                 var say = (MessagePayload.Say)message.Command.Payload;
                 var spoken = new OverheardLine(
                     null, line.SpeakerId, line.LineId, say.Text, say.Locale, false, at, at + Director.Seconds(line.Seconds), message.SequenceNumber);
-                Director.LineSpoken?.Invoke(spoken);
                 if (Director.Focus is null)
                 {
                     Director.Overhear(spoken);
                 }
+
+                Director.LineSpoken?.Invoke(spoken);
             }
         }
     }
