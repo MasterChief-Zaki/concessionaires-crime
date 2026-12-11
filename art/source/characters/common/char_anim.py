@@ -306,7 +306,7 @@ def bake_npc_clips(rig, info, spec):
 # name -> (frames at 30 fps, seated). Every rig carries all of them; spec.ACTING scales them to the persona.
 ACTING_CLIPS = {
     "Talk_A": (66, False), "Talk_B": (60, False), "Talk_C": (72, False), "Nod": (36, False), "Shrug": (48, False),
-    "Talk_Seated_A": (60, True), "Talk_Seated_B": (60, True),
+    "Talk_Seated_A": (60, True), "Talk_Seated_B": (60, True), "Nod_Seated": (36, True),
     "Idle_Stand_Shift": (120, False), "Idle_Stand_LookAway": (105, False),
     "Idle_Seated_Shift": (120, True), "Idle_Seated_Adjust": (105, True),
 }
@@ -368,7 +368,8 @@ def acting_layer(name, style):
                               "palm": (s * 0.35, -0.1, 0.9), "fingers": (s * 0.25, -1.0, 0.1)}
             return {"arms": arms, "head": ((2.0 * beat - lift * k) * head, 0, 0), "chest": (-1.0 * k * amp, 0, 0)}
         return f
-    if name == "Nod":
+    if name in ("Nod", "Nod_Seated"):
+        # The same nod standing or seated: baked for each posture, so a seated nod keeps the body in the chair.
         def f(t):
             k = envelope(t, 0.2, 0.3)
             return {"head": ((7.0 * math.sin(2 * math.pi * 1.5 * t) * k - lift * k) * head, 0, 0)}

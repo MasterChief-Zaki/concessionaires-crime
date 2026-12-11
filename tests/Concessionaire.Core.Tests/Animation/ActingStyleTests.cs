@@ -49,6 +49,26 @@ public class ActingStyleTests
     }
 
     [Fact]
+    public void Every_gesture_matches_its_posture()
+    {
+        var styles = new List<ActingStyle> { ActingStyle.Neutral };
+        foreach (var id in InvestigationCast.Ids)
+        {
+            styles.Add(ActingStyle.For(id));
+        }
+
+        foreach (var style in styles)
+        {
+            Assert.All(style.Seated, g => Assert.Equal(Posture.Seated, ActingStyle.ClipPosture(g)));
+            Assert.All(style.Standing, g => Assert.Equal(Posture.Standing, ActingStyle.ClipPosture(g)));
+        }
+
+        Assert.All(ActingStyle.SeatedIdles, g => Assert.Equal(Posture.Seated, ActingStyle.ClipPosture(g)));
+        Assert.All(ActingStyle.StandingIdles, g => Assert.Equal(Posture.Standing, ActingStyle.ClipPosture(g)));
+        Assert.Null(ActingStyle.ClipPosture("Dance"));
+    }
+
+    [Fact]
     public void Unknown_id_gets_neutral_style()
     {
         Assert.Same(ActingStyle.Neutral, ActingStyle.For("elegant_lady"));
