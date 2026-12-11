@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/characters/fillers/filler_woman.glb" id="1_model"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerwoman_cape_tint.tres" id="2_fillerwoman_cape_tint"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerwoman_cornea.tres" id="3_fillerwoman_cornea"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerwoman_eyes.tres" id="4_fillerwoman_eyes"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerwoman_face0_hands_skin.tres" id="5_fillerwoman_face0_hands_skin"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerwoman_face0_skin.tres" id="6_fillerwoman_face0_skin"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerwoman_face1_hands_skin.tres" id="7_fillerwoman_face1_hands_skin"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerwoman_face1_skin.tres" id="8_fillerwoman_face1_skin"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerwoman_face2_hands_skin.tres" id="9_fillerwoman_face2_hands_skin"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerwoman_face2_skin.tres" id="10_fillerwoman_face2_skin"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerwoman_gold.tres" id="11_fillerwoman_gold"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerwoman_gown_tint.tres" id="12_fillerwoman_gown_tint"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerwoman_hair.tres" id="13_fillerwoman_hair"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerwoman_haircap.tres" id="14_fillerwoman_haircap"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerwoman_lashes.tres" id="15_fillerwoman_lashes"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerwoman_mouthinside.tres" id="16_fillerwoman_mouthinside"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerwoman_pearl.tres" id="17_fillerwoman_pearl"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerwoman_shoes.tres" id="18_fillerwoman_shoes"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerwoman_stone0.tres" id="19_fillerwoman_stone0"]
+
+[node name="FillerWoman" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="AnimationPlayer" parent="Model"]
+autoplay = &"Idle_Stand"
+
+[node name="FillerWoman_Bodice" parent="Model/FillerWoman/Skeleton3D"]
+surface_material_override/0 = ExtResource("12_fillerwoman_gown_tint")
+
+[node name="FillerWoman_Cape" parent="Model/FillerWoman/Skeleton3D"]
+surface_material_override/0 = ExtResource("2_fillerwoman_cape_tint")
+
+[node name="FillerWoman_Eyes" parent="Model/FillerWoman/Skeleton3D"]
+surface_material_override/0 = ExtResource("4_fillerwoman_eyes")
+surface_material_override/1 = ExtResource("3_fillerwoman_cornea")
+
+[node name="FillerWoman_Hair" parent="Model/FillerWoman/Skeleton3D"]
+surface_material_override/0 = ExtResource("13_fillerwoman_hair")
+
+[node name="FillerWoman_HairCap" parent="Model/FillerWoman/Skeleton3D"]
+surface_material_override/0 = ExtResource("14_fillerwoman_haircap")
+
+[node name="FillerWoman_Lashes0" parent="Model/FillerWoman/Skeleton3D"]
+surface_material_override/0 = ExtResource("15_fillerwoman_lashes")
+cast_shadow = 0
+
+[node name="FillerWoman_Lashes1" parent="Model/FillerWoman/Skeleton3D"]
+surface_material_override/0 = ExtResource("15_fillerwoman_lashes")
+cast_shadow = 0
+visible = false
+
+[node name="FillerWoman_Lashes2" parent="Model/FillerWoman/Skeleton3D"]
+surface_material_override/0 = ExtResource("15_fillerwoman_lashes")
+cast_shadow = 0
+visible = false
+
+[node name="FillerWoman_Pearls" parent="Model/FillerWoman/Skeleton3D"]
+surface_material_override/0 = ExtResource("17_fillerwoman_pearl")
+
+[node name="FillerWoman_Rings" parent="Model/FillerWoman/Skeleton3D"]
+surface_material_override/0 = ExtResource("11_fillerwoman_gold")
+surface_material_override/1 = ExtResource("19_fillerwoman_stone0")
+
+[node name="FillerWoman_Scalp0" parent="Model/FillerWoman/Skeleton3D"]
+surface_material_override/0 = ExtResource("14_fillerwoman_haircap")
+
+[node name="FillerWoman_Scalp1" parent="Model/FillerWoman/Skeleton3D"]
+surface_material_override/0 = ExtResource("14_fillerwoman_haircap")
+visible = false
+
+[node name="FillerWoman_Scalp2" parent="Model/FillerWoman/Skeleton3D"]
+surface_material_override/0 = ExtResource("14_fillerwoman_haircap")
+visible = false
+
+[node name="FillerWoman_Shoes" parent="Model/FillerWoman/Skeleton3D"]
+surface_material_override/0 = ExtResource("18_fillerwoman_shoes")
+
+[node name="FillerWoman_Skin0" parent="Model/FillerWoman/Skeleton3D"]
+surface_material_override/0 = ExtResource("6_fillerwoman_face0_skin")
+surface_material_override/1 = ExtResource("16_fillerwoman_mouthinside")
+surface_material_override/2 = ExtResource("5_fillerwoman_face0_hands_skin")
+
+[node name="FillerWoman_Skin1" parent="Model/FillerWoman/Skeleton3D"]
+surface_material_override/0 = ExtResource("8_fillerwoman_face1_skin")
+surface_material_override/1 = ExtResource("16_fillerwoman_mouthinside")
+surface_material_override/2 = ExtResource("7_fillerwoman_face1_hands_skin")
+visible = false
+
+[node name="FillerWoman_Skin2" parent="Model/FillerWoman/Skeleton3D"]
+surface_material_override/0 = ExtResource("10_fillerwoman_face2_skin")
+surface_material_override/1 = ExtResource("16_fillerwoman_mouthinside")
+surface_material_override/2 = ExtResource("9_fillerwoman_face2_hands_skin")
+visible = false
+
+[node name="FillerWoman_Skirt" parent="Model/FillerWoman/Skeleton3D"]
+surface_material_override/0 = ExtResource("12_fillerwoman_gown_tint")
+
+[editable path="Model"]

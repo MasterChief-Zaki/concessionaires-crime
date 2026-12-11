@@ -1,0 +1,135 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/characters/fillers/filler_man_tall.glb" id="1_model"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillertall_bib.tres" id="2_fillertall_bib"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillertall_buttons.tres" id="3_fillertall_buttons"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillertall_cornea.tres" id="4_fillertall_cornea"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillertall_eyes.tres" id="5_fillertall_eyes"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillertall_face0_skin.tres" id="6_fillertall_face0_skin"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillertall_face1_skin.tres" id="7_fillertall_face1_skin"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillertall_face2_skin.tres" id="8_fillertall_face2_skin"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillertall_facing.tres" id="9_fillertall_facing"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillertall_hair.tres" id="10_fillertall_hair"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillertall_haircap.tres" id="11_fillertall_haircap"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillertall_jacket_tint.tres" id="12_fillertall_jacket_tint"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillertall_lashes.tres" id="13_fillertall_lashes"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillertall_mouthinside.tres" id="14_fillertall_mouthinside"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillertall_neckwear.tres" id="15_fillertall_neckwear"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillertall_shirt.tres" id="16_fillertall_shirt"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillertall_shoes.tres" id="17_fillertall_shoes"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillertall_trousers.tres" id="18_fillertall_trousers"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillertall_waist.tres" id="19_fillertall_waist"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/filler_tarboushfelt.tres" id="20_filler_tarboushfelt"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/filler_tarboushtassel.tres" id="21_filler_tarboushtassel"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fouad_hair.tres" id="22_fouad_hair"]
+
+[node name="FillerTall" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="AnimationPlayer" parent="Model"]
+autoplay = &"Idle_Stand"
+
+[node name="FillerTall_Bib" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("2_fillertall_bib")
+
+[node name="FillerTall_BowTie" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("15_fillertall_neckwear")
+
+[node name="FillerTall_Cuffs" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("16_fillertall_shirt")
+
+[node name="FillerTall_Cummerbund" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("19_fillertall_waist")
+
+[node name="FillerTall_Eyes" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("5_fillertall_eyes")
+surface_material_override/1 = ExtResource("4_fillertall_cornea")
+
+[node name="FillerTall_Hair" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("10_fillertall_hair")
+
+[node name="FillerTall_HairCap" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("11_fillertall_haircap")
+
+[node name="FillerTall_HairShort" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("10_fillertall_hair")
+visible = false
+
+[node name="FillerTall_Jacket" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("12_fillertall_jacket_tint")
+
+[node name="FillerTall_JacketButtons" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("3_fillertall_buttons")
+
+[node name="FillerTall_Lapels" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("12_fillertall_jacket_tint")
+
+[node name="FillerTall_Lashes0" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("13_fillertall_lashes")
+cast_shadow = 0
+
+[node name="FillerTall_Lashes1" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("13_fillertall_lashes")
+cast_shadow = 0
+visible = false
+
+[node name="FillerTall_Lashes2" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("13_fillertall_lashes")
+cast_shadow = 0
+visible = false
+
+[node name="FillerTall_Moustache0_fouad" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("22_fouad_hair")
+visible = false
+
+[node name="FillerTall_Moustache1_fouad" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("22_fouad_hair")
+visible = false
+
+[node name="FillerTall_Moustache2_fouad" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("22_fouad_hair")
+visible = false
+
+[node name="FillerTall_Pockets" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("12_fillertall_jacket_tint")
+
+[node name="FillerTall_Shirt" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("16_fillertall_shirt")
+
+[node name="FillerTall_ShirtCollar" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("16_fillertall_shirt")
+
+[node name="FillerTall_Shoes" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("17_fillertall_shoes")
+
+[node name="FillerTall_Skin0" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("6_fillertall_face0_skin")
+surface_material_override/1 = ExtResource("14_fillertall_mouthinside")
+
+[node name="FillerTall_Skin1" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("7_fillertall_face1_skin")
+surface_material_override/1 = ExtResource("14_fillertall_mouthinside")
+visible = false
+
+[node name="FillerTall_Skin2" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("8_fillertall_face2_skin")
+surface_material_override/1 = ExtResource("14_fillertall_mouthinside")
+visible = false
+
+[node name="FillerTall_Stripes" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("9_fillertall_facing")
+
+[node name="FillerTall_Studs" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("3_fillertall_buttons")
+
+[node name="FillerTall_Tarboush" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("20_filler_tarboushfelt")
+surface_material_override/1 = ExtResource("21_filler_tarboushtassel")
+visible = false
+
+[node name="FillerTall_Trousers" parent="Model/FillerTall/Skeleton3D"]
+surface_material_override/0 = ExtResource("18_fillertall_trousers")
+
+[editable path="Model"]

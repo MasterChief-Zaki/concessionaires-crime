@@ -1,0 +1,21 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/characters/fillers/textures/filler_silk_diff.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/nawal/nawal_nawal_gown_nor.jpg" id="2_normal"]
+
+[resource]
+albedo_color = Color(0.549, 0.353, 0.369, 1)
+resource_name = "Confidante_Gown_Own"
+albedo_texture = ExtResource("1_albedo")
+cull_mode = 2
+roughness = 0.55
+metallic_specular = 0.6
+anisotropy_enabled = true
+anisotropy = 0.6
+rim_enabled = true
+rim = 0.3
+rim_tint = 0.65
+normal_enabled = true
+normal_scale = 0.4
+normal_texture = ExtResource("2_normal")
+texture_filter = 5

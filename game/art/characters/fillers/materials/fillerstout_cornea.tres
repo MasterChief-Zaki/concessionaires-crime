@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "FillerStout_Cornea"
+transparency = 1
+blend_mode = 4
+albedo_color = Color(0, 0, 0, 0)
+roughness = 0.03
+metallic_specular = 0.65
+cull_mode = 0
+texture_filter = 5

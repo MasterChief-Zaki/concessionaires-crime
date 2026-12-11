@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+albedo_color = Color(0.098, 0.091, 0.098, 1)
+resource_name = "Filler_TarboushTassel"
+cull_mode = 2
+roughness = 0.45
+metallic_specular = 0.6
+anisotropy_enabled = true
+anisotropy = 0.6
+texture_filter = 5

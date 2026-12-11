@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/characters/fouad/fouad_fouad_hair_cap.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/fouad/fouad_fouad_hair_nor.jpg" id="2_normal"]
+
+[resource]
+resource_name = "FillerStout_HairCap"
+albedo_texture = ExtResource("1_albedo")
+metallic_specular = 0.3
+roughness = 0.7
+normal_enabled = true
+normal_scale = 0.4
+normal_texture = ExtResource("2_normal")
+anisotropy_enabled = true
+anisotropy = 0.5
+texture_filter = 5
