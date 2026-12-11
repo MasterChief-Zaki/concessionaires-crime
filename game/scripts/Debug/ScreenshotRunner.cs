@@ -26,6 +26,10 @@ namespace Concessionaire.Game.Debug;
 /// the whole case through the real panels. <c>--scene=</c> the discovery
 /// scene starts at the top of the stair instead. <c>--timescale=3</c> runs the game that much faster.
 /// </para>
+/// <para>
+/// <c>--demo=SEGMENT</c> (debug builds only) applies the same run-only settings and hands the run to the
+/// <see cref="DemoReelDriver"/>, which plays one segment of the demo reel at a human pace for recording.
+/// </para>
 /// </summary>
 public partial class ScreenshotRunner : Node
 {
@@ -34,7 +38,8 @@ public partial class ScreenshotRunner : Node
         var args = ParseArgs(OS.GetCmdlineUserArgs());
         var hasShot = args.TryGetValue("shot", out var path);
         var testDrive = OS.IsDebugBuild() && args.ContainsKey("test-drive") && args.TryGetValue("shots", out var shots) && shots.Length > 0;
-        if (!hasShot && !testDrive)
+        var demo = OS.IsDebugBuild() && args.TryGetValue("demo", out var segment) && segment.Length > 0;
+        if (!hasShot && !testDrive && !demo)
         {
             QueueFree();
             return;
@@ -84,6 +89,13 @@ public partial class ScreenshotRunner : Node
         if (testDrive)
         {
             await StartTestDrive(args["shots"]);
+            return;
+        }
+
+        if (demo)
+        {
+            var driver = new DemoReelDriver(args["demo"]);
+            GetTree().Root.CallDeferred(Node.MethodName.AddChild, driver);
             return;
         }
 
