@@ -55,6 +55,14 @@ def prop_path(prop: str, lamp: bool) -> str:
     return f"res://art/props/{prop}/{prop}.{'glb' if lamp else 'tscn'}"
 Z = Vector((0, 0, 1))
 
+# Clearance for a part laid on another surface (a sill over a reveal, a border on a floor): enough
+# for the depth buffer across a room, too little to see.
+LIFT = 0.003
+
+# Render layer (11) that only the room shells are on, besides layer 1: grime decals project onto
+# it alone, so soot and scuffs stay on walls and floors and off the props and figures.
+SHELL_LAYER = 1 << 10
+
 # Metres per texture repeat (u, v) for world-projected UVs.
 TILE: dict[str, tuple[float, float]] = {
     "M_Mosaic": (1.6, 1.6), "M_Damask": (1.0, 1.4), "M_Plaster": (2.0, 2.0), "M_Rib": (2.0, 2.0),
@@ -347,11 +355,13 @@ def room_walls(rect, z0: float = 0.0) -> dict[str, Wall]:
 
 class Opening:
     """Opening in a wall, in wall space: centre s, half width a, sill zb, springing zs.
-    head: flat | round | pointed | ellip (rise)."""
+    head: flat | round | pointed | ellip (rise). sill=False leaves the reveal without a floor, for a
+    doorway whose threshold the room beyond lays."""
 
     def __init__(self, s: float, a: float, zb: float, zs: float, depth: float, head: str = "flat",
-                 rise: float = 0.0) -> None:
+                 rise: float = 0.0, sill: bool = True) -> None:
         self.s, self.a, self.zb, self.zs, self.depth, self.head, self.rise = s, a, zb, zs, depth, head, rise
+        self.sill = sill
 
     def arch(self, extra: float = 0.0, n: int = 12) -> list[tuple[float, float]]:
         a = self.a + extra
@@ -418,7 +428,7 @@ def build_wall(mesh: Mesh, w: Wall, z_lo: float, z_hi: float, openings: list[Ope
             l, r, dep = o.s - o.a, o.s + o.a, -o.depth
             mesh.face([w.at(l, o.zb), w.at(l, o.zs), w.at(l, o.zs, dep), w.at(l, o.zb, dep)], reveal_m, facing=w.d)
             mesh.face([w.at(r, o.zb), w.at(r, o.zs), w.at(r, o.zs, dep), w.at(r, o.zb, dep)], reveal_m, facing=-w.d)
-            if o.zb > z_lo + 1e-4:
+            if o.zb > z_lo + 1e-4 and o.sill:
                 mesh.face([w.at(l, o.zb), w.at(r, o.zb), w.at(r, o.zb, dep), w.at(l, o.zb, dep)], reveal_m, facing=Z)
             for (s0, z0), (s1, z1) in zip(pts, pts[1:]):
                 hint = w.d * (o.s - (s0 + s1) / 2) + Z * (o.zs - (z0 + z1) / 2 - 0.01)
@@ -638,9 +648,14 @@ def door_leaf(name: str, hinge: Vector, along: Vector, width: float, height: flo
             ring = [P(width / 2 + 0.16 * math.cos(2 * math.pi * i / 16), 1.55 + 0.16 * math.sin(2 * math.pi * i / 16), o)
                     for i in range(16)]
             leaf.face(ring, "M_GlassFrosted", facing=n if o > 0 else -n)
+    axis = "y" if abs(n.y) > 0.5 else "x"
+    along_n = n.y if axis == "y" else n.x
     for o in (-1, 1):
-        leaf.lathe([(0.0, 0.0), (0.028, 0.0), (0.028, 0.02), (0.0, 0.035)], P(width - 0.09, 1.05, o * t / 2), "M_Brass",
-                   segs=10, axis="y" if abs(n.y) > 0.5 else "x")
+        # A knob on each face, standing out of it: the lathe runs along +axis, so mirror its profile
+        # for the face that looks the other way.
+        sign = o * (1 if along_n > 0 else -1)
+        leaf.lathe([(0.0, 0.0), (0.028, 0.0), (0.028, sign * 0.02), (0.0, sign * 0.035)],
+                   P(width - 0.09, 1.05, o * t / 2), "M_Brass", segs=10, axis=axis)
     leaf.finish()
 
 
@@ -896,7 +911,7 @@ class Room:
                          f"size = Vector3({dc['size'][0]:.3f}, {dc['depth']:.3f}, {dc['size'][1]:.3f})\n"
                          f'texture_albedo = ExtResource("{tex_ids[dc["texture"]]}")\n'
                          "modulate = Color({:.3f}, {:.3f}, {:.3f}, {:.3f})\n".format(*dc["tint"], dc["alpha"]) +
-                         "albedo_mix = 1.0\nupper_fade = 0.2\nlower_fade = 0.2\ncull_mask = 1\n"
+                         f"albedo_mix = 1.0\nupper_fade = 0.2\nlower_fade = 0.2\ncull_mask = {SHELL_LAYER}\n"
                          "distance_fade_enabled = true\ndistance_fade_begin = 22.0\ndistance_fade_length = 4.0")
 
         if self.probes:

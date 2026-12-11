@@ -34,7 +34,7 @@ DOOR = Opening(-8.5 - X0, 0.6, 0.0, 2.7, 0.25)
 SECRETARY = Opening(Y1 - 13.2, 0.45, 0.0, 2.5, 0.25)
 BALCONY = Opening(X1 - (-12.2), 0.55, 0.0, 2.75, 0.4, "round")
 WINDOW = Opening(X1 - (-9.4), 0.55, 0.8, 2.75, 0.4, "round")
-HALL_SCREEN = Opening(15.5 - Y0, 0.5, 1.0, 2.3, 0.25, "round")
+HALL_SCREEN = Opening(L.OFFICE_SCREEN_Y - Y0, 0.5, 1.0, 2.3, 0.25, "round")
 OPS = {"s": [DOOR], "w": [SECRETARY], "n": [BALCONY, WINDOW], "e": [HALL_SCREEN]}
 
 
@@ -83,8 +83,8 @@ def openings(walls) -> None:
             z += 0.5
         f.box(w.at(o.s - o.a, o.zs - 0.04, -0.29), w.at(o.s + o.a, o.zs + 0.04, -0.36), "M_Wood")
         f.face([w.at(s, z, -0.24) for s, z in o.arch()], "M_Mashrabiya", facing=w.n)
-        if o.zb > 0.1:
-            wall_box(f, w, o.s - o.a - 0.05, o.s + o.a + 0.05, o.zb - 0.05, o.zb, -0.4, 0.06, "M_MarbleWhite")
+        if o.zb > 0.1:  # the sill, laid over the reveal's floor
+            wall_box(f, w, o.s - o.a - 0.05, o.s + o.a + 0.05, o.zb - 0.05, o.zb + K.LIFT, -0.4, 0.06, "M_MarbleWhite")
         for j in (-1, 1):
             a, b = sorted((o.s + j * (o.a + 0.1), o.s + j * (o.a + 0.42)))
             for k in range(3):
@@ -116,7 +116,7 @@ def openings(walls) -> None:
            uvs=[((s - o.s + o.a) / 0.5, (z - o.zb) / 0.5) for s, z in o.outline()])
     f.face([e.at(s, z, -0.25) for s, z in o.outline()], "M_Mashrabiya", facing=-e.n,
            uvs=[((s - o.s + o.a) / 0.5, (z - o.zb) / 0.5) for s, z in o.outline()])
-    wall_box(f, e, o.s - o.a - 0.05, o.s + o.a + 0.05, o.zb - 0.05, o.zb, -0.25, 0.05, "M_Wood")
+    wall_box(f, e, o.s - o.a - 0.05, o.s + o.a + 0.05, o.zb - 0.05, o.zb + K.LIFT, -0.25, 0.05, "M_Wood")
     g.finish()
     f.finish()
     d.finish()
@@ -147,8 +147,9 @@ def desk(m: Mesh) -> None:
     R.slot("partners_desk", (cx, cy, GZ), front=(0, -1))
     z = GZ + h + 0.002
     m.box((cx - 0.32, y1 - 0.62, z), (cx + 0.32, y1 - 0.18, z + 0.008), "M_Leather")
-    m.face([(cx - 0.29, y1 - 0.6, z + 0.009), (cx + 0.29, y1 - 0.6, z + 0.009), (cx + 0.29, y1 - 0.2, z + 0.009),
-            (cx - 0.29, y1 - 0.2, z + 0.009)], "M_Ledger", facing=Z, uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
+    zl = z + 0.008 + K.LIFT  # the ledger open on the blotter
+    m.face([(cx - 0.29, y1 - 0.6, zl), (cx + 0.29, y1 - 0.6, zl), (cx + 0.29, y1 - 0.2, zl),
+            (cx - 0.29, y1 - 0.2, zl)], "M_Ledger", facing=Z, uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
     m.box((cx + 0.45, y1 - 0.3, z), (cx + 0.75, y1 - 0.12, z + 0.03), "M_Brass")
     for xx in (cx + 0.52, cx + 0.68):
         m.lathe([(0.0, z + 0.03), (0.03, z + 0.03), (0.03, z + 0.07), (0.012, z + 0.08), (0.0, z + 0.08)],
@@ -172,8 +173,9 @@ def safe(m: Mesh) -> None:
     x0, x1, y0, y1, h = X0 + 0.05, X0 + 0.75, Y0 + 0.15, Y0 + 0.95, 1.3
     m.box((x0, y0, GZ + 0.08), (x1, y1, GZ + h), "M_SafeBody")
     m.box((x0 - 0.02, y0 - 0.02, GZ + h), (x1 + 0.02, y1 + 0.02, GZ + h + 0.04), "M_SafeBody")
-    m.face([(x1 + 0.012, y0 + 0.06, GZ + 0.16), (x1 + 0.012, y1 - 0.06, GZ + 0.16), (x1 + 0.012, y1 - 0.06, GZ + h - 0.06),
-            (x1 + 0.012, y0 + 0.06, GZ + h - 0.06)], "M_SafeDoor", facing=(1, 0, 0),
+    xd = x1 + 0.01 + K.LIFT  # the door's face, on its panel
+    m.face([(xd, y0 + 0.06, GZ + 0.16), (xd, y1 - 0.06, GZ + 0.16), (xd, y1 - 0.06, GZ + h - 0.06),
+            (xd, y0 + 0.06, GZ + h - 0.06)], "M_SafeDoor", facing=(1, 0, 0),
            uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
     m.box((x1, y0 + 0.05, GZ + 0.15), (x1 + 0.01, y1 - 0.05, GZ + h - 0.05), "M_SafeBody")
     m.lathe([(0.0, 0.0), (0.06, 0.0), (0.055, 0.025), (0.0, 0.035)], (x1 + 0.012, (y0 + y1) / 2, GZ + 0.78),
@@ -265,8 +267,9 @@ def frames(walls) -> None:
         for fa, fb, fz0, fz1 in ((a - 0.07, b + 0.07, z0 - 0.07, z0), (a - 0.07, b + 0.07, z1, z1 + 0.07),
                                  (a - 0.07, a, z0, z1), (b, b + 0.07, z0, z1)):
             wall_box(m, w, fa, fb, fz0, fz1, 0.0, 0.05, "M_Gilt")
-        m.face([w.at(a, zc - hgt / 2, 0.032), w.at(b, zc - hgt / 2, 0.032), w.at(b, zc + hgt / 2, 0.032),
-                w.at(a, zc + hgt / 2, 0.032)], mat, facing=w.n, uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
+        mo = 0.03 + K.LIFT
+        m.face([w.at(a, zc - hgt / 2, mo), w.at(b, zc - hgt / 2, mo), w.at(b, zc + hgt / 2, mo), w.at(a, zc + hgt / 2, mo)],
+               mat, facing=w.n, uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
         m.face([w.at(a, zc - hgt / 2, 0.036), w.at(b, zc - hgt / 2, 0.036), w.at(b, zc + hgt / 2, 0.036),
                 w.at(a, zc + hgt / 2, 0.036)], "M_Glass", facing=w.n)
         R.marker("Placeholders", f"Placeholder_office_map_{key}", w.at(s, zc, 0.05), tuple(w.n),

@@ -17,10 +17,15 @@ from collections.abc import Callable, Sequence
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEX = os.path.join(HERE, "textures")
 Z = Vector((0, 0, 1))
+
+# Clearance for a part laid on another part's surface (a dial on its bezel, a fringe on the floor
+# border): enough for the depth buffer at any distance a prop is seen from, too little to see.
+LIFT = 0.002
 
 
 # ------------------------------------------------------------------ scene
@@ -51,12 +56,15 @@ def _img(name: str, non_color: bool = False) -> bpy.types.Image:
 def material(name: str, *, base: str | None = None, color=(0.5, 0.5, 0.5), rough: float = 0.6,
              rough_map: str | None = None, metal: float = 0.0, normal: str | None = None, nstrength: float = 1.0,
              clip: bool | float = False, alpha: float | None = None, emission=None, emission_map: str | None = None,
-             estrength: float = 0.0) -> str:
+             estrength: float = 0.0, double: bool = False) -> str:
     """Principled material that the glTF exporter maps cleanly (base, roughness, normal,
-    emission, alpha clip or blend). Returns the name for use in Part.add()."""
+    emission, alpha clip or blend). Returns the name for use in Part.add().
+    Materials are single-sided; double=True is for thin sheets seen from both sides (leaves,
+    fringe, pierced or latticed panels). Other open surfaces get a back face from orient()."""
     if name in MATS:
         return name
     m = bpy.data.materials.new(name)
+    m.use_backface_culling = not double
     m.use_nodes = True
     nodes, links = m.node_tree.nodes, m.node_tree.links
     bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
@@ -178,7 +186,113 @@ class Part:
         for p in me.polygons:
             p.use_smooth = True
         bpy.ops.object.shade_smooth_by_angle(angle=math.radians(smooth_angle), keep_sharp_edges=True)
+        ob["smooth_angle"] = smooth_angle
         return ob
+
+
+# ------------------------------------------------------------------ facing
+def _hemisphere(n: int = 16) -> list[Vector]:
+    """n directions spread over the +Z hemisphere (cosine weighted, Fibonacci spiral)."""
+    out = []
+    for i in range(n):
+        r = math.sqrt((i + 0.5) / n)
+        a = i * math.pi * (3 - math.sqrt(5))
+        out.append(Vector((r * math.cos(a), r * math.sin(a), math.sqrt(max(0.0, 1 - r * r)))))
+    return out
+
+
+_HEMI = _hemisphere()
+
+
+def _exposure(bvh: BVHTree, c: Vector, n: Vector) -> float:
+    """Share of rays leaving the point c on the n side that escape the prop."""
+    t = n.orthogonal().normalized()
+    b = n.cross(t)
+    o = c + n * 1e-4
+    free = 0
+    for d in _HEMI:
+        if bvh.ray_cast(o, t * d.x + b * d.y + n * d.z, 20.0)[0] is None:
+            free += 1
+    return free / len(_HEMI)
+
+
+def orient(objs) -> int:
+    """Faces every face of a prop the way it is seen from, so the prop renders single-sided.
+
+    Builders wind faces as it comes and Part.finish() cannot tell inside from outside on open or
+    interpenetrating pieces, so each face is turned towards the side from which more of the
+    world can see it (rays cast against the whole prop). A face seen from both sides (a horn,
+    a cloth skirt, a canvas without a back) gets a back face of its own, unless its material
+    is double-sided anyway. Returns the number of back faces added."""
+    bms = []
+    verts, polys = [], []
+    for ob in objs:
+        if ob.type != "MESH":
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bm.faces.ensure_lookup_table()
+        base = len(verts)
+        verts += [ob.matrix_world @ v.co for v in bm.verts]
+        polys += [[base + v.index for v in f.verts] for f in bm.faces]
+        bms.append((ob, bm))
+    # What the prop stands on, hangs from or is fixed to also hides it (see the conventions above).
+    lo = Vector([min(v[i] for v in verts) for i in range(3)])
+    hi = Vector([max(v[i] for v in verts) for i in range(3)])
+    big = 50.0
+    if hi.z <= 1e-3:
+        planes = [((-big, -big, 1e-4), (big, -big, 1e-4), (big, big, 1e-4), (-big, big, 1e-4))]  # ceiling
+    elif hi.y <= 1e-3 and lo.y < -1e-3:
+        planes = [((-big, 1e-4, -big), (big, 1e-4, -big), (big, 1e-4, big), (-big, 1e-4, big))]  # wall
+    elif lo.z >= -1e-3:
+        planes = [((-big, -big, -1e-4), (big, -big, -1e-4), (big, big, -1e-4), (-big, big, -1e-4))]  # floor
+    else:
+        planes = []
+    for q in planes:
+        polys.append(list(range(len(verts), len(verts) + 4)))
+        verts += [Vector(p) for p in q]
+    bvh = BVHTree.FromPolygons(verts, polys, epsilon=0.0)
+    added = 0
+    for ob, bm in bms:
+        mw = ob.matrix_world
+        nm = mw.to_3x3().inverted().transposed()
+        double = [not m.use_backface_culling if m else False for m in ob.data.materials]
+        flip, sheets = [], []
+        for f in bm.faces:
+            if f.calc_area() < 1e-10:
+                continue
+            if f.material_index < len(double) and double[f.material_index]:
+                continue  # a double-sided sheet keeps its winding, so its smooth shading stays continuous
+            c = mw @ f.calc_center_median()
+            n = (nm @ f.normal).normalized()
+            front, back = _exposure(bvh, c, n), _exposure(bvh, c, -n)
+            if back > front + 0.1:
+                flip.append(f)
+                front, back = back, front
+            if back >= 0.1:
+                sheets.append(f)
+        for f in flip:
+            f.normal_flip()
+        uv = bm.loops.layers.uv.active
+        for f in sheets:
+            vs = [bm.verts.new(v.co) for v in reversed(f.verts)]
+            try:
+                nf = bm.faces.new(vs)
+            except ValueError:
+                continue
+            nf.material_index = f.material_index
+            nf.smooth = f.smooth
+            if uv is not None:
+                for a, b_ in zip(reversed(f.loops), nf.loops):
+                    b_[uv].uv = a[uv].uv
+            added += 1
+        bm.to_mesh(ob.data)
+        bm.free()
+        bpy.context.view_layer.objects.active = ob
+        for o in bpy.context.scene.objects:
+            o.select_set(o is ob)
+        bpy.ops.object.shade_smooth_by_angle(angle=math.radians(ob.get("smooth_angle", 35.0)), keep_sharp_edges=False)
+    return added
 
 
 def _new() -> tuple[bmesh.types.BMesh, bmesh.types.BMLayerItem]:

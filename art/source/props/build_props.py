@@ -313,7 +313,7 @@ def rotary_telephone():
     out = Vector((0, -math.cos(tilt), math.sin(tilt)))
     up = Vector((0, math.sin(tilt), math.cos(tilt)))
     c = Vector((0, -0.07, 0.058))
-    m = basis(c + out * 0.004, (1, 0, 0), up, out)
+    m = basis(c + out * (0.004 + K.LIFT), (1, 0, 0), up, out)  # the dial card, just off the bezel's cap
     p.add(K.lathe([(0, 0), (0.056, 0), (0.058, 0.004), (0.054, 0.008), (0.0, 0.008)], 32), "M_Bakelite",
           basis(c - out * 0.004, (1, 0, 0), up, out))
     p.add(disc(0.05, 32), "M_PhoneDial", m)
@@ -358,7 +358,7 @@ def gramophone():
     z = 0.185
     p.add(K.lathe([(0, 0), (0.155, 0), (0.155, 0.012), (0.0, 0.012)], 40), "M_Felt", T(0, 0, z))
     p.add(disc(0.128, 48), "M_Record", T(0, 0, z + 0.0135))
-    p.add(K.lathe([(0.128, 0.0), (0.128, 0.0015), (0.0, 0.0015)], 48), "M_Record", T(0, 0, z + 0.012))
+    p.add(K.lathe([(0.128, 0.0), (0.128, 0.0015)], 48), "M_Record", T(0, 0, z + 0.012))  # the edge; disc() is the top
     p.add(K.lathe([(0, 0), (0.004, 0), (0.004, 0.02), (0, 0.022)], 8), "M_Silver", T(0, 0, z + 0.012))
     # Crank on the right side.
     p.add(K.tube([(0.17, -0.05, 0.1), (0.21, -0.05, 0.1)], 0.006, 8), "M_Silver")
@@ -380,9 +380,9 @@ def gramophone():
                     Vector((0.02, -0.02, 0.76)), 34)
     flare = lambda t: 0.016 + 0.004 * t + 0.29 * t**4.2  # noqa: E731
     petals = lambda a, t: 1.0 + 0.07 * math.cos(10 * a) * t**3  # noqa: E731
-    p.add(K.tube(horn, flare, 40, caps=False, shape=petals, v_scale=0.4), "M_Brass")
+    p.add(K.tube(horn, flare, 40, caps=False, shape=petals, v_scale=0.4), "M_BrassSheet")
     p.add(K.tube(horn[-2:] + [horn[-1] + (horn[-1] - horn[-2]).normalized() * 0.006], lambda t: 0.305 + 0.008 * t,
-                 40, caps=False, shape=petals), "M_Brass")
+                 40, caps=False, shape=petals), "M_BrassSheet")
     # A slim stay from the cabinet back to the horn.
     p.add(K.tube([(0.0, 0.17, 0.185), (0.02, 0.2, 0.4), horn[17] + Vector((0, 0.01, 0))], 0.004, 6), "M_Brass")
     return [p.finish()]
@@ -677,6 +677,11 @@ def book(part: K.Part, w: float, l: float, t: float, row: int, xf) -> None:
         f.smooth = True
         for loop, (ii, jj) in zip(f.loops, ((i, 0), (i + 1, 0), (i + 1, 1), (i, 1))):
             loop[uv].uv = (0.4 + 0.2 * ii / n, v0 + (v1 - v0) * jj)
+    # Close the spine's ends, so it reads as solid cloth from either end once the book is single-sided.
+    for jj in (0, 1):
+        f = bm.faces.new([rows_[i][jj] for i in range(n + 1)])
+        for loop, i in zip(f.loops, range(n + 1)):
+            loop[uv].uv = (0.4 + 0.2 * i / n, v0 + (v1 - v0) * jj)
     bm.normal_update()
     part.add(bm, "M_Books", xf)
 
@@ -713,6 +718,7 @@ def crystal_glass():
             (0.0065, 0.058), (0.004, 0.066), (0.0045, 0.085), (0.012, 0.095), (0.026, 0.108), (0.036, 0.13),
             (0.039, 0.155), (0.037, 0.178), (0.0355, 0.186), (0.0345, 0.186), (0.036, 0.178), (0.0375, 0.155),
             (0.0345, 0.13), (0.025, 0.11), (0.011, 0.099), (0.0, 0.097)]
+    prof = [(r, z + 0.0005) for r, z in prof]  # the foot stands just off the cloth it is set on
     p.add(K.lathe(prof, 32, radial=lambda a, z: 1 + 0.035 * abs(math.cos(8 * a)) * (0.09 < z < 0.135)), "M_Glass")
     return [p.finish(50)]
 
@@ -760,12 +766,12 @@ def serving_trolley():
 
 
 # ================================================================== wall decor
-def frame_ring(part: K.Part, ow: float, oh: float, prof, m: str) -> None:
-    """Mitred moulding round a rectangle in the XZ plane, profile [(inset, depth), ...] from the
-    outer edge in; depth is towards -Y (out of the wall)."""
+def frame_ring(part: K.Part, ow: float, oh: float, prof, m: str, z0: float = 0.0) -> None:
+    """Mitred moulding round a rectangle in the XZ plane, from z0 up, profile [(inset, depth), ...]
+    from the outer edge in; depth is towards -Y (out of the wall)."""
     def ring(i, d):
-        return [Vector((-ow / 2 + i, -d, i)), Vector((ow / 2 - i, -d, i)), Vector((ow / 2 - i, -d, oh - i)),
-                Vector((-ow / 2 + i, -d, oh - i))]
+        return [Vector((-ow / 2 + i, -d, z0 + i)), Vector((ow / 2 - i, -d, z0 + i)), Vector((ow / 2 - i, -d, z0 + oh - i)),
+                Vector((-ow / 2 + i, -d, z0 + oh - i))]
     rings = [ring(i, d) for i, d in prof]
     part.add(K.loft(rings, cap_bottom=False, cap_top=False, uv_scale=0.15), m)
 
@@ -780,7 +786,7 @@ def gilded_frame(name: str, cw: float, ch: float, canvas: str):
     frame_ring(p, ow, oh, prof, "M_Gilt")
     p.add(K.quad([(-ow / 2, 0, 0), (-ow / 2, 0, oh), (ow / 2, 0, oh), (ow / 2, 0, 0)]), "M_WoodDark")
     # Linen slip between moulding and canvas.
-    frame_ring(p, cw + 0.004, ch + 0.004, [(0.0, 0.012), (0.0, 0.016), (0.012, 0.014)], "M_Slip")
+    frame_ring(p, cw + 0.004, ch + 0.004, [(0.0, 0.012), (0.0, 0.016), (0.012, 0.014)], "M_Slip", z0=K.LIFT)
     p.add(K.quad([(-cw / 2 + 0.01, -0.0135, mw + 0.01), (cw / 2 - 0.01, -0.0135, mw + 0.01),
                   (cw / 2 - 0.01, -0.0135, mw + ch - 0.01), (-cw / 2 + 0.01, -0.0135, mw + ch - 0.01)]), canvas)
     # Cast ornaments: rosettes in the corners, a cartouche at the top.
@@ -862,10 +868,15 @@ def damask_runner():
                 loop[uv].uv = (0.01 if side < 0 else 0.99, (loop.vert.co.y + L / 2) / L)
         bm.normal_update()
         p.add(bm, "M_Runner")
+    fz = 0.003 + K.LIFT  # clear of the hall floor's mosaic border, laid at +3 mm
     for end in (-1, 1):
         y0 = end * L / 2
-        p.add(K.quad([(-W / 2 + 0.01, y0, 0.0015), (W / 2 - 0.01, y0, 0.0015), (W / 2 - 0.01, y0 + end * 0.085, 0.0015),
-                      (-W / 2 + 0.01, y0 + end * 0.085, 0.0015)], uvs=((0, 0), (1, 0), (1, 1), (0, 1))), "M_Fringe")
+        q = [(-W / 2 + 0.01, y0, fz), (W / 2 - 0.01, y0, fz), (W / 2 - 0.01, y0 + end * 0.085, fz),
+             (-W / 2 + 0.01, y0 + end * 0.085, fz)]
+        uvs = ((0, 0), (1, 0), (1, 1), (0, 1))
+        if end < 0:  # wind both tassel strips to face up
+            q, uvs = q[::-1], uvs[::-1]
+        p.add(K.quad(q, uvs=uvs), "M_Fringe")
     return [p.finish(50)]
 
 
@@ -879,22 +890,27 @@ furniture.register(prop, Light, GLOW)
 def kit_materials() -> None:
     K.std_materials()
     furniture.materials()
-    K.material("M_PiercedBrass", base="pierced_brass_diff.png", rough_map="brass_rough.png", metal=1.0, clip=True)
+    # Double-sided: the thin sheets seen from both sides (pierced and latticed panels, the lantern's
+    # glass seen through them, the gramophone's horn, leaves, the record, the fringe). Every other
+    # material is single-sided.
+    K.material("M_PiercedBrass", base="pierced_brass_diff.png", rough_map="brass_rough.png", metal=1.0, clip=True,
+               double=True)
     K.material("M_LanternGlass", base="lantern_glass_diff.png", rough=0.3, emission_map="lantern_glass_diff.png",
-               estrength=2.5)
+               estrength=2.5, double=True)
     K.material("M_Damask", base="damask_diff.png", normal="damask_nor.png", rough=0.95)
     K.material("M_PhoneDial", base="phone_dial_diff.png", rough=0.5)
     K.material("M_PhoneWheel", base="phone_wheel_diff.png", rough=0.35, metal=0.3, clip=True)
     K.material("M_Cord", color=(0.09, 0.06, 0.045), rough=0.9)
     K.material("M_Felt", color=(0.1, 0.16, 0.1), rough=1.0)
-    K.material("M_Record", base="record_diff.png", rough_map="record_rough.png")
+    K.material("M_BrassSheet", base="brass_diff.png", rough_map="brass_rough.png", metal=1.0, double=True)  # the horn
+    K.material("M_Record", base="record_diff.png", rough_map="record_rough.png", double=True)
     K.material("M_StationDial", base="station_dial_diff.png", rough=0.3)
     K.material("M_Stone", base="stone_diff.png", rough=0.85)
     K.material("M_StoneCarved", base="stone_diff.png", normal="stone_nor.png", rough=0.85)
     K.material("M_Soil", base="soil_diff.png", rough=1.0)
     K.material("M_Bark", color=(0.2, 0.13, 0.09), rough=0.8)
     K.material("M_Sheath", color=(0.42, 0.08, 0.06), rough=0.45)
-    K.material("M_Leaf", base="leaf_diff.png", rough_map="leaf_rough.png")
+    K.material("M_Leaf", base="leaf_diff.png", rough_map="leaf_rough.png", double=True)
     K.material("M_Marble", base="marble_diff.png", rough_map="marble_rough.png")
     K.material("M_FeltRed", base="felt_red_diff.png", rough=0.95)
     K.material("M_Lining", color=(0.06, 0.04, 0.035), rough=0.9)
@@ -906,10 +922,11 @@ def kit_materials() -> None:
     K.material("M_CanvasNile", base="painting_nile_diff.png", rough=0.55)
     K.material("M_CanvasCairo", base="painting_cairo_diff.png", rough=0.55)
     K.material("M_Lattice", base=os.path.join(ROOT, "art", "source", "textures", "gen", "mashrabiya_diff.png"),
-               normal=os.path.join(ROOT, "art", "source", "textures", "gen", "mashrabiya_nor.png"), rough=0.6, clip=0.25)
+               normal=os.path.join(ROOT, "art", "source", "textures", "gen", "mashrabiya_nor.png"), rough=0.6, clip=0.25,
+               double=True)
     K.material("M_Runner", base="runner_diff.png", normal="damask_nor.png", rough=0.95, nstrength=0.6)
     K.material("M_Slip", color=(0.36, 0.31, 0.24), rough=0.9)
-    K.material("M_Fringe", base="fringe_diff.png", rough=0.95, clip=True)
+    K.material("M_Fringe", base="fringe_diff.png", rough=0.95, clip=True, double=True)
 
 
 def pascal(name: str) -> str:
@@ -964,6 +981,7 @@ def build(name: str) -> int:
     meta = PROPS[name]
     random.seed(name)
     objs = meta["fn"]()
+    backs = K.orient(objs)
     for o in objs:
         o.data.name = o.name
     lo, hi = K.bounds(objs)
@@ -971,7 +989,7 @@ def build(name: str) -> int:
     write_scene(name, lo, hi, meta)
     tris = K.tri_count(objs)
     size = hi - lo
-    print(f"PROP {name}: {tris} tris, {size.x:.2f} x {size.y:.2f} x {size.z:.2f} m")
+    print(f"PROP {name}: {tris} tris ({backs} back faces), {size.x:.2f} x {size.y:.2f} x {size.z:.2f} m")
     return tris
 
 

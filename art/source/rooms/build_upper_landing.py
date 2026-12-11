@@ -99,11 +99,11 @@ def corridor_window(w: K.Wall, o: Opening) -> None:
     for z in (o.zb + 0.55, o.zb + 1.1):
         f.box(w.at(o.s - o.a, z - 0.02, -0.3), w.at(o.s + o.a, z + 0.02, -0.35), "M_WoodWarm")
     f.face([w.at(s, z, -0.24) for s, z in o.arch()], "M_Mashrabiya", facing=w.n)
-    wall_box(f, w, o.s - o.a - 0.05, o.s + o.a + 0.05, o.zb - 0.05, o.zb, -0.4, 0.06, "M_MarbleWhite")
+    wall_box(f, w, o.s - o.a - 0.05, o.s + o.a + 0.05, o.zb - 0.05, o.zb + K.LIFT, -0.4, 0.06, "M_MarbleWhite")
     g.finish()
     f.finish()
     bd = Mesh("Upper_GardenBackdrop")
-    x = COR[0] - 9.0
+    x = COR[0] - 9.05  # 5 cm behind the library's backdrop, which lies in the plane x = -26.5
     bd.face([(x, 2.0, GZ - 6.0), (x, 16.0, GZ - 6.0), (x, 16.0, GZ + 6.0), (x, 2.0, GZ + 6.0)], "M_BackdropGarden",
             facing=(1, 0, 0), uvs=[(0.3, 0.1), (0.8, 0.1), (0.8, 0.75), (0.3, 0.75)])
     bd.finish()
