@@ -6,7 +6,10 @@ using CoreWindowMode = Concessionaire.Core.Settings.WindowMode;
 
 namespace Concessionaire.Game.Ui;
 
-/// <summary>Language, volume, display mode and mouse sensitivity. Changes apply and save at once.</summary>
+/// <summary>
+/// Language, volume, display mode and mouse sensitivity, which apply and save at once; then the
+/// player's OpenRouter key (<see cref="OpenRouterSection"/>).
+/// </summary>
 public partial class OptionsPanel : MenuPanel
 {
     private CycleRow _language = null!;
@@ -14,6 +17,7 @@ public partial class OptionsPanel : MenuPanel
     private SliderRow[] _busVolumes = null!;
     private ToggleRow _window = null!;
     private SliderRow _sensitivity = null!;
+    private OpenRouterSection _openRouter = null!;
 
     private static SettingsService Settings => SettingsService.Instance;
 
@@ -60,6 +64,8 @@ public partial class OptionsPanel : MenuPanel
 
         Body.AddChild(_window);
         Body.AddChild(_sensitivity);
+        _openRouter = new OpenRouterSection();
+        Body.AddChild(_openRouter);
         Body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 22) });
 
         // The default button sits at the end edge, the secondary one at the start.

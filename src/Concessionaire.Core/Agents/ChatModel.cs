@@ -45,12 +45,14 @@ public sealed record ChatMessage(
 
 /// <summary>
 /// One model step. <see cref="Turn"/> is a structured view of the same state for offline
-/// models; network clients ignore it.
+/// models; network clients ignore it. <see cref="RequiredTool"/> names a tool the model must
+/// call, which a client may force when the provider supports it.
 /// </summary>
 public sealed record ChatRequest(
     IReadOnlyList<ChatMessage> Messages,
     IReadOnlyList<ToolDefinition> Tools,
-    AgentTurnContext? Turn = null);
+    AgentTurnContext? Turn = null,
+    string? RequiredTool = null);
 
 public enum StopReason
 {
@@ -61,7 +63,8 @@ public enum StopReason
     Other,
 }
 
-public sealed record ChatUsage(int PromptTokens, int CompletionTokens, int CachedPromptTokens = 0)
+/// <summary>Token counts for one call; <see cref="CostUsd"/> is the provider's reported cost, when it reports one.</summary>
+public sealed record ChatUsage(int PromptTokens, int CompletionTokens, int CachedPromptTokens = 0, decimal? CostUsd = null)
 {
     public static ChatUsage None { get; } = new(0, 0);
 }
@@ -81,6 +84,15 @@ public enum ChatErrorKind
     BadRequest,
     Server,
     BadResponse,
+
+    /// <summary>The account has no credit left for this request (HTTP 402).</summary>
+    InsufficientCredits,
+
+    /// <summary>A provider's moderation refused the input (HTTP 403 with reasons).</summary>
+    Moderated,
+
+    /// <summary>No provider can serve the model with the requested parameters.</summary>
+    NoProvider,
 }
 
 public sealed class ChatModelException : Exception
@@ -99,16 +111,25 @@ public sealed class ChatModelException : Exception
     {
     }
 
-    public ChatModelException(ChatErrorKind kind, string message, int? statusCode = null, Exception? innerException = null)
+    public ChatModelException(
+        ChatErrorKind kind,
+        string message,
+        int? statusCode = null,
+        Exception? innerException = null,
+        TimeSpan? retryAfter = null)
         : base(message, innerException)
     {
         Kind = kind;
         StatusCode = statusCode;
+        RetryAfter = retryAfter;
     }
 
     public ChatErrorKind Kind { get; } = ChatErrorKind.BadResponse;
 
     public int? StatusCode { get; }
+
+    /// <summary>How long the provider asked the caller to wait before retrying, when it said.</summary>
+    public TimeSpan? RetryAfter { get; }
 }
 
 /// <summary>Structured turn state for offline models, such as the scripted fallback.</summary>

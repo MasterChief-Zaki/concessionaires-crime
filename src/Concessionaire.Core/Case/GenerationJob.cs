@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Concessionaire.Core.Agents;
 
 namespace Concessionaire.Core.Case;
 
@@ -47,6 +48,12 @@ public sealed class GenerationJob
 
     /// <summary>Why the job failed or gave up, with the validator's problems when there were any.</summary>
     public string? Error { get; private set; }
+
+    /// <summary>The model failure's kind, when the job failed because a model call did; otherwise null.</summary>
+    public ChatErrorKind? FailureKind { get; private set; }
+
+    /// <summary>How long the provider asked to wait, when the failing model call said.</summary>
+    public TimeSpan? FailureRetryAfter { get; private set; }
 
     /// <summary>True once the work has finished and the job holds nothing more: its token source is disposed.</summary>
     public bool IsSettled => Volatile.Read(ref _released) != 0;
@@ -120,7 +127,14 @@ public sealed class GenerationJob
             return;
         }
 
-        Error = Describe(task.Exception?.GetBaseException());
+        var failure = task.Exception?.GetBaseException();
+        if (ModelFailure(task.Exception) is { } chat)
+        {
+            FailureKind = chat.Kind;
+            FailureRetryAfter = chat.RetryAfter;
+        }
+
+        Error = Describe(failure);
         State = JobState.Failed;
     }
 
@@ -144,6 +158,20 @@ public sealed class GenerationJob
         {
             return cancelled.InnerException?.Message ?? cancelled.Message;
         }
+    }
+
+    /// <summary>The first model failure in the exception's chain: a generation error may wrap one, and one may wrap a socket error.</summary>
+    private static ChatModelException? ModelFailure(AggregateException? aggregate)
+    {
+        for (var e = aggregate?.InnerExceptions.Count > 0 ? aggregate.InnerExceptions[0] : null; e is not null; e = e.InnerException)
+        {
+            if (e is ChatModelException chat)
+            {
+                return chat;
+            }
+        }
+
+        return null;
     }
 
     private static string Describe(Exception? exception) => exception switch

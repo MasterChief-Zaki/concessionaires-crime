@@ -1,0 +1,30 @@
+{
+  // OpenRouter with the budget model, the same set the game uses when it has no llm.json
+  // and you have connected or pasted a key in Options. You only need this file to change it.
+  // Copy to llm.json (see llm.example.json for where). Never put an API key in this file:
+  // use Connect with OpenRouter or Paste a key in Options, or set OPENROUTER_API_KEY.
+  "provider": "openrouter",
+  // Agents (the suspects) and the default for every role. Fallbacks are tried in order.
+  "model": "openai/gpt-6-luna",
+  "fallbackModels": ["anthropic/claude-haiku-5.5"],
+  // Seconds to wait for one call, and the most tokens in one reply. A reasoning model's
+  // thinking counts inside maxTokens on most providers, so leave room.
+  "timeoutSeconds": 30,
+  "maxTokens": 800,
+  // Do not add "temperature" or a reasoningEffort, here or to a role, with the default
+  // "requireParameters": true. OpenAI and Anthropic models do not list temperature, and
+  // a provider that lacks a parameter you send leaves no provider (a 503 "no provider").
+  "roles": {
+    // Writing the case: the longest call, at most 16000 tokens and 180 seconds.
+    "generation": { "maxTokens": 16000, "timeoutSeconds": 180 },
+    // Judging an answer or an accusation.
+    "judge": { "maxTokens": 1500, "timeoutSeconds": 40 },
+    // The one-word check before a case starts.
+    "probe": { "timeoutSeconds": 30, "maxTokens": 16 }
+  },
+  "openRouter": {
+    // "deny" sends prompts only to providers that do not collect or train on them.
+    // "allow" lets any provider answer.
+    "dataCollection": "deny"
+  }
+}

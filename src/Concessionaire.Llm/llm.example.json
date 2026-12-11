@@ -2,6 +2,7 @@
   // Copy to llm.json in the game's user data folder (user://llm.json; on Windows
   // %APPDATA%\Godot\app_userdata\Concessionaire's Crime\llm.json) or next to the game
   // executable. Without it, or with no model named, agents run offline. Never put an API key in this file.
+  // For OpenRouter, copy llm.openrouter.example.json instead (or llm.openrouter-free.example.json for free models).
   // Local Ollama: "http://localhost:11434/v1", apiKeyEnv null.
   // A router: its OpenAI-compatible base URL, and apiKeyEnv naming the variable that holds the key.
   "baseUrl": "http://localhost:11434/v1",

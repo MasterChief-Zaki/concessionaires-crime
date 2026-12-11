@@ -10,18 +10,18 @@ The packaged Windows build needs neither Godot nor the .NET SDK. The current dow
 2. Extract the zip to a folder of your choice.
 3. Run `ConcessionairesCrime.exe`. `ConcessionairesCrime.console.exe` starts the same game with its log in a terminal, which helps when something goes wrong.
 
-The folder also holds `README.txt` (these player notes in short), `HOW-TO-PLAY.md`, `CREDITS.md`, `LICENSE` and `llm.example.json`.
+The folder also holds `README.txt` (these player notes in short), `HOW-TO-PLAY.md`, `CREDITS.md`, `LICENSE`, and the `llm.json` templates: `llm.example.json`, `llm.openrouter.example.json` and `llm.openrouter-free.example.json`.
 
 **"Windows protected your PC".** The exe is not code-signed, so SmartScreen may say it comes from an unknown publisher. Choose **More info**, then **Run anyway**. Only do this for a zip whose hash matches the one published with it.
 
-**Connecting a model.** The build ships without `llm.json` and without any key. To connect a model, copy `llm.example.json` to `llm.json`, name a model (see [Configure the model](#4-configure-the-model)), and put it in one of these places. The game uses the first it finds, in this order:
+**Connecting a model.** The build ships without `llm.json` and without any key. The quickest way is OpenRouter: open Options and choose Connect with OpenRouter (see [OpenRouter](#openrouter)). To use another model, copy `llm.example.json` to `llm.json`, name a model (see [Configure the model](#4-configure-the-model)), and put it in one of these places. The game uses the first it finds, in this order:
 
 1. `%APPDATA%\Godot\app_userdata\Concessionaire's Crime\llm.json`;
 2. next to `ConcessionairesCrime.exe`.
 
 The key always comes from the environment variable named in `apiKeyEnv`, never from the file. Set it system-wide (`setx CONCESSIONAIRE_API_KEY "..."`, then sign out and in) or start the exe from a terminal where it is set. `speech.json`, for voice, follows the same rules when it lands.
 
-**Without `llm.json`** (or with one that names no model, or that cannot be read) the game still starts. Some of it plays offline and some needs a model:
+**Without a model** (no `llm.json` and no OpenRouter key, or an `llm.json` that names no model or cannot be read) the game still starts. Some of it plays offline and some needs a model:
 
 - **Works offline:** the main menu, **Options**, **Credits**, the three languages, the prologue and the whole **Tutorial** (the offline "Game Development" case, with its prepared evaluator and scripted suspects). The Tutorial needs no model, no key and no network.
 - **Needs a model:** **Campaign**. Generating the case from your topic, free talk with Gamal and Samir, and the evaluator that judges your answers and your accusation all use it. The topic screen checks the model before the case starts. If the check fails, it shows an error and suggests trying again.
@@ -63,7 +63,46 @@ If the C# project does not load, build the solution first (`dotnet build Concess
 
 ## 4. Configure the model
 
-A model is needed for Campaign: generating cases from a topic, judging answers and accusations, and free talk with the suspects. The menu, the prologue and the Tutorial play without one. The configuration below is what the game reads.
+A model is needed for Campaign: generating cases from a topic, judging answers and accusations, and free talk with the suspects. The menu, the prologue and the Tutorial play without one; the Tutorial needs no key and makes no network request. The simplest route is an OpenRouter key, which needs no file (next section). The `llm.json` configuration after it is for another provider, a local model, or changing the OpenRouter models.
+
+### OpenRouter
+
+[OpenRouter](https://openrouter.ai) is one account that reaches many models. With a key from it, Campaign works with no `llm.json`: the game uses a built-in budget model, `openai/gpt-6-luna`, for every role (writing the case, judging answers, the suspects and the model check), with `anthropic/claude-haiku-5.5` as the fallback. With no file and no key, the game stays offline, the topic screen says no key was found, and the Tutorial still plays.
+
+**Getting a key into the game.** There are three ways. The key from the environment wins if more than one is present.
+
+1. **Connect with OpenRouter** (Options, OpenRouter). The game opens your browser, you sign in to OpenRouter and approve, and OpenRouter hands the game a key. The game never shows the key to you, and it is labelled "Concessionaire's Crime" in your account. The sign-in returns to a short-lived page on your own computer (`localhost`). If the browser does not open, paste a key instead.
+2. **Paste a key** (Options, OpenRouter). Create a key on the Keys page of your OpenRouter account, paste it in the field and choose Save key. The field hides what you type, and the game shows only the last four characters afterwards.
+3. **Environment variable.** Set `OPENROUTER_API_KEY` before starting the game, as in [Hosted provider](#hosted-provider) below.
+
+**Remember on this computer.** A key from Connect or a paste is kept in memory until you quit the game. Switch Remember on to keep it between runs. It is then stored in `user://openrouter_key.bin`, encrypted with Windows DPAPI for your Windows user, so other users and other machines cannot read it. It is off by default, and off Windows the key is never stored. Forget key deletes the stored copy and the one in memory. The game sends a key from Connect, a paste or storage only to `openrouter.ai`, and never writes it to the log, a save or a screenshot.
+
+**Credits and cost.** OpenRouter is prepaid: add credits on openrouter.ai (a card purchase adds a 5.5% fee, with a $0.80 minimum). The budget model costs about $0.13 a case. That is an estimate from the model's published prices and the number of calls the game makes (roughly 270 to 420 requests per case, most of them the two suspects thinking); it is not a measured bill, and it rises with longer play and Arabic, which uses more tokens. Connect lets you set a spending limit on the key, and $5 is plenty.
+
+**Free models (optional).** Free models (ids ending in `:free`) cost nothing, but they are limited to 20 requests a minute and 50 a day, or 1000 a day once you have bought at least 10 credits in total. A case needs hundreds of requests, so at 50 a day you cannot finish one. Quality and uptime vary, and the suspects can fall silent when the rate limit is hit. To try them, copy `llm.openrouter-free.example.json` to `llm.json`. It sets `"dataCollection": "allow"`, because the default `"deny"` excludes most free providers. Keep only `:free` ids in it: a paid fallback bills you without asking. The topic screen shows how many free requests are left today.
+
+**Changing the models.** Copy `llm.openrouter.example.json` to `llm.json` (see [Where `llm.json` goes](#where-llmjson-goes)) and edit it. A file always wins over the built-in models. Its fields:
+
+- `"provider": "openrouter"` fills in the base URL, the `OPENROUTER_API_KEY` variable name and the routing settings below.
+- `model` and `fallbackModels` name the model for the suspects and the models tried if it fails.
+- `roles` gives the writing (`generation`), judging (`judge`) and model-check (`probe`) calls their own model, token limit, timeout or reasoning effort. A role field you leave out keeps the top-level value.
+- `openRouter` holds `dataCollection`, `requireParameters`, `forceToolChoice` and `sendAttribution`.
+
+Leave `temperature` out for OpenRouter. OpenAI and Anthropic models do not list it, and with `requireParameters` on (the default) OpenRouter then finds no provider. The same can happen with `reasoningEffort` on a model that does not support it, which gives a 503 "no provider" error. If you see that, remove the setting or turn `requireParameters` off.
+
+**Privacy.** `dataCollection` is `deny` by default, so OpenRouter routes only to providers that do not store or train on your prompts. `allow` lets any provider answer, which is what free models need. OpenRouter does not log prompts or replies unless you opt in on your account. The game tells OpenRouter its name and the repository address, so your usage shows as "Concessionaire's Crime".
+
+**Revoking a key.** Sign in at [openrouter.ai](https://openrouter.ai), open Keys in your account settings, find the key labelled "Concessionaire's Crime" and delete or disable it. The game then reports that OpenRouter refused the key, and you can connect again. Forget key in Options removes only the game's copy, not the key itself.
+
+**Troubleshooting OpenRouter.**
+
+| Message or status | Meaning and fix |
+| --- | --- |
+| 401, "OpenRouter refused the key" | The key is wrong, disabled or deleted. Check it in Options, or connect again. |
+| 402, "out of credits" | The account has no credits. Add credits on openrouter.ai, then press Begin again. A negative balance can block free models too. |
+| 429, "The model is busy" | A rate limit. Wait a minute. On free models, the daily limit may be used up. |
+| 403, "The provider refused this topic" | The provider's moderation refused the request. Word the topic differently. |
+| 503, "No provider offers this model" | No provider supports this model with the settings sent. See the note on `temperature` and `reasoningEffort` above, or choose another model. |
 
 ### Where `llm.json` goes
 
@@ -72,11 +111,11 @@ The game looks for `llm.json` in this order and uses the first it finds:
 1. The user data folder: `user://llm.json`. On Windows this is `%APPDATA%\Godot\app_userdata\Concessionaire's Crime\llm.json`.
 2. Next to the game executable.
 
-If no file is found, or it names no model, there is no model: Campaign cannot start, and the Tutorial still plays. If the file is invalid, the game logs a warning and treats it the same way.
+If no `llm.json` is found and the game has an OpenRouter key, it uses the built-in models. An `llm.json` that names no model leaves the game offline: a file that is found always wins over the built-in models. With no file and no key, there is no model: Campaign cannot start, and the Tutorial still plays. If the file is invalid, the game logs a warning and is offline in the same way.
 
 ### Example
 
-A template is in `src/Concessionaire.Llm/llm.example.json`. Copy it, name a model, and remove the comments if you like (comments and trailing commas are accepted).
+These are the settings for any other OpenAI-compatible provider or a local model; they keep working unchanged. A template is in `src/Concessionaire.Llm/llm.example.json`. Copy it, name a model, and remove the comments if you like (comments and trailing commas are accepted).
 
 ```jsonc
 {

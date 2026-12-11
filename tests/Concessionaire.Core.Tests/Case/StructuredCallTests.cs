@@ -96,6 +96,89 @@ public class StructuredCallTests
     }
 
     [Fact]
+    public async Task RequestsForceTheSingleTool()
+    {
+        var model = new FakeChatModel().EnqueueToolCall("submit", "bad").EnqueueToolCall("submit", "good");
+
+        await Run(model, v => v == "bad" ? new[] { "a problem" } : Array.Empty<string>());
+
+        Assert.Equal(2, model.Requests.Count);
+        Assert.All(model.Requests, r => Assert.Equal("submit", r.RequiredTool));
+    }
+
+    [Fact]
+    public async Task LengthStopAsksForShorterFields()
+    {
+        var truncated = new ChatResult(
+            new ChatMessage(ChatRole.Assistant, null, new[] { new ToolCall("call-1", "submit", "{\"ideas\":[{\"id\":\"a\"") }),
+            ChatUsage.None,
+            StopReason.Length);
+        var model = new FakeChatModel().Enqueue(truncated).EnqueueToolCall("submit", "{}");
+
+        var value = await StructuredCall.CallAsync<string>(
+            model,
+            "s",
+            "u",
+            Tool,
+            json => json == "{}" ? json : throw new FormatException("unexpected end of data"),
+            _ => Array.Empty<string>(),
+            CancellationToken.None);
+
+        Assert.Equal("{}", value);
+        var last = model.Requests[1].Messages[^1];
+        Assert.Contains("cut off", last.Content);
+        Assert.Contains("shorter", last.Content);
+        Assert.DoesNotContain("unexpected end of data", last.Content);
+    }
+
+    [Fact]
+    public async Task LengthStopReportsTheCutOffWhenRepairsRunOut()
+    {
+        var truncated = new ChatResult(
+            new ChatMessage(ChatRole.Assistant, null, new[] { new ToolCall("call-1", "submit", "{\"ideas\"") }),
+            ChatUsage.None,
+            StopReason.Length);
+        var model = new FakeChatModel().Enqueue(truncated);
+
+        var ex = await Assert.ThrowsAsync<CaseGenerationException>(() => StructuredCall.CallAsync<string>(
+            model, "s", "u", Tool, _ => throw new FormatException("broken"), _ => Array.Empty<string>(), CancellationToken.None, maxRepairs: 0));
+
+        Assert.Equal(
+            ["Your reply was cut off at the length limit. Keep every text field shorter and call the tool again."],
+            ex.Problems);
+    }
+
+    [Fact]
+    public async Task LengthStopDoesNotReplayTheCutOffArguments()
+    {
+        var truncated = new ChatResult(
+            new ChatMessage(ChatRole.Assistant, "partial", new[] { new ToolCall("call-1", "submit", "{\"ideas\":[{\"id\":\"a\"") }),
+            ChatUsage.None,
+            StopReason.Length);
+        var model = new FakeChatModel().Enqueue(truncated).EnqueueToolCall("submit", "{}");
+
+        await StructuredCall.CallAsync<string>(
+            model, "s", "u", Tool, json => json == "{}" ? json : throw new FormatException("broken"), _ => Array.Empty<string>(), CancellationToken.None);
+
+        var replayed = Assert.Single(model.Requests[1].Messages, m => m.Role == ChatRole.Assistant);
+        var call = Assert.Single(replayed.ToolCalls!);
+        Assert.Equal(new ToolCall("call-1", "submit", "{}"), call);
+        Assert.Equal("partial", replayed.Content);
+        Assert.Contains(model.Requests[1].Messages, m => m.Role == ChatRole.Tool && m.ToolCallId == "call-1");
+    }
+
+    [Fact]
+    public async Task InvalidRepliesThatWereNotCutOffAreReplayedAsSent()
+    {
+        var model = new FakeChatModel().EnqueueToolCall("submit", "bad").EnqueueToolCall("submit", "good");
+
+        await Run(model, v => v == "bad" ? new[] { "a problem" } : Array.Empty<string>());
+
+        var replayed = Assert.Single(model.Requests[1].Messages, m => m.Role == ChatRole.Assistant);
+        Assert.Equal("bad", Assert.Single(replayed.ToolCalls!).ArgumentsJson);
+    }
+
+    [Fact]
     public async Task Cancellation_propagates()
     {
         using var cts = new CancellationTokenSource();
