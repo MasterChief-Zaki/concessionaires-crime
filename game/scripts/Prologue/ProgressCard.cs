@@ -1,4 +1,7 @@
+using System.Collections.Generic;
+using System.Linq;
 using Concessionaire.Core.Localization;
+using Concessionaire.Core.Prologue;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Ui;
 using Godot;
@@ -7,8 +10,9 @@ namespace Concessionaire.Game.Prologue;
 
 /// <summary>
 /// A small order card tucked in the top start corner: how many conversations she has fully
-/// overheard, as a count and a row of pips (filled crimson when heard). It rests half faded
-/// and comes up, with a slight lift, whenever the count changes.
+/// overheard, as a count and a row of pips, one per conversation, filling slice by slice as
+/// she hears each line and crimson when the conversation is heard. It rests half faded and comes
+/// up whenever a line counts (<see cref="Pulse"/>), with the stamp of the order book.
 /// </summary>
 public partial class ProgressCard : PanelContainer
 {
@@ -50,6 +54,29 @@ public partial class ProgressCard : PanelContainer
         }
 
         Modulate = new Color(1, 1, 1, Resting);
+    }
+
+    /// <summary>Shows every conversation's progress: the count of whole ones, and a sliced pip for each.</summary>
+    public void SetProgress(IReadOnlyList<GroupProgress> groups)
+    {
+        var heard = groups.Count(g => g.IsComplete);
+        SetProgress(heard, groups.Count);
+        _pips.Set(groups.Select(g => (g.Heard, g.Required)).ToArray());
+    }
+
+    /// <summary>A line counted: the card comes up and swells a moment, and the stamp sounds.</summary>
+    public void Pulse()
+    {
+        UiSounds.Stamp();
+        PivotOffset = Size / 2;
+        _tween?.Kill();
+        _tween = CreateTween();
+        _tween.SetParallel();
+        _tween.TweenProperty(this, "modulate:a", 1f, 0.15);
+        _tween.TweenProperty(this, "scale", new Vector2(1.08f, 1.08f), 0.12).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+        _tween.Chain().TweenProperty(this, "scale", Vector2.One, 0.25).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.InOut);
+        _tween.Chain().TweenInterval(3.5);
+        _tween.Chain().TweenProperty(this, "modulate:a", Resting, 1.2);
     }
 
     public void SetProgress(int heard, int total)

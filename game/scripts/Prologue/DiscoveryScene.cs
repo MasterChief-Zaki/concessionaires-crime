@@ -55,6 +55,7 @@ public partial class DiscoveryScene : Node3D
     private CanvasLayer _hud = null!;
     private Control _hudRoot = null!;
     private SubtitleLayer _subtitles = null!;
+    private ProgressCard _progress = null!;
     private ColorRect _black = null!;
     private CrashSounds _crash = null!;
     private PrologueContent _content = null!;
@@ -141,7 +142,12 @@ public partial class DiscoveryScene : Node3D
         SpawnPlayer();
         BuildHud();
         Director.Listener = _subtitles;
-        Director.BeatHeard += e => PrologueScene.Remember(_content, e);
+        Director.BeatHeard += e =>
+        {
+            PrologueScene.Remember(_content, e);
+            _progress.SetProgress(Director.Progress);
+            _progress.Pulse();
+        };
         Director.AllComplete += OnConversationOver;
         zone.BodyEntered += body =>
         {
@@ -392,6 +398,15 @@ public partial class DiscoveryScene : Node3D
 
         _subtitles = new SubtitleLayer(() => _clock.Now, Audibility, _content.SpeakerNames);
         root.AddChild(_subtitles);
+
+        // The same order card as in the hall: one conversation, its pip filling line by line.
+        _progress = new ProgressCard();
+        root.AddChild(_progress);
+        _progress.AnchorLeft = _progress.AnchorRight = 0;
+        _progress.AnchorTop = _progress.AnchorBottom = 0;
+        _progress.OffsetLeft = _progress.OffsetRight = 64;
+        _progress.OffsetTop = _progress.OffsetBottom = 56;
+        _progress.SetProgress(Director.Progress);
     }
 
     /// <summary>The door is heard fully near it and fades to the zone's edge; the voice over black is always clear.</summary>
@@ -409,7 +424,7 @@ public partial class DiscoveryScene : Node3D
 
         var offset = Player.GlobalPosition - Zone.Centre;
         var distance = new Vector2(offset.X, offset.Z).Length();
-        return Mathf.Lerp(1f, 0.45f, Mathf.SmoothStep(Zone.Radius * 0.6f, Zone.Radius, distance));
+        return Mathf.Lerp(1f, 0.85f, Mathf.SmoothStep(Zone.Radius * 0.7f, Zone.Radius, distance));
     }
 
     private void OnSettingsChanged(GameSettings settings)
@@ -426,6 +441,7 @@ public partial class DiscoveryScene : Node3D
     /// </summary>
     private async void OnConversationOver()
     {
+        _progress.Visible = false;
         try
         {
             await Stumble();
@@ -824,6 +840,7 @@ public partial class DiscoveryScene : Node3D
         _phase = Phase.Failed;
         Player.InputEnabled = false;
         _subtitles.Visible = false;
+        _progress.Visible = false;
         ShowHandoff();
     }
 

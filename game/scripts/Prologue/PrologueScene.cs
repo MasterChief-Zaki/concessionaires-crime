@@ -152,8 +152,12 @@ public partial class PrologueScene : Node3D
             mix.SpeechPresence = () => _subtitles.SpeechPresence;
         }
 
-        Director.GroupComplete += _ => _progress.SetProgress(Director.CompletedGroups, Director.GroupCount);
-        Director.BeatHeard += e => Remember(content, e);
+        Director.BeatHeard += e =>
+        {
+            Remember(content, e);
+            _progress.SetProgress(Director.Progress);
+            _progress.Pulse();
+        };
         Director.AllComplete += OnAllComplete;
         SettingsService.Instance.Changed += OnSettingsChanged;
     }
@@ -488,7 +492,7 @@ public partial class PrologueScene : Node3D
         _progress.AnchorTop = _progress.AnchorBottom = 0;
         _progress.OffsetLeft = _progress.OffsetRight = 64;
         _progress.OffsetTop = _progress.OffsetBottom = 56;
-        _progress.SetProgress(0, Director.GroupCount);
+        _progress.SetProgress(Director.Progress);
     }
 
     private static Control.LayoutDirectionEnum Direction(bool rtl) =>
@@ -513,10 +517,10 @@ public partial class PrologueScene : Node3D
             }
         }
 
-        _progress.SetProgress(Director.CompletedGroups, Director.GroupCount);
+        _progress.SetProgress(Director.Progress);
     }
 
-    /// <summary>How clearly she hears a group: full near its centre, fading to the zone's edge.</summary>
+    /// <summary>How clearly she hears a group: full near its centre, still clear (0.85) at the zone's edge, gone outside.</summary>
     private float Audibility(string? groupId)
     {
         if (groupId is null)
@@ -532,7 +536,7 @@ public partial class PrologueScene : Node3D
         var (centre, radius) = Zone(groupId);
         var offset = Player.GlobalPosition - centre;
         var distance = new Vector2(offset.X, offset.Z).Length();
-        return Mathf.Lerp(1f, 0.3f, Mathf.SmoothStep(radius * 0.55f, radius, distance));
+        return Mathf.Lerp(1f, 0.85f, Mathf.SmoothStep(radius * 0.7f, radius, distance));
     }
 
     private void OnAllComplete()
