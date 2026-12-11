@@ -60,6 +60,9 @@ public partial class InvestigationScene : Node3D
     private readonly Dictionary<string, CaseNpc> _npcs = new(StringComparer.Ordinal);
     private CanvasLayer _hud = null!;
     private ModelNoticeBanner _notice = null!;
+
+    // The case's models' notices: cleared when the player changes the key, so a new failure shows again.
+    private static NotifyingChatModel[] _notifiers = [];
     private Control _tags = null!;
     private PuzzlePanel _puzzle = null!;
     private ConversationPanel _talk = null!;
@@ -144,6 +147,8 @@ public partial class InvestigationScene : Node3D
     {
         SaveService.Instance.Saved -= ShowSavedTag;
         SettingsService.Instance.Changed -= OnSettingsChanged;
+        PlayerKeys.Changed -= OnKeyChanged;
+        _notifiers = [];
         Session?.Dispose();
         Session = null;
         if (Current == this)
@@ -159,6 +164,7 @@ public partial class InvestigationScene : Node3D
         AddChild(new RainAmbience(RainAmbience.FindWindows(this)));
         Rooms = new RoomLocator(this);
         BuildHud();
+        PlayerKeys.Changed += OnKeyChanged;
 
         var cases = CaseGenerationService.Instance;
         if (cases.ActiveCase is not { } c || !Open(cases, c, out var template))
@@ -428,6 +434,7 @@ public partial class InvestigationScene : Node3D
             var fail = OS.GetCmdlineUserArgs().Contains("--model-fail");
             var failAccusations = OS.GetCmdlineUserArgs().Contains("--accuse-fail");
             var debug = new NotifyingChatModel(new DebugChatModel { Delay = delay, FailVerdicts = fail, FailAccusations = failAccusations }, notify);
+            _notifiers = [debug];
             return (debug, new LearningEvaluator(debug));
         }
 
@@ -442,8 +449,21 @@ public partial class InvestigationScene : Node3D
         // Failures the player must act on raise one notice; each failed call still fails as before
         // (a thought passes, a judgement says it could not be made).
         GD.Print($"[investigation] model: {description}");
-        return (new NotifyingChatModel(network, notify),
-            new LearningEvaluator(new NotifyingChatModel(judgeModel, notify), LearningEvaluator.DefaultCallTimeout));
+        var agents = new NotifyingChatModel(network, notify);
+        var judge = new NotifyingChatModel(judgeModel, notify);
+        _notifiers = [agents, judge];
+        return (agents, new LearningEvaluator(judge, LearningEvaluator.DefaultCallTimeout));
+    }
+
+    /// <summary>The player changed the key (from the pause card's Options): a failure with the new one gets its own notice.</summary>
+    private void OnKeyChanged()
+    {
+        foreach (var notifier in _notifiers)
+        {
+            notifier.Reset();
+        }
+
+        _notice.Reset();
     }
 
     /// <summary>From a worker thread: shows the failure's notice on the main thread, if the scene is still up.</summary>
@@ -457,9 +477,13 @@ public partial class InvestigationScene : Node3D
                 return;
             }
 
-            var free = AgentModels.LoadOptions() is { IsOpenRouter: true } options && OpenRouterAccount.UsesOnlyFreeModels(options);
-            GD.Print($"[investigation] model notice: {kind}");
-            notice.Show(ModelFailureText.KeyFor(kind, noKey: false, freeModels: free));
+            var options = AgentModels.LoadOptions();
+            var free = options is { IsOpenRouter: true } && OpenRouterAccount.UsesOnlyFreeModels(options);
+
+            // Refused because the key was forgotten mid-case: say there is none, not that it was refused.
+            var noKey = kind == ChatErrorKind.Unauthorized && options is { IsOpenRouter: true } && PlayerKeys.Resolve(options) is null;
+            GD.Print($"[investigation] model notice: {kind}{(noKey ? " (no key)" : string.Empty)}");
+            notice.Show(ModelFailureText.KeyFor(kind, noKey, free));
         }).CallDeferred();
     }
 

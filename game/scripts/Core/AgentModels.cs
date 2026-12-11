@@ -108,7 +108,12 @@ public static class AgentModels
 
         NetworkModelsCreated++;
         var description = $"{role} model {options.Model} at {options.BaseUrl}" + (key is null ? string.Empty : $", {key}");
-        return new NetworkModel(new TimedChatModel(new OpenAiCompatibleChatModel(Http.Value, options, key)), description, false, options, key);
+        // An OpenRouter model asks for the player's key on every call, so a key changed or forgotten in
+        // Options (from the pause card, say) applies at once; any other model keeps the environment key.
+        var client = options.IsOpenRouter
+            ? new OpenAiCompatibleChatModel(Http.Value, options, () => PlayerKeys.Resolve(options))
+            : new OpenAiCompatibleChatModel(Http.Value, options, key);
+        return new NetworkModel(new TimedChatModel(client), description, false, options, key);
     }
 
     private static LlmOptions? LoadOptions(out string? path)

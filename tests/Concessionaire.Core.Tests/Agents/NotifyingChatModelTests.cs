@@ -121,6 +121,28 @@ public class NotifyingChatModelTests
     }
 
     [Fact]
+    public async Task ResetLetsEveryKindNotifyAgain()
+    {
+        var heard = new List<ChatErrorKind>();
+        var inner = new Failing(ChatErrorKind.Unauthorized);
+        var model = new NotifyingChatModel(inner, heard.Add);
+
+        await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
+        inner.Kind = ChatErrorKind.RateLimited;
+        await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
+        await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
+        model.Reset();
+        inner.Kind = ChatErrorKind.Unauthorized;
+        await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
+        inner.Kind = ChatErrorKind.RateLimited;
+        await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
+        await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
+
+        // The two rate limits before the reset no longer count toward the three.
+        Assert.Equal([ChatErrorKind.Unauthorized, ChatErrorKind.Unauthorized], heard);
+    }
+
+    [Fact]
     public async Task RethrowsTheOriginalException()
     {
         var inner = new Failing(ChatErrorKind.InsufficientCredits);

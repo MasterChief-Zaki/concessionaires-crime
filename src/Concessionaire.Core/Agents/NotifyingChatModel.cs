@@ -44,6 +44,16 @@ public sealed class NotifyingChatModel(IChatModel inner, Action<ChatErrorKind> n
         }
     }
 
+    /// <summary>Forgets what was notified and the rate-limit count, e.g. after the player changed the key.</summary>
+    public void Reset()
+    {
+        lock (_gate)
+        {
+            Array.Clear(_notified);
+            _rateLimits = 0;
+        }
+    }
+
     private bool ShouldNotify(ChatErrorKind kind)
     {
         lock (_gate)

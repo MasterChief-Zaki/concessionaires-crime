@@ -10,27 +10,58 @@ namespace Concessionaire.Game.Core;
 /// kept for the session, or, when the player ticks "Remember on this computer", sealed with Windows
 /// DPAPI in <see cref="StorePath"/>. The <c>OPENROUTER_API_KEY</c> environment variable (or the one
 /// <c>llm.json</c> names) always wins. Elsewhere than Windows nothing is written: keys live for the
-/// session only. Main thread only. The key itself is never logged; <see cref="ResolvedKey"/> prints masked.
+/// session only. Changes happen on the main thread; models read the key from their own threads, so
+/// the state is kept under a lock, and the saved file is first read on the main thread (when a model is
+/// built). The key itself is never logged; <see cref="ResolvedKey"/> prints masked.
 /// </summary>
 public static class PlayerKeys
 {
     public const string StorePath = "user://openrouter_key.bin";
 
+    // Models ask for the key on their worker threads; Options changes it on the main thread.
+    private static readonly object Gate = new();
     private static ApiKeyStore? _store;
     private static bool _storeRead;
     private static string? _stored;
+    private static string? _sessionKey;
 
     /// <summary>Raised on the main thread when the session or saved key changes.</summary>
     public static event Action? Changed;
 
     /// <summary>The key kept until the game quits, already normalised; null when there is none.</summary>
-    public static string? SessionKey { get; private set; }
+    public static string? SessionKey
+    {
+        get
+        {
+            lock (Gate)
+            {
+                return _sessionKey;
+            }
+        }
+
+        private set
+        {
+            lock (Gate)
+            {
+                _sessionKey = value;
+            }
+        }
+    }
 
     /// <summary>True where a key can be remembered on disk (Windows, with DPAPI).</summary>
     public static bool CanRemember => OperatingSystem.IsWindows();
 
     /// <summary>True when a key is saved on this computer.</summary>
-    public static bool HasStoredKey => StoredKey() is not null;
+    public static bool HasStoredKey
+    {
+        get
+        {
+            lock (Gate)
+            {
+                return StoredKey() is not null;
+            }
+        }
+    }
 
     /// <summary>
     /// The key a model built from <paramref name="o"/> sends: the environment variable, then the
@@ -39,13 +70,16 @@ public static class PlayerKeys
     public static ResolvedKey? Resolve(LlmOptions o)
     {
         ArgumentNullException.ThrowIfNull(o);
-        var key = ApiKeyResolver.Resolve(o, System.Environment.GetEnvironmentVariable, SessionKey, null);
-        if (key is null && o.IsOpenRouter && StoredKey() is { } stored)
+        lock (Gate)
         {
-            key = new ResolvedKey(stored, KeySource.Stored);
-        }
+            var key = ApiKeyResolver.Resolve(o, System.Environment.GetEnvironmentVariable, _sessionKey, null);
+            if (key is null && o.IsOpenRouter && StoredKey() is { } stored)
+            {
+                key = new ResolvedKey(stored, KeySource.Stored);
+            }
 
-        return key;
+            return key;
+        }
     }
 
     /// <summary>
@@ -59,22 +93,25 @@ public static class PlayerKeys
     {
         var key = ApiKeyStore.Normalise(pasted);
 
-        // Kept for the session first, so a file that cannot be written still leaves the key working.
-        SessionKey = key;
         try
         {
-            if (remember && Store() is { } store)
+            lock (Gate)
             {
-                store.Save(key);
-                _stored = key;
-                _storeRead = true;
+                // Kept for the session first, so a file that cannot be written still leaves the key working.
+                _sessionKey = key;
+                if (remember && Store() is { } store)
+                {
+                    store.Save(key);
+                    _stored = key;
+                    _storeRead = true;
 
-                // The saved key is the one in use: it reports as saved, and unticking Remember keeps it for the session.
-                SessionKey = null;
-            }
-            else
-            {
-                ForgetStored();
+                    // The saved key is the one in use: it reports as saved, and unticking Remember keeps it for the session.
+                    _sessionKey = null;
+                }
+                else
+                {
+                    ForgetStored();
+                }
             }
         }
         finally
@@ -91,20 +128,23 @@ public static class PlayerKeys
     {
         try
         {
-            if (remember)
+            lock (Gate)
             {
-                if (SessionKey is { } key && Store() is { } store)
+                if (remember)
                 {
-                    store.Save(key);
-                    _stored = key;
-                    _storeRead = true;
-                    SessionKey = null;
+                    if (_sessionKey is { } key && Store() is { } store)
+                    {
+                        store.Save(key);
+                        _stored = key;
+                        _storeRead = true;
+                        _sessionKey = null;
+                    }
                 }
-            }
-            else if (StoredKey() is { } stored)
-            {
-                SessionKey ??= stored;
-                ForgetStored();
+                else if (StoredKey() is { } stored)
+                {
+                    _sessionKey ??= stored;
+                    ForgetStored();
+                }
             }
         }
         finally
@@ -116,10 +156,13 @@ public static class PlayerKeys
     /// <summary>Drops the session key and deletes the saved one. The environment variable is left alone.</summary>
     public static void Forget()
     {
-        SessionKey = null;
         try
         {
-            ForgetStored();
+            lock (Gate)
+            {
+                _sessionKey = null;
+                ForgetStored();
+            }
         }
         finally
         {

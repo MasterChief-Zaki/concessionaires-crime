@@ -10,7 +10,7 @@ namespace Concessionaire.Game.Investigation;
 /// a refused key, a rate limit that will not clear, a refused topic, no provider): a small paper
 /// card in the top start corner, the heading on a crimson brush tag and the message in lamp-black
 /// reading type. The investigation goes on underneath; the card fades after 8 s and never takes the
-/// mouse. Each message shows at most once per scene. Mirrors for Arabic.
+/// mouse. Each message shows at most once per scene, or per key the player sets. Mirrors for Arabic.
 /// </summary>
 public partial class ModelNoticeBanner : Control
 {
@@ -35,6 +35,9 @@ public partial class ModelNoticeBanner : Control
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     }
+
+    /// <summary>Lets every message show again (the player changed the key). A card already up stays.</summary>
+    public void Reset() => _shown.Clear();
 
     /// <summary>Shows <paramref name="translationKey"/>, unless it has been shown in this scene already. Main thread only.</summary>
     public void Show(string translationKey)
