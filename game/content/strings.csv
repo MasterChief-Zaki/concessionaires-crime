@@ -51,6 +51,7 @@ ui.case.stage.done,The case is ready,القضية جاهزة,L’affaire est pr�
 ui.case.failed_title,The case is not ready,القضية مش جاهزة,L’affaire n’est pas prête
 ui.case.failed,The case could not be written. Go back to the menu and try again.,ماقدرناش نكتب القضية. ارجع للقائمة وجرّب تاني.,L’affaire n’a pas pu être écrite. Revenez au menu et réessayez.
 ui.case.back_to_menu,Back to menu,رجوع للقائمة,Retour au menu
+ui.case.open_failed,The case could not be opened. Go back to the menu and try again.,ماقدرناش نفتح القضية. ارجع للقائمة وجرّب تاني.,L’affaire n’a pas pu être ouverte. Revenez au menu et réessayez.
 ui.case.investigation,The investigation,التحقيق,L’enquête
 npc.agent_a.name,Gamal,جمال,Gamal
 npc.agent_b.name,Samir Dawoud,سمير داود,Samir Dawoud

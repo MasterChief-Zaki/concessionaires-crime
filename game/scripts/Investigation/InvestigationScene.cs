@@ -48,6 +48,7 @@ public partial class InvestigationScene : Node3D
     private readonly ManualClock _clock = new();
     private readonly Dictionary<string, PuzzleProp> _props = new(StringComparer.Ordinal);
     private readonly Dictionary<string, CaseNpc> _npcs = new(StringComparer.Ordinal);
+    private CanvasLayer _hud = null!;
     private Control _tags = null!;
     private PuzzlePanel _puzzle = null!;
     private ConversationPanel _talk = null!;
@@ -78,6 +79,9 @@ public partial class InvestigationScene : Node3D
 
     /// <summary>Whether a panel is up, with the walker paused under it.</summary>
     public bool PanelOpen => _puzzle.OpenSlot is not null || _talk.OpenNpc is not null || _board.IsOpen || _accuse.IsOpen;
+
+    /// <summary>The error card, when the case could not be opened.</summary>
+    public CaseWaitCard? FailureCard { get; private set; }
 
     /// <summary>The puzzle props, by slot id.</summary>
     public IReadOnlyDictionary<string, PuzzleProp> Props => _props;
@@ -113,7 +117,7 @@ public partial class InvestigationScene : Node3D
         var cases = CaseGenerationService.Instance;
         if (cases.ActiveCase is not { } c || !Open(cases, c, out var template))
         {
-            Callable.From(LeaveForMenu).CallDeferred();
+            ShowOpenFailure();
             return;
         }
 
@@ -313,7 +317,7 @@ public partial class InvestigationScene : Node3D
 
     private void BuildHud()
     {
-        var hud = new CanvasLayer { Name = "Hud", Layer = 10 };
+        var hud = _hud = new CanvasLayer { Name = "Hud", Layer = 10 };
         AddChild(hud);
         _tags = new Control { Name = "NameTags", MouseFilter = Control.MouseFilterEnum.Ignore };
         _tags.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -491,10 +495,18 @@ public partial class InvestigationScene : Node3D
         OpenConversation(npcId);
     }
 
-    private void LeaveForMenu()
+    /// <summary>
+    /// The case could not be opened: the error card says so, over the empty house, and its Back to menu (or Esc)
+    /// cancels the case and goes back to the menu.
+    /// </summary>
+    private void ShowOpenFailure()
     {
-        GD.PushWarning("[investigation] no case to investigate; back to the menu.");
-        SceneFader.Instance.ChangeScene(MenuScene);
+        GD.PushWarning("[investigation] no case to investigate; showing the error card.");
+        _tags.Visible = false;
+        Prompt.Visible = false;
+        _boardHint.Visible = false;
+        FailureCard = new CaseWaitCard { OpenFailed = true };
+        _hud.AddChild(FailureCard);
     }
 
     /// <summary>TEST TOOL: <c>--view=NAME</c> stands the investigator at the <c>DebugView_NAME</c> marker.</summary>
