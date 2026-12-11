@@ -217,7 +217,7 @@ public partial class CaseWaitCard : Control
         {
             var cases = CaseGenerationService.Instance;
             var wait = cases.Job?.FailureRetryAfter;
-            var key = ModelFailureText.KeyFor(kind, noKey: false, cases.UsesFreeModels, wait);
+            var key = ModelFailureText.KeyFor(kind, noKey: false, cases.UsesFreeModels, wait, cases.UsesOpenRouter);
             _column.AddChild(Spacer(18));
             _column.AddChild(Indented(new Label
             {

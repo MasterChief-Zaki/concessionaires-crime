@@ -306,7 +306,7 @@ public partial class MainMenu : Control
             try
             {
                 result = unreachable
-                    ? new ModelCheck(false, null, false, false, null, "test: the model is unreachable")
+                    ? new ModelCheck(false, null, false, false, null, "test: the model is unreachable", OpenRouter: false)
                     : await ModelHealth.CheckAsync(check.Token);
                 GD.Print($"[menu] model check for Continue: {(result.Ok ? "ok" : "failed")}, {result.Detail}");
             }
@@ -334,7 +334,7 @@ public partial class MainMenu : Control
             if (!result.Ok)
             {
                 // A failure the player can name and fix (no key, no credit...) says so; otherwise the general line.
-                var key = ModelFailureText.KeyFor(result.Kind, result.NoKey, result.FreeModels, result.RetryAfter);
+                var key = ModelFailureText.KeyFor(result.Kind, result.NoKey, result.FreeModels, result.RetryAfter, result.OpenRouter);
                 _choice.ShowStatus(
                     key == ModelFailureText.Unreachable
                         ? "ui.campaign.model_unreachable"

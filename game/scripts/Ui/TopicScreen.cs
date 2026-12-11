@@ -218,7 +218,7 @@ public partial class TopicScreen : Control
     /// <summary>Why the check failed, in the player's language: the wait after a rate limit is in its digits.</summary>
     private void ShowFailure(ModelCheck result)
     {
-        var key = ModelFailureText.KeyFor(result.Kind, result.NoKey, result.FreeModels, result.RetryAfter);
+        var key = ModelFailureText.KeyFor(result.Kind, result.NoKey, result.FreeModels, result.RetryAfter, result.OpenRouter);
         var text = ModelFailureText.Format(Tr(key), result.RetryAfter, SettingsService.Instance.CurrentLocale);
         _card.SetBusy(false);
         _card.ShowStatusText(text, TopicCard.StatusKind.Error);

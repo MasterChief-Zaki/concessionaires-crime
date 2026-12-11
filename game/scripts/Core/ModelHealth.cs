@@ -11,6 +11,7 @@ namespace Concessionaire.Game.Core;
 /// is true when the fix is an OpenRouter key; <c>FreeModels</c> when every role runs on free models;
 /// <c>FreeRequestsLeft</c> is today's free requests, when the key reported them. <c>Detail</c> is for
 /// the log only: it never holds the key. <c>RetryAfter</c> is the provider's wait after a rate limit.
+/// <c>OpenRouter</c> is true when the checked model is OpenRouter's, so the message may name it.
 /// </summary>
 public sealed record ModelCheck(
     bool Ok,
@@ -19,7 +20,8 @@ public sealed record ModelCheck(
     bool FreeModels,
     int? FreeRequestsLeft,
     string Detail,
-    TimeSpan? RetryAfter = null);
+    TimeSpan? RetryAfter = null,
+    bool OpenRouter = false);
 
 /// <summary>
 /// Checks the configured model answers before a case is started: one tiny completion on the probe
@@ -41,10 +43,11 @@ public static class ModelHealth
     {
         var built = AgentModels.Build(LlmRole.Probe, o => o with { Timeout = Timeout, MaxTokens = ProbeTokens });
         // Every role's models, so from the options before the probe's role was applied.
-        var free = built.Options is { IsOpenRouter: true } && AgentModels.LoadOptions() is { } all && OpenRouterAccount.UsesOnlyFreeModels(all);
+        var openRouter = built.Options is { IsOpenRouter: true };
+        var free = openRouter && AgentModels.LoadOptions() is { } all && OpenRouterAccount.UsesOnlyFreeModels(all);
         if (built.Model is not { } model)
         {
-            return new ModelCheck(false, null, built.NoKey, free, null, built.Description);
+            return new ModelCheck(false, null, built.NoKey, free, null, built.Description, OpenRouter: openRouter);
         }
 
         var request = new ChatRequest([ChatMessage.User("Reply with the single word OK.")], []);
@@ -57,14 +60,14 @@ public static class ModelHealth
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
-            return new ModelCheck(false, ChatErrorKind.Timeout, false, free, null, $"{built.Description}: no answer within {Timeout.TotalSeconds:0} s");
+            return new ModelCheck(false, ChatErrorKind.Timeout, false, free, null, $"{built.Description}: no answer within {Timeout.TotalSeconds:0} s", OpenRouter: openRouter);
         }
         catch (ChatModelException exception)
         {
-            return new ModelCheck(false, exception.Kind, false, free, null, $"{built.Description}: {exception.Message}", exception.RetryAfter);
+            return new ModelCheck(false, exception.Kind, false, free, null, $"{built.Description}: {exception.Message}", exception.RetryAfter, openRouter);
         }
 
-        return new ModelCheck(true, null, false, free, await FreeRequestsLeftAsync(built, free, ct).ConfigureAwait(false), built.Description);
+        return new ModelCheck(true, null, false, free, await FreeRequestsLeftAsync(built, free, ct).ConfigureAwait(false), built.Description, OpenRouter: openRouter);
     }
 
     /// <summary>

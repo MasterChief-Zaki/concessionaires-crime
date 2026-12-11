@@ -65,6 +65,9 @@ public partial class CaseGenerationService : Node
     /// <summary>True when the case is being written on OpenRouter's free models only, so a rate limit is the free daily limit.</summary>
     public bool UsesFreeModels { get; private set; }
 
+    /// <summary>True when the case is being written on OpenRouter, so a failure may name OpenRouter.</summary>
+    public bool UsesOpenRouter { get; private set; }
+
     /// <summary>Where the finished case was saved, if it was.</summary>
     public string? SavedPath { get; private set; }
 
@@ -182,7 +185,9 @@ public partial class CaseGenerationService : Node
         var progress = new MainThreadProgress(stage => OnStage(job!, stage));
         job = new GenerationJob(ct => generator.GenerateAsync(request, template, progress, ct));
         Replace(job, model, debug: false);
-        UsesFreeModels = AgentModels.LoadOptions() is { IsOpenRouter: true } options && OpenRouterAccount.UsesOnlyFreeModels(options);
+        var options = AgentModels.LoadOptions();
+        UsesOpenRouter = options is { IsOpenRouter: true };
+        UsesFreeModels = UsesOpenRouter && OpenRouterAccount.UsesOnlyFreeModels(options!);
         job.Start();
         _reported = job.State;
         GD.Print($"[cases] generating a {request.Locale} case with {description}");
@@ -320,6 +325,7 @@ public partial class CaseGenerationService : Node
         CaseFile = null;
         HandedOff = false;
         UsesFreeModels = false;
+        UsesOpenRouter = false;
         _reported = job?.State ?? JobState.Idle;
     }
 

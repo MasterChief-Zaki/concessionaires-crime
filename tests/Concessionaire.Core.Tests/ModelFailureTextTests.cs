@@ -40,6 +40,42 @@ public class ModelFailureTextTests
         Assert.All(Enum.GetValues<ChatErrorKind>(), kind => Assert.Contains(kind, covered));
     }
 
+    public static TheoryData<ChatErrorKind?, string> GenericKinds => new()
+    {
+        { null, "ui.topic.model_unreachable" },
+        { ChatErrorKind.Network, "ui.topic.model_unreachable" },
+        { ChatErrorKind.Unauthorized, "ui.topic.model_unreachable" },
+        { ChatErrorKind.InsufficientCredits, "ui.topic.model_unreachable" },
+        { ChatErrorKind.NoProvider, "ui.topic.model_unreachable" },
+        { ChatErrorKind.BadRequest, "ui.topic.model_unreachable" },
+        { ChatErrorKind.Server, "ui.topic.model_unreachable" },
+        { ChatErrorKind.BadResponse, "ui.topic.model_unreachable" },
+        { ChatErrorKind.Timeout, "ui.model.timeout" },
+        { ChatErrorKind.RateLimited, "ui.model.rate_limited" },
+        { ChatErrorKind.Moderated, "ui.model.moderated" },
+    };
+
+    [Theory]
+    [MemberData(nameof(GenericKinds))]
+    public void AnotherProviderNeverNamesOpenRouter(ChatErrorKind? kind, string expected)
+    {
+        Assert.Equal(expected, ModelFailureText.KeyFor(kind, noKey: false, freeModels: false, retryAfter: null, openRouter: false));
+    }
+
+    [Fact]
+    public void AnotherProviderKeepsTheNeutralWaitAndIgnoresFreeModels()
+    {
+        Assert.Equal("ui.model.rate_limited_in", ModelFailureText.KeyFor(ChatErrorKind.RateLimited, false, false, TimeSpan.FromSeconds(5), openRouter: false));
+        Assert.Equal("ui.model.rate_limited", ModelFailureText.KeyFor(ChatErrorKind.RateLimited, false, true, null, openRouter: false));
+    }
+
+    [Fact]
+    public void OpenRouterFlagKeepsTheOpenRouterMessages()
+    {
+        Assert.Equal("ui.model.unauthorized", ModelFailureText.KeyFor(ChatErrorKind.Unauthorized, false, false, null, openRouter: true));
+        Assert.Equal("ui.model.no_provider", ModelFailureText.KeyFor(ChatErrorKind.NoProvider, false, false, null, openRouter: true));
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData(ChatErrorKind.Unauthorized)]

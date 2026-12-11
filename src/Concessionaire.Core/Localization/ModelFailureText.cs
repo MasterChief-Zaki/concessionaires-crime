@@ -46,11 +46,33 @@ public static class ModelFailureText
     /// As <see cref="KeyFor(ChatErrorKind?, bool, bool)"/>, but a rate limit with a provider's
     /// wait of a second or more names the wait (<see cref="RateLimitedIn"/>, filled by <see cref="Format"/>).
     /// </summary>
-    public static string KeyFor(ChatErrorKind? kind, bool noKey, bool freeModels, TimeSpan? retryAfter)
+    public static string KeyFor(ChatErrorKind? kind, bool noKey, bool freeModels, TimeSpan? retryAfter) =>
+        KeyFor(kind, noKey, freeModels, retryAfter, openRouter: true);
+
+    /// <summary>
+    /// As <see cref="KeyFor(ChatErrorKind?, bool, bool, TimeSpan?)"/>, for the provider in use. When
+    /// <paramref name="openRouter"/> is false (a generic provider or Ollama), the messages that
+    /// name OpenRouter (key, credits, network, no provider) become the old neutral
+    /// <see cref="Unreachable"/>; a timeout, rate limit or moderation stays as it is, and the
+    /// free-models limit does not apply.
+    /// </summary>
+    public static string KeyFor(ChatErrorKind? kind, bool noKey, bool freeModels, TimeSpan? retryAfter, bool openRouter)
     {
         if (noKey)
         {
             return NoKey;
+        }
+
+        if (!openRouter)
+        {
+            return kind switch
+            {
+                ChatErrorKind.RateLimited when retryAfter is { } pause && pause > TimeSpan.Zero => RateLimitedIn,
+                ChatErrorKind.RateLimited => RateLimited,
+                ChatErrorKind.Moderated => Moderated,
+                ChatErrorKind.Timeout => Timeout,
+                _ => Unreachable,
+            };
         }
 
         return kind switch
