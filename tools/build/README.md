@@ -43,3 +43,13 @@ Any build of the game runs the smoke check when started with `--smoke` after `--
 ```
 
 After `--smoke-frames=N` frames (default 60) it prints `SMOKE OK` or `SMOKE FAIL` with one line per check, and exits 0 or 1. It checks the main menu loaded, the autoloads, the audio buses, the translations, the fonts, the case template, the model setup (offline passes) and the voice manifest when there is one.
+
+## Documentation media
+
+`tools/docs/capture-media.ps1` re-captures the screenshots and the gameplay clip in `docs/media/` (used by `README.md` and `docs/how-to-play.md`) from the offline Tutorial, with no model and no key, and re-encodes them with `ffmpeg`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/docs/capture-media.ps1 -Godot C:\path\to\Godot_v4.7.2-stable_mono_win64_console.exe
+```
+
+It needs the Godot .NET editor binary (the capture tools run only in debug runs) and `ffmpeg` on `PATH`. `-Only menu,loading,prologue,investigation,board,clip` redoes part of the set; `-ClipStart`, `-ClipLength`, `-GifStart` and `-GifLength` choose the cut, and `-ReuseTake` re-encodes the last take without recording again. The windows take over the screen for several minutes, so leave the mouse alone. Raw captures and logs stay in `build/media-capture/`. Look at every image before committing, and retake any that is dark, caught mid-transition or glitched.
