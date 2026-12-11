@@ -123,13 +123,15 @@ public class LoopbackCallbackTests
     public async Task AnIdleConnectionDoesNotDelayTheCallback()
     {
         await using var callback = LoopbackCallback.Start();
+        using var accepted = new SemaphoreSlim(0);
+        callback.ConnectionAccepted = () => accepted.Release();
         using var cancellation = new CancellationTokenSource(Limit);
         var wait = callback.WaitForCodeAsync("s1", cancellation.Token);
 
         // A browser's speculative socket: opened first, never sends a byte, held open throughout.
         using var idle = new TcpClient();
         await idle.ConnectAsync(IPAddress.Loopback, callback.CallbackUri.Port);
-        await Task.Delay(100);
+        Assert.True(await accepted.WaitAsync(TimeSpan.FromSeconds(3)), "The idle connection was never accepted.");
         await SendAsync(callback.CallbackUri.Port, "GET /callback?code=abc&state=s1 HTTP/1.1");
 
         Assert.Equal("abc", await wait.WaitAsync(TimeSpan.FromSeconds(3)));

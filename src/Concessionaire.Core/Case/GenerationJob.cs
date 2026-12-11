@@ -58,6 +58,13 @@ public sealed class GenerationJob
     /// <summary>True once the work has finished and the job holds nothing more: its token source is disposed.</summary>
     public bool IsSettled => Volatile.Read(ref _released) != 0;
 
+    /// <summary>
+    /// Completes, never faulting, once the work has finished; after <see cref="Cancel"/>, once the job has also let go
+    /// of it (<see cref="IsSettled"/>). Something to await instead of watching the clock. It changes nothing by itself:
+    /// the outcome still reaches <see cref="State"/> only through <see cref="Poll"/>.
+    /// </summary>
+    public Task Completion { get; private set; } = Task.CompletedTask;
+
     /// <summary>A job that is already Ready with <paramref name="result"/>, e.g. a saved case loaded for a debug run.</summary>
     public static GenerationJob Completed(GeneratedCase result) =>
         new(result ?? throw new ArgumentNullException(nameof(result)));
@@ -72,7 +79,12 @@ public sealed class GenerationJob
         State = JobState.Running;
         var token = _cancel.Token;
         var run = _run;
-        _task = Task.Run(() => run(token), token);
+        var task = _task = Task.Run(() => run(token), token);
+        Completion = task.ContinueWith(
+            static t => _ = t.Exception,
+            CancellationToken.None,
+            TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default);
     }
 
     /// <summary>Cancels the work. A job that has not finished becomes Cancelled and keeps no result.</summary>
@@ -92,7 +104,7 @@ public sealed class GenerationJob
         }
 
         // Nobody polls a cancelled job: look at the late outcome here, then let the token source go.
-        task.ContinueWith(
+        Completion = task.ContinueWith(
             static (t, state) =>
             {
                 _ = t.Exception;

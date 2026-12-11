@@ -51,6 +51,9 @@ public sealed class LoopbackCallback : IAsyncDisposable
     /// <summary>The redirect address to give OpenRouter.</summary>
     public Uri CallbackUri { get; }
 
+    /// <summary>For tests: called, on a listener's thread, each time a connection is accepted.</summary>
+    internal Action? ConnectionAccepted { get; set; }
+
     /// <summary>
     /// Listens on 127.0.0.1 at a free port and on ::1 at the same port, because a browser may resolve
     /// <c>localhost</c> to either. When another program holds that port on ::1 it tries a new port, up
@@ -123,7 +126,7 @@ public sealed class LoopbackCallback : IAsyncDisposable
         var loops = new List<Task>();
         foreach (var listener in _listeners)
         {
-            loops.Add(AcceptLoopAsync(listener, expectedState, outcome, slots, stop.Token));
+            loops.Add(AcceptLoopAsync(listener, expectedState, outcome, slots, ConnectionAccepted, stop.Token));
         }
 
         try
@@ -158,7 +161,7 @@ public sealed class LoopbackCallback : IAsyncDisposable
 
     /// <summary>Accepts connections until stopped, serving each on its own task while a slot is free. Never throws.</summary>
     private static async Task AcceptLoopAsync(
-        TcpListener listener, string expectedState, TaskCompletionSource<string> outcome, SemaphoreSlim slots, CancellationToken stop)
+        TcpListener listener, string expectedState, TaskCompletionSource<string> outcome, SemaphoreSlim slots, Action? accepted, CancellationToken stop)
     {
         while (!stop.IsCancellationRequested)
         {
@@ -194,6 +197,8 @@ public sealed class LoopbackCallback : IAsyncDisposable
                 outcome.TrySetException(new ChatModelException(ChatErrorKind.Network, "The sign-in listener stopped: " + exception.Message, null, exception));
                 return;
             }
+
+            accepted?.Invoke();
 
             // Not awaited or kept: the task releases its slot when it ends, and it never throws.
             _ = ServeAsync(client, expectedState, outcome, slots, stop);
