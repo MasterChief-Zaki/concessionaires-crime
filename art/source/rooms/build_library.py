@@ -25,7 +25,7 @@ from villa_kit import Z, Mesh, Opening, architrave, build_wall, cornice, room_wa
 
 X0, Y0, X1, Y1 = L.room("library").rect
 H = 5.0
-WARM = (1.0, 0.76, 0.5)
+WARM = (1.0, 0.86, 0.68)  # warm white, as in the grand hall
 SHELF_D = 0.36
 BASE_D = 0.46
 BASE_H = 0.9
@@ -215,8 +215,8 @@ def wall_case(w: K.Wall, s0: float, s1: float) -> None:
     g.finish()
     p, q = w.at(s0, 0, 0), w.at(s1, 0, d)
     R.solid((min(p.x, q.x), min(p.y, q.y), 0), (max(p.x, q.x), max(p.y, q.y), 3.95))
-    R.light("WallCase_Light", w.at((s0 + s1) / 2, 3.45, d / 2), kind="spot", fwd=(0, 0, -1), angle=55, energy=0.6,
-            rng=3.2, color=(1.0, 0.9, 0.75), specular=0.3)
+    R.light("WallCase_Light", w.at((s0 + s1) / 2, 3.45, d / 2), kind="spot", fwd=(0, 0, -1), angle=55, energy=1.2,
+            rng=4.0, color=(1.0, 0.9, 0.75), specular=0.3)
     for i, z in enumerate((0.9, 1.562, 2.262, 2.962)):
         R.marker("Placeholders", f"Placeholder_library_wallcase_shelf_{i + 1}", w.at((s0 + s1) / 2, z, d / 2),
                  tuple(w.n), needs="antiquities or objects for the wall case (to be chosen with the story)")
@@ -289,8 +289,8 @@ def fireplace(w: K.Wall) -> None:
     for e in (-1, 1):
         p = w.at(s + e * 0.92, 2.15, 0.3)
         R.slot("milk_glass_sconce", p, fwd=tuple(-w.n), lamp=True)
-        R.light(f"Sconce_fire_{'l' if e < 0 else 'r'}", p + w.n * 0.3 + Z * 0.15, energy=0.4, rng=3.5, color=WARM,
-                specular=0.3)
+        R.light(f"Sconce_fire_{'l' if e < 0 else 'r'}", p + w.n * 0.3 + Z * 0.15, energy=1.8, rng=6.0, color=WARM,
+                specular=0.8)
 
 
 # ====================================================================== furniture
@@ -412,11 +412,11 @@ def lights_and_markers() -> None:
     for i, x in enumerate((-13.6, -10.9)):
         rods.cylinder((x, 5.05, H - 0.3), (x, 5.05, 3.65), 0.012, "M_Iron", segs=6)
         R.slot("caged_pendant", (x, 5.05, 3.65), lamp=True)
-        R.light(f"Pendant_{i + 1}", (x, 5.05, 2.95), energy=2.6, rng=7.0, shadow=i == 0, color=WARM, size=0.12)
+        R.light(f"Pendant_{i + 1}", (x, 5.05, 2.95), energy=4.0, rng=10.0, shadow=i == 0, color=WARM, size=0.25)
     rods.finish()
     for i, (x, y) in enumerate(((-15.5, 2.6), (-9.0, 2.6), (-15.5, 7.6), (-9.0, 7.6))):
-        R.light(f"Fill_{i + 1}", (x, y, 3.9), energy=1.1, rng=6.5, color=WARM, specular=0.0, fog=0.0)
-    R.light("Fill_north", (-12.25, 8.0, 3.2), energy=0.7, rng=6.0, color=WARM, specular=0.0, fog=0.0)
+        R.light(f"Fill_{i + 1}", (x, y, 3.9), energy=1.8, rng=8.0, color=WARM, specular=0.0, fog=0.0)
+    R.light("Fill_north", (-12.25, 8.0, 3.2), energy=1.4, rng=7.0, color=WARM, specular=0.0, fog=0.0)
     # The rainy night at the garden windows: a cold storm glow and a garden lamp beyond the
     # wet glass, laying the window bars and the rain across the floor.
     R.light("Storm_West", (X0 - 3.0, 5.0, 4.6), kind="spot", fwd=(1.0, 0.0, -0.6), angle=40, energy=5.0, rng=12.0,
