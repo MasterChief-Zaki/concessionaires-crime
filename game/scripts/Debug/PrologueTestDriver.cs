@@ -6,6 +6,7 @@ using Concessionaire.Core.Case;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Investigation;
 using Concessionaire.Game.Prologue;
+using Concessionaire.Game.Ui;
 using Godot;
 
 namespace Concessionaire.Game.Debug;
@@ -247,6 +248,10 @@ public partial class PrologueTestDriver : Node
 
         await Seconds(2.0);
         await Shot("01_start");
+        if (!await PauseAndResume(scene))
+        {
+            return false;
+        }
 
         var overheardShot = false;
         var progressShot = false;
@@ -437,6 +442,45 @@ public partial class PrologueTestDriver : Node
         }
 
         ReleaseAll();
+        return true;
+    }
+
+    /// <summary>
+    /// Esc in the hall puts the pause card up, with the scene stopped and Nadia standing still; Esc on the card puts
+    /// it down. The driver keeps real input out of the run, so the Esc is handed to the scene and the card directly.
+    /// </summary>
+    private async Task<bool> PauseAndResume(PrologueScene scene)
+    {
+        var esc = new InputEventKey { Keycode = Key.Escape, PhysicalKeycode = Key.Escape, Pressed = true };
+        scene._UnhandledInput(esc);
+        if (!await WaitFor(() => PauseCard.Current is not null && GetTree().Paused, 5, "Esc did not put the pause card up in the hall"))
+        {
+            return false;
+        }
+
+        if (scene.Player.InputEnabled)
+        {
+            GD.PushError("[test-drive] Nadia still walks under the pause card.");
+            return false;
+        }
+
+        var clock = scene.Now;
+        await Seconds(1.0);
+        if (scene.Now != clock)
+        {
+            GD.PushError("[test-drive] the prologue's clock ran under the pause card.");
+            return false;
+        }
+
+        await Shot("01_pause");
+        PauseCard.Current!._UnhandledInput(esc);
+        if (!await WaitFor(() => PauseCard.Current is null && !GetTree().Paused && scene.Player.InputEnabled, 5, "Esc did not put the pause card down"))
+        {
+            return false;
+        }
+
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+        GD.Print("[test-drive] the pause card went up and down in the hall");
         return true;
     }
 

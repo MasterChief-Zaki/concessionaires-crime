@@ -107,7 +107,7 @@ public partial class AccusationPanel : Control
         _make.Pressed += Accuse;
         _card.Body.AddChild(PanelKit.Spacer(10));
 
-        _hints = PanelKit.Hints(this);
+        _hints = PanelKit.Hints(this, submit: true);
     }
 
     public override void _ExitTree()
@@ -193,6 +193,15 @@ public partial class AccusationPanel : Control
             GetViewport().SetInputAsHandled();
             Close();
         }
+        else if (_open && !_finished && @event is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Start })
+        {
+            // The pad's Ctrl+Enter: on from the explanation to the confirm step.
+            GetViewport().SetInputAsHandled();
+            if (_choose.Visible)
+            {
+                ToConfirm();
+            }
+        }
     }
 
     /// <summary>TEST TOOL: chooses a suspect and writes the explanation, as the player would.</summary>
@@ -254,6 +263,15 @@ public partial class AccusationPanel : Control
             CaretBlink = true,
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             SizeFlagsVertical = SizeFlags.ExpandFill,
+        };
+        // Enter writes a new line, and Tab and the arrows stay in the box, so Ctrl+Enter goes on, as it submits a puzzle's answer.
+        _explanation.GuiInput += @event =>
+        {
+            if (@event is InputEventKey { Pressed: true, Keycode: Key.Enter or Key.KpEnter, CtrlPressed: true })
+            {
+                _explanation.AcceptEvent();
+                ToConfirm();
+            }
         };
         right.AddChild(_explanation);
         _chooseError = PanelKit.Text(string.Empty);
@@ -344,6 +362,7 @@ public partial class AccusationPanel : Control
 
     private void ToChoose()
     {
+        _hints.ShowSubmit(true);
         _choose.Visible = true;
         _chooseButtons.Visible = true;
         _confirm.Visible = false;
@@ -391,6 +410,7 @@ public partial class AccusationPanel : Control
                 return;
         }
 
+        _hints.ShowSubmit(false);
         _choose.Visible = false;
         _chooseButtons.Visible = false;
         _confirm.Visible = true;

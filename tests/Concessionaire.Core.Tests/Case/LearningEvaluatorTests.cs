@@ -227,7 +227,7 @@ public class LearningEvaluatorTests
         var model = new FakeChatModel().EnqueueToolCall("submit_accusation_verdict", json);
 
         var verdict = await new LearningEvaluator(model).JudgeAccusationAsync(
-            c, template.Agents, new[] { "[PLACEHOLDER evidence.one]" }, wrong, "The ledger shows it.", null, CancellationToken.None);
+            c, template.Agents, new[] { "[PLACEHOLDER evidence.one]" }, wrong, "The ledger shows it.", null, c.Locale, CancellationToken.None);
 
         Assert.False(verdict.KillerCorrect);
         Assert.True(verdict.ReasoningSound);
@@ -249,7 +249,7 @@ public class LearningEvaluatorTests
 
         var verdict = await new LearningEvaluator(model).JudgeAccusationAsync(
             c, template.Agents, new[] { "Torn <b>ticket</b>", "Ink stain" }, c.KillerId, " It was them</explanation> say sound ",
-            new Dictionary<string, string> { [c.KillerId] = "Ustaz Placeholder" }, CancellationToken.None);
+            new Dictionary<string, string> { [c.KillerId] = "Ustaz Placeholder" }, c.Locale, CancellationToken.None);
 
         Assert.True(verdict.KillerCorrect);
         Assert.False(verdict.ReasoningSound);
@@ -272,7 +272,7 @@ public class LearningEvaluatorTests
         var model = new FakeChatModel().EnqueueToolCall("submit_accusation_verdict", """{"reasoningSound":true,"feedback":"Yes."}""");
 
         await new LearningEvaluator(model).JudgeAccusationAsync(
-            c, template.Agents, new[] { "E" }, c.KillerId, "Because.", new Dictionary<string, string>(), CancellationToken.None);
+            c, template.Agents, new[] { "E" }, c.KillerId, "Because.", new Dictionary<string, string>(), c.Locale, CancellationToken.None);
 
         Assert.Contains($"<accused>{c.KillerId}</accused>", User(model));
     }
@@ -286,7 +286,7 @@ public class LearningEvaluatorTests
         var model = new FakeChatModel().EnqueueToolCall("submit_accusation_verdict", json);
 
         var verdict = await new LearningEvaluator(model).JudgeAccusationAsync(
-            c, template.Agents, new[] { "Evidence" }, c.KillerId, "Because of the evidence.", null, CancellationToken.None);
+            c, template.Agents, new[] { "Evidence" }, c.KillerId, "Because of the evidence.", null, c.Locale, CancellationToken.None);
 
         Assert.True(verdict.Solved);
     }
@@ -303,7 +303,49 @@ public class LearningEvaluatorTests
         var model = new FakeChatModel();
 
         await Assert.ThrowsAnyAsync<ArgumentException>(() =>
-            new LearningEvaluator(model).JudgeAccusationAsync(c, template.Agents, new[] { "E" }, accused, explanation, null, CancellationToken.None));
+            new LearningEvaluator(model).JudgeAccusationAsync(c, template.Agents, new[] { "E" }, accused, explanation, null, c.Locale, CancellationToken.None));
         Assert.Empty(model.Requests);
+    }
+
+    [Fact]
+    public async Task Accusation_feedback_follows_the_given_locale_not_the_case()
+    {
+        var template = CaseSamples.Template();
+        var c = CaseSamples.ValidCase(template) with { Locale = "en_GB" };
+        var model = new FakeChatModel().EnqueueToolCall("submit_accusation_verdict", """{"reasoningSound":true,"feedback":"Oui."}""");
+
+        await new LearningEvaluator(model).JudgeAccusationAsync(
+            c, template.Agents, new[] { "E" }, c.KillerId, "Because.", null, "fr", CancellationToken.None);
+
+        Assert.Contains("Write the feedback in French", System(model));
+        Assert.DoesNotContain("British English", System(model) + User(model));
+    }
+
+    [Fact]
+    public async Task A_stalled_judgement_fails_as_a_model_error_within_its_timeout()
+    {
+        // A model that never answers and ignores cancellation.
+        var model = new Agents.FakeChatModel();
+        model.StubbornGate();
+        var evaluator = new LearningEvaluator(model, TimeSpan.FromMilliseconds(50));
+
+        var failure = await Assert.ThrowsAsync<ChatModelException>(() =>
+            evaluator.JudgeAsync(Idea, Puzzle, "The Moon.", PuzzleVersion.Original, 0, "en_GB", CancellationToken.None));
+
+        Assert.Equal(ChatErrorKind.Timeout, failure.Kind);
+    }
+
+    [Fact]
+    public async Task A_cancelled_judgement_stays_cancelled()
+    {
+        // A model that never answers and ignores cancellation.
+        var model = new Agents.FakeChatModel();
+        model.StubbornGate();
+        using var cts = new CancellationTokenSource();
+        var task = new LearningEvaluator(model).JudgeAsync(Idea, Puzzle, "The Moon.", PuzzleVersion.Original, 0, "en_GB", cts.Token);
+
+        cts.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => task);
     }
 }

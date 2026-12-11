@@ -108,7 +108,7 @@ public partial class PuzzlePanel : Control
         BuildDocument();
         BuildQuestion();
 
-        _hints = new InputHints { Name = "Hints" };
+        _hints = new InputHints { Name = "Hints", Submit = true };
         AddChild(_hints);
         _hints.AnchorLeft = _hints.AnchorRight = 1f;
         _hints.AnchorTop = _hints.AnchorBottom = 1f;
@@ -255,6 +255,12 @@ public partial class PuzzlePanel : Control
         {
             GetViewport().SetInputAsHandled();
             Close();
+        }
+        else if (@event is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Start })
+        {
+            // The pad's Ctrl+Enter: submit the answer.
+            GetViewport().SetInputAsHandled();
+            Submit();
         }
     }
 

@@ -25,8 +25,10 @@ namespace Concessionaire.Game.Investigation;
 /// <see cref="Marker3D"/> in <c>investigation.tscn</c>: the room scenes are not touched.
 /// <para>
 /// It plays <see cref="CaseGenerationService.ActiveCase"/>: the offline tutorial with no model,
-/// or a campaign case on the model it was written with. A <c>--case=</c> debug case has no
-/// model, so it is played on the <see cref="DebugChatModel"/>, with no network. The
+/// or a campaign case on the configured network model, with the ordinary interactive budget
+/// (never the long timeout and large token budget the case was written with), and its
+/// judgements capped at <see cref="LearningEvaluator.DefaultCallTimeout"/>. A <c>--case=</c> debug
+/// case is played on the <see cref="DebugChatModel"/>, with no network. The
 /// <see cref="InvestigationSession"/> is built here and updated every frame.
 /// </para>
 /// <para>
@@ -40,9 +42,13 @@ public partial class InvestigationScene : Node3D
     public const string AgentsFolder = "res://content/investigation/agents/";
     public const string MenuScene = "res://scenes/main_menu.tscn";
 
+    /// <summary>A verdict, its feedback and a hint fit easily; an agent's turn budget may not.</summary>
+    private const int JudgeTokens = 1024;
+
     private readonly ManualClock _clock = new();
     private readonly Dictionary<string, PuzzleProp> _props = new(StringComparer.Ordinal);
     private readonly Dictionary<string, CaseNpc> _npcs = new(StringComparer.Ordinal);
+    private CanvasLayer _hud = null!;
     private Control _tags = null!;
     private PuzzlePanel _puzzle = null!;
     private ConversationPanel _talk = null!;
@@ -50,6 +56,7 @@ public partial class InvestigationScene : Node3D
     private AccusationPanel _accuse = null!;
     private Control _boardHint = null!;
     private CaseTemplate? _template;
+    private PauseCard? _pause;
 
     public static InvestigationScene? Current { get; private set; }
 
@@ -73,6 +80,12 @@ public partial class InvestigationScene : Node3D
 
     /// <summary>Whether a panel is up, with the walker paused under it.</summary>
     public bool PanelOpen => _puzzle.OpenSlot is not null || _talk.OpenNpc is not null || _board.IsOpen || _accuse.IsOpen;
+
+    /// <summary>The pause card, while it is up.</summary>
+    public PauseCard? Pause => _pause;
+
+    /// <summary>The error card, when the case could not be opened.</summary>
+    public CaseWaitCard? FailureCard { get; private set; }
 
     /// <summary>The puzzle props, by slot id.</summary>
     public IReadOnlyDictionary<string, PuzzleProp> Props => _props;
@@ -108,7 +121,7 @@ public partial class InvestigationScene : Node3D
         var cases = CaseGenerationService.Instance;
         if (cases.ActiveCase is not { } c || !Open(cases, c, out var template))
         {
-            Callable.From(LeaveForMenu).CallDeferred();
+            ShowOpenFailure();
             return;
         }
 
@@ -129,16 +142,47 @@ public partial class InvestigationScene : Node3D
 
     public override void _Process(double delta) => Session?.Update(delta);
 
-    /// <summary>Tab (or the pad's Back) puts the evidence board up, unless another panel is open.</summary>
+    /// <summary>
+    /// Tab (or the pad's Back) puts the evidence board up, and Esc (or the pad's Start) the pause card, unless a
+    /// panel is open: a panel takes its own Esc, to put itself down, before this sees it.
+    /// </summary>
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (Session is null || PanelOpen || _pause is not null || SceneFader.Instance.IsBusy)
+        {
+            return;
+        }
+
         var tab = @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Tab }
             || @event is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Back };
-        if (tab && Session is not null && !PanelOpen && !SceneFader.Instance.IsBusy)
+        if (tab)
         {
             GetViewport().SetInputAsHandled();
             OpenBoard();
         }
+        else if (PauseCard.IsRequest(@event))
+        {
+            GetViewport().SetInputAsHandled();
+            OpenPause();
+        }
+    }
+
+    /// <summary>Puts the pause card up, as Esc does when no panel is open: the house stops, and the mouse is free.</summary>
+    public void OpenPause()
+    {
+        if (Session is null || PanelOpen || _pause is not null)
+        {
+            return;
+        }
+
+        SetPanelOpen(true);
+        _pause = new PauseCard();
+        _pause.Resumed += () =>
+        {
+            _pause = null;
+            SetPanelOpen(false);
+        };
+        _hud.AddChild(_pause);
     }
 
     private static string ReadText(string path)
@@ -171,13 +215,13 @@ public partial class InvestigationScene : Node3D
             {
                 template = CaseJson.DeserializeTemplate(ReadText(CaseGenerationService.TemplatePath));
                 var compiled = Compile(c, template);
-                if (Model(cases) is not { } model)
+                if (Models(cases) is not ({ } model, { } judge))
                 {
                     GD.PushError("[investigation] there is no model to play the case on.");
                     return false;
                 }
 
-                Session = new InvestigationSession(c, template, compiled, model, _clock, cases.PrologueLines, log: Log);
+                Session = new InvestigationSession(c, template, compiled, model, judge, _clock, cases.PrologueLines, log: Log);
                 GD.Print($"[investigation] \"{c.Topic}\" ({c.Locale}), {cases.PrologueLines.Count} prologue lines remembered");
             }
         }
@@ -202,14 +246,13 @@ public partial class InvestigationScene : Node3D
         return CaseCompiler.Compile(c, template, testimony, profiles, new GodotLineText());
     }
 
-    /// <summary>The case's own model; for a debug case, the offline debug model; else a fresh network model.</summary>
-    private static IChatModel? Model(CaseGenerationService cases)
+    /// <summary>
+    /// The agents' model and the judge: for a debug case, the offline debug model; else fresh network models with
+    /// the interactive options from <c>llm.json</c>, the judge's with room for a verdict and a hint. Null when no
+    /// network model is configured.
+    /// </summary>
+    private static (IChatModel Agents, ILearningJudge Judge)? Models(CaseGenerationService cases)
     {
-        if (cases.Model is { } model)
-        {
-            return model;
-        }
-
         if (cases.IsDebugCase && OS.IsDebugBuild())
         {
             GD.Print("[investigation] debug case: playing on the debug model, with no network");
@@ -218,12 +261,20 @@ public partial class InvestigationScene : Node3D
                 : TimeSpan.Zero;
             var fail = OS.GetCmdlineUserArgs().Contains("--model-fail");
             var failAccusations = OS.GetCmdlineUserArgs().Contains("--accuse-fail");
-            return new DebugChatModel { Delay = delay, FailVerdicts = fail, FailAccusations = failAccusations };
+            var debug = new DebugChatModel { Delay = delay, FailVerdicts = fail, FailAccusations = failAccusations };
+            return (debug, new LearningEvaluator(debug));
         }
 
         var (network, description) = AgentModels.CreateNetwork();
+        var (judgeModel, _) = AgentModels.CreateNetwork(o => o with { MaxTokens = Math.Max(o.MaxTokens, JudgeTokens) });
+        if (network is null || judgeModel is null)
+        {
+            GD.PushWarning($"[investigation] no network model: {description}");
+            return null;
+        }
+
         GD.Print($"[investigation] model: {description}");
-        return network;
+        return (network, new LearningEvaluator(judgeModel, LearningEvaluator.DefaultCallTimeout));
     }
 
     private T? Marker<T>(string name)
@@ -301,7 +352,7 @@ public partial class InvestigationScene : Node3D
 
     private void BuildHud()
     {
-        var hud = new CanvasLayer { Name = "Hud", Layer = 10 };
+        var hud = _hud = new CanvasLayer { Name = "Hud", Layer = 10 };
         AddChild(hud);
         _tags = new Control { Name = "NameTags", MouseFilter = Control.MouseFilterEnum.Ignore };
         _tags.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -479,10 +530,18 @@ public partial class InvestigationScene : Node3D
         OpenConversation(npcId);
     }
 
-    private void LeaveForMenu()
+    /// <summary>
+    /// The case could not be opened: the error card says so, over the empty house, and its Back to menu (or Esc)
+    /// cancels the case and goes back to the menu.
+    /// </summary>
+    private void ShowOpenFailure()
     {
-        GD.PushWarning("[investigation] no case to investigate; back to the menu.");
-        SceneFader.Instance.ChangeScene(MenuScene);
+        GD.PushWarning("[investigation] no case to investigate; showing the error card.");
+        _tags.Visible = false;
+        Prompt.Visible = false;
+        _boardHint.Visible = false;
+        FailureCard = new CaseWaitCard { OpenFailed = true };
+        _hud.AddChild(FailureCard);
     }
 
     /// <summary>TEST TOOL: <c>--view=NAME</c> stands the investigator at the <c>DebugView_NAME</c> marker.</summary>

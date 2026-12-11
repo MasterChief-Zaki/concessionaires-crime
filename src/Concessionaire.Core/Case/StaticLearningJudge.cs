@@ -62,6 +62,7 @@ public sealed class StaticLearningJudge : ILearningJudge
         string accusedId,
         string explanation,
         IReadOnlyDictionary<string, string>? displayNames,
+        string locale,
         CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(c);
@@ -88,7 +89,7 @@ public sealed class StaticLearningJudge : ILearningJudge
         var feedback = !killerCorrect ? accusation.Feedback.WrongSuspect
             : sound ? accusation.Feedback.Solved
             : accusation.Feedback.WeakReasoning;
-        return Task.FromResult(new AccusationVerdict(killerCorrect, sound, In(feedback, c.Locale)));
+        return Task.FromResult(new AccusationVerdict(killerCorrect, sound, In(feedback, locale)));
     }
 
     /// <summary>The verdict kind of <paramref name="answer"/> to <paramref name="puzzle"/> under <paramref name="judge"/>.</summary>

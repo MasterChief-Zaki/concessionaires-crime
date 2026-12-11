@@ -7,7 +7,7 @@ namespace Concessionaire.Game.Debug;
 /// <summary>
 /// TEST TOOL, not gameplay (debug builds only): presses keys as the player would, through the
 /// whole input pipeline (<see cref="Input.ParseInputEvent"/>), so focus, the GUI and unhandled
-/// input all see them. Names: up, down, left, right, tab, esc, enter, padback; <c>wait</c> pauses.
+/// input all see them. Names: up, down, left, right, tab, esc, enter, padback, padstart; <c>wait</c> pauses.
 /// </summary>
 public static class KeyPresses
 {
@@ -22,7 +22,17 @@ public static class KeyPresses
                 continue;
             }
 
-            if (name == "padback")
+            if (name == "ctrl+enter")
+            {
+                Input.ParseInputEvent(new InputEventKey { Keycode = Key.Enter, PhysicalKeycode = Key.Enter, CtrlPressed = true, Pressed = true });
+                Input.ParseInputEvent(new InputEventKey { Keycode = Key.Enter, PhysicalKeycode = Key.Enter, CtrlPressed = true, Pressed = false });
+            }
+            else if (name == "padstart")
+            {
+                Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = JoyButton.Start, Pressed = true });
+                Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = JoyButton.Start, Pressed = false });
+            }
+            else if (name == "padback")
             {
                 Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = JoyButton.Back, Pressed = true });
                 Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = JoyButton.Back, Pressed = false });
@@ -38,6 +48,7 @@ public static class KeyPresses
                     "tab" => Key.Tab,
                     "esc" => Key.Escape,
                     "enter" => Key.Enter,
+                    "e" => Key.E,
                     _ => Key.None,
                 };
                 if (key == Key.None)
@@ -54,6 +65,20 @@ public static class KeyPresses
             var focus = node.GetViewport().GuiGetFocusOwner();
             GD.Print($"[keys] {name}: focus {(focus is null ? "none" : focus.Name)}{(state is null ? string.Empty : "; " + state())}");
         }
+    }
+
+    /// <summary>Types <paramref name="text"/> into whatever has focus, a character at a time, as key presses carrying the character.</summary>
+    public static async Task Type(Node node, string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        foreach (var rune in text.EnumerateRunes())
+        {
+            var key = rune.Value == ' ' ? Key.Space : Key.None;
+            Input.ParseInputEvent(new InputEventKey { Keycode = key, Unicode = rune.Value, Pressed = true });
+            Input.ParseInputEvent(new InputEventKey { Keycode = key, Unicode = rune.Value, Pressed = false });
+        }
+
+        await Wait(node, 0.3);
     }
 
     private static async Task Wait(Node node, double seconds) =>

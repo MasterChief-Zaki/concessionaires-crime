@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "topic": "Tides",
+  "locale": "en_GB",
+  "killerId": "gamal",
+  "investigatorName": "Hana",
+  "ideas": [
+    {
+      "id": "idea-1",
+      "title": "Idea 1",
+      "explanation": "Explanation 1",
+      "rubric": "Rubric 1",
+      "misconceptions": [
+        "Wrong 1"
+      ],
+      "difficulty": 1
+    },
+    {
+      "id": "idea-2",
+      "title": "Idea 2",
+      "explanation": "Explanation 2",
+      "rubric": "Rubric 2",
+      "misconceptions": [
+        "Wrong 2"
+      ],
+      "difficulty": 2
+    },
+    {
+      "id": "idea-3",
+      "title": "Idea 3",
+      "explanation": "Explanation 3",
+      "rubric": "Rubric 3",
+      "misconceptions": [
+        "Wrong 3"
+      ],
+      "difficulty": 3
+    },
+    {
+      "id": "idea-4",
+      "title": "Idea 4",
+      "explanation": "Explanation 4",
+      "rubric": "Rubric 4",
+      "misconceptions": [
+        "Wrong 4"
+      ],
+      "difficulty": 4
+    },
+    {
+      "id": "idea-5",
+      "title": "Idea 5",
+      "explanation": "Explanation 5",
+      "rubric": "Rubric 5",
+      "misconceptions": [
+        "Wrong 5"
+      ],
+      "difficulty": 5
+    },
+    {
+      "id": "idea-6",
+      "title": "Idea 6",
+      "explanation": "Explanation 6",
+      "rubric": "Rubric 6",
+      "misconceptions": [
+        "Wrong 6"
+      ],
+      "difficulty": 6
+    }
+  ],
+  "slots": [
+    {
+      "slotId": "slot1",
+      "ideaId": "idea-1",
+      "original": {
+        "propText": "Prop for slot1 original",
+        "question": "Question for slot1 original?",
+        "referenceAnswer": "Answer for slot1 original",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Prop for slot1 remedial",
+        "question": "Question for slot1 remedial?",
+        "referenceAnswer": "Answer for slot1 remedial",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot2",
+      "ideaId": "idea-2",
+      "original": {
+        "propText": "Prop for slot2 original",
+        "question": "Question for slot2 original?",
+        "referenceAnswer": "Answer for slot2 original",
+        "items": [
+          "second",
+          "first"
+        ]
+      },
+      "remedial": {
+        "propText": "Prop for slot2 remedial",
+        "question": "Question for slot2 remedial?",
+        "referenceAnswer": "Answer for slot2 remedial",
+        "items": [
+          "second",
+          "first"
+        ]
+      }
+    },
+    {
+      "slotId": "slot3",
+      "ideaId": "idea-3",
+      "original": {
+        "propText": "Prop for slot3 original",
+        "question": "Question for slot3 original?",
+        "referenceAnswer": "Answer for slot3 original",
+        "items": [
+          "L1",
+          "L2",
+          "R2",
+          "R1"
+        ]
+      },
+      "remedial": {
+        "propText": "Prop for slot3 remedial",
+        "question": "Question for slot3 remedial?",
+        "referenceAnswer": "Answer for slot3 remedial",
+        "items": [
+          "L1",
+          "L2",
+          "R2",
+          "R1"
+        ]
+      }
+    },
+    {
+      "slotId": "slot4",
+      "ideaId": "idea-4",
+      "original": {
+        "propText": "Prop for slot4 original",
+        "question": "Question for slot4 original?",
+        "referenceAnswer": "Answer for slot4 original",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Prop for slot4 remedial",
+        "question": "Question for slot4 remedial?",
+        "referenceAnswer": "Answer for slot4 remedial",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot5",
+      "ideaId": "idea-5",
+      "original": {
+        "propText": "Prop for slot5 original",
+        "question": "Question for slot5 original?",
+        "referenceAnswer": "Answer for slot5 original",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Prop for slot5 remedial",
+        "question": "Question for slot5 remedial?",
+        "referenceAnswer": "Answer for slot5 remedial",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot6",
+      "ideaId": "idea-6",
+      "original": {
+        "propText": "Prop for slot6 original",
+        "question": "Question for slot6 original?",
+        "referenceAnswer": "Answer for slot6 original",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Prop for slot6 remedial",
+        "question": "Question for slot6 remedial?",
+        "referenceAnswer": "Answer for slot6 remedial",
+        "items": []
+      }
+    }
+  ],
+  "npcLines": [
+    {
+      "npcId": "nawal",
+      "ideaId": "idea-1",
+      "question": "Question?",
+      "answer": "An angle."
+    },
+    {
+      "npcId": "fouad",
+      "ideaId": "idea-2",
+      "question": "Question?",
+      "answer": "An angle."
+    },
+    {
+      "npcId": "yassin",
+      "ideaId": "idea-3",
+      "question": "Question?",
+      "answer": "An angle."
+    }
+  ],
+  "createdAt": "1970-01-01T00:00:00+00:00"
+}

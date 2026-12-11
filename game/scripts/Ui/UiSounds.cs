@@ -43,6 +43,9 @@ public static class UiSounds
             VolumeDb = volumeDb,
             MaxPolyphony = 3,
             Bus = AudioMix.SfxBus,
+
+            // Buttons on the pause card sound while the game is paused.
+            ProcessMode = Node.ProcessModeEnum.Always,
         };
         tree.Root.CallDeferred(Node.MethodName.AddChild, player);
         player.CallDeferred(AudioStreamPlayer.MethodName.Play);

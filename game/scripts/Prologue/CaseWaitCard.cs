@@ -15,6 +15,8 @@ namespace Concessionaire.Game.Prologue;
 /// goes on by itself the moment the case is ready. A slow model can take minutes, so Back to
 /// menu (or Esc) is offered here too: it stops the case and abandons the run.</item>
 /// <item>Failed, or no case at all: the error card and Back to menu (or Esc), which abandons the run.</item>
+/// <item>With <see cref="OpenFailed"/>, the investigation could not open the case it was handed: the error card,
+/// saying so, whatever the case's state.</item>
 /// </list>
 /// Laid out like the prologue's other cards, flush to the reading start and mirrored in Arabic.
 /// </summary>
@@ -34,6 +36,9 @@ public partial class CaseWaitCard : Control
 
     /// <summary>True when the run's case was being written and failed or gave up.</summary>
     public static bool HasFailed => CaseGenerationService.Instance.Job is { State: JobState.Failed or JobState.Cancelled };
+
+    /// <summary>The investigation could not open its case: only the error card is shown, and it never hands on.</summary>
+    public bool OpenFailed { get; init; }
 
     /// <summary>Back to menu, on the waiting card and the error card alike.</summary>
     public MenuItemButton? BackButton { get; private set; }
@@ -119,7 +124,7 @@ public partial class CaseWaitCard : Control
         }
 
         var cases = CaseGenerationService.Instance;
-        var step = CaseHandoff.Next(cases.Job?.State);
+        var step = OpenFailed ? HandoffStep.Fail : CaseHandoff.Next(cases.Job?.State);
         switch (step)
         {
             case HandoffStep.Investigate:
@@ -193,13 +198,15 @@ public partial class CaseWaitCard : Control
     {
         Clear();
         _shown = HandoffStep.Fail;
-        GD.PushWarning($"[cases] the prologue cannot hand on: {detail ?? "there is no case"}");
+        GD.PushWarning(OpenFailed
+            ? "[investigation] the error card is up: the case could not be opened"
+            : $"[cases] the prologue cannot hand on: {detail ?? "there is no case"}");
         _column.AddChild(new BrushTag("ui.case.failed_title", "PanelHeader") { SizeFlagsHorizontal = SizeFlags.ShrinkBegin });
         _column.AddChild(Spacer(30));
         _column.AddChild(Indented(new Label
         {
             Name = "Body",
-            Text = "ui.case.failed",
+            Text = OpenFailed ? "ui.case.open_failed" : "ui.case.failed",
             ThemeTypeVariation = "Subtitle",
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             CustomMinimumSize = new Vector2(980, 0),

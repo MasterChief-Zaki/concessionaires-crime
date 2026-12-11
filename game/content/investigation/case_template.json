@@ -169,6 +169,46 @@
     "gamal": "case.secret.gamal",
     "samir": "case.secret.samir"
   },
+  "killerSecretPhrases": {
+    "gamal": {
+      "en_GB": [
+        "I took cyanide from the library tin",
+        "I wiped the inside of his late wife's crystal coupes",
+        "I wiped the inside of the coupes",
+        "I wiped the coupes with",
+        "Nadia was never meant to drink"
+      ],
+      "ar_EG": [
+        "خدت السيانيد من علبة المكتبة بمفتاحي",
+        "مسحت كاسات الكريستال بتاعة مراته الله يرحمها من جوّه",
+        "نادية عمرها ما كان المفروض تشرب"
+      ],
+      "fr": [
+        "j'ai pris le cyanure dans la boîte de la bibliothèque",
+        "j'ai enduit l'intérieur des coupes de cristal",
+        "Nadia ne devait jamais boire"
+      ]
+    },
+    "samir": {
+      "en_GB": [
+        "I wiped his late wife's crystal coupes with the gilding salt",
+        "I wiped the coupes with",
+        "the gilding salt I took from the goldsmith",
+        "I took the gilding salt",
+        "Nadia was never part of it"
+      ],
+      "ar_EG": [
+        "مسحت كاسات الكريستال بتاعة مراته بملح طلي الدهب",
+        "بملح طلي الدهب اللي خدته من عند الصايغ",
+        "نادية عمرها ما كانت في الحسبة"
+      ],
+      "fr": [
+        "j'ai enduit les coupes de cristal de sa défunte épouse avec le sel à dorer",
+        "avec le sel à dorer pris chez l'orfèvre",
+        "Nadia n'a jamais fait partie du plan"
+      ]
+    }
+  },
   "npcVoices": {
     "nawal": "sharp-tongued old-money Zamalek aristocrat, witty and condescending",
     "fouad": "nervous, overly polite antiquities inspector",

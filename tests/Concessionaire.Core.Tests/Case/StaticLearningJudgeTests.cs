@@ -97,7 +97,7 @@ public sealed class StaticLearningJudgeTests
     {
         var c = Case("b");
 
-        var verdict = await Judge.JudgeAccusationAsync(c, ["a", "b"], [], accused, explanation, null, CancellationToken.None);
+        var verdict = await Judge.JudgeAccusationAsync(c, ["a", "b"], [], accused, explanation, null, c.Locale, CancellationToken.None);
 
         Assert.Equal(killer, verdict.KillerCorrect);
         Assert.Equal(sound, verdict.ReasoningSound);

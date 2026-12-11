@@ -55,7 +55,10 @@ public partial class CaseGenerationService : Node
     /// <summary>The last stage the generator reported for the current job.</summary>
     public GenerationStage? LastStage { get; private set; }
 
-    /// <summary>The model the case was generated with, for the investigation to reuse; null for a debug case.</summary>
+    /// <summary>
+    /// The model the case is being generated with, on the long generation budget; null for a debug case. The
+    /// investigation never plays on it: it makes its own, with the interactive budget.
+    /// </summary>
     public IChatModel? Model { get; private set; }
 
     /// <summary>Where the finished case was saved, if it was.</summary>

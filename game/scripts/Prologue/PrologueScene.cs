@@ -66,10 +66,16 @@ public partial class PrologueScene : Node3D
 
     public NadiaController Player { get; private set; } = null!;
 
+    /// <summary>The pause card, while it is up.</summary>
+    public PauseCard? Pause { get; private set; }
+
     /// <summary>Raised when she reaches the head of the stair and the scene starts fading to the discovery.</summary>
     public event Action? Finished;
 
     public double Now => _clock.Now;
+
+    /// <summary>Whether Esc may pause: she is walking the hall, with no card over it and no fade under way.</summary>
+    private bool CanPause => !_finished && !_failed && Pause is null && Player.InputEnabled && !SceneFader.Instance.IsBusy;
 
     public override void _EnterTree() => Current = this;
 
@@ -152,6 +158,36 @@ public partial class PrologueScene : Node3D
         {
             ShowCaseFailure();
         }
+    }
+
+    /// <summary>Esc (or the pad's Start) while she has the walk puts the pause card up.</summary>
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (PauseCard.IsRequest(@event) && CanPause)
+        {
+            GetViewport().SetInputAsHandled();
+            OpenPause();
+        }
+    }
+
+    /// <summary>Puts the pause card up: the scene stops, she stands still and the mouse is free, until Resume.</summary>
+    public void OpenPause()
+    {
+        if (!CanPause)
+        {
+            return;
+        }
+
+        var walking = Player.InputEnabled;
+        Player.InputEnabled = false;
+        Pause = new PauseCard();
+        Pause.Resumed += () =>
+        {
+            Pause = null;
+            Player.InputEnabled = walking;
+            Input.MouseMode = Input.MouseModeEnum.Captured;
+        };
+        _hud.AddChild(Pause);
     }
 
     /// <summary>Keeps a beat she heard in full in the run's prologue memory.</summary>

@@ -537,6 +537,7 @@ public sealed class InvestigationSession : IDisposable
                     accusedId,
                     explanation,
                     names,
+                    Locale,
                     linked.Token);
             }
             catch (Exception exception) when (exception is CaseGenerationException or ChatModelException)
@@ -606,6 +607,24 @@ public sealed class InvestigationSession : IDisposable
         actorId == PlayerId ? _case.InvestigatorName
         : _agents.TryGetValue(actorId, out var agent) ? agent.Profile.Name
         : actorId;
+
+    /// <summary>
+    /// The evidence found so far as the agents read it, in the order found: each piece in British English, with whom
+    /// it points at or whose evidence it explains away. Only what is on the board: never a piece still to be found.
+    /// </summary>
+    internal IReadOnlyList<string> FoundEvidenceLines()
+    {
+        var pieces = _template.Evidence[_case.KillerId];
+        return _evidence.Found.Select(entry =>
+        {
+            var piece = pieces.First(p => p.Id == entry.EvidenceId);
+            var body = _compiled.Text.Resolve(piece.TextKey, InvestigationAgentWorld.ReadingLocale);
+            var cleared = piece.Clears is { } id ? pieces.FirstOrDefault(p => p.Id == id)?.Implicates : null;
+            return piece.Implicates is { } who ? $"{body} (points at {DisplayName(who)})"
+                : cleared is not null ? $"{body} (explains away the evidence against {DisplayName(cleared)})"
+                : body;
+        }).ToList().AsReadOnly();
+    }
 
     internal StaticNpcDef? StaticDefinition(string npcId) =>
         _statics.TryGetValue(npcId, out var npc) ? npc.Definition : null;

@@ -14,8 +14,9 @@ namespace Concessionaire.Core.Investigation;
 /// <summary>
 /// What an investigation agent perceives. An agent in the player's conversation sees its members, the player and the
 /// menus of the static NPCs there; any other agent is alone. Agents read authored and generated text in British
-/// English (generated text stays in the case locale) and speak in the session's locale. <see cref="UnlockedSecrets"/>
-/// grows as the player earns evidence, such as the killer's secret once the chain is complete.
+/// English (generated text stays in the case locale) and speak in the session's locale. Each sees the evidence the
+/// player has found so far, and no more. <see cref="UnlockedSecrets"/> grows as the player earns evidence, such as the
+/// killer's secret once the chain is complete.
 /// </summary>
 public sealed class InvestigationAgentWorld : IAgentWorldView
 {
@@ -81,7 +82,10 @@ public sealed class InvestigationAgentWorld : IAgentWorldView
             [],
             [],
             new HashSet<string>(_unlocked, StringComparer.Ordinal),
-            []);
+            [])
+        {
+            FoundEvidence = _session.FoundEvidenceLines(),
+        };
     }
 
     public string? BeatText(string beatId, string locale) => null;

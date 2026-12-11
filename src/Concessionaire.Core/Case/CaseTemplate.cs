@@ -31,4 +31,11 @@ public sealed record CaseTemplate(
 {
     /// <summary>Found at the crime scene in every run, before any puzzle; none when the template lists none.</summary>
     public IReadOnlyList<EvidencePiece> SceneEvidence { get; init; } = [];
+
+    /// <summary>
+    /// Maps an agent id to short phrases of their confession, by locale (en_GB, ar_EG, fr). The leak guard blocks
+    /// every one of them, in every locale, while the killer's secret is locked.
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, IReadOnlyList<string>>> KillerSecretPhrases { get; init; } =
+        new Dictionary<string, IReadOnlyDictionary<string, IReadOnlyList<string>>>();
 }
