@@ -160,3 +160,42 @@ ui.talk.silence,(says nothing),(ساكت),(ne dit rien)
 ui.talk.rejected,They are not listening just now. Wait a moment and try again.,مش سامعك دلوقتي. استنّى شوية وجرّب تاني.,"On ne vous écoute pas pour l’instant. Patientez un peu, puis réessayez."
 ui.talk.leave,Leave,امشي,Partir
 ui.talk.unanswered,(you left before they answered),(مشيت قبل ما الرد ييجي),(la réponse n’est pas venue avant votre départ)
+ui.key.tab,Tab,Tab,Tab
+ui.hint.board,Evidence board,لوحة الأدلة,Tableau des indices
+ui.board.title,Evidence board,لوحة الأدلة,Le tableau des indices
+ui.board.other,Other,أدلة تانية,Autres
+ui.board.empty,Nothing pinned yet.,لسّه مافيش حاجة متعلّقة.,Rien d’épinglé pour l’instant.
+ui.board.none_found,Solve the puzzles in the house to find evidence.,حلّ الألغاز اللي في البيت عشان تلاقي أدلة.,Résolvez les énigmes de la maison pour trouver des indices.
+ui.board.slot,"Puzzle {0}, {1}",اللغز {0}، {1},"Énigme {0}, {1}"
+ui.board.cleared,Explained away,ليها تفسير,Expliqué
+ui.board.accuse,Accuse…,اتّهم…,Accuser…
+ui.room.grand_hall,grand hall,الصالة الكبيرة,grand salon
+ui.room.library,library,المكتبة,bibliothèque
+ui.room.office,office,المكتب,bureau
+ui.room.upper_landing,upper landing,بسطة السلم فوق,palier de l’étage
+ui.accuse.title,The accusation,الاتهام,L’accusation
+ui.accuse.who,Who killed them?,مين اللي قتلهم؟,Qui les a tués ?
+ui.accuse.explain,How does the evidence connect?,الأدلة بتوصل لبعض إزاي؟,Comment les indices se tiennent-ils ?
+ui.accuse.placeholder,Name the evidence and say what it proves…,اذكر الأدلة وقول بتثبت إيه…,Citez les indices et dites ce qu’ils prouvent…
+ui.accuse.not_yet,Not yet,مش دلوقتي,Pas encore
+ui.accuse.next,Accuse,اتّهم,Accuser
+ui.accuse.pick,Choose a suspect first.,اختار متّهم الأول.,Choisissez d’abord un suspect.
+ui.accuse.blank,Explain how the evidence connects first.,اشرح الأول الأدلة بتوصل لبعض إزاي.,Expliquez d’abord comment les indices se tiennent.
+ui.accuse.you_accuse,You accuse {0}.,إنت بتتّهم {0}.,Vous accusez {0}.
+ui.accuse.once,You can only accuse once.,مسموح لك تتّهم مرة واحدة بس.,Vous ne pouvez accuser qu’une seule fois.
+ui.accuse.confirm,Make the accusation,قدّم الاتهام,Porter l’accusation
+ui.accuse.back,Go back,ارجع,Revenir
+ui.accuse.thinking,Weighing the accusation…,بنوزن الاتهام…,Examen de l’accusation…
+ui.accuse.judge_failed,The accusation could not be weighed. It has not been used: try again.,ماقدرناش نوزن الاتهام. ماتحسبش عليك: جرّب تاني.,L’accusation n’a pas pu être examinée. Elle ne compte pas : réessayez.
+ui.accuse.retry,Try again,جرّب تاني,Réessayer
+ui.debrief.tag,The verdict,الحكم,Le verdict
+ui.debrief.solved,Case solved,القضية اتحلّت,Affaire résolue
+ui.debrief.wrong,Case closed wrongly,القضية اتقفلت غلط,Affaire classée à tort
+ui.debrief.accused,You accused {0}.,إنت اتّهمت {0}.,Vous avez accusé {0}.
+ui.debrief.truth,The truth,الحقيقة,La vérité
+ui.debrief.killer,The killer was {0}.,القاتل كان {0}.,Le coupable était {0}.
+ui.debrief.chain,The evidence that proves it,الأدلة اللي بتثبت ده,Les preuves
+ui.debrief.not_found,You did not find this,مالقيتهاش,Vous ne l’avez pas trouvée
+ui.debrief.confession,The confession,الاعتراف,Les aveux
+ui.debrief.learned,What you learned,اللي اتعلّمته,Ce que vous avez appris
+ui.debrief.unsolved,Left unsolved,ماتحلّش,Non résolue

@@ -180,7 +180,7 @@ public partial class PrologueEndCard : Control
     /// Lamp-black laid on from the reading start and thinning across the frame, with a little
     /// weight top and bottom, like the dark ground a poster painter leaves for the lettering.
     /// </summary>
-    private static Control Grade(bool rtl)
+    internal static Control Grade(bool rtl)
     {
         var black = UiTheme.Palette("scrim");
         Color At(float alpha) => new(black.R, black.G, black.B, alpha);

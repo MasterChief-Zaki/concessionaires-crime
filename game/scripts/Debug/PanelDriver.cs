@@ -17,9 +17,14 @@ namespace Concessionaire.Game.Debug;
 /// <item><c>--open=talk:nawal</c> starts a conversation; <c>--ask=0,1</c> asks the menu's
 /// questions by position; <c>--say="first|second"</c> says each line, waiting for each reply
 /// but the last; <c>--reopen</c> leaves the conversation straight after and comes back.</item>
+/// <item><c>--open=board</c> puts the evidence board up; <c>--open=accuse:samir</c> goes on from
+/// the board to the accusation, chooses the suspect and writes <c>--explain="…"</c>;
+/// <c>--step=confirm</c> stops at the confirm step, <c>--step=make</c> makes the accusation.
+/// Either may first solve puzzles with <c>--solve=slot1,slot4</c> (on a <c>--case=</c> run every
+/// answer is judged correct).</item>
 /// </list>
-/// Pair with <c>--model-delay=SECONDS</c> on a <c>--case=</c> run to catch the waiting states, or
-/// <c>--model-fail</c> to have every puzzle verdict fail.
+/// Pair with <c>--model-delay=SECONDS</c> on a <c>--case=</c> run to catch the waiting states,
+/// <c>--model-fail</c> to have every puzzle verdict fail, or <c>--accuse-fail</c> every accusation's.
 /// </summary>
 public partial class PanelDriver : Node
 {
@@ -52,13 +57,20 @@ public partial class PanelDriver : Node
         await Wait(1.5);
         var open = Arg("open") ?? string.Empty;
         var parts = open.Split(':', 2);
-        if (parts.Length != 2)
+
+        GD.Print($"[panel-driver] {open}");
+        if (open == "board" || parts[0] == "accuse")
         {
-            GD.PushError($"[panel-driver] --open={open}: expected puzzle:SLOT or talk:NPC.");
+            await DriveBoard(Split(Arg("solve")?.Replace(',', '|')), parts.Length == 2 ? parts[1] : null, Arg("explain") ?? string.Empty, Arg("step"));
             return;
         }
 
-        GD.Print($"[panel-driver] {open}");
+        if (parts.Length != 2)
+        {
+            GD.PushError($"[panel-driver] --open={open}: expected puzzle:SLOT, talk:NPC, board or accuse:SUSPECT.");
+            return;
+        }
+
         if (parts[0] == "puzzle")
         {
             PuzzlePanel.DebugHoldSolved = Flag("hold");
@@ -97,6 +109,36 @@ public partial class PanelDriver : Node
             {
                 await Until(() => !desk.IsJudging(slotId));
             }
+        }
+    }
+
+    private async Task DriveBoard(string[] solve, string? suspect, string explanation, string? step)
+    {
+        var desk = _scene.Desk!;
+        foreach (var slotId in solve)
+        {
+            var result = await desk.SubmitAsync(slotId, "[debug] solved by the panel driver");
+            GD.Print($"[panel-driver] solved {slotId}: {result?.Status} {result?.Verdict?.Kind}");
+        }
+
+        _scene.OpenBoard();
+        GD.Print($"[panel-driver] board up: {_scene.Board.IsOpen}");
+        if (suspect is null)
+        {
+            return;
+        }
+
+        await Wait(0.8);
+        _scene.Board.EmitAccuse();
+        var panel = _scene.AccusationPanel;
+        await Wait(0.6);
+        panel.DebugChoose(suspect, explanation);
+        GD.Print($"[panel-driver] chose {suspect}");
+        if (step is "confirm" or "make")
+        {
+            await Wait(0.6);
+            panel.DebugConfirm(make: step == "make");
+            GD.Print($"[panel-driver] {(step == "make" ? "made the accusation" : "at the confirm step")}");
         }
     }
 

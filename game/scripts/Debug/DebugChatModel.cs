@@ -27,6 +27,9 @@ public sealed class DebugChatModel : IChatModel
     /// <summary>Every puzzle verdict fails as a model error would (<c>--model-fail</c>), to show the judge-failed state.</summary>
     public bool FailVerdicts { get; init; }
 
+    /// <summary>Every accusation's verdict fails as a model error would (<c>--accuse-fail</c>), to show the retry.</summary>
+    public bool FailAccusations { get; init; }
+
     public async Task<ChatResult> CompleteAsync(ChatRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -53,6 +56,11 @@ public sealed class DebugChatModel : IChatModel
 
         if (request.Tools.Any(t => t.Name == AccusationTool))
         {
+            if (FailAccusations)
+            {
+                throw new ChatModelException("[PLACEHOLDER debug judge failure]");
+            }
+
             return Call(AccusationTool, new { reasoningSound = true, feedback = "[PLACEHOLDER debug verdict]" });
         }
 

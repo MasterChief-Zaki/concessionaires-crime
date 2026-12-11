@@ -46,6 +46,10 @@ public partial class InvestigationScene : Node3D
     private Control _tags = null!;
     private PuzzlePanel _puzzle = null!;
     private ConversationPanel _talk = null!;
+    private EvidenceBoard _board = null!;
+    private AccusationPanel _accuse = null!;
+    private Control _boardHint = null!;
+    private CaseTemplate? _template;
 
     public static InvestigationScene? Current { get; private set; }
 
@@ -63,8 +67,12 @@ public partial class InvestigationScene : Node3D
 
     public ConversationPanel ConversationPanel => _talk;
 
+    public EvidenceBoard Board => _board;
+
+    public AccusationPanel AccusationPanel => _accuse;
+
     /// <summary>Whether a panel is up, with the walker paused under it.</summary>
-    public bool PanelOpen => _puzzle.OpenSlot is not null || _talk.OpenNpc is not null;
+    public bool PanelOpen => _puzzle.OpenSlot is not null || _talk.OpenNpc is not null || _board.IsOpen || _accuse.IsOpen;
 
     /// <summary>The puzzle props, by slot id.</summary>
     public IReadOnlyDictionary<string, PuzzleProp> Props => _props;
@@ -104,6 +112,7 @@ public partial class InvestigationScene : Node3D
             return;
         }
 
+        _template = template;
         SpawnPlayer();
         PlaceProps(template);
         PlaceNpcs(template, cases);
@@ -119,6 +128,18 @@ public partial class InvestigationScene : Node3D
     }
 
     public override void _Process(double delta) => Session?.Update(delta);
+
+    /// <summary>Tab (or the pad's Back) puts the evidence board up, unless another panel is open.</summary>
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        var tab = @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Tab }
+            || @event is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Back };
+        if (tab && Session is not null && !PanelOpen && !SceneFader.Instance.IsBusy)
+        {
+            GetViewport().SetInputAsHandled();
+            OpenBoard();
+        }
+    }
 
     private static string ReadText(string path)
     {
@@ -196,7 +217,8 @@ public partial class InvestigationScene : Node3D
                 ? TimeSpan.FromSeconds(seconds)
                 : TimeSpan.Zero;
             var fail = OS.GetCmdlineUserArgs().Contains("--model-fail");
-            return new DebugChatModel { Delay = delay, FailVerdicts = fail };
+            var failAccusations = OS.GetCmdlineUserArgs().Contains("--accuse-fail");
+            return new DebugChatModel { Delay = delay, FailVerdicts = fail, FailAccusations = failAccusations };
         }
 
         var (network, description) = AgentModels.CreateNetwork();
@@ -290,16 +312,70 @@ public partial class InvestigationScene : Node3D
         hud.AddChild(_puzzle);
         _talk = GD.Load<PackedScene>(ConversationPanel.ScenePath).Instantiate<ConversationPanel>();
         hud.AddChild(_talk);
+        _board = GD.Load<PackedScene>(EvidenceBoard.ScenePath).Instantiate<EvidenceBoard>();
+        hud.AddChild(_board);
+        _accuse = GD.Load<PackedScene>(AccusationPanel.ScenePath).Instantiate<AccusationPanel>();
+        hud.AddChild(_accuse);
         _puzzle.Closed += () => SetPanelOpen(false);
         _talk.Closed += () => SetPanelOpen(false);
+        _board.Closed += () => SetPanelOpen(false);
+        _board.AccuseRequested += OpenAccusation;
+        _accuse.Closed += () =>
+        {
+            // Not yet: back to the board, as it was.
+            _board.Open();
+        };
+        _accuse.Judged += EndCase;
+        _boardHint = BoardHint();
+        hud.AddChild(_boardHint);
+    }
+
+    /// <summary>"Tab  Evidence board", small in the bottom corner while walking, in the menu's hint style.</summary>
+    private static Control BoardHint()
+    {
+        var pair = new HBoxContainer { Name = "BoardHint", MouseFilter = Control.MouseFilterEnum.Ignore };
+        pair.AddThemeConstantOverride("separation", 10);
+        pair.AnchorLeft = pair.AnchorRight = 1f;
+        pair.AnchorTop = pair.AnchorBottom = 1f;
+        pair.GrowHorizontal = Control.GrowDirection.Begin;
+        pair.GrowVertical = Control.GrowDirection.Begin;
+        pair.OffsetLeft = pair.OffsetRight = -90f;
+        pair.OffsetTop = pair.OffsetBottom = -50f;
+        pair.AddChild(new Label
+        {
+            // Key names stay Latin, in capitals, as the menu's hint bar sets them.
+            Text = TranslationServer.Translate("ui.key.tab").ToString().ToUpperInvariant(),
+            AutoTranslateMode = Node.AutoTranslateModeEnum.Disabled,
+            ThemeTypeVariation = "HintKey",
+            VerticalAlignment = VerticalAlignment.Center,
+            SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
+            TextDirection = Control.TextDirection.Ltr,
+        });
+        pair.AddChild(new Label
+        {
+            Text = "ui.hint.board",
+            ThemeTypeVariation = "HintLabel",
+            VerticalAlignment = VerticalAlignment.Center,
+            SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
+        });
+        return pair;
     }
 
     private void AttachPanels()
     {
         Desk = new PuzzleDesk(Session!);
         _puzzle.Attach(Session!, Desk);
-        _talk.Attach(Session!, id => _npcs.TryGetValue(id, out var npc) ? npc.DisplayName : InvestigationCast.NameKey(id));
+        _talk.Attach(Session!, NameOf);
+        _board.Attach(Session!, NameOf);
+        _accuse.Attach(Session!, NameOf);
+        if (SettingsService.Instance.CurrentLocale.IsRightToLeft)
+        {
+            _boardHint.LayoutDirection = Control.LayoutDirectionEnum.Rtl;
+        }
     }
+
+    /// <summary>A person's name: text in the player's language for the tutorial, else a translation key.</summary>
+    private string NameOf(string id) => _npcs.TryGetValue(id, out var npc) ? npc.DisplayName : InvestigationCast.NameKey(id);
 
     /// <summary>
     /// A panel is up: the walker stands still and lets go of the mouse, and the name tags and the
@@ -311,6 +387,45 @@ public partial class InvestigationScene : Node3D
         Input.MouseMode = open ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
         _tags.Visible = !open;
         Prompt.Visible = !open;
+        _boardHint.Visible = !open;
+    }
+
+    /// <summary>Puts the evidence board up, as Tab does.</summary>
+    public void OpenBoard()
+    {
+        if (Session is null || PanelOpen)
+        {
+            return;
+        }
+
+        SetPanelOpen(true);
+        _board.Open();
+    }
+
+    /// <summary>The board makes way for the accusation.</summary>
+    private void OpenAccusation()
+    {
+        if (Session is not { AccusationMade: false })
+        {
+            return;
+        }
+
+        _board.Close(quiet: true);
+        _accuse.Open();
+    }
+
+    /// <summary>The accusation is judged: the case is over, and the debrief takes the stage.</summary>
+    private void EndCase(DebriefData debrief)
+    {
+        if (Session is not { } session || CaseGenerationService.Instance.ActiveCase is not { } c)
+        {
+            return;
+        }
+
+        var names = session.Suspects.ToDictionary(id => id, NameOf, StringComparer.Ordinal);
+        var found = session.Evidence.Select(e => e.EvidenceId).ToHashSet(StringComparer.Ordinal);
+        DebriefScreen.Pending = new DebriefView(debrief, names, found, _template!.Slots, c.Topic);
+        SceneFader.Instance.ChangeScene(DebriefScreen.ScenePath);
     }
 
     /// <summary>Picks up a puzzle, as examining its prop does.</summary>
