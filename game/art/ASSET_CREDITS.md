@@ -42,9 +42,9 @@ window-light projector) is drawn by that script.
 | Marble 01 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/marble_01 | Pale marble |
 | Painted Plaster Wall | Amal Kumar | CC0 1.0 | https://polyhaven.com/a/painted_plaster_wall | Plaster vaults, ribs and office walls; its normal map also gives the damask walls their surface |
 | Worn Cracked Plaster | Amal Kumar | CC0 1.0 | https://polyhaven.com/a/worn_cracked_plaster | Faint paint craze and relief of the service lobby's older plaster (its colour is not used) |
-| Marble 009 | Lennart Demes (ambientCG) | CC0 1.0 | https://ambientcg.com/a/Marble009 | Green-black marble: hall pilasters, stair cheeks, library hearth |
-| Metal 048 B | Lennart Demes (ambientCG) | CC0 1.0 | https://ambientcg.com/a/Metal048B | Worn brass (regraded from gold): rails, fenders, lamp fittings and handles |
-| Terrazzo 008 | Lennart Demes (ambientCG) | CC0 1.0 | https://ambientcg.com/a/Terrazzo008 | Service lobby floor |
+| Marble 009 | ambientCG | CC0 1.0 | https://ambientcg.com/a/Marble009 | Green-black marble: hall pilasters, stair cheeks, library hearth |
+| Metal 048 B | ambientCG | CC0 1.0 | https://ambientcg.com/a/Metal048B | Worn brass (regraded from gold): rails, fenders, display-case frames and handles |
+| Terrazzo 008 | ambientCG | CC0 1.0 | https://ambientcg.com/a/Terrazzo008 | Service lobby floor |
 | Fabric Leather 02 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/fabric_leather_02 | Leather chairs and desk tops |
 | Dark Wood (as above) | Dimitrios Savva, Dario Barresi, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/dark_wood | Room joinery, warm walnut and mashrabiya finishes |
 
