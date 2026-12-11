@@ -45,12 +45,14 @@ public sealed record ChatMessage(
 
 /// <summary>
 /// One model step. <see cref="Turn"/> is a structured view of the same state for offline
-/// models; network clients ignore it.
+/// models; network clients ignore it. <see cref="RequiredTool"/> names a tool the model must
+/// call, which a client may force when the provider supports it.
 /// </summary>
 public sealed record ChatRequest(
     IReadOnlyList<ChatMessage> Messages,
     IReadOnlyList<ToolDefinition> Tools,
-    AgentTurnContext? Turn = null);
+    AgentTurnContext? Turn = null,
+    string? RequiredTool = null);
 
 public enum StopReason
 {

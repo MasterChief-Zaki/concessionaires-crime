@@ -276,6 +276,50 @@ public class OpenAiCompatibleChatModelTests
         Assert.Null(OpenAiCompatibleChatModel.ParseResponse(withoutCost).Usage.CostUsd);
     }
 
+    [Fact]
+    public void ForcesTheNamedToolWhenRequired()
+    {
+        var request = new ChatRequest([ChatMessage.User("test")], [SubmitIdeas], RequiredTool: "submit_ideas");
+
+        using var d = JsonDocument.Parse(OpenAiCompatibleChatModel.BuildRequestJson(request, OpenRouter));
+
+        var choice = d.RootElement.GetProperty("tool_choice");
+        Assert.Equal("function", choice.GetProperty("type").GetString());
+        Assert.Equal("submit_ideas", choice.GetProperty("function").GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public void FallsBackToAutoWhenForcingIsOff()
+    {
+        var request = new ChatRequest([ChatMessage.User("test")], [SubmitIdeas], RequiredTool: "submit_ideas");
+
+        using var d = JsonDocument.Parse(OpenAiCompatibleChatModel.BuildRequestJson(request, OpenRouter with { ForceToolChoice = false }));
+
+        Assert.Equal("auto", d.RootElement.GetProperty("tool_choice").GetString());
+    }
+
+    [Fact]
+    public void IgnoresARequiredToolThatIsNotOffered()
+    {
+        var request = new ChatRequest([ChatMessage.User("test")], [SubmitIdeas], RequiredTool: "other_tool");
+
+        using var d = JsonDocument.Parse(OpenAiCompatibleChatModel.BuildRequestJson(request, OpenRouter));
+
+        Assert.Equal("auto", d.RootElement.GetProperty("tool_choice").GetString());
+    }
+
+    [Fact]
+    public void GenericOptionsKeepAutoToolChoice()
+    {
+        var request = new ChatRequest([ChatMessage.User("test")], [SubmitIdeas], RequiredTool: "submit_ideas");
+
+        using var d = JsonDocument.Parse(OpenAiCompatibleChatModel.BuildRequestJson(request, LlmOptions.Load("""{"model":"m"}""", _ => null)));
+
+        Assert.Equal("auto", d.RootElement.GetProperty("tool_choice").GetString());
+    }
+
+    private static readonly ToolDefinition SubmitIdeas = new("submit_ideas", "Submit ideas.", """{"type":"object"}""");
+
     private static readonly LlmOptions OpenRouter = LlmOptions.Load("""{"provider":"openrouter","model":"a"}""", _ => null);
 
     private const string ToolCallResponse = """

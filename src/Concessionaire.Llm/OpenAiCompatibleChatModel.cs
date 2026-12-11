@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -132,7 +133,19 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
                 }
 
                 w.WriteEndArray();
-                w.WriteString("tool_choice", "auto");
+                if (options.ForceToolChoice && request.RequiredTool is { } required && request.Tools.Any(t => t.Name == required))
+                {
+                    w.WriteStartObject("tool_choice");
+                    w.WriteString("type", "function");
+                    w.WriteStartObject("function");
+                    w.WriteString("name", required);
+                    w.WriteEndObject();
+                    w.WriteEndObject();
+                }
+                else
+                {
+                    w.WriteString("tool_choice", "auto");
+                }
             }
 
             w.WriteNumber("max_tokens", options.MaxTokens);

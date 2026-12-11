@@ -9,8 +9,12 @@ namespace Concessionaire.Core.Case;
 
 public static class StructuredCall
 {
+    /// <summary>The repair problem sent when a reply stopped at the token limit.</summary>
+    public const string CutOffProblem =
+        "Your reply was cut off at the length limit. Keep every text field shorter and call the tool again.";
+
     /// <summary>
-    /// Offers exactly one tool and asks the model to call it. The arguments are parsed and validated; on failure the
+    /// Offers exactly one tool and requires the model to call it. The arguments are parsed and validated; on failure the
     /// assistant message and the problems go back to the model, at most <paramref name="maxRepairs"/> times.
     /// </summary>
     public static async Task<T> CallAsync<T>(
@@ -35,7 +39,7 @@ public static class StructuredCall
         for (var attempt = 0; attempt <= maxRepairs; attempt++)
         {
             ct.ThrowIfCancellationRequested();
-            var result = await model.CompleteAsync(new ChatRequest(messages.ToArray(), tools), ct).ConfigureAwait(false);
+            var result = await model.CompleteAsync(new ChatRequest(messages.ToArray(), tools, RequiredTool: tool.Name), ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
 
             var call = result.ToolCalls.FirstOrDefault(c => c.Name == tool.Name);
@@ -50,6 +54,11 @@ public static class StructuredCall
                 {
                     return value!;
                 }
+            }
+
+            if (result.StopReason == StopReason.Length)
+            {
+                problems = new[] { CutOffProblem };
             }
 
             if (attempt == maxRepairs)
