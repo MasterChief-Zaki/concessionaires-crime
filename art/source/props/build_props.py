@@ -766,12 +766,12 @@ def serving_trolley():
 
 
 # ================================================================== wall decor
-def frame_ring(part: K.Part, ow: float, oh: float, prof, m: str) -> None:
-    """Mitred moulding round a rectangle in the XZ plane, profile [(inset, depth), ...] from the
-    outer edge in; depth is towards -Y (out of the wall)."""
+def frame_ring(part: K.Part, ow: float, oh: float, prof, m: str, z0: float = 0.0) -> None:
+    """Mitred moulding round a rectangle in the XZ plane, from z0 up, profile [(inset, depth), ...]
+    from the outer edge in; depth is towards -Y (out of the wall)."""
     def ring(i, d):
-        return [Vector((-ow / 2 + i, -d, i)), Vector((ow / 2 - i, -d, i)), Vector((ow / 2 - i, -d, oh - i)),
-                Vector((-ow / 2 + i, -d, oh - i))]
+        return [Vector((-ow / 2 + i, -d, z0 + i)), Vector((ow / 2 - i, -d, z0 + i)), Vector((ow / 2 - i, -d, z0 + oh - i)),
+                Vector((-ow / 2 + i, -d, z0 + oh - i))]
     rings = [ring(i, d) for i, d in prof]
     part.add(K.loft(rings, cap_bottom=False, cap_top=False, uv_scale=0.15), m)
 
@@ -786,7 +786,7 @@ def gilded_frame(name: str, cw: float, ch: float, canvas: str):
     frame_ring(p, ow, oh, prof, "M_Gilt")
     p.add(K.quad([(-ow / 2, 0, 0), (-ow / 2, 0, oh), (ow / 2, 0, oh), (ow / 2, 0, 0)]), "M_WoodDark")
     # Linen slip between moulding and canvas.
-    frame_ring(p, cw + 0.004, ch + 0.004, [(0.0, 0.012), (0.0, 0.016), (0.012, 0.014)], "M_Slip")
+    frame_ring(p, cw + 0.004, ch + 0.004, [(0.0, 0.012), (0.0, 0.016), (0.012, 0.014)], "M_Slip", z0=K.LIFT)
     p.add(K.quad([(-cw / 2 + 0.01, -0.0135, mw + 0.01), (cw / 2 - 0.01, -0.0135, mw + 0.01),
                   (cw / 2 - 0.01, -0.0135, mw + ch - 0.01), (-cw / 2 + 0.01, -0.0135, mw + ch - 0.01)]), canvas)
     # Cast ornaments: rosettes in the corners, a cartouche at the top.
