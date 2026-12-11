@@ -31,6 +31,9 @@ namespace Concessionaire.Game.Debug;
 /// <c>--demo=SEGMENT</c> (debug builds only) applies the same run-only settings and hands the run to the
 /// <see cref="DemoReelDriver"/>, which plays one segment of the demo reel at a human pace for recording.
 /// </para>
+/// <para>
+/// Any of these runs also gets a <see cref="DriveMouseGuard"/>, which keeps the real mouse out of it.
+/// </para>
 /// </summary>
 public partial class ScreenshotRunner : Node
 {
@@ -45,6 +48,9 @@ public partial class ScreenshotRunner : Node
             QueueFree();
             return;
         }
+
+        // Whoever is at the PC keeps their mouse: it must not hover, click or look in the run.
+        GetTree().Root.CallDeferred(Node.MethodName.AddChild, new DriveMouseGuard());
 
         var settings = SettingsService.Instance;
         settings.PersistChanges = false;
