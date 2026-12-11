@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Concessionaire.Llm;
@@ -50,4 +51,42 @@ public static class OpenRouterPreset
 
     /// <summary>Routing privacy for the preset: providers that may train on prompts are excluded.</summary>
     public const string DataCollection = "deny";
+
+    /// <summary>The model every role uses when nothing else is configured: the budget model.</summary>
+    public const string DefaultModel = "openai/gpt-6-luna";
+
+    /// <summary>The fallback tried when <see cref="DefaultModel"/> fails.</summary>
+    public const string DefaultFallbackModel = "anthropic/claude-haiku-5.5";
+
+    /// <summary>
+    /// The built-in settings, the same as <c>llm.openrouter.example.json</c>: every role on the budget model,
+    /// so a key from Connect or a paste alone starts Campaign.
+    /// </summary>
+    public static LlmOptions Defaults() => LlmOptions.Load(
+        $$"""
+        {
+          "provider": "openrouter",
+          "model": "{{DefaultModel}}",
+          "fallbackModels": ["{{DefaultFallbackModel}}"],
+          "timeoutSeconds": 30,
+          "maxTokens": 800,
+          "roles": {
+            "generation": { "maxTokens": 16000, "timeoutSeconds": 180 },
+            "judge": { "maxTokens": 1500, "timeoutSeconds": 40 },
+            "probe": { "reasoningEffort": "minimal", "timeoutSeconds": 30, "maxTokens": 16 }
+          },
+          "openRouter": { "dataCollection": "{{DataCollection}}" }
+        }
+        """,
+        _ => null);
+
+    /// <summary>
+    /// The options to use when there is no <c>llm.json</c>: the built-in <see cref="Defaults"/> when
+    /// <paramref name="environmentOptions"/> names no model and a key is available, otherwise those options.
+    /// </summary>
+    public static LlmOptions WhenNoFile(LlmOptions environmentOptions, bool hasKey)
+    {
+        ArgumentNullException.ThrowIfNull(environmentOptions);
+        return hasKey && !environmentOptions.IsConfigured ? Defaults() : environmentOptions;
+    }
 }

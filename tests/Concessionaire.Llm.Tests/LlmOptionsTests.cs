@@ -248,6 +248,49 @@ public class LlmOptionsTests
         throw new DirectoryNotFoundException("src/Concessionaire.Llm was not found above the test output.");
     }
 
+    [Fact]
+    public void DefaultsMatchTheShippedTemplate()
+    {
+        var template = LoadTemplate("llm.openrouter.example.json");
+        var defaults = OpenRouterPreset.Defaults();
+
+        Assert.Equal((template.BaseUrl, template.ApiKeyEnv, template.DataCollection), (defaults.BaseUrl, defaults.ApiKeyEnv, defaults.DataCollection));
+        Assert.Equal((template.RequireParameters, template.ForceToolChoice, template.SendAttribution), (defaults.RequireParameters, defaults.ForceToolChoice, defaults.SendAttribution));
+        Assert.Equal(template.Temperature, defaults.Temperature);
+        foreach (var role in Enum.GetValues<LlmRole>())
+        {
+            var (expected, actual) = (template.ForRole(role), defaults.ForRole(role));
+            Assert.Equal((expected.Model, expected.MaxTokens, expected.Timeout, expected.ReasoningEffort), (actual.Model, actual.MaxTokens, actual.Timeout, actual.ReasoningEffort));
+            Assert.Equal(expected.FallbackModels, actual.FallbackModels);
+        }
+    }
+
+    [Fact]
+    public void DefaultsAreConfiguredAndOpenRouter()
+    {
+        var defaults = OpenRouterPreset.Defaults();
+
+        Assert.True(defaults.IsConfigured);
+        Assert.True(defaults.IsOpenRouter);
+        Assert.Equal("openai/gpt-6-luna", defaults.Model);
+        Assert.All(Enum.GetValues<LlmRole>(), role => Assert.Equal("openai/gpt-6-luna", defaults.ForRole(role).Model));
+        defaults.Validate();
+    }
+
+    [Theory]
+    [InlineData(false, true, false)]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, false)]
+    public void WithNoFileTheDefaultsApplyOnlyToAnUnconfiguredKeyedSetup(bool hasKey, bool environmentUnconfigured, bool expectDefaults)
+    {
+        var environment = environmentUnconfigured ? new LlmOptions() : new LlmOptions { Model = "local-model" };
+
+        var chosen = OpenRouterPreset.WhenNoFile(environment, hasKey);
+
+        Assert.Equal(expectDefaults, chosen.IsOpenRouter);
+        Assert.Equal(expectDefaults ? "openai/gpt-6-luna" : environment.Model, chosen.Model);
+    }
+
     [Theory]
     [InlineData("""{"reasoningEffort":"loud"}""")]
     [InlineData("""{"fallbackModels":[""]}""")]

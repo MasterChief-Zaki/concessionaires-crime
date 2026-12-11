@@ -12,7 +12,8 @@ namespace Concessionaire.Game.Core;
 
 /// <summary>
 /// Chooses the agents' model. A configured <c>llm.json</c> gives the network model with the
-/// offline <see cref="ScriptedChatModel"/> as its fallback; otherwise the game runs offline.
+/// offline <see cref="ScriptedChatModel"/> as its fallback. With no <c>llm.json</c> but an OpenRouter key,
+/// the built-in budget model (<see cref="OpenRouterPreset.Defaults"/>) is used; with neither, the game runs offline.
 /// Case generation and the model check use <see cref="CreateNetwork"/>, which has no fallback. Each
 /// use names its <see cref="LlmRole"/>, whose overrides in <c>llm.json</c> apply. An OpenRouter model
 /// sends the key <see cref="PlayerKeys"/> resolves; with none, there is no model.
@@ -62,7 +63,8 @@ public static class AgentModels
 
     /// <summary>
     /// The options from <c>llm.json</c> and the <c>CONCESSIONAIRE_LLM_*</c> environment, or null (with a
-    /// warning) when the file is invalid. With no file, the environment's options, which may name no model.
+    /// warning) when the file is invalid. With no file, the built-in OpenRouter budget model when a key is
+    /// available, otherwise the environment's options, which may name no model.
     /// </summary>
     public static LlmOptions? LoadOptions() => LoadOptions(out _);
 
@@ -121,7 +123,12 @@ public static class AgentModels
         path = FindConfig();
         try
         {
-            return LlmOptions.LoadFile(path);
+            var loaded = LlmOptions.LoadFile(path);
+            // No llm.json: a key from Connect, a paste, a stored copy or the environment alone is enough,
+            // and the built-in budget model is used. A file always wins.
+            return path is null
+                ? OpenRouterPreset.WhenNoFile(loaded, PlayerKeys.Resolve(OpenRouterPreset.Defaults()) is not null)
+                : loaded;
         }
         catch (Exception exception) when (exception is FormatException or System.Text.Json.JsonException or IOException)
         {
