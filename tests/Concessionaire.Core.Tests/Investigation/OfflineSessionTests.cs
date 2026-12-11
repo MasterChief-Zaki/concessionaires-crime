@@ -99,6 +99,17 @@ public sealed class OfflineSessionTests : IDisposable
         Assert.Contains("Line 'tut.y' is missing.", table.Validate(["tut.y"]));
     }
 
+    [Fact]
+    public void Session_resolves_lines_in_the_player_locale_and_names_the_investigator()
+    {
+        var compiled = CaseCompiler.CompileOffline(_case, _template, Testimony(), Suspects(), new LocaleStrings());
+        using var session = InvestigationSession.Offline(_case, _template, compiled, new AlwaysCorrect(), new ManualClock());
+        session.Locale = "fr";
+
+        Assert.Equal("q.gamal.night@fr", session.Line("q.gamal.night"));
+        Assert.Equal(_case.InvestigatorName, session.InvestigatorName);
+    }
+
     private Dictionary<string, StaticNpcDef> Testimony() => _template.StaticNpcs.ToDictionary(
         n => n.NpcId,
         n => StaticDialogueLoader.Parse(File.ReadAllText(Path.Combine(RepoPaths.Root, "game", "content", "investigation", "npcs", n.NpcId + ".json"))));
@@ -138,5 +149,10 @@ public sealed class OfflineSessionTests : IDisposable
     private sealed class Strings : ILineText
     {
         public string Resolve(string lineId, string locale) => $"[PLACEHOLDER {lineId}]";
+    }
+
+    private sealed class LocaleStrings : ILineText
+    {
+        public string Resolve(string lineId, string locale) => $"{lineId}@{locale}";
     }
 }

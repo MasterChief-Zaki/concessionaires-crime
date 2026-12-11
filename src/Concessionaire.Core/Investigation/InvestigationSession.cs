@@ -311,6 +311,19 @@ public sealed class InvestigationSession : IDisposable
         set => _locale = Locales.Resolve(value).Code;
     }
 
+    /// <summary>The investigator's name, as the player gave it.</summary>
+    public string InvestigatorName => _case.InvestigatorName;
+
+    /// <summary>
+    /// The text of a static line (a menu question or an answer) in the player's <see cref="Locale"/>; a generated line
+    /// keeps the case locale.
+    /// </summary>
+    public string Line(string lineId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(lineId);
+        return _compiled.Text.Resolve(lineId, _locale);
+    }
+
     public SlotProgress Progress(string slotId) => _progress.TryGetValue(slotId, out var progress)
         ? progress
         : throw new ArgumentException($"There is no slot '{slotId}'.", nameof(slotId));
