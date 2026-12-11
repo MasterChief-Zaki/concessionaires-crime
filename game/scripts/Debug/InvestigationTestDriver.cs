@@ -40,6 +40,10 @@ namespace Concessionaire.Game.Debug;
 /// the same evidence, pins, slot progress and room. Then it damages the save (truncated, a newer version, and for a
 /// case its case file gone) and checks the card's message for each, and that New case goes on.
 /// </para>
+/// <para>
+/// The real mouse is kept out (<see cref="DriveMouseGuard"/>), and checked: a real-style mouse motion over the board's
+/// Back button must leave the focus on Accuse, and with <c>--walk-route</c> one sent while walking must not turn the view.
+/// </para>
 /// Any failed wait ends the run with one <c>[test-drive] FAILED:</c> line and a non-zero exit.
 /// </summary>
 public partial class InvestigationTestDriver : Node
@@ -215,6 +219,11 @@ public partial class InvestigationTestDriver : Node
             var walked = (Time.GetTicksMsec() - started) / 1000.0;
             var metres = here.DistanceTo(player.GlobalPosition);
             GD.Print($"[test-drive] walked to {what} in {walked:0.0}s ({metres:0.0} m as the crow flies)");
+            if (first)
+            {
+                await RealMouseCannotLook();
+            }
+
             await SolveSlot(slotId, first, stand: false);
             first = false;
 
@@ -711,6 +720,10 @@ public partial class InvestigationTestDriver : Node
         var board = _scene.Board;
         await KeyPresses.Send(this, "tab");
         await WaitFor(() => board.IsOpen, 5, "Tab did not open the evidence board");
+
+        // Someone at the PC moving the real cursor across Back must not take the focus from Accuse.
+        var back = board.FindChild("ui_common_back", recursive: true, owned: false) as Control ?? throw new DriveFailure("the board has no Back button");
+        await RealMouseOver(back);
         await Seconds(1.0);
         await Shot("board");
         Require(GetViewport().GuiGetFocusOwner()?.Name == "ui_board_accuse", $"the board's Accuse button does not have focus (focus: {GetViewport().GuiGetFocusOwner()?.Name})");
@@ -840,6 +853,59 @@ public partial class InvestigationTestDriver : Node
         }
 
         Require(reached(), $"{failure} (focus: {GetViewport().GuiGetFocusOwner()?.Name ?? "none"})");
+    }
+
+    /// <summary>
+    /// Sends a mouse motion onto the middle of <paramref name="control"/> as the OS would (unmarked, so real to the
+    /// <see cref="DriveMouseGuard"/>), and checks that it did not move the focus there.
+    /// </summary>
+    private async Task RealMouseOver(Control control)
+    {
+        var focus = FocusName();
+        var point = GetTree().Root.GetFinalTransform() * (control.GetGlobalTransformWithCanvas() * (control.Size / 2));
+        var dropped = DriveMouseGuard.Dropped;
+        Input.ParseInputEvent(new InputEventMouseMotion { Position = point, GlobalPosition = point, Relative = new Vector2(40, 12), ScreenRelative = new Vector2(40, 12) });
+        await Frames(3);
+        Require(FocusName() == focus, $"a real mouse motion over {control.Name} at {point} moved the focus from {focus} (focus: {FocusName()})");
+        Require(DriveMouseGuard.Dropped > dropped, $"the mouse guard did not see a real mouse motion over {control.Name}");
+        GD.Print($"[test-drive] a real mouse motion over {control.Name} at {point} left the focus on {focus}");
+    }
+
+    /// <summary>
+    /// While walking with the mouse captured, a real mouse motion must not turn the view, and the drive's own marked
+    /// motion still must (then it is turned back).
+    /// </summary>
+    private async Task RealMouseCannotLook()
+    {
+        var player = _scene.Player;
+        var eyes = player.Camera;
+        Require(Input.MouseMode == Input.MouseModeEnum.Captured && player.InputEnabled, "the mouse is not captured for walking");
+        static InputEventMouseMotion Motion(float x, float y) => new() { Relative = new Vector2(x, y), ScreenRelative = new Vector2(x, y) };
+        float Turned(Basis from) => (from.Inverse() * eyes.GlobalBasis).GetRotationQuaternion().GetAngle();
+
+        var before = eyes.GlobalBasis;
+        var dropped = DriveMouseGuard.Dropped;
+        Input.ParseInputEvent(Motion(240, 120));
+        await Frames(3);
+        var real = Turned(before);
+        Require(real < 1e-5f, $"a real mouse motion turned the view by {real:0.000000} rad while walking");
+        Require(DriveMouseGuard.Dropped > dropped, "the mouse guard did not see a real mouse motion while walking");
+
+        Input.ParseInputEvent(DriveMouseGuard.Mark(Motion(240, 120)));
+        await Frames(3);
+        var marked = Turned(before);
+        Require(marked > 0.01f, $"the drive's own mouse motion did not turn the view ({marked:0.000000} rad)");
+        Input.ParseInputEvent(DriveMouseGuard.Mark(Motion(-240, -120)));
+        await Frames(3);
+        GD.Print($"[test-drive] while walking a real mouse motion turned the view {real:0.000000} rad, the drive's own {marked:0.000} rad (turned back to {Turned(before):0.000000})");
+    }
+
+    private async Task Frames(int count)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
     }
 
     private DebriefScreen? Screen() =>
