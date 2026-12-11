@@ -278,17 +278,29 @@ public class LlmOptionsTests
     }
 
     [Theory]
-    [InlineData(false, true, false)]
-    [InlineData(true, true, true)]
-    [InlineData(true, false, false)]
-    public void WithNoFileTheDefaultsApplyOnlyToAnUnconfiguredKeyedSetup(bool hasKey, bool environmentUnconfigured, bool expectDefaults)
+    [InlineData(false, true, true, true)]
+    [InlineData(false, false, true, false)]
+    [InlineData(false, true, false, false)]
+    [InlineData(false, false, false, false)]
+    [InlineData(true, true, true, false)]
+    [InlineData(true, false, true, false)]
+    [InlineData(true, true, false, false)]
+    [InlineData(true, false, false, false)]
+    public void TheFileAlwaysWinsAndTheDefaultsNeedNoFileAndAKey(bool fileFound, bool hasKey, bool loadedNamesNoModel, bool expectDefaults)
     {
-        var environment = environmentUnconfigured ? new LlmOptions() : new LlmOptions { Model = "local-model" };
+        var loaded = loadedNamesNoModel ? new LlmOptions() : new LlmOptions { Model = "local-model" };
 
-        var chosen = OpenRouterPreset.WhenNoFile(environment, hasKey);
+        var chosen = OpenRouterPreset.Choose(fileFound, loaded, hasKey);
 
         Assert.Equal(expectDefaults, chosen.IsOpenRouter);
-        Assert.Equal(expectDefaults ? "openai/gpt-6-luna" : environment.Model, chosen.Model);
+        if (expectDefaults)
+        {
+            Assert.Equal("openai/gpt-6-luna", chosen.Model);
+        }
+        else
+        {
+            Assert.Same(loaded, chosen);
+        }
     }
 
     [Theory]

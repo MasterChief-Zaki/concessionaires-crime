@@ -14,6 +14,7 @@
   // Do not add "temperature" or a reasoningEffort to the top level or to other roles with the
   // default "requireParameters": true. OpenAI and Anthropic models do not list temperature, and
   // a provider that lacks a parameter you send leaves no provider (a 503 "no provider").
+  // (The probe's "minimal" below is the one exception; remove it if the check returns 503.)
   "roles": {
     // Writing the case: the longest call, at most 16000 tokens and 180 seconds.
     "generation": { "maxTokens": 16000, "timeoutSeconds": 180 },

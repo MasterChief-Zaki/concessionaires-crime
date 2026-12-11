@@ -126,9 +126,10 @@ public static class AgentModels
             var loaded = LlmOptions.LoadFile(path);
             // No llm.json: a key from Connect, a paste, a stored copy or the environment alone is enough,
             // and the built-in budget model is used. A file always wins.
-            return path is null
-                ? OpenRouterPreset.WhenNoFile(loaded, PlayerKeys.Resolve(OpenRouterPreset.Defaults()) is not null)
-                : loaded;
+            return OpenRouterPreset.Choose(
+                path is not null,
+                loaded,
+                path is null && PlayerKeys.Resolve(OpenRouterPreset.Defaults()) is not null);
         }
         catch (Exception exception) when (exception is FormatException or System.Text.Json.JsonException or IOException)
         {

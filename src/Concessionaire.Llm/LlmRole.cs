@@ -81,12 +81,13 @@ public static class OpenRouterPreset
         _ => null);
 
     /// <summary>
-    /// The options to use when there is no <c>llm.json</c>: the built-in <see cref="Defaults"/> when
-    /// <paramref name="environmentOptions"/> names no model and a key is available, otherwise those options.
+    /// The options to use: <paramref name="loaded"/> whenever an <c>llm.json</c> was found (it always wins, even
+    /// if it names no model). With no file, the built-in <see cref="Defaults"/> when <paramref name="loaded"/>
+    /// (the environment's options) names no model and a key is available, otherwise <paramref name="loaded"/>.
     /// </summary>
-    public static LlmOptions WhenNoFile(LlmOptions environmentOptions, bool hasKey)
+    public static LlmOptions Choose(bool fileFound, LlmOptions loaded, bool hasKey)
     {
-        ArgumentNullException.ThrowIfNull(environmentOptions);
-        return hasKey && !environmentOptions.IsConfigured ? Defaults() : environmentOptions;
+        ArgumentNullException.ThrowIfNull(loaded);
+        return !fileFound && hasKey && !loaded.IsConfigured ? Defaults() : loaded;
     }
 }
