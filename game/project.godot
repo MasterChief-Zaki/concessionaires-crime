@@ -25,6 +25,7 @@ Cases="*res://scripts/Core/CaseGenerationService.cs"
 Saves="*res://scripts/Core/SaveService.cs"
 Smoke="*res://scripts/Core/SmokeCheck.cs"
 DebugCapture="*res://scripts/Debug/ScreenshotRunner.cs"
+PerfOverlay="*res://scripts/Debug/PerfOverlay.cs"
 
 [display]
 
