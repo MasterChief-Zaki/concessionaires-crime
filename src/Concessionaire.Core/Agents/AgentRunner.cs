@@ -350,7 +350,8 @@ public sealed class AgentRunner : IDisposable
             : throw new ArgumentException($"Agent '{agentId}' is not registered.", nameof(agentId));
 
     private static ChatUsage Add(ChatUsage a, ChatUsage b) =>
-        new(a.PromptTokens + b.PromptTokens, a.CompletionTokens + b.CompletionTokens, a.CachedPromptTokens + b.CachedPromptTokens);
+        new(a.PromptTokens + b.PromptTokens, a.CompletionTokens + b.CompletionTokens, a.CachedPromptTokens + b.CachedPromptTokens,
+            a.CostUsd is null && b.CostUsd is null ? null : (a.CostUsd ?? 0m) + (b.CostUsd ?? 0m));
 
     private sealed record Stimulus(StimulusKind Kind, string? From, long Order);
 

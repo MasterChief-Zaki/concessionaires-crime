@@ -189,6 +189,95 @@ public class OpenAiCompatibleChatModelTests
         Assert.Throws<ArgumentException>(() => new OpenAiCompatibleChatModel(new HttpClient(), Options with { Model = "" }, Env));
     }
 
+    [Fact]
+    public void OpenRouterBodyCarriesFallbacksRoutingAndReasoning()
+    {
+        var o = OpenRouter with { FallbackModels = ["b"], DataCollection = "deny", ReasoningEffort = "low" };
+
+        using var d = JsonDocument.Parse(OpenAiCompatibleChatModel.BuildRequestJson(Request, o));
+
+        Assert.Equal(new[] { "a", "b" }, d.RootElement.GetProperty("models").EnumerateArray().Select(e => e.GetString()));
+        Assert.True(d.RootElement.GetProperty("provider").GetProperty("require_parameters").GetBoolean());
+        Assert.Equal("deny", d.RootElement.GetProperty("provider").GetProperty("data_collection").GetString());
+        Assert.Equal("low", d.RootElement.GetProperty("reasoning_effort").GetString());
+        Assert.False(d.RootElement.TryGetProperty("temperature", out _));
+    }
+
+    [Fact]
+    public void OpenRouterBodyOmitsUnsetRoutingKeysAndLoneModels()
+    {
+        var o = OpenRouter with { RequireParameters = false, DataCollection = null };
+
+        using var d = JsonDocument.Parse(OpenAiCompatibleChatModel.BuildRequestJson(Request, o));
+
+        Assert.False(d.RootElement.TryGetProperty("models", out _));
+        Assert.False(d.RootElement.TryGetProperty("provider", out _));
+        Assert.False(d.RootElement.TryGetProperty("reasoning_effort", out _));
+        Assert.Equal("a", d.RootElement.GetProperty("model").GetString());
+    }
+
+    [Fact]
+    public void GenericBodyHasNoOpenRouterFields()
+    {
+        var o = LlmOptions.Load("""{"model":"a","fallbackModels":["b"],"openRouter":{"requireParameters":true,"dataCollection":"deny"}}""", _ => null);
+
+        using var d = JsonDocument.Parse(OpenAiCompatibleChatModel.BuildRequestJson(Request, o));
+
+        Assert.False(d.RootElement.TryGetProperty("models", out _));
+        Assert.False(d.RootElement.TryGetProperty("provider", out _));
+        Assert.False(d.RootElement.TryGetProperty("reasoning_effort", out _));
+        Assert.Equal(0.7, d.RootElement.GetProperty("temperature").GetDouble());
+    }
+
+    [Fact]
+    public async Task SendsAttributionHeadersToOpenRouter()
+    {
+        var handler = new FakeHandler(() => Json(HttpStatusCode.OK, TextResponse));
+        var model = new OpenAiCompatibleChatModel(new HttpClient(handler), OpenRouter, _ => null);
+
+        await model.CompleteAsync(Request, CancellationToken.None);
+
+        var headers = Assert.Single(handler.Requests).Headers;
+        Assert.Equal(OpenRouterPreset.AppUrl, headers["HTTP-Referer"]);
+        Assert.Equal("Concessionaire's Crime", headers["X-OpenRouter-Title"]);
+        Assert.Equal("Concessionaire's Crime", headers["X-Title"]);
+        Assert.False(headers.ContainsKey("X-OpenRouter-App-Visibility"));
+    }
+
+    [Fact]
+    public async Task SendsNoAttributionWhenDisabledOrGeneric()
+    {
+        var handler = new FakeHandler(() => Json(HttpStatusCode.OK, TextResponse));
+        using var http = new HttpClient(handler);
+
+        await new OpenAiCompatibleChatModel(http, OpenRouter with { SendAttribution = false }, _ => null).CompleteAsync(Request, CancellationToken.None);
+        await new OpenAiCompatibleChatModel(http, Options with { SendAttribution = true }, Env).CompleteAsync(Request, CancellationToken.None);
+
+        Assert.All(handler.Requests, r =>
+        {
+            Assert.False(r.Headers.ContainsKey("HTTP-Referer"));
+            Assert.False(r.Headers.ContainsKey("X-OpenRouter-Title"));
+            Assert.False(r.Headers.ContainsKey("X-Title"));
+        });
+        Assert.Empty(http.DefaultRequestHeaders);
+    }
+
+    [Fact]
+    public void ParsesCostWhenPresent()
+    {
+        const string withCost = """
+            {"choices":[{"finish_reason":"stop","message":{"content":"x"}}],"usage":{"prompt_tokens":10,"completion_tokens":5,"cost":0.00042}}
+            """;
+        const string withoutCost = """
+            {"choices":[{"finish_reason":"stop","message":{"content":"x"}}],"usage":{"prompt_tokens":10,"completion_tokens":5}}
+            """;
+
+        Assert.Equal(new ChatUsage(10, 5, 0, 0.00042m), OpenAiCompatibleChatModel.ParseResponse(withCost).Usage);
+        Assert.Null(OpenAiCompatibleChatModel.ParseResponse(withoutCost).Usage.CostUsd);
+    }
+
+    private static readonly LlmOptions OpenRouter = LlmOptions.Load("""{"provider":"openrouter","model":"a"}""", _ => null);
+
     private const string ToolCallResponse = """
         {
           "id": "x",
@@ -219,7 +308,7 @@ public class OpenAiCompatibleChatModelTests
     private static HttpResponseMessage Json(HttpStatusCode status, string body) =>
         new(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
 
-    private sealed record SentRequest(HttpMethod Method, string Uri, string? Authorization, string Body);
+    private sealed record SentRequest(HttpMethod Method, string Uri, string? Authorization, string Body, IReadOnlyDictionary<string, string> Headers);
 
     private sealed class FakeHandler : HttpMessageHandler
     {
@@ -235,7 +324,8 @@ public class OpenAiCompatibleChatModelTests
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var body = request.Content is null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken);
-            Requests.Add(new SentRequest(request.Method, request.RequestUri!.ToString(), request.Headers.Authorization?.ToString(), body));
+            var headers = request.Headers.ToDictionary(h => h.Key, h => string.Join(",", h.Value), StringComparer.OrdinalIgnoreCase);
+            Requests.Add(new SentRequest(request.Method, request.RequestUri!.ToString(), request.Headers.Authorization?.ToString(), body, headers));
             return await _respond(cancellationToken);
         }
     }

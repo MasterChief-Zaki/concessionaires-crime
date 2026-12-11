@@ -61,7 +61,8 @@ public enum StopReason
     Other,
 }
 
-public sealed record ChatUsage(int PromptTokens, int CompletionTokens, int CachedPromptTokens = 0)
+/// <summary>Token counts for one call; <see cref="CostUsd"/> is the provider's reported cost, when it reports one.</summary>
+public sealed record ChatUsage(int PromptTokens, int CompletionTokens, int CachedPromptTokens = 0, decimal? CostUsd = null)
 {
     public static ChatUsage None { get; } = new(0, 0);
 }

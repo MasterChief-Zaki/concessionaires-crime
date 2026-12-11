@@ -53,6 +53,14 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
             message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
         }
 
+        if (_options.IsOpenRouter && _options.SendAttribution)
+        {
+            // Per request, never on the HttpClient: it is shared by options for other endpoints.
+            message.Headers.TryAddWithoutValidation("HTTP-Referer", OpenRouterPreset.AppUrl);
+            message.Headers.TryAddWithoutValidation("X-OpenRouter-Title", OpenRouterPreset.AppTitle);
+            message.Headers.TryAddWithoutValidation("X-Title", OpenRouterPreset.AppTitle);
+        }
+
         string body;
         HttpStatusCode status;
         try
@@ -133,11 +141,52 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
                 w.WriteNumber("temperature", temperature);
             }
 
+            if (options.ReasoningEffort is { } effort)
+            {
+                w.WriteString("reasoning_effort", effort);
+            }
+
+            if (options.IsOpenRouter)
+            {
+                WriteOpenRouterRouting(w, options);
+            }
+
             w.WriteBoolean("stream", false);
             w.WriteEndObject();
         }
 
         return Encoding.UTF8.GetString(stream.ToArray());
+    }
+
+    private static void WriteOpenRouterRouting(Utf8JsonWriter w, LlmOptions options)
+    {
+        if (options.FallbackModels.Count > 0)
+        {
+            w.WriteStartArray("models");
+            w.WriteStringValue(options.Model);
+            foreach (var fallback in options.FallbackModels)
+            {
+                w.WriteStringValue(fallback);
+            }
+
+            w.WriteEndArray();
+        }
+
+        if (options.RequireParameters || options.DataCollection is not null)
+        {
+            w.WriteStartObject("provider");
+            if (options.RequireParameters)
+            {
+                w.WriteBoolean("require_parameters", true);
+            }
+
+            if (options.DataCollection is { } dataCollection)
+            {
+                w.WriteString("data_collection", dataCollection);
+            }
+
+            w.WriteEndObject();
+        }
     }
 
     /// <summary>Parses the first choice of a chat completions response.</summary>
@@ -248,7 +297,8 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
         var cached = usage.TryGetProperty("prompt_tokens_details", out var details) && details.ValueKind == JsonValueKind.Object
             ? Int(details, "cached_tokens")
             : 0;
-        return new ChatUsage(Int(usage, "prompt_tokens"), Int(usage, "completion_tokens"), cached);
+        decimal? cost = usage.TryGetProperty("cost", out var c) && c.ValueKind == JsonValueKind.Number && c.TryGetDecimal(out var d) ? d : null;
+        return new ChatUsage(Int(usage, "prompt_tokens"), Int(usage, "completion_tokens"), cached, cost);
     }
 
     private static string Detail(string body) =>
