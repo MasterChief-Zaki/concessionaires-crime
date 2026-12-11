@@ -558,6 +558,7 @@ public sealed class InvestigationSessionTests : IDisposable
             string accusedId,
             string explanation,
             IReadOnlyDictionary<string, string>? displayNames,
+            string locale,
             CancellationToken ct) =>
             Task.FromResult(new AccusationVerdict(accusedId == c.KillerId, true, "Fixed."));
     }

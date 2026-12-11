@@ -154,6 +154,7 @@ public sealed class OfflineSessionTests : IDisposable
             string accusedId,
             string explanation,
             IReadOnlyDictionary<string, string>? displayNames,
+            string locale,
             CancellationToken ct) =>
             Task.FromResult(new AccusationVerdict(accusedId == c.KillerId, true, "Yes."));
     }

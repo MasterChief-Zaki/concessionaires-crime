@@ -28,6 +28,7 @@ public interface ILearningJudge
     /// <summary>
     /// Judges the final accusation: whether <paramref name="accusedId"/> is the case's killer, and whether the
     /// explanation connects the evidence soundly. <paramref name="displayNames"/> maps actor ids to shown names.
+    /// Feedback is written in <paramref name="locale"/>, the player's language, as puzzle feedback is.
     /// </summary>
     Task<AccusationVerdict> JudgeAccusationAsync(
         GeneratedCase c,
@@ -36,5 +37,6 @@ public interface ILearningJudge
         string accusedId,
         string explanation,
         IReadOnlyDictionary<string, string>? displayNames,
+        string locale,
         CancellationToken ct);
 }

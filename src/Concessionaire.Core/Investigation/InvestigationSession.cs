@@ -537,6 +537,7 @@ public sealed class InvestigationSession : IDisposable
                     accusedId,
                     explanation,
                     names,
+                    Locale,
                     linked.Token);
             }
             catch (Exception exception) when (exception is CaseGenerationException or ChatModelException)

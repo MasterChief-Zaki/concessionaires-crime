@@ -190,6 +190,7 @@ public sealed class PuzzleDeskTests : IDisposable
             string accusedId,
             string explanation,
             IReadOnlyDictionary<string, string>? displayNames,
+            string locale,
             CancellationToken ct) =>
             Task.FromResult(new AccusationVerdict(true, true, "Yes."));
     }

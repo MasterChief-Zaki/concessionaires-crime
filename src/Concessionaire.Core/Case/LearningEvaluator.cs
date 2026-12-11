@@ -174,6 +174,7 @@ public sealed class LearningEvaluator(IChatModel model) : ILearningJudge
         string accusedId,
         string explanation,
         IReadOnlyDictionary<string, string>? displayNames,
+        string locale,
         CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(c);
@@ -186,7 +187,7 @@ public sealed class LearningEvaluator(IChatModel model) : ILearningJudge
         }
 
         ThrowIfRejected(explanation, nameof(explanation));
-        var language = TopicAnalyzer.LanguageName(c.Locale);
+        var language = TopicAnalyzer.LanguageName(locale);
         var killerCorrect = string.Equals(accusedId, c.KillerId, StringComparison.Ordinal);
         var accusedName = displayNames is not null && displayNames.TryGetValue(accusedId, out var name) && !string.IsNullOrWhiteSpace(name)
             ? name
