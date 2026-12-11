@@ -372,24 +372,32 @@ public partial class OpenRouterSection : VBoxContainer
     /// <summary>Takes a key (pasted or issued); false, with a translated line, when it is not one or cannot be kept.</summary>
     private bool Use(string key, bool remember, string how)
     {
+        var (inUse, error) = Apply(key, remember, how);
+        ShowMessage(error, error is not null);
+        return inUse;
+    }
+
+    /// <summary>
+    /// Hands the key to <see cref="PlayerKeys"/>, touching no control (the panel may be gone). Returns
+    /// whether the key is now in use and the translated line for a failure: never the exception's own
+    /// text, and never the key.
+    /// </summary>
+    private static (bool InUse, string? Error) Apply(string key, bool remember, string how)
+    {
         try
         {
             PlayerKeys.Use(key, remember);
             GD.Print($"[openrouter] {how} key in use{(remember ? ", saved on this computer" : ", for this session")}");
-            ShowMessage(null, false);
-            return true;
+            return (true, null);
         }
         catch (FormatException)
         {
-            // Never the exception's own text, and never the key: only the translated line.
-            ShowMessage("ui.options.openrouter.invalid", true);
-            return false;
+            return (false, "ui.options.openrouter.invalid");
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException)
         {
             GD.PushWarning($"[openrouter] the key file could not be written: {exception.GetType().Name}");
-            ShowMessage("ui.options.openrouter.save_failed", true);
-            return true;
+            return (true, "ui.options.openrouter.save_failed");
         }
     }
 
@@ -455,14 +463,22 @@ public partial class OpenRouterSection : VBoxContainer
             cancel.Dispose();
         }
 
+        // An issued key is kept even when the panel closed while it arrived. Remember is read now, not when
+        // Connect was pressed: the player may have changed it while waiting.
+        var inUse = false;
+        if (key is not null)
+        {
+            (inUse, failure) = Apply(key.Value, RememberChoice(), "issued");
+        }
+
         if (!IsInstanceValid(this) || !IsInsideTree())
         {
             return;
         }
 
-        // Remember is read now, not when Connect was pressed: the player may have changed it while waiting.
-        if (key is not null && Use(key.Value, RememberChoice(), "issued"))
+        if (inUse)
         {
+            ShowMessage(failure, failure is not null);
             _connect.GrabFocus();
             Refresh();
             return;
