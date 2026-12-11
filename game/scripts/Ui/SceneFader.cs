@@ -1,4 +1,9 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using Concessionaire.Game.Characters;
+using Concessionaire.Game.Player;
+using Concessionaire.Game.Prologue;
 using Godot;
 
 namespace Concessionaire.Game.Ui;
@@ -70,29 +75,69 @@ public partial class SceneFader : CanvasLayer
         await FadeOut(0.7);
         var started = Time.GetTicksMsec();
         var title = LoadingCard.TitleFor(path);
-        var hold = OS.IsDebugBuild() && Array.IndexOf(OS.GetCmdlineUserArgs(), "--hold-loading") >= 0;
+        var holdAt = HoldFraction();
+        var hold = holdAt is not null;
         LoadingCard? card = null;
 
-        var error = ResourceLoader.LoadThreadedRequest(path, "PackedScene");
-        var progress = new Godot.Collections.Array();
-        var status = error == Error.Ok ? ResourceLoader.ThreadLoadStatus.InProgress : ResourceLoader.ThreadLoadStatus.Failed;
-        while (status == ResourceLoader.ThreadLoadStatus.InProgress)
+        // The scene and the heavy resources its own code loads as it starts (the villa, the characters) are read on
+        // loader threads together, and held until it is on screen, so its _Ready finds them already loaded.
+        var paths = new List<string> { path };
+        paths.AddRange(Companions(path));
+        var held = new List<Resource>();
+        var failed = new HashSet<string>();
+        foreach (var p in paths)
         {
-            status = ResourceLoader.LoadThreadedGetStatus(path, progress);
-            var fraction = progress.Count > 0 ? (float)progress[0].AsDouble() : 0f;
+            if (ResourceLoader.LoadThreadedRequest(p) != Error.Ok)
+            {
+                failed.Add(p);
+            }
+        }
+
+        var progress = new Godot.Collections.Array();
+        var pending = new List<string>(paths.Where(p => !failed.Contains(p)));
+        var done = new Dictionary<string, float>();
+        while (pending.Count > 0)
+        {
+            foreach (var p in pending.ToArray())
+            {
+                var status = ResourceLoader.LoadThreadedGetStatus(p, progress);
+                done[p] = progress.Count > 0 ? (float)progress[0].AsDouble() : 0f;
+                if (status == ResourceLoader.ThreadLoadStatus.InProgress)
+                {
+                    continue;
+                }
+
+                pending.Remove(p);
+                if (status == ResourceLoader.ThreadLoadStatus.Loaded && ResourceLoader.LoadThreadedGet(p) is { } resource)
+                {
+                    held.Add(resource);
+                    done[p] = 1f;
+                }
+                else
+                {
+                    failed.Add(p);
+                }
+            }
+
             if (card is null && title is not null && (hold || Time.GetTicksMsec() - started > CardDelayMs))
             {
                 card = RaiseCard(title);
             }
 
-            card?.Show(LoadingStep.Loading, fraction);
-            if (status == ResourceLoader.ThreadLoadStatus.InProgress)
+            card?.Show(LoadingStep.Loading, done.Values.Sum() / paths.Count);
+            if (pending.Count > 0)
             {
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
         }
 
-        if (status != ResourceLoader.ThreadLoadStatus.Loaded || ResourceLoader.LoadThreadedGet(path) is not PackedScene scene)
+        foreach (var p in failed.Where(p => p != path))
+        {
+            // The scene's own code loads it again, and reports it if it is really missing.
+            GD.PushWarning($"[fader] could not read {p} ahead of {path}.");
+        }
+
+        if (failed.Contains(path) || held.FirstOrDefault(r => r.ResourcePath == path) is not PackedScene scene)
         {
             Fail(path, card ?? RaiseCard(title ?? "ui.loading.menu"));
             return;
@@ -102,7 +147,7 @@ public partial class SceneFader : CanvasLayer
         if (hold && card is not null)
         {
             // TEST TOOL: hold the card part way, so it can be captured. The scene is never swapped in.
-            card.Show(LoadingStep.Loading, 0.55f);
+            card.HoldAt(holdAt!.Value);
             GD.Print($"[fader] --hold-loading: holding the loading card for {path}");
             return;
         }
@@ -117,6 +162,7 @@ public partial class SceneFader : CanvasLayer
             await Settle(card);
         }
 
+        held.Clear();
         GD.Print($"[fader] {path}: loaded in {loaded} ms, on screen after {Time.GetTicksMsec() - started} ms{(card is null ? string.Empty : " (with the loading card)")}");
         IsBusy = false;
         FadeIn(1.0);
@@ -134,6 +180,27 @@ public partial class SceneFader : CanvasLayer
         GetTree().Quit();
     }
 
+    /// <summary>
+    /// The heavy resources a scene's own code loads as it starts, read on loader threads alongside it. A path that
+    /// isn't here is still loaded, just on the main thread, behind the card.
+    /// </summary>
+    private static IEnumerable<string> Companions(string path)
+    {
+        if (path == MainMenu.PrologueScene)
+        {
+            yield return PrologueScene.VillaHallScene;
+            yield return NadiaController.FirstPersonScene;
+        }
+
+        if (path == MainMenu.PrologueScene || path == MainMenu.InvestigationScene || path == DiscoveryScene.ScenePath)
+        {
+            foreach (var character in CharacterActor.AllScenePaths())
+            {
+                yield return character;
+            }
+        }
+    }
+
     /// <summary>The new scene renders under the card for this long, and at least <see cref="SettleFrames"/> frames.</summary>
     private const double SettleSeconds = 0.6;
 
@@ -141,6 +208,34 @@ public partial class SceneFader : CanvasLayer
 
     /// <summary>A load quicker than this never shows the card, so it can't flash up and away.</summary>
     private const ulong CardDelayMs = 200;
+
+    /// <summary>
+    /// TEST TOOL (debug builds): <c>--hold-loading</c>, or <c>--hold-loading=0.3</c>, holds the loading card with that
+    /// much of the load done (0.55 by default), so it can be captured.
+    /// </summary>
+    private static float? HoldFraction()
+    {
+        if (!OS.IsDebugBuild())
+        {
+            return null;
+        }
+
+        foreach (var arg in OS.GetCmdlineUserArgs())
+        {
+            if (arg == "--hold-loading")
+            {
+                return 0.55f;
+            }
+
+            if (arg.StartsWith("--hold-loading=", StringComparison.Ordinal)
+                && float.TryParse(arg["--hold-loading=".Length..], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var f))
+            {
+                return Mathf.Clamp(f, 0f, 1f);
+            }
+        }
+
+        return null;
+    }
 
     private LoadingCard RaiseCard(string title)
     {
