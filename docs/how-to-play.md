@@ -1,19 +1,21 @@
 # How to play
 
-Concessionaire's Crime is a first-person mystery in which you learn a topic by investigating a murder. This guide describes the whole intended experience. Parts that are not built yet are marked **(in development)**, so you can tell what the current build does. For installation, see [setup.md](setup.md).
+Concessionaire's Crime is a first-person mystery in which you learn a topic by investigating a murder. This guide describes the game as it is on `main` now. The packaged pre-release (v0.1.0-prototype) predates the investigation; a newer release will follow. A few things are planned but not built, and they are listed at the end. For installation, see [setup.md](setup.md).
 
 ## Controls
-
-Moving and looking use these bindings in the prologue and, when they land, the investigation scenes.
 
 | Action | Keyboard and mouse | Gamepad |
 | --- | --- | --- |
 | Walk | W, A, S, D, or the arrow keys | Left stick |
 | Look | Mouse | Right stick |
-| Release the mouse | Esc | |
-| Capture the mouse again | Click in the game window | |
+| Examine a prop or talk to a person | E | X |
+| Evidence board (investigation) | Tab | Back |
+| Pause card | Esc | Start |
+| Submit a puzzle answer, or go on from an accusation explanation | Ctrl+Enter | Start |
 
-There is no jump, sprint or interact key in the current build. Nadia carries a tray and walks at a careful pace. Nothing in the game moves or turns you: you always control where you go and where you look. Mouse sensitivity is set under Options.
+There is no jump or sprint key. Nothing in the game moves or turns you: you always control where you go and where you look. Mouse sensitivity is set under Options.
+
+In the investigation, aim at a prop or a person within arm's reach and press the interact key. A prompt shows what it will do (Examine or Talk). Enter writes a new line in an answer box, so use Ctrl+Enter, or the pad's Start, to submit.
 
 In menus:
 
@@ -28,36 +30,38 @@ In menus:
 
 ### 1. Main menu
 
-The entries are Campaign, Tutorial, Options, Credits and Quit Game. Options holds the language, master volume, window mode (windowed or fullscreen) and mouse sensitivity. Options are saved between sessions.
+The entries are Campaign, Tutorial, Options, Credits and Quit Game. Options holds the language, five volume sliders (Master volume, Music, Ambience, Voices and Effects), the display mode (windowed or fullscreen) and mouse sensitivity. Options are saved between sessions.
 
 ### 2. Campaign
 
-Campaign starts the full case.
+Campaign starts the full case. It needs a language model (see [setup.md](setup.md)).
 
-- **Topic and name (in development).** A screen asks "What do you want to learn?" and what your investigator is called. Type any topic, from a historical period to how a piece of technology works. The game checks that the model is reachable before it goes on, and starts building your case in the background. Today, Campaign skips this screen and starts the prologue directly.
-- **Prologue.** You are Nadia, a waitress at a rainy New Year's Eve party in the Sabri villa. Carry your tray through the grand hall and stand near groups of guests to overhear their conversations. A small card in the top corner counts the conversations you have fully overheard. Stay close and hear a conversation through. When you have heard them all, the stair opens, and you go up. Today, the prologue ends on a short end card that returns you to the menu. In the finished game the prologue leads straight on to the investigation, with a waiting card if your case is still being built (in development).
+- **Topic and name.** A screen asks "What do you want to learn?" and what your investigator is called. Type any topic, from a historical period to how a piece of technology works. Press Begin. The game first checks that the model answers. If it does not, the screen shows an error and suggests trying again: wait a moment, then press Begin again, or check your `llm.json`. When the check passes, the game starts building your case in the background and moves on to the prologue.
+- **Prologue.** You are Nadia, a waitress at a rainy New Year's Eve party in Metwally's villa in Zamalek. Carry your tray through the grand hall and stand near groups of guests to overhear their conversations. There are four. A small card in the top corner counts the conversations you have fully overheard. Stay close and hear each one through. When you have heard them all, the stair opens, and you go up. At the head of the stair you reach the office door. A short cutscene follows, you discover three people dead, and the house is sealed. No one leaves before morning.
+- **Waiting card.** Your case is written while the prologue plays. If it is not ready when the prologue ends, a waiting card shows its progress. It has a Back button, which returns you to the menu. If the case could not be written, the card says so and Back is the way out.
+- Press Esc in the prologue or the investigation to open the pause card. It has Resume and Back to menu. Back to menu abandons the run.
 
-### 3. The investigation (in development)
+### 3. The investigation
 
-You play the investigator you named, in first person, in the villa.
+You play the investigator you named, in first person, in the sealed villa.
 
-- **Topic puzzles.** Puzzles are placed in rooms, easiest first. Each shows you something to read or examine and asks a question. You answer in your own words; there is no menu of choices and no fixed phrase to find. An AI evaluator judges the meaning of what you wrote. A correct answer opens the lock and gives you a piece of evidence.
-- **Hints and retries.** If your answer is close but incomplete, you get a hint and try again. If it shows a misunderstanding, a short in-world explanation follows and the puzzle comes back from another angle. There is no limit on tries. Each retry gives more direct help, but you always have to put the idea into your own words to move on.
+- **Topic puzzles.** Puzzles are placed in rooms, easiest first. Examine a prop and a panel shows you something to read, or items to put in order or to pair up, and asks a question. You answer in your own words; there is no menu of choices and no fixed phrase to find. An AI evaluator judges the meaning of what you wrote. A correct answer gives you a piece of evidence.
+- **Hints and retries.** If your answer is close but incomplete, you get a hint and try again. If it shows a misunderstanding, a short in-world explanation follows and the puzzle comes back from another angle. There is no limit on tries. Each retry gives more direct help, but you always have to put the idea into your own words to move on. If the evaluator cannot be reached, the panel says so and you can try again.
 - **Witnesses.** Three scripted witnesses (Nawal, Fouad and Yassin) answer from a menu of questions. Their answers depend on what you have already found, and each carries one idea from your topic.
-- **Suspects.** Two suspects, Gamal and Samir, are driven by a language model. Talk to them freely, in your own language. One of them is the killer and will conceal it. They can help, mislead, or accuse each other.
-- **Evidence board.** Pin the evidence you collect and link the pieces that belong together.
+- **Suspects.** Two suspects, Gamal and Samir, are driven by a language model. Talk to them freely, in your own language. One of them is the killer and will conceal it. Each case picks which one at random. They can help, mislead, or accuse each other.
+- **Evidence board.** Press Tab to open the board. It lists the evidence you have collected, and it is where you start the accusation.
 
-### 4. The accusation (in development)
+### 4. The accusation
 
-You have one accusation. Name the killer and explain how the evidence connects. The evaluator judges both your choice and your explanation. A correct choice with a sound explanation gives the solved ending. Anything else gives a "closed wrongly" ending.
+You have one accusation. Choose a suspect, then explain in your own words how the evidence connects. The evaluator judges both your choice and your explanation. A correct choice with a sound explanation gives the solved ending. Anything else gives a "closed wrongly" ending. If the evaluator cannot be reached, the accusation is not used, and you can try again.
 
-### 5. The debrief (in development)
+### 5. The debrief
 
-Either ending ends with the debrief: the real killer is revealed, followed by a recap of the ideas from your topic in the order you found them.
+Either ending ends with the debrief: the verdict, the truth, the evidence that proves it, and a recap of the ideas from your topic.
 
 ## Tutorial
 
-The Tutorial entry is a shorter offline case on "Game Development". It needs no model and no network, so it is the quickest way to learn the controls and the shape of a case (in development). Today, the entry shows a placeholder card saying the chapter is not written yet; Back returns to the menu.
+The Tutorial entry is a shorter offline case on "Game Development". It needs no model, no API key and no network, so it is the quickest way to learn the controls and the shape of a case. It skips the topic screen. It plays the prologue, then the offline case, with the same investigation, board, accusation and debrief. Everything in it is written in advance: the evaluator checks your answers against prepared content, and the suspects answer from a menu of questions instead of free talk.
 
 ## Language
 
@@ -72,3 +76,12 @@ Open Options and change Language to cycle between English, Egyptian Arabic and F
 - Ask both suspects about the same event and compare what they say.
 - Look at what the witnesses say alongside the evidence you have unlocked.
 - Save your accusation for when the evidence connects. You only get one.
+
+## Planned
+
+These are not built yet:
+
+- voice acting;
+- talking animation and lip movement for the characters;
+- the investigator's first-person arms;
+- autosave and Continue.
