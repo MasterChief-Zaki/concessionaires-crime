@@ -1,6 +1,6 @@
 # How to play
 
-Concessionaire's Crime is a first-person mystery in which you learn a topic by investigating a murder. This guide describes the game as it is on `main` now. The packaged pre-release [v0.2.0-prototype](https://github.com/MasterChief-Zaki/concessionaires-crime/releases/tag/v0.2.0-prototype) contains all of it. A few things are planned but not built, and they are listed at the end. For installation, see [setup.md](https://github.com/MasterChief-Zaki/concessionaires-crime/blob/main/docs/setup.md).
+Concessionaire's Crime is a first-person mystery in which you learn a topic by investigating a murder. This guide describes the game as it is on `main` now. The packaged pre-release [v0.2.0-prototype](https://github.com/MasterChief-Zaki/concessionaires-crime/releases/tag/v0.2.0-prototype) contains all of it. A few things are planned but not built, and they are listed at the end. For installation, see [setup.md](setup.md).
 
 ## Controls
 
