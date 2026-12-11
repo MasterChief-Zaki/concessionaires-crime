@@ -102,7 +102,7 @@ POSE = dict(
                              hand="clasp", pole=(0.5, 0.25, 1.15)),
                    Right=dict(wrist=("hip", -0.035, -0.19, -0.03), palm=(0.35, 0.9, 0.1), fingers=(0.75, -0.1, -0.65),
                               hand="clasp", pole=(-0.5, 0.25, 1.15)))),
-    seat=dict(lean=2.0, neck=0.0, head=(0, 0, 0), spread=0.10, shin_fwd=0.06, look=0.8,
+    seat=dict(lap=dict(up=0.11), lean=2.0, neck=0.0, head=(0, 0, 0), spread=0.10, shin_fwd=0.06, look=0.8,
               arms=dict(
                   Left=dict(wrist="thighL", palm=(0, 0.1, -1), fingers=(-0.2, -1, -0.25), hand="flat", pole=(0.5, 0.3, 0.75)),
                   Right=dict(wrist="thighR", palm=(0, 0.1, -1), fingers=(0.2, -1, -0.25), hand="flat", pole=(-0.5, 0.3, 0.75)))),

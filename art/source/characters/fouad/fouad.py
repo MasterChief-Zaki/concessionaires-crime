@@ -110,7 +110,7 @@ POSE = dict(
                              hand="relaxed", pole=(0.4, 0.3, 1.0)),
                    Right=dict(wrist=("chest", -0.1, -0.26, -0.13), palm=(0.4, 0.3, 0.85), fingers=(0.1, -0.5, 0.85),
                               hand="cigarette", pole=(-0.35, 0.25, 0.95), move=(0, -0.015, 0.03), move_phase=1.0))),
-    seat=dict(lean=12.0, neck=5.0, head=(-2.0, -3.0, 0), spread=0.15, shin_fwd=0.06, look=2.0,
+    seat=dict(lap=dict(up=0.12), lean=12.0, neck=5.0, head=(-2.0, -3.0, 0), spread=0.15, shin_fwd=0.06, look=2.0,
               arms=dict(
                   Left=dict(wrist="thighL", palm=(0, 0.1, -1), fingers=(-0.2, -1, -0.3), hand="relaxed", pole=(0.5, 0.3, 0.75)),
                   Right=dict(wrist=("chest", -0.08, -0.28, -0.12), palm=(0.4, 0.3, 0.85), fingers=(0.1, -0.5, 0.85),
