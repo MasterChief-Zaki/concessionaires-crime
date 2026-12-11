@@ -7,7 +7,10 @@ namespace Concessionaire.Game.Characters;
 /// The procedural part of a face, laid over the animation each frame as a skeleton modifier: the head and neck turn
 /// towards a point (eased, at most <see cref="MaxYawDegrees"/> to the side and <see cref="MaxPitchDegrees"/> up or down,
 /// the neck taking <see cref="NeckShare"/> of it), the eyes follow within <see cref="MaxEyeDegrees"/>, and the jaw opens
-/// by <see cref="JawOpen"/>. Bones the rig lacks are skipped. Nothing is allocated per frame.
+/// by <see cref="JawOpen"/>. A point behind the shoulder (past <see cref="BehindDegrees"/>) is let go rather than turned
+/// to, so the head never whips round. The look is relative to the upper chest (or the chest, or the spine, whichever
+/// the rig has); bones the rig lacks are skipped, and the jaw works without the rest. Fades in and out with
+/// <c>Influence</c>. Nothing is allocated per frame.
 /// <para>Rig space: the model faces +Z, its up is +Y and its left +X (the glTF of a Blender character facing -Y).</para>
 /// </summary>
 public partial class FaceRig : SkeletonModifier3D
@@ -25,6 +28,10 @@ public partial class FaceRig : SkeletonModifier3D
     public const float HeadSeconds = 0.35f;
     public const float EyeSeconds = 0.07f;
 
+    /// <summary>A target further round than this is behind: let go of it; picked up again once back within <see cref="FrontDegrees"/>.</summary>
+    public const float BehindDegrees = 110f;
+    public const float FrontDegrees = 100f;
+
     private const int Unresolved = -2;
 
     private int _chest = Unresolved;
@@ -41,6 +48,7 @@ public partial class FaceRig : SkeletonModifier3D
     private float _pitchSpeed;
     private float _eyeYaw;
     private float _eyePitch;
+    private bool _behind;
 
     /// <summary>0 shut to 1 at <see cref="MaxJawDegrees"/>.</summary>
     public float JawOpen { get; set; }
@@ -52,6 +60,13 @@ public partial class FaceRig : SkeletonModifier3D
 
     /// <summary>How much of a look the head does (1 the usual share); the eyes do the rest. A persona's manner.</summary>
     public float LookScale { get; set; } = 1f;
+
+    /// <summary>Forgets the look so far: the head starts again from the animation's facing (when the face wakes).</summary>
+    public void ResetLook()
+    {
+        _yaw = _pitch = _yawSpeed = _pitchSpeed = _eyeYaw = _eyePitch = 0;
+        _behind = false;
+    }
 
     /// <summary>Whether the rig has a jaw and eyes to drive (an older model has neither).</summary>
     public bool HasFace => _jaw >= 0;
@@ -69,12 +84,22 @@ public partial class FaceRig : SkeletonModifier3D
             Resolve(skeleton);
         }
 
-        if (_head < 0 || _neck < 0 || _chest < 0)
+        var dt = (float)Math.Clamp(delta, 0, 0.1);
+        if (_head >= 0 && _neck >= 0 && _chest >= 0)
         {
-            return;
+            LookAround(skeleton, dt);
         }
 
-        var dt = (float)Math.Clamp(delta, 0, 0.1);
+        if (_jaw >= 0)
+        {
+            var open = Mathf.DegToRad(MaxJawDegrees) * Math.Clamp(JawOpen, 0f, 1f);
+            var rest = skeleton.GetBoneRest(_jaw).Basis.GetRotationQuaternion();
+            skeleton.SetBonePoseRotation(_jaw, (rest * new Quaternion(Vector3.Right, open)).Normalized());
+        }
+    }
+
+    private void LookAround(Skeleton3D skeleton, float dt)
+    {
         var local = skeleton.GlobalTransform.AffineInverse() * Target;
         var chestPose = skeleton.GetBoneGlobalPose(_chest).Basis.GetRotationQuaternion();
         var body = chestPose * _chestRest.Inverse();
@@ -82,9 +107,12 @@ public partial class FaceRig : SkeletonModifier3D
 
         // The head's aim, relative to where the chest faces.
         float yaw = 0, pitch = 0;
-        if (HasTarget)
+        var d = body.Inverse() * (local - headPose.Origin);
+        var off = Mathf.RadToDeg(MathF.Abs(MathF.Atan2(d.X, d.Z)));
+        _behind = _behind ? off > FrontDegrees : off > BehindDegrees;
+        var looking = HasTarget && !_behind;
+        if (looking)
         {
-            var d = body.Inverse() * (local - headPose.Origin);
             var share = Math.Clamp(0.8f * LookScale, 0.35f, 1f);
             yaw = Math.Clamp(MathF.Atan2(d.X, d.Z) * share, -Mathf.DegToRad(MaxYawDegrees), Mathf.DegToRad(MaxYawDegrees));
             pitch = Math.Clamp(MathF.Atan2(d.Y, new Vector2(d.X, d.Z).Length()) * share, -Mathf.DegToRad(MaxPitchDegrees), Mathf.DegToRad(MaxPitchDegrees));
@@ -107,7 +135,7 @@ public partial class FaceRig : SkeletonModifier3D
         // The eyes make up what the head did not turn, relative to the head's new facing.
         float eyeYaw = 0, eyePitch = 0;
         var face = headNew * _headRest.Inverse();
-        if (HasTarget && _eyeL >= 0)
+        if (looking && _eyeL >= 0)
         {
             var eyes = skeleton.GetBoneGlobalPose(_eyeL).Origin;
             if (_eyeR >= 0)
@@ -126,13 +154,6 @@ public partial class FaceRig : SkeletonModifier3D
         var turnEyes = face * Aim(_eyeYaw, _eyePitch) * face.Inverse();
         TurnChild(skeleton, _eyeL, headNew, turnEyes);
         TurnChild(skeleton, _eyeR, headNew, turnEyes);
-
-        if (_jaw >= 0)
-        {
-            var open = Mathf.DegToRad(MaxJawDegrees) * Math.Clamp(JawOpen, 0f, 1f);
-            var rest = skeleton.GetBoneRest(_jaw).Basis.GetRotationQuaternion();
-            skeleton.SetBonePoseRotation(_jaw, (rest * new Quaternion(Vector3.Right, open)).Normalized());
-        }
     }
 
     /// <summary>A rotation taking the rig's forward (+Z) to the given yaw (to its left) and pitch (up).</summary>
@@ -158,7 +179,8 @@ public partial class FaceRig : SkeletonModifier3D
             return;
         }
 
-        // From the rest pose: no clip keys the eyes, so building on last frame's pose would add up.
+        // From the rest pose: the clips key the eyes (and the jaw) at rest anyway, and posing from rest keeps the turn
+        // independent of whatever a clip holds there.
         var global = headNew * skeleton.GetBoneRest(bone).Basis.GetRotationQuaternion();
         skeleton.SetBonePoseRotation(bone, (headNew.Inverse() * turn * global).Normalized());
     }
@@ -166,6 +188,8 @@ public partial class FaceRig : SkeletonModifier3D
     private void Resolve(Skeleton3D skeleton)
     {
         _chest = skeleton.FindBone("UpperChest");
+        _chest = _chest >= 0 ? _chest : skeleton.FindBone("Chest");
+        _chest = _chest >= 0 ? _chest : skeleton.FindBone("Spine");
         _neck = skeleton.FindBone("Neck");
         _head = skeleton.FindBone("Head");
         _jaw = skeleton.FindBone("Jaw");
