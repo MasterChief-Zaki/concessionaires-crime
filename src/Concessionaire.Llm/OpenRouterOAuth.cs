@@ -51,7 +51,8 @@ public static class OpenRouterOAuth
     }
 
     /// <summary>
-    /// The sign-in page with the challenge, <c>state</c> and a suggested credit limit. A null
+    /// The sign-in page with the challenge, <c>state</c>, a suggested credit limit and the game's name
+    /// as the key's label, so the player can tell the key apart in their OpenRouter account. A null
     /// <paramref name="callback"/> leaves out <c>callback_url</c>: OpenRouter's headless mode, which
     /// shows the player a single-use code instead of redirecting.
     /// </summary>
@@ -68,7 +69,8 @@ public static class OpenRouterOAuth
         query.Append("code_challenge=").Append(Uri.EscapeDataString(challenge))
             .Append("&code_challenge_method=S256")
             .Append("&state=").Append(Uri.EscapeDataString(state))
-            .Append("&limit=").Append(SuggestedLimitUsd.ToString(CultureInfo.InvariantCulture));
+            .Append("&limit=").Append(SuggestedLimitUsd.ToString(CultureInfo.InvariantCulture))
+            .Append("&key_label=").Append(Uri.EscapeDataString(OpenRouterPreset.AppTitle));
         return new UriBuilder(AuthEndpoint) { Query = query.ToString() }.Uri;
     }
 

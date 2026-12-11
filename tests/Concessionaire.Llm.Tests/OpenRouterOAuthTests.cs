@@ -48,6 +48,8 @@ public class OpenRouterOAuthTests
         Assert.Equal("S256", query["code_challenge_method"]);
         Assert.Equal("test-state", query["state"]);
         Assert.Equal("5", query["limit"]);
+        Assert.Equal("Concessionaire's Crime", query["key_label"]);
+        Assert.DoesNotContain(" ", url.AbsoluteUri, StringComparison.Ordinal);
         Assert.False(query.ContainsKey("expiration"));
     }
 
