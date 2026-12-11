@@ -255,6 +255,15 @@ public partial class AccusationPanel : Control
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             SizeFlagsVertical = SizeFlags.ExpandFill,
         };
+        // Enter writes a new line, and Tab and the arrows stay in the box, so Ctrl+Enter goes on, as it submits a puzzle's answer.
+        _explanation.GuiInput += @event =>
+        {
+            if (@event is InputEventKey { Pressed: true, Keycode: Key.Enter or Key.KpEnter, CtrlPressed: true })
+            {
+                _explanation.AcceptEvent();
+                ToConfirm();
+            }
+        };
         right.AddChild(_explanation);
         _chooseError = PanelKit.Text(string.Empty);
         _chooseError.Name = "Error";
