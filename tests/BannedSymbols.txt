@@ -1,0 +1,7 @@
+# Tests never pace themselves on the wall clock: await the thing itself (a Task, a signal) with a WaitAsync limit.
+P:System.DateTime.Now; Await the work itself instead of polling the wall clock
+P:System.DateTime.UtcNow; Await the work itself instead of polling the wall clock
+M:System.Threading.Thread.Sleep(System.Int32); Await the work itself instead of sleeping
+M:System.Threading.Thread.Sleep(System.TimeSpan); Await the work itself instead of sleeping
+M:System.Threading.Tasks.Task.Delay(System.Int32); Await the work itself instead of sleeping
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan); Await the work itself instead of sleeping
