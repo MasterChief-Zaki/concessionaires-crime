@@ -163,7 +163,9 @@ public partial class InvestigationTestDriver : Node
         var answer = session.CurrentPuzzle(slotId).ReferenceAnswer;
         await KeyPresses.Type(this, answer);
         await Shot($"{slotId}_typed");
-        await KeyPresses.Send(this, "ctrl+enter");
+
+        // The first answer goes in with Ctrl+Enter, the rest with the pad's Start button.
+        await KeyPresses.Send(this, first ? "ctrl+enter" : "padstart");
         await Seconds(0.4);
         if (!session.Progress(slotId).Solved)
         {
@@ -239,8 +241,8 @@ public partial class InvestigationTestDriver : Node
         await KeyPresses.Type(this, (tutorial ? Explanations : CaseExplanations)[_locale]);
         await Shot("accuse_typed");
 
-        // Tab and the arrows stay in the box: Ctrl+Enter goes on, as it submits a puzzle's answer.
-        await KeyPresses.Send(this, "ctrl+enter");
+        // Tab and the arrows stay in the box: the pad's Start goes on (Ctrl+Enter does the same on a keyboard).
+        await KeyPresses.Send(this, "padstart");
         await WaitFor(() => FocusName() is "ui_accuse_back" or "ui_accuse_confirm", 5, "Accuse did not go on to the confirm step");
         await Seconds(0.8);
         await Shot("accuse_confirm");
