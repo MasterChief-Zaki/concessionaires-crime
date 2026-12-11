@@ -20,8 +20,11 @@ public enum GenerationStage
 
 public sealed record CaseRequest(string Topic, string Locale, string InvestigatorName);
 
-/// <summary>Turns a topic into a playable case: picks the killer, fills the template's slots with puzzles and writes the scripted NPCs' topic lines.</summary>
-public sealed class MysteryGenerator(IChatModel model, Random random)
+/// <summary>
+/// Turns a topic into a playable case: picks the killer, fills the template's slots with puzzles and writes the scripted
+/// NPCs' topic lines. <paramref name="time"/> stamps the case's creation time (the system clock when omitted).
+/// </summary>
+public sealed class MysteryGenerator(IChatModel model, Random random, TimeProvider? time = null)
 {
     public const int CaseVersion = 1;
 
@@ -53,6 +56,7 @@ public sealed class MysteryGenerator(IChatModel model, Random random)
 
     private readonly IChatModel _model = model ?? throw new ArgumentNullException(nameof(model));
     private readonly Random _random = random ?? throw new ArgumentNullException(nameof(random));
+    private readonly TimeProvider _time = time ?? TimeProvider.System;
 
     public Task<GeneratedCase> GenerateAsync(CaseRequest request, CaseTemplate template, IProgress<GenerationStage>? progress, CancellationToken ct) =>
         GenerateAsync(request, template, progress, null, null, ct);
@@ -114,7 +118,7 @@ public sealed class MysteryGenerator(IChatModel model, Random random)
             ideas,
             Array.Empty<SlotContent>(),
             Array.Empty<NpcTopicLine>(),
-            DateTimeOffset.UtcNow);
+            _time.GetUtcNow());
 
         IReadOnlyList<SlotContent> slots;
         if (resumeFrom?.Slots is { } kept)

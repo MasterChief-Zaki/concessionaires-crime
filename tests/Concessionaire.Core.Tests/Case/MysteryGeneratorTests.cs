@@ -289,4 +289,21 @@ public class MysteryGeneratorTests
         Assert.Equal(1, c.Version);
         Assert.Empty(CaseValidator.Validate(c, template));
     }
+
+    [Fact]
+    public async Task Case_is_stamped_with_the_given_clock()
+    {
+        var template = CaseSamples.Template();
+        var at = new DateTimeOffset(2026, 12, 31, 23, 0, 0, TimeSpan.FromHours(2));
+
+        var c = await new MysteryGenerator(HappyModel(template), new Random(1), new FixedTime(at))
+            .GenerateAsync(Request, template, null, CancellationToken.None);
+
+        Assert.Equal(at, c.CreatedAt);
+    }
+
+    private sealed class FixedTime(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
 }
