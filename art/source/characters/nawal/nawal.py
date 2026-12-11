@@ -79,6 +79,11 @@ HAIR = dict(
     grey=dict(all=0.6),
     # Soft set waves swept back into a low chignon wound from strand groups, a few flyaways.
     style=dict(clumps=175, wave_len=0.05, bun=(0.05, 0.038, 0.032), bun_groups=11, flyaways=24),
+    # The sides and nape swept up into the chignon: hair over the tops of the ears and down to the nape line,
+    # combed upward, so no bare skin shows between the waves and the neck.
+    taper=dict(hairline=[(1.2, 0.2), (1.38, -0.15), (1.5, -0.3), (1.8, -0.34), (1.95, -0.6), (2.2, -0.8),
+                         (2.8, -0.92), (math.pi, -0.95)],
+               top=0.16, len=0.045, cards=900, lift=0.002, comb=dict(back=1.0, down=-0.9)),
 )
 
 OUTFIT = dict(

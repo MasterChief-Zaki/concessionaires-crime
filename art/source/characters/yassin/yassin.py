@@ -78,6 +78,10 @@ HAIR = dict(
     style=dict(back=1.0, down=0.6, part=0.04, across=0.6, len_top=0.09, len_side=0.028, messy=0.0,
                wave=0.08, wave_len=0.055, clumps=300, base_cards=260, edge_cards=170, strays=12,
                width=(0.006, 0.010)),
+    # Short back and sides, scissor-cut: short sideburns, over the ears, down to a natural nape line.
+    taper=dict(hairline=[(1.2, 0.18), (1.36, -0.22), (1.47, -0.06), (1.85, -0.08), (1.95, -0.45), (2.2, -0.75),
+                         (2.8, -0.95), (math.pi, -0.97)],
+               top=0.12, len=0.028, cards=800, lift=0.0025),
 )
 
 OUTFIT = dict(
