@@ -19,8 +19,6 @@ namespace Concessionaire.Llm;
 /// </summary>
 public sealed class OpenAiCompatibleChatModel : IChatModel
 {
-    private const int MaxErrorDetail = 300;
-
     private readonly HttpClient _http;
     private readonly LlmOptions _options;
     private readonly string? _apiKey;
@@ -64,35 +62,43 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
 
         string body;
         HttpStatusCode status;
+        TimeSpan? retryAfter;
         try
         {
             using var response = await _http.SendAsync(message, timeout.Token).ConfigureAwait(false);
             status = response.StatusCode;
+            retryAfter = OpenRouterErrors.RetryAfter(response.Headers);
             body = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new ChatModelException(ChatErrorKind.Timeout, $"The model did not answer within {_options.Timeout.TotalSeconds:0.#} s.", null, exception);
+            throw new ChatModelException(ChatErrorKind.Timeout, $"The model did not answer within {_options.Timeout.TotalSeconds:0.#} s.", null, Safe(exception));
         }
         catch (HttpRequestException exception)
         {
-            throw new ChatModelException(ChatErrorKind.Network, "Could not reach the model endpoint: " + exception.Message, null, exception);
+            throw new ChatModelException(ChatErrorKind.Network, Redact("Could not reach the model endpoint: " + exception.Message), null, Safe(exception));
         }
 
         if ((int)status is < 200 or > 299)
         {
-            var kind = status switch
-            {
-                HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => ChatErrorKind.Unauthorized,
-                HttpStatusCode.TooManyRequests => ChatErrorKind.RateLimited,
-                HttpStatusCode.RequestTimeout or HttpStatusCode.GatewayTimeout => ChatErrorKind.Timeout,
-                _ when (int)status >= 500 => ChatErrorKind.Server,
-                _ => ChatErrorKind.BadRequest,
-            };
-            throw new ChatModelException(kind, $"The model endpoint returned {(int)status}: {Detail(body)}", (int)status);
+            var (kind, detail) = OpenRouterErrors.Classify((int)status, body);
+            throw new ChatModelException(kind, Redact($"The model endpoint returned {(int)status}: {detail}"), (int)status, null, retryAfter);
         }
 
-        return ParseResponse(body);
+        // OpenRouter may report a failure after the headers went out: a 200 whose body is an error.
+        if (OpenRouterErrors.InOkBody(body) is { } error)
+        {
+            throw new ChatModelException(error.Kind, Redact($"The model endpoint returned error {error.Code} in a 200 response: {error.Detail}"), error.Code, null, retryAfter);
+        }
+
+        try
+        {
+            return ParseResponse(body);
+        }
+        catch (ChatModelException exception) when (_apiKey is { Length: > 0 } key && exception.ToString().Contains(key, StringComparison.Ordinal))
+        {
+            throw new ChatModelException(exception.Kind, Redact(exception.Message), exception.StatusCode);
+        }
     }
 
     /// <summary>Serialises a request in the OpenAI chat completions shape.</summary>
@@ -211,7 +217,8 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
             var root = document.RootElement;
             if (!root.TryGetProperty("choices", out var choices) || choices.ValueKind != JsonValueKind.Array || choices.GetArrayLength() == 0)
             {
-                throw new ChatModelException(ChatErrorKind.BadResponse, "The model response has no choices: " + Detail(body));
+                // A cold start or a provider failing after the headers: the caller may retry.
+                throw new ChatModelException(ChatErrorKind.Server, "The model response has no choices: " + Detail(body));
             }
 
             var choice = choices[0];
@@ -314,6 +321,13 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
         return new ChatUsage(Int(usage, "prompt_tokens"), Int(usage, "completion_tokens"), cached, cost);
     }
 
-    private static string Detail(string body) =>
-        body.Length <= MaxErrorDetail ? body : body[..MaxErrorDetail] + "...";
+    private static string Detail(string body) => OpenRouterErrors.Cap(body);
+
+    /// <summary>Removes the API key from text bound for an exception message.</summary>
+    private string Redact(string text) =>
+        _apiKey is { Length: > 0 } key ? text.Replace(key, "[key]", StringComparison.Ordinal) : text;
+
+    /// <summary>The exception to keep as an inner exception, or null if its text would leak the key.</summary>
+    private Exception? Safe(Exception exception) =>
+        _apiKey is { Length: > 0 } key && exception.ToString().Contains(key, StringComparison.Ordinal) ? null : exception;
 }

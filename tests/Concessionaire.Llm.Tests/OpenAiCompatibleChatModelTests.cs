@@ -132,8 +132,6 @@ public class OpenAiCompatibleChatModelTests
 
     [Theory]
     [InlineData("not json")]
-    [InlineData("{}")]
-    [InlineData("""{"choices":[]}""")]
     [InlineData("""{"choices":[{"nomessage":1}]}""")]
     [InlineData("""{"choices":[{"message":{"tool_calls":[{"id":"x"}]}}]}""")]
     public async Task MalformedResponsesAreBadResponses(string body)
@@ -321,6 +319,132 @@ public class OpenAiCompatibleChatModelTests
     private static readonly ToolDefinition SubmitIdeas = new("submit_ideas", "Submit ideas.", """{"type":"object"}""");
 
     private static readonly LlmOptions OpenRouter = LlmOptions.Load("""{"provider":"openrouter","model":"a"}""", _ => null);
+
+    [Theory]
+    [InlineData(402, """{"error":{"code":402,"message":"Insufficient credits"}}""", ChatErrorKind.InsufficientCredits)]
+    [InlineData(403, """{"error":{"code":403,"message":"flagged","metadata":{"reasons":["violence"],"flagged_input":"x"}}}""", ChatErrorKind.Moderated)]
+    [InlineData(503, """{"error":{"code":503,"message":"No available provider meets your routing requirements"}}""", ChatErrorKind.NoProvider)]
+    [InlineData(404, """{"error":{"code":404,"message":"No endpoints found that support the provided parameters"}}""", ChatErrorKind.NoProvider)]
+    [InlineData(502, """{"error":{"code":502,"message":"upstream"}}""", ChatErrorKind.Server)]
+    [InlineData(503, """{"error":{"code":503,"message":"overloaded"}}""", ChatErrorKind.Server)]
+    [InlineData(404, """{"error":{"code":404,"message":"Model not found"}}""", ChatErrorKind.BadRequest)]
+    [InlineData(408, """{"error":{"code":408,"message":"timed out"}}""", ChatErrorKind.Timeout)]
+    [InlineData(401, """{"error":{"code":401,"message":"No auth credentials found"}}""", ChatErrorKind.Unauthorized)]
+    [InlineData(429, """{"error":{"code":429,"message":"slow down"}}""", ChatErrorKind.RateLimited)]
+    public async Task MapsOpenRouterErrors(int status, string body, ChatErrorKind expected)
+    {
+        var model = Model(new FakeHandler(() => Json((HttpStatusCode)status, body)));
+
+        var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
+
+        Assert.Equal(expected, exception.Kind);
+        Assert.Equal(status, exception.StatusCode);
+    }
+
+    [Fact]
+    public async Task NoEndpointErrorsAreNoProvider()
+    {
+        var model = new OpenAiCompatibleChatModel(
+            new HttpClient(new FakeHandler(() => Json(HttpStatusCode.NotFound, """{"error":{"code":404,"message":"No endpoints found that support the provided 'temperature' parameter"}}"""))),
+            OpenRouter,
+            _ => null);
+
+        var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
+
+        Assert.Equal(ChatErrorKind.NoProvider, exception.Kind);
+        Assert.Contains("No endpoints found", exception.Message);
+    }
+
+    [Fact]
+    public async Task ErrorBodyWithOkStatusIsMappedByItsCode()
+    {
+        var model = Model(new FakeHandler(() => Json(HttpStatusCode.OK, """{"error":{"code":402,"message":"Insufficient credits"}}""")));
+
+        var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
+
+        Assert.Equal(ChatErrorKind.InsufficientCredits, exception.Kind);
+        Assert.Equal(402, exception.StatusCode);
+        Assert.Contains("Insufficient credits", exception.Message);
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("""{"choices":[]}""")]
+    [InlineData("""{"id":"gen-1","choices":null}""")]
+    public async Task OkWithoutChoicesIsAServerError(string body)
+    {
+        var model = Model(new FakeHandler(() => Json(HttpStatusCode.OK, body)));
+
+        var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
+
+        Assert.Equal(ChatErrorKind.Server, exception.Kind);
+    }
+
+    [Fact]
+    public async Task RateLimitCarriesRetryAfter()
+    {
+        var model = Model(new FakeHandler(() =>
+        {
+            var response = Json(HttpStatusCode.TooManyRequests, """{"error":{"code":429,"message":"Rate limit exceeded"}}""");
+            response.Headers.TryAddWithoutValidation("Retry-After", "7");
+            return response;
+        }));
+
+        var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
+
+        Assert.Equal(ChatErrorKind.RateLimited, exception.Kind);
+        Assert.Equal(TimeSpan.FromSeconds(7), exception.RetryAfter);
+    }
+
+    [Fact]
+    public async Task RateLimitReadsAnHttpDateRetryAfter()
+    {
+        var model = Model(new FakeHandler(() =>
+        {
+            var response = Json(HttpStatusCode.TooManyRequests, """{"error":{"code":429,"message":"Rate limit exceeded"}}""");
+            response.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(DateTimeOffset.UtcNow.AddSeconds(30));
+            return response;
+        }));
+
+        var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
+
+        Assert.InRange(exception.RetryAfter!.Value, TimeSpan.FromSeconds(25), TimeSpan.FromSeconds(31));
+    }
+
+    [Fact]
+    public async Task ModerationDetailOmitsFlaggedInput()
+    {
+        const string body = """
+            {"error":{"code":403,"message":"Input was flagged","metadata":{"reasons":["violence","harassment"],"flagged_input":"test flagged words","provider_name":"p","model_slug":"m"}}}
+            """;
+        var model = Model(new FakeHandler(() => Json(HttpStatusCode.Forbidden, body)));
+
+        var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
+
+        Assert.Equal(ChatErrorKind.Moderated, exception.Kind);
+        Assert.Contains("moderation: violence, harassment", exception.Message);
+        Assert.DoesNotContain("test flagged words", exception.ToString());
+    }
+
+    [Theory]
+    [InlineData(401)]
+    [InlineData(402)]
+    [InlineData(429)]
+    [InlineData(500)]
+    [InlineData(0)]
+    public async Task ErrorMessagesNeverContainTheKey(int status)
+    {
+        // Built at run time so that no key-shaped literal sits in the source.
+        var key = "sk-or-" + "v1-TESTKEY0000";
+        var handler = status == 0
+            ? new FakeHandler(() => throw new HttpRequestException("test refused for " + key))
+            : new FakeHandler(() => Json((HttpStatusCode)status, "{\"error\":{\"code\":" + status + ",\"message\":\"bad key " + key + "\"}}"));
+        var model = new OpenAiCompatibleChatModel(new HttpClient(handler), Options, n => n == "TEST_KEY_VAR" ? key : null);
+
+        var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
+
+        Assert.DoesNotContain("TESTKEY", exception.ToString());
+    }
 
     private const string ToolCallResponse = """
         {

@@ -84,6 +84,15 @@ public enum ChatErrorKind
     BadRequest,
     Server,
     BadResponse,
+
+    /// <summary>The account has no credit left for this request (HTTP 402).</summary>
+    InsufficientCredits,
+
+    /// <summary>A provider's moderation refused the input (HTTP 403 with reasons).</summary>
+    Moderated,
+
+    /// <summary>No provider can serve the model with the requested parameters.</summary>
+    NoProvider,
 }
 
 public sealed class ChatModelException : Exception
@@ -102,16 +111,25 @@ public sealed class ChatModelException : Exception
     {
     }
 
-    public ChatModelException(ChatErrorKind kind, string message, int? statusCode = null, Exception? innerException = null)
+    public ChatModelException(
+        ChatErrorKind kind,
+        string message,
+        int? statusCode = null,
+        Exception? innerException = null,
+        TimeSpan? retryAfter = null)
         : base(message, innerException)
     {
         Kind = kind;
         StatusCode = statusCode;
+        RetryAfter = retryAfter;
     }
 
     public ChatErrorKind Kind { get; } = ChatErrorKind.BadResponse;
 
     public int? StatusCode { get; }
+
+    /// <summary>How long the provider asked the caller to wait before retrying, when it said.</summary>
+    public TimeSpan? RetryAfter { get; }
 }
 
 /// <summary>Structured turn state for offline models, such as the scripted fallback.</summary>
