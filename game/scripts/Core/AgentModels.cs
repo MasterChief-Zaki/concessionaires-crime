@@ -16,7 +16,8 @@ namespace Concessionaire.Game.Core;
 /// the built-in budget model (<see cref="OpenRouterPreset.Defaults"/>) is used; with neither, the game runs offline.
 /// Case generation and the model check use <see cref="CreateNetwork"/>, which has no fallback. Each
 /// use names its <see cref="LlmRole"/>, whose overrides in <c>llm.json</c> apply. An OpenRouter model
-/// sends the key <see cref="PlayerKeys"/> resolves; with none, there is no model.
+/// sends the key <see cref="PlayerKeys"/> resolves; with none, there is no model. A network model tries a call again
+/// when it failed in a way that can clear by itself (<see cref="RetryingChatModel"/>).
 /// <para>
 /// <c>llm.json</c> is looked for first in the user data folder (<c>user://llm.json</c>, on
 /// Windows <c>%APPDATA%\Godot\app_userdata\Concessionaire's Crime\llm.json</c>), then next to the
@@ -139,7 +140,10 @@ public static class AgentModels
         var client = options.IsOpenRouter
             ? new OpenAiCompatibleChatModel(Http.Value, options, () => PlayerKeys.Resolve(options))
             : new OpenAiCompatibleChatModel(Http.Value, options, key);
-        return new NetworkModel(new TimedChatModel(client), description, false, options, key);
+        // Retries sit inside the player's notices (a failure is only reported once retrying gave up) and outside the
+        // timing log (each attempt is logged). The role's timeout bounds the whole call, retries included.
+        var model = new RetryingChatModel(new TimedChatModel(client), options.Timeout, retrying: LogRetry);
+        return new NetworkModel(model, description, false, options, key);
     }
 
     private static LlmOptions? LoadOptions(out string? path)
@@ -178,6 +182,9 @@ public static class AgentModels
     /// the key the model sends, which prints masked.
     /// </summary>
     internal sealed record NetworkModel(IChatModel? Model, string Description, bool NoKey, LlmOptions? Options, ResolvedKey? Key);
+
+    private static void LogRetry(ChatModelException failure, int attempt, TimeSpan wait) =>
+        GD.Print($"[agents] {failure.Kind} on attempt {attempt}/{RetryingChatModel.MaxAttempts}; trying again in {wait.TotalSeconds:0.#} s");
 
     /// <summary>Logs how long each network model call takes.</summary>
     private sealed class TimedChatModel(IChatModel inner) : IChatModel
