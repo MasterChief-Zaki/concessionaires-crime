@@ -37,22 +37,19 @@ namespace Concessionaire.Game.Debug;
 /// </summary>
 public partial class DemoReelDriver : Node
 {
-    private const float StickRadiansPerSecond = 2.4f;
-    private const float Deadzone = 0.2f;
-    private static readonly string[] Actions = ["move_forward", "move_back", "move_left", "move_right", "look_left", "look_right", "look_up", "look_down"];
 
     private readonly string _segment;
 
     /// <summary>The driver's own input events, so that real input can be told apart and dropped.</summary>
     private readonly HashSet<ulong> _own = [];
     private readonly Random _random = new(1947);
+    private readonly InputWalker _walker;
     private Func<FirstPersonWalkerView> _view = () => throw new InvalidOperationException("No walker yet.");
-    private float _turn;
-    private float _tilt;
 
     public DemoReelDriver(string segment)
     {
         _segment = segment;
+        _walker = new InputWalker(this, () => (_view().Body, _view().Camera), "demo");
     }
 
     public DemoReelDriver()
@@ -89,17 +86,7 @@ public partial class DemoReelDriver : Node
 
     public override void _ExitTree() => ReleaseAll();
 
-    private static Vector2 PlanOf(Vector3 world) => new(world.X, -world.Z);
-
-    private static Vector3 WorldOf(Vector2 plan, float y = 0) => new(plan.X, y, -plan.Y);
-
-    private static void ReleaseAll()
-    {
-        foreach (var action in Actions)
-        {
-            Input.ActionRelease(action);
-        }
-    }
+    private static void ReleaseAll() => InputWalker.ReleaseAll();
 
     private async void Start()
     {
@@ -553,29 +540,9 @@ public partial class DemoReelDriver : Node
     // ---------------------------------------------------------------- walking and looking
 
     /// <summary>Adds the villa's baked navmesh to the scene for routing, and waits until the map has it.</summary>
-    private async Task<Rid> AddNavmesh(Node scene)
-    {
-        scene.AddChild(new NavigationRegion3D { Name = "DemoNavmesh", NavigationMesh = GD.Load<NavigationMesh>(PrologueTestDriver.NavmeshPath) });
-        var map = _view().Body.GetWorld3D().NavigationMap;
-        while (NavigationServer3D.MapGetIterationId(map) == 0 || NavigationServer3D.MapGetClosestPoint(map, _view().Body.GlobalPosition) == Vector3.Zero)
-        {
-            await PhysicsFrame();
-        }
+    private Task<Rid> AddNavmesh(Node scene) => _walker.AddNavmesh(scene, "DemoNavmesh");
 
-        return map;
-    }
-
-    private static float PathLength(Rid map, Vector3 from, Vector3 to)
-    {
-        var path = NavigationServer3D.MapGetPath(map, from, NavigationServer3D.MapGetClosestPoint(map, to), optimize: true);
-        var length = 0f;
-        for (var i = 1; i < path.Length; i++)
-        {
-            length += path[i].DistanceTo(path[i - 1]);
-        }
-
-        return path.Length == 0 ? float.MaxValue : length;
-    }
+    private static float PathLength(Rid map, Vector3 from, Vector3 to) => InputWalker.PathLength(map, from, to);
 
     /// <summary>A spot inside the group's zone (about four fifths out) and as far as it can be from every other zone, on the navmesh.</summary>
     private static Vector3 StandPoint(Rid map, Vector3 centre, float radius, (Vector3 Centre, float Radius)[] others)
@@ -608,311 +575,16 @@ public partial class DemoReelDriver : Node
             ? marker.GlobalPosition
             : throw new DemoFailure($"The level has no {name} marker.");
 
-    /// <summary>
-    /// Walks up to <paramref name="target"/> on the navmesh, to the nearest spot from which the interact ray reaches
-    /// it, and looks at it. Only input: no placement.
-    /// </summary>
-    private async Task Approach(Rid map, Interactable target, string what, string? standMarker = null)
-    {
-        var reasons = new Dictionary<string, int>(StringComparer.Ordinal);
-        void Reject(string why) => reasons[why] = reasons.GetValueOrDefault(why) + 1;
-        var body = _view().Body;
-        var bounds = Interactable.Bounds(target);
-        var aim = target.GlobalTransform * bounds.GetCenter();
-        var space = body.GetWorld3D().DirectSpaceState;
-        var best = (Spot: Vector3.Zero, Cost: float.MaxValue);
-        foreach (var distance in new[] { 1.25f, 1.5f, 1.0f, 1.75f })
-        {
-            for (var i = 0; i < 24; i++)
-            {
-                var angle = Mathf.Tau * i / 24;
-                var flat = new Vector3(target.GlobalPosition.X, body.GlobalPosition.Y, target.GlobalPosition.Z) + (new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * distance);
-                var onMesh = NavigationServer3D.MapGetClosestPoint(map, flat);
-                if (new Vector2(onMesh.X - flat.X, onMesh.Z - flat.Z).Length() > 0.15f)
-                {
-                    Reject("off mesh");
-                    continue;
-                }
+    /// <summary>Walks up to <paramref name="target"/> and looks at it, by input only (<see cref="InputWalker.Approach"/>).</summary>
+    private Task Approach(Rid map, Interactable target, string what, string? standMarker = null) =>
+        _walker.Approach(map, target, what, standMarker);
 
-                var eye = onMesh + (Vector3.Up * 1.58f);
-                if (eye.DistanceTo(aim) > Interactable.Reach - 0.2f)
-                {
-                    Reject("out of reach");
-                    continue;
-                }
-
-                var query = PhysicsRayQueryParameters3D.Create(eye, aim, Interactable.WorldLayer | Interactable.ReachLayer);
-                query.Exclude = [body.GetRid()];
-                var hit = space.IntersectRay(query);
-                if (hit.Count == 0 || !Owns(target, hit["collider"].AsGodotObject() as Node))
-                {
-                    Reject(hit.Count == 0 ? "ray hit nothing" : $"ray hit {(hit["collider"].AsGodotObject() as Node)?.Name}");
-                    continue;
-                }
-
-                var cost = PathLength(map, body.GlobalPosition, onMesh);
-                if (cost < best.Cost)
-                {
-                    best = (onMesh, cost);
-                }
-            }
-        }
-
-        GD.Print($"[demo] stand search for {what}: {string.Join(", ", reasons.Select(r => $"{r.Key} x{r.Value}"))}");
-        if (best.Cost == float.MaxValue && standMarker is not null && InvestigationScene.Current?.FindChild(standMarker, true, false) is Node3D marker)
-        {
-            GD.Print($"[demo] standing at the authored {standMarker} instead");
-            best = (marker.GlobalPosition, 0);
-        }
-
-        Require(best.Cost < float.MaxValue, $"no spot on the navmesh reaches {what}");
-        await Walk(map, best.Spot);
-        await LookAt(aim);
-        var player = (InvestigatorController)body;
-        for (var i = 0; i < 6 && !ReferenceEquals(player.Focus, target); i++)
-        {
-            // The ray met something else first (an edge of the reach volume): settle the view a little lower.
-            await LookAt(aim + (Vector3.Down * 0.08f * (i + 1)));
-        }
-
-        Require(ReferenceEquals(player.Focus, target), $"looking at {what} does not focus it (focus {player.Focus?.Name})");
-    }
-
-    private static bool Owns(Interactable target, Node? node)
-    {
-        for (var n = node; n is not null; n = n.GetParent())
-        {
-            if (ReferenceEquals(n, target))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>The camera's pitch, radians, positive up.</summary>
-    private float Pitch()
-    {
-        var forward = -_view().Camera.GlobalBasis.Z;
-        return Mathf.Asin(Mathf.Clamp(forward.Y, -1f, 1f));
-    }
-
-    /// <summary>The signed yaw (radians) from the body's facing to a plan point; positive is to the left.</summary>
-    private float YawTo(Vector2 plan)
-    {
-        var body = _view().Body;
-        var forward = -body.GlobalBasis.Z;
-        var to = WorldOf(plan) - body.GlobalPosition;
-        return new Vector2(forward.X, forward.Z).AngleTo(new Vector2(to.X, to.Z)) * -1f;
-    }
-
-    /// <summary>
-    /// Holds the look and move sticks so the walker turns at <paramref name="yawRate"/> and <paramref name="pitchRate"/>
-    /// radians a second and walks at <paramref name="forward"/> of full speed: the stick values are chosen through the
-    /// actions' radial deadzone, so the rates come out as asked.
-    /// </summary>
-    private static void Hold(float yawRate, float pitchRate, float forward)
-    {
-        var sensitivity = Mathf.Max(SettingsService.Instance.Current.MouseSensitivity, 0.05f);
-        var look = new Vector2(-yawRate, -pitchRate) / (StickRadiansPerSecond * sensitivity);
-        Stick(look, "look_left", "look_right", "look_up", "look_down");
-        Stick(new Vector2(0, -forward), "move_left", "move_right", "move_forward", "move_back");
-    }
-
-    private static void Stick(Vector2 output, string negX, string posX, string negY, string posY)
-    {
-        foreach (var action in new[] { negX, posX, negY, posY })
-        {
-            Input.ActionRelease(action);
-        }
-
-        var length = Mathf.Min(output.Length(), 1f);
-        if (length < 0.002f)
-        {
-            return;
-        }
-
-        var raw = output.Normalized() * (Deadzone + ((1f - Deadzone) * length));
-        if (raw.X != 0)
-        {
-            Input.ActionPress(raw.X < 0 ? negX : posX, Mathf.Abs(raw.X));
-        }
-
-        if (raw.Y != 0)
-        {
-            Input.ActionPress(raw.Y < 0 ? negY : posY, Mathf.Abs(raw.Y));
-        }
-    }
-
-    /// <summary>
-    /// Walks the navmesh path to <paramref name="goal"/> as a person would: steering smoothly toward a point a little
-    /// way along the path, easing in and out of the walk, slowing for sharp turns. False once the walker has gone
-    /// (the scene changed under it, as at the top of the stair).
-    /// </summary>
-    private async Task<bool> Walk(Rid map, Vector3 goal, float pace = 0.78f)
-    {
-        var body = _view().Body;
-        var raw = NavigationServer3D.MapGetPath(map, body.GlobalPosition, goal, optimize: true);
-        var path = raw.Select(PlanOf).ToList();
-        if (path.Count == 0)
-        {
-            GD.PushWarning($"[demo] no path to {goal}");
-            return true;
-        }
-
-        path[0] = PlanOf(body.GlobalPosition);
-        var segment = 0;
-        var forward = 0f;
-        var stuck = (Distance: float.MaxValue, At: 0.0);
-        var clock = 0.0;
-        while (true)
-        {
-            if (!IsInstanceValid(body) || !body.IsInsideTree())
-            {
-                ReleaseAll();
-                return false;
-            }
-
-            var dt = (float)GetPhysicsProcessDeltaTime();
-            clock += dt;
-            var pos = PlanOf(body.GlobalPosition);
-            segment = Advance(path, segment, pos);
-            var remaining = Remaining(path, segment, pos);
-            if (remaining < 0.18f)
-            {
-                break;
-            }
-
-            if (remaining < stuck.Distance - 0.05f)
-            {
-                stuck = (remaining, clock);
-            }
-            else if (clock - stuck.At > 4)
-            {
-                GD.PushWarning($"[demo] stuck {remaining:0.00} m short of {goal}; going on.");
-                break;
-            }
-
-            var ahead = Ahead(path, segment, pos, Mathf.Min(1.5f, remaining));
-            var yaw = YawTo(ahead);
-            var wantTurn = Mathf.Clamp(yaw * 1.8f, -0.95f, 0.95f);
-            _turn = Mathf.Lerp(_turn, wantTurn, 1f - Mathf.Exp(-7f * dt));
-            var wantTilt = Mathf.Clamp((-0.06f - Pitch()) * 2f, -0.5f, 0.5f);
-            _tilt = Mathf.Lerp(_tilt, wantTilt, 1f - Mathf.Exp(-6f * dt));
-            var wantForward = pace * Mathf.Clamp(remaining / 1.1f, 0.22f, 1f) * Mathf.Clamp(1f - (Mathf.Abs(yaw) / 1.1f), 0f, 1f);
-            forward = Mathf.MoveToward(forward, wantForward, dt * (wantForward > forward ? 0.9f : 1.6f));
-            Hold(_turn, _tilt, forward);
-            await PhysicsFrame();
-        }
-
-        // Ease to a stop rather than halting dead.
-        for (var t = 0f; t < 0.25f; t += (float)GetPhysicsProcessDeltaTime())
-        {
-            if (!IsInstanceValid(body) || !body.IsInsideTree())
-            {
-                break;
-            }
-
-            _turn *= 0.85f;
-            _tilt *= 0.85f;
-            forward *= 0.8f;
-            Hold(_turn, _tilt, forward);
-            await PhysicsFrame();
-        }
-
-        _turn = _tilt = 0;
-        ReleaseAll();
-        return true;
-    }
+    /// <summary>Walks the navmesh path to <paramref name="goal"/> as a person would (<see cref="InputWalker.Walk"/>).</summary>
+    private Task<WalkOutcome> Walk(Rid map, Vector3 goal) => _walker.Walk(map, goal);
 
     /// <summary>Turns the view, yaw and pitch, smoothly onto <paramref name="point"/>.</summary>
-    private async Task LookAt(Vector3 point)
-    {
-        var clock = 0.0;
-        while (clock < 7)
-        {
-            var dt = (float)GetPhysicsProcessDeltaTime();
-            clock += dt;
-            var eye = _view().Camera.GlobalPosition;
-            var to = point - eye;
-            var yaw = YawTo(PlanOf(point));
-            var pitch = Mathf.Atan2(to.Y, new Vector2(to.X, to.Z).Length()) - Pitch();
-            if (Mathf.Abs(yaw) < 0.012f && Mathf.Abs(pitch) < 0.012f && Mathf.Abs(_turn) < 0.05f && Mathf.Abs(_tilt) < 0.05f)
-            {
-                break;
-            }
+    private Task LookAt(Vector3 point) => _walker.LookAt(point);
 
-            _turn = Mathf.Lerp(_turn, Mathf.Clamp(yaw * 2.4f, -0.9f, 0.9f), 1f - Mathf.Exp(-7f * dt));
-            _tilt = Mathf.Lerp(_tilt, Mathf.Clamp(pitch * 2.4f, -0.6f, 0.6f), 1f - Mathf.Exp(-7f * dt));
-            Hold(_turn, _tilt, 0);
-            await PhysicsFrame();
-        }
-
-        _turn = _tilt = 0;
-        ReleaseAll();
-        await PhysicsFrame();
-    }
-
-    private static int Advance(List<Vector2> path, int segment, Vector2 pos)
-    {
-        // Move on to a later segment once the walker is nearer it than the current one.
-        while (segment < path.Count - 2 && DistanceToSegment(path[segment + 1], path[segment + 2], pos) <= DistanceToSegment(path[segment], path[segment + 1], pos) + 0.05f)
-        {
-            segment++;
-        }
-
-        return segment;
-    }
-
-    private static float DistanceToSegment(Vector2 a, Vector2 b, Vector2 p) => p.DistanceTo(Closest(a, b, p));
-
-    private static Vector2 Closest(Vector2 a, Vector2 b, Vector2 p)
-    {
-        var ab = b - a;
-        var t = ab.LengthSquared() < 1e-6f ? 0f : Mathf.Clamp((p - a).Dot(ab) / ab.LengthSquared(), 0f, 1f);
-        return a + (ab * t);
-    }
-
-    private static float Remaining(List<Vector2> path, int segment, Vector2 pos)
-    {
-        if (path.Count == 1)
-        {
-            return pos.DistanceTo(path[0]);
-        }
-
-        var on = Closest(path[segment], path[segment + 1], pos);
-        var length = on.DistanceTo(path[segment + 1]) + pos.DistanceTo(on);
-        for (var i = segment + 1; i < path.Count - 1; i++)
-        {
-            length += path[i].DistanceTo(path[i + 1]);
-        }
-
-        return length;
-    }
-
-    private static Vector2 Ahead(List<Vector2> path, int segment, Vector2 pos, float distance)
-    {
-        if (path.Count == 1)
-        {
-            return path[0];
-        }
-
-        var at = Closest(path[segment], path[segment + 1], pos);
-        for (var i = segment; i < path.Count - 1; i++)
-        {
-            var leg = at.DistanceTo(path[i + 1]);
-            if (leg >= distance)
-            {
-                return at + ((path[i + 1] - at).Normalized() * distance);
-            }
-
-            distance -= leg;
-            at = path[i + 1];
-        }
-
-        return path[^1];
-    }
 
     // ---------------------------------------------------------------- keys and typing
 
