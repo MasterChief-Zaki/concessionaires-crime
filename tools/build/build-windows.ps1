@@ -28,7 +28,7 @@
 [CmdletBinding()]
 param(
     [string]$Godot = $env:GODOT,
-    [string]$Version = '0.1.0',
+    [string]$Version = '0.2.0',
     [switch]$SkipGate
 )
 

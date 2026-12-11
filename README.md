@@ -16,7 +16,7 @@ This is a prototype. The game plays from the main menu to the debrief on the cur
 | Pause card (Esc) and controller support | Built |
 | Autosave, and Continue from Campaign or Tutorial | Built |
 | Offline Tutorial case, "Game Development" | Built |
-| Packaged Windows build | [Pre-release v0.1.0-prototype](https://github.com/MasterChief-Zaki/concessionaires-crime/releases/tag/v0.1.0-prototype). It predates the investigation. A newer release will follow. |
+| Packaged Windows build | [Pre-release v0.2.0-prototype](https://github.com/MasterChief-Zaki/concessionaires-crime/releases/tag/v0.2.0-prototype), with the whole game, including the offline Tutorial. |
 
 [docs/how-to-play.md](docs/how-to-play.md) describes the whole experience, with controls.
 
