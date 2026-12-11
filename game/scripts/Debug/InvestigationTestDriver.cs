@@ -251,11 +251,33 @@ public partial class InvestigationTestDriver : Node
             await Shot("prop_prompt");
         }
 
+        var eyes = _scene.Player.Camera;
+        var before = eyes.GlobalTransform;
+        var beforeFov = eyes.Fov;
+        var beforeFeet = _scene.Player.GlobalPosition;
         await KeyPresses.Send(this, "e");
-        await WaitFor(() => _scene.PuzzlePanel.OpenSlot == slotId, 5, $"E did not pick up {slotId}");
+
+        // The prop alone first, framed large; on the first, Enter brings the cards up early, else they come by themselves.
+        await WaitFor(() => _scene.Presenting == slotId && _scene.CloseUp.Arrived, 5, $"E did not frame the prop of {slotId}");
+        Require(_scene.PuzzlePanel.OpenSlot is null, $"{slotId}: the cards came up before the prop was shown alone");
+        await Seconds(0.3);
+        CheckPropAlone(slotId);
+        await Shot($"{slotId}_prop");
+        if (first)
+        {
+            await KeyPresses.Send(this, "enter");
+            await WaitFor(() => _scene.PuzzlePanel.OpenSlot == slotId, 1, $"Enter did not bring up the cards of {slotId}");
+        }
+
+        await WaitFor(() => _scene.PuzzlePanel.OpenSlot == slotId, 5, $"the cards of {slotId} did not come up");
         await Seconds(0.8);
         Require(GetViewport().GuiGetFocusOwner() is TextEdit, $"{slotId}: the answer box does not have focus when the puzzle opens");
+        Require(GetViewport().GetCamera3D() == _scene.CloseUp.Camera, $"{slotId}: the close-up let go of the view under the cards");
         await Shot($"{slotId}_open");
+        if (first)
+        {
+            await LookAside(slotId);
+        }
 
         var answer = session.CurrentPuzzle(slotId).ReferenceAnswer;
         await KeyPresses.Type(this, answer);
@@ -275,7 +297,95 @@ public partial class InvestigationTestDriver : Node
         await KeyPresses.Send(this, "esc");
         await WaitFor(() => !_scene.PanelOpen, 5, $"Esc did not put {slotId} down");
         Require(_scene.Pause is null && !GetTree().Paused, $"the Esc that put {slotId} down also put the pause card up");
+        CheckViewBack(slotId, before, beforeFov, beforeFeet);
         GD.Print($"[test-drive] solved {slotId}");
+    }
+
+    /// <summary>
+    /// The close-up has the view and the prop alone: every point of its meshes lands inside the screen, a margin in
+    /// from each edge, and it fills a good share of it; the corners of its meshes' (looser) bounds stay on the screen.
+    /// </summary>
+    private void CheckPropAlone(string slotId)
+    {
+        var camera = GetViewport().GetCamera3D();
+        var closeUp = _scene.CloseUp;
+        Require(camera == closeUp.Camera, $"{slotId}: the close-up did not take the view");
+        var size = GetViewport().GetVisibleRect().Size;
+        var (min, max) = Projected(camera, closeUp.FramedPoints, slotId);
+        var (cornerMin, cornerMax) = Projected(camera, closeUp.FramedCorners, slotId);
+
+        // Framed with a tenth clear on each side; a little slack for rounding, but none for a crop.
+        const float edge = 0.08f;
+        var share = Mathf.Max((max.X - min.X) / size.X, (max.Y - min.Y) / size.Y);
+        var centre = closeUp.FramedPoints.Aggregate(Vector3.Zero, (a, c) => a + c) / closeUp.FramedPoints.Count;
+        GD.Print($"[test-drive] {slotId} prop alone: x {min.X / size.X:0.000}-{max.X / size.X:0.000}, y {min.Y / size.Y:0.000}-{max.Y / size.Y:0.000}, "
+            + $"fills {share:0.00}, camera {camera.GlobalPosition.DistanceTo(centre):0.00} m away, "
+            + $"{-Mathf.RadToDeg(Mathf.Asin(-camera.GlobalBasis.Z.Y)):0} degrees down, fov {camera.Fov:0}, {closeUp.HiddenCount} hidden");
+        Require(
+            min.X >= size.X * edge && max.X <= size.X * (1 - edge) && min.Y >= size.Y * edge && max.Y <= size.Y * (1 - edge),
+            $"{slotId}: the prop reaches past the screen's margin");
+        Require(
+            cornerMin.X >= 0 && cornerMax.X <= size.X && cornerMin.Y >= 0 && cornerMax.Y <= size.Y,
+            $"{slotId}: the corners of the prop's bounds fall off the screen");
+        Require(share >= 0.55f, $"{slotId}: the prop fills only {share:0.00} of the screen");
+        Require(_scene.Props[slotId].GetNodeOrNull<Light3D>("Key") is not { Visible: true }, $"{slotId}: the prop's own key light is still on in the close-up");
+    }
+
+    /// <summary>The screen rectangle <paramref name="points"/> land in through <paramref name="camera"/>; none may be behind it.</summary>
+    private (Vector2 Min, Vector2 Max) Projected(Camera3D camera, IReadOnlyList<Vector3> points, string slotId)
+    {
+        var min = new Vector2(float.MaxValue, float.MaxValue);
+        var max = new Vector2(float.MinValue, float.MinValue);
+        foreach (var point in points)
+        {
+            Require(!camera.IsPositionBehind(point), $"{slotId}: part of the prop is behind the close-up camera");
+            var at = camera.UnprojectPosition(point);
+            min = min.Min(at);
+            max = max.Max(at);
+        }
+
+        return (min, max);
+    }
+
+    /// <summary>Tab puts the cards aside to look at the prop, and back, with the answer box's focus kept and no board.</summary>
+    private async Task LookAside(string slotId)
+    {
+        var panel = _scene.PuzzlePanel;
+        await KeyPresses.Send(this, "tab");
+        await WaitFor(() => panel.Peeking, 2, $"Tab did not put the cards of {slotId} aside");
+        Require(!_scene.Board.IsOpen && panel.OpenSlot == slotId, $"{slotId}: Tab under the puzzle did something else");
+        Require(GetViewport().GuiGetFocusOwner() is null, $"{slotId}: something still has focus with the cards aside");
+        await Seconds(0.6);
+        await Shot($"{slotId}_look");
+        await KeyPresses.Send(this, "tab");
+        await WaitFor(() => !panel.Peeking, 2, $"Tab did not bring the cards of {slotId} back");
+        await Seconds(0.4);
+        Require(GetViewport().GuiGetFocusOwner() is TextEdit, $"{slotId}: the answer box did not get its focus back");
+        GD.Print($"[test-drive] {slotId}: Tab put the cards aside and back");
+    }
+
+    /// <summary>Putting the puzzle down handed the view back to the investigator's eyes, exactly as they were.</summary>
+    private void CheckViewBack(string slotId, Transform3D before, float beforeFov, Vector3 beforeFeet)
+    {
+        var eyes = _scene.Player.Camera;
+        Require(GetViewport().GetCamera3D() == eyes, $"{slotId}: the view was not handed back to the investigator");
+        var after = eyes.GlobalTransform;
+
+        // A stand-in placement can leave the body above the floor, and it settles under gravity while the puzzle is
+        // up: that moves the eyes with it, which is not the close-up's doing. Compare the view as from where it stood.
+        var settled = _scene.Player.GlobalPosition - beforeFeet;
+        if (settled.Length() > 1e-4f)
+        {
+            GD.Print($"[test-drive] {slotId}: the investigator settled by {settled} under the puzzle (stand-in placement), so the view is compared from the feet");
+            before = before.Translated(settled);
+        }
+
+        var moved = after.Origin.DistanceTo(before.Origin);
+        var turned = (after.Basis.X - before.Basis.X).Length() + (after.Basis.Y - before.Basis.Y).Length() + (after.Basis.Z - before.Basis.Z).Length();
+        GD.Print($"[test-drive] {slotId} view back: moved {moved:0.000000} m ({before.Origin} -> {after.Origin}), turned {turned:0.000000}, fov {beforeFov:0.##} -> {eyes.Fov:0.##}");
+        Require(moved < 1e-4f && turned < 1e-4f && Mathf.IsEqualApprox(beforeFov, eyes.Fov), $"{slotId}: the view came back changed");
+        var handOver = _scene.CloseUp.Camera.GlobalTransform;
+        Require(handOver.Origin.DistanceTo(after.Origin) < 1e-4f, $"{slotId}: the close-up did not ease all the way back before handing over");
     }
 
     /// <summary>Esc with no panel open puts the pause card up; Esc puts it down, and so does Enter on Resume.</summary>

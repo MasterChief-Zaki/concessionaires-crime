@@ -76,12 +76,17 @@ public partial class PuzzlePanel : Control
     private CardButton _putDown = null!;
     private CardButton _submit = null!;
     private InputHints _hints = null!;
+    private Tween? _peekFade;
+    private Control? _peekFocus;
 
     /// <summary>The panel was put down.</summary>
     public event Action? Closed;
 
     /// <summary>TEST TOOL: keeps "Solved" up instead of putting the puzzle down, for captures.</summary>
     public static bool DebugHoldSolved { get; set; }
+
+    /// <summary>True while the cards are put aside (Tab, or the pad's Y) to look at the examined prop.</summary>
+    public bool Peeking { get; private set; }
 
     /// <summary>The slot whose puzzle is open, or null when the panel is closed.</summary>
     public string? OpenSlot => _open ? _slotId : null;
@@ -108,7 +113,7 @@ public partial class PuzzlePanel : Control
         BuildDocument();
         BuildQuestion();
 
-        _hints = new InputHints { Name = "Hints", Submit = true };
+        _hints = new InputHints { Name = "Hints", Submit = true, Look = true };
         AddChild(_hints);
         _hints.AnchorLeft = _hints.AnchorRight = 1f;
         _hints.AnchorTop = _hints.AnchorBottom = 1f;
@@ -146,12 +151,20 @@ public partial class PuzzlePanel : Control
         var direction = rtl ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr;
         _cards.LayoutDirection = direction;
         _hints.LayoutDirection = direction;
+        SetPeeking(false, instant: true);
         Visible = true;
         _open = true;
         _fade?.Kill();
         Modulate = new Color(1, 1, 1, 0);
         _fade = CreateTween();
-        _fade.TweenProperty(this, "modulate:a", 1f, 0.18).SetTrans(Tween.TransitionType.Sine);
+        _fade.TweenProperty(this, "modulate:a", 1f, 0.3).SetTrans(Tween.TransitionType.Sine);
+        if (!UiTheme.ReducedMotion && GetNodeOrNull<Control>("Centre") is { } cards)
+        {
+            // The cards rise a little into place over the framed prop.
+            var rest = cards.Position.Y;
+            cards.Position = cards.Position with { Y = rest + 28f };
+            _fade.Parallel().TweenProperty(cards, "position:y", rest, 0.3).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
+        }
         UiSounds.Swish();
 
         ShowPuzzle();
@@ -184,6 +197,7 @@ public partial class PuzzlePanel : Control
         }
 
         _open = false;
+        SetPeeking(false, instant: true);
         _autoClose?.Kill();
         if (_answer.Editable)
         {
@@ -251,7 +265,14 @@ public partial class PuzzlePanel : Control
             return;
         }
 
-        if (@event.IsActionPressed("ui_cancel"))
+        // Tab never types into the answer (it would only move focus), so it is free to put the cards aside.
+        if (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Tab, CtrlPressed: false, AltPressed: false, ShiftPressed: false }
+            || @event is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Y })
+        {
+            GetViewport().SetInputAsHandled();
+            SetPeeking(!Peeking, instant: false);
+        }
+        else if (@event.IsActionPressed("ui_cancel"))
         {
             GetViewport().SetInputAsHandled();
             Close();
@@ -261,6 +282,50 @@ public partial class PuzzlePanel : Control
             // The pad's Ctrl+Enter: submit the answer.
             GetViewport().SetInputAsHandled();
             Submit();
+        }
+    }
+
+    /// <summary>
+    /// Puts the cards and the scrim aside, leaving the framed prop and the hint bar, or brings them back. Focus is let
+    /// go while they are aside, so nothing is typed into a hidden box, and given back with them.
+    /// </summary>
+    private void SetPeeking(bool peeking, bool instant)
+    {
+        if (peeking == Peeking && !instant)
+        {
+            return;
+        }
+
+        Peeking = peeking;
+        _hints.ShowLooking(peeking);
+        if (peeking)
+        {
+            _peekFocus = GetViewport().GuiGetFocusOwner();
+            GetViewport().GuiReleaseFocus();
+        }
+        else if (!instant && _peekFocus is { } focus && IsInstanceValid(focus) && focus.IsVisibleInTree())
+        {
+            focus.GrabFocus();
+        }
+
+        _peekFocus = peeking ? _peekFocus : null;
+        _peekFade?.Kill();
+        var alpha = peeking ? 0f : 1f;
+        var layers = new[] { GetNode<CanvasItem>("Dim"), GetNode<CanvasItem>("Centre") };
+        if (instant || UiTheme.ReducedMotion)
+        {
+            foreach (var layer in layers)
+            {
+                layer.Modulate = layer.Modulate with { A = alpha };
+            }
+
+            return;
+        }
+
+        _peekFade = CreateTween().SetParallel();
+        foreach (var layer in layers)
+        {
+            _peekFade.TweenProperty(layer, "modulate:a", alpha, 0.22).SetTrans(Tween.TransitionType.Sine);
         }
     }
 
