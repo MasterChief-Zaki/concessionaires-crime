@@ -75,11 +75,19 @@ A model is needed for Campaign: generating cases from a topic, judging answers a
 2. **Paste a key** (Options, OpenRouter). Create a key on the Keys page of your OpenRouter account, paste it in the field and choose Save key. The field hides what you type, and the game shows only the last four characters afterwards.
 3. **Environment variable.** Set `OPENROUTER_API_KEY` before starting the game, as in [Hosted provider](#hosted-provider) below.
 
-**Remember on this computer.** A key from Connect or a paste is kept in memory until you quit the game. Switch Remember on to keep it between runs. It is then stored in `user://openrouter_key.bin`, encrypted with Windows DPAPI for your Windows user, so other users and other machines cannot read it. It is off by default, and off Windows the key is never stored. Forget key deletes the stored copy and the one in memory. The game sends a key from Connect, a paste or storage only to `openrouter.ai`, and never writes it to the log, a save or a screenshot.
+**Remember on this computer.** A key from Connect or a paste is kept in memory until you quit the game. Switch Remember on to keep it between runs. It is then stored in `user://openrouter_key.bin`, encrypted with Windows DPAPI for your Windows user, so other users and other machines cannot read it. It is off by default, and off Windows the key is never stored. Forget key deletes the stored copy and the one in memory. The game sends a key from Connect, a paste or storage only to `openrouter.ai`, and never writes any part of it to the log, a save or a screenshot. The log says only where the key came from.
 
 **Credits and cost.** OpenRouter is prepaid: add credits on openrouter.ai (a card purchase adds a 5.5% fee, with a $0.80 minimum). The budget model costs about $0.13 a case. That is an estimate from the model's published prices and the number of calls the game makes (roughly 270 to 420 requests per case, most of them the two suspects thinking); it is not a measured bill, and it rises with longer play and Arabic, which uses more tokens. Connect lets you set a spending limit on the key, and $5 is plenty.
 
 **Free models (optional).** Free models (ids ending in `:free`) cost nothing, but they are limited to 20 requests a minute and 50 a day, or 1000 a day once you have bought at least 10 credits in total. A case needs hundreds of requests, so at 50 a day you cannot finish one. Quality and uptime vary, and the suspects can fall silent when the rate limit is hit. To try them, copy `llm.openrouter-free.example.json` to `llm.json`. It sets `"dataCollection": "allow"`, because the default `"deny"` excludes most free providers. Keep only `:free` ids in it: a paid fallback bills you without asking. The topic screen shows how many free requests are left today.
+
+**Tested with free models.** On 2026-12-11 the game was run against OpenRouter with a free-tier key whose spending limit was $0. The key's usage stayed at $0 throughout. In that run:
+
+- The model check reached OpenRouter and passed in about 4 seconds.
+- A full case was generated from the topic "Photosynthesis" in 3 requests, about 200 seconds in all, and passed the game's checks on the first attempt, with six puzzles.
+- The evaluator judged six test answers as expected: a correct answer, a correct paraphrase in Egyptian Arabic, a partial answer, a correct answer in Arabizi, and misconceptions in English and French. It wrote its feedback in the player's language.
+- Gamal answered through the game's own conversation and tool loop, stayed in character and kept his replies short.
+- In the game, the topic screen showed the free requests left, and Begin generated the case and started the prologue.
 
 **Changing the models.** Copy `llm.openrouter.example.json` to `llm.json` (see [Where `llm.json` goes](#where-llmjson-goes)) and edit it. A file always wins over the built-in models. Its fields:
 
