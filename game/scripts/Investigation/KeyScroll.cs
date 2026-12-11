@@ -75,7 +75,15 @@ public partial class KeyScroll : ScrollContainer
             return;
         }
 
-        var stick = Input.GetJoyAxis(0, JoyAxis.RightY);
+        // The first connected pad, not device 0: Steam Input and some Linux drivers number the
+        // virtual pad after a physical one that sits idle.
+        var pads = Input.GetConnectedJoypads();
+        if (pads.Count == 0)
+        {
+            return;
+        }
+
+        var stick = Input.GetJoyAxis(pads[0], JoyAxis.RightY);
         if (Mathf.Abs(stick) > StickDeadZone)
         {
             ScrollVertical += Mathf.RoundToInt(stick * StickSpeed * (float)delta);
