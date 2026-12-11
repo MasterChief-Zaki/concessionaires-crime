@@ -133,6 +133,7 @@ public sealed class PromptBuilder
         AppendSection(b, "Story beats (use say_beat)", scene.Beats.Select(beat =>
             $"{beat.BeatId}{(beat.Required ? " (required)" : string.Empty)}: \"{beat.EnglishText}\""));
         AppendSection(b, "Facts you know (reveal by id)", scene.KnownFacts.Select(f => $"{f.FactId}: {f.Text}"));
+        AppendSection(b, "Evidence the investigator has found (you know of nothing else they hold)", scene.FoundEvidence);
         AppendSection(b, "Unlocked secrets", profile.Secrets
             .Where(s => scene.UnlockedSecrets.Contains(s.Id))
             .Select(s => s.FactId is null ? s.Id : $"{s.Id} (fact {s.FactId})"));

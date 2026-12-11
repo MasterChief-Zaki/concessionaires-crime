@@ -175,6 +175,30 @@ public sealed class InvestigationSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task Found_evidence_reaches_the_agents_scene_and_no_more()
+    {
+        Assert.Empty(_session.AgentWorld.GetScene("samir").FoundEvidence);
+
+        await Solve("slot1");
+        await Solve("slot2");
+
+        foreach (var agent in new[] { "gamal", "samir" })
+        {
+            var found = _session.AgentWorld.GetScene(agent).FoundEvidence;
+            Assert.Equal(2, found.Count);
+            Assert.StartsWith("[PLACEHOLDER case.evidence.gamal-1]", found[0], StringComparison.Ordinal);
+            Assert.Contains("points at", found[0], StringComparison.Ordinal);
+            Assert.StartsWith("[PLACEHOLDER case.evidence.gamal-2]", found[1], StringComparison.Ordinal);
+            Assert.DoesNotContain(found, line => line.Contains("gamal-3", StringComparison.Ordinal));
+        }
+
+        var prompt = new PromptBuilder().BuildDynamicSuffix(
+            _session.Agents["samir"].Profile, new AgentMemory(), _session.AgentWorld.GetScene("samir"), _session.AgentWorld, StimulusKind.Idle, null);
+        Assert.Contains("[PLACEHOLDER case.evidence.gamal-2]", prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("[PLACEHOLDER case.evidence.gamal-3]", prompt, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Second_accusation_throws()
     {
         JudgeAccusation(sound: true);

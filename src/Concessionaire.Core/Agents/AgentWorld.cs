@@ -38,7 +38,14 @@ public sealed record AgentScene(
     IReadOnlyList<StoryBeat> Beats,
     IReadOnlyList<KnownFact> KnownFacts,
     IReadOnlySet<string> UnlockedSecrets,
-    IReadOnlyList<SceneLocation> Exits);
+    IReadOnlyList<SceneLocation> Exits)
+{
+    /// <summary>
+    /// The evidence the investigator has found so far, one line each, for the agent to react to. Empty when the game
+    /// has none to show.
+    /// </summary>
+    public IReadOnlyList<string> FoundEvidence { get; init; } = [];
+}
 
 /// <summary>Read-only game state for agents. Called on the game thread only.</summary>
 public interface IAgentWorldView

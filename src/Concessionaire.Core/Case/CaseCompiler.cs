@@ -169,22 +169,19 @@ public static class CaseCompiler
             throw Fail($"No base profile was loaded for agent '{id}'.");
         }
 
+        // Only what this agent would know from where they stand: the evidence against them, and the piece that
+        // explains that away, if there is one. Nothing of the other suspect's evidence: the agents see what the
+        // investigator has found through the scene, as it is found.
         var knows = baseProfile.Knows.ToList();
-        foreach (var piece in evidence)
+        var own = evidence.Where(p => p.Implicates == id).ToList();
+        foreach (var piece in own)
         {
-            var body = strings.Resolve(piece.TextKey, c.Locale);
-            if (piece.Implicates == id)
-            {
-                knows.Add($"The investigator may find evidence that points at you: {body}");
-            }
-            else if (piece.Implicates is { } other)
-            {
-                knows.Add($"The investigator may find evidence that points at {other}: {body}");
-            }
-            else if (piece.Clears is { } cleared)
-            {
-                knows.Add($"The investigator may find evidence that explains away '{cleared}': {body}");
-            }
+            knows.Add($"The investigator may find evidence that points at you: {strings.Resolve(piece.TextKey, c.Locale)}");
+        }
+
+        foreach (var piece in evidence.Where(p => p.Clears is { } cleared && own.Any(o => o.Id == cleared)))
+        {
+            knows.Add($"The investigator may find evidence that clears you: {strings.Resolve(piece.TextKey, c.Locale)}");
         }
 
         var secrets = baseProfile.Secrets.ToList();

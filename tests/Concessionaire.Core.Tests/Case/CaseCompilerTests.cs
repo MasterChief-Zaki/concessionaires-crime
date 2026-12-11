@@ -69,6 +69,41 @@ public class CaseCompilerTests
     }
 
     [Fact]
+    public void Innocent_agent_profile_holds_no_killer_chain_text()
+    {
+        var template = CaseSamples.Template();
+        var compiled = Compile();
+
+        // The killer is gamal: samir is innocent.
+        var innocent = string.Join("\n", compiled.Agents.Single(a => a.Id == "samir").Knows);
+        foreach (var piece in template.Evidence["gamal"].Where(p => p.Implicates == "gamal"))
+        {
+            Assert.DoesNotContain($"[PLACEHOLDER {piece.TextKey}]", innocent);
+        }
+
+        Assert.DoesNotContain("[PLACEHOLDER case.secret.gamal]", innocent);
+        Assert.DoesNotContain("points at gamal", innocent);
+        Assert.DoesNotContain("explains away", innocent);
+
+        // What samir may know from where he stands: the letter against him, and the piece that clears him.
+        Assert.Contains("[PLACEHOLDER case.evidence.gamal-1]", innocent);
+        Assert.Contains("[PLACEHOLDER case.evidence.gamal-4]", innocent);
+    }
+
+    [Fact]
+    public void Killer_profile_knows_only_the_evidence_against_him()
+    {
+        var compiled = Compile();
+
+        var killer = string.Join("\n", compiled.Agents.Single(a => a.Id == "gamal").Knows);
+
+        Assert.Contains("[PLACEHOLDER case.evidence.gamal-2]", killer);
+        Assert.DoesNotContain("[PLACEHOLDER case.evidence.gamal-1]", killer);
+        Assert.DoesNotContain("[PLACEHOLDER case.evidence.gamal-4]", killer);
+        Assert.DoesNotContain("points at samir", killer);
+    }
+
+    [Fact]
     public void Agent_profiles_never_contain_reference_answers()
     {
         var template = CaseSamples.Template();
