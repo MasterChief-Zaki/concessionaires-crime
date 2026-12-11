@@ -47,9 +47,9 @@
       "fr": "Sur le tapis du palier, les empreintes de Gamal, mouillées de pluie, montent l'escalier et traversent le champagne renversé vers la porte du bureau. Il est arrivé à la porte après la chute du plateau, pas avant."
     },
     "case.evidence.samir-5": {
-      "en_GB": "A card from Samir's private archive, in his own hand: 'The Pasha meets his guest in the office before midnight. What lies under this house changes hands tonight.' He knew of the meeting, and of the treasure.",
-      "ar_EG": "كارت من الأرشيف الخاص بتاع سمير، بخط إيده: «الباشا هيقابل ضيفه في المكتب قبل نص الليل. اللي تحت البيت ده هيغيّر صاحبه الليلة». كان عارف بالميعاد، وبالكنز.",
-      "fr": "Une fiche des archives privées de Samir, de sa main : « Le Pacha reçoit son invité dans le bureau avant minuit. Ce qui dort sous cette maison change de mains ce soir. » Il savait pour le rendez-vous, et pour le trésor."
+      "en_GB": "A card from Samir's private archive, in his own hand: 'The Pasha meets his guest in the office before midnight. What is hidden in this house changes hands tonight.' He knew of the meeting, and of the treasure.",
+      "ar_EG": "كارت من الأرشيف الخاص بتاع سمير، بخط إيده: «الباشا هيقابل ضيفه في المكتب قبل نص الليل. اللي متخبّي في البيت ده هيغيّر صاحبه الليلة». كان عارف بالميعاد، وبالكنز.",
+      "fr": "Une fiche des archives privées de Samir, de sa main : « Le Pacha reçoit son invité dans le bureau avant minuit. Ce qui dort dans cette maison change de mains ce soir. » Il savait pour le rendez-vous, et pour le trésor."
     },
     "case.evidence.samir-6": {
       "en_GB": "Samir's velvet jacket, left over a chair in the hall. The cuff is soaked in champagne and holds a sliver of the glasses that broke upstairs. He told everyone he never left the hall.",
@@ -146,9 +146,9 @@
       "fr": "Nadia a écrit que vous vous êtes disputé avec le Pacha dans l'escalier."
     },
     "tut.a.gamal.quarrel": {
-      "en_GB": "She wrote well, that girl. Yes, we argued. A painting left his office wall this week, and he would not tell me where it went. I warned him that what he keeps under this house has ruined better men than him. He laughed. That is all I will give you until you have more than a page of a dead girl's notebook.",
-      "ar_EG": "كانت بتكتب كويس البنت دي. أيوه، اتخانقنا. لوحة اتشالت من على حيطة مكتبه الأسبوع ده، وما رضيش يقولّي راحت فين. حذّرته إن اللي مخبّيه تحت البيت ده خرب بيوت ناس أحسن منه. ضحك. ودي كل حاجة هقولهالك لحد ما يبقى معاك أكتر من ورقة من نوتة بنت ميتة.",
-      "fr": "Elle écrivait bien, cette petite. Oui, nous nous sommes disputés. Un tableau a quitté le mur de son bureau cette semaine, et il refusait de me dire où il était passé. Je l'ai prévenu que ce qu'il garde sous cette maison a ruiné des hommes meilleurs que lui. Il a ri. C'est tout ce que je vous donnerai tant que vous n'aurez pas plus qu'une page du carnet d'une jeune morte."
+      "en_GB": "She wrote well, that girl. Yes, we argued. A painting left his office wall this week, and he would not tell me where it went. I warned him that what is hidden in this house has ruined better men than him. He laughed. That is all I will give you until you have more than a page of a dead girl's notebook.",
+      "ar_EG": "كانت بتكتب كويس البنت دي. أيوه، اتخانقنا. لوحة اتشالت من على حيطة مكتبه الأسبوع ده، وما رضيش يقولّي راحت فين. حذّرته إن اللي متخبّي في البيت ده خرب بيوت ناس أحسن منه. ضحك. ودي كل حاجة هقولهالك لحد ما يبقى معاك أكتر من ورقة من نوتة بنت ميتة.",
+      "fr": "Elle écrivait bien, cette petite. Oui, nous nous sommes disputés. Un tableau a quitté le mur de son bureau cette semaine, et il refusait de me dire où il était passé. Je l'ai prévenu que ce qui dort dans cette maison a ruiné des hommes meilleurs que lui. Il a ri. C'est tout ce que je vous donnerai tant que vous n'aurez pas plus qu'une page du carnet d'une jeune morte."
     },
     "tut.a.gamal.quarrel.cleared": {
       "en_GB": "Then you have seen the landing too. My footprints go one way, towards the door, through the champagne. I came after. You are asking who argued with Metwally; ask instead who did not need to argue, because he already knew where to stand.",
@@ -222,9 +222,9 @@
       "fr": "Je collectionne les ragots comme d'autres collectionnent les timbres. Savoir qu'un rendez-vous a lieu, ce n'est pas y assister, Inspecteur, sinon tous les domestiques de Zamalek seraient dans votre carnet."
     },
     "tut.a.samir.card.cracked": {
-      "en_GB": "Yes, I knew. I have known for months what lies under this house, and who was buying it. I only wanted to hear the price. Is that so terrible? Everybody in this hall has a price; I only wanted to hear one said aloud.",
-      "ar_EG": "أيوه، كنت عارف. بقالي شهور عارف إيه اللي تحت البيت ده، ومين كان هيشتريه. كنت عايز بس أسمع السعر. هي دي مصيبة؟ كل واحد في الصالة دي ليه تمن؛ أنا بس كنت عايز أسمع واحد فيهم بيتقال بصوت عالي.",
-      "fr": "Oui, je savais. Je sais depuis des mois ce qui dort sous cette maison, et qui l'achetait. Je voulais seulement entendre le prix. Est-ce si terrible ? Tout le monde a un prix dans ce hall ; je voulais seulement en entendre un prononcé à voix haute."
+      "en_GB": "Yes, I knew. I have known for months what is hidden in this house, and who was buying it. I only wanted to hear the price. Is that so terrible? Everybody in this hall has a price; I only wanted to hear one said aloud.",
+      "ar_EG": "أيوه، كنت عارف. بقالي شهور عارف إيه اللي متخبّي في البيت ده، ومين كان هيشتريه. كنت عايز بس أسمع السعر. هي دي مصيبة؟ كل واحد في الصالة دي ليه تمن؛ أنا بس كنت عايز أسمع واحد فيهم بيتقال بصوت عالي.",
+      "fr": "Oui, je savais. Je sais depuis des mois ce qui dort dans cette maison, et qui l'achetait. Je voulais seulement entendre le prix. Est-ce si terrible ? Tout le monde a un prix dans ce hall ; je voulais seulement en entendre un prononcé à voix haute."
     },
     "tut.q.samir.cuff": {
       "en_GB": "Your jacket cuff is soaked in champagne, with glass from upstairs in it.",
