@@ -49,8 +49,8 @@ def openings() -> dict[str, list[Opening]]:
     w = {
         "w": [Opening(Y1 - 5.4, 0.9, 0.0, 2.75, 0.25, "round"),  # library
               Opening(Y1 - 12.6, 0.65, 0.0, 2.9, 0.25),  # smoking room
-              Opening(Y1 - 9.0, 0.6, GZ, GZ + 2.7, 0.25),  # west landing
-              Opening(Y1 - 15.5, 0.5, GZ + 1.0, GZ + 2.3, 0.25, "round")],  # office screen (screen is the office's)
+              Opening(Y1 - 9.0, 0.6, GZ, GZ + 2.7, 0.25, sill=False),  # west landing (its threshold is the landing's)
+              Opening(Y1 - L.OFFICE_SCREEN_Y, 0.5, GZ + 1.0, GZ + 2.3, 0.25, "round")],  # office screen (the office's)
         "e": [Opening(5.4, 0.9, 0.0, 2.75, 0.25, "round"),  # salon
               Opening(12.6, 0.9, 0.0, 2.75, 0.25, "round"),  # dining
               Opening(15.6, 0.7, 0.0, 2.6, 0.25),  # service lobby
@@ -209,7 +209,7 @@ def floor() -> None:
 
 
 def border(m: Mesh, x0, y0, x1, y1, wdt) -> None:
-    z = 0.003
+    z = K.LIFT
     rep = 1.6 * wdt / 0.4
     for a, b, inward in (((x0, y0), (x1, y0), (0, 1)), ((x1, y0), (x1, y1), (-1, 0)), ((x1, y1), (x0, y1), (0, -1)),
                          ((x0, y1), (x0, y0), (1, 0))):
@@ -308,8 +308,8 @@ def fluted(a: float) -> float:
 
 
 def column(m: Mesh, x: float, y: float) -> None:
-    m.box((x - 0.33, y - 0.33, 0.0), (x + 0.33, y + 0.33, 0.34), "M_MarbleDark")
-    m.box((x - 0.345, y - 0.345, 0.3), (x + 0.345, y + 0.345, 0.34), "M_Gilt")
+    m.box((x - 0.33, y - 0.33, 0.0), (x + 0.33, y + 0.33, 0.3), "M_MarbleDark")
+    m.box((x - 0.345, y - 0.345, 0.3), (x + 0.345, y + 0.345, 0.34), "M_Gilt")  # the plinth's gilt top
     m.lathe([(0.31, 0.34), (0.31, 0.38), (0.28, 0.44), (0.27, 0.5)], (x, y, 0), "M_Scagliola", segs=24)
     m.lathe([(0.265, 0.5), (0.26, 1.6), (0.235, 3.18)], (x, y, 0), "M_Scagliola", segs=80, radial=fluted)
     m.lathe([(0.25, 3.18), (0.25, 3.24), (0.24, 3.26)], (x, y, 0), "M_Gilt", segs=24)
@@ -361,7 +361,7 @@ def entablature(m: Mesh, w: K.Wall, s0: float, s1: float) -> None:
     m.face([w.at(s0, CROWN + 0.16, 0.03), w.at(s1, CROWN + 0.16, 0.03), w.at(s1, GZ - 0.12, 0.03),
             w.at(s0, GZ - 0.12, 0.03)], "M_GiltFrieze", facing=w.n,
            uvs=[(0, 0), (L_ / (4 * (GZ - 0.12 - CROWN - 0.16)), 0), (L_ / (4 * (GZ - 0.12 - CROWN - 0.16)), 1), (0, 1)])
-    wall_box(m, w, s0, s1, GZ - 0.12, GZ, 0.0, 0.12, "M_Gilt")
+    wall_box(m, w, s0, s1, GZ - 0.12, GZ, 0.0, 0.12, "M_Gilt", skip=("+z",))  # the gallery floor covers its top
 
 
 def groin(x0, y0, x1, y1):
@@ -487,7 +487,7 @@ def steps(m: Mesh, run: Mesh, x0: float, x1: float, y_start: float, z_start: flo
     for k in range(count + 1):
         z_top = z_start + (k + 1) * RISE
         y_a = y_start + direction * k * TREAD
-        y_b = y_a + direction * TREAD if k < count else y_a + direction * 0.02
+        y_b = y_a + direction * TREAD if k < count else y_a  # the top step is only its nosing: the floor is beyond
         lo_y, hi_y = sorted((y_a - direction * 0.035, y_b))
         z_low = solid_to if solid_to is not None else z_top - RISE - 0.06
         m.box((x0, lo_y, z_low), (x1, hi_y, z_top), "M_MarbleWhite", skip=("-z",) if solid_to is not None else ())
@@ -519,8 +519,8 @@ def string(m: Mesh, x: float, inward: int, y0: float, z0: float, y1: float, z1: 
     b1 = bottom if bottom is not None else z1 - 0.45
     for xx, face in ((xa, -1), (xb, 1)):
         m.face([(xx, y0, b0), (xx, y1, b1), (xx, y1, top1), (xx, y0, top0)], "M_Wood", facing=(face, 0, 0))
-    m.face([(xa, y0, top0), (xb, y0, top0), (xb, y1, top1), (xa, y1, top1)], "M_Wood", facing=Z)
     m.face([(xa, y0, b0), (xb, y0, b0), (xb, y1, b1), (xa, y1, b1)], "M_Wood", facing=-Z)
+    # The gilt capping is the string's top (its top face lies in the plane of the string's).
     m.sweep([Vector((x + inward * t / 2, y0, top0)), Vector((x + inward * t / 2, y1, top1))], t + 0.03, 0.03, "M_Gilt")
     # Fence for collision (two faces: concave shapes collide on their front only).
     for face in (-1, 1):
@@ -589,8 +589,11 @@ def stair() -> None:
         newel(rail, xi, TOP_Y0, GZ)
         R.solid((min(xi, xi - side * 0.1), TOP_Y0, GZ), (max(xi, xi - side * 0.1), STAIR_Y0, GZ + 1.1))
         R.solid((px0, TOP_Y0, GZ), (px1, TOP_Y0 + 0.08, GZ + 1.1))
-        R.slot("cairene_lantern", (side * (CF + 0.03), STAIR_Y0 - 0.12, 1.22), lamp=True)
-        R.light(f"Newel_{'w' if side < 0 else 'e'}", (side * (CF + 0.03), STAIR_Y0 - 0.12, 1.45), energy=1.4, rng=4.5,
+        # The lantern hangs 0.93 m below its origin: stand it on the newel's finial (top at 1.22), the
+        # light in its glass (0.56 m below the origin).
+        R.slot("cairene_lantern", (side * (CF + 0.03), STAIR_Y0 - 0.12, 1.22 + 0.93), lamp=True)
+        R.light(f"Newel_{'w' if side < 0 else 'e'}", (side * (CF + 0.03), STAIR_Y0 - 0.12, 1.22 + 0.93 - 0.56),
+                energy=1.4, rng=4.5,
                 color=(1.0, 0.82, 0.6), size=0.05)
     m.finish()
     run.finish()
@@ -664,8 +667,7 @@ def service_lobby() -> None:
     for y0_, y1_ in ((ly0, 15.6 - 0.7), (15.6 + 0.7, ly1)):
         R.solid((lx0 - 0.25, y0_, 0), (lx0, y1_, h))
     R.solid((lx0 - 0.25, 15.6 - 0.7, 2.6), (lx0, 15.6 + 0.7, h))
-    # The hall's east wall is 0.5 thick: fill the reveal between the two faces.
-    m.face([(X1, 14.9, 2.6), (lx0, 14.9, 2.6), (lx0, 16.3, 2.6), (X1, 16.3, 2.6)], "M_Wood", facing=-Z)
+    # The hall's east wall is 0.5 thick: its reveal and the lobby's meet in the middle of it.
     m.face([(lx0, ly0, 0), (lx1, ly0, 0), (lx1, ly1, 0), (lx0, ly1, 0)], "M_Terrazzo", facing=Z)
     m.face([(X1, 14.9, 0), (lx0, 14.9, 0), (lx0, 16.3, 0), (X1, 16.3, 0)], "M_MarbleWhite", facing=Z)
     m.face([(lx0, ly0, h), (lx1, ly0, h), (lx1, ly1, h), (lx0, ly1, h)], "M_PlasterWorn", facing=-Z)
@@ -859,7 +861,7 @@ def dressing() -> None:
                                                                            (1, 0, 0)),
               ("gilded_frame_nile", (X1 - 0.02, 9.0, 2.25), (-1, 0, 0)), ("gilded_frame_cairo", (X1 - 0.02, 1.8, 2.2),
                                                                             (-1, 0, 0)),
-              ("gilded_frame_cairo", (X0 + 0.02, 1.8, 2.35), (1, 0, 0))]
+              ("gilded_frame_cairo", (X0 + 0.02, 1.8, 2.2), (1, 0, 0))]
     for y in (1.8, 5.4, 12.6, 16.2):
         if y != 16.2:  # the office's mashrabiya screen looks out here
             frames.append(("gilded_frame_nile" if y == 5.4 else "gilded_frame_cairo", (X0 + 0.02, y, GZ + 1.55),
@@ -869,7 +871,7 @@ def dressing() -> None:
     for prop, pos, nrm in frames:
         R.slot(prop, pos, fwd=(-nrm[0], -nrm[1], 0))
     for x in (-2.4, 2.4):
-        R.slot("mashrabiya_panel", (x, Y0 + 0.02, GZ + 0.5), fwd=(0, -1, 0))
+        R.slot("mashrabiya_panel", (x, Y0 + 0.05, GZ + 0.5), fwd=(0, -1, 0))  # its back boss stands 4.6 cm proud
 
     # Filler spots along the colonnades and walls, clear of the aisles.
     fillers = [(-3.95, 6.2, (1, 0)), (-3.95, 8.4, (1, 0)), (3.95, 6.0, (-1, 0)), (-6.0, 7.9, (1, 0)),

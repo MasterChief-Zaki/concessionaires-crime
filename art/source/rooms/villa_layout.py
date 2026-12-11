@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 UPPER_Z = 5.4  # upper floor level (hall galleries, landing, corridor, office)
+OFFICE_SCREEN_Y = 15.3  # the office's mashrabiya window onto the hall's west gallery (both rooms cut it)
 
 
 @dataclass(frozen=True)

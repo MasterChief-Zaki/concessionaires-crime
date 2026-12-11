@@ -179,7 +179,7 @@ BalusterEnds = PackedVector3Array(-1.8250, 2.8800, -15.5000, 1.8250, 2.8800, -15
 [node name="Lights" type="Node3D" parent="."]
 
 [node name="Newel_w" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -1.8300, 1.4500, -10.9800)
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -1.8300, 1.5900, -10.9800)
 light_color = Color(1.000, 0.820, 0.600, 1)
 light_energy = 1.400
 light_size = 0.050
@@ -191,7 +191,7 @@ omni_range = 4.500
 omni_attenuation = 1.20
 
 [node name="Newel_e" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 1.8300, 1.4500, -10.9800)
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 1.8300, 1.5900, -10.9800)
 light_color = Color(1.000, 0.820, 0.600, 1)
 light_energy = 1.400
 light_size = 0.050
@@ -1201,14 +1201,14 @@ material = SubResource("haze_1")
 [node name="PropSlots" type="Node3D" parent="."]
 
 [node name="PropSlot_cairene_lantern_01" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -1.8300, 1.2200, -10.9800)
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -1.8300, 2.1500, -10.9800)
 gizmo_extents = 0.15
 metadata/kit_prop = "cairene_lantern"
 
 [node name="Prop" parent="PropSlots/PropSlot_cairene_lantern_01" instance=ExtResource("prop_cairene_lantern")]
 
 [node name="PropSlot_cairene_lantern_02" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 1.8300, 1.2200, -10.9800)
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 1.8300, 2.1500, -10.9800)
 gizmo_extents = 0.15
 metadata/kit_prop = "cairene_lantern"
 
@@ -2006,7 +2006,7 @@ metadata/kit_prop = "gilded_frame_cairo"
 [node name="Prop" parent="PropSlots/PropSlot_gilded_frame_cairo_02" instance=ExtResource("prop_gilded_frame_cairo")]
 
 [node name="PropSlot_gilded_frame_cairo_03" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, -6.4800, 2.3500, -1.8000)
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, -6.4800, 2.2000, -1.8000)
 gizmo_extents = 0.15
 metadata/kit_prop = "gilded_frame_cairo"
 
@@ -2062,14 +2062,14 @@ metadata/kit_prop = "gilded_frame_cairo"
 [node name="Prop" parent="PropSlots/PropSlot_gilded_frame_cairo_07" instance=ExtResource("prop_gilded_frame_cairo")]
 
 [node name="PropSlot_mashrabiya_panel_01" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, -2.4000, 5.9000, -0.0200)
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, -2.4000, 5.9000, -0.0500)
 gizmo_extents = 0.15
 metadata/kit_prop = "mashrabiya_panel"
 
 [node name="Prop" parent="PropSlots/PropSlot_mashrabiya_panel_01" instance=ExtResource("prop_mashrabiya_panel")]
 
 [node name="PropSlot_mashrabiya_panel_02" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, 2.4000, 5.9000, -0.0200)
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, 2.4000, 5.9000, -0.0500)
 gizmo_extents = 0.15
 metadata/kit_prop = "mashrabiya_panel"
 

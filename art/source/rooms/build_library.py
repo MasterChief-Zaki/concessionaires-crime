@@ -42,13 +42,18 @@ WIN_S = [Opening(x - X0, 0.55, 0.7, 3.2, 0.4, "round") for x in (-15.2, -9.3)]
 FIRE_S = (-12.25) - X0
 JIB_S = X1 - (-15.9)
 OPS = {"e": [DOOR_HALL], "n": [DOOR_SMOKING], "w": WIN_W, "s": WIN_S}
+WIN_GAP = {"w": 0.95, "s": 0.8}  # from a window's centre to the shelving either side of it
 
-# Shelving runs (wall, s0, s1); the east run north of the door is the glazed wall case.
-RUNS = [("n", 0.12, 2.5 - 0.65 - 0.22), ("n", 2.5 + 0.65 + 0.22, X1 - X0 - 0.12),
+# Shelving runs (wall, s0, s1); the east run north of the door is the glazed wall case. In the
+# NW, SW and SE corners one run stops short of the other's front (CORNER: the bay's depth over its
+# plinth moulding) instead of both running into the corner through each other.
+CORNER = 0.49 + 0.005
+RUNS = [("n", 0.12, 2.5 - 0.65 - 0.22), ("n", 2.5 + 0.65 + 0.22, X1 - X0 - CORNER),
         ("e", 0.12, DOOR_HALL.s - 1.15),
-        ("s", 0.12, WIN_S[0].s - 0.8), ("s", WIN_S[0].s + 0.8, FIRE_S - 1.15), ("s", FIRE_S + 1.15, WIN_S[1].s - 0.8),
-        ("s", WIN_S[1].s + 0.8, X1 - X0 - 0.12)]
-for a, b in zip([0.12] + [o.s + 0.95 for o in reversed(WIN_W)], [o.s - 0.95 for o in reversed(WIN_W)] + [Y1 - Y0 - 0.12]):
+        ("s", CORNER, WIN_S[0].s - WIN_GAP["s"]), ("s", WIN_S[0].s + WIN_GAP["s"], FIRE_S - 1.15),
+        ("s", FIRE_S + 1.15, WIN_S[1].s - WIN_GAP["s"]), ("s", WIN_S[1].s + WIN_GAP["s"], X1 - X0 - CORNER)]
+for a, b in zip([0.12] + [o.s + WIN_GAP["w"] for o in reversed(WIN_W)],
+                [o.s - WIN_GAP["w"] for o in reversed(WIN_W)] + [Y1 - Y0 - 0.12]):
     RUNS.append(("w", a, b))
 
 
@@ -61,8 +66,6 @@ def shell(walls) -> None:
         for o in OPS[k]:
             architrave(trim, w, o, 0.12, 0.05, "M_WoodWarm")
         cornice(trim, w, 0.0, w.length, H, m="M_WoodWarm", frieze=0.28)
-        # Skirting and a gilt fillet along the frieze above the shelving.
-        wall_box(trim, w, 0.0, w.length, TOP + 0.28, TOP + 0.31, 0.0, 0.03, "M_Gilt")
     sh.finish()
     trim.finish()
     f = Mesh("Library_Floor")
@@ -115,8 +118,9 @@ def windows(walls) -> None:
                 z += 0.55
             frames.box(w.at(o.s - o.a, o.zs - 0.04, -0.29), w.at(o.s + o.a, o.zs + 0.04, -0.36), "M_WoodWarm")
             frames.face([w.at(s, z, -0.24) for s, z in o.arch()], "M_Mashrabiya", facing=w.n)
-            # Sill, seat and drapes.
-            wall_box(frames, w, o.s - o.a - 0.05, o.s + o.a + 0.05, o.zb - 0.05, o.zb, -0.4, 0.06, "M_MarbleWhite")
+            # Sill (laid over the reveal's floor), seat and drapes.
+            wall_box(frames, w, o.s - o.a - 0.05, o.s + o.a + 0.05, o.zb - 0.05, o.zb + K.LIFT, -0.4, 0.06,
+                     "M_MarbleWhite")
             seat_top = min(0.48, o.zb - 0.08)
             wall_box(frames, w, o.s - o.a - 0.12, o.s + o.a + 0.12, 0.0, seat_top - 0.08, 0.0, 0.5, "M_WoodWarm")
             wall_box(frames, w, o.s - o.a - 0.08, o.s + o.a + 0.08, seat_top - 0.08, seat_top, 0.0, 0.48,
@@ -125,14 +129,15 @@ def windows(walls) -> None:
             R.solid((min(p.x, q.x), min(p.y, q.y), 0), (max(p.x, q.x), max(p.y, q.y), seat_top))
             for j in (-1, 1):
                 s0 = o.s + j * (o.a + 0.14)
-                s1 = o.s + j * (o.a + 0.5)
+                s1 = o.s + j * min(o.a + 0.5, WIN_GAP[k] - 0.02)  # stop at the shelving
                 for f in range(4):  # gathered folds
                     a = s0 + (s1 - s0) * f / 4
                     b = s0 + (s1 - s0) * (f + 1) / 4
                     off = 0.1 + 0.04 * (f % 2)
                     wall_box(drapes, w, min(a, b), max(a, b), 0.02, o.zs + o.a + 0.35, off, off + 0.06, "M_Velvet")
-            wall_box(drapes, w, o.s - o.a - 0.55, o.s + o.a + 0.55, o.zs + o.a + 0.3, o.zs + o.a + 0.55, 0.06, 0.24,
-                     "M_WoodWarm")
+            # Pelmet: on the west windows its underside would sit level with the shelving's cornice.
+            wall_box(drapes, w, o.s - o.a - 0.55, o.s + o.a + 0.55, o.zs + o.a + 0.3 - K.LIFT, o.zs + o.a + 0.55, 0.06,
+                     0.24, "M_WoodWarm")
             wall_box(drapes, w, o.s - o.a - 0.56, o.s + o.a + 0.56, o.zs + o.a + 0.27, o.zs + o.a + 0.31, 0.06, 0.25,
                      "M_Gilt")
     glass.finish()
@@ -336,8 +341,8 @@ def furniture() -> None:
     top = 0.861
     R.slot("library_table", (-12.25, 5.05, 0.0), front=(0, -1))
     R.solid((mx0, my0, 0), (mx1, my1, 0.87))
-    f.face([(mx0 + 0.16, my0 + 0.16, top + 0.002), (mx1 - 0.16, my0 + 0.16, top + 0.002),
-            (mx1 - 0.16, my1 - 0.16, top + 0.002), (mx0 + 0.16, my1 - 0.16, top + 0.002)], "M_MapTable", facing=Z,
+    f.face([(mx0 + 0.16, my0 + 0.16, top + K.LIFT), (mx1 - 0.16, my0 + 0.16, top + K.LIFT),
+            (mx1 - 0.16, my1 - 0.16, top + K.LIFT), (mx0 + 0.16, my1 - 0.16, top + K.LIFT)], "M_MapTable", facing=Z,
            uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
     g.face([(mx0 + 0.14, my0 + 0.14, top + 0.007), (mx1 - 0.14, my0 + 0.14, top + 0.007),
             (mx1 - 0.14, my1 - 0.14, top + 0.007), (mx0 + 0.14, my1 - 0.14, top + 0.007)], "M_Glass", facing=Z)
