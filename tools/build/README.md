@@ -24,7 +24,7 @@ The script:
 2. Checks the export templates are installed.
 3. Refuses to build if `llm.json`, `speech.json`, `*.key`, `.env`, `*.local.json`, `*secret*` or `openrouter_key.bin` (or a `.bin` under a `user` folder) is anywhere in `game/`, because the export packs every `*.json` there into the exe. It also scans the text files in `game/` for the OpenRouter key marker `sk-or-v1-` (`KeyGuard.ps1`).
 4. Imports the project and exports the "Windows Desktop" preset to `build/windows/ConcessionairesCrime.exe`, with the game data and the .NET assemblies embedded, plus `ConcessionairesCrime.console.exe`, a small wrapper that shows the log in a terminal.
-5. Copies the three templates (`llm.example.json`, `llm.openrouter.example.json`, `llm.openrouter-free.example.json`), `LICENSE`, `CREDITS.md` (from `game/art/ASSET_CREDITS.md`), `README.txt` (from `tools/build/player-readme.txt`: running the exe, SmartScreen, `llm.json` and what plays without a model) and `HOW-TO-PLAY.md` (from `docs/how-to-play.md`, with its link to `setup.md`, which is not shipped, pointed at `README.txt`). Keep `player-readme.txt` in step with the game.
+5. Copies the three templates (`llm.example.json`, `llm.openrouter.example.json`, `llm.openrouter-free.example.json`), `LICENSE`, `CREDITS.md` (from `game/art/ASSET_CREDITS.md`), `README.txt` (from `tools/build/player-readme.txt`: running the exe, SmartScreen, `llm.json` and what plays without a model) and `HOW-TO-PLAY.md` (from `docs/how-to-play.md`, with its link to `setup.md`, which is not shipped, pointed at `README.txt`, and its screenshots from `docs/media`, also not shipped, left out). Keep `player-readme.txt` in step with the game.
 6. Fails if any of those patterns is anywhere in `build/windows`, or if any file there, the exe included, holds `sk-or-v1-` (as ASCII or UTF-16, which is how .NET stores string literals). The tests build such strings, but they are not shipped.
 7. Runs the release smoke check twice: headless through the console wrapper, then windowed for 120 frames. Both must exit 0 within 120 s, or the script kills them and fails. The smoke check also quits itself with exit 1 after 90 s.
 8. Checks again for forbidden files, and that `build/windows` holds exactly the nine player files.
@@ -43,3 +43,13 @@ Any build of the game runs the smoke check when started with `--smoke` after `--
 ```
 
 After `--smoke-frames=N` frames (default 60) it prints `SMOKE OK` or `SMOKE FAIL` with one line per check, and exits 0 or 1. It checks the main menu loaded, the autoloads, the audio buses, the translations, the fonts, the case template, the model setup (offline passes) and the voice manifest when there is one.
+
+## Documentation media
+
+`tools/docs/capture-media.ps1` re-captures the screenshots and the gameplay clip in `docs/media/` (used by `README.md` and `docs/how-to-play.md`) from the offline Tutorial, with no model and no key, and re-encodes them with `ffmpeg`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/docs/capture-media.ps1 -Godot C:\path\to\Godot_v4.7.2-stable_mono_win64_console.exe
+```
+
+It needs the Godot .NET editor binary (the capture tools run only in debug runs) and `ffmpeg` on `PATH`. `-Only menu,loading,prologue,investigation,board,clip` redoes part of the set; `-ClipStart`, `-ClipLength`, `-GifStart` and `-GifLength` choose the cut, and `-ReuseTake` re-encodes the last take without recording again. The windows take over the screen for several minutes, so leave the mouse alone. Raw captures and logs stay in `build/media-capture/`. Look at every image before committing, and retake any that is dark, caught mid-transition or glitched.

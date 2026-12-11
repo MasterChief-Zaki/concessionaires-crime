@@ -248,6 +248,8 @@ Arguments after `--` are passed to the game. They are for developers and are rea
 | `--stage=2` | Show the interface as it looks in a later act (1 to 3). |
 | `--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn` | Debug builds only. A test tool plays the prologue with simulated input, saves captures to DIR, then quits. |
 | `--timescale=3` | Run the game that many times faster. |
+| `--demo=SEGMENT` | Debug builds only. Plays one segment of the demo reel (for example `menu_en`, `story` or `investigate`) at a human pace, for recording with Godot's `--write-movie`. |
+| `--hold-loading=0.6` | Debug builds only. Holds the loading card part way through the next scene change, so it can be captured. |
 | `--smoke` | Release smoke check: after `--smoke-frames=N` frames (default 60), print `SMOKE OK` or `SMOKE FAIL` and quit with 0 or 1. Works in exported builds; see [tools/build/README.md](../tools/build/README.md). |
 
 Example:
@@ -257,6 +259,8 @@ godot --path game -- --shot=menu.png --locale=fr --size=1920x1080
 ```
 
 The test drive is a test tool, not gameplay: nothing in the game moves or steers the player. Its walking routes are written for a particular hall layout, so it may report that the end card did not show when the level changes. Treat its result as a development aid, not a pass or fail gate.
+
+`tools/docs/capture-media.ps1` uses these to re-capture the screenshots and the clip in `docs/media/`; see [tools/build/README.md](../tools/build/README.md#documentation-media).
 
 The captures need a display. There is no supported headless play mode; the unit tests are the headless check.
 

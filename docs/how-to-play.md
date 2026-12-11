@@ -32,6 +32,8 @@ In menus:
 
 ### 1. Main menu
 
+![The main menu: the title over the dark hall, with Campaign, Tutorial, Options, Credits and Quit game, and the Enter and Esc hints](media/menu-en.jpg)
+
 The entries are Campaign, Tutorial, Options, Credits and Quit Game. Options holds the language, five volume sliders (Master volume, Music, Ambience, Voices and Effects), the display mode (windowed or fullscreen) and mouse sensitivity. Options are saved between sessions.
 
 ### 2. Campaign
@@ -45,11 +47,15 @@ Campaign starts the full case. It needs a language model (see [setup.md](https:/
   - Where two tables are in earshot, you hear the nearer one.
   - The order card in the top corner stamps each line you hear. It counts the conversations you have heard through, with a pip for each that fills line by line and turns crimson when that conversation is complete.
 
+  ![Nadia's view in the grand hall: her tray in front, guests at a table, the order card at the top left showing 0 of 4 conversations with two pips part filled, and a subtitle of Gamal's line](media/prologue-hall.jpg)
+
   When you have heard them all, the stair opens, and you go up. At the head of the stair you reach the office door. A short cutscene follows, you discover three people dead, and the house is sealed. No one leaves before morning.
 - **Waiting card.** Your case is written while the prologue plays. If it is not ready when the prologue ends, a waiting card shows its progress. It has a Back button, which returns you to the menu. If a model call fails in a way that can clear by itself (a server error, a dropped connection or a slow reply), the game tries it again on its own. If the case still could not be written, the card says so and offers Try again, which carries on from what was already written, as well as Back to menu.
 - Press Esc in the prologue to open the pause card. It has Resume and Back to menu. Back to menu abandons the run, because nothing is saved before the investigation.
 
 **Loading card.** When the game moves between chapters (the menu, the prologue and the investigation), a painted title card names the chapter while it loads, and fills its pips as the loading goes on.
+
+![The loading card: "Tutorial" painted on a crimson band over black, with "Lighting the lamps" and three pips beneath](media/loading-card.jpg)
 
 ### 3. The investigation
 
@@ -60,11 +66,15 @@ You play the investigator you named, in first person, in the sealed villa. The v
 **Continue.** When a saved case exists, Campaign and Tutorial each open a card with Continue and New case. Continue shows your investigator, the topic, how many puzzles you have solved and when the case was saved, then puts you back where you were. A Campaign case checks the model first. New case asks you to press it again, then replaces the saved case once the new one begins. If a save is damaged, comes from a newer version of the game, or points to a case file that is missing, the card says so and offers New case.
 
 - **Examining a prop.** Aim at a clue prop and press E (X on a gamepad). The view moves in and frames the prop alone, then the puzzle cards slide in over it; press Enter or E, or click, to bring them in sooner. Press Tab (Y) to put the cards aside and look at the prop, and Tab again to bring them back; what you have typed is kept. Press Esc (B) to put the prop down, and the view returns exactly where you were standing and looking.
+
+  ![The Examine close-up: a stack of old books framed alone on a round table](media/examine-closeup.jpg) ![The puzzle cards over the close-up: an instruction card on the left, the question and an empty answer box on the right, and the hint bar with Enter, Esc, Ctrl+Enter and Tab for "Look at it"](media/puzzle-card.jpg)
 - **Topic puzzles.** Puzzles are placed in rooms, easiest first. The cards show you something to read, or items to put in order or to pair up, and ask a question. You answer in your own words; there is no menu of choices and no fixed phrase to find. An AI evaluator judges the meaning of what you wrote. A correct answer gives you a piece of evidence.
 - **Hints and retries.** If your answer is close but incomplete, you get a hint and try again. If it shows a misunderstanding, a short in-world explanation follows and the puzzle comes back from another angle. There is no limit on tries. Each retry gives more direct help, but you always have to put the idea into your own words to move on. If the evaluator cannot be reached, the panel says so and you can try again.
 - **Witnesses.** Three scripted witnesses (Nawal, Fouad and Yassin) answer from a menu of questions. Their answers depend on what you have already found, and each carries one idea from your topic.
 - **Suspects.** Two suspects, Gamal and Samir, are driven by a language model. Talk to them freely, in your own language. One of them is the killer and will conceal it. Each case picks which one at random. They can help, mislead, or accuse each other.
 - **Evidence board.** Press Tab to open the board. It lists the evidence you have collected, and it is where you start the accusation.
+
+  ![The evidence board two puzzles in: one note pinned under Gamal, one under Samir Dawoud, nothing yet under Other, and the Accuse button at the bottom right](media/evidence-board.jpg)
 
 ### 4. The accusation
 

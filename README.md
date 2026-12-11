@@ -2,6 +2,19 @@
 
 A first-person learning mystery for Godot 4 (.NET, C#). You type any topic you want to understand. A language model turns it into a murder investigation in an old villa in Zamalek, Cairo. You solve the case by explaining ideas from that topic in your own words. An AI evaluator judges what you mean, not how you phrase it, and every idea you grasp unlocks a piece of evidence. You question two suspects driven by a language model (Gamal and Samir) and three scripted witnesses (Nawal, Fouad and Yassin), then make one accusation and face the debrief. Each case picks one of the two suspects at random. The game opens with a prologue: you are Nadia, a waitress at a rainy New Year's Eve party at the villa.
 
+## Screenshots
+
+[![The Tutorial: the investigator walks to a stack of books in the grand hall, examines it in close-up, and the puzzle cards slide in](docs/media/gameplay.gif)](docs/media/gameplay.mp4)
+
+The clip above loops a few seconds of the Tutorial; [watch the longer clip (MP4, 26 s)](docs/media/gameplay.mp4).
+
+| | |
+| --- | --- |
+| ![The prologue: Nadia carries her tray through the lamp-lit grand hall, the order card counts conversations overheard, and a subtitle shows Gamal's line](docs/media/prologue-hall.jpg) | ![The investigation: the grand hall with Gamal and Samir Dawoud among the tables, and an Examine prompt on a stack of books](docs/media/villa-room.jpg) |
+| ![The Examine close-up: the stack of books framed alone on its table](docs/media/examine-closeup.jpg) | ![The main menu in Egyptian Arabic, laid out right to left, with the Arabic title](docs/media/menu-ar.jpg) |
+
+The villa floor plan is in [docs/level/villa_layout.md](docs/level/villa_layout.md).
+
 ## Status
 
 This is a prototype. The game plays from the main menu to the debrief on the current `main` build.
@@ -42,10 +55,6 @@ Not built yet:
 - English (`en_GB`), Egyptian Arabic (`ar_EG`, right to left, Eastern Arabic numerals) and French (`fr`), switchable in game.
 - An offline Tutorial case on "Game Development" that needs no model, no API key and no network.
 - Keyboard and mouse, or a gamepad.
-
-## Screenshots
-
-None yet. The villa floor plan is in [docs/level/villa_layout.md](docs/level/villa_layout.md).
 
 ## Quick start
 
