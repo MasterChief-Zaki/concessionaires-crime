@@ -1,6 +1,7 @@
 using System;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Prologue;
+using Concessionaire.Game.Characters;
 using Concessionaire.Game.Prologue;
 using Concessionaire.Game.Ui;
 using Godot;
@@ -9,8 +10,10 @@ namespace Concessionaire.Game.Investigation;
 
 /// <summary>
 /// One of the five people in the house, on their spot: the character model for the persona id
-/// (<see cref="InvestigationCast.ModelScene"/>), idling standing or seated, facing the way the
-/// spot faces. If the model does not load, a <see cref="StandInNpc"/> takes its place.
+/// (<see cref="InvestigationCast.ModelScene"/>) as a <see cref="CharacterActor"/>, alive standing
+/// or seated (idling, blinking, looking about, and acting the lines it is given),
+/// facing the way the spot faces. If the model does not load, a
+/// <see cref="StandInNpc"/> takes its place.
 /// <para>
 /// Their name rides over their head on a crimson brush tag, as a speaker's name does in the
 /// subtitles. The tag lives on the HUD (<see cref="Tag"/>, for the scene to add): it follows the
@@ -56,6 +59,9 @@ public partial class CaseNpc : Interactable
 
     public bool IsAgent { get; }
 
+    /// <summary>The living model, or null when a stand-in took its place.</summary>
+    public CharacterActor? Actor { get; private set; }
+
     public override string VerbKey => "ui.interact.talk";
 
     /// <summary>The name tag, for the scene to put on its HUD.</summary>
@@ -69,7 +75,7 @@ public partial class CaseNpc : Interactable
 
     public override void _Ready()
     {
-        AddChild(LoadModel());
+        LoadModel();
         var height = Seated ? 1.3f : 1.8f;
         var bounds = new Aabb(new Vector3(-0.28f, 0, -0.28f), new Vector3(0.56f, height, 0.56f));
 
@@ -134,17 +140,21 @@ public partial class CaseNpc : Interactable
         }
     }
 
-    private Node3D LoadModel()
+    private void LoadModel()
     {
         try
         {
-            if (ResourceLoader.Load<PackedScene>(InvestigationCast.ModelScene(NpcId)) is { } scene)
+            _ = InvestigationCast.ModelScene(NpcId);
+            var actor = new CharacterActor(NpcId, Seated) { Name = "Character" };
+            AddChild(actor);
+            if (actor.Loaded)
             {
-                var model = scene.Instantiate<Node3D>();
-                model.Name = "Character";
-                Idle(model);
-                return model;
+                Actor = actor;
+                return;
             }
+
+            RemoveChild(actor);
+            actor.QueueFree();
         }
         catch (ArgumentException exception)
         {
@@ -153,37 +163,7 @@ public partial class CaseNpc : Interactable
 
         GD.PushWarning($"[investigation] {NpcId}: the character model did not load; using a stand-in.");
         var prefix = IsAgent ? SpeakerIds.AgentPrefix : SpeakerIds.StaticPrefix;
-        return new StandInNpc(prefix + NpcId, Seated);
-    }
-
-    /// <summary>Plays the rig's idle (seated if it has one and they sit), each from its own moment so no two breathe together.</summary>
-    private void Idle(Node3D model)
-    {
-        if (model.GetNodeOrNull<AnimationPlayer>("Model/AnimationPlayer") is not { } player)
-        {
-            return;
-        }
-
-        var clip = Seated && player.HasAnimation("Idle_Seated") ? "Idle_Seated" : "Idle_Stand";
-        if (!player.HasAnimation(clip))
-        {
-            return;
-        }
-
-        player.Autoplay = clip;
-        var length = player.GetAnimation(clip).Length;
-        var seed = 0;
-        foreach (var ch in NpcId)
-        {
-            seed = (seed * 31) + ch;
-        }
-
-        var offset = (Math.Abs(seed) % 1000) / 1000.0 * length;
-        Callable.From(() =>
-        {
-            player.Play(clip);
-            player.Seek(offset, update: true);
-        }).CallDeferred();
+        AddChild(new StandInNpc(prefix + NpcId, Seated));
     }
 
     /// <summary>Whether the camera sees the head, checked every few frames: walls and furniture hide the tag.</summary>
