@@ -25,12 +25,15 @@ This is a prototype. The game plays from the main menu to the debrief on the cur
 | Topic and name screen, with a model check before the case starts | Built |
 | Case generation, in the background during the prologue, with a waiting card | Built |
 | Prologue as Nadia (the overheard conversations, the stumble, the discovery, the sealed house) | Built |
+| Party guests: varied 1940s and 1950s Cairo guests, seated and standing, with idle movement | Built |
+| Talking animation and lip movement for the five household characters | Built |
 | Loading card between chapters | Built |
 | Investigation: puzzle props with an Examine close-up, question menus, free talk with two suspects, evidence board, accusation, debrief | Built |
 | Pause card (Esc) and controller support | Built |
 | Autosave, and Continue from Campaign or Tutorial | Built |
 | Offline Tutorial case, "Game Development" | Built |
 | Packaged Windows build | [Pre-release v0.2.0-prototype](https://github.com/MasterChief-Zaki/concessionaires-crime/releases/tag/v0.2.0-prototype), with the whole game except OpenRouter sign-in, including the offline Tutorial. A newer release will follow. |
+| Linux build (x86_64) | Experimental. The export preset and `tools/build/build-linux.ps1` are in place, and it is tested in a Linux container; the first packaged Linux release will be v0.4.0. See [docs/setup.md](docs/setup.md). |
 
 [docs/how-to-play.md](docs/how-to-play.md) describes the whole experience, with controls.
 
@@ -39,7 +42,6 @@ This is a prototype. The game plays from the main menu to the debrief on the cur
 Not built yet:
 
 - voice acting;
-- talking animation and lip movement for the characters;
 - the investigator's first-person arms.
 
 ## Features
