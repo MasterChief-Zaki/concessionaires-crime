@@ -80,6 +80,20 @@ public sealed class GenerationJobTests
     }
 
     [Fact]
+    public async Task WrappedChatFailureKeepsItsKind()
+    {
+        var job = new GenerationJob(_ => Task.FromException<GeneratedCase>(
+            new InvalidOperationException("The generator gave up.", new ChatModelException(ChatErrorKind.InsufficientCredits, "No credit.", 402))));
+
+        job.Start();
+        await PollUntilSettled(job);
+
+        Assert.Equal(JobState.Failed, job.State);
+        Assert.Equal(ChatErrorKind.InsufficientCredits, job.FailureKind);
+        Assert.Null(job.FailureRetryAfter);
+    }
+
+    [Fact]
     public async Task OtherFailuresHaveNoKind()
     {
         var job = new GenerationJob(_ => Task.FromException<GeneratedCase>(
