@@ -283,7 +283,7 @@ public partial class InvestigationScene : Node3D
         }
 
         SetPanelOpen(true);
-        _pause = new PauseCard();
+        _pause = new PauseCard { SavesOnQuit = true };
         _pause.Resumed += () =>
         {
             _pause = null;
