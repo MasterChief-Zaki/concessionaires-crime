@@ -81,6 +81,9 @@ public partial class PuzzleProp : Interactable
         });
     }
 
+    /// <summary>The prop's own collision bodies, for rays that must look past it.</summary>
+    public Godot.Collections.Array<Rid> OwnBodies() => Bodies(this);
+
     public override void _PhysicsProcess(double delta)
     {
         // The house's bodies reach the physics space's broadphase only after a step or two.

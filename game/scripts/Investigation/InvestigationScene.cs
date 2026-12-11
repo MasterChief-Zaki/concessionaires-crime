@@ -56,6 +56,9 @@ public partial class InvestigationScene : Node3D
     /// <summary>A verdict, its feedback and a hint fit easily; an agent's turn budget may not.</summary>
     private const int JudgeTokens = 1024;
 
+    /// <summary>How long an examined prop is shown alone, once the camera is there, before the cards come up.</summary>
+    private const double PropAloneSeconds = 1.5;
+
     private readonly ManualClock _clock = new();
     private readonly Dictionary<string, PuzzleProp> _props = new(StringComparer.Ordinal);
     private readonly Dictionary<string, CaseNpc> _npcs = new(StringComparer.Ordinal);
@@ -66,6 +69,9 @@ public partial class InvestigationScene : Node3D
     private static NotifyingChatModel[] _notifiers = [];
     private Control _tags = null!;
     private PuzzlePanel _puzzle = null!;
+
+    private string? _presenting;
+    private int _presentToken;
     private ConversationPanel _talk = null!;
     private EvidenceBoard _board = null!;
     private AccusationPanel _accuse = null!;
@@ -87,6 +93,12 @@ public partial class InvestigationScene : Node3D
 
     public InvestigatorController Player { get; private set; } = null!;
 
+    /// <summary>The examine close-up: the camera that frames a prop while its puzzle is open.</summary>
+    public ExamineCloseUp CloseUp { get; private set; } = null!;
+
+    /// <summary>The slot whose prop is shown alone, before its cards come up; null otherwise.</summary>
+    public string? Presenting => _presenting;
+
     public InteractPrompt Prompt { get; private set; } = null!;
 
     /// <summary>The player's puzzles: answers being judged and verdicts still to show. Null with no session.</summary>
@@ -100,8 +112,9 @@ public partial class InvestigationScene : Node3D
 
     public AccusationPanel AccusationPanel => _accuse;
 
-    /// <summary>Whether a panel is up, with the walker paused under it.</summary>
-    public bool PanelOpen => _puzzle.OpenSlot is not null || _talk.OpenNpc is not null || _board.IsOpen || _accuse.IsOpen;
+    /// <summary>Whether a panel is up (or the close-up is still handing the view back), with the walker paused under it.</summary>
+    public bool PanelOpen =>
+        _puzzle.OpenSlot is not null || _talk.OpenNpc is not null || _board.IsOpen || _accuse.IsOpen || CloseUp is { Active: true };
 
     /// <summary>The pause card, while it is up.</summary>
     public PauseCard? Pause => _pause;
@@ -278,7 +291,7 @@ public partial class InvestigationScene : Node3D
     /// </summary>
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (Session is null || PanelOpen || _pause is not null || SceneFader.Instance.IsBusy)
+        if (PresentingInput(@event) || Session is null || PanelOpen || _pause is not null || SceneFader.Instance.IsBusy)
         {
             return;
         }
@@ -502,6 +515,8 @@ public partial class InvestigationScene : Node3D
     {
         Player = new InvestigatorController { Name = "Investigator" };
         AddChild(Player);
+        CloseUp = new ExamineCloseUp();
+        AddChild(CloseUp);
         if (Marker<Marker3D>("PlayerStart_investigation") is { } start)
         {
             Player.PlaceAt(start.GlobalPosition, Heading(start));
@@ -585,7 +600,8 @@ public partial class InvestigationScene : Node3D
         hud.AddChild(_board);
         _accuse = GD.Load<PackedScene>(AccusationPanel.ScenePath).Instantiate<AccusationPanel>();
         hud.AddChild(_accuse);
-        _puzzle.Closed += () => SetPanelOpen(false);
+        // The walk comes back only once the close-up has eased back to the investigator's eyes.
+        _puzzle.Closed += () => CloseUp.Release(() => SetPanelOpen(false));
         _talk.Closed += () => SetPanelOpen(false);
         _board.Closed += () => SetPanelOpen(false);
         _board.AccuseRequested += OpenAccusation;
@@ -727,8 +743,11 @@ public partial class InvestigationScene : Node3D
         SceneFader.Instance.ChangeScene(DebriefScreen.ScenePath);
     }
 
-    /// <summary>Picks up a puzzle, as examining its prop does.</summary>
-    public void OpenPuzzle(string slotId)
+    /// <summary>
+    /// Picks up a puzzle, as examining its prop does: the close-up frames the prop, shown alone for a moment (unless
+    /// <paramref name="propAlone"/> is false, for test tools), then the cards come up over it.
+    /// </summary>
+    public void OpenPuzzle(string slotId, bool propAlone = true)
     {
         if (Session is null || PanelOpen || !_props.TryGetValue(slotId, out var prop))
         {
@@ -736,7 +755,69 @@ public partial class InvestigationScene : Node3D
         }
 
         SetPanelOpen(true);
+        var exclude = prop.OwnBodies();
+        exclude.Add(Player.GetRid());
+        _presenting = slotId;
+        var token = ++_presentToken;
+        CloseUp.Frame(Player.Camera, prop, exclude);
+        if (!propAlone)
+        {
+            Reveal();
+            return;
+        }
+
+        // The prop alone first; the cards come after a moment, or at once on a confirm or interact press.
+        var hold = (UiTheme.ReducedMotion ? 0 : ExamineCloseUp.EaseSeconds) + PropAloneSeconds;
+        GetTree().CreateTimer(hold).Timeout += () =>
+        {
+            if (token == _presentToken)
+            {
+                Reveal();
+            }
+        };
+    }
+
+    /// <summary>The cards come up over the framed prop.</summary>
+    private void Reveal()
+    {
+        if (_presenting is not { } slotId || !_props.TryGetValue(slotId, out var prop))
+        {
+            return;
+        }
+
+        _presenting = null;
+        _presentToken++;
         _puzzle.Open(slotId, prop.Type);
+    }
+
+    /// <summary>
+    /// While the prop is shown alone: Enter, E (or the pad's A or X) or a click brings the cards up now, and Esc (or
+    /// the pad's B) puts the prop down without them. True if it took the event.
+    /// </summary>
+    private bool PresentingInput(InputEvent @event)
+    {
+        if (_presenting is null)
+        {
+            return false;
+        }
+
+        if (@event.IsActionPressed("ui_cancel"))
+        {
+            _presenting = null;
+            _presentToken++;
+            CloseUp.Release(() => SetPanelOpen(false));
+        }
+        else if (@event.IsActionPressed("ui_accept") || @event.IsActionPressed("interact") || @event is InputEventMouseButton { Pressed: true })
+        {
+            Reveal();
+        }
+        else
+        {
+            return false;
+        }
+
+        GetViewport().SetInputAsHandled();
+        return true;
     }
 
     /// <summary>Starts talking to someone, as approaching them does.</summary>

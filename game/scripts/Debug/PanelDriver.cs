@@ -102,7 +102,7 @@ public partial class PanelDriver : Node
 
     private async Task DrivePuzzle(string slotId, string[] answers, bool reopen)
     {
-        _scene.OpenPuzzle(slotId);
+        _scene.OpenPuzzle(slotId, propAlone: false);
         var panel = _scene.PuzzlePanel;
         var desk = _scene.Desk!;
         for (var i = 0; i < answers.Length; i++)
@@ -117,7 +117,7 @@ public partial class PanelDriver : Node
                 GD.Print($"[panel-driver] put {slotId} down while judging: {desk.IsJudging(slotId)}");
                 await Until(() => !desk.IsJudging(slotId));
                 await Wait(0.4);
-                _scene.OpenPuzzle(slotId);
+                _scene.OpenPuzzle(slotId, propAlone: false);
                 GD.Print($"[panel-driver] picked {slotId} up again");
             }
             else if (!last)
@@ -146,7 +146,7 @@ public partial class PanelDriver : Node
         await KeyPresses.Send(this, "tab", OpenState);
         await KeyPresses.Send(this, "tab,padback", OpenState);
 
-        _scene.OpenPuzzle("slot1");
+        _scene.OpenPuzzle("slot1", propAlone: false);
         await Wait(0.5);
         GD.Print($"[tabtest] puzzle open: {OpenState()}");
         await KeyPresses.Send(this, "tab,esc", OpenState);
