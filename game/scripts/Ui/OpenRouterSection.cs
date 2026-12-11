@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Net.Sockets;
 using System.Threading;
 using Concessionaire.Core.Agents;
 using Concessionaire.Core.Localization;
@@ -22,7 +21,8 @@ namespace Concessionaire.Game.Ui;
 /// <para>
 /// Debug builds only, for captures: <c>--openrouter=connect</c> starts Connect with a browser that
 /// opens nothing (the sign-in waits, and no request is ever made); <c>--openrouter=paste</c> opens the
-/// field; <c>--openrouter=paste:TEXT</c> saves TEXT as if pasted (with <c>--remember</c>, ticked);
+/// field; <c>--openrouter=paste:TEXT</c> saves TEXT as if pasted (with <c>--remember</c>, ticked): give it
+/// only a made-up key, never a real one, as command lines show in process listings;
 /// <c>--openrouter=forget</c> forgets the key.
 /// </para>
 /// </summary>
@@ -56,6 +56,9 @@ public partial class OpenRouterSection : VBoxContainer
     private CancellationTokenSource? _connecting;
     private bool _debugBrowser;
     private bool _cancelledByPlayer;
+    private bool _browserFailed;
+    private LlmOptions? _keyOptions;
+    private string? _shownLocale;
 
     public OpenRouterSection()
     {
@@ -168,13 +171,15 @@ public partial class OpenRouterSection : VBoxContainer
         return margin;
     }
 
-    /// <summary>The options whose environment variable names the player's key: llm.json's when it is OpenRouter's.</summary>
-    private static LlmOptions KeyOptions() =>
-        AgentModels.LoadOptions() is { IsOpenRouter: true } options
-            ? options
-            : new LlmOptions { Provider = LlmProvider.OpenRouter, BaseUrl = OpenRouterPreset.BaseUrl, ApiKeyEnv = OpenRouterPreset.ApiKeyEnv };
+    /// <summary>
+    /// The options whose environment variable names the player's key: llm.json's when it is OpenRouter's.
+    /// Read once per refresh (a refresh follows a key or language change), not on every lookup.
+    /// </summary>
+    private LlmOptions KeyOptions() => _keyOptions ??= AgentModels.LoadOptions() is { IsOpenRouter: true } options
+        ? options
+        : new LlmOptions { Provider = LlmProvider.OpenRouter, BaseUrl = OpenRouterPreset.BaseUrl, ApiKeyEnv = OpenRouterPreset.ApiKeyEnv };
 
-    private static bool HasKeyOfOurOwn() => PlayerKeys.Resolve(KeyOptions()) is { Source: not KeySource.Environment };
+    private bool HasKeyOfOurOwn() => PlayerKeys.Resolve(KeyOptions()) is { Source: not KeySource.Environment };
 
     private CardButton Button(string key, Action pressed)
     {
@@ -184,7 +189,14 @@ public partial class OpenRouterSection : VBoxContainer
         return button;
     }
 
-    private void OnSettingsChanged(GameSettings settings) => Refresh();
+    private void OnSettingsChanged(GameSettings settings)
+    {
+        // Only the language changes what this section says; a volume slider's every step does not.
+        if (settings.Locale != _shownLocale)
+        {
+            Refresh();
+        }
+    }
 
     private void OnVisibilityChanged()
     {
@@ -203,6 +215,8 @@ public partial class OpenRouterSection : VBoxContainer
             return;
         }
 
+        _shownLocale = SettingsService.Instance.Current.Locale;
+        _keyOptions = null;
         var key = PlayerKeys.Resolve(KeyOptions());
         _status.Text = key switch
         {
@@ -229,7 +243,8 @@ public partial class OpenRouterSection : VBoxContainer
         _connect.Visible = idle;
         _cancel.Visible = connecting;
         _paste.Visible = idle;
-        _forget.Visible = idle && key is not null;
+        // A saved key can be forgotten even while the environment's key is the one in use.
+        _forget.Visible = !connecting && !pasting && ((key is not null && !fromEnvironment) || PlayerKeys.HasStoredKey);
         _save.Visible = pasting;
         _closePaste.Visible = pasting;
 
@@ -400,7 +415,7 @@ public partial class OpenRouterSection : VBoxContainer
 
         var cancel = _connecting = new CancellationTokenSource();
         cancel.CancelAfter(ConnectWait);
-        var remember = RememberChoice();
+        _browserFailed = false;
         _pasteRow.Visible = false;
         ShowMessage("ui.options.openrouter.waiting", false);
         Refresh();
@@ -421,7 +436,7 @@ public partial class OpenRouterSection : VBoxContainer
         }
         catch (ChatModelException exception)
         {
-            var browserFailed = exception.Kind == ChatErrorKind.Network && exception.InnerException is { } inner && inner is not SocketException;
+            var browserFailed = exception.Kind == ChatErrorKind.Network && _browserFailed;
             GD.Print($"[openrouter] sign-in failed: {exception.Kind}{(browserFailed ? " (no browser)" : string.Empty)}");
             failure = ModelFailureText.SignInKeyFor(exception.Kind, browserFailed);
         }
@@ -441,7 +456,8 @@ public partial class OpenRouterSection : VBoxContainer
             return;
         }
 
-        if (key is not null && Use(key.Value, remember, "issued"))
+        // Remember is read now, not when Connect was pressed: the player may have changed it while waiting.
+        if (key is not null && Use(key.Value, RememberChoice(), "issued"))
         {
             _connect.GrabFocus();
             Refresh();
@@ -477,11 +493,17 @@ public partial class OpenRouterSection : VBoxContainer
         var error = OS.ShellOpen(page.AbsoluteUri);
         if (error != Error.Ok)
         {
+            // Said here, where it is known, rather than read back from the exception's type.
+            _browserFailed = true;
             throw new InvalidOperationException($"The browser could not be opened ({error}).");
         }
     }
 
-    /// <summary>TEST TOOL (debug builds): <c>--openrouter=connect|paste|paste:TEXT|forget</c>, see the class summary.</summary>
+    /// <summary>
+    /// TEST TOOL (debug builds only): <c>--openrouter=connect|paste|paste:TEXT|forget</c>, see the class summary.
+    /// <c>paste:TEXT</c> takes a made-up key for captures and must never be given a real key: the command
+    /// line, key included, shows in process listings and shell history.
+    /// </summary>
     private void RunDebugArgument()
     {
         const string prefix = "--openrouter=";
