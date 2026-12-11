@@ -22,6 +22,7 @@ Settings="*res://scripts/Core/SettingsService.cs"
 AudioMix="*res://scripts/Audio/AudioMix.cs"
 Fader="*res://scripts/Ui/SceneFader.cs"
 Cases="*res://scripts/Core/CaseGenerationService.cs"
+Saves="*res://scripts/Core/SaveService.cs"
 Smoke="*res://scripts/Core/SmokeCheck.cs"
 DebugCapture="*res://scripts/Debug/ScreenshotRunner.cs"
 

@@ -27,6 +27,12 @@ public abstract partial class FirstPersonWalker : CharacterBody3D
 
     public Camera3D Camera => _camera;
 
+    /// <summary>The heading, in radians, as <see cref="PlaceAt"/> takes it.</summary>
+    public float Yaw => Rotation.Y;
+
+    /// <summary>How far the view looks up (positive) or down, in radians, as <see cref="PlaceAt"/> takes it.</summary>
+    public float Pitch => _pitch;
+
     /// <summary>Walking speed in metres a second.</summary>
     protected abstract float WalkSpeed { get; }
 

@@ -204,3 +204,7 @@ ui.debrief.confession,The confession,الاعتراف,Les aveux
 ui.debrief.learned,What you learned,اللي اتعلّمته,Ce que vous avez appris
 ui.debrief.unsolved,Left unsolved,ماتحلّش,Non résolue
 ui.accuse.withdrawn,Accusation withdrawn: not used.,الاتهام اتسحب: ماتحسبش عليك.,Accusation retirée : elle ne compte pas.
+ui.save.corrupt,The saved case is damaged and cannot be read.,القضية المحفوظة باظت ومش بتتقري.,L’affaire sauvegardée est endommagée et ne peut pas être lue.
+ui.save.too_new,The saved case comes from a newer version of the game.,القضية المحفوظة من نسخة أحدث من اللعبة.,L’affaire sauvegardée vient d’une version plus récente du jeu.
+ui.save.case_missing,"The saved case's file is missing or has changed, so it cannot go on.",ملف القضية المحفوظة ضاع أو اتغيّر، فمش هينفع نكمّلها.,Le fichier de l’affaire sauvegardée a disparu ou a changé : elle ne peut pas reprendre.
+ui.save.saved,Saved,اتحفظت,Sauvegardé

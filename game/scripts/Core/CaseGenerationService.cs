@@ -64,6 +64,12 @@ public partial class CaseGenerationService : Node
     /// <summary>Where the finished case was saved, if it was.</summary>
     public string? SavedPath { get; private set; }
 
+    /// <summary>
+    /// The case's file as a Godot path (<c>user://</c> for a generated case, <c>res://</c> for the tutorial), which a
+    /// save points to; null when the case was not saved to a file.
+    /// </summary>
+    public string? CaseFile { get; private set; }
+
     /// <summary>The offline tutorial, when <see cref="ActiveCase"/> is its case; otherwise null.</summary>
     public TutorialCase? Tutorial { get; private set; }
 
@@ -84,6 +90,9 @@ public partial class CaseGenerationService : Node
     /// <c>prologueMemory</c> the investigation session takes.
     /// </summary>
     public IReadOnlyList<string> PrologueLines => Memory.Lines(new GodotLineText());
+
+    /// <summary>The beats Nadia heard in full, recorded through the prologue, in the order heard.</summary>
+    public IReadOnlyList<OverheardBeat> PrologueBeats => Memory.Beats;
 
     public override void _EnterTree() => _instance = this;
 
@@ -187,7 +196,47 @@ public partial class CaseGenerationService : Node
         Memory.Clear();
         Replace(GenerationJob.Completed(tutorial.Case), null, debug: false);
         Tutorial = tutorial;
+        CaseFile = TutorialFile(tutorial);
         GD.Print($"[cases] tutorial loaded ({tutorial.Case.Locale})");
+    }
+
+    /// <summary>
+    /// Makes a saved Campaign case the case to play, as the prologue would have handed it on: Ready at once, with the
+    /// prologue's beats remembered again. <paramref name="savedPath"/> is the case's file as a Godot path. A debug run
+    /// stays a debug run, so it still plays on the debug model.
+    /// </summary>
+    public void Resume(GeneratedCase c, string savedPath, IReadOnlyList<OverheardBeat> prologue)
+    {
+        ArgumentNullException.ThrowIfNull(c);
+        ArgumentException.ThrowIfNullOrWhiteSpace(savedPath);
+        ArgumentNullException.ThrowIfNull(prologue);
+        var debug = IsDebugCase && OS.IsDebugBuild();
+        Cancel(force: true);
+        Memory.Clear();
+        foreach (var beat in prologue)
+        {
+            Memory.Record(beat);
+        }
+
+        Replace(GenerationJob.Completed(c), null, debug);
+        SavedPath = ProjectSettings.GlobalizePath(savedPath);
+        CaseFile = savedPath;
+        HandedOff = true;
+        GD.Print($"[cases] resuming \"{c.Topic}\" ({c.Locale}) from {savedPath}");
+    }
+
+    /// <summary>Makes a saved Tutorial the case to play, offline, as <see cref="StartTutorial"/> would.</summary>
+    public void ResumeTutorial(TutorialCase tutorial, string caseFile)
+    {
+        ArgumentNullException.ThrowIfNull(tutorial);
+        var debug = IsDebugCase && OS.IsDebugBuild();
+        Cancel(force: true);
+        Memory.Clear();
+        Replace(GenerationJob.Completed(tutorial.Case), null, debug);
+        Tutorial = tutorial;
+        CaseFile = caseFile;
+        HandedOff = true;
+        GD.Print($"[cases] resuming the tutorial ({tutorial.Case.Locale})");
     }
 
     /// <summary>Abandons the current case (the player left for the menu). A <c>--case=</c> debug case is kept.</summary>
@@ -263,6 +312,7 @@ public partial class CaseGenerationService : Node
         IsDebugCase = debug;
         LastStage = null;
         SavedPath = null;
+        CaseFile = null;
         HandedOff = false;
         _reported = job?.State ?? JobState.Idle;
     }
@@ -281,6 +331,7 @@ public partial class CaseGenerationService : Node
         try
         {
             SavedPath = new CaseStore(ProjectSettings.GlobalizePath(CaseDirectory)).Save(c);
+            CaseFile = CaseDirectory + Path.GetFileName(SavedPath);
             GD.Print($"[cases] case ready, saved to {SavedPath}");
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -297,8 +348,10 @@ public partial class CaseGenerationService : Node
             : path;
         try
         {
-            var c = CaseJson.DeserializeCase(File.ReadAllText(full));
+            var text = File.ReadAllText(full);
+            var c = CaseJson.DeserializeCase(text);
             Replace(GenerationJob.Completed(c), null, debug: true);
+            CaseFile = DebugCaseFile(path, text);
             GD.Print($"[cases] debug case loaded from {full}: \"{c.Topic}\" ({c.Locale}), killer {c.KillerId}");
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or ArgumentException)
@@ -319,6 +372,34 @@ public partial class CaseGenerationService : Node
         {
             var problems = exception is CaseGenerationException g ? " " + string.Join("; ", g.Problems) : string.Empty;
             GD.PushError($"[cases] --tutorial could not be loaded: {exception.Message}{problems}");
+        }
+    }
+
+    /// <summary>The tutorial's case file in its language, as a Godot path: what a Tutorial save points to.</summary>
+    private static string TutorialFile(TutorialCase tutorial) => TutorialCaseLoader.ContentRoot + TutorialCase.CasePath(tutorial.Case.Locale);
+
+    /// <summary>
+    /// TEST TOOL: a save must point to a Godot path, so a <c>--case=</c> file given as an OS path is copied, word for
+    /// word, to <c>user://cases/debug-case.json</c>.
+    /// </summary>
+    private static string? DebugCaseFile(string path, string text)
+    {
+        if (Concessionaire.Core.Save.SaveGame.IsGodotPath(path))
+        {
+            return path;
+        }
+
+        const string copy = CaseDirectory + "debug-case.json";
+        try
+        {
+            System.IO.Directory.CreateDirectory(ProjectSettings.GlobalizePath(CaseDirectory));
+            File.WriteAllText(ProjectSettings.GlobalizePath(copy), text, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            return copy;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            GD.PushWarning($"[cases] the debug case could not be copied for saving: {exception.Message}");
+            return null;
         }
     }
 

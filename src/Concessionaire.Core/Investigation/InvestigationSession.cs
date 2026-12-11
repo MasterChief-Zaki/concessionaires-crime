@@ -232,6 +232,7 @@ public sealed class InvestigationSession : IDisposable
     /// <param name="tickSeconds">Seconds between idle ticks of the runner.</param>
     /// <param name="log">Receives delivery failures on the seam.</param>
     /// <param name="locale">The player's language to resume in (the save's locale); null keeps the case locale.</param>
+    /// <param name="judge">Judges the puzzle answers and the accusation; null judges with a <see cref="LearningEvaluator"/> on <paramref name="model"/>.</param>
     /// <exception cref="ArgumentException">The progress does not belong to this case.</exception>
     public static InvestigationSession Resume(
         GeneratedCase c,
@@ -244,10 +245,12 @@ public sealed class InvestigationSession : IDisposable
         AgentRunnerOptions? options = null,
         double tickSeconds = 45,
         Action<string>? log = null,
-        string? locale = null)
+        string? locale = null,
+        ILearningJudge? judge = null)
     {
         Check(progress, c, t, offline: false);
-        var session = new InvestigationSession(c, t, compiled, model, clock, prologueMemory ?? progress.PrologueMemory, options, tickSeconds, log);
+        var session = new InvestigationSession(
+            c, t, compiled, model, judge ?? new LearningEvaluator(model), clock, prologueMemory ?? progress.PrologueMemory, options, tickSeconds, log);
         return Loaded(session, progress, locale);
     }
 
@@ -297,6 +300,9 @@ public sealed class InvestigationSession : IDisposable
     public IReadOnlyList<string> CurrentMembers => _members;
 
     public bool AccusationMade { get; private set; }
+
+    /// <summary>Whether the accusation is being judged now. Nothing should be saved until it is settled.</summary>
+    public bool IsAccusing => _accusing;
 
     /// <summary>The suspects, the ones who may be accused: the template's agents, in its order.</summary>
     public IReadOnlyList<string> Suspects => _template.Agents;
