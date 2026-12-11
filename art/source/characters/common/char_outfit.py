@@ -776,6 +776,14 @@ def build_lapels(info, spec, mats, jk, J):
     out_objs.append(collar)
     lap = join(out_objs, f"{info['name']}_Lapels")
     solidify(lap, 0.003, -1.0)
+    # Safety net: a degenerate corner or a stray sample makes a long sliver (it read as a cape at
+    # a distance); drop any face with an edge longer than a lapel is wide.
+    bm = bmesh.new()
+    bm.from_mesh(lap.data)
+    bad = [f for f in bm.faces if any(e.calc_length() > 0.07 for e in f.edges)]
+    bmesh.ops.delete(bm, geom=bad, context="FACES")
+    bm.to_mesh(lap.data)
+    bm.free()
     box_uv(lap, 0.12)
     lap.data.materials.clear()
     lap.data.materials.append(mats["jacket"])
@@ -783,7 +791,30 @@ def build_lapels(info, spec, mats, jk, J):
     for p in lap.data.polygons:
         p.use_smooth = True
     transfer_weights(jk, lap, rig)
+    torso_only(lap)
     return lap
+
+
+def torso_only(obj, fallback="UpperChest"):
+    """Garment parts sewn to the jacket front (lapels, pockets, the square) must not follow the
+    arms: nearest-surface weights can pick up a sleeve and drag a lapel point out with the hand.
+    Drops arm and hand weights and renormalises."""
+    names = {g.index: g.name for g in obj.vertex_groups}
+    drop = ARMS + tuple(HANDS)
+    for v in obj.data.vertices:
+        ws = {names[g.group]: g.weight for g in v.groups}
+        keep = {k: w for k, w in ws.items() if not k.startswith(drop) and w > 1e-4}
+        if keep == ws:
+            continue
+        for k in ws:
+            obj.vertex_groups[k].remove([v.index])
+        tot = sum(keep.values())
+        if tot <= 1e-4:
+            keep, tot = {fallback: 1.0}, 1.0
+            if obj.vertex_groups.get(fallback) is None:
+                obj.vertex_groups.new(name=fallback)
+        for k, w in keep.items():
+            obj.vertex_groups[k].add([v.index], w / tot, "REPLACE")
 
 
 def build_trousers(info, spec, mats):
@@ -879,7 +910,7 @@ def build_oxfords(info, spec, mats):
     for side in ("Left", "Right"):
         fwd, across, ankle, along, sd, z = foot_frame(body, rig, side)
         a0, a1 = along.min() - 0.012, along.max() + 0.016
-        nslice, nring = 24, 20
+        nslice, nring = 18, 14
         rows = []
         for i in range(nslice):
             t = i / (nslice - 1)
@@ -1130,6 +1161,7 @@ def build_pockets(info, jk, mats, J):
     pk = join(parts, f"{info['name']}_Pockets")
     solidify(pk, 0.002, -1.0)
     finish(pk, mats["jacket"], info, 0.1, weights_from=jk)
+    torso_only(pk)
     return pk, (bx, bz)
 
 
@@ -1174,7 +1206,9 @@ def build_pocket_square(info, jk, mats, pos, kind):
                 faces.append((a0, b0, b0 + nu, a0 + nu))
     o = mesh_object(f"{info['name']}_PocketSquare", verts, faces, col=info["name"])
     solidify(o, 0.0015, 0.0)
-    return finish(o, mats["square"], info, 0.05, weights_from=jk)
+    finish(o, mats["square"], info, 0.05, weights_from=jk)
+    torso_only(o)
+    return o
 
 
 # ------------------------------------------------------------------ hidden skin

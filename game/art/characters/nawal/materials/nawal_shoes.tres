@@ -1,7 +1,7 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
 [resource]
-albedo_color = Color(0.088, 0.237, 0.259, 1)
+albedo_color = Color(0.129, 0.362, 0.385, 1)
 resource_name = "Nawal_Shoes"
 roughness = 0.2
 metallic_specular = 0.6

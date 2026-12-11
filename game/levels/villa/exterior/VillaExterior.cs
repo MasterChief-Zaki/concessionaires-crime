@@ -63,11 +63,29 @@ public partial class VillaExterior : Node3D
 
     /// <summary>How much the sky key lights through the windows swell with a flash.</summary>
     [Export(PropertyHint.Range, "0,4,0.05")]
-    public float LightningOnInterior { get; set; } = 1.4f;
+    public float LightningOnInterior { get; set; } = 0.6f;
 
     /// <summary>How much rain runs on the window glass (0 dry, 1 a downpour).</summary>
     [Export(PropertyHint.Range, "0,1,0.01")]
     public float RainOnGlass { get; set; } = 0.85f;
+
+    /// <summary>Corners of the boxes of open air outside the house, kept clear of the rooms' haze.</summary>
+    [Export]
+    public Vector3[] ClearAirMin { get; set; } =
+    [
+        new(-120f, -12f, -160f), new(-120f, -12f, 5.8f), new(-120f, -12f, -18.6f), new(26.4f, -12f, -18.6f),
+        new(-17.95f, 12.6f, -18.6f), new(-17.95f, -12f, -18.6f), new(6.95f, -12f, -18.6f),
+        new(-17.95f, -12f, -0.05f), new(6.95f, 4f, -0.05f), new(-6.95f, 9.3f, -18.6f),
+    ];
+
+    /// <summary>Far corners matching <see cref="ClearAirMin"/>.</summary>
+    [Export]
+    public Vector3[] ClearAirMax { get; set; } =
+    [
+        new(120f, 60f, -18.6f), new(120f, 60f, 120f), new(-17.95f, 60f, 5.8f), new(120f, 60f, 5.8f),
+        new(26.4f, 60f, 5.8f), new(-6.95f, 12.6f, -16.45f), new(26.4f, 12.6f, -17.05f),
+        new(-6.95f, 12.6f, 5.8f), new(26.4f, 12.6f, 5.8f), new(6.95f, 12.6f, -16.4f),
+    ];
 
     /// <summary>Strength of the cold light from the clouds on the exterior.</summary>
     [Export]
@@ -82,6 +100,7 @@ public partial class VillaExterior : Node3D
 
         AddSky();
         AddSkyLight();
+        AddClearAir();
         AddRain();
         CollectMaterials(this);
         PushLights();
@@ -123,6 +142,29 @@ public partial class VillaExterior : Node3D
             CustomAabb = new Aabb(new Vector3(-1e5f, -1e5f, -1e5f), new Vector3(2e5f, 2e5f, 2e5f)),
         };
         AddChild(_sky);
+    }
+
+    /// <summary>
+    /// The rooms' volumetric haze must stop at the walls: lit by the window lights, outdoor
+    /// haze would turn every pane into a white card. Negative fog volumes clear the air outside
+    /// the house; the exterior shaders carry their own atmospheric perspective.
+    /// </summary>
+    private void AddClearAir()
+    {
+        var clear = new FogMaterial { Density = -0.04f };
+        for (var i = 0; i < ClearAirMin.Length && i < ClearAirMax.Length; i++)
+        {
+            var min = ClearAirMin[i];
+            var max = ClearAirMax[i];
+            AddChild(new FogVolume
+            {
+                Name = $"ClearAir{i}",
+                Shape = RenderingServer.FogVolumeShape.Box,
+                Size = max - min,
+                Material = clear,
+                Position = (min + max) / 2f,
+            });
+        }
     }
 
     /// <summary>The cold glow of the clouds on everything outside; it brightens with lightning.</summary>

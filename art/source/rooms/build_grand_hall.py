@@ -811,15 +811,17 @@ def dressing() -> None:
                    0.8 if y in lit else 0.0)
     for x in (-1.7, 1.7):
         sconce((x, Y0, 2.2), (0, 1, 0), f"Sconce_narthex_{x:.0f}")
+    # A warm lamp beside the great window at gallery height, so the cold window has a warm foil.
+    sconce((-3.4, Y1 - 0.12, GZ + 1.75), (0, -1, 0), "Sconce_window_w", 0.6)
     # The night at the window: a faint storm-grey glow off the wet glass.
     R.light("Window_Storm", (0.0, Y1 - 0.4, 4.0), color=(0.5, 0.58, 0.72), energy=0.3, rng=8.0, specular=0.3,
-            fog=0.2)
+            fog=0.05)
     # The cold key: street lamps on the Nile road below the villa, their light thrown up through
     # the rain on the great window and down across the landing and stair. Rain on the glass
     # breaks it up (projector).
     key_at, key_to = Vector((3.5, Y1 + 7.0, 8.0)), Vector((-0.8, 12.5, 2.7))
     R.light("Street_Nile", tuple(key_at), kind="spot", fwd=tuple((key_to - key_at).normalized()), angle=12.0,
-            energy=38.0, rng=26.0, shadow=True, color=(0.62, 0.72, 0.95), fog=1.6, specular=0.6,
+            energy=38.0, rng=26.0, shadow=True, color=(0.62, 0.72, 0.95), fog=1.0, specular=0.6,
             projector="rain_projector.png", attenuation=1.0)
     # Reflections and dust for the whole hall volume.
     R.probe("Probe_nave", (X0, Y0, 0.0), (X1, Y1, GZ))

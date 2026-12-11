@@ -36,27 +36,48 @@ DETAIL = [
     ("cheek/l-cheek-volume-decr", 0.3), ("cheek/r-cheek-volume-decr", 0.3),
     ("neck/neck-scale-vert-incr", 0.15),
     ("torso/torso-scale-horiz-incr", 0.06),
+    ("head/head-square", 0.3),
+    ("chin/chin-width-incr", 0.15), ("chin/chin-bones-incr", 0.2),
+    ("nose/nose-greek-incr", 0.2),
+    ("mouth/mouth-cupidsbow-incr", 0.3),
+    ("ears/l-ear-scale-decr", 0.1), ("ears/r-ear-scale-decr", 0.1),
+    ("ears/l-ear-wing-decr", 0.3), ("ears/r-ear-wing-decr", 0.3),
+    ("expression/units/caucasian/eye-left-slit", 0.12), ("expression/units/caucasian/eye-right-slit", 0.12),
 ]
+
+# Handsome and cold: a square, defined jaw and chin, flat cheeks under high cheekbones, a level
+# brow; symmetrical.
+SCULPT = [
+    ((0.056, 0.05, -0.088), (0.0028, 0.0, -0.0015), 0.018),
+    ((0.0, -0.006, -0.125), (0.0, -0.0015, -0.002), 0.016),
+    ((0.045, 0.004, -0.055), (-0.002, 0.0, 0.0), 0.014),
+    ((0.03, -0.008, 0.017), (0.0, -0.0012, 0.0), 0.014),
+]
+IRIS = "32231A"
 
 SKIN_SRC = "young_caucasian_male"
 SKIN_TONE = "B3866A"
-LASHES = "eyelashes02"
+LASHES = "eyelashes01"
+LASH_COL = "18110E"
 BROWS = None
 BROW = dict(col="120C0A", thick=0.0052, arch=0.0025, lift=0.0150, length=0.044, arch_at=0.7)
 STUBBLE = 0.18
 LIPS = dict(col="8E5546", k=0.35)
 AGE_LINES = 0.0
 
-HAIR_COLS = ("0B0908", "1C1512", "4A3A32", "8E8A86")
-HAIR_PAINT = "15100E"
+HAIR_COLS = ("070605", "15100D", "3E3029", "8E8A86")
+HAIR_PAINT = "120D0B"
 HAIR = dict(
     kind="short",
     hairline=[(0.0, 0.34), (0.45, 0.33), (0.8, 0.30), (1.15, 0.22), (1.45, 0.14), (1.7, 0.10),
               (1.95, -0.10), (2.4, -0.42), (2.8, -0.55), (math.pi, -0.6)],
-    top=0.014, side=0.0045, back=0.005, front_lift=0.004,
-    rough=0.32,
-    style=dict(back=1.0, down=0.6, part=0.04, across=0.55, len_top=0.085, len_side=0.03,
-               messy=0.0, cards=950, width=(0.006, 0.011)),
+    top=0.013, side=0.004, back=0.0045, front_lift=0.004,
+    rough=0.26,
+    seed=29,
+    # Brilliantined flat, parted on his left, the long side swept across and back.
+    style=dict(back=1.0, down=0.6, part=0.04, across=0.6, len_top=0.09, len_side=0.028, messy=0.0,
+               wave=0.08, wave_len=0.055, clumps=300, base_cards=260, edge_cards=170, strays=12,
+               width=(0.006, 0.010)),
 )
 
 OUTFIT = dict(

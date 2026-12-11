@@ -957,6 +957,17 @@ Glow = 0.7
 Halo = 0.9
 LightColor = Color(1, 0.78, 0.52, 1)
 
+[node name="Terrace_arc" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, -0.1, -21.6)
+script = ExtResource("5_ExteriorLamp")
+Kind = 0
+Height = 6.1
+Energy = 2.4
+Reach = 12
+Glow = 1.1
+Halo = 1.8
+LightColor = Color(0.62, 0.72, 0.95, 1)
+
 [node name="Neighbour_bracket" type="Node3D" parent="Lamps"]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -33.85, 0, -6)
 script = ExtResource("5_ExteriorLamp")
