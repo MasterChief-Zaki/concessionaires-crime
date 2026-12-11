@@ -49,7 +49,7 @@ public static class PrologueContentParser
         }
 
         return new PrologueTiming(
-            Positive(timing, "lineSeconds", d.LineSeconds),
+            timing.TryGetProperty("lineSeconds", out _) ? Positive(timing, "lineSeconds", 0) : d.LineSeconds,
             Positive(timing, "lineGap", d.LineGap),
             Positive(timing, "repeatDelay", d.RepeatDelay),
             Positive(timing, "ambientInterval", d.AmbientInterval));

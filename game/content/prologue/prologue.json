@@ -1,6 +1,5 @@
 {
   "timing": {
-    "lineSeconds": 4.0,
     "lineGap": 1.0,
     "repeatDelay": 6.0,
     "ambientInterval": 9.0

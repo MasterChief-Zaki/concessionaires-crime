@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Concessionaire.Core.Animation;
 using Concessionaire.Core.Seam;
 
 namespace Concessionaire.Core.Prologue;
@@ -50,6 +51,9 @@ public sealed class PrologueDirector : ISayBeat
     /// over only once it is this much nearer, so standing between two never flickers.
     /// </summary>
     public const double FocusHysteresis = 0.5;
+
+    /// <summary>The shortest a line with an estimated length is shown, so a subtitle can be read.</summary>
+    public const double MinLineSeconds = 2.0;
 
     private const double Epsilon = 1e-9;
 
@@ -244,7 +248,12 @@ public sealed class PrologueDirector : ISayBeat
         return new Guid(0x436d6400, 0, 0, bytes);
     }
 
-    private double Seconds(double? seconds) => seconds ?? _content.Timing.LineSeconds;
+    /// <summary>
+    /// How long a line is said and shown: its authored length, else the content's fixed length,
+    /// else its spoken length estimated from the text in its locale, never under <see cref="MinLineSeconds"/>.
+    /// </summary>
+    private double Seconds(double? seconds, string text, string locale) =>
+        seconds ?? _content.Timing.LineSeconds ?? Math.Max(SpeechTiming.EstimateSeconds(text, locale), MinLineSeconds);
 
     private void Refocus()
     {
@@ -647,12 +656,16 @@ public sealed class PrologueDirector : ISayBeat
             if (Director._agentChatter.TryGetChatter(request, out var chatter) && !string.IsNullOrWhiteSpace(chatter.Text) &&
                 TryCommit(agent, chatter.Text, chatter.CommandId).Message is { } said)
             {
-                Spoke(said, chatter.LineId, null, Director.Seconds(chatter.Seconds), at);
+                var say = (MessagePayload.Say)said.Command.Payload;
+                Spoke(said, chatter.LineId, null, Director.Seconds(chatter.Seconds, say.Text, say.Locale), at);
             }
         }
 
-        private void Say(LineSpec line, LineSpec? beat, double at) =>
-            Spoke(Commit(line.SpeakerId, Director._text.Resolve(line.LineId, Director.Locale)), line.LineId, beat, Director.Seconds(line.Seconds), at);
+        private void Say(LineSpec line, LineSpec? beat, double at)
+        {
+            var text = Director._text.Resolve(line.LineId, Director.Locale);
+            Spoke(Commit(line.SpeakerId, text), line.LineId, beat, Director.Seconds(line.Seconds, text, Director.Locale), at);
+        }
 
         private void Spoke(ConversationMessage message, string? lineId, LineSpec? beat, double seconds, double at)
         {
@@ -719,7 +732,7 @@ public sealed class PrologueDirector : ISayBeat
                 _nextStart += Director._content.Timing.AmbientInterval;
                 var say = (MessagePayload.Say)message.Command.Payload;
                 var spoken = new OverheardLine(
-                    null, line.SpeakerId, line.LineId, say.Text, say.Locale, false, at, at + Director.Seconds(line.Seconds), message.SequenceNumber);
+                    null, line.SpeakerId, line.LineId, say.Text, say.Locale, false, at, at + Director.Seconds(line.Seconds, say.Text, say.Locale), message.SequenceNumber);
                 if (Director.Focus is null)
                 {
                     Director.Overhear(spoken);

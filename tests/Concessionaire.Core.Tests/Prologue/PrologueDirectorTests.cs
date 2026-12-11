@@ -556,11 +556,31 @@ public class PrologueDirectorTests
     }
 
     [Fact]
+    public void WithoutAFixedLengthEachLineLastsAsLongAsItTakesToSay()
+    {
+        var content = TwoGroups() with { Timing = Timing with { LineSeconds = null } };
+        var director = new PrologueDirector(content, _clock, new LongText(), _gate, _agent, _ears);
+        director.Locale = "ar_EG";
+        director.PlayerEnteredZone("Z1");
+        director.Update();
+
+        var line = Assert.Single(_ears.Lines);
+        var expected = System.Math.Max(Concessionaire.Core.Animation.SpeechTiming.EstimateSeconds(line.Text, "ar_EG"), PrologueDirector.MinLineSeconds);
+        Assert.Equal(expected, line.EndsAt - line.StartedAt, 6);
+        Assert.True(line.EndsAt - line.StartedAt > 2);
+    }
+
+    [Fact]
     public void GroupForZoneMapsZoneNamesToGroups()
     {
         var director = Create();
         Assert.Equal("g2", director.GroupForZone("Z2"));
         Assert.Null(director.GroupForZone("Z9"));
+    }
+
+    private sealed class LongText : ILineText
+    {
+        public string Resolve(string lineId, string locale) => "كانت موجودة الساعة تمانية. الساعة تسعة، المسمار بس. في حد بدأ يلم حاجته.";
     }
 
     private sealed class RecordingSeams : IPrologueSeams

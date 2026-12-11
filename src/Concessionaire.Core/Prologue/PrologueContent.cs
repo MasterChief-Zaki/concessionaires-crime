@@ -10,13 +10,13 @@ namespace Concessionaire.Core.Prologue;
 public sealed record LineSpec(string LineId, string SpeakerId, double? Seconds = null, string? After = null);
 
 /// <summary>When lines start and how long the groups wait before going round again.</summary>
-/// <param name="LineSeconds">Default length of a line.</param>
+/// <param name="LineSeconds">Fixed length of every line without its own; null estimates each from its text.</param>
 /// <param name="LineGap">Pause between two lines of the same group.</param>
 /// <param name="RepeatDelay">Pause between two idle lines of a group the player is not listening to.</param>
 /// <param name="AmbientInterval">Pause between two ambient filler lines in the hall.</param>
-public sealed record PrologueTiming(double LineSeconds, double LineGap, double RepeatDelay, double AmbientInterval)
+public sealed record PrologueTiming(double? LineSeconds, double LineGap, double RepeatDelay, double AmbientInterval)
 {
-    public static PrologueTiming Default { get; } = new(4.5, 1.0, 6.0, 8.0);
+    public static PrologueTiming Default { get; } = new(null, 1.0, 6.0, 8.0);
 }
 
 /// <summary>
