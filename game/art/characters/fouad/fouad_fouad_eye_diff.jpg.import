@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://wkan0uini2gv"
-path="res://.godot/imported/fouad_fouad_eye_diff.png-252a466ba0fcdf13e5248f4f1ef31a0f.ctex"
+uid="uid://d231bxjmmhgjp"
+path="res://.godot/imported/fouad_fouad_eye_diff.jpg-6bf4832855770d40ae651546d1360d03.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "dc22759c90c333b337c04aa696b72314"
+"md5": "753409ef92f95b827e914bc53f752828"
 }
 
 [deps]
 
-source_file="res://art/characters/fouad/fouad_fouad_eye_diff.png"
-dest_files=["res://.godot/imported/fouad_fouad_eye_diff.png-252a466ba0fcdf13e5248f4f1ef31a0f.ctex"]
+source_file="res://art/characters/fouad/fouad_fouad_eye_diff.jpg"
+dest_files=["res://.godot/imported/fouad_fouad_eye_diff.jpg-6bf4832855770d40ae651546d1360d03.ctex"]
 
 [params]
 
