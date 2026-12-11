@@ -77,7 +77,13 @@ public partial class CaseNpc : Interactable
             Name = "NameTag_" + NpcId,
             Modulate = new Color(1, 1, 1, 0),
             MouseFilter = Control.MouseFilterEnum.Ignore,
+            HugsText = true,
         };
+
+        // A free-floating Control never shrinks on its own: it would keep the width of the untranslated
+        // key (or of a longer name in another language), and the tail would run far past the name.
+        Tag.MinimumSizeChanged += FitTag;
+        Tag.TreeEntered += () => Callable.From(FitTag).CallDeferred();
     }
 
     public override void _ExitTree()
@@ -111,21 +117,18 @@ public partial class CaseNpc : Interactable
 
         // The name itself (not the brush's dry tail) centred over the head, the tag's foot on the anchor.
         var screen = camera.UnprojectPosition(anchor);
-        Tag.Position = (screen - new Vector2(TextCentre(), Tag.Size.Y)).Round();
+        var text = Tag.GetNodeOrNull<Control>("Text");
+        var centre = text is null ? Tag.Size.X / 2f : text.Position.X + (text.Size.X / 2f);
+        Tag.Position = (screen - new Vector2(centre, Tag.Size.Y)).Round();
     }
 
-    /// <summary>Where the name's middle falls across the tag: the label may be wider than its text, which sits at the reading start.</summary>
-    private float TextCentre()
+    /// <summary>Shrinks the tag to its content: the name, its lead-in and the brush's tail.</summary>
+    private void FitTag()
     {
-        if (Tag.GetNodeOrNull<Label>("Text") is not { } text)
+        if (IsInstanceValid(Tag))
         {
-            return Tag.Size.X / 2f;
+            Tag.Size = Tag.GetCombinedMinimumSize();
         }
-
-        var width = Mathf.Min(text.GetMinimumSize().X, text.Size.X);
-        return Tag.IsLayoutRtl()
-            ? text.Position.X + text.Size.X - (width / 2f)
-            : text.Position.X + (width / 2f);
     }
 
     private Node3D LoadModel()

@@ -9,9 +9,13 @@ namespace Concessionaire.Game.Ui;
 /// </summary>
 public partial class BrushTag : MarginContainer
 {
+    /// <summary>The room left for the dry tail past the text, before <see cref="TypeScale"/>: shorter on a tag that hugs its text.</summary>
+    private int TailMargin => HugsText ? 130 : 200;
+
     private readonly string _text;
     private readonly string _type;
     private BrushGround _brush = null!;
+    private Control? _holder;
 
     public BrushTag(string text, string type, float scale = 1f)
     {
@@ -28,6 +32,13 @@ public partial class BrushTag : MarginContainer
     /// <summary>The size of the type and of the brush's margins, against the theme's (1 = a heading tag).</summary>
     public float TypeScale { get; }
 
+    /// <summary>
+    /// The brush hugs the text (a name tag over a head). By default the stroke keeps its painted
+    /// size, so a short word sits on a brush far longer than itself; here the stroke is drawn
+    /// smaller, its tail the length of the tag's tail margin, and plays no part in the tag's size.
+    /// </summary>
+    public bool HugsText { get; init; }
+
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
@@ -35,7 +46,18 @@ public partial class BrushTag : MarginContainer
         AddThemeConstantOverride("margin_top", Scaled(10));
         AddThemeConstantOverride("margin_bottom", Scaled(10));
         _brush = new BrushGround(BrushRole.Tag) { Name = "Brush" };
-        AddChild(_brush);
+        if (HugsText)
+        {
+            // A plain Control has no minimum size of its own, so the brush's patch margins can't widen the tag.
+            _holder = new Control { Name = "BrushHolder", MouseFilter = MouseFilterEnum.Ignore };
+            AddChild(_holder);
+            _holder.AddChild(_brush);
+        }
+        else
+        {
+            AddChild(_brush);
+        }
+
         var label = new Label { Name = "Text", Text = _text, ThemeTypeVariation = _type, VerticalAlignment = VerticalAlignment.Center };
         if (!Mathf.IsEqualApprox(TypeScale, 1f))
         {
@@ -63,8 +85,8 @@ public partial class BrushTag : MarginContainer
     private void ApplyMargins()
     {
         var rtl = IsLayoutRtl();
-        AddThemeConstantOverride("margin_left", Scaled(rtl ? 200 : 34));
-        AddThemeConstantOverride("margin_right", Scaled(rtl ? 34 : 200));
+        AddThemeConstantOverride("margin_left", Scaled(rtl ? TailMargin : 34));
+        AddThemeConstantOverride("margin_right", Scaled(rtl ? 34 : TailMargin));
     }
 
     private int Scaled(int pixels) => Mathf.RoundToInt(pixels * TypeScale);
@@ -74,6 +96,17 @@ public partial class BrushTag : MarginContainer
         // The container fits the brush to its content rect; make it cover the whole tag.
         _brush.SetRtl(IsLayoutRtl());
         _brush.Position = Vector2.Zero;
-        _brush.Size = Size;
+        if (_holder is null)
+        {
+            _brush.Size = Size;
+            return;
+        }
+
+        // Drawn at a scale where the stroke's tail matches the tail margin, and sized to cover the tag.
+        _holder.Position = Vector2.Zero;
+        _holder.Size = Size;
+        var scale = Scaled(TailMargin) / (float)Mathf.Max(1, _brush.TailLength);
+        _brush.Scale = new Vector2(scale, scale);
+        _brush.Size = Size / scale;
     }
 }
