@@ -25,8 +25,10 @@ namespace Concessionaire.Game.Investigation;
 /// <see cref="Marker3D"/> in <c>investigation.tscn</c>: the room scenes are not touched.
 /// <para>
 /// It plays <see cref="CaseGenerationService.ActiveCase"/>: the offline tutorial with no model,
-/// or a campaign case on the model it was written with. A <c>--case=</c> debug case has no
-/// model, so it is played on the <see cref="DebugChatModel"/>, with no network. The
+/// or a campaign case on the configured network model, with the ordinary interactive budget
+/// (never the long timeout and large token budget the case was written with), and its
+/// judgements capped at <see cref="LearningEvaluator.DefaultCallTimeout"/>. A <c>--case=</c> debug
+/// case is played on the <see cref="DebugChatModel"/>, with no network. The
 /// <see cref="InvestigationSession"/> is built here and updated every frame.
 /// </para>
 /// <para>
@@ -39,6 +41,9 @@ public partial class InvestigationScene : Node3D
     public const string ScenePath = "res://scenes/investigation/investigation.tscn";
     public const string AgentsFolder = "res://content/investigation/agents/";
     public const string MenuScene = "res://scenes/main_menu.tscn";
+
+    /// <summary>A verdict, its feedback and a hint fit easily; an agent's turn budget may not.</summary>
+    private const int JudgeTokens = 1024;
 
     private readonly ManualClock _clock = new();
     private readonly Dictionary<string, PuzzleProp> _props = new(StringComparer.Ordinal);
@@ -171,13 +176,13 @@ public partial class InvestigationScene : Node3D
             {
                 template = CaseJson.DeserializeTemplate(ReadText(CaseGenerationService.TemplatePath));
                 var compiled = Compile(c, template);
-                if (Model(cases) is not { } model)
+                if (Models(cases) is not ({ } model, { } judge))
                 {
                     GD.PushError("[investigation] there is no model to play the case on.");
                     return false;
                 }
 
-                Session = new InvestigationSession(c, template, compiled, model, _clock, cases.PrologueLines, log: Log);
+                Session = new InvestigationSession(c, template, compiled, model, judge, _clock, cases.PrologueLines, log: Log);
                 GD.Print($"[investigation] \"{c.Topic}\" ({c.Locale}), {cases.PrologueLines.Count} prologue lines remembered");
             }
         }
@@ -202,14 +207,13 @@ public partial class InvestigationScene : Node3D
         return CaseCompiler.Compile(c, template, testimony, profiles, new GodotLineText());
     }
 
-    /// <summary>The case's own model; for a debug case, the offline debug model; else a fresh network model.</summary>
-    private static IChatModel? Model(CaseGenerationService cases)
+    /// <summary>
+    /// The agents' model and the judge: for a debug case, the offline debug model; else fresh network models with
+    /// the interactive options from <c>llm.json</c>, the judge's with room for a verdict and a hint. Null when no
+    /// network model is configured.
+    /// </summary>
+    private static (IChatModel Agents, ILearningJudge Judge)? Models(CaseGenerationService cases)
     {
-        if (cases.Model is { } model)
-        {
-            return model;
-        }
-
         if (cases.IsDebugCase && OS.IsDebugBuild())
         {
             GD.Print("[investigation] debug case: playing on the debug model, with no network");
@@ -218,12 +222,20 @@ public partial class InvestigationScene : Node3D
                 : TimeSpan.Zero;
             var fail = OS.GetCmdlineUserArgs().Contains("--model-fail");
             var failAccusations = OS.GetCmdlineUserArgs().Contains("--accuse-fail");
-            return new DebugChatModel { Delay = delay, FailVerdicts = fail, FailAccusations = failAccusations };
+            var debug = new DebugChatModel { Delay = delay, FailVerdicts = fail, FailAccusations = failAccusations };
+            return (debug, new LearningEvaluator(debug));
         }
 
         var (network, description) = AgentModels.CreateNetwork();
+        var (judgeModel, _) = AgentModels.CreateNetwork(o => o with { MaxTokens = Math.Max(o.MaxTokens, JudgeTokens) });
+        if (network is null || judgeModel is null)
+        {
+            GD.PushWarning($"[investigation] no network model: {description}");
+            return null;
+        }
+
         GD.Print($"[investigation] model: {description}");
-        return network;
+        return (network, new LearningEvaluator(judgeModel, LearningEvaluator.DefaultCallTimeout));
     }
 
     private T? Marker<T>(string name)
