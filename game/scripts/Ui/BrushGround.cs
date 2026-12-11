@@ -134,6 +134,18 @@ public partial class BrushGround : NinePatchRect
         }
     }
 
+    /// <summary>
+    /// Holds the paint laid part way from the reading start, <paramref name="reveal"/> from 0 (bare) to 1 (the whole
+    /// stroke): a stroke that tracks progress rather than playing its wipe.
+    /// </summary>
+    public void ShowTo(float reveal)
+    {
+        _tween?.Kill();
+        _painted = true;
+        SetParam("fade", 1f);
+        SetParam("reveal", Mathf.Clamp(reveal, 0f, 1f));
+    }
+
     /// <summary>Takes the paint off by fading; a wipe still in progress jumps straight to the fade.</summary>
     public void Fade(bool animate = true)
     {

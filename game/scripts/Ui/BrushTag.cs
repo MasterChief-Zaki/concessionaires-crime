@@ -29,6 +29,9 @@ public partial class BrushTag : MarginContainer
     {
     }
 
+    /// <summary>The tag's brush ground, once the tag is ready.</summary>
+    public BrushGround? Brush => _brush;
+
     /// <summary>The size of the type and of the brush's margins, against the theme's (1 = a heading tag).</summary>
     public float TypeScale { get; }
 
