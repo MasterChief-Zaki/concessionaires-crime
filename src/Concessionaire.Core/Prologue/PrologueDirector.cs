@@ -15,9 +15,10 @@ public sealed record GroupProgress(string GroupId, int Heard, int Required)
 }
 
 /// <summary>
-/// Runs the prologue's reception. Each conversation group speaks its required beats with
-/// chatter between them, then, after a pause, repeats only the beats the player missed, so
-/// a beat can never be lost for good. A beat counts as heard once the player's hearing was on
+/// Runs the prologue's reception. A conversation group waits for the player: while she is
+/// elsewhere it only passes the time with idle chatter, slowly; when she comes within earshot it
+/// finishes the line under way, then tells the beats she has not heard, in story order, with
+/// their authored replies, and falls quiet once she has them all. A beat can never be lost for good. A beat counts as heard once the player's hearing was on
 /// that group for <see cref="HeardFraction"/> of the line; a step out of the zone shorter than
 /// <see cref="HearingGraceSeconds"/> is forgiven. When every group is heard, the stair gate opens.
 /// <para>
@@ -25,7 +26,7 @@ public sealed record GroupProgress(string GroupId, int Heard, int Required)
 /// <see cref="ConversationSeam"/>, built by an <see cref="IPrologueSeams"/>; the director
 /// listens on each seam as a silent member. Agentic groups take free chatter from an
 /// <see cref="IAgentChatterSource"/>, and their agents may say a beat early through
-/// <see cref="SayBeat"/> (the <c>say_beat</c> tool); the group's round says it anyway if they do not.
+/// <see cref="SayBeat"/> (the <c>say_beat</c> tool); the group tells it in order either way.
 /// </para>
 /// <para>
 /// Deterministic: lines are scheduled on the clock's timeline, not on frames, so the same
@@ -182,6 +183,10 @@ public sealed class PrologueDirector : ISayBeat
         }
     }
 
+    /// <summary>
+    /// An agent offers to say a beat. The table tells its beats in story order once Nadia is
+    /// near, so the beat is said at its place in that order (never twice, never to an empty room).
+    /// </summary>
     public SayBeatStatus SayBeat(string speakerId, string lineId)
     {
         foreach (var group in _groups)
@@ -189,22 +194,15 @@ public sealed class PrologueDirector : ISayBeat
             var beat = group.Spec.Beats.FirstOrDefault(b => b.LineId == lineId);
             if (beat is not null)
             {
-                if (beat.SpeakerId != speakerId)
-                {
-                    return SayBeatStatus.NotYourBeat;
-                }
-
-                if (!group.IsPending(beat))
-                {
-                    group.Cue(beat, _clock.Now);
-                }
-
-                return SayBeatStatus.Queued;
+                return beat.SpeakerId == speakerId ? SayBeatStatus.Queued : SayBeatStatus.NotYourBeat;
             }
         }
 
         return SayBeatStatus.UnknownBeat;
     }
+
+    /// <summary>Whether the group still has beats the player has not heard.</summary>
+    public bool HasUnheard(string groupId) => Group(groupId).HasUnheard;
 
     public IReadOnlyList<LineSpec> RemainingBeats(string speakerId) =>
         _groups.SelectMany(g => g.Spec.Beats.Where(b => b.SpeakerId == speakerId && !g.IsHeard(b))).ToArray();
@@ -395,82 +393,87 @@ public sealed class PrologueDirector : ISayBeat
     private sealed class GroupRun : SeamRun
     {
         private readonly HashSet<string> _heard = new(StringComparer.Ordinal);
-        private readonly Queue<LineSpec?> _round = new();
-        private readonly Queue<(LineSpec Beat, double At)> _cued = new();
-        private int _chatterIndex;
+        private readonly Queue<Step> _plan = new();
+        private readonly IReadOnlyList<LineSpec> _idleLines;
+        private bool _listening;
+        private int _idleIndex;
         private int _agentIndex;
         private double _nextStart;
         private double _lastEnd = double.NegativeInfinity;
         private Spoken? _current;
+        private string? _lastHeardLineId;
 
         public GroupRun(PrologueDirector director, ConversationGroupSpec spec, Guid conversationId, double start)
             : base(director, spec.Id, conversationId, spec.Speakers)
         {
             Spec = spec;
             _nextStart = start + spec.StartOffset;
-            PlanRound(spec.Beats);
+            _idleLines = IdleLines(director._content, spec);
+        }
+
+        private enum StepKind
+        {
+            Beat,
+            Lead,
+            AgentSlot,
         }
 
         public ConversationGroupSpec Spec { get; }
 
         public int HeardCount => _heard.Count;
 
+        public bool HasUnheard => _heard.Count < Spec.Beats.Count;
+
         public bool IsHeard(LineSpec beat) => _heard.Contains(beat.LineId);
-
-        /// <summary>Whether the beat is waiting in the cue queue or being said now.</summary>
-        public bool IsPending(LineSpec beat) =>
-            _current?.Beat == beat || _cued.Any(cue => cue.Beat == beat);
-
-        public void Cue(LineSpec beat, double at) => _cued.Enqueue((beat, at));
 
         public void Update(double now)
         {
             while (true)
             {
-                if (_current is not null)
-                {
-                    if (!Settle(now))
-                    {
-                        return;
-                    }
-                }
-
-                if (_cued.Count > 0)
-                {
-                    var (beat, at) = _cued.Peek();
-                    var start = Math.Max(_lastEnd + Director._content.Timing.LineGap, at);
-                    if (now + Epsilon < start)
-                    {
-                        return;
-                    }
-
-                    _cued.Dequeue();
-                    Say(beat.SpeakerId, Director._text.Resolve(beat.LineId, Director.Locale), beat.LineId, beat, Director.Seconds(beat.Seconds), start);
-                    continue;
-                }
-
-                if (now + Epsilon < _nextStart)
+                if (!Settle(now) || now + Epsilon < _nextStart)
                 {
                     return;
                 }
 
-                if (_round.Count == 0)
+                if (Director.Focus != this)
                 {
-                    // A round is over: after a pause, go round again with only what was missed.
-                    _nextStart += Director._content.Timing.RepeatDelay - Director._content.Timing.LineGap;
-                    PlanRound(Spec.Beats.Where(b => !IsHeard(b)).ToArray());
+                    // Nobody to tell: the table only passes the time, slowly, until she comes near.
+                    _listening = false;
+                    _plan.Clear();
+                    if (!SayIdle(_nextStart))
+                    {
+                        return;
+                    }
+
                     continue;
                 }
 
-                var slot = _round.Dequeue();
-                if (slot is null)
+                if (!_listening || _plan.Count == 0)
                 {
-                    SayChatter(_nextStart);
+                    _listening = true;
+                    PlanListening();
+                    if (_plan.Count == 0)
+                    {
+                        // Everything told: the table falls quiet while she stays, and takes up
+                        // its idle talk a pause after she goes.
+                        _nextStart = now + Director._content.Timing.RepeatDelay;
+                        return;
+                    }
                 }
-                else if (!IsHeard(slot) && !IsPending(slot))
+
+                var step = _plan.Dequeue();
+                switch (step.Kind)
                 {
-                    // An agent may have said its beat early through say_beat; otherwise the round says it now.
-                    Say(slot.SpeakerId, Director._text.Resolve(slot.LineId, Director.Locale), slot.LineId, slot, Director.Seconds(slot.Seconds), _nextStart);
+                    case StepKind.Beat when !IsHeard(step.Line!):
+                        Say(step.Line!, step.Line, _nextStart);
+                        break;
+                    case StepKind.Lead when step.Line!.LineId != _lastHeardLineId:
+                        // A lead she has just heard as idle talk is not said twice running.
+                        Say(step.Line, null, _nextStart);
+                        break;
+                    case StepKind.AgentSlot:
+                        TryAgentLine(_nextStart);
+                        break;
                 }
             }
         }
@@ -491,7 +494,8 @@ public sealed class PrologueDirector : ISayBeat
             var ended = _current;
             _current = null;
             _lastEnd = ended.EndsAt;
-            _nextStart = Math.Max(_nextStart, _lastEnd + Director._content.Timing.LineGap);
+            var pause = Director.Focus == this ? Director._content.Timing.LineGap : Director._content.Timing.RepeatDelay;
+            _nextStart = Math.Max(_nextStart, _lastEnd + pause);
             Finish(ended);
             return true;
         }
@@ -500,11 +504,21 @@ public sealed class PrologueDirector : ISayBeat
 
         public void GainHearing(double now)
         {
-            // Catch the rest of a line already under way: it counts if enough of it is left.
-            if (_current is not null && now + Epsilon < _current.EndsAt)
+            // Plan afresh at the next line: whatever she missed is told again, in order.
+            _listening = false;
+            if (_current is null)
+            {
+                // Between lines: she need not wait out the table's idle pause.
+                _nextStart = Math.Min(_nextStart, Math.Max(now, _lastEnd + Director._content.Timing.LineGap));
+                return;
+            }
+
+            // A line already under way finishes first; it counts if enough of it is left.
+            if (now + Epsilon < _current.EndsAt)
             {
                 var returning = _current.WasHeardBefore;
                 _current.StartHearing(now);
+                _lastHeardLineId = _current.LineId;
                 if (!returning)
                 {
                     Director.Overhear(Overheard(_current));
@@ -512,53 +526,91 @@ public sealed class PrologueDirector : ISayBeat
             }
         }
 
-        private void PlanRound(IReadOnlyList<LineSpec> beats)
+        /// <summary>Scripted lines a table passes the time with when she is not near: its chatter, then its agents' stand-in chatter.</summary>
+        private static List<LineSpec> IdleLines(PrologueContent content, ConversationGroupSpec spec)
         {
-            foreach (var beat in beats)
+            var lines = new List<LineSpec>(spec.Chatter);
+            foreach (var agent in spec.AgentSpeakers)
             {
-                _round.Enqueue(beat);
-                _round.Enqueue(null);
-            }
-
-            if (beats.Count == 0)
-            {
-                _round.Enqueue(null);
-            }
-        }
-
-        private void SayChatter(double at)
-        {
-            if (Spec.IsAgentic)
-            {
-                var agents = Spec.AgentSpeakers;
-                var agent = agents[_agentIndex++ % agents.Count];
-                var request = new AgentChatterRequest(Spec.Id, Seam.ConversationId, agent, Director.Locale, Seam.Ledger.ToArray(), at);
-                if (Director._agentChatter.TryGetChatter(request, out var chatter) && !string.IsNullOrWhiteSpace(chatter.Text) &&
-                    TryCommit(agent, chatter.Text, chatter.CommandId).Message is { } said)
+                if (content.AgentChatter.TryGetValue(agent, out var ids))
                 {
-                    Spoke(said, chatter.LineId, null, Director.Seconds(chatter.Seconds), at);
-                    return;
+                    lines.AddRange(ids.Select(id => new LineSpec(id, agent)));
                 }
             }
 
-            if (Spec.Chatter.Count == 0)
-            {
-                return;
-            }
-
-            var line = Spec.Chatter[_chatterIndex++ % Spec.Chatter.Count];
-            Say(line.SpeakerId, Director._text.Resolve(line.LineId, Director.Locale), line.LineId, null, Director.Seconds(line.Seconds), at);
+            return lines;
         }
 
-        private void Say(string speakerId, string text, string? lineId, LineSpec? beat, double seconds, double at) =>
-            Spoke(Commit(speakerId, text), lineId, beat, seconds, at);
+        /// <summary>
+        /// The beats she has not heard, in story order. Authored chatter placed after a beat leads
+        /// on to the next one, so it is said when either beat is still to come. In an agentic group
+        /// an agent may add a line of its own between two beats.
+        /// </summary>
+        private void PlanListening()
+        {
+            _plan.Clear();
+            var beats = Spec.Beats;
+            for (var i = 0; i < beats.Count; i++)
+            {
+                var beat = beats[i];
+                if (!IsHeard(beat))
+                {
+                    if (Spec.IsAgentic && _plan.Count > 0 && _plan.Last().Kind == StepKind.Beat)
+                    {
+                        _plan.Enqueue(new Step(StepKind.AgentSlot, null));
+                    }
+
+                    _plan.Enqueue(new Step(StepKind.Beat, beat));
+                }
+
+                var next = i + 1 < beats.Count ? beats[i + 1] : null;
+                if (!IsHeard(beat) || (next is not null && !IsHeard(next)))
+                {
+                    foreach (var lead in Spec.Chatter.Where(c => c.After == beat.LineId))
+                    {
+                        _plan.Enqueue(new Step(StepKind.Lead, lead));
+                    }
+                }
+            }
+        }
+
+        private bool SayIdle(double at)
+        {
+            if (_idleLines.Count == 0)
+            {
+                // Silent until she comes: wait for her rather than spin.
+                _nextStart = double.PositiveInfinity;
+                return false;
+            }
+
+            Say(_idleLines[_idleIndex++ % _idleLines.Count], null, at);
+            return true;
+        }
+
+        /// <summary>Asks the group's next agent for a line of its own; says nothing if none is ready.</summary>
+        private void TryAgentLine(double at)
+        {
+            var agents = Spec.AgentSpeakers;
+            var agent = agents[_agentIndex++ % agents.Count];
+            var request = new AgentChatterRequest(Spec.Id, Seam.ConversationId, agent, Director.Locale, Seam.Ledger.ToArray(), at);
+            if (Director._agentChatter.TryGetChatter(request, out var chatter) && !string.IsNullOrWhiteSpace(chatter.Text) &&
+                TryCommit(agent, chatter.Text, chatter.CommandId).Message is { } said)
+            {
+                Spoke(said, chatter.LineId, null, Director.Seconds(chatter.Seconds), at);
+            }
+        }
+
+        private void Say(LineSpec line, LineSpec? beat, double at) =>
+            Spoke(Commit(line.SpeakerId, Director._text.Resolve(line.LineId, Director.Locale)), line.LineId, beat, Director.Seconds(line.Seconds), at);
 
         private void Spoke(ConversationMessage message, string? lineId, LineSpec? beat, double seconds, double at)
         {
             _current = new Spoken(beat, message, lineId, at, at + seconds);
+            _lastHeardLineId = null;
             var line = Overheard(_current);
             if (Director.Focus == this)
             {
+                _lastHeardLineId = lineId;
                 _current.StartHearing(at);
                 Director.Overhear(line);
             }
@@ -589,6 +641,8 @@ public sealed class PrologueDirector : ISayBeat
                 Director.OnBeatHeard(this, beat);
             }
         }
+
+        private sealed record Step(StepKind Kind, LineSpec? Line);
     }
 
     /// <summary>Filler guests murmuring in the hall, heard only when the player is between groups.</summary>

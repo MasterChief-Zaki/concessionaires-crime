@@ -34,7 +34,7 @@
         { "line": "prologue.g1.beat3", "speaker": "agent:A" }
       ],
       "chatter": [
-        { "line": "prologue.g1.chatter1", "speaker": "filler:g1_guest" }
+        { "line": "prologue.g1.chatter1", "after": "prologue.g1.beat2", "speaker": "filler:g1_guest" }
       ]
     },
     {
@@ -52,7 +52,7 @@
         { "line": "prologue.g2.beat3", "speaker": "agent:B" }
       ],
       "chatter": [
-        { "line": "prologue.g2.chatter1", "speaker": "filler:g2_guest" }
+        { "line": "prologue.g2.chatter1", "after": "prologue.g2.beat2", "speaker": "filler:g2_guest" }
       ]
     },
     {
@@ -68,7 +68,7 @@
         { "line": "prologue.g3.beat2", "speaker": "static:S3" }
       ],
       "chatter": [
-        { "line": "prologue.g3.chatter1", "speaker": "filler:g3_friend" }
+        { "line": "prologue.g3.chatter1", "after": "prologue.g3.beat1", "speaker": "filler:g3_friend" }
       ]
     },
     {
@@ -85,7 +85,7 @@
         { "line": "prologue.g4.beat3", "speaker": "scripted:elegant_lady" }
       ],
       "chatter": [
-        { "line": "prologue.g4.chatter1", "speaker": "filler:g4_confidante" }
+        { "line": "prologue.g4.chatter1", "after": "prologue.g4.beat2", "speaker": "filler:g4_confidante" }
       ]
     }
   ],

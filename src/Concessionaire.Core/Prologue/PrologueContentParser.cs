@@ -66,7 +66,8 @@ public static class PrologueContentParser
     private static LineSpec ReadLine(JsonElement line) => new(
         String(line, "line"),
         String(line, "speaker"),
-        line.TryGetProperty("seconds", out var seconds) ? Number(seconds, "seconds") : null);
+        line.TryGetProperty("seconds", out var seconds) ? Number(seconds, "seconds") : null,
+        line.TryGetProperty("after", out _) ? String(line, "after") : null);
 
     private static Dictionary<string, IReadOnlyList<string>> ReadAgentChatter(JsonElement root)
     {
@@ -119,6 +120,16 @@ public static class PrologueContentParser
             foreach (var beat in group.Beats.Where(b => SpeakerIds.IsValid(b.SpeakerId) && SpeakerIds.IsFiller(b.SpeakerId)))
             {
                 Fail($"Beat '{beat.LineId}' must be said by an agent, static or scripted speaker, not '{beat.SpeakerId}'.");
+            }
+
+            foreach (var line in group.Chatter.Where(c => c.After is not null && group.Beats.All(b => b.LineId != c.After)))
+            {
+                Fail($"Chatter '{line.LineId}' answers '{line.After}', which is not a beat of group '{group.Id}'.");
+            }
+
+            foreach (var line in group.Beats.Concat(content.Ambient).Where(l => l.After is not null))
+            {
+                Fail($"Only chatter may say which beat it answers; remove \"after\" from '{line.LineId}'.");
             }
 
             foreach (var seat in group.Seats.Where(s => string.IsNullOrWhiteSpace(s.Value)))
