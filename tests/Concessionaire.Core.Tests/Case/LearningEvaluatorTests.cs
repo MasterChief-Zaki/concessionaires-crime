@@ -320,4 +320,32 @@ public class LearningEvaluatorTests
         Assert.Contains("Write the feedback in French", System(model));
         Assert.DoesNotContain("British English", System(model) + User(model));
     }
+
+    [Fact]
+    public async Task A_stalled_judgement_fails_as_a_model_error_within_its_timeout()
+    {
+        // A model that never answers and ignores cancellation.
+        var model = new Agents.FakeChatModel();
+        model.StubbornGate();
+        var evaluator = new LearningEvaluator(model, TimeSpan.FromMilliseconds(50));
+
+        var failure = await Assert.ThrowsAsync<ChatModelException>(() =>
+            evaluator.JudgeAsync(Idea, Puzzle, "The Moon.", PuzzleVersion.Original, 0, "en_GB", CancellationToken.None));
+
+        Assert.Equal(ChatErrorKind.Timeout, failure.Kind);
+    }
+
+    [Fact]
+    public async Task A_cancelled_judgement_stays_cancelled()
+    {
+        // A model that never answers and ignores cancellation.
+        var model = new Agents.FakeChatModel();
+        model.StubbornGate();
+        using var cts = new CancellationTokenSource();
+        var task = new LearningEvaluator(model).JudgeAsync(Idea, Puzzle, "The Moon.", PuzzleVersion.Original, 0, "en_GB", cts.Token);
+
+        cts.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => task);
+    }
 }
