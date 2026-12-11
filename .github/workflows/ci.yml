@@ -26,7 +26,7 @@ jobs:
       run:
         shell: bash
     steps:
-      # The repository stores LF, which the format check enforces; keep the runner from converting to CRLF.
+      # .gitattributes already checks text out as LF; this also covers any type it does not name.
       - name: Keep LF line endings
         run: git config --global core.autocrlf false
 
