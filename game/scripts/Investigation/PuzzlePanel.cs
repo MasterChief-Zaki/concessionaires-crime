@@ -36,6 +36,17 @@ public partial class PuzzlePanel : Control
     private const float DocumentWidth = 700f;
     private const float QuestionWidth = 840f;
 
+    /// <summary>The typed document's size, Latin pixels, and the smallest it shrinks to so that all of it shows.</summary>
+    private const int MaxTypedSize = 23;
+    private const int MinTypedSize = 16;
+
+    /// <summary>The answer box's height, and the least it gives up to the feedback and the hint.</summary>
+    private const int MaxAnswerHeight = 200;
+    private const int MinAnswerHeight = 96;
+
+    /// <summary>The room kept between the text and a scroll bar, so the bar never runs over the text or the answer box.</summary>
+    private const int BarRoom = 18;
+
     private InvestigationSession _session = null!;
     private PuzzleDesk _desk = null!;
     private string _slotId = string.Empty;
@@ -43,6 +54,13 @@ public partial class PuzzlePanel : Control
     private Tween? _fade;
     private Tween? _autoClose;
     private bool _open;
+    private ScrollContainer _documentScroll = null!;
+    private ScrollContainer _questionScroll = null!;
+    private readonly List<Label> _typed = [];
+    private int _typedSize = MaxTypedSize;
+    private int _answerHeight = MaxAnswerHeight;
+    private int _fitFrames;
+    private bool _settling;
 
     private HBoxContainer _cards = null!;
     private PaperCard _document = null!;
@@ -187,6 +205,45 @@ public partial class PuzzlePanel : Control
         Submit();
     }
 
+    /// <summary>
+    /// Fits the cards to what they hold, a step a frame (each step needs a layout pass to measure):
+    /// the document's type shrinks until its text and every item show, and the answer box gives
+    /// up height until the feedback and the hint show. Whatever still overflows is scrolled into view.
+    /// </summary>
+    public override void _Process(double delta)
+    {
+        if (!_open || _fitFrames <= 0)
+        {
+            return;
+        }
+
+        _fitFrames--;
+        if (_settling)
+        {
+            _settling = false;
+            return;
+        }
+
+        if (Overflows(_documentScroll) && _typedSize > MinTypedSize)
+        {
+            _typedSize--;
+            ApplyTyped();
+            _settling = true;
+        }
+
+        if (Overflows(_questionScroll) && _answerBlock.Visible && _answerHeight > MinAnswerHeight)
+        {
+            _answerHeight = Math.Max(MinAnswerHeight, _answerHeight - 16);
+            _answer.CustomMinimumSize = new Vector2(0, _answerHeight);
+            _settling = true;
+        }
+
+        if (!_settling && _status.GetChildCount() > 0 && _status.GetChild(_status.GetChildCount() - 1) is Control last)
+        {
+            _questionScroll.EnsureControlVisible(last);
+        }
+    }
+
     public override void _Input(InputEvent @event)
     {
         if (!_open)
@@ -242,6 +299,27 @@ public partial class PuzzlePanel : Control
         TextDirection = translate ? TextDirection.Inherited : TextDirection.Auto,
     };
 
+    private static bool Overflows(ScrollContainer scroll)
+    {
+        var bar = scroll.GetVScrollBar();
+        return bar.MaxValue > bar.Page + 0.5;
+    }
+
+    /// <summary>Measures the cards again over the next frames, and fits them.</summary>
+    private void Refit() => _fitFrames = 60;
+
+    private void ApplyTyped()
+    {
+        var arabic = UiTheme.IsArabic;
+        for (var i = 0; i < _typed.Count; i++)
+        {
+            if (IsInstanceValid(_typed[i]))
+            {
+                PanelType.Typed(_typed[i], arabic, i == 0 ? _typedSize : _typedSize - 1);
+            }
+        }
+    }
+
     private void Recolour()
     {
         if (GetNodeOrNull<ColorRect>("Dim") is { } dim)
@@ -254,7 +332,7 @@ public partial class PuzzlePanel : Control
     {
         _document = new PaperCard { Name = "Document", CustomMinimumSize = new Vector2(DocumentWidth, CardHeight) };
         _cards.AddChild(_document);
-        var scroll = InkScroll();
+        var scroll = _documentScroll = InkScroll();
         _document.Body.AddChild(Spacer(14));
         var scrollBox = Indent(scroll, 26);
         scrollBox.SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -262,13 +340,15 @@ public partial class PuzzlePanel : Control
         _document.Body.AddChild(Spacer(14));
         var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         column.AddThemeConstantOverride("separation", 0);
-        scroll.AddChild(column);
+        var inner = Indent(column, BarRoom - 12);
+        inner.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        scroll.AddChild(inner);
 
         _documentText = Text(string.Empty);
         _documentText.Name = "PropText";
         column.AddChild(Indent(_documentText, 12));
         _items = new VBoxContainer { Name = "Items", MouseFilter = MouseFilterEnum.Ignore };
-        _items.AddThemeConstantOverride("separation", 12);
+        _items.AddThemeConstantOverride("separation", 8);
         column.AddChild(Indent(_items, 12));
     }
 
@@ -278,13 +358,15 @@ public partial class PuzzlePanel : Control
         _cards.AddChild(_questionCard);
         var body = _questionCard.Body;
 
-        var scroll = InkScroll();
-        var scrollBox = Indent(scroll);
+        var scroll = _questionScroll = InkScroll();
+        var scrollBox = Indent(scroll, 22 - BarRoom);
         scrollBox.SizeFlagsVertical = SizeFlags.ExpandFill;
         body.AddChild(scrollBox);
         var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         column.AddThemeConstantOverride("separation", 0);
-        scroll.AddChild(column);
+        var inner = Indent(column, BarRoom);
+        inner.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        scroll.AddChild(inner);
 
         _question = Text(string.Empty);
         _question.Name = "QuestionText";
@@ -300,7 +382,7 @@ public partial class PuzzlePanel : Control
         _answer = new TextEdit
         {
             Name = "Answer",
-            CustomMinimumSize = new Vector2(0, 200),
+            CustomMinimumSize = new Vector2(0, MaxAnswerHeight),
             WrapMode = TextEdit.LineWrappingMode.Boundary,
             ContextMenuEnabled = false,
             EmojiMenuEnabled = false,
@@ -366,12 +448,17 @@ public partial class PuzzlePanel : Control
     /// <summary>The document, the question and an empty answer box for the slot's current puzzle.</summary>
     private void ShowPuzzle()
     {
+        Refit();
         var arabic = UiTheme.IsArabic;
         var puzzle = _session.CurrentPuzzle(_slotId);
         var remedial = _session.Progress(_slotId).Version == PuzzleVersion.Remedial;
         SetTitle(remedial ? "ui.puzzle.remedial" : "ui.puzzle.title");
 
-        PanelType.Typed(_documentText, arabic, 23);
+        _typed.Clear();
+        _typed.Add(_documentText);
+        _typedSize = MaxTypedSize;
+        _answerHeight = MaxAnswerHeight;
+        PanelType.Typed(_documentText, arabic, _typedSize);
         _documentText.AddThemeColorOverride("font_color", UiTheme.Palette("ink"));
         _documentText.AddThemeConstantOverride("line_spacing", arabic ? 2 : 7);
         _documentText.Text = puzzle.PropText;
@@ -382,6 +469,7 @@ public partial class PuzzlePanel : Control
         _answerBlock.Visible = true;
         _answer.Editable = true;
         _answer.Text = _desk.Draft(_slotId);
+        _answer.CustomMinimumSize = new Vector2(0, _answerHeight);
         _submit.Visible = true;
         SetSubmitEnabled(true);
         ClearStatus();
@@ -446,7 +534,7 @@ public partial class PuzzlePanel : Control
         MouseFilter = MouseFilterEnum.Ignore,
     };
 
-    private static VBoxContainer ItemColumn(IReadOnlyList<string> items, Func<int, string> mark, bool arabic)
+    private VBoxContainer ItemColumn(IReadOnlyList<string> items, Func<int, string> mark, bool arabic)
     {
         var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         column.AddThemeConstantOverride("separation", 10);
@@ -465,7 +553,8 @@ public partial class PuzzlePanel : Control
             };
             row.AddChild(markLabel);
             var text = Text(items[i]);
-            PanelType.Typed(text, arabic, 22);
+            PanelType.Typed(text, arabic, _typedSize - 1);
+            _typed.Add(text);
             text.AddThemeColorOverride("font_color", UiTheme.Palette("ink"));
             row.AddChild(text);
             column.AddChild(row);
@@ -594,6 +683,7 @@ public partial class PuzzlePanel : Control
 
     private void ShowThinking()
     {
+        Refit();
         ClearStatus();
         _answer.Editable = false;
         SetSubmitEnabled(false);
@@ -613,6 +703,7 @@ public partial class PuzzlePanel : Control
 
     private void ShowError(string key, string? argument = null)
     {
+        Refit();
         ClearStatus();
         _answer.Editable = true;
         SetSubmitEnabled(true);
@@ -628,6 +719,7 @@ public partial class PuzzlePanel : Control
     /// <summary>The judge's feedback, and its hint, if any, as a note written in the margin.</summary>
     private void ShowRetry(Verdict verdict)
     {
+        Refit();
         ClearStatus();
         _status.AddChild(new Label { Text = "ui.puzzle.not_yet", ThemeTypeVariation = "SectionLabel", MouseFilter = MouseFilterEnum.Ignore });
         var feedback = Text(verdict.Feedback);
@@ -644,6 +736,7 @@ public partial class PuzzlePanel : Control
     /// <summary>"Solved", painted, and the evidence the puzzle gave up. Live: just solved, so it puts itself down.</summary>
     private void ShowSolved(bool live)
     {
+        Refit();
         ClearStatus();
         _answerBlock.Visible = false;
         _answer.Editable = false;
@@ -683,7 +776,7 @@ public partial class PuzzlePanel : Control
         }
     }
 
-    /// <summary>A hint written in the margin, on a slip of milk-white paper tucked in at a slant and ruled in crimson at its start.</summary>
+    /// <summary>A hint written in the margin, on a pale slip tucked in at a slant and ruled in crimson at its start.</summary>
     private sealed partial class HintNote : PanelContainer
     {
         private readonly string _hint;
@@ -707,7 +800,8 @@ public partial class PuzzlePanel : Control
             var rtl = IsLayoutRtl();
             var slip = new StyleBoxFlat
             {
-                BgColor = UiTheme.Palette("milk"),
+                // Card buff lightened toward cream: a fresh slip on the old card, in the palette's own colours.
+                BgColor = UiTheme.Palette("card").Lerp(UiTheme.Palette("text"), 0.55f),
                 BorderColor = UiTheme.Palette("accent"),
                 ContentMarginLeft = 26,
                 ContentMarginRight = 26,
