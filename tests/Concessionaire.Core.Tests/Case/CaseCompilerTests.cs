@@ -19,14 +19,20 @@ public class CaseCompilerTests
     private static string Content(params string[] parts) =>
         Path.Combine([RepoPaths.Root, "game", "content", "investigation", .. parts]);
 
-    private static CompiledCase Compile(GeneratedCase? generated = null)
+    /// <summary>Resolves every key to "key@locale", so a test can tell which locale was asked for.</summary>
+    private sealed class LocaleStrings : ILineText
+    {
+        public string Resolve(string lineId, string locale) => $"{lineId}@{locale}";
+    }
+
+    private static CompiledCase Compile(GeneratedCase? generated = null, ILineText? strings = null)
     {
         var template = CaseSamples.Template();
         var testimony = template.StaticNpcs.ToDictionary(
             n => n.NpcId, n => StaticDialogueLoader.Parse(File.ReadAllText(Content("npcs", n.NpcId + ".json"))));
         var profiles = template.Agents.ToDictionary(
             a => a, a => AgentProfile.FromJson(File.ReadAllText(Content("agents", a + ".json"))));
-        return CaseCompiler.Compile(generated ?? CaseSamples.ValidCase(template), template, testimony, profiles, new Strings());
+        return CaseCompiler.Compile(generated ?? CaseSamples.ValidCase(template), template, testimony, profiles, strings ?? new Strings());
     }
 
     [Fact]
@@ -64,8 +70,51 @@ public class CaseCompilerTests
         var other = compiled.Agents.Single(a => a.Id == "samir");
         var secret = Assert.Single(killer.Secrets, s => s.Id == "s.killer");
         Assert.Equal(SecretPolicy.Lie, secret.Policy);
-        Assert.Equal("[PLACEHOLDER case.secret.gamal]", Assert.Single(secret.KeyPhrases!));
+        Assert.Contains("[PLACEHOLDER case.secret.gamal]", secret.KeyPhrases!);
+        Assert.Contains("I poisoned", secret.KeyPhrases!);
+        Assert.Contains("je les ai empoisonnés", secret.KeyPhrases!);
+        Assert.Contains("أنا اللي سمّمتهم", secret.KeyPhrases!);
         Assert.DoesNotContain(other.Secrets, s => s.Id == "s.killer");
+    }
+
+    [Fact]
+    public void Killer_secret_guards_the_confession_in_every_locale()
+    {
+        var strings = new LocaleStrings();
+        var template = CaseSamples.Template();
+        var compiled = Compile(strings: strings);
+
+        var secret = Assert.Single(compiled.Agents.Single(a => a.Id == "gamal").Secrets, s => s.Id == "s.killer");
+
+        Assert.Equal("case.secret.gamal@en_GB", secret.Text);
+        Assert.Contains("case.secret.gamal@ar_EG", secret.KeyPhrases!);
+        Assert.Contains("case.secret.gamal@fr", secret.KeyPhrases!);
+        Assert.All(template.KillerSecretPhrases["gamal"].Values.SelectMany(p => p), p => Assert.Contains(p, secret.KeyPhrases!));
+    }
+
+    [Theory]
+    [InlineData("Fine. I poisoned them, and I would again.")]
+    [InlineData("I took the cyanide, yes.")]
+    [InlineData("Oui, je les ai empoisonnés.")]
+    [InlineData("J’ai enduit les coupes, et alors ?")]
+    [InlineData("أيوه، أنا اللي سممتهم.")]
+    [InlineData("مسحت كاسات الكريستال بإيدي")]
+    public void Leak_guard_blocks_short_and_cross_locale_confessions(string speech)
+    {
+        var secret = Assert.Single(Compile().Agents.Single(a => a.Id == "gamal").Secrets, s => s.Id == "s.killer");
+
+        Assert.Same(secret, new PhraseLeakGuard().FindLeak(speech, [secret]));
+    }
+
+    [Theory]
+    [InlineData("I was in the library all evening, as I told you.")]
+    [InlineData("Je n’ai rien à voir avec ces coupes.")]
+    [InlineData("أنا ماليش دعوة بالكلام ده.")]
+    public void Leak_guard_lets_a_denial_through(string speech)
+    {
+        var secret = Assert.Single(Compile().Agents.Single(a => a.Id == "gamal").Secrets, s => s.Id == "s.killer");
+
+        Assert.Null(new PhraseLeakGuard().FindLeak(speech, [secret]));
     }
 
     [Fact]

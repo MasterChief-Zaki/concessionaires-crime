@@ -199,6 +199,21 @@ public sealed class InvestigationSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task Unlocked_killer_secret_still_tells_him_to_deny()
+    {
+        foreach (var slot in new[] { "slot2", "slot3", "slot5", "slot6" })
+        {
+            await Solve(slot);
+        }
+
+        var prompt = new PromptBuilder().BuildDynamicSuffix(
+            _session.Agents["gamal"].Profile, new AgentMemory(), _session.AgentWorld.GetScene("gamal"), _session.AgentWorld, StimulusKind.Idle, null);
+
+        Assert.Contains($"{CaseCompiler.KillerSecretId}: the evidence now points at this", prompt, StringComparison.Ordinal);
+        Assert.Contains("Do not confess it", prompt, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Second_accusation_throws()
     {
         JudgeAccusation(sound: true);

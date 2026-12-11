@@ -192,9 +192,22 @@ public static class CaseCompiler
                 throw Fail($"The template has no killer secret for '{id}'.");
             }
 
+            if (!t.KillerSecretPhrases.TryGetValue(id, out var byLocale) || byLocale.Values.All(p => p.Count == 0))
+            {
+                throw Fail($"The template has no confession phrases for '{id}'.");
+            }
+
+            // The whole confession in every locale, and its short phrases in every locale: a leak is caught whatever
+            // the wording or the language the agent speaks in.
+            var phrases = byLocale.Keys
+                .Select(locale => strings.Resolve(key, locale))
+                .Concat(byLocale.Values.SelectMany(p => p))
+                .Where(p => !string.IsNullOrWhiteSpace(p))
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
             var secretText = strings.Resolve(key, c.Locale);
             secrets.RemoveAll(s => s.Id == KillerSecretId);
-            secrets.Add(new AgentSecret(KillerSecretId, secretText, SecretPolicy.Lie, KeyPhrases: [secretText]));
+            secrets.Add(new AgentSecret(KillerSecretId, secretText, SecretPolicy.Lie, KeyPhrases: phrases.AsReadOnly()));
         }
 
         return baseProfile with { Secrets = secrets.AsReadOnly(), Knows = knows.AsReadOnly() };
