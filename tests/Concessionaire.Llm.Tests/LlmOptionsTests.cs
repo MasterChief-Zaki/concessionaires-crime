@@ -219,6 +219,16 @@ public class LlmOptionsTests
     }
 
     [Fact]
+    public void FreeTemplateLeavesRoomForReasoningTokens()
+    {
+        // A live run on the free models spent up to 774 reasoning tokens on one suspect turn and 1321 tokens on one verdict.
+        var options = LoadTemplate("llm.openrouter-free.example.json");
+
+        Assert.True(options.ForRole(LlmRole.Agents).MaxTokens >= 2000);
+        Assert.True(options.ForRole(LlmRole.Judge).MaxTokens >= 2500);
+    }
+
+    [Fact]
     public void OpenRouterTemplateUsesTheBudgetModelAndDeniesDataCollection()
     {
         var options = LoadTemplate("llm.openrouter.example.json");
