@@ -56,30 +56,111 @@ public class LoopbackCallbackTests
         Assert.Equal("a+b", await wait);
     }
 
-    [Fact]
-    public async Task RejectsAWrongState()
+    [Theory]
+    [InlineData("GET /callback?code=abc&state=evil HTTP/1.1")]
+    [InlineData("GET /callback?code=abc HTTP/1.1")]
+    [InlineData("GET /callback?state=evil HTTP/1.1")]
+    public async Task AWrongOrMissingStateIsAnswered400AndIgnored(string forged)
     {
         await using var callback = LoopbackCallback.Start();
         using var cancellation = new CancellationTokenSource(Limit);
         var wait = callback.WaitForCodeAsync("s1", cancellation.Token);
 
-        await SendAsync(callback.CallbackUri.Port, "GET /callback?code=abc&state=evil HTTP/1.1");
+        var response = await SendAsync(callback.CallbackUri.Port, forged);
 
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => wait);
-        Assert.DoesNotContain("abc", exception.Message, StringComparison.Ordinal);
+        Assert.StartsWith("HTTP/1.1 400", response, StringComparison.Ordinal);
+        Assert.DoesNotContain("abc", response, StringComparison.Ordinal);
+        Assert.False(wait.IsCompleted);
+        await SendAsync(callback.CallbackUri.Port, "GET /callback?code=good&state=s1 HTTP/1.1");
+        Assert.Equal("good", await wait);
     }
 
-    [Fact]
-    public async Task ADeniedSignInIsUnauthorized()
+    [Theory]
+    [InlineData("GET /callback?error=access_denied HTTP/1.1")]
+    [InlineData("GET /callback?state=s1 HTTP/1.1")]
+    public async Task ADeniedSignInIsUnauthorized(string denial)
     {
         await using var callback = LoopbackCallback.Start();
         using var cancellation = new CancellationTokenSource(Limit);
         var wait = callback.WaitForCodeAsync("s1", cancellation.Token);
 
-        await SendAsync(callback.CallbackUri.Port, "GET /callback?error=access_denied HTTP/1.1");
+        var response = await SendAsync(callback.CallbackUri.Port, denial);
 
         var exception = await Assert.ThrowsAsync<ChatModelException>(() => wait);
         Assert.Equal(ChatErrorKind.Unauthorized, exception.Kind);
+        Assert.StartsWith("HTTP/1.1 200", response, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AnIdleConnectionDoesNotDelayTheCallback()
+    {
+        await using var callback = LoopbackCallback.Start();
+        using var cancellation = new CancellationTokenSource(Limit);
+        var wait = callback.WaitForCodeAsync("s1", cancellation.Token);
+
+        // A browser's speculative socket: opened first, never sends a byte, held open throughout.
+        using var idle = new TcpClient();
+        await idle.ConnectAsync(IPAddress.Loopback, callback.CallbackUri.Port);
+        await Task.Delay(100);
+        await SendAsync(callback.CallbackUri.Port, "GET /callback?code=abc&state=s1 HTTP/1.1");
+
+        Assert.Equal("abc", await wait.WaitAsync(TimeSpan.FromSeconds(3)));
+        Assert.True(idle.Connected);
+    }
+
+    [Fact]
+    public async Task ABusyIpv6PortMovesBothListenersToANewPort()
+    {
+        if (!Socket.OSSupportsIPv6 || !CanBindIpv6())
+        {
+            return;
+        }
+
+        var squatter = new TcpListener(IPAddress.IPv6Loopback, 0);
+        squatter.Start();
+        try
+        {
+            var busy = ((IPEndPoint)squatter.LocalEndpoint).Port;
+
+            await using var callback = LoopbackCallback.Start(attempt => attempt == 0 ? busy : 0);
+
+            var port = callback.CallbackUri.Port;
+            Assert.NotEqual(busy, port);
+            using var cancellation = new CancellationTokenSource(Limit);
+            var wait = callback.WaitForCodeAsync("s1", cancellation.Token);
+            await SendAsync(IPAddress.IPv6Loopback, port, "GET /callback?code=v6&state=s1 HTTP/1.1");
+            Assert.Equal("v6", await wait);
+        }
+        finally
+        {
+            squatter.Stop();
+        }
+    }
+
+    [Fact]
+    public void GivesUpWhenIpv6StaysBusy()
+    {
+        if (!Socket.OSSupportsIPv6 || !CanBindIpv6())
+        {
+            return;
+        }
+
+        var squatter = new TcpListener(IPAddress.IPv6Loopback, 0);
+        squatter.Start();
+        try
+        {
+            var busy = ((IPEndPoint)squatter.LocalEndpoint).Port;
+
+            var exception = Assert.Throws<SocketException>(() => LoopbackCallback.Start(_ => busy));
+
+            Assert.Equal(SocketError.AddressAlreadyInUse, exception.SocketErrorCode);
+            using var probe = new TcpClient();
+            Assert.ThrowsAny<SocketException>(() => probe.Connect(IPAddress.Loopback, busy));
+        }
+        finally
+        {
+            squatter.Stop();
+        }
     }
 
     [Fact]
@@ -123,11 +204,28 @@ public class LoopbackCallbackTests
         await Assert.ThrowsAnyAsync<SocketException>(() => client.ConnectAsync(IPAddress.Loopback, port));
     }
 
-    /// <summary>Sends one request to the listener on 127.0.0.1, as a browser would, and returns the whole answer.</summary>
-    internal static async Task<string> SendAsync(int port, string requestLine)
+    private static bool CanBindIpv6()
     {
-        using var client = new TcpClient();
-        await client.ConnectAsync(IPAddress.Loopback, port);
+        try
+        {
+            var probe = new TcpListener(IPAddress.IPv6Loopback, 0);
+            probe.Start();
+            probe.Stop();
+            return true;
+        }
+        catch (SocketException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Sends one request to the listener on 127.0.0.1, as a browser would, and returns the whole answer.</summary>
+    internal static Task<string> SendAsync(int port, string requestLine) => SendAsync(IPAddress.Loopback, port, requestLine);
+
+    private static async Task<string> SendAsync(IPAddress address, int port, string requestLine)
+    {
+        using var client = new TcpClient(address.AddressFamily);
+        await client.ConnectAsync(address, port);
         var stream = client.GetStream();
         var request = Encoding.ASCII.GetBytes(requestLine + "\r\nHost: localhost:" + port + "\r\nAccept: text/html\r\n\r\n");
         await stream.WriteAsync(request);

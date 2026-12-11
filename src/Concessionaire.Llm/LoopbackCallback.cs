@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -18,6 +19,8 @@ namespace Concessionaire.Llm;
 public sealed class LoopbackCallback : IAsyncDisposable
 {
     private const int MaxRequestBytes = 16 * 1024;
+
+    private const int BindAttempts = 3;
 
     private static readonly TimeSpan ConnectionTimeout = TimeSpan.FromSeconds(10);
 
@@ -46,92 +49,79 @@ public sealed class LoopbackCallback : IAsyncDisposable
     public Uri CallbackUri { get; }
 
     /// <summary>
-    /// Listens on 127.0.0.1 at a free port, and on ::1 at the same port when it can, because a browser
-    /// may resolve <c>localhost</c> to either.
+    /// Listens on 127.0.0.1 at a free port and on ::1 at the same port, because a browser may resolve
+    /// <c>localhost</c> to either. When another program holds that port on ::1 it tries a new port, up
+    /// to three times, then throws <see cref="SocketException"/>; it listens on IPv4 alone only when
+    /// this computer has no IPv6 loopback.
     /// </summary>
-    public static LoopbackCallback Start()
+    public static LoopbackCallback Start() => Start(_ => 0);
+
+    /// <summary><see cref="Start()"/> with the IPv4 port to try on each attempt (0 for any free port).</summary>
+    internal static LoopbackCallback Start(Func<int, int> portForAttempt)
     {
-        var v4 = new TcpListener(IPAddress.Loopback, 0);
-        v4.Start();
-        var port = ((IPEndPoint)v4.LocalEndpoint).Port;
-        var listeners = new List<TcpListener> { v4 };
-        if (Socket.OSSupportsIPv6)
+        SocketException? busy = null;
+        for (var attempt = 0; attempt < BindAttempts; attempt++)
         {
+            var v4 = new TcpListener(IPAddress.Loopback, portForAttempt(attempt));
+            v4.Start();
+            var port = ((IPEndPoint)v4.LocalEndpoint).Port;
+            if (!Socket.OSSupportsIPv6)
+            {
+                return new LoopbackCallback([v4], port);
+            }
+
             var v6 = new TcpListener(IPAddress.IPv6Loopback, port);
             try
             {
                 v6.Start();
-                listeners.Add(v6);
+                return new LoopbackCallback([v4, v6], port);
+            }
+            catch (SocketException exception) when (exception.SocketErrorCode == SocketError.AddressAlreadyInUse)
+            {
+                // Another program would receive the redirect whenever the browser picks ::1.
+                v6.Stop();
+                v4.Stop();
+                busy = exception;
             }
             catch (SocketException)
             {
                 v6.Stop();
+                return new LoopbackCallback([v4], port);
             }
         }
 
-        return new LoopbackCallback(listeners, port);
+        throw busy!;
     }
 
     /// <summary>
-    /// Waits for <c>GET /callback</c>, answers it with a short page and returns its <c>code</c>. Other
-    /// paths get a 404 and silent connections are dropped, so a browser's extra requests do no harm.
-    /// Throws <see cref="InvalidOperationException"/> when <c>state</c> does not match (a forged
-    /// redirect), and an <see cref="ChatErrorKind.Unauthorized"/> <see cref="ChatModelException"/>
-    /// when the redirect carries no code (the player refused access).
+    /// Waits for the sign-in redirect, <c>GET /callback</c>, and returns its <c>code</c>. Each connection
+    /// is served on its own, so an idle browser socket cannot hold up the real redirect. A redirect whose
+    /// <c>state</c> is wrong or missing is answered 400 and ignored; other paths get a 404. A redirect
+    /// with this game's state but no code, or with no state and no code, means the player refused
+    /// access: that throws an <see cref="ChatErrorKind.Unauthorized"/> <see cref="ChatModelException"/>.
+    /// A listener failure throws a <see cref="ChatErrorKind.Network"/> one.
     /// </summary>
     public async Task<string> WaitForCodeAsync(string expectedState, CancellationToken ct)
     {
         ArgumentException.ThrowIfNullOrEmpty(expectedState);
+        var outcome = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        var accepts = new List<Task<TcpClient>>();
+        var connections = new ConcurrentBag<Task>();
+        var loops = new List<Task>();
         foreach (var listener in _listeners)
         {
-            accepts.Add(listener.AcceptTcpClientAsync(stop.Token).AsTask());
+            loops.Add(AcceptLoopAsync(listener, expectedState, outcome, connections, stop.Token));
         }
 
         try
         {
-            while (true)
-            {
-                var done = await Task.WhenAny(accepts).ConfigureAwait(false);
-                var index = accepts.IndexOf(done);
-                using var client = await done.ConfigureAwait(false);
-                accepts[index] = _listeners[index].AcceptTcpClientAsync(stop.Token).AsTask();
-                var query = await ReadCallbackAsync(client, ct).ConfigureAwait(false);
-                if (query is null)
-                {
-                    continue;
-                }
-
-                var state = query.GetValueOrDefault("state");
-                var code = query.GetValueOrDefault("code");
-                if (string.IsNullOrEmpty(code))
-                {
-                    throw new ChatModelException(ChatErrorKind.Unauthorized, "OpenRouter sign-in was refused or cancelled in the browser.");
-                }
-
-                if (!string.Equals(state, expectedState, StringComparison.Ordinal))
-                {
-                    throw new InvalidOperationException("The sign-in redirect did not carry this game's state, so it was ignored.");
-                }
-
-                return code;
-            }
+            return await outcome.Task.WaitAsync(ct).ConfigureAwait(false);
         }
         finally
         {
             await stop.CancelAsync().ConfigureAwait(false);
-            foreach (var accept in accepts)
-            {
-                // Pending accepts end with cancellation; a client accepted in the race is closed.
-                try
-                {
-                    (await accept.ConfigureAwait(false)).Dispose();
-                }
-                catch (Exception exception) when (exception is OperationCanceledException or SocketException or ObjectDisposedException)
-                {
-                }
-            }
+            await Task.WhenAll(loops).ConfigureAwait(false);
+            await Task.WhenAll(connections).ConfigureAwait(false);
         }
     }
 
@@ -145,39 +135,82 @@ public sealed class LoopbackCallback : IAsyncDisposable
         return ValueTask.CompletedTask;
     }
 
-    /// <summary>The query of a <c>GET /callback</c> request after answering it, or null for any other request.</summary>
-    private static async Task<Dictionary<string, string>?> ReadCallbackAsync(TcpClient client, CancellationToken ct)
+    /// <summary>Accepts connections until stopped, serving each on its own task. Never throws.</summary>
+    private static async Task AcceptLoopAsync(
+        TcpListener listener, string expectedState, TaskCompletionSource<string> outcome, ConcurrentBag<Task> connections, CancellationToken stop)
     {
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(ConnectionTimeout);
-        var stream = client.GetStream();
-        string? requestLine;
-        try
+        while (!stop.IsCancellationRequested)
         {
-            requestLine = await ReadHeadAsync(stream, timeout.Token).ConfigureAwait(false);
-        }
-        catch (Exception exception) when (exception is IOException or SocketException
-            || (exception is OperationCanceledException && !ct.IsCancellationRequested))
-        {
-            return null;
-        }
-
-        ct.ThrowIfCancellationRequested();
-        var parts = requestLine?.Split(' ');
-        if (parts is not { Length: 3 } || parts[0] != "GET" || !parts[1].StartsWith("/callback", StringComparison.Ordinal)
-            || (parts[1].Length > 9 && parts[1][9] != '?'))
-        {
-            if (requestLine is not null)
+            TcpClient client;
+            try
             {
-                await AnswerAsync(stream, "404 Not Found", [], timeout.Token, ct).ConfigureAwait(false);
+                client = await listener.AcceptTcpClientAsync(stop).ConfigureAwait(false);
+            }
+            catch (Exception exception) when (exception is OperationCanceledException or ObjectDisposedException
+                || (exception is SocketException && stop.IsCancellationRequested))
+            {
+                return;
+            }
+            catch (SocketException exception)
+            {
+                outcome.TrySetException(new ChatModelException(ChatErrorKind.Network, "The sign-in listener stopped: " + exception.Message, null, exception));
+                return;
             }
 
-            return null;
+            connections.Add(ServeAsync(client, expectedState, outcome, stop));
         }
+    }
 
-        await AnswerAsync(stream, "200 OK", Page, timeout.Token, ct).ConfigureAwait(false);
-        var questionMark = parts[1].IndexOf('?', StringComparison.Ordinal);
-        return ParseQuery(questionMark < 0 ? string.Empty : parts[1][(questionMark + 1)..]);
+    /// <summary>Answers one connection and settles the outcome when it is the redirect. Never throws.</summary>
+    private static async Task ServeAsync(TcpClient client, string expectedState, TaskCompletionSource<string> outcome, CancellationToken stop)
+    {
+        using var owned = client;
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stop);
+        timeout.CancelAfter(ConnectionTimeout);
+        try
+        {
+            var stream = client.GetStream();
+            var requestLine = await ReadHeadAsync(stream, timeout.Token).ConfigureAwait(false);
+            if (requestLine is null)
+            {
+                return;
+            }
+
+            var parts = requestLine.Split(' ');
+            if (parts is not { Length: 3 } || parts[0] != "GET" || !parts[1].StartsWith("/callback", StringComparison.Ordinal)
+                || (parts[1].Length > 9 && parts[1][9] != '?'))
+            {
+                await AnswerAsync(stream, "404 Not Found", [], timeout.Token).ConfigureAwait(false);
+                return;
+            }
+
+            var questionMark = parts[1].IndexOf('?', StringComparison.Ordinal);
+            var query = ParseQuery(questionMark < 0 ? string.Empty : parts[1][(questionMark + 1)..]);
+            var state = query.GetValueOrDefault("state");
+            var code = query.GetValueOrDefault("code");
+            var stateMatches = string.Equals(state, expectedState, StringComparison.Ordinal);
+            var denied = string.IsNullOrEmpty(code) && (stateMatches || string.IsNullOrEmpty(state));
+            if (!stateMatches && !denied)
+            {
+                // Not this game's redirect (forged, stale or from another tab): ignore it.
+                await AnswerAsync(stream, "400 Bad Request", [], timeout.Token).ConfigureAwait(false);
+                return;
+            }
+
+            await AnswerAsync(stream, "200 OK", Page, timeout.Token).ConfigureAwait(false);
+            if (denied)
+            {
+                outcome.TrySetException(new ChatModelException(ChatErrorKind.Unauthorized, "OpenRouter sign-in was refused or cancelled in the browser."));
+            }
+            else
+            {
+                outcome.TrySetResult(code!);
+            }
+        }
+        catch (Exception exception) when (exception is IOException or SocketException or OperationCanceledException or ObjectDisposedException)
+        {
+            // A browser socket that stalled, closed early or outlived the wait: not the redirect.
+        }
     }
 
     /// <summary>Reads up to the blank line ending the headers and returns the request line, or null when the client sent nothing.</summary>
@@ -210,22 +243,14 @@ public sealed class LoopbackCallback : IAsyncDisposable
         return end < 0 ? head : head[..end];
     }
 
-    private static async Task AnswerAsync(NetworkStream stream, string status, byte[] body, CancellationToken ct, CancellationToken outer)
+    private static async Task AnswerAsync(NetworkStream stream, string status, byte[] body, CancellationToken ct)
     {
         var head = Encoding.ASCII.GetBytes(
             $"HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {body.Length}\r\n" +
             "Cache-Control: no-store\r\nConnection: close\r\n\r\n");
-        try
-        {
-            await stream.WriteAsync(head, ct).ConfigureAwait(false);
-            await stream.WriteAsync(body, ct).ConfigureAwait(false);
-            await stream.FlushAsync(ct).ConfigureAwait(false);
-        }
-        catch (Exception exception) when (exception is IOException or SocketException
-            || (exception is OperationCanceledException && !outer.IsCancellationRequested))
-        {
-            // The browser left early or stalled; the code it brought still counts.
-        }
+        await stream.WriteAsync(head, ct).ConfigureAwait(false);
+        await stream.WriteAsync(body, ct).ConfigureAwait(false);
+        await stream.FlushAsync(ct).ConfigureAwait(false);
     }
 
     private static Dictionary<string, string> ParseQuery(string query)
