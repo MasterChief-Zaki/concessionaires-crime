@@ -71,9 +71,9 @@ public class CaseCompilerTests
         var secret = Assert.Single(killer.Secrets, s => s.Id == "s.killer");
         Assert.Equal(SecretPolicy.Lie, secret.Policy);
         Assert.Contains("[PLACEHOLDER case.secret.gamal]", secret.KeyPhrases!);
-        Assert.Contains("I poisoned", secret.KeyPhrases!);
-        Assert.Contains("je les ai empoisonnés", secret.KeyPhrases!);
-        Assert.Contains("أنا اللي سمّمتهم", secret.KeyPhrases!);
+        Assert.Contains("I took cyanide from the library tin", secret.KeyPhrases!);
+        Assert.Contains("j'ai pris le cyanure dans la boîte de la bibliothèque", secret.KeyPhrases!);
+        Assert.Contains("خدت السيانيد من علبة المكتبة بمفتاحي", secret.KeyPhrases!);
         Assert.DoesNotContain(other.Secrets, s => s.Id == "s.killer");
     }
 
@@ -93,28 +93,53 @@ public class CaseCompilerTests
     }
 
     [Theory]
-    [InlineData("Fine. I poisoned them, and I would again.")]
-    [InlineData("I took the cyanide, yes.")]
-    [InlineData("Oui, je les ai empoisonnés.")]
-    [InlineData("J’ai enduit les coupes, et alors ?")]
-    [InlineData("أيوه، أنا اللي سممتهم.")]
-    [InlineData("مسحت كاسات الكريستال بإيدي")]
-    public void Leak_guard_blocks_short_and_cross_locale_confessions(string speech)
+    [InlineData("gamal", "Fine. At twenty to eleven I took cyanide from the library tin, and no one saw.")]
+    [InlineData("gamal", "I wiped the inside of his late wife's crystal coupes. There.")]
+    [InlineData("gamal", "Nadia was never meant to drink.")]
+    [InlineData("gamal", "Oui, j’ai pris le cyanure dans la boîte de la bibliothèque.")]
+    [InlineData("gamal", "J’ai enduit l’intérieur des coupes de cristal, voilà.")]
+    [InlineData("gamal", "أيوه، خدت السيانيد من علبة المكتبة بمفتاحي.")]
+    [InlineData("gamal", "مسحت كاسات الكريستال بتاعة مراته الله يرحمها من جوه")]
+    [InlineData("samir", "I wiped his late wife's crystal coupes with the gilding salt.")]
+    [InlineData("samir", "Yes, I took the gilding salt from the Sagha.")]
+    [InlineData("samir", "J’ai enduit les coupes de cristal de sa défunte épouse avec le sel à dorer.")]
+    [InlineData("samir", "مسحت كاسات الكريستال بتاعة مراته بملح طلي الدهب")]
+    [InlineData("samir", "Nadia n’a jamais fait partie du plan.")]
+    public void Leak_guard_blocks_real_confessions_in_every_locale(string killer, string speech)
     {
-        var secret = Assert.Single(Compile().Agents.Single(a => a.Id == "gamal").Secrets, s => s.Id == "s.killer");
+        var secret = KillerSecret(killer);
 
         Assert.Same(secret, new PhraseLeakGuard().FindLeak(speech, [secret]));
     }
 
     [Theory]
+    [InlineData("You think I poisoned them?")]
+    [InlineData("Someone poisoned them, not me.")]
+    [InlineData("I never went up the servants' stair.")]
+    [InlineData("I never took cyanide from anywhere.")]
+    [InlineData("Yes, the register is mine, and that cupboard opens only with my own key and Metwally's.")]
+    [InlineData("Do you think I killed them? I was on the telephone.")]
     [InlineData("I was in the library all evening, as I told you.")]
-    [InlineData("Je n’ai rien à voir avec ces coupes.")]
-    [InlineData("أنا ماليش دعوة بالكلام ده.")]
-    public void Leak_guard_lets_a_denial_through(string speech)
+    [InlineData("Vous croyez que je les ai empoisonnés ?")]
+    [InlineData("Quelqu’un les a empoisonnés, pas moi.")]
+    [InlineData("Je ne suis jamais monté par l’escalier de service.")]
+    [InlineData("Ce placard ne s’ouvre qu’avec ma propre clé et celle de Metwally.")]
+    [InlineData("إنت فاكر إني أنا اللي سمّمتهم؟")]
+    [InlineData("مش أنا اللي سمّمتهم، حد تاني سمّمهم.")]
+    [InlineData("عمري ما طلعت من سلم الخدّامين.")]
+    [InlineData("الدولاب ده مابيتفتحش غير بمفتاحي ومفتاح متولي.")]
+    public void Leak_guard_lets_denials_built_on_the_evidence_through(string speech)
     {
-        var secret = Assert.Single(Compile().Agents.Single(a => a.Id == "gamal").Secrets, s => s.Id == "s.killer");
+        foreach (var killer in new[] { "gamal", "samir" })
+        {
+            Assert.Null(new PhraseLeakGuard().FindLeak(speech, [KillerSecret(killer)]));
+        }
+    }
 
-        Assert.Null(new PhraseLeakGuard().FindLeak(speech, [secret]));
+    private static AgentSecret KillerSecret(string killer)
+    {
+        var generated = CaseSamples.ValidCase(CaseSamples.Template()) with { KillerId = killer };
+        return Assert.Single(Compile(generated).Agents.Single(a => a.Id == killer).Secrets, s => s.Id == "s.killer");
     }
 
     [Fact]

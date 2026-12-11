@@ -172,75 +172,39 @@
   "killerSecretPhrases": {
     "gamal": {
       "en_GB": [
-        "I poisoned",
-        "poisoned them",
-        "I killed them",
-        "I took cyanide",
-        "I took the cyanide",
-        "cyanide from the library tin",
-        "with my own key",
-        "wiped the inside",
-        "wiped his late wife's crystal coupes",
-        "I wiped the coupes",
+        "I took cyanide from the library tin",
+        "I wiped the inside of his late wife's crystal coupes",
+        "I wiped the inside of the coupes",
+        "I wiped the coupes with",
         "Nadia was never meant to drink"
       ],
       "ar_EG": [
-        "أنا اللي سمّمتهم",
-        "سمّمتهم",
-        "أنا اللي قتلتهم",
-        "خدت السيانيد",
-        "السيانيد من علبة المكتبة",
-        "بمفتاحي",
-        "مسحت كاسات الكريستال",
-        "مسحت الكاسات",
+        "خدت السيانيد من علبة المكتبة بمفتاحي",
+        "مسحت كاسات الكريستال بتاعة مراته الله يرحمها من جوّه",
         "نادية عمرها ما كان المفروض تشرب"
       ],
       "fr": [
-        "je les ai empoisonnés",
-        "les ai empoisonnés",
-        "j'ai empoisonné",
-        "je les ai tués",
-        "j'ai pris le cyanure",
-        "le cyanure dans la boîte de la bibliothèque",
-        "avec ma propre clé",
-        "j'ai enduit l'intérieur des coupes",
-        "j'ai enduit les coupes",
+        "j'ai pris le cyanure dans la boîte de la bibliothèque",
+        "j'ai enduit l'intérieur des coupes de cristal",
         "Nadia ne devait jamais boire"
       ]
     },
     "samir": {
       "en_GB": [
-        "I poisoned",
-        "poisoned them",
-        "I killed them",
-        "wiped his late wife's crystal coupes",
-        "I wiped the coupes",
-        "with the gilding salt",
-        "the gilding salt I took",
+        "I wiped his late wife's crystal coupes with the gilding salt",
+        "I wiped the coupes with",
+        "the gilding salt I took from the goldsmith",
         "I took the gilding salt",
-        "went up the servants' stair",
         "Nadia was never part of it"
       ],
       "ar_EG": [
-        "أنا اللي سمّمتهم",
-        "سمّمتهم",
-        "أنا اللي قتلتهم",
-        "مسحت كاسات الكريستال",
-        "مسحت الكاسات",
-        "بملح طلي الدهب",
-        "خدت ملح طلي الدهب",
-        "طلعت من سلم الخدّامين",
+        "مسحت كاسات الكريستال بتاعة مراته بملح طلي الدهب",
+        "بملح طلي الدهب اللي خدته من عند الصايغ",
         "نادية عمرها ما كانت في الحسبة"
       ],
       "fr": [
-        "je les ai empoisonnés",
-        "les ai empoisonnés",
-        "j'ai empoisonné",
-        "je les ai tués",
-        "j'ai enduit les coupes",
-        "avec le sel à dorer",
-        "j'ai pris le sel à dorer",
-        "j'ai pris l'escalier de service",
+        "j'ai enduit les coupes de cristal de sa défunte épouse avec le sel à dorer",
+        "avec le sel à dorer pris chez l'orfèvre",
         "Nadia n'a jamais fait partie du plan"
       ]
     }
