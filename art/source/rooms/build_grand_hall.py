@@ -771,7 +771,7 @@ def dressing() -> None:
     # the table pools and the cold street light through the great window are accents on top. A few
     # lamps that shape the room cast soft shadows. Unlit fixtures still glow.
     cx, cy = (LANTERN[0] + LANTERN[2]) / 2, (LANTERN[1] + LANTERN[3]) / 2
-    pendant(cx, cy, LANTERN_TOP - 0.2, 6.7, 1.7, "Pendant_Lantern", 6.5, 16.0, True, fog=0.3)
+    pendant(cx, cy, LANTERN_TOP - 0.2, 6.7, 1.7, "Pendant_Lantern", 5.5, 16.0, True, fog=0.3)
     for key, ((tx, ty), _) in L.PROLOGUE_TABLES.items():
         pendant(tx, ty, H - 0.32, 6.0, 1.0, f"Pendant_{key}", 0.0)
         # The pool on the cloth: a warm cone from the pendant, falling off fast.
@@ -782,11 +782,11 @@ def dressing() -> None:
         for i, (a, b) in enumerate(zip([Y0] + COLS_Y, COLS_Y + [Y1])):
             x = side * (ARC_OUT + X1) / 2
             pendant(x, (a + b) / 2, CROWN, CROWN - 0.05, 0.75, f"Pendant_aisle_{'w' if side < 0 else 'e'}_{a:.0f}",
-                    3.0 if i % 2 == 0 else 0.0, 9.0, shadow=i == 2, fog=0.1)
+                    2.6 if i % 2 == 0 else 0.0, 7.0, fog=0.1)
     for a, b in ((-ARC_IN, -1.2), (-1.2, 1.2), (1.2, ARC_IN)):
         centre = a < 0 < b
         pendant((a + b) / 2, (Y0 + NAR_Y) / 2, CROWN, CROWN - 0.05, 0.75, f"Pendant_narthex_{(a + b) / 2:.0f}",
-                3.0 if centre else 1.6, 8.0, fog=0.1)
+                3.0 if centre else 0.0, 8.0, fog=0.1)
     rods.finish()
 
     def sconce(pos, normal, name, energy=0.0, shadow=False):
@@ -798,20 +798,24 @@ def dressing() -> None:
         if energy > 0:
             # Held well off the wall with a gentle falloff and soft specular: closer, it burns a hot
             # disc on the wallpaper and the polished pilaster bigger than the globe.
-            R.light(name, p + nrm * 0.9 + Z * 0.21, energy=energy * 0.8, rng=8.0, color=WARM_WHITE,
+            R.light(name, p + nrm * 0.9 + Z * 0.21, energy=energy * 0.8, rng=5.5, color=WARM_WHITE,
                     size=0.25 if shadow else 0.15, fog=0.0, attenuation=0.9, shadow=shadow, specular=0.5)
 
     for side in (-1, 1):
         x = side * (X1 - 0.12)
         for y in COLS_Y:
-            # The lamps by the seating (west: the lounge; east: the smoking-room door) shadow the furniture.
-            seat = 3.6 if side < 0 else 7.2
-            sconce((x, y, 2.2), (-side, 0, 0), f"Sconce_{'w' if side < 0 else 'e'}_{y:.0f}", 1.7, shadow=y == seat)
+            sconce((x, y, 2.2), (-side, 0, 0), f"Sconce_{'w' if side < 0 else 'e'}_{y:.0f}", 1.5)
         for y in COLS_Y:
             sconce((side * (X1 - 0.12), y, GZ + 1.75), (-side, 0, 0), f"Sconce_gallery_{'w' if side < 0 else 'e'}_{y:.0f}",
-                   1.8)
+                   1.5)
     for x in (-1.7, 1.7):
         sconce((x, Y0, 2.2), (0, 1, 0), f"Sconce_narthex_{x:.0f}", 1.8)
+    # Soft fill over the gallery walks (no highlights, no haze): the wall lamps alone leave its dark
+    # parquet black between them.
+    for side in (-1, 1):
+        for y in (5.4, 12.6):
+            R.light(f"Fill_gallery_{'w' if side < 0 else 'e'}_{y:.0f}", (side * (ARC_OUT + X1) / 2, y, GZ + 2.6),
+                    energy=1.4, rng=7.0, color=WARM_WHITE, specular=0.0, fog=0.0)
     # A warm lamp beside the great window at gallery height, so the cold window has a warm foil.
     sconce((-3.4, Y1 - 0.12, GZ + 1.75), (0, -1, 0), "Sconce_window_w", 2.2)
     # The night at the window: a faint storm-grey glow off the wet glass.
@@ -822,7 +826,7 @@ def dressing() -> None:
     # breaks it up (projector).
     key_at, key_to = Vector((3.5, Y1 + 7.0, 8.0)), Vector((-0.8, 12.5, 2.7))
     R.light("Street_Nile", tuple(key_at), kind="spot", fwd=tuple((key_to - key_at).normalized()), angle=12.0,
-            energy=24.0, rng=26.0, shadow=True, color=(0.62, 0.72, 0.95), fog=3.0, specular=0.6,
+            energy=24.0, rng=26.0, shadow=True, color=(0.62, 0.72, 0.95), fog=5.0, specular=0.6,
             projector="rain_projector.png", attenuation=1.0)
     # Reflections and dust for the whole hall volume.
     R.probe("Probe_nave", (X0, Y0, 0.0), (X1, Y1, GZ))

@@ -296,17 +296,18 @@ def fan_and_lights() -> None:
             (cx, cy, 0), "M_GlassFrosted", segs=20)
     m.finish()
     R.light("Fan_bowl", (cx, cy, z - 1.05), energy=5.0, rng=9.0, shadow=True, color=WARM, size=0.25)
-    R.light("Fill_office", (-10.25, 11.3, GZ + 3.4), energy=1.4, rng=8.0, color=WARM, specular=0.0, fog=0.0)
+    R.light("Fill_office", (-10.25, 11.3, GZ + 3.4), energy=3.0, rng=8.0, color=WARM, specular=0.0, fog=0.0)
     # The street lamps on the Nile road, through the rain on the balcony door and window.
     R.light("Street_Nile", (-10.6, Y1 + 4.0, GZ + 3.2), kind="spot", fwd=(0.0, -1.0, -0.35), angle=34, energy=4.5,
             rng=12.0, shadow=True, color=(0.62, 0.72, 0.95), fog=0.8, projector="rain_projector.png")
     R.probe("Probe_office", (X0, Y0, GZ), (X1, Y1, GZ + H))
     R.dust((X0 + 0.6, Y0 + 0.6, GZ + 0.3), (X1 - 0.6, Y1 - 0.6, GZ + H - 0.3))
-    for i, (x, y) in enumerate(((X1 - 0.02, 13.6),)):
+    # Clear of the bureau along the east wall, so it does not burn the cabinet's edge.
+    for i, (x, y) in enumerate(((X1 - 0.02, 14.4),)):
         p = Vector((x, y, GZ + 2.0))
         R.slot("milk_glass_sconce", p, fwd=(1, 0, 0), lamp=True)
-        R.light(f"Sconce_office_{i + 1}", p + Vector((-0.7, 0, 0.15)), energy=1.2, rng=6.0, color=WARM,
-                specular=0.5)
+        R.light(f"Sconce_office_{i + 1}", p + Vector((-0.7, 0, 0.15)), energy=1.0, rng=5.0, color=WARM,
+                specular=0.4)
 
 
 def markers() -> None:

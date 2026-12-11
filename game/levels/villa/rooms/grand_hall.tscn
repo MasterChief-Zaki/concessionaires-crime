@@ -214,7 +214,7 @@ omni_attenuation = 1.40
 [node name="Pendant_Lantern" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 0.0000, 5.4250, -7.2000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 6.500
+light_energy = 5.500
 light_size = 0.250
 light_volumetric_fog_energy = 0.30
 light_specular = 0.90
@@ -285,99 +285,73 @@ spot_attenuation = 1.60
 [node name="Pendant_aisle_w_0" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.1000, 4.1375, -1.8000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 3.000
+light_energy = 2.600
 light_size = 0.150
 light_volumetric_fog_energy = 0.10
 light_specular = 0.90
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 9.000
+omni_range = 7.000
 omni_attenuation = 1.20
 
 [node name="Pendant_aisle_w_7" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.1000, 4.1375, -9.0000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 3.000
-light_size = 0.250
+light_energy = 2.600
+light_size = 0.150
 light_volumetric_fog_energy = 0.10
 light_specular = 0.90
 light_bake_mode = 1
-shadow_enabled = true
-shadow_bias = 0.04
-shadow_normal_bias = 1.5
-shadow_blur = 1.5
-distance_fade_enabled = true
-distance_fade_begin = 40.0
-distance_fade_shadow = 18.0
-distance_fade_length = 6.0
-omni_range = 9.000
+shadow_enabled = false
+omni_range = 7.000
 omni_attenuation = 1.20
 
 [node name="Pendant_aisle_w_14" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.1000, 4.1375, -16.2000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 3.000
+light_energy = 2.600
 light_size = 0.150
 light_volumetric_fog_energy = 0.10
 light_specular = 0.90
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 9.000
+omni_range = 7.000
 omni_attenuation = 1.20
 
 [node name="Pendant_aisle_e_0" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.1000, 4.1375, -1.8000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 3.000
+light_energy = 2.600
 light_size = 0.150
 light_volumetric_fog_energy = 0.10
 light_specular = 0.90
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 9.000
+omni_range = 7.000
 omni_attenuation = 1.20
 
 [node name="Pendant_aisle_e_7" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.1000, 4.1375, -9.0000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 3.000
-light_size = 0.250
+light_energy = 2.600
+light_size = 0.150
 light_volumetric_fog_energy = 0.10
 light_specular = 0.90
 light_bake_mode = 1
-shadow_enabled = true
-shadow_bias = 0.04
-shadow_normal_bias = 1.5
-shadow_blur = 1.5
-distance_fade_enabled = true
-distance_fade_begin = 40.0
-distance_fade_shadow = 18.0
-distance_fade_length = 6.0
-omni_range = 9.000
+shadow_enabled = false
+omni_range = 7.000
 omni_attenuation = 1.20
 
 [node name="Pendant_aisle_e_14" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.1000, 4.1375, -16.2000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 3.000
+light_energy = 2.600
 light_size = 0.150
 light_volumetric_fog_energy = 0.10
 light_specular = 0.90
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 9.000
-omni_attenuation = 1.20
-
-[node name="Pendant_narthex_-2" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -2.2500, 4.1375, -1.8000)
-light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.600
-light_size = 0.150
-light_volumetric_fog_energy = 0.10
-light_specular = 0.90
-light_bake_mode = 1
-shadow_enabled = false
-omni_range = 8.000
+omni_range = 7.000
 omni_attenuation = 1.20
 
 [node name="Pendant_narthex_0" type="OmniLight3D" parent="Lights"]
@@ -392,222 +366,196 @@ shadow_enabled = false
 omni_range = 8.000
 omni_attenuation = 1.20
 
-[node name="Pendant_narthex_2" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 2.2500, 4.1375, -1.8000)
-light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.600
-light_size = 0.150
-light_volumetric_fog_energy = 0.10
-light_specular = 0.90
-light_bake_mode = 1
-shadow_enabled = false
-omni_range = 8.000
-omni_attenuation = 1.20
-
 [node name="Sconce_w_4" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.4800, 2.4100, -3.6000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.360
-light_size = 0.250
+light_energy = 1.200
+light_size = 0.150
 light_volumetric_fog_energy = 0.00
 light_specular = 0.50
 light_bake_mode = 1
-shadow_enabled = true
-shadow_bias = 0.04
-shadow_normal_bias = 1.5
-shadow_blur = 1.5
-distance_fade_enabled = true
-distance_fade_begin = 40.0
-distance_fade_shadow = 18.0
-distance_fade_length = 6.0
-omni_range = 8.000
+shadow_enabled = false
+omni_range = 5.500
 omni_attenuation = 0.90
 
 [node name="Sconce_w_7" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.4800, 2.4100, -7.2000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.360
+light_energy = 1.200
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
 light_specular = 0.50
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 8.000
+omni_range = 5.500
 omni_attenuation = 0.90
 
 [node name="Sconce_w_11" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.4800, 2.4100, -10.8000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.360
+light_energy = 1.200
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
 light_specular = 0.50
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 8.000
+omni_range = 5.500
 omni_attenuation = 0.90
 
 [node name="Sconce_w_14" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.4800, 2.4100, -14.4000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.360
+light_energy = 1.200
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
 light_specular = 0.50
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 8.000
+omni_range = 5.500
 omni_attenuation = 0.90
 
 [node name="Sconce_gallery_w_4" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.4800, 7.3600, -3.6000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.440
+light_energy = 1.200
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
 light_specular = 0.50
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 8.000
+omni_range = 5.500
 omni_attenuation = 0.90
 
 [node name="Sconce_gallery_w_7" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.4800, 7.3600, -7.2000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.440
+light_energy = 1.200
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
 light_specular = 0.50
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 8.000
+omni_range = 5.500
 omni_attenuation = 0.90
 
 [node name="Sconce_gallery_w_11" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.4800, 7.3600, -10.8000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.440
+light_energy = 1.200
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
 light_specular = 0.50
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 8.000
+omni_range = 5.500
 omni_attenuation = 0.90
 
 [node name="Sconce_gallery_w_14" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.4800, 7.3600, -14.4000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.440
+light_energy = 1.200
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
 light_specular = 0.50
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 8.000
+omni_range = 5.500
 omni_attenuation = 0.90
 
 [node name="Sconce_e_4" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.4800, 2.4100, -3.6000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.360
+light_energy = 1.200
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
 light_specular = 0.50
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 8.000
+omni_range = 5.500
 omni_attenuation = 0.90
 
 [node name="Sconce_e_7" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.4800, 2.4100, -7.2000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.360
-light_size = 0.250
+light_energy = 1.200
+light_size = 0.150
 light_volumetric_fog_energy = 0.00
 light_specular = 0.50
 light_bake_mode = 1
-shadow_enabled = true
-shadow_bias = 0.04
-shadow_normal_bias = 1.5
-shadow_blur = 1.5
-distance_fade_enabled = true
-distance_fade_begin = 40.0
-distance_fade_shadow = 18.0
-distance_fade_length = 6.0
-omni_range = 8.000
+shadow_enabled = false
+omni_range = 5.500
 omni_attenuation = 0.90
 
 [node name="Sconce_e_11" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.4800, 2.4100, -10.8000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.360
+light_energy = 1.200
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
 light_specular = 0.50
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 8.000
+omni_range = 5.500
 omni_attenuation = 0.90
 
 [node name="Sconce_e_14" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.4800, 2.4100, -14.4000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.360
+light_energy = 1.200
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
 light_specular = 0.50
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 8.000
+omni_range = 5.500
 omni_attenuation = 0.90
 
 [node name="Sconce_gallery_e_4" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.4800, 7.3600, -3.6000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.440
+light_energy = 1.200
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
 light_specular = 0.50
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 8.000
+omni_range = 5.500
 omni_attenuation = 0.90
 
 [node name="Sconce_gallery_e_7" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.4800, 7.3600, -7.2000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.440
+light_energy = 1.200
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
 light_specular = 0.50
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 8.000
+omni_range = 5.500
 omni_attenuation = 0.90
 
 [node name="Sconce_gallery_e_11" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.4800, 7.3600, -10.8000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.440
+light_energy = 1.200
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
 light_specular = 0.50
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 8.000
+omni_range = 5.500
 omni_attenuation = 0.90
 
 [node name="Sconce_gallery_e_14" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.4800, 7.3600, -14.4000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.440
+light_energy = 1.200
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
 light_specular = 0.50
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 8.000
+omni_range = 5.500
 omni_attenuation = 0.90
 
 [node name="Sconce_narthex_-2" type="OmniLight3D" parent="Lights"]
@@ -619,7 +567,7 @@ light_volumetric_fog_energy = 0.00
 light_specular = 0.50
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 8.000
+omni_range = 5.500
 omni_attenuation = 0.90
 
 [node name="Sconce_narthex_2" type="OmniLight3D" parent="Lights"]
@@ -631,8 +579,56 @@ light_volumetric_fog_energy = 0.00
 light_specular = 0.50
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 8.000
+omni_range = 5.500
 omni_attenuation = 0.90
+
+[node name="Fill_gallery_w_5" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.1000, 8.0000, -5.4000)
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 1.400
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.000
+omni_attenuation = 1.20
+
+[node name="Fill_gallery_w_13" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.1000, 8.0000, -12.6000)
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 1.400
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.000
+omni_attenuation = 1.20
+
+[node name="Fill_gallery_e_5" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.1000, 8.0000, -5.4000)
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 1.400
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.000
+omni_attenuation = 1.20
+
+[node name="Fill_gallery_e_13" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 5.1000, 8.0000, -12.6000)
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 1.400
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 7.000
+omni_attenuation = 1.20
 
 [node name="Sconce_window_w" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -3.4000, 7.3600, -16.9800)
@@ -643,7 +639,7 @@ light_volumetric_fog_energy = 0.00
 light_specular = 0.50
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 8.000
+omni_range = 5.500
 omni_attenuation = 0.90
 
 [node name="Window_Storm" type="OmniLight3D" parent="Lights"]
@@ -663,7 +659,7 @@ transform = Transform3D(-0.9456, -0.1211, 0.3019, 0.0000, 0.9282, 0.3721, -0.325
 light_color = Color(0.620, 0.720, 0.950, 1)
 light_energy = 24.000
 light_size = 0.050
-light_volumetric_fog_energy = 3.00
+light_volumetric_fog_energy = 5.00
 light_specular = 0.60
 light_bake_mode = 1
 shadow_enabled = true

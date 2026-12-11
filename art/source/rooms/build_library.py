@@ -415,7 +415,7 @@ def lights_and_markers() -> None:
         R.light(f"Pendant_{i + 1}", (x, 5.05, 2.95), energy=4.0, rng=10.0, shadow=i == 0, color=WARM, size=0.25)
     rods.finish()
     for i, (x, y) in enumerate(((-15.5, 2.6), (-9.0, 2.6), (-15.5, 7.6), (-9.0, 7.6))):
-        R.light(f"Fill_{i + 1}", (x, y, 3.9), energy=1.8, rng=8.0, color=WARM, specular=0.0, fog=0.0)
+        R.light(f"Fill_{i + 1}", (x, y, 3.9), energy=2.8, rng=8.0, color=WARM, specular=0.0, fog=0.0)
     R.light("Fill_north", (-12.25, 8.0, 3.2), energy=1.4, rng=7.0, color=WARM, specular=0.0, fog=0.0)
     # The rainy night at the garden windows: a cold storm glow and a garden lamp beyond the
     # wet glass, laying the window bars and the rain across the floor.

@@ -137,7 +137,7 @@ omni_attenuation = 1.20
 [node name="Fill_1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -15.5000, 3.9000, -2.6000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.800
+light_energy = 2.800
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -149,7 +149,7 @@ omni_attenuation = 1.20
 [node name="Fill_2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -9.0000, 3.9000, -2.6000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.800
+light_energy = 2.800
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -161,7 +161,7 @@ omni_attenuation = 1.20
 [node name="Fill_3" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -15.5000, 3.9000, -7.6000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.800
+light_energy = 2.800
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -173,7 +173,7 @@ omni_attenuation = 1.20
 [node name="Fill_4" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -9.0000, 3.9000, -7.6000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.800
+light_energy = 2.800
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00

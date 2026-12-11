@@ -115,7 +115,7 @@ omni_attenuation = 1.20
 [node name="Fill_office" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -10.2500, 8.8000, -11.3000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.400
+light_energy = 3.000
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -146,15 +146,15 @@ spot_angle = 34.00
 spot_attenuation = 1.20
 
 [node name="Sconce_office_1" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -7.7200, 7.5500, -13.6000)
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -7.7200, 7.5500, -14.4000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.200
+light_energy = 1.000
 light_size = 0.050
 light_volumetric_fog_energy = 0.60
-light_specular = 0.50
+light_specular = 0.40
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 6.000
+omni_range = 5.000
 omni_attenuation = 1.20
 
 [node name="Probes" type="Node3D" parent="."]
@@ -233,7 +233,7 @@ metadata/kit_prop = "briar_pipe"
 [node name="Prop" parent="PropSlots/PropSlot_briar_pipe_01" instance=ExtResource("prop_briar_pipe")]
 
 [node name="PropSlot_milk_glass_sconce_01" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -7.0200, 7.4000, -13.6000)
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -7.0200, 7.4000, -14.4000)
 gizmo_extents = 0.15
 metadata/kit_prop = "milk_glass_sconce"
 
