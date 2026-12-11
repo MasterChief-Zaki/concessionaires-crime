@@ -231,10 +231,14 @@ try {
         Stop-Build "The windowed smoke check failed (exit $($smoke.ExitCode))."
     }
 
-    # 8. Check again just before zipping: nothing forbidden, and exactly the expected files.
+    # 8. Check again just before zipping: nothing forbidden, no key marker, and exactly the expected files.
     $leaked = @(Find-Forbidden $OutDir)
     if ($leaked.Count -gt 0) {
         Stop-Build "Settings or keys found in the build: $($leaked.FullName -join ', ')."
+    }
+    $leaked = @(Find-KeyLeak $OutDir)
+    if ($leaked.Count -gt 0) {
+        Stop-Build "An OpenRouter key (sk-or-v1-) is in the build: $($leaked.FullName -join ', ')."
     }
     $expected = @("$ExeName.exe", "$ExeName.console.exe") + $LlmTemplates + @('LICENSE', 'CREDITS.md', 'HOW-TO-PLAY.md', 'README.txt') +
         @($dataDirs | ForEach-Object { $_.Name })

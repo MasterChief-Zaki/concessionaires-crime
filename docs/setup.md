@@ -21,7 +21,7 @@ The folder also holds `README.txt` (these player notes in short), `HOW-TO-PLAY.m
 
 The key always comes from the environment variable named in `apiKeyEnv`, never from the file. Set it system-wide (`setx CONCESSIONAIRE_API_KEY "..."`, then sign out and in) or start the exe from a terminal where it is set. `speech.json`, for voice, follows the same rules when it lands.
 
-**Without `llm.json`** (or with one that names no model, or that cannot be read) the game still starts. Some of it plays offline and some needs a model:
+**Without a model** (no `llm.json` and no OpenRouter key, or an `llm.json` that names no model or cannot be read) the game still starts. Some of it plays offline and some needs a model:
 
 - **Works offline:** the main menu, **Options**, **Credits**, the three languages, the prologue and the whole **Tutorial** (the offline "Game Development" case, with its prepared evaluator and scripted suspects). The Tutorial needs no model, no key and no network.
 - **Needs a model:** **Campaign**. Generating the case from your topic, free talk with Gamal and Samir, and the evaluator that judges your answers and your accusation all use it. The topic screen checks the model before the case starts. If the check fails, it shows an error and suggests trying again.
@@ -111,7 +111,7 @@ The game looks for `llm.json` in this order and uses the first it finds:
 1. The user data folder: `user://llm.json`. On Windows this is `%APPDATA%\Godot\app_userdata\Concessionaire's Crime\llm.json`.
 2. Next to the game executable.
 
-If no file is found, or it names no model, the game uses the built-in OpenRouter models when it has an OpenRouter key. With no key either, there is no model: Campaign cannot start, and the Tutorial still plays. An `llm.json` that names a model always wins over the built-in models. If the file is invalid, the game logs a warning and treats it the same way.
+If no `llm.json` is found and the game has an OpenRouter key, it uses the built-in models. An `llm.json` that names no model leaves the game offline: a file that is found always wins over the built-in models. With no file and no key, there is no model: Campaign cannot start, and the Tutorial still plays. If the file is invalid, the game logs a warning and is offline in the same way.
 
 ### Example
 

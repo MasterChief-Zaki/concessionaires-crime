@@ -76,7 +76,9 @@ so the game can see it. A local server that needs no key uses
 Without a model
 ---------------
 
-With no key and no llm.json, or an llm.json that names no model, the game still starts:
+With no model, the game still starts. That means no OpenRouter key and no
+llm.json, or an llm.json that names no model (an llm.json that is found is
+always used, so it replaces the built-in OpenRouter model):
 
 - Campaign plays the prologue. Gamal and Samir run on an offline stand-in:
   they keep to their scripted lines instead of talking freely.
