@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -59,7 +60,6 @@ public sealed class LoopbackCallback : IAsyncDisposable
     /// <summary><see cref="Start()"/> with the IPv4 port to try on each attempt (0 for any free port).</summary>
     internal static LoopbackCallback Start(Func<int, int> portForAttempt)
     {
-        SocketException? busy = null;
         for (var attempt = 0; attempt < BindAttempts; attempt++)
         {
             var v4 = new TcpListener(IPAddress.Loopback, portForAttempt(attempt));
@@ -76,21 +76,32 @@ public sealed class LoopbackCallback : IAsyncDisposable
                 v6.Start();
                 return new LoopbackCallback([v4, v6], port);
             }
-            catch (SocketException exception) when (exception.SocketErrorCode == SocketError.AddressAlreadyInUse)
+            catch (SocketException exception) when (exception.SocketErrorCode
+                is SocketError.AddressNotAvailable or SocketError.AddressFamilyNotSupported or SocketError.ProtocolNotSupported)
             {
-                // Another program would receive the redirect whenever the browser picks ::1.
+                // No IPv6 loopback here, so a browser cannot pick ::1 either.
+                v6.Stop();
+                return new LoopbackCallback([v4], port);
+            }
+            catch (SocketException exception) when (exception.SocketErrorCode is SocketError.AddressAlreadyInUse or SocketError.AccessDenied)
+            {
+                // Another program would receive the redirect whenever the browser picks ::1: try a new port.
                 v6.Stop();
                 v4.Stop();
-                busy = exception;
+                if (attempt == BindAttempts - 1)
+                {
+                    throw;
+                }
             }
             catch (SocketException)
             {
                 v6.Stop();
-                return new LoopbackCallback([v4], port);
+                v4.Stop();
+                throw;
             }
         }
 
-        throw busy!;
+        throw new UnreachableException();
     }
 
     /// <summary>
