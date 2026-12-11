@@ -14,6 +14,7 @@ This is a prototype. The game plays from the main menu to the debrief on the cur
 | Prologue as Nadia (the overheard conversations, the stumble, the discovery, the sealed house) | Built |
 | Investigation: puzzle props and panel, question menus, free talk with two suspects, evidence board, accusation, debrief | Built |
 | Pause card (Esc) and controller support | Built |
+| Autosave, and Continue from Campaign or Tutorial | Built |
 | Offline Tutorial case, "Game Development" | Built |
 | Packaged Windows build | [Pre-release v0.1.0-prototype](https://github.com/MasterChief-Zaki/concessionaires-crime/releases/tag/v0.1.0-prototype). It predates the investigation. A newer release will follow. |
 
@@ -25,8 +26,7 @@ Not built yet:
 
 - voice acting;
 - talking animation and lip movement for the characters;
-- the investigator's first-person arms;
-- autosave and Continue.
+- the investigator's first-person arms.
 
 ## Features
 
