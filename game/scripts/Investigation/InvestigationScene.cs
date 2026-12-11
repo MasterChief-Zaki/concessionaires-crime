@@ -14,6 +14,7 @@ using Concessionaire.Game.Core;
 using Concessionaire.Game.Debug;
 using Concessionaire.Game.Prologue;
 using Concessionaire.Game.Ui;
+using Concessionaire.Llm;
 using Godot;
 using FileAccess = Godot.FileAccess;
 
@@ -419,8 +420,8 @@ public partial class InvestigationScene : Node3D
             return (debug, new LearningEvaluator(debug));
         }
 
-        var (network, description) = AgentModels.CreateNetwork();
-        var (judgeModel, _) = AgentModels.CreateNetwork(o => o with { MaxTokens = Math.Max(o.MaxTokens, JudgeTokens) });
+        var (network, description) = AgentModels.CreateNetwork(LlmRole.Agents);
+        var (judgeModel, _) = AgentModels.CreateNetwork(LlmRole.Judge, o => o with { MaxTokens = Math.Max(o.MaxTokens, JudgeTokens) });
         if (network is null || judgeModel is null)
         {
             GD.PushWarning($"[investigation] no network model: {description}");

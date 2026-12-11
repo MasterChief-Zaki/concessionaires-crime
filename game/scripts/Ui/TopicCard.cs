@@ -109,6 +109,9 @@ public partial class TopicCard : MenuPanel
         }
     }
 
+    /// <summary>Shows text already translated and filled in (a wait in seconds, a count of requests).</summary>
+    public void ShowStatusText(string text, StatusKind kind) => ShowStatus(text, kind);
+
     public void ShowStatus(string key, StatusKind kind)
     {
         _statusKind = kind;

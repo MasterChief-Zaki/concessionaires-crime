@@ -13,7 +13,9 @@ namespace Concessionaire.Game.Core;
 /// <summary>
 /// Chooses the agents' model. A configured <c>llm.json</c> gives the network model with the
 /// offline <see cref="ScriptedChatModel"/> as its fallback; otherwise the game runs offline.
-/// Case generation and the model check use <see cref="CreateNetwork"/>, which has no fallback.
+/// Case generation and the model check use <see cref="CreateNetwork"/>, which has no fallback. Each
+/// use names its <see cref="LlmRole"/>, whose overrides in <c>llm.json</c> apply. An OpenRouter model
+/// sends the key <see cref="PlayerKeys"/> resolves; with none, there is no model.
 /// <para>
 /// <c>llm.json</c> is looked for first in the user data folder (<c>user://llm.json</c>, on
 /// Windows <c>%APPDATA%\Godot\app_userdata\Concessionaire's Crime\llm.json</c>), then next to the
@@ -34,47 +36,93 @@ public static class AgentModels
     /// <summary>How many HTTP models were built (a test drive of the offline Tutorial asserts none).</summary>
     public static int NetworkModelsCreated { get; private set; }
 
-    /// <summary>The model to drive agents with, and a line saying which it is.</summary>
-    public static (IChatModel Model, string Description) Create()
+    /// <summary>The client every network model and the account check share.</summary>
+    internal static HttpClient SharedHttp => Http.Value;
+
+    /// <summary>The model to drive agents with, for <paramref name="role"/>, and a line saying which it is.</summary>
+    public static (IChatModel Model, string Description) Create(LlmRole role = LlmRole.Agents)
     {
-        var (network, description) = CreateNetwork();
+        var (network, description) = CreateNetwork(role);
         return network is null
             ? (new ScriptedChatModel(), description)
             : (new FallbackChatModel(network, new ScriptedChatModel()), description + ", offline fallback");
     }
 
     /// <summary>
-    /// The configured network model with no offline fallback, or null and the reason when
-    /// <c>llm.json</c> is missing, invalid or names no model. <paramref name="adjust"/> may change
-    /// the options for one use (a shorter timeout, a larger token budget).
+    /// The configured network model for <paramref name="role"/> with no offline fallback, or null and the
+    /// reason when <c>llm.json</c> is missing, invalid or names no model, or OpenRouter has no key.
+    /// The role's options apply first, then <paramref name="adjust"/>, which may change them for one use
+    /// (a shorter timeout, a larger token budget).
     /// </summary>
-    public static (IChatModel? Model, string Description) CreateNetwork(Func<LlmOptions, LlmOptions>? adjust = null)
+    public static (IChatModel? Model, string Description) CreateNetwork(LlmRole role, Func<LlmOptions, LlmOptions>? adjust = null)
+    {
+        var built = Build(role, adjust);
+        return (built.Model, built.Description);
+    }
+
+    /// <summary>
+    /// The options from <c>llm.json</c> and the <c>CONCESSIONAIRE_LLM_*</c> environment, or null (with a
+    /// warning) when the file is invalid. With no file, the environment's options, which may name no model.
+    /// </summary>
+    public static LlmOptions? LoadOptions() => LoadOptions(out _);
+
+    /// <summary>As <see cref="CreateNetwork"/>, with what the model check needs to explain a failure.</summary>
+    internal static NetworkModel Build(LlmRole role, Func<LlmOptions, LlmOptions>? adjust)
     {
         NetworkRequests++;
-        var path = FindConfig();
+        if (LoadOptions(out var path) is not { } loaded)
+        {
+            return new NetworkModel(null, "offline (llm.json is invalid)", false, null, null);
+        }
+
         LlmOptions options;
         try
         {
-            options = LlmOptions.LoadFile(path);
+            options = loaded.ForRole(role);
             if (adjust is not null)
             {
                 options = adjust(options);
-                options.Validate();
             }
+
+            options.Validate();
         }
-        catch (Exception exception) when (exception is FormatException or System.Text.Json.JsonException or IOException)
+        catch (FormatException exception)
         {
-            GD.PushWarning($"Ignoring {path}: {exception.Message}");
-            return (null, "offline (llm.json is invalid)");
+            GD.PushWarning($"Ignoring {path ?? FileName}: {exception.Message}");
+            return new NetworkModel(null, "offline (llm.json is invalid)", false, loaded, null);
         }
 
         if (!options.IsConfigured)
         {
-            return (null, path is null ? "offline (no llm.json)" : "offline (llm.json names no model)");
+            // With no file at all, Campaign's way in is an OpenRouter key: say so, rather than "no model".
+            return path is null
+                ? new NetworkModel(null, "offline (no llm.json, no key)", true, options, null)
+                : new NetworkModel(null, "offline (llm.json names no model)", false, options, null);
+        }
+
+        var key = PlayerKeys.Resolve(options);
+        if (options.IsOpenRouter && key is null)
+        {
+            return new NetworkModel(null, "offline (no key)", true, options, null);
         }
 
         NetworkModelsCreated++;
-        return (new TimedChatModel(new OpenAiCompatibleChatModel(Http.Value, options)), $"{options.Model} at {options.BaseUrl}");
+        var description = $"{role} model {options.Model} at {options.BaseUrl}" + (key is null ? string.Empty : $", {key}");
+        return new NetworkModel(new TimedChatModel(new OpenAiCompatibleChatModel(Http.Value, options, key)), description, false, options, key);
+    }
+
+    private static LlmOptions? LoadOptions(out string? path)
+    {
+        path = FindConfig();
+        try
+        {
+            return LlmOptions.LoadFile(path);
+        }
+        catch (Exception exception) when (exception is FormatException or System.Text.Json.JsonException or IOException)
+        {
+            GD.PushWarning($"Ignoring {path ?? "the CONCESSIONAIRE_LLM_* settings"}: {exception.Message}");
+            return null;
+        }
     }
 
     private static string? FindConfig()
@@ -86,6 +134,13 @@ public static class AgentModels
         };
         return Array.Find(candidates, File.Exists);
     }
+
+    /// <summary>
+    /// A network model for one role, or null with the reason. <c>NoKey</c> is true when the way to fix it
+    /// is an OpenRouter key; <c>Options</c> are the role's (null when the file is invalid), and <c>Key</c>
+    /// the key the model sends, which prints masked.
+    /// </summary>
+    internal sealed record NetworkModel(IChatModel? Model, string Description, bool NoKey, LlmOptions? Options, ResolvedKey? Key);
 
     /// <summary>Logs how long each network model call takes.</summary>
     private sealed class TimedChatModel(IChatModel inner) : IChatModel

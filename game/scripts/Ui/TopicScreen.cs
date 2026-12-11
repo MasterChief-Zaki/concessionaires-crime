@@ -1,7 +1,9 @@
 using System;
 using System.Threading;
+using Concessionaire.Core.Localization;
 using Concessionaire.Core.Settings;
 using Concessionaire.Game.Core;
+using Concessionaire.Llm;
 using Godot;
 
 namespace Concessionaire.Game.Ui;
@@ -10,7 +12,9 @@ namespace Concessionaire.Game.Ui;
 /// Campaign's first screen, painted on the hall over the scrim like the main menu: a card
 /// asking what the player wants to learn and their investigator's name. Begin checks the
 /// model answers, starts the case generating in the background and goes into the prologue;
-/// if the model cannot be reached the card says so and stays. Back (or Esc, B, right-click)
+/// if the model cannot be reached the card says why (no key, no credit, a rate limit...) and stays.
+/// On free models with fewer free requests left today than a case needs, the first Begin only
+/// warns and the second goes ahead. Back (or Esc, B, right-click)
 /// returns to the menu. Mirrors for RTL locales.
 /// </summary>
 public partial class TopicScreen : Control
@@ -26,6 +30,7 @@ public partial class TopicScreen : Control
     private TopicCard _card = null!;
     private InputHints _hints = null!;
     private CancellationTokenSource? _check;
+    private bool _freeWarningShown;
 
     public static TopicScreen? Current { get; private set; }
 
@@ -135,13 +140,13 @@ public partial class TopicScreen : Control
         _card.SetBusy(true);
         _card.ShowStatus("ui.topic.checking", TopicCard.StatusKind.Working);
         var check = _check = new CancellationTokenSource();
-        bool ok;
+        ModelCheck result;
         bool cancelled;
         try
         {
-            var (healthy, detail) = await ModelHealth.CheckAsync(check.Token);
-            GD.Print($"[cases] model check: {(healthy ? "ok" : "failed")}, {detail}");
-            ok = healthy;
+            result = await ModelHealth.CheckAsync(check.Token);
+            GD.Print($"[cases] model check: {(result.Ok ? "ok" : "failed")}, {result.Detail}" +
+                (result.FreeRequestsLeft is { } left ? $", {left} free requests left today" : string.Empty));
         }
         catch (OperationCanceledException)
         {
@@ -165,11 +170,28 @@ public partial class TopicScreen : Control
             return;
         }
 
+        if (!result.Ok)
+        {
+            ShowFailure(result);
+            return;
+        }
+
+        if (result.FreeRequestsLeft is { } freeLeft && freeLeft < OpenRouterAccount.RequestsPerCase && !_freeWarningShown)
+        {
+            // A warning, not a refusal: the next Begin goes ahead.
+            _freeWarningShown = true;
+            var locale = SettingsService.Instance.CurrentLocale;
+            _card.SetBusy(false);
+            _card.ShowStatusText(Tr("ui.topic.free_requests_left").Replace("{0}", NumberFormat.Integer(freeLeft, locale), StringComparison.Ordinal), TopicCard.StatusKind.Working);
+            _card.FocusBegin();
+            return;
+        }
+
         bool started;
         var status = "ui.topic.model_unreachable";
         try
         {
-            started = ok && cases.StartCase(topic, name);
+            started = cases.StartCase(topic, name);
         }
         catch (Exception exception)
         {
@@ -187,6 +209,16 @@ public partial class TopicScreen : Control
 
         _card.SetBusy(false);
         _card.ShowStatus(status, TopicCard.StatusKind.Error);
+        _card.FocusBegin();
+    }
+
+    /// <summary>Why the check failed, in the player's language: the wait after a rate limit is in its digits.</summary>
+    private void ShowFailure(ModelCheck result)
+    {
+        var key = ModelFailureText.KeyFor(result.Kind, result.NoKey, result.FreeModels, result.RetryAfter);
+        var text = ModelFailureText.Format(Tr(key), result.RetryAfter, SettingsService.Instance.CurrentLocale);
+        _card.SetBusy(false);
+        _card.ShowStatusText(text, TopicCard.StatusKind.Error);
         _card.FocusBegin();
     }
 

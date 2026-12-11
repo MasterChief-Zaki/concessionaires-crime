@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using Concessionaire.Core.Localization;
 using Concessionaire.Core.Save;
 using Concessionaire.Core.Settings;
 using Concessionaire.Game.Core;
@@ -301,14 +302,13 @@ public partial class MainMenu : Control
             _choice.SetBusy(true);
             _choice.ShowStatus("ui.topic.checking", error: false);
             var check = _check = new CancellationTokenSource();
-            bool ok;
+            ModelCheck result;
             try
             {
-                var (healthy, detail) = unreachable
-                    ? (false, "test: the model is unreachable")
+                result = unreachable
+                    ? new ModelCheck(false, null, false, false, null, "test: the model is unreachable")
                     : await ModelHealth.CheckAsync(check.Token);
-                GD.Print($"[menu] model check for Continue: {(healthy ? "ok" : "failed")}, {detail}");
-                ok = healthy;
+                GD.Print($"[menu] model check for Continue: {(result.Ok ? "ok" : "failed")}, {result.Detail}");
             }
             catch (OperationCanceledException)
             {
@@ -331,9 +331,15 @@ public partial class MainMenu : Control
             }
 
             _choice.SetBusy(false);
-            if (!ok)
+            if (!result.Ok)
             {
-                _choice.ShowStatus("ui.campaign.model_unreachable", error: true);
+                // A failure the player can name and fix (no key, no credit...) says so; otherwise the general line.
+                var key = ModelFailureText.KeyFor(result.Kind, result.NoKey, result.FreeModels, result.RetryAfter);
+                _choice.ShowStatus(
+                    key == ModelFailureText.Unreachable
+                        ? "ui.campaign.model_unreachable"
+                        : ModelFailureText.Format(Tr(key), result.RetryAfter, SettingsService.Instance.CurrentLocale),
+                    error: true);
                 _choice.FocusFirst();
                 return;
             }

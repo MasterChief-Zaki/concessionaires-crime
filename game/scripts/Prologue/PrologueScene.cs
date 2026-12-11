@@ -9,6 +9,7 @@ using Concessionaire.Game.Audio;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Player;
 using Concessionaire.Game.Ui;
+using Concessionaire.Llm;
 using Godot;
 
 namespace Concessionaire.Game.Prologue;
@@ -108,7 +109,7 @@ public partial class PrologueScene : Node3D
             GD.PushError("The level has no PrologueStairGate; the stair is not blocked.");
         }
 
-        var (model, description) = AgentModels.Create();
+        var (model, description) = AgentModels.Create(LlmRole.Agents);
         GD.Print($"[agents] model: {description}");
         Session = new PrologueSession(
             content,

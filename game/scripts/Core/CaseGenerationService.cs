@@ -7,6 +7,7 @@ using Concessionaire.Core.Case;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Tutorial;
 using Concessionaire.Game.Prologue;
+using Concessionaire.Llm;
 using Godot;
 
 namespace Concessionaire.Game.Core;
@@ -60,6 +61,9 @@ public partial class CaseGenerationService : Node
     /// investigation never plays on it: it makes its own, with the interactive budget.
     /// </summary>
     public IChatModel? Model { get; private set; }
+
+    /// <summary>True when the case is being written on OpenRouter's free models only, so a rate limit is the free daily limit.</summary>
+    public bool UsesFreeModels { get; private set; }
 
     /// <summary>Where the finished case was saved, if it was.</summary>
     public string? SavedPath { get; private set; }
@@ -157,7 +161,7 @@ public partial class CaseGenerationService : Node
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(topic);
         ArgumentException.ThrowIfNullOrWhiteSpace(investigatorName);
-        var (model, description) = AgentModels.CreateNetwork(o => o with
+        var (model, description) = AgentModels.CreateNetwork(LlmRole.Generation, o => o with
         {
             MaxTokens = Math.Max(o.MaxTokens, GenerationTokens),
             Timeout = o.Timeout > GenerationTimeout ? o.Timeout : GenerationTimeout,
@@ -178,6 +182,7 @@ public partial class CaseGenerationService : Node
         var progress = new MainThreadProgress(stage => OnStage(job!, stage));
         job = new GenerationJob(ct => generator.GenerateAsync(request, template, progress, ct));
         Replace(job, model, debug: false);
+        UsesFreeModels = AgentModels.LoadOptions() is { IsOpenRouter: true } options && OpenRouterAccount.UsesOnlyFreeModels(options);
         job.Start();
         _reported = job.State;
         GD.Print($"[cases] generating a {request.Locale} case with {description}");
@@ -314,6 +319,7 @@ public partial class CaseGenerationService : Node
         SavedPath = null;
         CaseFile = null;
         HandedOff = false;
+        UsesFreeModels = false;
         _reported = job?.State ?? JobState.Idle;
     }
 
