@@ -48,7 +48,7 @@ SCULPT = [
     ((0.046, 0.004, -0.05), (-0.002, 0.001, 0.0), 0.014),
     ((0.045, 0.02, -0.095), (0.0015, 0.0, -0.0025), 0.016),
 ]
-IRIS = "4C3A2A"
+IRIS = "3E2E22"
 SCLERA_DULL = 0.4
 
 SKIN_SRC = "old_caucasian_female"
@@ -65,6 +65,8 @@ LASH_COL = "1A1412"
 
 HAIR_COLS = ("6E6A66", "A8A39D", "D6D2CC", "ECE9E4")
 HAIR_PAINT = "9C9893"
+# Silver hair over pale skin: a lighter tint on the scalp, or the hairline reads as a grey band.
+HAIR_PAINT_K = 0.55
 HAIR = dict(
     kind="updo",
     hairline=[(0.0, 0.42), (0.5, 0.40), (0.9, 0.33), (1.2, 0.2), (1.5, 0.1), (1.75, 0.02),
@@ -76,7 +78,7 @@ HAIR = dict(
     cap_shade=0.75,
     grey=dict(all=0.6),
     # Soft set waves swept back into a low chignon wound from strand groups, a few flyaways.
-    style=dict(clumps=210, wave_len=0.05, bun=(0.05, 0.038, 0.032), bun_groups=12, flyaways=26),
+    style=dict(clumps=175, wave_len=0.05, bun=(0.05, 0.038, 0.032), bun_groups=11, flyaways=24),
 )
 
 OUTFIT = dict(
