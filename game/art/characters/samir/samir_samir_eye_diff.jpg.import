@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b3lkc7cvg0kl7"
-path="res://.godot/imported/samir_samir_eye_diff.png-42aed5972380cfe6e9cdcdeefa0c10c9.ctex"
+uid="uid://cvppwhssyq284"
+path="res://.godot/imported/samir_samir_eye_diff.jpg-a4e082da695fa4b97f43b7d2dc9721be.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "666ce45783821b8ee22d8be573f0d63d"
+"md5": "1ae993ce23737bd929bed1f8d50ee758"
 }
 
 [deps]
 
-source_file="res://art/characters/samir/samir_samir_eye_diff.png"
-dest_files=["res://.godot/imported/samir_samir_eye_diff.png-42aed5972380cfe6e9cdcdeefa0c10c9.ctex"]
+source_file="res://art/characters/samir/samir_samir_eye_diff.jpg"
+dest_files=["res://.godot/imported/samir_samir_eye_diff.jpg-a4e082da695fa4b97f43b7d2dc9721be.ctex"]
 
 [params]
 
