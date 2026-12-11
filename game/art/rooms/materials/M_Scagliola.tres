@@ -8,11 +8,11 @@
 [resource]
 resource_name = "M_Scagliola"
 shader = ExtResource("1_shader")
-shader_parameter/tint = Color(0.940, 0.900, 0.800, 1)
+shader_parameter/tint = Color(0.780, 0.750, 0.700, 1)
 shader_parameter/albedo_tex = ExtResource("3_albedo")
 shader_parameter/normal_tex = ExtResource("4_normal")
 shader_parameter/normal_strength = 0.250
-shader_parameter/roughness = 0.600
+shader_parameter/roughness = 0.700
 shader_parameter/metallic = 0.000
 shader_parameter/specular = 0.300
 shader_parameter/uv_scale = Vector2(1.000, 1.000)

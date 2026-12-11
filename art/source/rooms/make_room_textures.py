@@ -285,7 +285,7 @@ def wall_damask() -> None:
     m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2)),
                    np.float32) / 255.0
     ghost = np.roll(np.roll(m, 3, axis=1), 2, axis=0)
-    ground = np.array([0.74, 0.65, 0.49])
+    ground = np.array([0.66, 0.56, 0.41])
     figure = np.array([0.88, 0.8, 0.63])
     shade = np.array([0.5, 0.4, 0.27])
     col = ground * (1 - m[..., None]) + figure * m[..., None]

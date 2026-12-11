@@ -9,7 +9,7 @@
 [resource]
 resource_name = "M_Mosaic"
 shader = ExtResource("1_shader")
-shader_parameter/tint = Color(0.740, 0.710, 0.640, 1)
+shader_parameter/tint = Color(0.660, 0.630, 0.570, 1)
 shader_parameter/albedo_tex = ExtResource("3_albedo")
 shader_parameter/normal_tex = ExtResource("4_normal")
 shader_parameter/normal_strength = 0.900
@@ -26,4 +26,4 @@ shader_parameter/sheen = 0.000
 shader_parameter/tesserae = 80.0
 shader_parameter/chips = 0.0120
 shader_parameter/grout_dirt = 0.900
-shader_parameter/polish_wear = 1.000
+shader_parameter/polish_wear = 0.500

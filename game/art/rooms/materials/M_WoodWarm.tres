@@ -8,7 +8,7 @@
 [resource]
 resource_name = "M_WoodWarm"
 shader = ExtResource("1_shader")
-shader_parameter/tint = Color(0.820, 0.720, 0.640, 1)
+shader_parameter/tint = Color(0.740, 0.670, 0.620, 1)
 shader_parameter/albedo_tex = ExtResource("3_albedo")
 shader_parameter/normal_tex = ExtResource("4_normal")
 shader_parameter/normal_strength = 0.600
