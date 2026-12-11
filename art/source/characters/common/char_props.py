@@ -271,7 +271,7 @@ def build_pearls(info, rows=2, r=0.0042):
             rr += r * 0.9 + 0.002 + k * 0.004
             dip = 0.008 * (k + 1) * max(0.0, math.cos(th)) ** 2
             p = Vector((c[0] + math.sin(th) * rr, c[1] - math.cos(th) * rr, z - dip))
-            _sphere(verts, faces, p, r * (1.0 if k == 0 else 0.92), 7, 4)
+            _sphere(verts, faces, p, r * (1.0 if k == 0 else 0.92), 6, 4)
     o = mesh_object(f"{info['name']}_Pearls", verts, faces, col=info["name"])
     o.data.materials.append(pearl)
     box_uv(o, 0.03)
