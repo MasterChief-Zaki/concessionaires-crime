@@ -573,11 +573,14 @@ public partial class InvestigationScene : Node3D
         _talk.Attach(Session!, NameOf);
         _board.Attach(Session!, NameOf);
         _accuse.Attach(Session!, NameOf);
-        if (SettingsService.Instance.CurrentLocale.IsRightToLeft)
-        {
-            _boardHint.LayoutDirection = Control.LayoutDirectionEnum.Rtl;
-        }
+        ApplyHintDirection();
     }
+
+    /// <summary>The board hint sits at the end corner: mirrored for Arabic, and back again for a Latin language.</summary>
+    private void ApplyHintDirection() =>
+        _boardHint.LayoutDirection = SettingsService.Instance.CurrentLocale.IsRightToLeft
+            ? Control.LayoutDirectionEnum.Rtl
+            : Control.LayoutDirectionEnum.Ltr;
 
     /// <summary>A person's name: text in the player's language for the tutorial, else a translation key.</summary>
     private string NameOf(string id) => _npcs.TryGetValue(id, out var npc) ? npc.DisplayName : InvestigationCast.NameKey(id);
@@ -739,9 +742,10 @@ public partial class InvestigationScene : Node3D
         }).CallDeferred();
     }
 
-    /// <summary>The player changed language in the pause card's options: the agents and the judge follow.</summary>
+    /// <summary>The player changed language in the pause card's options: the agents, the judge and the board hint follow.</summary>
     private void OnSettingsChanged(GameSettings settings)
     {
+        ApplyHintDirection();
         if (Session is { } session)
         {
             session.Locale = SettingsService.Instance.CurrentLocale.Code;
