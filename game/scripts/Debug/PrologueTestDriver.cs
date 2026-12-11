@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Concessionaire.Core.Case;
+using Concessionaire.Game.Characters;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Investigation;
 using Concessionaire.Game.Prologue;
@@ -244,6 +245,40 @@ public partial class PrologueTestDriver : Node
         director.BeatHeard += e => GD.Print($"[test-drive] heard {e.GroupId}/{e.Beat.LineId} ({e.HeardInGroup}/{e.RequiredInGroup}) at {scene.Now:0.0}s");
         director.GroupComplete += g => GD.Print($"[test-drive] group {g} complete at {scene.Now:0.0}s");
         director.AllComplete += () => GD.Print($"[test-drive] all heard, stair open at {scene.Now:0.0}s");
+
+        // Every line from someone with a face moves their mouth within half a second.
+        var actorLines = 0;
+        var mouthsMoved = 0;
+        var mouthsMissed = 0;
+        var pending = new List<(CharacterActor Actor, double Deadline, bool Moved)>();
+        director.LineSpoken += line =>
+        {
+            if (scene.Acting.Actor(line.SpeakerId) is { } actor && line.EndsAt - line.StartedAt > 0.6)
+            {
+                actorLines++;
+                pending.Add((actor, scene.Now + 0.5, false));
+            }
+        };
+        void CheckMouths()
+        {
+            for (var i = pending.Count - 1; i >= 0; i--)
+            {
+                var (actor, deadline, _) = pending[i];
+                if (actor.IsSpeaking && actor.MouthOpen > 0.02f)
+                {
+                    mouthsMoved++;
+                    pending.RemoveAt(i);
+                }
+                else if (scene.Now > deadline)
+                {
+                    GD.PushError($"[test-drive] {actor.CharacterId} did not move their mouth within 0.5 s of their line.");
+                    mouthsMissed++;
+                    pending.RemoveAt(i);
+                }
+            }
+        }
+
+        GetTree().ProcessFrame += CheckMouths;
         var map = await AddNavmesh(scene);
 
         await Seconds(2.0);
@@ -281,6 +316,14 @@ public partial class PrologueTestDriver : Node
                 await Seconds(0.5);
                 await Shot("03_progress");
             }
+        }
+
+        GetTree().ProcessFrame -= CheckMouths;
+        GD.Print($"[test-drive] {mouthsMoved} of {actorLines} lines from the party moved a mouth");
+        if (actorLines == 0 || mouthsMissed > 0)
+        {
+            GD.PushError("[test-drive] the party's lines did not move their mouths.");
+            return false;
         }
 
         if (!director.IsStairOpen)

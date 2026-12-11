@@ -495,10 +495,21 @@ public partial class InvestigationTestDriver : Node
             GD.Print($"[test-drive] {npcId} replied to a typed line");
         }
 
+        // Whoever has a face says it: the mouth moves, and they face the investigator.
+        if (_scene.Npcs[npcId].Actor is { } actor)
+        {
+            await WaitFor(() => actor.IsSpeaking && actor.MouthOpen > 0.02f, 1.0, $"{npcId} answered without moving their mouth");
+            GD.Print($"[test-drive] {npcId} speaks the answer");
+        }
+
         await Seconds(1.0);
         await Shot($"talk_{npcId}_answered");
         await KeyPresses.Send(this, "esc");
         await WaitFor(() => !_scene.PanelOpen, 5, $"Esc did not leave {npcId}");
+        if (_scene.Npcs[npcId].Actor is { } quiet)
+        {
+            await WaitFor(() => !quiet.IsSpeaking, 0.5, $"{npcId} kept talking after the conversation ended");
+        }
         Require(_scene.Pause is null && !GetTree().Paused, $"the Esc that left {npcId} also put the pause card up");
     }
 
