@@ -10,8 +10,9 @@ namespace Concessionaire.Core.Animation;
 /// Punctuation is a pause with the mouth shut, and the line ends shut.
 /// <para>
 /// Latin script counts vowel groups (a silent final e in English and French is not one). Arabic counts the short-vowel
-/// marks where the text is vocalised; unvocalised words are estimated from their long vowels and consonant clusters,
-/// one implied syllable for each pair of consonants that no long vowel carries.
+/// marks where the word is vocalised (marks on at least half its letters); other words are estimated from their long
+/// vowels and consonant clusters, one implied syllable for each pair of consonants that no long vowel carries. A run of
+/// digits, Western or Eastern Arabic, is said as a number: about 1.5 syllables a digit, 2 in Arabic.
 /// </para>
 /// Precomputed at 60 frames a second, so <see cref="At"/> never allocates.
 /// </summary>
@@ -81,6 +82,38 @@ public sealed class VisemeTrack : IMouthTrack
             wide += (target.Wide - wide) * ShapeRate;
             round += (target.Round - round) * ShapeRate;
             frames[f] = new MouthShape(Clean(open), Clean(wide), Clean(round));
+        }
+
+        frames[^1] = default;
+        return new VisemeTrack(frames, seconds);
+    }
+
+    /// <summary>Syllables a digit when a number is read out.</summary>
+    public const double DigitSyllables = 1.5;
+    public const double ArabicDigitSyllables = 2.0;
+
+    /// <summary>How long the mouth takes to close when a track is cut short.</summary>
+    public const double CutFade = 0.2;
+
+    /// <summary>
+    /// This track cut at <paramref name="seconds"/> (when shorter than it), keeping its pace: the mouth closes over the
+    /// last <see cref="CutFade"/> seconds instead of the line being squeezed into the time.
+    /// </summary>
+    public VisemeTrack Cut(double seconds)
+    {
+        if (!(seconds > 0) || seconds >= Seconds || _frames.Length == 0)
+        {
+            return seconds > 0 ? this : new VisemeTrack([], 0);
+        }
+
+        var count = Math.Min(_frames.Length, (int)Math.Ceiling(seconds * FrameRate));
+        var frames = new MouthShape[count];
+        Array.Copy(_frames, frames, count);
+        var fade = Math.Min(count, (int)(CutFade * FrameRate));
+        for (var f = count - fade; f < count; f++)
+        {
+            var k = (float)(count - 1 - f) / fade;
+            frames[f] = new MouthShape(frames[f].Open * k, frames[f].Wide * k, frames[f].Round * k);
         }
 
         frames[^1] = default;
@@ -217,7 +250,17 @@ public sealed class VisemeTrack : IMouthTrack
         while (i < text.Length)
         {
             var c = text[i];
-            if (IsWordChar(text, i))
+            if (char.IsDigit(c))
+            {
+                var start = i;
+                while (i < text.Length && char.IsDigit(text[i]))
+                {
+                    i++;
+                }
+
+                Digits(start, i, locale, segments);
+            }
+            else if (IsWordChar(text, i))
             {
                 var start = i;
                 while (i < text.Length && IsWordChar(text, i))
@@ -257,7 +300,7 @@ public sealed class VisemeTrack : IMouthTrack
     private static bool IsWordChar(string text, int i)
     {
         var c = text[i];
-        if (char.IsLetterOrDigit(c) || IsArabicMark(c) || c == 'ـ')
+        if (char.IsLetter(c) || IsArabicMark(c) || c == 'ـ')
         {
             return true;
         }
@@ -270,6 +313,20 @@ public sealed class VisemeTrack : IMouthTrack
 
     private static bool IsArabicLetter(char c) => c is >= 'ء' and <= 'ي';
 
+    /// <summary>A number read out: its digits share the syllables it takes to say.</summary>
+    private static void Digits(int start, int end, string locale, List<Segment> segments)
+    {
+        var digits = end - start;
+        var per = locale.StartsWith("ar", StringComparison.Ordinal) ? ArabicDigitSyllables : DigitSyllables;
+        var count = (int)Math.Ceiling(digits * per);
+        for (var s = 0; s < count; s++)
+        {
+            var from = start + (digits * s / count);
+            var to = start + (digits * (s + 1) / count);
+            segments.Add(new Segment(SegmentKind.Syllable, from, to, 1.0, Neutral, Onset: true, Coda: true));
+        }
+    }
+
     /// <summary>Cuts one word into syllables: each vowel nucleus takes the consonants before it, and one after it when two or more stand between.</summary>
     private static void Word(string text, int start, int end, string locale, List<Segment> segments)
     {
@@ -277,12 +334,17 @@ public sealed class VisemeTrack : IMouthTrack
         var sounds = new Sound[length];
         var shapes = new MouthShape[length];
         var arabic = false;
-        var vocalised = false;
+        var letters = 0;
+        var marks = 0;
         for (var k = start; k < end; k++)
         {
             arabic |= IsArabicLetter(text[k]);
-            vocalised |= text[k] is >= 'ً' and <= 'ِ' or 'ٰ';
+            letters += IsArabicLetter(text[k]) ? 1 : 0;
+            marks += IsArabicMark(text[k]) ? 1 : 0;
         }
+
+        // Vocalised only when the marks are written through the word: a lone fatha on a long word is a reading hint.
+        var vocalised = arabic && marks * 2 >= letters;
 
         if (arabic)
         {

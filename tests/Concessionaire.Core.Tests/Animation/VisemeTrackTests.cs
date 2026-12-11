@@ -66,7 +66,7 @@ public class VisemeTrackTests
     public void Visemes_estimate_unvocalised_Arabic_from_consonants()
     {
         // كتب (k-t-b) reads as about two syllables; كتاب (ki-taab) as two with a long vowel.
-        Assert.InRange(VisemeTrack.Syllables("كتب", "ar_EG"), 1, 3);
+        Assert.Equal(2, VisemeTrack.Syllables("كتب", "ar_EG"));
         Assert.Equal(2, VisemeTrack.Syllables("كتاب", "ar_EG"));
         var track = VisemeTrack.FromText("كل حاجة، يا شيري؟ تاني", "ar_EG", 3.0);
         Assert.True(Openings(track) >= 5, $"only {Openings(track)} openings");
@@ -127,6 +127,53 @@ public class VisemeTrackTests
         Assert.Equal(default, VisemeTrack.FromText(string.Empty, "en_GB", 2).At(1));
         Assert.Equal(default, VisemeTrack.FromText("...", "en_GB", 2).At(1));
         Assert.Equal(0.0, VisemeTrack.FromText("Hello", "en_GB", 0).Seconds);
+    }
+
+    [Fact]
+    public void Visemes_count_digits_as_spoken_numbers()
+    {
+        Assert.True(VisemeTrack.Syllables("1922", "en_GB") >= 4, $"{VisemeTrack.Syllables("1922", "en_GB")}");
+        Assert.True(VisemeTrack.Syllables("١٩٢٢", "ar_EG") >= 4, $"{VisemeTrack.Syllables("١٩٢٢", "ar_EG")}");
+        Assert.True(VisemeTrack.Syllables("1922", "ar_EG") > VisemeTrack.Syllables("1922", "en_GB"));
+        Assert.True(Openings(VisemeTrack.FromText("1922", "en_GB", 1.5)) >= 4);
+    }
+
+    [Fact]
+    public void Visemes_close_at_Arabic_punctuation()
+    {
+        const double Seconds = 3.0;
+        const string Text = "أيوه، طبعًا؟ كنت هنا";
+        var track = VisemeTrack.FromText(Text, "ar_EG", Seconds);
+        foreach (var mark in new[] { '،', '؟' })
+        {
+            var (start, end) = VisemeTrack.CharSpan(Text, "ar_EG", Text.IndexOf(mark, StringComparison.Ordinal), Seconds);
+            var closest = 1f;
+            for (var t = start; t <= end; t += 0.005)
+            {
+                closest = Math.Min(closest, track.At(t).Open);
+            }
+
+            Assert.True(closest < 0.15f, $"mouth stays at {closest:0.00} over {mark}");
+        }
+    }
+
+    [Fact]
+    public void Visemes_add_up_across_mixed_script()
+    {
+        var latin = VisemeTrack.Syllables("Mister Sabri", "ar_EG");
+        var arabic = VisemeTrack.Syllables("قال كتاب", "ar_EG");
+
+        Assert.Equal(latin + arabic, VisemeTrack.Syllables("Mister Sabri قال كتاب", "ar_EG"));
+        Assert.Equal(4, latin);
+    }
+
+    [Fact]
+    public void Visemes_treat_a_single_mark_as_unvocalised()
+    {
+        // One fatha on three letters is not a vocalised word: كَتب is estimated like كتب, not read as one syllable.
+        Assert.Equal(VisemeTrack.Syllables("كتب", "ar_EG"), VisemeTrack.Syllables("كَتب", "ar_EG"));
+        // Marks on most letters still count as written: مَدْرَسَة stays ma-dra-sa.
+        Assert.Equal(3, VisemeTrack.Syllables("مَدْرَسَة", "ar_EG"));
     }
 
     [Fact]
