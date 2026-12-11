@@ -10,12 +10,14 @@ Concessionaire's Crime is a first-person mystery in which you learn a topic by i
 | Look | Mouse | Right stick |
 | Examine a prop or talk to a person | E | X |
 | Evidence board (investigation) | Tab | Back |
+| Put the puzzle cards aside to look at the prop, and back | Tab | Y |
+| Put an examined prop down | Esc | B |
 | Pause card | Esc | Start |
 | Submit a puzzle answer, or go on from an accusation explanation | Ctrl+Enter | Start |
 
 There is no jump or sprint key. Nothing in the game moves or turns you: you always control where you go and where you look. Mouse sensitivity is set under Options.
 
-In the investigation, aim at a prop or a person within arm's reach and press the interact key. A prompt shows what it will do (Examine or Talk). Enter writes a new line in an answer box, so use Ctrl+Enter, or the pad's Start, to submit.
+In the investigation, aim at a prop or a person within arm's reach and press the interact key. A prompt shows what it will do (Examine or Talk). Enter writes a new line in an answer box, so use Ctrl+Enter, or the pad's Start, to submit. While a puzzle is open, Tab (Y on a gamepad) puts its cards aside instead of opening the board; the hint bar at the bottom shows "Look at it", then "Back to the puzzle".
 
 In menus:
 
@@ -37,19 +39,28 @@ The entries are Campaign, Tutorial, Options, Credits and Quit Game. Options hold
 Campaign starts the full case. It needs a language model (see [setup.md](https://github.com/MasterChief-Zaki/concessionaires-crime/blob/main/docs/setup.md)). The quickest way is an OpenRouter key: in Options, choose Connect with OpenRouter, or paste a key. With a key and no `llm.json`, the game uses a built-in budget model, which costs about $0.13 a case (an estimate, from the model's published prices). Free models are an option with limits. The Tutorial needs no key.
 
 - **Topic and name.** A screen asks "What do you want to learn?" and what your investigator is called. Type any topic, from a historical period to how a piece of technology works. Press Begin. The game first checks that the model answers. If it does not, the screen shows an error and suggests trying again: wait a moment, then press Begin again, or check your key in Options (or your `llm.json`). When the check passes, the game starts building your case in the background and moves on to the prologue.
-- **Prologue.** You are Nadia, a waitress at a rainy New Year's Eve party in Metwally's villa in Zamalek. Carry your tray through the grand hall and stand near groups of guests to overhear their conversations. There are four. A small card in the top corner counts the conversations you have fully overheard. Stay close and hear each one through. When you have heard them all, the stair opens, and you go up. At the head of the stair you reach the office door. A short cutscene follows, you discover three people dead, and the house is sealed. No one leaves before morning.
-- **Waiting card.** Your case is written while the prologue plays. If it is not ready when the prologue ends, a waiting card shows its progress. It has a Back button, which returns you to the menu. If the case could not be written, the card says so and Back is the way out.
+- **Prologue.** You are Nadia, a waitress at a rainy New Year's Eve party in Metwally's villa in Zamalek. Carry your tray through the grand hall and stand near the tables of guests to overhear their conversations. There are four. Each table has its own murmur, so you can find it by ear, and its lines show as subtitles while you are within earshot.
+  - A table waits for you. Until you come near, the guests only pass the time. When you arrive, they tell you what you have missed, in story order, so nothing is lost if you wander off.
+  - A line counts once you have heard about 80% of it. A short step away in the middle of a line is forgiven.
+  - Where two tables are in earshot, you hear the nearer one.
+  - The order card in the top corner stamps each line you hear. It counts the conversations you have heard through, with a pip for each that fills line by line and turns crimson when that conversation is complete.
+
+  When you have heard them all, the stair opens, and you go up. At the head of the stair you reach the office door. A short cutscene follows, you discover three people dead, and the house is sealed. No one leaves before morning.
+- **Waiting card.** Your case is written while the prologue plays. If it is not ready when the prologue ends, a waiting card shows its progress. It has a Back button, which returns you to the menu. If a model call fails in a way that can clear by itself (a server error, a dropped connection or a slow reply), the game tries it again on its own. If the case still could not be written, the card says so and offers Try again, which carries on from what was already written, as well as Back to menu.
 - Press Esc in the prologue to open the pause card. It has Resume and Back to menu. Back to menu abandons the run, because nothing is saved before the investigation.
+
+**Loading card.** When the game moves between chapters (the menu, the prologue and the investigation), a painted title card names the chapter while it loads, and fills its pips as the loading goes on.
 
 ### 3. The investigation
 
-You play the investigator you named, in first person, in the sealed villa.
+You play the investigator you named, in first person, in the sealed villa. The villa is lit by its lamps and the window light, and its rooms are finished in marble, brass, terrazzo and old plaster.
 
 **Saving.** The game saves your case as you play: when you find evidence, when an answer is judged, when you close a conversation or the evidence board, and every two minutes while you explore. A small "Saved" tag shows in the corner. Nothing is saved while you make your accusation, and the save is removed once the case is judged. Press Esc to open the pause card: Resume, Options (the same settings as the main menu) and Save and return to menu. If saving fails, the card says so and keeps your case, so you can resume and try again.
 
 **Continue.** When a saved case exists, Campaign and Tutorial each open a card with Continue and New case. Continue shows your investigator, the topic, how many puzzles you have solved and when the case was saved, then puts you back where you were. A Campaign case checks the model first. New case asks you to press it again, then replaces the saved case once the new one begins. If a save is damaged, comes from a newer version of the game, or points to a case file that is missing, the card says so and offers New case.
 
-- **Topic puzzles.** Puzzles are placed in rooms, easiest first. Examine a prop and a panel shows you something to read, or items to put in order or to pair up, and asks a question. You answer in your own words; there is no menu of choices and no fixed phrase to find. An AI evaluator judges the meaning of what you wrote. A correct answer gives you a piece of evidence.
+- **Examining a prop.** Aim at a clue prop and press E (X on a gamepad). The view moves in and frames the prop alone, then the puzzle cards slide in over it; press Enter or E, or click, to bring them in sooner. Press Tab (Y) to put the cards aside and look at the prop, and Tab again to bring them back; what you have typed is kept. Press Esc (B) to put the prop down, and the view returns exactly where you were standing and looking.
+- **Topic puzzles.** Puzzles are placed in rooms, easiest first. The cards show you something to read, or items to put in order or to pair up, and ask a question. You answer in your own words; there is no menu of choices and no fixed phrase to find. An AI evaluator judges the meaning of what you wrote. A correct answer gives you a piece of evidence.
 - **Hints and retries.** If your answer is close but incomplete, you get a hint and try again. If it shows a misunderstanding, a short in-world explanation follows and the puzzle comes back from another angle. There is no limit on tries. Each retry gives more direct help, but you always have to put the idea into your own words to move on. If the evaluator cannot be reached, the panel says so and you can try again.
 - **Witnesses.** Three scripted witnesses (Nawal, Fouad and Yassin) answer from a menu of questions. Their answers depend on what you have already found, and each carries one idea from your topic.
 - **Suspects.** Two suspects, Gamal and Samir, are driven by a language model. Talk to them freely, in your own language. One of them is the killer and will conceal it. Each case picks which one at random. They can help, mislead, or accuse each other.
@@ -73,7 +84,8 @@ Open Options and change Language to cycle between English, Egyptian Arabic and F
 
 ## Tips
 
-- Take your time in the prologue, and listen to every conversation to the end. The suspects also remember what was said at the party.
+- Take your time in the prologue, and listen to every conversation to the end. Follow the murmur to find a table. The suspects also remember what was said at the party.
+- Before you answer a puzzle, put the cards aside (Tab) and look at the prop.
 - Explore every room before you commit to an answer.
 - Write puzzle answers as you would explain the idea to a friend. Reciting a definition is not the aim; showing you understand it is.
 - A wrong answer costs nothing. Read the explanation, then try again.
