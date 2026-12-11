@@ -38,7 +38,7 @@ ui.topic.title,A new case,قضية جديدة,Une nouvelle affaire
 ui.topic.prompt,What do you want to learn?,عايز تتعلّم إيه؟,Que voulez-vous apprendre ?
 ui.topic.name,"Your name, investigator",اسمك يا حضرة المحقّق,"Votre nom, détective"
 ui.topic.begin,Begin,ابدأ,Commencer
-ui.topic.model_unreachable,"The language model cannot be reached. Check that it is running and that llm.json names it, then try again.","مش قادرين نوصل لنموذج اللغة. اتأكد إنه شغّال وإن ملف ⁨llm.json⁩ فيه اسمه، وبعدين جرّب تاني.","Impossible de joindre le modèle de langue. Vérifiez qu’il est lancé et que llm.json le désigne, puis réessayez."
+ui.topic.model_unreachable,"The language model did not answer. It may still be starting: wait a moment and press Begin again. If it keeps failing, check that it is running and that llm.json names it.","نموذج اللغة مارَدّش. ممكن يكون لسه بيشتغل: استنى شوية ودوس «ابدأ» تاني. ولو فضل مايرُدّش، اتأكد إنه شغّال وإن ملف ⁨llm.json⁩ فيه اسمه.","Le modèle de langue n’a pas répondu. Il démarre peut-être encore : patientez un instant, puis appuyez de nouveau sur Commencer. Si cela se reproduit, vérifiez qu’il est lancé et que llm.json le désigne."
 ui.topic.required,Fill in both lines to begin.,اكتب الاتنين علشان تبدأ.,Remplissez les deux lignes pour commencer.
 ui.topic.start_failed,"The case could not be started. Try again; if it keeps failing, check the game’s files.",ماقدرناش نبدأ القضية. جرّب تاني، ولو فضلت تقف اتأكد من ملفات اللعبة.,"L’affaire n’a pas pu commencer. Réessayez ; si cela se reproduit, vérifiez les fichiers du jeu."
 ui.topic.checking,Reaching the model…,بنتصل بالنموذج…,Connexion au modèle…

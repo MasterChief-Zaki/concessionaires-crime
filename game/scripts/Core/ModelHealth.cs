@@ -7,13 +7,15 @@ namespace Concessionaire.Game.Core;
 
 /// <summary>
 /// Checks the configured model answers before a case is started: one tiny completion with a
-/// 10 s timeout. There is no offline mode, so a missing <c>llm.json</c> fails the check too.
+/// 30 s timeout, so a local model still loading or a routed model's first reply has the time it
+/// needs. There is no offline mode, so a missing <c>llm.json</c> fails the check too.
 /// </summary>
 public static class ModelHealth
 {
-    public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+    public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
 
-    private const int ProbeTokens = 8;
+    /// <summary>Room for "OK" on any tokenizer, and for a model that opens with a token or two of its own.</summary>
+    private const int ProbeTokens = 16;
 
     /// <summary>
     /// True when the model answered. <c>Detail</c> says what was tried or why it failed, for the
