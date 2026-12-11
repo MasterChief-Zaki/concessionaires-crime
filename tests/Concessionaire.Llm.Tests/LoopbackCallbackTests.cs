@@ -91,6 +91,34 @@ public class LoopbackCallbackTests
         Assert.StartsWith("HTTP/1.1 200", response, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("GET /callback?code=abc&state=s1 HTTP/1.1", "abc")]
+    [InlineData("GET /callback?state=s1 HTTP/1.1", null)]
+    public async Task ABrowserThatResetsBeforeReadingStillDeliversTheOutcome(string requestLine, string? code)
+    {
+        await using var callback = LoopbackCallback.Start();
+        using var cancellation = new CancellationTokenSource(Limit);
+        var wait = callback.WaitForCodeAsync("s1", cancellation.Token);
+
+        using (var client = new TcpClient())
+        {
+            await client.ConnectAsync(IPAddress.Loopback, callback.CallbackUri.Port);
+            await client.GetStream().WriteAsync(Encoding.ASCII.GetBytes(requestLine + "\r\nHost: localhost\r\n\r\n"));
+            client.LingerState = new LingerOption(true, 0);
+        }
+
+        // Settled before the 10 s connection timeout, so the reset did not drop it.
+        var settled = wait.WaitAsync(TimeSpan.FromSeconds(3));
+        if (code is null)
+        {
+            Assert.Equal(ChatErrorKind.Unauthorized, (await Assert.ThrowsAsync<ChatModelException>(() => settled)).Kind);
+        }
+        else
+        {
+            Assert.Equal(code, await settled);
+        }
+    }
+
     [Fact]
     public async Task AnIdleConnectionDoesNotDelayTheCallback()
     {

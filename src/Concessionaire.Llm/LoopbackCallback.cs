@@ -197,7 +197,16 @@ public sealed class LoopbackCallback : IAsyncDisposable
                 return;
             }
 
-            await AnswerAsync(stream, "200 OK", Page, timeout.Token).ConfigureAwait(false);
+            // Answer first: settling cancels every connection, this one's write included.
+            try
+            {
+                await AnswerAsync(stream, "200 OK", Page, timeout.Token).ConfigureAwait(false);
+            }
+            catch (Exception exception) when (exception is IOException or SocketException or OperationCanceledException or ObjectDisposedException)
+            {
+                // The browser left before reading the page; the single-use code it brought still counts.
+            }
+
             if (denied)
             {
                 outcome.TrySetException(new ChatModelException(ChatErrorKind.Unauthorized, "OpenRouter sign-in was refused or cancelled in the browser."));
