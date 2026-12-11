@@ -201,6 +201,8 @@ try {
         Stop-Build "docs/how-to-play.md no longer contains '$HowToPlayLink'; update `$HowToPlayLink in this script."
     }
     $howToPlay = $howToPlay.Replace($HowToPlayLink, $HowToPlayLocal)
+    # The screenshots in docs/media are not shipped either: drop the lines that show them.
+    $howToPlay = [regex]::Replace($howToPlay, '(?m)(?:^[ \t]*\r?\n)?^[ \t]*(?:!\[[^\]]*\]\(media/[^)]+\)[ \t]*)+\r?\n', '')
     if ($howToPlay -match '\]\((?!https?://|#)[^)]+\)') {
         Stop-Build "HOW-TO-PLAY.md would ship a relative link that is not in the zip: $($Matches[0])."
     }
