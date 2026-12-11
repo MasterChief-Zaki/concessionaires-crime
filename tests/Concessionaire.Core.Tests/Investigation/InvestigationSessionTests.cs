@@ -235,6 +235,36 @@ public sealed class InvestigationSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task Debrief_carries_the_killers_confession_and_the_unsolved_ideas()
+    {
+        await Solve("slot2");
+        JudgeAccusation(sound: true);
+
+        var debrief = (await _session.AccuseAsync("gamal", "The evidence points to him.", CancellationToken.None)).Debrief!;
+
+        Assert.Equal("[PLACEHOLDER case.secret.gamal]", debrief.Confession);
+        Assert.Equal(["idea-1", "idea-3", "idea-4", "idea-5", "idea-6"], debrief.UnsolvedIdeas.Select(i => i.Id));
+        Assert.Equal(debrief.UnsolvedIdeaIds, debrief.UnsolvedIdeas.Select(i => i.Id));
+    }
+
+    [Fact]
+    public async Task Board_pins_found_evidence_and_strikes_out_what_is_cleared()
+    {
+        await Solve("slot1");
+        await Solve("slot4");
+
+        var board = _session.Board();
+
+        Assert.Equal(["gamal", "samir", null], board.Select(c => c.SuspectId));
+        Assert.Equal(["gamal", "samir"], _session.Suspects);
+        var accusing = Assert.Single(board[1].Cards);
+        Assert.Equal("gamal-1", accusing.Entry.EvidenceId);
+        Assert.True(accusing.Cleared);
+        Assert.Equal(1, accusing.SlotNumber);
+        Assert.Equal("gamal-4", Assert.Single(board[2].Cards).Entry.EvidenceId);
+    }
+
+    [Fact]
     public async Task Wrong_suspect_closes_the_case_wrongly()
     {
         JudgeAccusation(sound: true);

@@ -1,15 +1,13 @@
 using System;
-using Concessionaire.Game.Core;
 using Godot;
 
 namespace Concessionaire.Game.Player;
 
 /// <summary>
-/// First-person controller for Nadia, a waitress carrying a tray: WASD or the left stick to
-/// walk at a careful carrying pace, the mouse or the right stick to look, with the player's
-/// mouse sensitivity from Settings. The tray rides in front of the camera and sways gently
-/// with her steps and turns. Esc releases the mouse; a click captures it again. She moves
-/// only on the player's input: nothing in the game walks, steers or turns her.
+/// First-person controller for Nadia, a waitress carrying a tray: a <see cref="FirstPersonWalker"/>
+/// at a careful carrying pace. The tray rides in front of the camera and sways gently with her
+/// steps and turns. She moves only on the player's input: nothing in the game walks, steers or
+/// turns her.
 /// <para>
 /// Her first-person arms play FP_Idle and FP_Walk by her walking speed, lean into FP_Listen
 /// while <see cref="Listening"/>, and fire FP_TrayWobble when she stops or turns sharply.
@@ -20,7 +18,7 @@ namespace Concessionaire.Game.Player;
 /// lets the discovery cut-scene take the tray and, for that moment only, the camera.
 /// </para>
 /// </summary>
-public partial class NadiaController : CharacterBody3D
+public partial class NadiaController : FirstPersonWalker
 {
     /// <summary>
     /// Nadia's first-person arms with the serving tray. When this scene exists it replaces the
@@ -31,17 +29,9 @@ public partial class NadiaController : CharacterBody3D
     /// <summary>Collision layer of the prologue stair gate (layer 2), which blocks her until it opens.</summary>
     public const uint GateLayer = 1u << 1;
 
-    private const float WalkSpeed = 1.9f;
-    private const float Acceleration = 7f;
-    private const float EyeHeight = 1.58f;
-    private const float MouseRadiansPerPixel = 0.0022f;
-    private const float StickRadiansPerSecond = 2.4f;
-    private const float MaxPitch = 1.25f;
-    private const float Gravity = 9.8f;
+    private const float CarryingSpeed = 1.9f;
     private const float WobbleDeceleration = 2.2f;
 
-    private Node3D _head = null!;
-    private Camera3D _camera = null!;
     private Node3D _trayRig = null!;
     private Vector3 _trayRest;
     private Vector3 _trayRestRotation;
@@ -51,13 +41,7 @@ public partial class NadiaController : CharacterBody3D
     private Vector2 _lookVelocity;
     private Vector2 _swayLook;
     private float _stepPhase;
-    private float _pitch;
     private bool _trayDropped;
-
-    /// <summary>When false she stands still and ignores input (cut-scenes, the end card).</summary>
-    public bool InputEnabled { get; set; } = true;
-
-    public Camera3D Camera => _camera;
 
     /// <summary>Whether she is listening in on a conversation; her arms settle into the listening pose.</summary>
     public bool Listening { get; set; }
@@ -65,81 +49,18 @@ public partial class NadiaController : CharacterBody3D
     /// <summary>The tray she carries: the serving tray in her hands, or the placeholder salver.</summary>
     public Node3D Tray => _trayRig.FindChild("ServingTray", recursive: true, owned: false) as Node3D ?? _trayRig;
 
+    protected override float WalkSpeed => CarryingSpeed;
+
     public override void _Ready()
     {
         CollisionMask |= GateLayer;
-        FloorMaxAngle = Mathf.DegToRad(50f);
-        FloorSnapLength = 0.4f;
-
-        AddChild(new CollisionShape3D
-        {
-            Name = "Body",
-            Shape = new CapsuleShape3D { Radius = 0.28f, Height = 1.7f },
-            Position = new Vector3(0, 0.85f, 0),
-        });
-
-        _head = new Node3D { Name = "Head", Position = new Vector3(0, EyeHeight, 0) };
-        AddChild(_head);
-        _camera = new Camera3D { Name = "Camera", Current = true, Fov = 72f, Near = 0.05f };
-        _head.AddChild(_camera);
+        base._Ready();
 
         _trayRig = LoadFirstPersonRig();
-        _camera.AddChild(_trayRig);
+        Camera.AddChild(_trayRig);
         _trayRest = _trayRig.Position;
         _trayRestRotation = _trayRig.Rotation;
         _arms = _trayRig.GetNodeOrNull<AnimationTree>("AnimationTree");
-
-        Input.MouseMode = Input.MouseModeEnum.Captured;
-    }
-
-    public override void _ExitTree() => Input.MouseMode = Input.MouseModeEnum.Visible;
-
-    public override void _UnhandledInput(InputEvent @event)
-    {
-        if (!InputEnabled)
-        {
-            return;
-        }
-
-        if (@event is InputEventMouseMotion motion && Input.MouseMode == Input.MouseModeEnum.Captured)
-        {
-            var scale = MouseRadiansPerPixel * Sensitivity;
-            Look(-motion.ScreenRelative.X * scale, -motion.ScreenRelative.Y * scale);
-        }
-        else if (@event.IsActionPressed("ui_cancel"))
-        {
-            Input.MouseMode = Input.MouseModeEnum.Visible;
-        }
-        else if (@event is InputEventMouseButton { Pressed: true } && Input.MouseMode != Input.MouseModeEnum.Captured)
-        {
-            Input.MouseMode = Input.MouseModeEnum.Captured;
-        }
-    }
-
-    public override void _PhysicsProcess(double delta)
-    {
-        var dt = (float)delta;
-        var wish = ReadMove();
-        if (InputEnabled)
-        {
-            var stick = Input.GetVector("look_left", "look_right", "look_up", "look_down");
-            if (stick != Vector2.Zero)
-            {
-                var speed = StickRadiansPerSecond * Sensitivity * dt;
-                Look(-stick.X * speed, -stick.Y * speed);
-            }
-        }
-
-        var velocity = Velocity;
-        var horizontal = new Vector3(velocity.X, 0, velocity.Z).Lerp(wish * WalkSpeed, 1f - Mathf.Exp(-Acceleration * dt));
-        velocity.X = horizontal.X;
-        velocity.Z = horizontal.Z;
-        velocity.Y = IsOnFloor() ? 0f : velocity.Y - Gravity * dt;
-        Velocity = velocity;
-        MoveAndSlide();
-
-        Sway(dt, horizontal.Length() / WalkSpeed);
-        Animate(dt, horizontal.Length());
     }
 
     /// <summary>
@@ -164,8 +85,6 @@ public partial class NadiaController : CharacterBody3D
 
         return tray;
     }
-
-    private static float Sensitivity => SettingsService.Instance.Current.MouseSensitivity;
 
     private static Node3D LoadFirstPersonRig()
     {
@@ -217,27 +136,13 @@ public partial class NadiaController : CharacterBody3D
         return rig;
     }
 
-    private Vector3 ReadMove()
+    protected override void Moved(float dt, float speed)
     {
-        if (!InputEnabled)
-        {
-            return Vector3.Zero;
-        }
-
-        var input = Input.GetVector("move_left", "move_right", "move_forward", "move_back");
-        var basis = GlobalTransform.Basis;
-        var wish = (basis.X * input.X) + (basis.Z * input.Y);
-        wish.Y = 0;
-        return wish.LengthSquared() > 1f ? wish.Normalized() : wish;
+        Sway(dt, speed / WalkSpeed);
+        Animate(dt, speed);
     }
 
-    private void Look(float yaw, float pitch)
-    {
-        RotateY(yaw);
-        _pitch = Mathf.Clamp(_pitch + pitch, -MaxPitch, MaxPitch);
-        _head.Rotation = new Vector3(_pitch, 0, 0);
-        _lookVelocity += new Vector2(yaw, pitch);
-    }
+    protected override void Looked(float yaw, float pitch) => _lookVelocity += new Vector2(yaw, pitch);
 
     /// <summary>The tray lags a little behind turns and bobs with her steps.</summary>
     private void Sway(float dt, float walk)

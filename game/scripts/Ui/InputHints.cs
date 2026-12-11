@@ -24,14 +24,7 @@ public partial class InputHints : HBoxContainer
 
     public override void _Input(InputEvent @event)
     {
-        var pad = @event switch
-        {
-            InputEventJoypadButton => true,
-            InputEventJoypadMotion m => Mathf.Abs(m.AxisValue) > 0.4f || _gamepad,
-            InputEventKey or InputEventMouseButton => false,
-            InputEventMouseMotion mm => !(mm.Relative.LengthSquared() > 4f) && _gamepad,
-            _ => _gamepad,
-        };
+        var pad = InputDevice.IsPad(@event, _gamepad);
         if (pad != _gamepad)
         {
             _gamepad = pad;

@@ -4,8 +4,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using Concessionaire.Core.Case;
 using Concessionaire.Game.Core;
+using Concessionaire.Game.Investigation;
 using Concessionaire.Game.Prologue;
-using Concessionaire.Game.Ui;
 using Godot;
 
 namespace Concessionaire.Game.Debug;
@@ -194,14 +194,14 @@ public partial class PrologueTestDriver : Node
         cases.DebugRelease();
         if (releasesInto == "the hand-off")
         {
-            if (!await WaitFor(() => GetTree().CurrentScene?.SceneFilePath == MainMenu.PlaceholderScene, 15, "the hand-off did not reach the investigation's stand-in"))
+            if (!await WaitFor(() => InvestigationScene.Current is { Session: not null }, 20, "the hand-off did not open the investigation"))
             {
                 return false;
             }
 
             await Seconds(2.0);
             await Shot("13_handoff");
-            GD.Print("[test-drive] handed on to the investigation's stand-in");
+            GD.Print("[test-drive] handed on to the investigation");
             return true;
         }
 

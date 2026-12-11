@@ -9,7 +9,7 @@ namespace Concessionaire.Game.Prologue;
 /// The prologue's hand-off to the investigation, decided by the case being written in the
 /// background (<see cref="CaseHandoff"/>):
 /// <list type="bullet">
-/// <item>Ready: straight on to <see cref="InvestigationScene"/>. Until that scene exists, the
+/// <item>Ready: straight on to <see cref="InvestigationScene"/>. Should that scene be missing, the
 /// chapter placeholder card stands in for it and returns to the menu.</item>
 /// <item>Still being written: "Preparing the case…" with the current stage on a row of pips; it
 /// goes on by itself the moment the case is ready. A slow model can take minutes, so Back to
@@ -20,7 +20,7 @@ namespace Concessionaire.Game.Prologue;
 /// </summary>
 public partial class CaseWaitCard : Control
 {
-    /// <summary>SWAP POINT (Task 10): the investigation. The hand-off tolerates it being missing.</summary>
+    /// <summary>The investigation (<c>Investigation.InvestigationScene</c>). The hand-off tolerates it being missing.</summary>
     public const string InvestigationScene = "res://scenes/investigation/investigation.tscn";
 
     public const string MenuScene = "res://scenes/main_menu.tscn";

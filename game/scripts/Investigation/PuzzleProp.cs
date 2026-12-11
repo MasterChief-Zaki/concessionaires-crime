@@ -1,0 +1,106 @@
+using Concessionaire.Core.Case;
+using Concessionaire.Core.Investigation;
+using Godot;
+
+namespace Concessionaire.Game.Investigation;
+
+/// <summary>
+/// The object that holds a puzzle, set on its slot marker: a prop from the kit chosen by the
+/// puzzle's type (<see cref="PuzzleProps"/>), facing the way the marker faces. Once the physics
+/// space is up it settles onto the surface under the marker (a table, a sideboard, the
+/// floor), so markers need only be placed roughly above where it rests.
+/// </summary>
+public partial class PuzzleProp : Interactable
+{
+    /// <summary>How far above the marker the settling ray starts, and how far down it looks.</summary>
+    private const float SettleFrom = 0.35f;
+    private const float SettleDepth = 2.5f;
+
+    /// <summary>The key light: just above and in front of the prop (the kit's props face +Z), short and soft.</summary>
+    private const float KeyHeight = 0.35f;
+    private const float KeyForward = 0.3f;
+    private const float KeyEnergy = 0.6f;
+    private const float KeyRange = 1.3f;
+
+    private int _waitFrames = 2;
+
+    public PuzzleProp(string slotId, PuzzleType type)
+    {
+        SlotId = slotId;
+        Type = type;
+        Name = "Puzzle_" + slotId;
+    }
+
+    public PuzzleProp()
+        : this("slot", PuzzleType.Document)
+    {
+    }
+
+    public string SlotId { get; }
+
+    public PuzzleType Type { get; }
+
+    public override string VerbKey => "ui.interact.examine";
+
+    /// <summary>The prop shown (the kit's scene, or a plain stand-in if it is missing).</summary>
+    public Node3D Model { get; private set; } = null!;
+
+    public override void _Ready()
+    {
+        var path = PuzzleProps.Scene(Type);
+        if (ResourceLoader.Load<PackedScene>(path) is { } scene)
+        {
+            Model = scene.Instantiate<Node3D>();
+        }
+        else
+        {
+            GD.PushWarning($"[investigation] {SlotId}: the prop {path} did not load; showing a plain box.");
+            Model = new MeshInstance3D
+            {
+                Mesh = new BoxMesh { Size = new Vector3(0.25f, 0.06f, 0.33f) },
+                Position = new Vector3(0, 0.03f, 0),
+            };
+        }
+
+        Model.Name = "Model";
+        AddChild(Model);
+        AddReach(Bounds(this), 0.12f);
+
+        // A faint warm key, so the prop reads in a dim room without looking spot-lit.
+        var top = Bounds(this).End.Y;
+        AddChild(new OmniLight3D
+        {
+            Name = "Key",
+            Position = new Vector3(0, top + KeyHeight, KeyForward),
+            LightColor = new Color(1f, 0.78f, 0.55f),
+            LightEnergy = KeyEnergy,
+            OmniRange = KeyRange,
+            OmniAttenuation = 1.6f,
+            ShadowEnabled = false,
+            LightSpecular = 0.2f,
+        });
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        // The house's bodies reach the physics space's broadphase only after a step or two.
+        if (--_waitFrames > 0)
+        {
+            return;
+        }
+
+        SetPhysicsProcess(false);
+        var from = GlobalPosition + (Vector3.Up * SettleFrom);
+        var query = PhysicsRayQueryParameters3D.Create(from, from + (Vector3.Down * SettleDepth), WorldLayer);
+        query.Exclude = Bodies(this);
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
+        if (hit.Count > 0)
+        {
+            GlobalPosition = hit["position"].AsVector3();
+        }
+        else
+        {
+            GD.PushWarning($"[investigation] {SlotId}: nothing under its marker to rest on.");
+        }
+    }
+}
