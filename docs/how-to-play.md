@@ -39,11 +39,15 @@ Campaign starts the full case. It needs a language model (see [setup.md](setup.m
 - **Topic and name.** A screen asks "What do you want to learn?" and what your investigator is called. Type any topic, from a historical period to how a piece of technology works. Press Begin. The game first checks that the model answers. If it does not, the screen shows an error and suggests trying again: wait a moment, then press Begin again, or check your `llm.json`. When the check passes, the game starts building your case in the background and moves on to the prologue.
 - **Prologue.** You are Nadia, a waitress at a rainy New Year's Eve party in Metwally's villa in Zamalek. Carry your tray through the grand hall and stand near groups of guests to overhear their conversations. There are four. A small card in the top corner counts the conversations you have fully overheard. Stay close and hear each one through. When you have heard them all, the stair opens, and you go up. At the head of the stair you reach the office door. A short cutscene follows, you discover three people dead, and the house is sealed. No one leaves before morning.
 - **Waiting card.** Your case is written while the prologue plays. If it is not ready when the prologue ends, a waiting card shows its progress. It has a Back button, which returns you to the menu. If the case could not be written, the card says so and Back is the way out.
-- Press Esc in the prologue or the investigation to open the pause card. It has Resume and Back to menu. Back to menu abandons the run.
+- Press Esc in the prologue to open the pause card. It has Resume and Back to menu. Back to menu abandons the run, because nothing is saved before the investigation.
 
 ### 3. The investigation
 
 You play the investigator you named, in first person, in the sealed villa.
+
+**Saving.** The game saves your case as you play: when you find evidence, when an answer is judged, when you close a conversation or the evidence board, and every two minutes while you explore. A small "Saved" tag shows in the corner. Nothing is saved while you make your accusation, and the save is removed once the case is judged. Press Esc to open the pause card: Resume, Options (the same settings as the main menu) and Save and return to menu. If saving fails, the card says so and keeps your case, so you can resume and try again.
+
+**Continue.** When a saved case exists, Campaign and Tutorial each open a card with Continue and New case. Continue shows your investigator, the topic, how many puzzles you have solved and when the case was saved, then puts you back where you were. A Campaign case checks the model first. New case asks you to press it again, then replaces the saved case once the new one begins. If a save is damaged, comes from a newer version of the game, or points to a case file that is missing, the card says so and offers New case.
 
 - **Topic puzzles.** Puzzles are placed in rooms, easiest first. Examine a prop and a panel shows you something to read, or items to put in order or to pair up, and asks a question. You answer in your own words; there is no menu of choices and no fixed phrase to find. An AI evaluator judges the meaning of what you wrote. A correct answer gives you a piece of evidence.
 - **Hints and retries.** If your answer is close but incomplete, you get a hint and try again. If it shows a misunderstanding, a short in-world explanation follows and the puzzle comes back from another angle. There is no limit on tries. Each retry gives more direct help, but you always have to put the idea into your own words to move on. If the evaluator cannot be reached, the panel says so and you can try again.
@@ -83,5 +87,4 @@ These are not built yet:
 
 - voice acting;
 - talking animation and lip movement for the characters;
-- the investigator's first-person arms;
-- autosave and Continue.
+- the investigator's first-person arms.
