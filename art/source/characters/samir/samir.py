@@ -114,3 +114,6 @@ POSE = dict(
                   Right=dict(wrist="thighR", palm=(0, 0.1, -1), fingers=(0.25, -1, -0.25), hand="relaxed",
                              pole=(-0.5, 0.3, 0.75)))),
 )
+
+# Theatrical: big open gestures, the head thrown into them.
+ACTING = dict(amp=1.25, head=1.2)

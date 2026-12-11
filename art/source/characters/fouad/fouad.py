@@ -116,3 +116,6 @@ POSE = dict(
                   Right=dict(wrist=("chest", -0.08, -0.28, -0.12), palm=(0.4, 0.3, 0.85), fingers=(0.1, -0.5, 0.85),
                              hand="cigarette", pole=(-0.5, 0.3, 0.75)))),
 )
+
+# Nervous: small, quick gestures kept close to the body.
+ACTING = dict(amp=0.7, head=1.1)

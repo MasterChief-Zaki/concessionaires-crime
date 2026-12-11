@@ -10,8 +10,9 @@ namespace Concessionaire.Game.Dev;
 /// frames a camera, for use with the screenshot runner:
 /// <c>godot --path game -- --scene=res://scenes/dev/npc_preview.tscn --shot=PATH --npcs=yassin --view=tq --pose=stand</c>.
 /// <c>--npcs</c> is a comma list of ids (<c>nadia</c> included; default: all five), <c>--view</c> is
-/// front, side, back, tq, face or lineup (a prop id such as <c>nawal/earring_single</c> gets a close-up), <c>--pose</c> stand or seat, <c>--env</c> studio or villa
-/// (the grand hall's own lights; <c>--spot=x,z</c> moves the group), <c>--time</c> the second of the idle to hold.
+/// front, side, back, tq, face, mouth or lineup (a prop id such as <c>nawal/earring_single</c> gets a close-up), <c>--pose</c> stand or seat, <c>--env</c> studio or villa
+/// (the grand hall's own lights; <c>--spot=x,z</c> moves the group), <c>--time</c> the second of the idle to hold, and
+/// <c>--anim</c> another clip to hold instead (<c>Talk_A</c>, <c>Talk_Seated_A</c>, <c>Idle_Stand_LookAway</c>...).
 /// </summary>
 public partial class NpcPreview : Node3D
 {
@@ -28,6 +29,7 @@ public partial class NpcPreview : Node3D
         var seated = args.GetValueOrDefault("pose", "stand") == "seat";
         var villa = args.GetValueOrDefault("env", "studio") == "villa";
         var time = double.TryParse(args.GetValueOrDefault("time", "1.0"), CultureInfo.InvariantCulture, out var t) ? t : 1.0;
+        var anim = args.GetValueOrDefault("anim", string.Empty);
 
         var origin = Vector3.Zero;
         if (villa)
@@ -82,7 +84,7 @@ public partial class NpcPreview : Node3D
                 AddChair(origin + new Vector3(x, 0, 0));
             }
 
-            Hold(npc, seated ? "Idle_Seated" : "Idle_Stand", time);
+            Hold(npc, anim.Length > 0 ? anim : seated ? "Idle_Seated" : "Idle_Stand", time);
             tallest = Mathf.Max(tallest, id switch { "yassin" => 1.8f, "gamal" => 1.78f, "samir" => 1.72f, "fouad" => 1.66f, _ => 1.62f });
         }
 
@@ -131,6 +133,11 @@ public partial class NpcPreview : Node3D
                 target = origin + new Vector3(0, (seated ? 1.12f : height) - 0.13f, 0);
                 eye = target + new Vector3(0.18f, 0.02f, 0.62f);
                 cam.Fov = 30;
+                break;
+            case "mouth":
+                target = origin + new Vector3(0, (seated ? 1.12f : height) - 0.2f, 0);
+                eye = target + new Vector3(0.08f, 0.02f, 0.5f);
+                cam.Fov = 24;
                 break;
             case "lineup":
                 eye = target + new Vector3(0, 0.15f, 2.2f + (count * 0.62f));
