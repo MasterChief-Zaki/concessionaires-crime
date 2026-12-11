@@ -10,7 +10,7 @@ namespace Concessionaire.Game.Investigation;
 
 /// <summary>
 /// Talking to someone in the house, on a card at the reading start with the person left in view
-/// beside it: their name on the crimson band, then what has been said (each speaker's name over
+/// beside it (the card and its shadow keep to the first 40% of the width, so the face stays clear): their name on the crimson band, then what has been said (each speaker's name over
 /// their words), and below it the way to speak:
 /// <list type="bullet">
 /// <item>A witness (a static NPC) is asked from their menu: one painted button per question
@@ -32,8 +32,11 @@ public partial class ConversationPanel : Control
     /// <summary>How long an addressed agent may sit idle, with nothing pending, before its reply is given up.</summary>
     private const double IdleGrace = 1.5;
 
-    private const float SideMargin = 150f;
-    private const float CardWidth = 860f;
+    private const float SideMargin = 64f;
+    private const float CardWidth = 700f;
+
+    /// <summary>Where the shadow behind the card has faded out, as a share of the width: short of the speaker's face.</summary>
+    private const float ScrimReach = 0.42f;
     private const float CardHeight = 900f;
 
     private readonly Dictionary<string, ConversationTranscript> _transcripts = new(StringComparer.Ordinal);
@@ -60,6 +63,9 @@ public partial class ConversationPanel : Control
     /// <summary>The conversation was left.</summary>
     public event Action? Closed;
 
+    /// <summary>The card's rectangle on screen, for checks that the speaker's face stays clear of it.</summary>
+    public Rect2 CardRect => _card.GetGlobalRect();
+
     /// <summary>Who the player is talking to, or null when the panel is closed.</summary>
     public string? OpenNpc => _open ? _npcId : null;
 
@@ -70,7 +76,7 @@ public partial class ConversationPanel : Control
         LayoutDirection = LayoutDirectionEnum.Ltr;
         Visible = false;
 
-        _scrim = new Scrim { Name = "Scrim" };
+        _scrim = new Scrim { Name = "Scrim", Reach = ScrimReach };
         AddChild(_scrim);
 
         _card = new PaperCard { Name = "Card", CustomMinimumSize = new Vector2(CardWidth, CardHeight) };
