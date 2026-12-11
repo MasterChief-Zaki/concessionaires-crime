@@ -18,10 +18,10 @@ public static class PanelKit
         return box;
     }
 
-    /// <summary>A scroll column whose bar is a thin ink rule, as a ruled card would carry.</summary>
-    public static ScrollContainer InkScroll()
+    /// <summary>A scroll column whose bar is a thin ink rule, as a ruled card would carry; keys and pads scroll it too.</summary>
+    public static KeyScroll InkScroll()
     {
-        var scroll = new ScrollContainer
+        var scroll = new KeyScroll
         {
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
             SizeFlagsVertical = Control.SizeFlags.ExpandFill,
@@ -58,6 +58,52 @@ public static class PanelKit
         ThemeTypeVariation = "SectionLabel",
         MouseFilter = Control.MouseFilterEnum.Ignore,
     };
+
+    /// <summary>
+    /// Laid over a scroll column's box: the column's focus cue, and, if <paramref name="fade"/> is a
+    /// colour, the column thinning into it at top and foot so a line running on reads as more to scroll to.
+    /// </summary>
+    public static Control Overlay(KeyScroll scroll, Color? fade, float top, float foot)
+    {
+        var holder = new Control { Name = "Overlay", MouseFilter = Control.MouseFilterEnum.Ignore };
+        if (fade is { } colour)
+        {
+            holder.AddChild(Fade(colour, top, atTop: true));
+            holder.AddChild(Fade(colour, foot, atTop: false));
+        }
+
+        scroll.PlaceCue(holder);
+        return holder;
+    }
+
+    private static TextureRect Fade(Color colour, float height, bool atTop)
+    {
+        var fade = new TextureRect
+        {
+            Name = atTop ? "FadeTop" : "FadeFoot",
+            Texture = new GradientTexture2D
+            {
+                Width = 4,
+                Height = 64,
+                FillFrom = new Vector2(0, 0),
+                FillTo = new Vector2(0, 1),
+                Gradient = new Gradient
+                {
+                    Offsets = [0f, 1f],
+                    Colors = atTop ? [colour, colour with { A = 0f }] : [colour with { A = 0f }, colour],
+                },
+            },
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.Scale,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+        fade.AnchorLeft = 0;
+        fade.AnchorRight = 1;
+        fade.AnchorTop = fade.AnchorBottom = atTop ? 0 : 1;
+        fade.OffsetTop = atTop ? 0 : -height;
+        fade.OffsetBottom = atTop ? height : 0;
+        return fade;
+    }
 
     /// <summary>The panels' dim over the house: lamp-black at 78%.</summary>
     public static ColorRect Dim()

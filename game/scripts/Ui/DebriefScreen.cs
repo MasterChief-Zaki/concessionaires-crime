@@ -31,7 +31,9 @@ public sealed record DebriefView(
 /// marked where the player never found it, and the killer's confession) and the topic recap (each
 /// idea's title and explanation in the order found, then the ones left unsolved, marked). It is
 /// final: the only way on is Back to menu. Mirrors for Arabic.
-/// <para>Debug builds: <c>--debrief-scroll</c> scrolls both cards to their ends, for captures.</para>
+/// <para>Keys and pads: left and right move between the two cards and Back to menu; up and down
+/// (or the right stick) scroll the card in focus, which is ruled in crimson.</para>
+/// <para>Debug builds: <c>--debrief-keys=right,down,down</c> presses those keys once the screen is up, for captures.</para>
 /// </summary>
 public partial class DebriefScreen : Control
 {
@@ -47,6 +49,7 @@ public partial class DebriefScreen : Control
 
     private const float Side = 116f;
     private const float FadeHeight = 56f;
+    private const float TopFadeHeight = 26f;
     private const float TruthWidth = 900f;
     private const float LearnedWidth = 760f;
 
@@ -55,8 +58,8 @@ public partial class DebriefScreen : Control
     private static readonly Vector3 ShotAt = new(-1.0f, 2.0f, -2.5f);
 
     private MenuItemButton _back = null!;
-    private ScrollContainer _truthScroll = null!;
-    private ScrollContainer _learnedScroll = null!;
+    private KeyScroll _truthScroll = null!;
+    private KeyScroll _learnedScroll = null!;
     private bool _leaving;
 
     /// <summary>The debrief to show next; the screen takes it when it opens.</summary>
@@ -108,6 +111,7 @@ public partial class DebriefScreen : Control
         _back = new MenuItemButton("ui.case.back_to_menu");
         _back.Pressed += BackToMenu;
         buttonRow.AddChild(_back);
+        LinkFocus(rtl);
 
         Modulate = new Color(1, 1, 1, 0);
         var appear = CreateTween();
@@ -118,15 +122,35 @@ public partial class DebriefScreen : Control
         Callable.From(() => _back.GrabFocus()).CallDeferred();
         GD.Print($"[debrief] {(view.Debrief.Solved ? "case solved" : "case closed wrongly")}: accused {view.Debrief.AccusedId}, killer {view.Debrief.KillerId}");
 
-        if (OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--debrief-scroll"))
+        const string keysArg = "--debrief-keys=";
+        if (OS.IsDebugBuild() && OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith(keysArg, StringComparison.Ordinal)) is { } keys)
         {
-            var scroll = GetTree().CreateTimer(1.5);
-            scroll.Timeout += () =>
-            {
-                _truthScroll.ScrollVertical = (int)_truthScroll.GetVScrollBar().MaxValue;
-                _learnedScroll.ScrollVertical = (int)_learnedScroll.GetVScrollBar().MaxValue;
-            };
+            var start = GetTree().CreateTimer(2.5);
+            start.Timeout += async () => await Debug.KeyPresses.Send(
+                this,
+                keys[keysArg.Length..],
+                () => $"truth at {_truthScroll.ScrollVertical}, learned at {_learnedScroll.ScrollVertical}");
         }
+    }
+
+    /// <summary>
+    /// Left and right go round the two cards and Back to menu, in reading order; from Back, up
+    /// returns to the card being read.
+    /// </summary>
+    private void LinkFocus(bool rtl)
+    {
+        Control[] ring = [_truthScroll, _learnedScroll, _back];
+        for (var i = 0; i < ring.Length; i++)
+        {
+            var next = ring[(i + 1) % ring.Length].GetPath();
+            var previous = ring[(i + ring.Length - 1) % ring.Length].GetPath();
+            ring[i].FocusNeighborRight = rtl ? previous : next;
+            ring[i].FocusNeighborLeft = rtl ? next : previous;
+        }
+
+        _back.FocusNeighborTop = _truthScroll.GetPath();
+        _truthScroll.FocusNeighborBottom = _back.GetPath();
+        _learnedScroll.FocusNeighborBottom = _back.GetPath();
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -219,12 +243,13 @@ public partial class DebriefScreen : Control
     }
 
     /// <summary>A card of the debrief: card stock, a crimson title band, and a scrolling column.</summary>
-    private static ScrollContainer Card(HBoxContainer parent, string name, string titleKey, float width, Action<VBoxContainer> fill)
+    private static KeyScroll Card(HBoxContainer parent, string name, string titleKey, float width, Action<VBoxContainer> fill)
     {
         var card = new PaperCard { Name = name, CustomMinimumSize = new Vector2(width, 0), SizeFlagsVertical = SizeFlags.ExpandFill };
         parent.AddChild(card);
         card.Body.AddChild(new PanelTitleBand(titleKey) { Name = "Title" });
         var scroll = PanelKit.InkScroll();
+        scroll.Name = "Scroll_" + name;
         var box = PanelKit.Indent(scroll, 6);
         box.SizeFlagsVertical = SizeFlags.ExpandFill;
         card.Body.AddChild(box);
@@ -235,40 +260,13 @@ public partial class DebriefScreen : Control
         inner.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         scroll.AddChild(inner);
         fill(column);
-        // Room for the last lines to clear the fade when scrolled to the end.
+        // Room for the first and last lines to clear the fades at either end.
+        var lead = PanelKit.Spacer(TopFadeHeight);
+        column.AddChild(lead);
+        column.MoveChild(lead, 0);
         column.AddChild(PanelKit.Spacer(FadeHeight));
-        box.AddChild(Fade());
+        box.AddChild(PanelKit.Overlay(scroll, UiTheme.Palette("card"), TopFadeHeight, FadeHeight));
         return scroll;
-    }
-
-    /// <summary>
-    /// The foot of a card's column thins into the card stock, so a line running on below reads as
-    /// more to scroll to rather than as cut off.
-    /// </summary>
-    private static Control Fade()
-    {
-        var holder = new Control { Name = "Fade", MouseFilter = MouseFilterEnum.Ignore };
-        var card = UiTheme.Palette("card");
-        var fade = new TextureRect
-        {
-            Texture = new GradientTexture2D
-            {
-                Width = 4,
-                Height = 64,
-                FillFrom = new Vector2(0, 0),
-                FillTo = new Vector2(0, 1),
-                Gradient = new Gradient { Offsets = [0f, 1f], Colors = [card with { A = 0f }, card] },
-            },
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.Scale,
-            MouseFilter = MouseFilterEnum.Ignore,
-        };
-        fade.AnchorLeft = 0;
-        fade.AnchorRight = 1;
-        fade.AnchorTop = fade.AnchorBottom = 1;
-        fade.OffsetTop = -FadeHeight;
-        holder.AddChild(fade);
-        return holder;
     }
 
     /// <summary>The real killer, every piece that proves it (marked where it was never found), and the confession.</summary>

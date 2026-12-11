@@ -12,8 +12,9 @@ namespace Concessionaire.Game.Investigation;
 /// The evidence board (Tab), laid over the dimmed house: a buff board with a column for each
 /// suspect and one for the rest, and every piece of evidence found pinned under the person it
 /// points at, on a pale slip naming the puzzle it came from. A piece explained away by another is
-/// struck through in crimson. "Accuse…" sits on the board; Esc, Tab or Back takes it down. The
-/// prototype only pins: pieces can't be linked yet. Mirrors for Arabic.
+/// struck through in crimson. "Accuse…" sits on the board; Esc, Tab, the pad's Back or the Back
+/// button takes it down. Each column takes focus (left and right) and scrolls on up and down or
+/// the right stick. The prototype only pins: pieces can't be linked yet. Mirrors for Arabic.
 /// </summary>
 public partial class EvidenceBoard : Control
 {
@@ -28,6 +29,7 @@ public partial class EvidenceBoard : Control
     private bool _open;
     private PaperCard _board = null!;
     private Label _none = null!;
+    private Label _note = null!;
     private HBoxContainer _columns = null!;
     private CardButton _back = null!;
     private CardButton _accuse = null!;
@@ -62,6 +64,12 @@ public partial class EvidenceBoard : Control
         PanelType.Reading(_none);
         _none.AddThemeColorOverride("font_color", UiTheme.Palette("ink") with { A = 0.7f });
         body.AddChild(PanelKit.Indent(_none, 30));
+        _note = PanelKit.Text(string.Empty);
+        _note.Name = "Note";
+        _note.TextDirection = TextDirection.Inherited;
+        PanelType.Reading(_note);
+        _note.AddThemeColorOverride("font_color", UiTheme.Palette("accent"));
+        body.AddChild(PanelKit.Indent(_note, 30));
 
         _columns = new HBoxContainer { Name = "Columns", SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         _columns.AddThemeConstantOverride("separation", 0);
@@ -93,9 +101,11 @@ public partial class EvidenceBoard : Control
         _session.EvidenceFound += _ => Refresh();
     }
 
-    /// <summary>Puts the board up, with everything found so far pinned.</summary>
-    public void Open()
+    /// <summary>Puts the board up, with everything found so far pinned, and <paramref name="noteKey"/>'s line under its title if given.</summary>
+    public void Open(string? noteKey = null)
     {
+        _note.Text = noteKey is null ? string.Empty : Tr(noteKey);
+        _note.Visible = noteKey is not null;
         var rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
         var direction = rtl ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr;
         _board.LayoutDirection = direction;
@@ -156,7 +166,9 @@ public partial class EvidenceBoard : Control
             return;
         }
 
-        if (@event.IsActionPressed("ui_cancel") || @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Tab })
+        if (@event.IsActionPressed("ui_cancel")
+            || @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Tab }
+            || @event is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Back })
         {
             GetViewport().SetInputAsHandled();
             Close();
@@ -192,6 +204,40 @@ public partial class EvidenceBoard : Control
 
             _columns.AddChild(Column(board[i]));
         }
+
+        Callable.From(LinkFocus).CallDeferred();
+    }
+
+    /// <summary>
+    /// Left and right step through the columns in reading order (mirrored for Arabic) and stop at
+    /// the last; down leaves a column for the buttons, and up from a button returns to the column
+    /// above it.
+    /// </summary>
+    private void LinkFocus()
+    {
+        if (!IsInstanceValid(_columns))
+        {
+            return;
+        }
+
+        var scrolls = _columns.FindChildren("Scroll_*", nameof(ScrollContainer), recursive: true, owned: false).OfType<KeyScroll>().ToList();
+        if (scrolls.Count == 0)
+        {
+            return;
+        }
+
+        var rtl = IsLayoutRtl();
+        for (var i = 0; i < scrolls.Count; i++)
+        {
+            var next = scrolls[Math.Min(i + 1, scrolls.Count - 1)].GetPath();
+            var previous = scrolls[Math.Max(i - 1, 0)].GetPath();
+            scrolls[i].FocusNeighborRight = rtl ? previous : next;
+            scrolls[i].FocusNeighborLeft = rtl ? next : previous;
+            scrolls[i].FocusNeighborBottom = (i < scrolls.Count / 2 || _accuse.Disabled ? _back : _accuse).GetPath();
+        }
+
+        _back.FocusNeighborTop = scrolls[0].GetPath();
+        _accuse.FocusNeighborTop = scrolls[^1].GetPath();
     }
 
     private Control Column(BoardColumn column)
@@ -210,8 +256,11 @@ public partial class EvidenceBoard : Control
         box.AddChild(heading);
 
         var scroll = PanelKit.InkScroll();
-        box.AddChild(PanelKit.Indent(scroll, 16));
-        ((Control)scroll.GetParent()).SizeFlagsVertical = SizeFlags.ExpandFill;
+        scroll.Name = "Scroll_" + (column.SuspectId ?? "other");
+        var scrollBox = PanelKit.Indent(scroll, 16);
+        scrollBox.SizeFlagsVertical = SizeFlags.ExpandFill;
+        box.AddChild(scrollBox);
+        scrollBox.AddChild(PanelKit.Overlay(scroll, null, 0, 0));
         var cards = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         cards.AddThemeConstantOverride("separation", 22);
         scroll.AddChild(PanelKit.Indent(cards, 10));

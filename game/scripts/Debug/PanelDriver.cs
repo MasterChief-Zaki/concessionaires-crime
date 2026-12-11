@@ -21,7 +21,10 @@ namespace Concessionaire.Game.Debug;
 /// the board to the accusation, chooses the suspect and writes <c>--explain="…"</c>;
 /// <c>--step=confirm</c> stops at the confirm step, <c>--step=make</c> makes the accusation.
 /// Either may first solve puzzles with <c>--solve=slot1,slot4</c> (on a <c>--case=</c> run every
-/// answer is judged correct).</item>
+/// answer is judged correct). <c>--board-keys=up,left,down</c> then presses those keys (see
+/// <see cref="KeyPresses"/>).</item>
+/// <item><c>--open=tabtest</c> presses Tab (and Esc, and the pad's Back) as real input events: on
+/// the walk, then over the puzzle, the conversation and the accusation, logging what is open.</item>
 /// </list>
 /// Pair with <c>--model-delay=SECONDS</c> on a <c>--case=</c> run to catch the waiting states,
 /// <c>--model-fail</c> to have every puzzle verdict fail, or <c>--accuse-fail</c> every accusation's.
@@ -59,9 +62,21 @@ public partial class PanelDriver : Node
         var parts = open.Split(':', 2);
 
         GD.Print($"[panel-driver] {open}");
+        if (open == "tabtest")
+        {
+            await TabTest();
+            return;
+        }
+
         if (open == "board" || parts[0] == "accuse")
         {
             await DriveBoard(Split(Arg("solve")?.Replace(',', '|')), parts.Length == 2 ? parts[1] : null, Arg("explain") ?? string.Empty, Arg("step"));
+            if (Arg("board-keys") is { Length: > 0 } keys)
+            {
+                await Wait(0.8);
+                await KeyPresses.Send(this, keys, BoardState);
+            }
+
             return;
         }
 
@@ -110,6 +125,43 @@ public partial class PanelDriver : Node
                 await Until(() => !desk.IsJudging(slotId));
             }
         }
+    }
+
+    private string BoardState()
+    {
+        var scrolls = _scene.Board.FindChildren("Scroll_*", "ScrollContainer", recursive: true, owned: false)
+            .OfType<ScrollContainer>()
+            .Select(s => $"{s.Name}={s.ScrollVertical}/{(int)s.GetVScrollBar().MaxValue}");
+        return $"board {_scene.Board.IsOpen}, accusation {_scene.AccusationPanel.IsOpen}; {string.Join(", ", scrolls)}";
+    }
+
+    private string OpenState() =>
+        $"board {_scene.Board.IsOpen}, puzzle {_scene.PuzzlePanel.OpenSlot ?? "-"}, talk {_scene.ConversationPanel.OpenNpc ?? "-"}, accusation {_scene.AccusationPanel.IsOpen}";
+
+    /// <summary>Tab as the player presses it, in every situation the board must or must not open in.</summary>
+    private async Task TabTest()
+    {
+        GD.Print($"[tabtest] walking: {OpenState()}");
+        await KeyPresses.Send(this, "tab", OpenState);
+        await KeyPresses.Send(this, "tab", OpenState);
+        await KeyPresses.Send(this, "tab,padback", OpenState);
+
+        _scene.OpenPuzzle("slot1");
+        await Wait(0.5);
+        GD.Print($"[tabtest] puzzle open: {OpenState()}");
+        await KeyPresses.Send(this, "tab,esc", OpenState);
+
+        _scene.OpenConversation("nawal");
+        await Wait(0.5);
+        GD.Print($"[tabtest] conversation open: {OpenState()}");
+        await KeyPresses.Send(this, "tab,esc", OpenState);
+
+        await KeyPresses.Send(this, "tab", OpenState);
+        _scene.Board.EmitAccuse();
+        await Wait(0.5);
+        GD.Print($"[tabtest] accusation open: {OpenState()}");
+        await KeyPresses.Send(this, "tab,esc,padback", OpenState);
+        GD.Print($"[tabtest] done: {OpenState()}");
     }
 
     private async Task DriveBoard(string[] solve, string? suspect, string explanation, string? step)
