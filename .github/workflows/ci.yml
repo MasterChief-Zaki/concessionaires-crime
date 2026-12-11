@@ -26,6 +26,10 @@ jobs:
       run:
         shell: bash
     steps:
+      # The repository stores LF, which the format check enforces; keep the runner from converting to CRLF.
+      - name: Keep LF line endings
+        run: git config --global core.autocrlf false
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
