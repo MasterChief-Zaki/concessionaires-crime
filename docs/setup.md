@@ -71,7 +71,7 @@ A model is needed for Campaign: generating cases from a topic, judging answers a
 
 **Getting a key into the game.** There are three ways. The key from the environment wins if more than one is present.
 
-1. **Connect with OpenRouter** (Options, OpenRouter). The game opens your browser, you sign in to OpenRouter and approve, and OpenRouter hands the game a key. The game never shows the key to you, and it is labelled "Concessionaire's Crime" in your account. The sign-in returns to a short-lived page on your own computer (`127.0.0.1`). If the browser does not open, paste a key instead.
+1. **Connect with OpenRouter** (Options, OpenRouter). The game opens your browser, you sign in to OpenRouter and approve, and OpenRouter hands the game a key. The game never shows the key to you, and it is labelled "Concessionaire's Crime" in your account. The sign-in returns to a short-lived page on your own computer (`localhost`). If the browser does not open, paste a key instead.
 2. **Paste a key** (Options, OpenRouter). Create a key on the Keys page of your OpenRouter account, paste it in the field and choose Save key. The field hides what you type, and the game shows only the last four characters afterwards.
 3. **Environment variable.** Set `OPENROUTER_API_KEY` before starting the game, as in [Hosted provider](#hosted-provider) below.
 
