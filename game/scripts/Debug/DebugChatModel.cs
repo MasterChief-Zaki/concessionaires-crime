@@ -21,9 +21,22 @@ public sealed class DebugChatModel : IChatModel
     private readonly ScriptedChatModel _agents = new();
     private long _calls;
 
-    public Task<ChatResult> CompleteAsync(ChatRequest request, CancellationToken cancellationToken)
+    /// <summary>How long each call takes, off the main thread (<c>--model-delay=</c>), to show the waiting states.</summary>
+    public TimeSpan Delay { get; init; }
+
+    public async Task<ChatResult> CompleteAsync(ChatRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (Delay > TimeSpan.Zero)
+        {
+            await Task.Delay(Delay, cancellationToken).ConfigureAwait(false);
+        }
+
+        return await Answer(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    private Task<ChatResult> Answer(ChatRequest request, CancellationToken cancellationToken)
+    {
         cancellationToken.ThrowIfCancellationRequested();
         if (request.Tools.Any(t => t.Name == VerdictTool))
         {

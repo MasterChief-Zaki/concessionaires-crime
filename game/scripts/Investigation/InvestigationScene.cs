@@ -44,6 +44,8 @@ public partial class InvestigationScene : Node3D
     private readonly Dictionary<string, PuzzleProp> _props = new(StringComparer.Ordinal);
     private readonly Dictionary<string, CaseNpc> _npcs = new(StringComparer.Ordinal);
     private Control _tags = null!;
+    private PuzzlePanel _puzzle = null!;
+    private ConversationPanel _talk = null!;
 
     public static InvestigationScene? Current { get; private set; }
 
@@ -53,6 +55,16 @@ public partial class InvestigationScene : Node3D
     public InvestigatorController Player { get; private set; } = null!;
 
     public InteractPrompt Prompt { get; private set; } = null!;
+
+    /// <summary>The player's puzzles: answers being judged and verdicts still to show. Null with no session.</summary>
+    public PuzzleDesk? Desk { get; private set; }
+
+    public PuzzlePanel PuzzlePanel => _puzzle;
+
+    public ConversationPanel ConversationPanel => _talk;
+
+    /// <summary>Whether a panel is up, with the walker paused under it.</summary>
+    public bool PanelOpen => _puzzle.OpenSlot is not null || _talk.OpenNpc is not null;
 
     /// <summary>The puzzle props, by slot id.</summary>
     public IReadOnlyDictionary<string, PuzzleProp> Props => _props;
@@ -95,9 +107,14 @@ public partial class InvestigationScene : Node3D
         SpawnPlayer();
         PlaceProps(template);
         PlaceNpcs(template, cases);
+        AttachPanels();
         if (OS.IsDebugBuild())
         {
             ApplyDebugView();
+            if (DebugArg("open") is { Length: > 0 })
+            {
+                AddChild(new PanelDriver(this));
+            }
         }
     }
 
@@ -175,7 +192,10 @@ public partial class InvestigationScene : Node3D
         if (cases.IsDebugCase && OS.IsDebugBuild())
         {
             GD.Print("[investigation] debug case: playing on the debug model, with no network");
-            return new DebugChatModel();
+            var delay = DebugArg("model-delay") is { } d && double.TryParse(d, System.Globalization.CultureInfo.InvariantCulture, out var seconds)
+                ? TimeSpan.FromSeconds(seconds)
+                : TimeSpan.Zero;
+            return new DebugChatModel { Delay = delay };
         }
 
         var (network, description) = AgentModels.CreateNetwork();
@@ -265,6 +285,59 @@ public partial class InvestigationScene : Node3D
         hud.AddChild(_tags);
         Prompt = new InteractPrompt();
         hud.AddChild(Prompt);
+        _puzzle = GD.Load<PackedScene>(PuzzlePanel.ScenePath).Instantiate<PuzzlePanel>();
+        hud.AddChild(_puzzle);
+        _talk = GD.Load<PackedScene>(ConversationPanel.ScenePath).Instantiate<ConversationPanel>();
+        hud.AddChild(_talk);
+        _puzzle.Closed += () => SetPanelOpen(false);
+        _talk.Closed += () => SetPanelOpen(false);
+    }
+
+    private void AttachPanels()
+    {
+        Desk = new PuzzleDesk(Session!);
+        _puzzle.Attach(Session!, Desk);
+        _talk.Attach(Session!, id => _npcs.TryGetValue(id, out var npc) ? npc.DisplayName : InvestigationCast.NameKey(id));
+    }
+
+    /// <summary>
+    /// A panel is up: the walker stands still and lets go of the mouse, and the name tags and the
+    /// prompt step aside. Closing it gives the walk and the mouse back.
+    /// </summary>
+    private void SetPanelOpen(bool open)
+    {
+        Player.InputEnabled = !open;
+        Input.MouseMode = open ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
+        _tags.Visible = !open;
+        Prompt.Visible = !open;
+    }
+
+    /// <summary>Picks up a puzzle, as examining its prop does.</summary>
+    public void OpenPuzzle(string slotId)
+    {
+        if (Session is null || PanelOpen || !_props.TryGetValue(slotId, out var prop))
+        {
+            return;
+        }
+
+        SetPanelOpen(true);
+        _puzzle.Open(slotId, prop.Type);
+    }
+
+    /// <summary>Starts talking to someone, as approaching them does.</summary>
+    public void OpenConversation(string npcId)
+    {
+        if (Session is null || PanelOpen || !_npcs.ContainsKey(npcId))
+        {
+            return;
+        }
+
+        SetPanelOpen(true);
+        _talk.Open(npcId);
+        if (_talk.OpenNpc is null)
+        {
+            SetPanelOpen(false);
+        }
     }
 
     private void Examine(string slotId)
@@ -277,12 +350,14 @@ public partial class InvestigationScene : Node3D
         var puzzle = session.CurrentPuzzle(slotId);
         GD.Print($"[investigation] examined {slotId}: {puzzle.PropText[..Math.Min(80, puzzle.PropText.Length)]}");
         PropExamined?.Invoke(slotId);
+        OpenPuzzle(slotId);
     }
 
     private void Approach(string npcId)
     {
         GD.Print($"[investigation] spoke to {npcId}");
         NpcApproached?.Invoke(npcId);
+        OpenConversation(npcId);
     }
 
     private void LeaveForMenu()

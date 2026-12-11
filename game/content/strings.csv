@@ -126,3 +126,36 @@ agent.gamal.knows,Metwally hid Pharaonic pieces from his Tura quarry beneath the
 agent.samir.background,"A former stage performer who owns a supper club on Emad El-Din Street: invited everywhere, accepted nowhere.",ممثل مسرح قديم وصاحب كلوب في شارع عماد الدين: معزوم في كل حتة، ومش مقبول في أي حتة.,"Ancien comédien, propriétaire d’un cabaret rue Emad El-Din : invité partout, admis nulle part."
 agent.samir.goal,"Survive the night with his club, his reputation and his neck, and keep his arrangement with Metwally buried.",يعدّي الليلة دي وكلوبه وسمعته ورقبته سليمين، ويفضل اللي بينه وبين متولي مدفون.,"Survivre à la nuit avec son club, sa réputation et sa tête, et garder enterré son arrangement avec Metwally."
 agent.samir.knows,"Metwally promised him an answer about money after midnight, and the new waitress listened more than waitresses do.",متولي وعده يرد عليه في موضوع الفلوس بعد نص الليل، والجرسونة الجديدة كانت بتسمع أكتر من اللازم.,"Metwally lui avait promis une réponse pour l’argent après minuit, et la nouvelle serveuse écoutait plus qu’une serveuse ne devrait."
+ui.puzzle.title,The question,السؤال,La question
+ui.puzzle.remedial,Another way in,من ناحية تانية,Sous un autre angle
+ui.puzzle.answer,Your answer,إجابتك,Votre réponse
+ui.puzzle.placeholder,Write it in your own words…,اكتبها بكلامك…,Écrivez-la avec vos propres mots…
+ui.puzzle.submit,Submit,سلّم,Soumettre
+ui.puzzle.put_down,Put it down,سيبه,Reposer
+ui.puzzle.thinking,Weighing your answer…,بنراجع إجابتك…,Examen de votre réponse…
+ui.puzzle.not_yet,Not yet,لسّه,Pas encore
+ui.puzzle.solved,Solved,اتحلّ,Résolu
+ui.puzzle.evidence,Evidence found,لقيت دليل,Indice trouvé
+ui.puzzle.blank,Write an answer first.,اكتب إجابة الأول.,Écrivez d’abord une réponse.
+ui.puzzle.too_long,Keep it to {0} characters or fewer.,خلّيها {0} حرف أو أقل.,Tenez-vous-en à {0} caractères au plus.
+ui.puzzle.judge_failed,Your answer could not be weighed. Try again.,ماقدرناش نراجع إجابتك. جرّب تاني.,Votre réponse n’a pas pu être examinée. Réessayez.
+ui.puzzle.items,On the card,على الكارت,Sur la carte
+ui.puzzle.items_sequence,To put in order,رتّبهم,À remettre dans l’ordre
+ui.puzzle.items_match,To pair up,وصّل كل واحدة بالتانية,À associer deux à deux
+ui.puzzle.letters,"A,B,C,D,E,F,G,H","أ,ب,ج,د,هـ,و,ز,ح","A,B,C,D,E,F,G,H"
+ui.talk.opening,Nothing has been said yet.,لسّه ماحدش قال حاجة.,Rien n’a encore été dit.
+ui.talk.ask,Ask,اسأل,Demander
+ui.talk.no_questions,Nothing more to ask for now.,مافيش أسئلة تانية دلوقتي.,Plus rien à demander pour l’instant.
+ui.talk.ask_about,Ask about…,اسأل عن…,Parler de…
+ui.talk.topic.night,the night,الليلة,la soirée
+ui.talk.topic.night.line,"Where were you tonight, and what did you see?",كنت فين الليلة دي، وشفت إيه؟,"Où étiez-vous ce soir, et qu’avez-vous vu ?"
+ui.talk.topic.others,the others,الباقيين,les autres
+ui.talk.topic.others.line,What do you make of the others in the house?,رأيك إيه في الباقيين اللي في البيت؟,"Que pensez-vous des autres, dans cette maison ?"
+ui.talk.topic.found,what I found,اللي لقيته,mes trouvailles
+ui.talk.topic.found.line,What can you tell me about what I have found?,تقدر تقولّي إيه عن اللي لقيته؟,Que pouvez-vous me dire de ce que j’ai trouvé ?
+ui.talk.say_placeholder,Say something…,قول حاجة…,Dites quelque chose…
+ui.talk.send,Say,قول,Dire
+ui.talk.thinking,thinking…,بيفكّر…,réfléchit…
+ui.talk.silence,(says nothing),(ساكت),(ne dit rien)
+ui.talk.rejected,They are not listening just now. Wait a moment and try again.,مش سامعك دلوقتي. استنّى شوية وجرّب تاني.,"On ne vous écoute pas pour l’instant. Patientez un peu, puis réessayez."
+ui.talk.leave,Leave,امشي,Partir

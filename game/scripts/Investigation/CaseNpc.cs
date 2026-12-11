@@ -49,6 +49,9 @@ public partial class CaseNpc : Interactable
 
     public string NpcId { get; }
 
+    /// <summary>The name on the tag: a translation key, or text already in the player's language.</summary>
+    public string DisplayName => _name;
+
     public bool Seated { get; }
 
     public bool IsAgent { get; }
