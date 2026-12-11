@@ -4,7 +4,7 @@ How to build and run Concessionaire's Crime, and how to connect a language model
 
 ## Playing the packaged build
 
-The packaged Windows build needs neither Godot nor the .NET SDK.
+The packaged Windows build needs neither Godot nor the .NET SDK. The current download is the [v0.1.0-prototype pre-release](https://github.com/MasterChief-Zaki/concessionaires-crime/releases/tag/v0.1.0-prototype). It predates the investigation. A newer release will follow. To play what is on `main` today, build from source (below).
 
 1. Download `ConcessionairesCrime-<version>-win64.zip` and, if you want to check it, its `.sha256` file. In PowerShell, `Get-FileHash ConcessionairesCrime-<version>-win64.zip` must print the same hash.
 2. Extract the zip to a folder of your choice.
@@ -21,13 +21,10 @@ The folder also holds `README.txt` (these player notes in short), `HOW-TO-PLAY.m
 
 The key always comes from the environment variable named in `apiKeyEnv`, never from the file. Set it system-wide (`setx CONCESSIONAIRE_API_KEY "..."`, then sign out and in) or start the exe from a terminal where it is set. `speech.json`, for voice, follows the same rules when it lands.
 
-**Without `llm.json`** (or with one that names no model, or that cannot be read) the game starts and runs offline:
+**Without `llm.json`** (or with one that names no model, or that cannot be read) the game still starts. Some of it plays offline and some needs a model:
 
-- **Campaign** plays the prologue. Gamal and Samir run on the offline scripted stand-in, so they keep to their scripted lines instead of talking freely.
-- **Tutorial** shows a placeholder card saying the chapter is not written yet; Back returns to the menu.
-- **Options**, **Credits** and the three languages work as usual.
-
-The topic screen, which will report an unreachable model before a case starts, is still in development.
+- **Works offline:** the main menu, **Options**, **Credits**, the three languages, the prologue and the whole **Tutorial** (the offline "Game Development" case, with its prepared evaluator and scripted suspects). The Tutorial needs no model, no key and no network.
+- **Needs a model:** **Campaign**. Generating the case from your topic, free talk with Gamal and Samir, and the evaluator that judges your answers and your accusation all use it. The topic screen checks the model before the case starts. If the check fails, it shows an error and suggests trying again.
 
 ## 1. Install the tools
 
@@ -66,7 +63,7 @@ If the C# project does not load, build the solution first (`dotnet build Concess
 
 ## 4. Configure the model
 
-The game runs without a model: the agents use an offline scripted fallback, and the prologue plays. A model is needed for the full game (generating cases from a topic, judging answers, free talk with the suspects). That part is in development; the configuration below is what the build already reads.
+A model is needed for Campaign: generating cases from a topic, judging answers and accusations, and free talk with the suspects. The menu, the prologue and the Tutorial play without one. The configuration below is what the game reads.
 
 ### Where `llm.json` goes
 
@@ -75,7 +72,7 @@ The game looks for `llm.json` in this order and uses the first it finds:
 1. The user data folder: `user://llm.json`. On Windows this is `%APPDATA%\Godot\app_userdata\Concessionaire's Crime\llm.json`.
 2. Next to the game executable.
 
-If no file is found, or it names no model, the agents run offline. If the file is invalid, the game logs a warning and also runs offline.
+If no file is found, or it names no model, there is no model: Campaign cannot start, and the Tutorial still plays. If the file is invalid, the game logs a warning and treats it the same way.
 
 ### Example
 
@@ -85,7 +82,7 @@ A template is in `src/Concessionaire.Llm/llm.example.json`. Copy it, name a mode
 {
   // Base URL of an OpenAI-compatible API. The game appends /chat/completions.
   "baseUrl": "https://example-router.invalid/v1",
-  // The model id as your provider names it. Required: with no model the game runs offline.
+  // The model id as your provider names it. Required for Campaign.
   "model": "your-model-id",
   // The NAME of an environment variable that holds your API key. Not the key itself.
   // Use null for a local server that needs no key.
@@ -208,14 +205,14 @@ The captures need a display. There is no supported headless play mode; the unit 
 
 ## Troubleshooting
 
-**The model is unreachable, or the log says "offline".**
-Look at the Godot output for lines starting `[agents] model:`. They say which model is in use, for example `offline (no llm.json)` or `offline (llm.json names no model)`. Check that `llm.json` is in the user data folder, that it names a model, and that `baseUrl` is correct and ends at the API root (for example `.../v1`, not `.../v1/chat/completions`). For Ollama, check that it is running (`ollama list`).
+**The topic screen says the model did not answer, or the log says "offline".**
+A local model may still be starting: wait a moment and press Begin again. Look at the Godot output for lines starting `[agents] model:` or `[cases] model check:`. They say which model is in use, or why the check failed, for example `offline (no llm.json)` or `offline (llm.json names no model)`. Check that `llm.json` is in the user data folder, that it names a model, and that `baseUrl` is correct and ends at the API root (for example `.../v1`, not `.../v1/chat/completions`). For Ollama, check that it is running (`ollama list`).
 
-**"Ignoring ... Agents run offline."**
+**"Ignoring ..." in the log.**
 The file could not be read: invalid JSON, a `baseUrl` that is not an absolute http or https URL, or a number out of range (`temperature` must be 0 to 2).
 
 **Calls time out.**
-Each call is limited by `timeoutSeconds`. Raise it, use a faster or smaller model, or lower `maxTokens`. When a call fails or times out, the game uses the offline scripted model for that call. After three failures in a row it stays offline until the game restarts. Each call logs its duration, so you can see which ones are slow.
+Each call is limited by `timeoutSeconds`. Raise it, use a faster or smaller model, or lower `maxTokens`. Each call logs its duration, so you can see which ones are slow. In the investigation, a failed answer check or accusation check shows an error and can be tried again; a failed accusation check does not use up your accusation.
 
 **Authorisation errors (401 or 403).**
 The variable named in `apiKeyEnv` is empty or unset in the environment Godot started in. Set it, then restart Godot. Remember that the editor reads the environment once, when it starts.
