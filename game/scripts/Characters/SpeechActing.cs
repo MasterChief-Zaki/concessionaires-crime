@@ -16,9 +16,11 @@ namespace Concessionaire.Game.Characters;
 /// look about again.
 /// <list type="bullet">
 /// <item>Prologue: every line the <see cref="PrologueDirector"/> says, heard by Nadia or not
-/// (<see cref="PrologueDirector.LineSpoken"/>), for its own display time. The listeners are the speaker's group.</item>
+/// (<see cref="PrologueDirector.LineSpoken"/>), for its own display time. The listeners are the speaker's group, and
+/// the speaker looks at whoever in the group spoke before them.</item>
 /// <item>Investigation: a witness's answers and a suspect's replies (<see cref="InvestigationSession.PlayerHeard"/>), for
-/// the time they take to say (<see cref="SpeechTiming"/>). The listeners are whoever stands within
+/// the time they take to say, a long reply cut at <see cref="SpeechTiming.MaxSeconds"/> (<see cref="SpeechTiming.Track"/>).
+/// The listeners are whoever stands within
 /// <see cref="ListenRange"/>. The person the investigator is talking to looks at the camera, and leaving the
 /// conversation cuts their line.</item>
 /// </list>
@@ -31,6 +33,7 @@ public partial class SpeechActing : Node
     private readonly Dictionary<string, Node3D> _bodies = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _groups = new(StringComparer.Ordinal);
     private readonly Dictionary<string, double> _endsAt = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _lastInGroup = new(StringComparer.Ordinal);
     private readonly List<string> _ended = [];
     private double _now;
     private PrologueDirector? _director;
@@ -103,15 +106,36 @@ public partial class SpeechActing : Node
     /// </summary>
     public void Speak(string speakerId, string text, string locale, double seconds, double elapsed = 0)
     {
-        if (seconds <= elapsed || string.IsNullOrWhiteSpace(text))
+        if (seconds > elapsed && !string.IsNullOrWhiteSpace(text))
+        {
+            Speak(speakerId, VisemeTrack.FromText(text, locale, seconds), elapsed);
+        }
+    }
+
+    /// <summary><paramref name="speakerId"/> says a line whose mouth is <paramref name="track"/>.</summary>
+    public void Speak(string speakerId, IMouthTrack track, double elapsed = 0)
+    {
+        ArgumentNullException.ThrowIfNull(track);
+        if (track.Seconds <= elapsed)
         {
             return;
         }
 
-        _endsAt[speakerId] = _now + seconds - elapsed;
+        _endsAt[speakerId] = _now + track.Seconds - elapsed;
         if (_actors.TryGetValue(speakerId, out var actor))
         {
-            actor.SetSpeaking(true, VisemeTrack.FromText(text, locale, seconds), elapsed);
+            actor.SetSpeaking(true, track, elapsed);
+
+            // The speaker answers whoever in their group spoke before them.
+            if (_groups.TryGetValue(speakerId, out var group) && _lastInGroup.TryGetValue(group, out var previous) && previous != speakerId)
+            {
+                actor.SetSpeaker(previous);
+            }
+        }
+
+        if (_groups.TryGetValue(speakerId, out var mine))
+        {
+            _lastInGroup[mine] = speakerId;
         }
 
         foreach (var (id, listener) in _actors)
@@ -175,15 +199,31 @@ public partial class SpeechActing : Node
         if (_actors.TryGetValue(speakerId, out var actor))
         {
             actor.SetSpeaking(false, null);
+            actor.SetSpeaker(StillSpeaking(speakerId));
         }
 
+        // Only those still attending to this speaker let go: someone already listening to another line keeps to it.
         foreach (var (id, listener) in _actors)
         {
-            if (id != speakerId && Listens(id, speakerId))
+            if (id != speakerId && listener.SpeakerId == speakerId)
             {
-                listener.SetSpeaker(null);
+                listener.SetSpeaker(StillSpeaking(id));
             }
         }
+    }
+
+    /// <summary>Someone else <paramref name="listenerId"/> attends to who is still mid-line, if any.</summary>
+    private string? StillSpeaking(string listenerId)
+    {
+        foreach (var id in _endsAt.Keys)
+        {
+            if (id != listenerId && Listens(listenerId, id))
+            {
+                return id;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Whether <paramref name="listenerId"/> attends to <paramref name="speakerId"/>: same group, or (with no groups) near enough.</summary>
@@ -232,7 +272,7 @@ public partial class SpeechActing : Node
         };
         if (text.Length > 0)
         {
-            Speak(command.SenderId, text, lineLocale, SpeechTiming.EstimateSeconds(text, lineLocale));
+            Speak(command.SenderId, SpeechTiming.Track(text, lineLocale));
         }
     }
 }
