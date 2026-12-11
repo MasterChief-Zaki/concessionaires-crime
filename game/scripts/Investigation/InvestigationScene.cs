@@ -1,0 +1,312 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Concessionaire.Core.Agents;
+using Concessionaire.Core.Case;
+using Concessionaire.Core.Dialogue;
+using Concessionaire.Core.Investigation;
+using Concessionaire.Core.Prologue;
+using Concessionaire.Game.Audio;
+using Concessionaire.Game.Core;
+using Concessionaire.Game.Debug;
+using Concessionaire.Game.Prologue;
+using Concessionaire.Game.Ui;
+using Godot;
+using FileAccess = Godot.FileAccess;
+
+namespace Concessionaire.Game.Investigation;
+
+/// <summary>
+/// The investigation: the whole house (both floors, through <c>villa.tscn</c>, with its
+/// atmosphere, exterior and rain), sealed for the night. The investigator walks it in first
+/// person; each puzzle waits on its slot marker as a prop from the kit, and the five people of
+/// the case stand (or sit) on their spots with their names over their heads. Every marker is a
+/// <see cref="Marker3D"/> in <c>investigation.tscn</c>: the room scenes are not touched.
+/// <para>
+/// It plays <see cref="CaseGenerationService.ActiveCase"/>: the offline tutorial with no model,
+/// or a campaign case on the model it was written with. A <c>--case=</c> debug case has no
+/// model, so it is played on the <see cref="DebugChatModel"/>, with no network. The
+/// <see cref="InvestigationSession"/> is built here and updated every frame.
+/// </para>
+/// <para>
+/// Debug builds only: <c>--view=NAME</c> stands the investigator at the <c>DebugView_NAME</c>
+/// marker, for captures.
+/// </para>
+/// </summary>
+public partial class InvestigationScene : Node3D
+{
+    public const string ScenePath = "res://scenes/investigation/investigation.tscn";
+    public const string AgentsFolder = "res://content/investigation/agents/";
+    public const string MenuScene = "res://scenes/main_menu.tscn";
+
+    private readonly ManualClock _clock = new();
+    private readonly Dictionary<string, PuzzleProp> _props = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, CaseNpc> _npcs = new(StringComparer.Ordinal);
+    private Control _tags = null!;
+
+    public static InvestigationScene? Current { get; private set; }
+
+    /// <summary>The session being played, or null if the case could not be opened.</summary>
+    public InvestigationSession? Session { get; private set; }
+
+    public InvestigatorController Player { get; private set; } = null!;
+
+    public InteractPrompt Prompt { get; private set; } = null!;
+
+    /// <summary>The puzzle props, by slot id.</summary>
+    public IReadOnlyDictionary<string, PuzzleProp> Props => _props;
+
+    /// <summary>The people in the house, by persona id.</summary>
+    public IReadOnlyDictionary<string, CaseNpc> Npcs => _npcs;
+
+    /// <summary>The investigator examined a puzzle's prop (its slot id). The puzzle panel opens on it.</summary>
+    public event Action<string>? PropExamined;
+
+    /// <summary>The investigator spoke to someone (their persona id). The conversation panel opens on it.</summary>
+    public event Action<string>? NpcApproached;
+
+    public override void _EnterTree() => Current = this;
+
+    public override void _ExitTree()
+    {
+        Session?.Dispose();
+        Session = null;
+        if (Current == this)
+        {
+            Current = null;
+        }
+    }
+
+    public override void _Ready()
+    {
+        // The prologue's stair gate is not part of the investigation: the house is open.
+        FindChild("PrologueStairGate", recursive: true, owned: false)?.QueueFree();
+        AddChild(new RainAmbience(RainAmbience.FindWindows(this)));
+        BuildHud();
+
+        var cases = CaseGenerationService.Instance;
+        if (cases.ActiveCase is not { } c || !Open(cases, c, out var template))
+        {
+            Callable.From(LeaveForMenu).CallDeferred();
+            return;
+        }
+
+        SpawnPlayer();
+        PlaceProps(template);
+        PlaceNpcs(template, cases);
+        if (OS.IsDebugBuild())
+        {
+            ApplyDebugView();
+        }
+    }
+
+    public override void _Process(double delta) => Session?.Update(delta);
+
+    private static string ReadText(string path)
+    {
+        using var file = FileAccess.Open(path, FileAccess.ModeFlags.Read)
+            ?? throw new IOException($"Could not open {path}: {FileAccess.GetOpenError()}");
+        return file.GetAsText();
+    }
+
+    private static string? DebugArg(string name)
+    {
+        var prefix = "--" + name + "=";
+        return OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith(prefix, StringComparison.Ordinal))?[prefix.Length..];
+    }
+
+    /// <summary>Builds the session for the case: offline for the tutorial, on a model otherwise.</summary>
+    private bool Open(CaseGenerationService cases, GeneratedCase c, out CaseTemplate template)
+    {
+        void Log(string message) => GD.Print($"[investigation] {message}");
+        var locale = SettingsService.Instance.CurrentLocale.Code;
+        try
+        {
+            if (cases.Tutorial is { } tutorial && ReferenceEquals(tutorial.Case, c))
+            {
+                template = tutorial.Template;
+                Session = tutorial.StartSession(_clock, Log);
+                GD.Print($"[investigation] the tutorial, offline ({c.Locale})");
+            }
+            else
+            {
+                template = CaseJson.DeserializeTemplate(ReadText(CaseGenerationService.TemplatePath));
+                var compiled = Compile(c, template);
+                if (Model(cases) is not { } model)
+                {
+                    GD.PushError("[investigation] there is no model to play the case on.");
+                    return false;
+                }
+
+                Session = new InvestigationSession(c, template, compiled, model, _clock, cases.PrologueLines, log: Log);
+                GD.Print($"[investigation] \"{c.Topic}\" ({c.Locale}), {cases.PrologueLines.Count} prologue lines remembered");
+            }
+        }
+        catch (Exception exception) when (exception is IOException or ArgumentException or InvalidOperationException
+            or FormatException or System.Text.Json.JsonException or CaseGenerationException)
+        {
+            GD.PushError($"[investigation] the case could not be opened: {exception.Message}");
+            template = null!;
+            return false;
+        }
+
+        Session.Locale = locale;
+        return true;
+    }
+
+    private static CompiledCase Compile(GeneratedCase c, CaseTemplate template)
+    {
+        var testimony = template.StaticNpcs.ToDictionary(
+            n => n.NpcId, n => StaticDialogueLoader.Parse(ReadText(n.TestimonyDialoguePath)), StringComparer.Ordinal);
+        var profiles = template.Agents.ToDictionary(
+            id => id, id => AgentProfile.FromJson(ReadText(AgentsFolder + id + ".json")), StringComparer.Ordinal);
+        return CaseCompiler.Compile(c, template, testimony, profiles, new GodotLineText());
+    }
+
+    /// <summary>The case's own model; for a debug case, the offline debug model; else a fresh network model.</summary>
+    private static IChatModel? Model(CaseGenerationService cases)
+    {
+        if (cases.Model is { } model)
+        {
+            return model;
+        }
+
+        if (cases.IsDebugCase && OS.IsDebugBuild())
+        {
+            GD.Print("[investigation] debug case: playing on the debug model, with no network");
+            return new DebugChatModel();
+        }
+
+        var (network, description) = AgentModels.CreateNetwork();
+        GD.Print($"[investigation] model: {description}");
+        return network;
+    }
+
+    private T? Marker<T>(string name)
+        where T : Node => FindChild(name, recursive: true, owned: false) as T;
+
+    private void SpawnPlayer()
+    {
+        Player = new InvestigatorController { Name = "Investigator" };
+        AddChild(Player);
+        if (Marker<Marker3D>("PlayerStart_investigation") is { } start)
+        {
+            Player.PlaceAt(start.GlobalPosition, Heading(start));
+        }
+        else
+        {
+            GD.PushError("[investigation] the scene has no PlayerStart_investigation marker.");
+        }
+
+        Player.FocusChanged += focus => Prompt.Show(focus?.VerbKey);
+    }
+
+    /// <summary>The yaw a marker faces (its -Z), ignoring any tilt.</summary>
+    private static float Heading(Node3D marker)
+    {
+        var forward = -marker.GlobalBasis.Z;
+        return Mathf.Atan2(-forward.X, -forward.Z);
+    }
+
+    private void PlaceProps(CaseTemplate template)
+    {
+        var parent = new Node3D { Name = "Puzzles" };
+        AddChild(parent);
+        foreach (var slot in template.Slots)
+        {
+            if (Marker<Marker3D>(slot.Marker) is not { } marker)
+            {
+                GD.PushError($"[investigation] no marker '{slot.Marker}' for {slot.Id} ({slot.RoomId}).");
+                continue;
+            }
+
+            var prop = new PuzzleProp(slot.Id, slot.Type);
+            parent.AddChild(prop);
+            prop.GlobalPosition = marker.GlobalPosition;
+            // The kit's props face +Z; the marker's -Z says which way the prop should face.
+            prop.Rotation = new Vector3(0, Heading(marker) + Mathf.Pi, 0);
+            prop.Activated += _ => Examine(slot.Id);
+            _props.Add(slot.Id, prop);
+        }
+    }
+
+    private void PlaceNpcs(CaseTemplate template, CaseGenerationService cases)
+    {
+        var parent = new Node3D { Name = "People" };
+        AddChild(parent);
+        var locale = SettingsService.Instance.CurrentLocale.Code;
+        foreach (var id in template.Agents.Concat(template.StaticNpcs.Select(n => n.NpcId)))
+        {
+            if (Marker<Marker3D>("NpcSpot_" + id) is not { } spot)
+            {
+                GD.PushError($"[investigation] no marker 'NpcSpot_{id}'.");
+                continue;
+            }
+
+            var name = cases.Tutorial is { } tutorial ? tutorial.DisplayName(id, locale) : InvestigationCast.NameKey(id);
+            var seated = spot.HasMeta("seated") && spot.GetMeta("seated").AsBool();
+            var npc = new CaseNpc(id, name, seated, template.Agents.Contains(id));
+            parent.AddChild(npc);
+            npc.GlobalPosition = spot.GlobalPosition;
+            npc.Rotation = new Vector3(0, Heading(spot), 0);
+            _tags.AddChild(npc.Tag);
+            npc.Activated += _ => Approach(id);
+            _npcs.Add(id, npc);
+        }
+    }
+
+    private void BuildHud()
+    {
+        var hud = new CanvasLayer { Name = "Hud", Layer = 10 };
+        AddChild(hud);
+        _tags = new Control { Name = "NameTags", MouseFilter = Control.MouseFilterEnum.Ignore };
+        _tags.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        hud.AddChild(_tags);
+        Prompt = new InteractPrompt();
+        hud.AddChild(Prompt);
+    }
+
+    private void Examine(string slotId)
+    {
+        if (Session is not { } session)
+        {
+            return;
+        }
+
+        var puzzle = session.CurrentPuzzle(slotId);
+        GD.Print($"[investigation] examined {slotId}: {puzzle.PropText[..Math.Min(80, puzzle.PropText.Length)]}");
+        PropExamined?.Invoke(slotId);
+    }
+
+    private void Approach(string npcId)
+    {
+        GD.Print($"[investigation] spoke to {npcId}");
+        NpcApproached?.Invoke(npcId);
+    }
+
+    private void LeaveForMenu()
+    {
+        GD.PushWarning("[investigation] no case to investigate; back to the menu.");
+        SceneFader.Instance.ChangeScene(MenuScene);
+    }
+
+    /// <summary>TEST TOOL: <c>--view=NAME</c> stands the investigator at the <c>DebugView_NAME</c> marker.</summary>
+    private void ApplyDebugView()
+    {
+        if (DebugArg("view") is not { Length: > 0 } view)
+        {
+            return;
+        }
+
+        if (Marker<Marker3D>("DebugView_" + view) is not { } marker)
+        {
+            GD.PushError($"[investigation] --view={view}: there is no DebugView_{view} marker.");
+            return;
+        }
+
+        var forward = -marker.GlobalBasis.Z;
+        var pitch = Mathf.Asin(Mathf.Clamp(forward.Y, -1f, 1f));
+        Player.PlaceAt(marker.GlobalPosition, Heading(marker), pitch);
+    }
+}

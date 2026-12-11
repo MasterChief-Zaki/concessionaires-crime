@@ -91,6 +91,8 @@ prologue.discovery.three_dead,"Metwally, his guest and Nadia lie dead upstairs."
 ui.case.sealed_title,The house is sealed,البيت اتقفل,La maison est scellée
 ui.case.sealed_body,No one leaves before morning.,وماحدّش هيخرج قبل الصبح.,Personne ne sort avant le matin.
 ui.prologue.continue,Continue,متابعة,Continuer
+ui.interact.examine,Examine,افحص,Examiner
+ui.interact.talk,Talk,اتكلّم,Parler
 q.nawal.t1,"What did you see tonight, Madame?",شفتي إيه الليلة دي يا مدام؟,"Qu’avez-vous vu ce soir, Madame ?"
 a.nawal.t1,"Everything, darling; I always do. At half past eight a man arrived in a coat no one in Zamalek would be buried in, and Metwally fawned on him. At ten the secretary, Gamal, hissed at Metwally by the stair: 'You will sell what isn't yours to sell?' A secretary! And Samir Dawoud played the clown all night, except for the stretch when he vanished.",كل حاجة يا شيري، أنا عمري ما بيفوتني حاجة. الساعة تمانية ونص دخل واحد لابس بالطو ماحدّش في الزمالك يرضى يتدفن بيه، ومتولي فضل يتمسّح فيه. والساعة عشرة السكرتير، جمال، فحّ في وش متولي عند السلم: «هتبيع حاجة مش بتاعتك؟» سكرتير يا ناس! وسمير داود عامل فيها بلياتشو طول الليل، إلا الحتة اللي اختفى فيها.,"Tout, ma chère ; je vois toujours tout. À huit heures et demie, un homme est arrivé dans un manteau où personne à Zamalek ne voudrait être enterré, et Metwally lui a fait des courbettes. À dix heures, le secrétaire, Gamal, a sifflé à Metwally au pied de l’escalier : « Vous vendriez ce qui n’est pas à vous ? » Un secrétaire ! Et Samir Dawoud a fait le pitre toute la soirée, sauf le moment où il a disparu."
 q.nawal.t2,Your earring was found beside the bodies.,الحلق بتاعك اتلقى جنب الجثث.,Votre boucle d’oreille a été retrouvée près des corps.

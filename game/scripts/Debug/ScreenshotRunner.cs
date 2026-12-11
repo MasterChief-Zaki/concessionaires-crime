@@ -14,6 +14,8 @@ namespace Concessionaire.Game.Debug;
 /// for the run only and never written to disk. <c>--stage=2</c> shows the UI as it decays in
 /// Act II (or 3); <c>--settle=0.09</c> captures that many seconds after the last input,
 /// e.g. part way through a brush wipe. <c>--fill="topic|name"</c> fills the topic screen's lines.
+/// <c>--fps</c> measures the frame rate before the capture, uncapped; <c>--scale=1.3333</c> renders the 3D
+/// at that multiple of the window (2560x1440 from 1920x1080), as the villa walkthrough does.
 /// <para>
 /// <c>--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn</c> (debug builds
 /// only) applies the same run-only settings, opens the prologue and hands it to the
@@ -58,6 +60,12 @@ public partial class ScreenshotRunner : Node
         if (args.ContainsKey("fps"))
         {
             DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
+        }
+
+        // 3D at a multiple of the window, e.g. --scale=1.3333 renders 2560x1440 from 1920x1080.
+        if (args.TryGetValue("scale", out var sc) && float.TryParse(sc, System.Globalization.CultureInfo.InvariantCulture, out var scale3d) && scale3d > 0)
+        {
+            GetViewport().Scaling3DScale = scale3d;
         }
 
         if (args.TryGetValue("scene", out var scene) && scene.Length > 0)
