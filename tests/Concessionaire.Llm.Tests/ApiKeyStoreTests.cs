@@ -35,7 +35,7 @@ public sealed class ApiKeyStoreTests : IDisposable
     [InlineData("\"test-key-abc\"", "test-key-abc")]
     [InlineData("'test-key-abc'", "test-key-abc")]
     [InlineData(" \"Bearer test-key-abc\"\n", "test-key-abc")]
-    [InlineData("﻿test-key-abc​", "test-key-abc")]
+    [InlineData("\uFEFFtest-key-abc\u200B", "test-key-abc")]
     public void NormaliseStripsBearerQuotesAndWhitespace(string pasted, string expected) =>
         Assert.Equal(expected, ApiKeyStore.Normalise(pasted));
 
@@ -46,7 +46,10 @@ public sealed class ApiKeyStoreTests : IDisposable
     [InlineData("Bearer ")]
     [InlineData("test-key v1")]
     [InlineData("test-key\tv1")]
-    [InlineData("test-key​v1")]
+    [InlineData("test-key\u200Bv1")]
+    [InlineData("test-key-\u0645v1")]
+    [InlineData("test-key-\u2019v1")]
+    [InlineData("test-key-\u00E9v1")]
     public void NormaliseRejectsEmptyOrInnerWhitespace(string pasted)
     {
         var error = Assert.Throws<FormatException>(() => ApiKeyStore.Normalise(pasted));
@@ -131,6 +134,26 @@ public sealed class ApiKeyStoreTests : IDisposable
 
         Assert.False(File.Exists(KeyPath));
         Assert.Null(store.Load());
+    }
+
+    [Fact]
+    public void ForgetIsFineWhenTheFolderIsMissing()
+    {
+        var store = new ApiKeyStore(Path.Combine(_directory, "missing", "openrouter_key.bin"), new XorProtector());
+
+        store.Forget();
+
+        Assert.False(Directory.Exists(Path.Combine(_directory, "missing")));
+    }
+
+    [Fact]
+    public void SessionKeysAreNormalisedOrRefused()
+    {
+        var store = new ApiKeyStore(KeyPath, new XorProtector());
+        store.Save("test-key-stored");
+
+        Assert.Equal(new ResolvedKey("test-key-session", KeySource.Session), ApiKeyResolver.Resolve(OpenRouter, _ => null, " Bearer \"test-key-session\"\n", store));
+        Assert.Null(ApiKeyResolver.Resolve(OpenRouter, _ => null, "test key session", store));
     }
 
     [Fact]

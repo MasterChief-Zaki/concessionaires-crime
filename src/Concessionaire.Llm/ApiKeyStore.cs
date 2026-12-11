@@ -63,8 +63,8 @@ public sealed class ApiKeyStore(string path, IKeyProtector protector)
 
     /// <summary>
     /// Cleans a pasted key: surrounding whitespace, line breaks, quotes and a <c>Bearer </c> prefix go.
-    /// Throws <see cref="FormatException"/> for an empty key or one with whitespace inside; the message
-    /// never repeats the key.
+    /// Throws <see cref="FormatException"/> for an empty key or one with whitespace or any character
+    /// outside printable ASCII inside; the message never repeats the key.
     /// </summary>
     public static string Normalise(string pasted)
     {
@@ -88,9 +88,10 @@ public sealed class ApiKeyStore(string path, IKeyProtector protector)
 
         foreach (var c in key)
         {
-            if (IsBlank(c))
+            // Keys are printable ASCII; anything else (a space, an Arabic letter, a smart quote) is a bad paste.
+            if (c is < '!' or > '~')
             {
-                throw new FormatException("The API key has a space or line break inside it; paste it again.");
+                throw new FormatException("The API key has a space, line break or unexpected character inside it; paste it again.");
             }
         }
 
@@ -131,11 +132,16 @@ public sealed class ApiKeyStore(string path, IKeyProtector protector)
         }
     }
 
-    /// <summary>Deletes the saved key. Throws if the file exists but cannot be deleted.</summary>
+    /// <summary>Deletes the saved key; a missing file or folder is fine. Throws if the file exists but cannot be deleted.</summary>
     public void Forget()
     {
-        File.Delete(_path + ".tmp");
-        File.Delete(_path);
+        foreach (var file in new[] { _path + ".tmp", _path })
+        {
+            if (File.Exists(file))
+            {
+                File.Delete(file);
+            }
+        }
     }
 
     private static bool IsBlank(char c) =>
@@ -165,6 +171,7 @@ public static class ApiKeyResolver
     /// <summary>
     /// The environment variable named in <see cref="LlmOptions.ApiKeyEnv"/> wins, then the session key,
     /// then the stored key. Session and stored keys apply only to OpenRouter; null when there is no key.
+    /// The session key is normalised here; a session key that is not a valid key gives null.
     /// </summary>
     public static ResolvedKey? Resolve(LlmOptions o, Func<string, string?> env, string? sessionKey, ApiKeyStore? store)
     {
@@ -182,7 +189,14 @@ public static class ApiKeyResolver
 
         if (!string.IsNullOrWhiteSpace(sessionKey))
         {
-            return new ResolvedKey(sessionKey, KeySource.Session);
+            try
+            {
+                return new ResolvedKey(ApiKeyStore.Normalise(sessionKey), KeySource.Session);
+            }
+            catch (FormatException)
+            {
+                return null;
+            }
         }
 
         return store?.Load() is { } stored ? new ResolvedKey(stored, KeySource.Stored) : null;
