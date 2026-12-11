@@ -57,6 +57,7 @@ ui.model.moderated,The provider refused this topic. Try wording it differently.,
 ui.model.no_provider,No provider offers this model with what the game needs. Choose another model in llm.json.,مفيش مزوّد بيقدّم النموذج ده باللي اللعبة محتاجاه. اختار نموذج تاني في ⁨llm.json⁩.,Aucun fournisseur ne propose ce modèle avec ce dont le jeu a besoin. Choisissez-en un autre dans llm.json.
 ui.model.timeout,The model took too long to answer. Try again.,النموذج اتأخر في الرد. جرّب تاني.,Le modèle a mis trop de temps à répondre. Réessayez.
 ui.model.network,Could not reach OpenRouter. Check your connection.,ماقدرناش نوصل لـ ⁨OpenRouter⁩. اتأكد من الإنترنت.,Impossible de joindre OpenRouter. Vérifiez votre connexion.
+ui.model.notice_title,The language model,نموذج اللغة,Le modèle de langue
 ui.case.waiting,Preparing the case…,بنجهّز القضية…,Préparation de l’affaire…
 ui.case.stage.analyzing_topic,Reading up on your topic,بنقرا عن الموضوع بتاعك,Lecture de votre sujet
 ui.case.stage.writing_puzzles,Writing the puzzles,بنكتب الألغاز,Écriture des énigmes

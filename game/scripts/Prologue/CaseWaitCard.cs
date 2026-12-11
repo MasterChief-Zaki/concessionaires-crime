@@ -1,4 +1,5 @@
 using Concessionaire.Core.Case;
+using Concessionaire.Core.Localization;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Ui;
 using Godot;
@@ -14,7 +15,8 @@ namespace Concessionaire.Game.Prologue;
 /// <item>Still being written: "Preparing the case…" with the current stage on a row of pips; it
 /// goes on by itself the moment the case is ready. A slow model can take minutes, so Back to
 /// menu (or Esc) is offered here too: it stops the case and abandons the run.</item>
-/// <item>Failed, or no case at all: the error card and Back to menu (or Esc), which abandons the run.</item>
+/// <item>Failed, or no case at all: the error card and Back to menu (or Esc), which abandons the run. When a
+/// model call failed it, a second line says why (no credit, a rate limit and how long to wait...).</item>
 /// <item>With <see cref="OpenFailed"/>, the investigation could not open the case it was handed: the error card,
 /// saying so, whatever the case's state.</item>
 /// </list>
@@ -134,7 +136,7 @@ public partial class CaseWaitCard : Control
                 ShowWaiting();
                 break;
             case HandoffStep.Fail when _shown != HandoffStep.Fail:
-                ShowFailure(cases.Job?.Error);
+                ShowFailure(cases.Job?.Error, OpenFailed ? null : cases.Job?.FailureKind);
                 break;
             default:
                 break;
@@ -194,7 +196,7 @@ public partial class CaseWaitCard : Control
         back.Pressed += BackToMenu;
     }
 
-    private void ShowFailure(string? detail)
+    private void ShowFailure(string? detail, Concessionaire.Core.Agents.ChatErrorKind? kind)
     {
         Clear();
         _shown = HandoffStep.Fail;
@@ -211,6 +213,22 @@ public partial class CaseWaitCard : Control
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             CustomMinimumSize = new Vector2(980, 0),
         }));
+        if (kind is not null)
+        {
+            var cases = CaseGenerationService.Instance;
+            var wait = cases.Job?.FailureRetryAfter;
+            var key = ModelFailureText.KeyFor(kind, noKey: false, cases.UsesFreeModels, wait);
+            _column.AddChild(Spacer(18));
+            _column.AddChild(Indented(new Label
+            {
+                Name = "Reason",
+                Text = ModelFailureText.Format(Tr(key), wait, SettingsService.Instance.CurrentLocale),
+                ThemeTypeVariation = "Subtitle",
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                CustomMinimumSize = new Vector2(980, 0),
+            }));
+        }
+
         _column.AddChild(Spacer(56));
         AddBack();
         Callable.From(() => BackButton?.GrabFocus()).CallDeferred();
