@@ -42,6 +42,7 @@ public partial class AccusationPanel : Control
     private string? _chosen;
     private CancellationTokenSource? _judging;
     private bool _finished;
+    private bool _retryWhenUnwound;
 
     private PaperCard _card = null!;
     private Control _choose = null!;
@@ -61,8 +62,11 @@ public partial class AccusationPanel : Control
     private CardButton _make = null!;
     private InputHints _hints = null!;
 
-    /// <summary>The panel was put away without an accusation: the board comes back.</summary>
-    public event Action? Closed;
+    /// <summary>
+    /// The panel was put away without an accusation: the board comes back. True when an accusation
+    /// being judged was withdrawn (and so not used).
+    /// </summary>
+    public event Action<bool>? Closed;
 
     /// <summary>The accusation was judged and the case is over.</summary>
     public event Action<DebriefData>? Judged;
@@ -160,7 +164,9 @@ public partial class AccusationPanel : Control
             return;
         }
 
+        var withdrawn = _judging is { IsCancellationRequested: false };
         _judging?.Cancel();
+        _retryWhenUnwound = false;
         _open = false;
         foreach (var portrait in _portraits.Values)
         {
@@ -172,7 +178,12 @@ public partial class AccusationPanel : Control
         _fade.TweenProperty(this, "modulate:a", 0f, 0.12);
         _fade.TweenCallback(Callable.From(() => Visible = false));
         GetViewport().GuiReleaseFocus();
-        Closed?.Invoke();
+        if (withdrawn)
+        {
+            GD.Print("[accusation] withdrawn while being judged: not used");
+        }
+
+        Closed?.Invoke(withdrawn);
     }
 
     public override void _Input(InputEvent @event)
@@ -449,10 +460,25 @@ public partial class AccusationPanel : Control
 
     private async void Accuse()
     {
-        if (_chosen is not { } accused || _judging is not null || _session.AccusationMade)
+        if (_chosen is null || _session.AccusationMade)
         {
             return;
         }
+
+        if (_judging is { IsCancellationRequested: true })
+        {
+            // A withdrawn accusation is still unwinding: wait for it, then make this one.
+            ShowThinking();
+            _retryWhenUnwound = true;
+            return;
+        }
+
+        if (_judging is not null)
+        {
+            return;
+        }
+
+        var accused = _chosen;
 
         var judging = _judging = new CancellationTokenSource();
         ShowThinking();
@@ -464,6 +490,12 @@ public partial class AccusationPanel : Control
         catch (OperationCanceledException)
         {
             // Withdrawn (the panel was put away) or the house was left: nothing was used.
+            if (_retryWhenUnwound && IsInstanceValid(this) && _open)
+            {
+                _retryWhenUnwound = false;
+                Callable.From(Accuse).CallDeferred();
+            }
+
             return;
         }
         catch (ObjectDisposedException)
@@ -493,9 +525,14 @@ public partial class AccusationPanel : Control
                 _finished = true;
                 Judged?.Invoke(debrief);
                 break;
-            case AccusationStatus.Blank or AccusationStatus.TooLong:
+            case AccusationStatus.Blank:
                 ToChoose();
                 _chooseError.Text = Tr("ui.accuse.blank");
+                break;
+            case AccusationStatus.TooLong:
+                ToChoose();
+                _chooseError.Text = PanelKit.Format(
+                    this, "ui.puzzle.too_long", NumberFormat.Integer(LearningEvaluator.MaxAnswerLength, SettingsService.Instance.CurrentLocale));
                 break;
             default:
                 GD.Print($"[accusation] the judge failed; the accusation is not used: {result.Error}");

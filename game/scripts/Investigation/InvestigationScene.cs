@@ -320,10 +320,10 @@ public partial class InvestigationScene : Node3D
         _talk.Closed += () => SetPanelOpen(false);
         _board.Closed += () => SetPanelOpen(false);
         _board.AccuseRequested += OpenAccusation;
-        _accuse.Closed += () =>
+        _accuse.Closed += withdrawn =>
         {
-            // Not yet: back to the board, as it was.
-            _board.Open();
+            // Not yet: back to the board, as it was, saying so if an accusation was withdrawn unused.
+            _board.Open(withdrawn ? "ui.accuse.withdrawn" : null);
         };
         _accuse.Judged += EndCase;
         _boardHint = BoardHint();
@@ -417,14 +417,17 @@ public partial class InvestigationScene : Node3D
     /// <summary>The accusation is judged: the case is over, and the debrief takes the stage.</summary>
     private void EndCase(DebriefData debrief)
     {
-        if (Session is not { } session || CaseGenerationService.Instance.ActiveCase is not { } c)
+        if (Session is not { } session || CaseGenerationService.Instance.ActiveCase is not { } c || _template is null)
         {
+            // Nothing to debrief from: don't leave the panel locked over the house.
+            GD.PushError("[investigation] the case ended with no active case to debrief; back to the menu.");
+            SceneFader.Instance.ChangeScene(MenuScene);
             return;
         }
 
         var names = session.Suspects.ToDictionary(id => id, NameOf, StringComparer.Ordinal);
         var found = session.Evidence.Select(e => e.EvidenceId).ToHashSet(StringComparer.Ordinal);
-        DebriefScreen.Pending = new DebriefView(debrief, names, found, _template!.Slots, c.Topic);
+        DebriefScreen.Pending = new DebriefView(debrief, names, found, _template.Slots, c.Topic);
         SceneFader.Instance.ChangeScene(DebriefScreen.ScenePath);
     }
 
