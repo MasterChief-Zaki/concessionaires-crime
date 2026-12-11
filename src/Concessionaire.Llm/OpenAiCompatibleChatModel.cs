@@ -23,8 +23,19 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
     private readonly LlmOptions _options;
     private readonly string? _apiKey;
     private readonly Uri _endpoint;
+    private readonly bool _keyRefused;
 
+    /// <summary>Reads the key from the environment variable named in the options, as before player keys.</summary>
     public OpenAiCompatibleChatModel(HttpClient http, LlmOptions options, Func<string, string?>? getEnvironment = null)
+        : this(http, options, options is null ? null : ApiKeyResolver.Resolve(options, getEnvironment ?? Environment.GetEnvironmentVariable, null, null))
+    {
+    }
+
+    /// <summary>
+    /// Sends <paramref name="key"/>, or no key when null. A key that did not come from the environment
+    /// variable is only ever sent to https://openrouter.ai; any other endpoint refuses every call.
+    /// </summary>
+    public OpenAiCompatibleChatModel(HttpClient http, LlmOptions options, ResolvedKey? key)
     {
         _http = http ?? throw new ArgumentNullException(nameof(http));
         _options = options ?? throw new ArgumentNullException(nameof(options));
@@ -34,13 +45,22 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
             throw new ArgumentException("Name a model in the LLM options.", nameof(options));
         }
 
-        _apiKey = _options.ResolveApiKey(getEnvironment ?? Environment.GetEnvironmentVariable);
+        _apiKey = key?.Value;
         _endpoint = new Uri(_options.BaseUrl.TrimEnd('/') + "/chat/completions");
+        _keyRefused = key is not null && key.Source != KeySource.Environment && !IsOpenRouterHost(_endpoint);
     }
 
     public async Task<ChatResult> CompleteAsync(ChatRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (_keyRefused)
+        {
+            // Checked before anything is built, so the player's key never leaves for another host.
+            throw new ChatModelException(
+                ChatErrorKind.BadRequest,
+                $"A key from Options or the saved key is only sent to https://{OpenRouterPreset.Host}; set baseUrl to {OpenRouterPreset.BaseUrl}, or put the key in the {_options.ApiKeyEnv ?? OpenRouterPreset.ApiKeyEnv} environment variable.");
+        }
+
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(_options.Timeout);
         using var message = new HttpRequestMessage(HttpMethod.Post, _endpoint)
@@ -93,6 +113,12 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
 
         return ParseResponse(body, _apiKey);
     }
+
+    private static bool IsOpenRouterHost(Uri endpoint) =>
+        endpoint.Scheme == Uri.UriSchemeHttps
+        && string.Equals(endpoint.IdnHost, OpenRouterPreset.Host, StringComparison.OrdinalIgnoreCase)
+        && endpoint.IsDefaultPort
+        && string.IsNullOrEmpty(endpoint.UserInfo);
 
     /// <summary>Serialises a request in the OpenAI chat completions shape.</summary>
     public static string BuildRequestJson(ChatRequest request, LlmOptions options)

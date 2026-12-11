@@ -1,3 +1,10 @@
+using System;
+using System.Globalization;
+using System.IO;
+using System.Runtime.Versioning;
+using System.Security.Cryptography;
+using System.Text;
+
 namespace Concessionaire.Llm;
 
 /// <summary>Where a player's API key came from.</summary>
@@ -14,10 +21,170 @@ public sealed record ResolvedKey(string Value, KeySource Source)
     public override string ToString() => $"{Source} key {ApiKeyStore.Mask(Value)}";
 }
 
-/// <summary>Helpers for showing and keeping a player's API key.</summary>
-public sealed class ApiKeyStore
+/// <summary>Seals and opens the stored key's bytes.</summary>
+public interface IKeyProtector
 {
+    byte[] Protect(byte[] data);
+
+    byte[] Unprotect(byte[] data);
+}
+
+/// <summary>Windows DPAPI for the current Windows user: only that user on this computer can open the blob.</summary>
+[SupportedOSPlatform("windows")]
+public sealed class DpapiKeyProtector : IKeyProtector
+{
+    private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("Concessionaire.OpenRouter.v1");
+
+    public byte[] Protect(byte[] data) => ProtectedData.Protect(data, Entropy, DataProtectionScope.CurrentUser);
+
+    public byte[] Unprotect(byte[] data) => ProtectedData.Unprotect(data, Entropy, DataProtectionScope.CurrentUser);
+}
+
+/// <summary>
+/// Keeps a player's key on disk only as a sealed blob (DPAPI in the game), written when the player
+/// opts in to "Remember on this computer". Also normalises pasted keys and masks keys for display.
+/// </summary>
+public sealed class ApiKeyStore(string path, IKeyProtector protector)
+{
+    // Sealed with the key, so a corrupt or foreign file is recognised whatever the protector.
+    private const string Header = "concessionaire-key-v1\n";
+
+    private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+
+    private static readonly char[] Quotes = ['"', '\'', '“', '”', '‘', '’', '`'];
+
+    private readonly string _path = string.IsNullOrWhiteSpace(path) ? throw new ArgumentException("Name the key file.", nameof(path)) : path;
+
+    private readonly IKeyProtector _protector = protector ?? throw new ArgumentNullException(nameof(protector));
+
     /// <summary>The key as shown in the UI and logs: an ellipsis and its last four characters.</summary>
     public static string Mask(string key) =>
         key is { Length: > 4 } ? "…" + key[^4..] : "…";
+
+    /// <summary>
+    /// Cleans a pasted key: surrounding whitespace, line breaks, quotes and a <c>Bearer </c> prefix go.
+    /// Throws <see cref="FormatException"/> for an empty key or one with whitespace inside; the message
+    /// never repeats the key.
+    /// </summary>
+    public static string Normalise(string pasted)
+    {
+        var key = pasted ?? string.Empty;
+        string before;
+        do
+        {
+            before = key;
+            key = TrimInvisible(key).Trim(Quotes);
+            if (key.StartsWith("Bearer", StringComparison.OrdinalIgnoreCase) && key.Length > 6 && IsBlank(key[6]))
+            {
+                key = key[6..];
+            }
+        }
+        while (key != before);
+
+        if (key.Length == 0 || key.Equals("Bearer", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new FormatException("The API key is empty.");
+        }
+
+        foreach (var c in key)
+        {
+            if (IsBlank(c))
+            {
+                throw new FormatException("The API key has a space or line break inside it; paste it again.");
+            }
+        }
+
+        return key;
+    }
+
+    /// <summary>Seals the normalised key and writes it atomically, replacing any earlier key.</summary>
+    public void Save(string key)
+    {
+        var sealedBytes = _protector.Protect(StrictUtf8.GetBytes(Header + Normalise(key)));
+        if (Path.GetDirectoryName(Path.GetFullPath(_path)) is { Length: > 0 } directory)
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        var temp = _path + ".tmp";
+        File.WriteAllBytes(temp, sealedBytes);
+        File.Move(temp, _path, overwrite: true);
+    }
+
+    /// <summary>The saved key, or null when there is none or the file is corrupt or cannot be opened. Never throws.</summary>
+    public string? Load()
+    {
+        try
+        {
+            if (!File.Exists(_path))
+            {
+                return null;
+            }
+
+            var text = StrictUtf8.GetString(_protector.Unprotect(File.ReadAllBytes(_path)));
+            return text.StartsWith(Header, StringComparison.Ordinal) ? Normalise(text[Header.Length..]) : null;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or CryptographicException
+            or ArgumentException or FormatException or NotSupportedException or System.Security.SecurityException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Deletes the saved key. Throws if the file exists but cannot be deleted.</summary>
+    public void Forget()
+    {
+        File.Delete(_path + ".tmp");
+        File.Delete(_path);
+    }
+
+    private static bool IsBlank(char c) =>
+        char.IsWhiteSpace(c) || char.IsControl(c) || CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.Format;
+
+    private static string TrimInvisible(string s)
+    {
+        var start = 0;
+        var end = s.Length;
+        while (start < end && IsBlank(s[start]))
+        {
+            start++;
+        }
+
+        while (end > start && IsBlank(s[end - 1]))
+        {
+            end--;
+        }
+
+        return s[start..end];
+    }
+}
+
+/// <summary>Picks the key a model client sends.</summary>
+public static class ApiKeyResolver
+{
+    /// <summary>
+    /// The environment variable named in <see cref="LlmOptions.ApiKeyEnv"/> wins, then the session key,
+    /// then the stored key. Session and stored keys apply only to OpenRouter; null when there is no key.
+    /// </summary>
+    public static ResolvedKey? Resolve(LlmOptions o, Func<string, string?> env, string? sessionKey, ApiKeyStore? store)
+    {
+        ArgumentNullException.ThrowIfNull(o);
+        ArgumentNullException.ThrowIfNull(env);
+        if (o.ResolveApiKey(env) is { } fromEnvironment && !string.IsNullOrWhiteSpace(fromEnvironment))
+        {
+            return new ResolvedKey(fromEnvironment, KeySource.Environment);
+        }
+
+        if (!o.IsOpenRouter)
+        {
+            return null;
+        }
+
+        if (!string.IsNullOrWhiteSpace(sessionKey))
+        {
+            return new ResolvedKey(sessionKey, KeySource.Session);
+        }
+
+        return store?.Load() is { } stored ? new ResolvedKey(stored, KeySource.Stored) : null;
+    }
 }

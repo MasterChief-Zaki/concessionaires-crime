@@ -188,6 +188,60 @@ public class OpenAiCompatibleChatModelTests
         Assert.Throws<ArgumentException>(() => new OpenAiCompatibleChatModel(new HttpClient(), Options with { Model = "" }, Env));
     }
 
+    [Theory]
+    [InlineData(KeySource.Stored, "https://example.invalid/v1")]
+    [InlineData(KeySource.Session, "https://example.invalid/v1")]
+    [InlineData(KeySource.Session, "https://openrouter.ai.example.invalid/api/v1")]
+    [InlineData(KeySource.Session, "http://openrouter.ai/api/v1")]
+    public async Task RefusesToSendAStoredKeyToAnotherHost(KeySource source, string baseUrl)
+    {
+        var handler = new FakeHandler(() => Json(HttpStatusCode.OK, TextResponse));
+        var model = new OpenAiCompatibleChatModel(new HttpClient(handler), OpenRouter with { BaseUrl = baseUrl }, new ResolvedKey("test-key-abcd1234", source));
+
+        var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
+
+        Assert.Empty(handler.Requests);
+        Assert.Equal(ChatErrorKind.BadRequest, exception.Kind);
+        Assert.Contains(OpenRouterPreset.Host, exception.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("abcd", exception.ToString(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(KeySource.Stored)]
+    [InlineData(KeySource.Session)]
+    public async Task SendsAPlayerKeyToOpenRouter(KeySource source)
+    {
+        var handler = new FakeHandler(() => Json(HttpStatusCode.OK, TextResponse));
+        var model = new OpenAiCompatibleChatModel(new HttpClient(handler), OpenRouter, new ResolvedKey("test-key-abcd1234", source));
+
+        await model.CompleteAsync(Request, CancellationToken.None);
+
+        Assert.Equal("Bearer test-key-abcd1234", Assert.Single(handler.Requests).Authorization);
+        Assert.Equal("https://openrouter.ai/api/v1/chat/completions", handler.Requests[0].Uri);
+    }
+
+    [Fact]
+    public async Task SendsAnEnvironmentKeyToAnyHost()
+    {
+        var handler = new FakeHandler(() => Json(HttpStatusCode.OK, TextResponse));
+        var model = new OpenAiCompatibleChatModel(new HttpClient(handler), Options, new ResolvedKey("test-key-abcd1234", KeySource.Environment));
+
+        await model.CompleteAsync(Request, CancellationToken.None);
+
+        Assert.Equal("Bearer test-key-abcd1234", Assert.Single(handler.Requests).Authorization);
+    }
+
+    [Fact]
+    public async Task OldConstructorStillReadsTheEnvironmentOnly()
+    {
+        var handler = new FakeHandler(() => Json(HttpStatusCode.OK, TextResponse));
+        var model = new OpenAiCompatibleChatModel(new HttpClient(handler), OpenRouter with { BaseUrl = "https://example.invalid/v1" }, n => n == OpenRouterPreset.ApiKeyEnv ? "test-key-env" : null);
+
+        await model.CompleteAsync(Request, CancellationToken.None);
+
+        Assert.Equal("Bearer test-key-env", Assert.Single(handler.Requests).Authorization);
+    }
+
     [Fact]
     public void OpenRouterBodyCarriesFallbacksRoutingAndReasoning()
     {
