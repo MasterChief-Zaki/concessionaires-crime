@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.Versioning;
 using System.Text;
 using Xunit;
 
@@ -182,14 +183,10 @@ public sealed class ApiKeyStoreTests : IDisposable
         Assert.Null(ApiKeyResolver.Resolve(OpenRouter, _ => null, "test key session", store));
     }
 
-    [Fact]
+    [WindowsFact]
+    [SupportedOSPlatform("windows")]
     public void DpapiRoundTripsOnWindows()
     {
-        if (!OperatingSystem.IsWindows())
-        {
-            return;
-        }
-
         var protector = new DpapiKeyProtector();
         var plain = Encoding.UTF8.GetBytes(Key);
         var sealedBytes = protector.Protect(plain);
