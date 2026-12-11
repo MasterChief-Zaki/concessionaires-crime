@@ -68,6 +68,13 @@ public static class AgentModels
     /// </summary>
     public static LlmOptions? LoadOptions() => LoadOptions(out _);
 
+    /// <summary>
+    /// True when an <c>llm.json</c> was found and it names another provider than OpenRouter, so a
+    /// player's OpenRouter key is not used (an invalid file is not counted).
+    /// </summary>
+    public static bool ConfigUsesAnotherProvider() =>
+        LoadOptions(out var path) is { IsOpenRouter: false } && path is not null;
+
     /// <summary>As <see cref="CreateNetwork"/>, with what the model check needs to explain a failure.</summary>
     internal static NetworkModel Build(LlmRole role, Func<LlmOptions, LlmOptions>? adjust) => Build(role, adjust, create: true);
 

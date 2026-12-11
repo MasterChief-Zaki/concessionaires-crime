@@ -37,6 +37,7 @@ ui.options.openrouter.status_env,Using the key from the environment,بنستخد
 ui.options.openrouter.status_saved,Key saved on this computer ({0}),المفتاح محفوظ على الجهاز ده ({0}),Clé enregistrée sur cet ordinateur ({0})
 ui.options.openrouter.status_session,Key kept until you quit ({0}),المفتاح معانا لحد ما تقفل اللعبة ({0}),Clé gardée jusqu’à la fermeture ({0})
 ui.options.openrouter.status_none,Not connected,مش متوصّل,Non connecté
+ui.options.openrouter.status_other,"llm.json uses another provider, so no OpenRouter key is used.",ملف ⁨llm.json⁩ مضبوط على مزوّد تاني، فمش هنستخدم مفتاح ⁨OpenRouter⁩.,"llm.json utilise un autre fournisseur, aucune clé OpenRouter n’est donc utilisée."
 ui.options.openrouter.waiting,Finish signing in in your browser…,كمّل الدخول من المتصفح…,Terminez la connexion dans votre navigateur…
 ui.options.openrouter.invalid,That does not look like a key. Copy it again from openrouter.ai.,ده مش شكل مفتاح. انسخه تاني من ⁨openrouter.ai⁩.,Ce n’est pas une clé valide. Copiez-la de nouveau depuis openrouter.ai.
 ui.options.openrouter.empty,Paste a key first.,حط المفتاح الأول.,Collez d’abord une clé.

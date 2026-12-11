@@ -218,8 +218,12 @@ public partial class OpenRouterSection : VBoxContainer
         _shownLocale = SettingsService.Instance.Current.Locale;
         _keyOptions = null;
         var key = PlayerKeys.Resolve(KeyOptions());
+
+        // llm.json names another provider: no OpenRouter key is used, so there is nothing to connect.
+        var otherProvider = AgentModels.ConfigUsesAnotherProvider();
         _status.Text = key switch
         {
+            _ when otherProvider => Tr("ui.options.openrouter.status_other"),
             null => Tr("ui.options.openrouter.status_none"),
             { Source: KeySource.Environment } => Tr("ui.options.openrouter.status_env"),
             { Source: KeySource.Stored } stored => WithMask("ui.options.openrouter.status_saved", stored),
@@ -228,17 +232,17 @@ public partial class OpenRouterSection : VBoxContainer
 
         var fromEnvironment = key is { Source: KeySource.Environment };
         var connecting = IsConnecting;
-        if (fromEnvironment || connecting)
+        if (fromEnvironment || connecting || otherProvider)
         {
             _pasteRow.Visible = false;
         }
 
         var pasting = _pasteRow.Visible;
-        var idle = !fromEnvironment && !connecting && !pasting;
+        var idle = !fromEnvironment && !connecting && !pasting && !otherProvider;
 
         // While pasting, the field's own prompt says what this is; the card stays within the screen.
         _status.GetParent<Control>().Visible = !pasting;
-        _remember.Visible = PlayerKeys.CanRemember && !fromEnvironment;
+        _remember.Visible = PlayerKeys.CanRemember && !fromEnvironment && !otherProvider;
         _remember.Refresh();
         _connect.Visible = idle;
         _cancel.Visible = connecting;
@@ -281,7 +285,7 @@ public partial class OpenRouterSection : VBoxContainer
             return;
         }
 
-        Control? next = new Control[] { _cancel, _connect, _paste, _save, _remember }.FirstOrDefault(c => c.IsVisibleInTree());
+        Control? next = new Control[] { _cancel, _connect, _paste, _save, _remember, _forget }.FirstOrDefault(c => c.IsVisibleInTree());
         next?.GrabFocus();
     }
 
