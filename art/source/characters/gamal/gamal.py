@@ -37,31 +37,52 @@ DETAIL = [
     ("chin/chin-width-decr", 0.15),
     ("neck/neck-scale-vert-incr", 0.2),
     ("neck/neck-scale-horiz-decr", 0.15),
+    ("forehead/forehead-temple-decr", 0.5),
+    ("forehead/forehead-scale-vert-incr", 0.2),
+    ("cheek/l-cheek-inner-decr", 0.4), ("cheek/r-cheek-inner-decr", 0.4),
+    ("ears/l-ear-scale-incr", 0.25), ("ears/r-ear-scale-incr", 0.25),
+    ("ears/l-ear-wing-incr", 0.2), ("ears/r-ear-wing-incr", 0.2),
+    ("expression/units/caucasian/eyebrows-left-inner-up", 0.2),
+    ("expression/units/caucasian/eyebrows-right-inner-up", 0.2),
+    ("expression/units/caucasian/eye-left-slit", 0.2), ("expression/units/caucasian/eye-right-slit", 0.2),
 ]
+
+# Gaunt and weary: hollow temples and cheeks, a heavier brow ridge over deep-set eyes, a long
+# lean jaw. Strokes are (at, move, radius) in metres from between the eyes (see char_base.sculpt).
+SCULPT = [
+    ((0.066, 0.03, 0.022), (-0.0035, 0.0, 0.0), 0.016),
+    ((0.048, 0.004, -0.052), (-0.0035, 0.002, 0.0), 0.015),
+    ((0.026, -0.008, 0.016), (0.0, -0.0028, -0.0008), 0.013),
+    ((0.0, -0.006, 0.012), (0.0, -0.0015, 0.0), 0.012),
+    ((0.05, 0.05, -0.095), (-0.0025, 0.0, -0.002), 0.02),
+]
+IRIS = "403020"
 
 SKIN_SRC = "middleage_caucasian_male"
 SKIN_TONE = "9C6A4E"
-LASHES = "eyelashes02"
+LASHES = "eyelashes01"
+LASH_COL = "221A16"
 BROWS = None
 BROW = dict(col="140E0B", thick=0.0062, arch=0.0015, lift=0.0135, length=0.046, arch_at=0.72)
 STUBBLE = 0.75
 UNDER_EYE = 0.28
 EYE_SHADOW = 0.16
 LIPS = dict(col="7E4A3E", k=0.3)
-AGE_LINES = 0.3
+AGE_LINES = 0.22
 SCLERA_DULL = 0.5
 
-HAIR_COLS = ("0E0B0A", "211915", "4C3D33", "A39E98")
-HAIR_PAINT = "1A1411"
+HAIR_COLS = ("0F0C0A", "241B16", "50413A", "9C978F")
+HAIR_PAINT = "1C1612"
 HAIR = dict(
     kind="short",
-    hairline=[(0.0, 0.36), (0.4, 0.37), (0.75, 0.40), (1.1, 0.26), (1.45, 0.14), (1.7, 0.10),
+    # Receding a little at the temples: a soft M.
+    hairline=[(0.0, 0.40), (0.3, 0.42), (0.6, 0.50), (0.85, 0.48), (1.1, 0.28), (1.45, 0.14), (1.7, 0.10),
               (1.95, -0.10), (2.4, -0.42), (2.8, -0.55), (math.pi, -0.6)],
-    top=0.016, side=0.005, back=0.006, front_lift=0.006,
+    top=0.017, side=0.0055, back=0.006, front_lift=0.005,
     rough=0.5,
-    grey=dict(temples=0.55, all=0.05),
-    style=dict(back=1.0, down=0.55, len_top=0.10, len_side=0.03, messy=0.18, cards=950, edge_cards=160,
-               width=(0.006, 0.011)),
+    grey=dict(temples=0.25, all=0.03),
+    style=dict(back=1.0, down=0.5, len_top=0.11, len_side=0.03, messy=0.22, clumps=300, base_cards=240,
+               edge_cards=150, strays=60, width=(0.005, 0.009)),
 )
 
 OUTFIT = dict(
