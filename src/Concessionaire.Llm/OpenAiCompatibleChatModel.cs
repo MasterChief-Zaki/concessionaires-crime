@@ -207,6 +207,12 @@ public sealed class OpenAiCompatibleChatModel : IChatModel
     /// <summary>Parses a response; <paramref name="key"/> is removed from any body quoted in an error.</summary>
     private static ChatResult ParseResponse(string body, string? key)
     {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            // A cold start can answer 200 with nothing but whitespace: the caller may retry.
+            throw new ChatModelException(ChatErrorKind.Server, "The model response was empty.");
+        }
+
         try
         {
             using var document = JsonDocument.Parse(body);

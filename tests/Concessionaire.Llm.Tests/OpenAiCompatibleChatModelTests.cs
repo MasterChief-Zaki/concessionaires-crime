@@ -477,6 +477,18 @@ public class OpenAiCompatibleChatModelTests
         Assert.DoesNotContain(key[..12], text);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   \n ")]
+    public async Task BlankOkBodiesAreServerErrors(string body)
+    {
+        var model = Model(new FakeHandler(() => Json(HttpStatusCode.OK, body)));
+
+        var exception = await Assert.ThrowsAsync<ChatModelException>(() => model.CompleteAsync(Request, CancellationToken.None));
+
+        Assert.Equal(ChatErrorKind.Server, exception.Kind);
+    }
+
     private const string ToolCallResponse = """
         {
           "id": "x",
