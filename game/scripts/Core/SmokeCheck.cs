@@ -14,7 +14,7 @@ namespace Concessionaire.Game.Core;
 /// <c>--smoke</c>, e.g. <c>ConcessionairesCrime.console.exe --headless -- --smoke</c>. It works in
 /// release builds: after <c>--smoke-frames=N</c> frames (default 60) it checks that the main menu
 /// loaded and that the autoloads, audio buses, translations, fonts, case template and model setup
-/// are usable, prints the <see cref="SmokeReport"/> and quits with its exit code. If the run has not
+/// are usable, records the renderer in use, prints the <see cref="SmokeReport"/> and quits with its exit code. If the run has not
 /// finished after <see cref="WatchdogSeconds"/> seconds it prints <c>SMOKE FAIL</c> and quits with 1.
 /// </summary>
 public partial class SmokeCheck : Node
@@ -66,6 +66,7 @@ public partial class SmokeCheck : Node
         Run(report, CheckCaseTemplate);
         Run(report, CheckModel);
         Run(report, CheckVoiceManifest);
+        Run(report, CheckRenderer);
 
         GD.Print(report.Format());
         GetTree().Quit(report.ExitCode);
@@ -253,6 +254,17 @@ public partial class SmokeCheck : Node
 
         using var document = JsonDocument.Parse(ReadText(VoiceManifestPath) ?? string.Empty);
         report.Pass("voice manifest", "parsed");
+    }
+
+    // Always passes: it records which renderer the run got, so a Vulkan-less machine shows its fallback.
+    private static void CheckRenderer(SmokeReport report)
+    {
+        var configured = ProjectSettings.GetSetting("rendering/renderer/rendering_method", "forward_plus").AsString();
+        report.Pass("renderer", RendererInfo.Describe(
+            configured,
+            RenderingServer.GetCurrentRenderingMethod(),
+            RenderingServer.GetCurrentRenderingDriverName(),
+            RenderingServer.GetVideoAdapterName()));
     }
 
     private static string? ReadText(string path)

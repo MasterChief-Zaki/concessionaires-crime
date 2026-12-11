@@ -42,7 +42,7 @@ Any build of the game runs the smoke check when started with `--smoke` after `--
 .\ConcessionairesCrime.console.exe --headless -- --smoke
 ```
 
-After `--smoke-frames=N` frames (default 60) it prints `SMOKE OK` or `SMOKE FAIL` with one line per check, and exits 0 or 1. It checks the main menu loaded, the autoloads, the audio buses, the translations, the fonts, the case template, the model setup (offline passes) and the voice manifest when there is one.
+After `--smoke-frames=N` frames (default 60) it prints `SMOKE OK` or `SMOKE FAIL` with one line per check, and exits 0 or 1. It checks the main menu loaded, the autoloads, the audio buses, the translations, the fonts, the case template, the model setup (offline passes) and the voice manifest when there is one. Its last line names the renderer the run got (method, driver and GPU; a headless run names no GPU), and says so when Godot fell back from Forward+ to the Compatibility renderer because Vulkan was missing.
 
 ## Documentation media
 
