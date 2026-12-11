@@ -26,6 +26,12 @@ public partial class LoadingCard : Control
     /// <summary>The headline against the theme's heading size: as large as the sealed-house card's.</summary>
     private const float HeadlineScale = 2f;
 
+    /// <summary>
+    /// The band's length, whatever the title: a sign-painter's board, long enough that the paint is seen to travel
+    /// even behind a one-word title.
+    /// </summary>
+    private const float BandWidth = 980f;
+
     /// <summary>How far the band is laid before anything has loaded, so the title never sits on a bare start.</summary>
     private const float FirstReveal = 0.06f;
 
@@ -99,7 +105,12 @@ public partial class LoadingCard : Control
         _column.OffsetLeft = _column.OffsetRight = 150f - 34f;
         _column.OffsetTop = _column.OffsetBottom = -20f;
 
-        _title = new BrushTag(_titleKey, "PanelHeader", HeadlineScale) { Name = "Title", SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
+        _title = new BrushTag(_titleKey, "PanelHeader", HeadlineScale)
+        {
+            Name = "Title",
+            SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
+            CustomMinimumSize = new Vector2(BandWidth, 0),
+        };
         _column.AddChild(_title);
         _column.AddChild(Spacer(30));
 
@@ -166,6 +177,16 @@ public partial class LoadingCard : Control
         }
 
         _target = Mathf.Max(_target, target);
+    }
+
+    /// <summary>
+    /// TEST TOOL: shows the first step with <paramref name="fraction"/> of the load done, even if more was done, so
+    /// the card can be captured part way.
+    /// </summary>
+    public void HoldAt(float fraction)
+    {
+        _target = _shown = FirstReveal;
+        Show(LoadingStep.Loading, fraction);
     }
 
     /// <summary>Lays the rest of the band at once and fills the last pip: the scene is ready.</summary>
