@@ -75,7 +75,7 @@ public partial class MainMenu : Control
         _menu.AddThemeConstantOverride("separation", 0);
         AddChild(_menu);
         AddItem("ui.menu.campaign", () => SceneFader.Instance.ChangeScene(TopicScene));
-        AddItem("ui.menu.tutorial", () => StartChapter("ui.menu.tutorial"));
+        AddItem("ui.menu.tutorial", StartTutorial);
         AddItem("ui.menu.options", () => OpenPanel(_options));
         AddItem("ui.menu.credits", () => OpenPanel(_credits));
         AddItem("ui.menu.quit", () => SceneFader.Instance.QuitGame());
@@ -216,11 +216,30 @@ public partial class MainMenu : Control
         _items.Add(item);
     }
 
-    private void StartChapter(string chapterKey)
+    /// <summary>
+    /// The Tutorial: the offline "Game Development" case, played from the prologue on. It needs no model and no
+    /// network, so the whole game can be played without an API key.
+    /// </summary>
+    private void StartTutorial()
     {
-        ChapterPlaceholder.ChapterKey = chapterKey;
-        SceneFader.Instance.ChangeScene(PlaceholderScene);
+        if (SceneFader.Instance.IsBusy)
+        {
+            return;
+        }
+
+        try
+        {
+            CaseGenerationService.Instance.StartTutorial();
+        }
+        catch (Concessionaire.Core.Case.CaseGenerationException e)
+        {
+            GD.PushError($"[menu] the tutorial case could not be loaded: {e.Message}");
+            return;
+        }
+
+        SceneFader.Instance.ChangeScene(PrologueScene);
     }
+
 
     private void OpenPanel(MenuPanel panel)
     {
