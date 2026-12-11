@@ -26,6 +26,23 @@ public static class InvestigationCast
     public static string NameKey(string npcId) =>
         NameKeys.TryGetValue(npcId, out var key) ? key : throw new ArgumentException($"'{npcId}' is not in the investigation's cast.", nameof(npcId));
 
+    /// <summary>
+    /// The persona id whose display name is <paramref name="nameKey"/>, or null. The prologue names its speakers by the
+    /// same keys (<c>agent:A</c> is <c>npc.agent_a.name</c>, Gamal), so this finds the model a prologue speaker wears.
+    /// </summary>
+    public static string? IdForNameKey(string nameKey)
+    {
+        foreach (var (id, key) in NameKeys)
+        {
+            if (key == nameKey)
+            {
+                return id;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>The character scene of <paramref name="npcId"/> (a <c>res://</c> path).</summary>
     /// <exception cref="ArgumentException">Not one of the five.</exception>
     public static string ModelScene(string npcId)

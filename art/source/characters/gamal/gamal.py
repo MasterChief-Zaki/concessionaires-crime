@@ -115,3 +115,6 @@ POSE = dict(
                   Right=dict(wrist="thighR", palm=(0.5, 0, 0.6), fingers=(0.1, -1, 0.0), hand="cigarette",
                              pole=(-0.5, 0.3, 0.75)))),
 )
+
+# Measured: unhurried, modest gestures; the head moves little.
+ACTING = dict(amp=0.85, head=0.9)

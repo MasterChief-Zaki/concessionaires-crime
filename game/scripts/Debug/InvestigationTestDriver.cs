@@ -495,10 +495,28 @@ public partial class InvestigationTestDriver : Node
             GD.Print($"[test-drive] {npcId} replied to a typed line");
         }
 
+        // Whoever has a face says it: the mouth moves, and they face the investigator, clear of the card.
+        if (_scene.Npcs[npcId].Actor is { } actor)
+        {
+            await WaitFor(() => actor.IsSpeaking && actor.MouthOpen > 0.02f, 1.0, $"{npcId} answered without moving their mouth");
+            GD.Print($"[test-drive] {npcId} speaks the answer");
+            var camera = GetViewport().GetCamera3D() ?? throw new DriveFailure("no camera");
+            var face = camera.UnprojectPosition(actor.EyePoint);
+            var view = GetViewport().GetVisibleRect();
+            var card = _scene.ConversationPanel.CardRect;
+            Require(!camera.IsPositionBehind(actor.EyePoint) && view.HasPoint(face), $"{npcId}'s face ({face}) is out of view ({view.Size})");
+            Require(!card.HasPoint(face), $"{npcId}'s face ({face}) is behind the card ({card})");
+            GD.Print($"[test-drive] {npcId}'s face is in view at {face.X / view.Size.X:P0} across, the card ends at {(card.Position.X + (card.Position.X < view.Size.X / 2 ? card.Size.X : 0)) / view.Size.X:P0}");
+        }
+
         await Seconds(1.0);
         await Shot($"talk_{npcId}_answered");
         await KeyPresses.Send(this, "esc");
         await WaitFor(() => !_scene.PanelOpen, 5, $"Esc did not leave {npcId}");
+        if (_scene.Npcs[npcId].Actor is { } quiet)
+        {
+            await WaitFor(() => !quiet.IsSpeaking, 0.5, $"{npcId} kept talking after the conversation ended");
+        }
         Require(_scene.Pause is null && !GetTree().Paused, $"the Esc that left {npcId} also put the pause card up");
     }
 

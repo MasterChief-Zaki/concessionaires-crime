@@ -5,9 +5,10 @@ namespace Concessionaire.Core.Animation;
 
 /// <summary>
 /// Picks talking gestures (in-place, upper body): only while speaking, at least 2.5 s apart (2.5–4.5 s, seeded), and
-/// never the same gesture twice running. Seated characters use the seated set.
+/// never the same gesture twice running. Seated characters use the seated set. <c>gapScale</c> stretches (above 1) or
+/// shortens (below 1) the gaps, for a persona's manner (<see cref="ActingStyle"/>).
 /// </summary>
-public sealed class GestureScheduler(int seed, IReadOnlyList<string> standing, IReadOnlyList<string> seated)
+public sealed class GestureScheduler(int seed, IReadOnlyList<string> standing, IReadOnlyList<string> seated, double gapScale = 1.0)
 {
     public const double MinGap = 2.5;
     public const double ExtraGap = 2.0;
@@ -16,6 +17,7 @@ public sealed class GestureScheduler(int seed, IReadOnlyList<string> standing, I
     private readonly IReadOnlyList<string> _standing = standing ?? throw new ArgumentNullException(nameof(standing));
     private readonly IReadOnlyList<string> _seated = seated ?? throw new ArgumentNullException(nameof(seated));
     private double _nextAt = double.NegativeInfinity;
+    private readonly double _gapScale = double.IsFinite(gapScale) && gapScale > 0 ? gapScale : throw new ArgumentOutOfRangeException(nameof(gapScale));
     private string? _last;
 
     /// <summary>The gesture to start at <paramref name="now"/> seconds, or null for none.</summary>
@@ -30,7 +32,7 @@ public sealed class GestureScheduler(int seed, IReadOnlyList<string> standing, I
         if (pick is not null)
         {
             _last = pick;
-            _nextAt = now + MinGap + (_random.NextDouble() * ExtraGap);
+            _nextAt = now + ((MinGap + (_random.NextDouble() * ExtraGap)) * _gapScale);
         }
 
         return pick;

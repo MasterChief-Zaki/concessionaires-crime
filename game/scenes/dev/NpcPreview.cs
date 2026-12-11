@@ -1,6 +1,9 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using Concessionaire.Core.Animation;
+using Concessionaire.Game.Characters;
+using Concessionaire.Game.Core;
 using Godot;
 
 namespace Concessionaire.Game.Dev;
@@ -10,11 +13,26 @@ namespace Concessionaire.Game.Dev;
 /// frames a camera, for use with the screenshot runner:
 /// <c>godot --path game -- --scene=res://scenes/dev/npc_preview.tscn --shot=PATH --npcs=yassin --view=tq --pose=stand</c>.
 /// <c>--npcs</c> is a comma list of ids (<c>nadia</c> included; default: all five), <c>--view</c> is
-/// front, side, back, tq, face or lineup (a prop id such as <c>nawal/earring_single</c> gets a close-up), <c>--pose</c> stand or seat, <c>--env</c> studio or villa
-/// (the grand hall's own lights; <c>--spot=x,z</c> moves the group), <c>--time</c> the second of the idle to hold.
+/// front, side, back, tq, face, mouth or lineup (a prop id such as <c>nawal/earring_single</c> gets a close-up), <c>--pose</c> stand or seat, <c>--env</c> studio or villa
+/// (the grand hall's own lights; <c>--spot=x,z</c> moves the group), <c>--time</c> the second of the idle to hold, and
+/// <c>--anim</c> another clip to hold instead (<c>Talk_A</c>, <c>Talk_Seated_A</c>, <c>Idle_Stand_LookAway</c>...).
+/// <c>--say=TEXT</c> (or <c>--say=auto</c> for a line in the run's language) puts live <see cref="CharacterActor"/>s in
+/// instead, looking at the camera and saying the line from <c>--sayat</c> seconds (default 6.3), again every few seconds.
 /// </summary>
 public partial class NpcPreview : Node3D
 {
+    private static readonly Dictionary<string, string> Lines = new()
+    {
+        ["en_GB"] = "Good evening. I was in the library all night, and I heard nothing at all until the shout.",
+        ["ar_EG"] = "مساء الخير. كنت في المكتبة طول الليل، وما سمعتش حاجة خالص لحد الصرخة.",
+        ["fr"] = "Bonsoir. J'étais à la bibliothèque toute la nuit, et je n'ai rien entendu avant le cri.",
+    };
+
+    private readonly List<CharacterActor> _actors = [];
+    private string _say = string.Empty;
+    private string _locale = "en_GB";
+    private double _sayAt = 6.3;
+    private double _clock;
     private static readonly string[] Cast = ["yassin", "gamal", "samir", "fouad", "nawal"];
 
     // An open spot in the grand hall, between the tables and the buffet, under the pendants.
@@ -28,6 +46,15 @@ public partial class NpcPreview : Node3D
         var seated = args.GetValueOrDefault("pose", "stand") == "seat";
         var villa = args.GetValueOrDefault("env", "studio") == "villa";
         var time = double.TryParse(args.GetValueOrDefault("time", "1.0"), CultureInfo.InvariantCulture, out var t) ? t : 1.0;
+        var anim = args.GetValueOrDefault("anim", string.Empty);
+        _locale = SettingsService.Instance.CurrentLocale.Code;
+        _say = args.GetValueOrDefault("say", string.Empty);
+        if (_say == "auto")
+        {
+            _say = Lines.GetValueOrDefault(_locale, Lines["en_GB"]);
+        }
+
+        _sayAt = double.TryParse(args.GetValueOrDefault("sayat", "6.3"), CultureInfo.InvariantCulture, out var sa) ? sa : 6.3;
 
         var origin = Vector3.Zero;
         if (villa)
@@ -58,7 +85,12 @@ public partial class NpcPreview : Node3D
                 continue;
             }
 
-            var npc = scene.Instantiate<Node3D>();
+            Node3D npc = _say.Length > 0 && !prop ? new CharacterActor(id, seated) : scene.Instantiate<Node3D>();
+            if (npc is CharacterActor actor && actor.Load())
+            {
+                _actors.Add(actor);
+            }
+
             if (prop)
             {
                 npc.Position = origin + new Vector3(0, 1f, 0);
@@ -82,11 +114,31 @@ public partial class NpcPreview : Node3D
                 AddChair(origin + new Vector3(x, 0, 0));
             }
 
-            Hold(npc, seated ? "Idle_Seated" : "Idle_Stand", time);
+            Hold(npc, anim.Length > 0 ? anim : seated ? "Idle_Seated" : "Idle_Stand", time);
             tallest = Mathf.Max(tallest, id switch { "yassin" => 1.8f, "gamal" => 1.78f, "samir" => 1.72f, "fouad" => 1.66f, _ => 1.62f });
         }
 
         Frame(view, origin, tallest, ids.Length, seated);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_actors.Count == 0)
+        {
+            return;
+        }
+
+        _clock += delta;
+        var seconds = SpeechTiming.EstimateSeconds(_say, _locale);
+        if (_clock >= _sayAt)
+        {
+            _sayAt = _clock + seconds + 1.5;
+            foreach (var actor in _actors)
+            {
+                actor.LookAt(GetNode<Camera3D>("Camera"));
+                actor.SetSpeaking(true, VisemeTrack.FromText(_say, _locale, seconds));
+            }
+        }
     }
 
     private static void Hold(Node3D npc, string clip, double time)
@@ -131,6 +183,11 @@ public partial class NpcPreview : Node3D
                 target = origin + new Vector3(0, (seated ? 1.12f : height) - 0.13f, 0);
                 eye = target + new Vector3(0.18f, 0.02f, 0.62f);
                 cam.Fov = 30;
+                break;
+            case "mouth":
+                target = origin + new Vector3(0, (seated ? 1.12f : height) - 0.2f, 0);
+                eye = target + new Vector3(0.08f, 0.02f, 0.5f);
+                cam.Fov = 24;
                 break;
             case "lineup":
                 eye = target + new Vector3(0, 0.15f, 2.2f + (count * 0.62f));

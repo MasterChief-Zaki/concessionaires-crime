@@ -10,6 +10,7 @@ using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Save;
 using Concessionaire.Core.Settings;
 using Concessionaire.Game.Audio;
+using Concessionaire.Game.Characters;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Debug;
 using Concessionaire.Game.Prologue;
@@ -108,6 +109,9 @@ public partial class InvestigationScene : Node3D
     /// <summary>The people in the house, by persona id.</summary>
     public IReadOnlyDictionary<string, CaseNpc> Npcs => _npcs;
 
+    /// <summary>The acting: the people's mouths, gestures and eyes, line by line.</summary>
+    public SpeechActing Acting { get; private set; } = null!;
+
     /// <summary>Which room of the house a point is in.</summary>
     public RoomLocator Rooms { get; private set; } = null!;
 
@@ -166,6 +170,7 @@ public partial class InvestigationScene : Node3D
         PlaceProps(template);
         PlaceNpcs(template, cases);
         AttachPanels();
+        AttachActing();
         WireSaves();
         if (ResumedFrom is { } save)
         {
@@ -574,6 +579,26 @@ public partial class InvestigationScene : Node3D
         _board.Attach(Session!, NameOf);
         _accuse.Attach(Session!, NameOf);
         ApplyHintDirection();
+    }
+
+    /// <summary>Each person with a face acts what they say; the one spoken to faces the investigator.</summary>
+    private void AttachActing()
+    {
+        Acting = new SpeechActing { Name = "SpeechActing" };
+        AddChild(Acting);
+        foreach (var (id, npc) in _npcs)
+        {
+            if (npc.Actor is { } actor)
+            {
+                Acting.AddActor(id, actor, null, []);
+            }
+            else
+            {
+                Acting.AddBody(id, npc, null);
+            }
+        }
+
+        Acting.AttachInvestigation(Session!, () => _talk.OpenNpc);
     }
 
     /// <summary>The board hint sits at the end corner: mirrored for Arabic, and back again for a Latin language.</summary>

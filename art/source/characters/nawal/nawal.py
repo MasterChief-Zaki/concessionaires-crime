@@ -110,3 +110,6 @@ POSE = dict(
                   Right=dict(wrist="thighR", palm=(0, 0.1, -1), fingers=(0.6, -0.8, -0.2), hand="relaxed",
                              pole=(-0.5, 0.3, 0.75)))),
 )
+
+# Haughty: little use of the hands, the chin carried high.
+ACTING = dict(amp=0.75, head=0.8, chin=4.0)

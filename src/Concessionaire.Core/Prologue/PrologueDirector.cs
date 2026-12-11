@@ -93,6 +93,12 @@ public sealed class PrologueDirector : ISayBeat
     /// <summary>Receives what the player overhears. May be set after construction.</summary>
     public IOverhearListener? Listener { get; set; }
 
+    /// <summary>
+    /// Every line said in the hall as it starts, heard by the player or not: the characters act on it (a speaker's
+    /// mouth, the listeners' eyes) wherever the player stands.
+    /// </summary>
+    public event Action<OverheardLine>? LineSpoken;
+
     /// <summary>Locale new lines are committed in. Lines already said keep theirs.</summary>
     public string Locale { get; set; } = "en_GB";
 
@@ -467,10 +473,14 @@ public sealed class PrologueDirector : ISayBeat
         private void Spoke(ConversationMessage message, string? lineId, LineSpec? beat, double seconds, double at)
         {
             _current = new Spoken(beat, message, lineId, at, at + seconds) { Heard = Director.Focus == this };
+            var line = Overheard(_current);
             if (_current.Heard)
             {
-                Director.Overhear(Overheard(_current));
+                Director.Overhear(line);
             }
+
+            // After the listener has it: whoever acts on the line sees the subtitle already up.
+            Director.LineSpoken?.Invoke(line);
         }
 
         private OverheardLine Overheard(Spoken spoken)
@@ -518,12 +528,15 @@ public sealed class PrologueDirector : ISayBeat
                 var at = _nextStart;
                 var message = Commit(line.SpeakerId, Director._text.Resolve(line.LineId, Director.Locale));
                 _nextStart += Director._content.Timing.AmbientInterval;
+                var say = (MessagePayload.Say)message.Command.Payload;
+                var spoken = new OverheardLine(
+                    null, line.SpeakerId, line.LineId, say.Text, say.Locale, false, at, at + Director.Seconds(line.Seconds), message.SequenceNumber);
                 if (Director.Focus is null)
                 {
-                    var say = (MessagePayload.Say)message.Command.Payload;
-                    Director.Overhear(new OverheardLine(
-                        null, line.SpeakerId, line.LineId, say.Text, say.Locale, false, at, at + Director.Seconds(line.Seconds), message.SequenceNumber));
+                    Director.Overhear(spoken);
                 }
+
+                Director.LineSpoken?.Invoke(spoken);
             }
         }
     }

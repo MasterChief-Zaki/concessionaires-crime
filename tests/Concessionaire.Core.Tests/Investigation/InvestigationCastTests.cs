@@ -65,4 +65,17 @@ public class InvestigationCastTests
 
     private static string GamePath(string resPath) =>
         Path.Combine([RepoPaths.Root, "game", .. resPath["res://".Length..].Split('/')]);
+
+    [Fact]
+    public void Id_for_name_key_maps_the_five()
+    {
+        foreach (var id in InvestigationCast.Ids)
+        {
+            Assert.Equal(id, InvestigationCast.IdForNameKey(InvestigationCast.NameKey(id)));
+        }
+
+        Assert.Equal("gamal", InvestigationCast.IdForNameKey("npc.agent_a.name"));
+        Assert.Null(InvestigationCast.IdForNameKey("npc.elegant_lady.name"));
+        Assert.Null(InvestigationCast.IdForNameKey(string.Empty));
+    }
 }

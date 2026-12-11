@@ -56,6 +56,42 @@ public class PrologueDirectorTests
     }
 
     [Fact]
+    public void Line_spoken_is_raised_for_unfocused_groups()
+    {
+        var director = Create();
+        var spoken = new List<OverheardLine>();
+        director.LineSpoken += spoken.Add;
+
+        RunTo(director, 1);
+
+        // Nobody is in a zone: nothing is overheard, but both groups' first lines are spoken.
+        Assert.Empty(_ears.Lines);
+        Assert.Contains(spoken, l => l.GroupId == "g1" && l.LineId == "b1" && l.StartedAt == 0 && l.EndsAt == 2);
+        Assert.Contains(spoken, l => l.GroupId == "g2" && l.LineId == "b3");
+        Assert.All(spoken, l => Assert.False(string.IsNullOrEmpty(l.Text)));
+    }
+
+    [Fact]
+    public void Line_spoken_comes_after_the_line_is_overheard()
+    {
+        var director = Create();
+        director.PlayerEnteredZone("Z1");
+        var heardWhenSpoken = new List<bool>();
+        director.LineSpoken += line =>
+        {
+            if (line.GroupId == "g1")
+            {
+                heardWhenSpoken.Add(_ears.Lines.Exists(l => l.LineId == line.LineId && l.SequenceNumber == line.SequenceNumber));
+            }
+        };
+
+        RunTo(director, 1);
+
+        Assert.NotEmpty(heardWhenSpoken);
+        Assert.All(heardWhenSpoken, Assert.True);
+    }
+
+    [Fact]
     public void BeatSpokenOutsideEveryZoneIsNotHeard()
     {
         var director = Create();

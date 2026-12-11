@@ -7,7 +7,7 @@ namespace Concessionaire.Core.Animation;
 /// From audio it follows loudness; from text (when there is no audio) it follows letters and closes on spaces and
 /// punctuation, in Arabic as in Latin script. The jaw opens faster than it closes.
 /// </summary>
-public sealed class JawTrack
+public sealed class JawTrack : IMouthTrack
 {
     /// <summary>Loudness that just starts to open the jaw, and loudness that opens it fully (dBFS RMS).</summary>
     public const double FloorDb = -50;
@@ -108,6 +108,9 @@ public sealed class JawTrack
 
         return (seconds * before / total, seconds * (before + Weight(text[index])) / total);
     }
+
+    /// <summary>The jaw alone: loudness carries no lip shape.</summary>
+    MouthShape IMouthTrack.At(double t) => new(At(t), 0f, 0f);
 
     /// <summary>Jaw opening at <paramref name="t"/> seconds, interpolated between frames; 0 outside the line.</summary>
     public float At(double t)

@@ -11,7 +11,7 @@ namespace Concessionaire.Core.Animation;
 public sealed record GazeInputs(string SelfId, string? SpeakerId, bool PlayerNear, IReadOnlyList<string> Present);
 
 /// <summary>Where to look and for how much longer; a null target means idle, forward.</summary>
-public sealed record GazeChoice(string? TargetId, double HoldSeconds);
+public readonly record struct GazeChoice(string? TargetId, double HoldSeconds);
 
 /// <summary>
 /// Chooses whom a character looks at. Listeners look at the speaker, with rare short glances away; a new speaker

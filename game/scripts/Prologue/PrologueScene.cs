@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Concessionaire.Core.Dialogue;
+using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Prologue.Session;
 using Concessionaire.Core.Settings;
 using Concessionaire.Game.Audio;
+using Concessionaire.Game.Characters;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Player;
 using Concessionaire.Game.Ui;
@@ -22,8 +24,10 @@ namespace Concessionaire.Game.Prologue;
 /// the rule-checked group seams, the <see cref="PrologueDirector"/> and the agent runner, all
 /// pumped every frame on the main thread. Agents use the model from <c>llm.json</c> when one is
 /// configured (see <see cref="AgentModels"/>), else they run offline.</item>
-/// <item>Places Nadia on <c>PlayerStart_prologue</c> and stand-in NPCs on the seat, stand and
-/// filler markers.</item>
+/// <item>Places Nadia on <c>PlayerStart_prologue</c>, the party (the suspects and witnesses, as
+/// <see cref="CharacterActor"/>s) on their seats, and stand-ins for everyone else on the seat, stand
+/// and filler markers. <see cref="SpeechActing"/> moves the speakers' mouths and turns their
+/// listeners to them, line by line.</item>
 /// <item>Reports her entering and leaving each <c>OverhearZone_*</c> Area3D to the director.</item>
 /// <item>Shows subtitles, the progress card and the stair line; opens
 /// <c>PrologueStairGate</c> when everything is heard; reaching <c>PrologueExit</c> at the head
@@ -65,6 +69,9 @@ public partial class PrologueScene : Node3D
     public PrologueDirector Director => Session.Director;
 
     public NadiaController Player { get; private set; } = null!;
+
+    /// <summary>The acting: who has a face, and who is speaking.</summary>
+    public SpeechActing Acting { get; private set; } = null!;
 
     /// <summary>The pause card, while it is up.</summary>
     public PauseCard? Pause { get; private set; }
@@ -272,14 +279,20 @@ public partial class PrologueScene : Node3D
     {
         var npcs = new Node3D { Name = "Npcs" };
         AddChild(npcs);
-        PopulateHall(_level, npcs, content);
+        Acting = new SpeechActing { Name = "SpeechActing" };
+        AddChild(Acting);
+        PopulateHall(_level, npcs, content, Acting);
+        Acting.AttachPrologue(Director, () => _clock.Now);
     }
 
     /// <summary>
     /// Seats the content's speakers on their markers in <paramref name="level"/>, then fillers on
-    /// every remaining seat, stand and filler spot, under <paramref name="parent"/>.
+    /// every remaining seat, stand and filler spot, under <paramref name="parent"/>. A speaker
+    /// whose display name is one of the party's (<see cref="InvestigationCast.IdForNameKey"/>) is
+    /// that character's model; everyone else is a stand-in. With <paramref name="acting"/>, each
+    /// speaker joins it with their group.
     /// </summary>
-    public static void PopulateHall(Node level, Node3D parent, PrologueContent content)
+    public static void PopulateHall(Node level, Node3D parent, PrologueContent content, SpeechActing? acting = null)
     {
         ArgumentNullException.ThrowIfNull(level);
         ArgumentNullException.ThrowIfNull(parent);
@@ -291,7 +304,17 @@ public partial class PrologueScene : Node3D
             {
                 if (level.FindChild(markerName, recursive: true, owned: false) is Node3D marker && used.Add(markerName))
                 {
-                    Place(parent, new StandInNpc(speaker, markerName.StartsWith("NpcSeat_", StringComparison.Ordinal)), marker);
+                    var seated = markerName.StartsWith("NpcSeat_", StringComparison.Ordinal);
+                    var body = Body(content, speaker, seated, parent);
+                    Place(parent, body, marker);
+                    if (body is CharacterActor actor)
+                    {
+                        acting?.AddActor(speaker, actor, group.Id, [.. group.Seats.Keys]);
+                    }
+                    else
+                    {
+                        acting?.AddBody(speaker, body, group.Id);
+                    }
                 }
                 else
                 {
@@ -321,7 +344,24 @@ public partial class PrologueScene : Node3D
         return PrologueContentParser.Parse(file.GetAsText());
     }
 
-    private static void Place(Node3D parent, StandInNpc npc, Node3D marker)
+    /// <summary>The party member's model (loaded), or a stand-in for anyone else or a model that will not load.</summary>
+    private static Node3D Body(PrologueContent content, string speaker, bool seated, Node3D parent)
+    {
+        if (content.SpeakerNames.TryGetValue(speaker, out var key) && InvestigationCast.IdForNameKey(key) is { } id)
+        {
+            var actor = new CharacterActor(id, seated, parent.GetChildCount());
+            if (actor.Load())
+            {
+                return actor;
+            }
+
+            actor.Free();
+        }
+
+        return new StandInNpc(speaker, seated);
+    }
+
+    private static void Place(Node3D parent, Node3D npc, Node3D marker)
     {
         parent.AddChild(npc);
         var forward = -marker.GlobalBasis.Z;

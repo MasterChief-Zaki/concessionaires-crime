@@ -107,3 +107,6 @@ POSE = dict(
                   Left=dict(wrist="thighL", palm=(0, 0.1, -1), fingers=(-0.2, -1, -0.25), hand="flat", pole=(0.5, 0.3, 0.75)),
                   Right=dict(wrist="thighR", palm=(0, 0.1, -1), fingers=(0.2, -1, -0.25), hand="flat", pole=(-0.5, 0.3, 0.75)))),
 )
+
+# Controlled: economical gestures, a steady head.
+ACTING = dict(amp=0.65, head=0.7)
