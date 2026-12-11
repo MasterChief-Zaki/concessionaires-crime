@@ -285,8 +285,8 @@ def wall_damask() -> None:
     m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2)),
                    np.float32) / 255.0
     ghost = np.roll(np.roll(m, 3, axis=1), 2, axis=0)
-    ground = np.array([0.66, 0.55, 0.38])
-    figure = np.array([0.77, 0.67, 0.48])
+    ground = np.array([0.74, 0.65, 0.49])
+    figure = np.array([0.88, 0.8, 0.63])
     shade = np.array([0.5, 0.4, 0.27])
     col = ground * (1 - m[..., None]) + figure * m[..., None]
     col = col * (1 - 0.25 * np.clip(ghost - m, 0, 1)[..., None]) + shade * 0.0
@@ -378,7 +378,7 @@ def painted_ceiling() -> None:
     picked out in faded gold, green and red. One texture = one 1.2 m panel."""
     n = 1024
     u, v = grid(n, n)
-    wood = load(os.path.join(MENU_TEX, "dark_wood_diff_2k.jpg"), n) * 0.7
+    wood = load(os.path.join(MENU_TEX, "dark_wood_diff_2k.jpg"), n) * 1.15
     x, y = (u - 0.5) * 2.0, (v - 0.5) * 2.0
     col = wood.copy()
     gold = np.array([0.66, 0.5, 0.24])
@@ -413,7 +413,7 @@ def painted_ceiling() -> None:
         rx, ry = 0.62 * math.cos(a), 0.62 * math.sin(a)
         paint((np.sqrt((x - rx) ** 2 + (y - ry) ** 2) < 0.06).astype(np.float32), cream)
     fade = 0.75 + 0.35 * fbm(n, n, 13)[..., None]
-    col = wood * 0.3 + col * 0.7 * fade + col * 0.0
+    col = wood * 0.25 + col * 0.85 * fade
     save(col, "painted_ceiling_diff.jpg")
 
 
