@@ -13,16 +13,12 @@ public sealed class GenerationJobTests
 
     private static GeneratedCase Sample() => CaseSamples.ValidCase(CaseSamples.Template());
 
-    /// <summary>Polls as the game's main thread would, each frame, until the job leaves Running.</summary>
+    /// <summary>Waits for the work to finish, then polls as the game's main thread would on its next frame.</summary>
     private static async Task PollUntilSettled(GenerationJob job)
     {
-        var deadline = DateTime.UtcNow + Patience;
         job.Poll();
-        while (job.State == JobState.Running && DateTime.UtcNow < deadline)
-        {
-            await Task.Delay(5);
-            job.Poll();
-        }
+        await job.Completion.WaitAsync(Patience);
+        job.Poll();
     }
 
     [Fact]
@@ -39,7 +35,7 @@ public sealed class GenerationJobTests
 
         var generated = Sample();
         gate.SetResult(generated);
-        await gate.Task;
+        await job.Completion.WaitAsync(Patience);
         // A finished task is only copied over by Poll, never from the worker thread.
         Assert.Equal(JobState.Running, job.State);
 
@@ -111,19 +107,15 @@ public sealed class GenerationJobTests
     public async Task Cancelled_generation_result_is_discarded()
     {
         var gate = new TaskCompletionSource<GeneratedCase>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var token = CancellationToken.None;
+        var started = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
         var job = new GenerationJob(ct =>
         {
-            token = ct;
+            started.SetResult(ct);
             return gate.Task;
         });
 
         job.Start();
-        var deadline = DateTime.UtcNow + Patience;
-        while (!token.CanBeCanceled && DateTime.UtcNow < deadline)
-        {
-            await Task.Delay(5);
-        }
+        var token = await started.Task.WaitAsync(Patience);
 
         job.Cancel();
         Assert.True(token.IsCancellationRequested);
@@ -131,8 +123,7 @@ public sealed class GenerationJobTests
 
         // The model call ignores the token and finishes anyway: its late result is thrown away.
         gate.SetResult(Sample());
-        await gate.Task;
-        await Task.Delay(20);
+        await job.Completion.WaitAsync(Patience);
         job.Poll();
 
         Assert.Equal(JobState.Cancelled, job.State);
@@ -196,11 +187,7 @@ public sealed class GenerationJobTests
         job.Cancel();
 
         gate.SetException(new InvalidOperationException("late failure"));
-        var deadline = DateTime.UtcNow + Patience;
-        while (!job.IsSettled && DateTime.UtcNow < deadline)
-        {
-            await Task.Delay(5);
-        }
+        await job.Completion.WaitAsync(Patience);
 
         // Nobody polls a cancelled job, so the job itself must look at the late fault.
         Assert.True(job.IsSettled);

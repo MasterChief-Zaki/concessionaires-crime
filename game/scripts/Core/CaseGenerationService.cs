@@ -234,7 +234,7 @@ public partial class CaseGenerationService : Node
 
     private void Generate(IChatModel model, CaseRequest request, CaseTemplate template, GenerationCheckpoint? resumeFrom, bool openRouter, bool freeModels)
     {
-        var generator = new MysteryGenerator(model, new Random());
+        var generator = new MysteryGenerator(model, new Random(), TimeProvider.System);
         var reached = new StrongBox<GenerationCheckpoint?>(resumeFrom);
         var job = default(GenerationJob);
         var progress = new MainThreadProgress(stage => OnStage(job!, stage));

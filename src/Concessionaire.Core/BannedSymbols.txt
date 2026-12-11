@@ -1,0 +1,18 @@
+# Core is plain C# that never reads a wall clock, sleeps, picks an unseeded random or talks HTTP:
+# time comes from a clock or TimeProvider passed in, randomness from a seeded Random, the network from Concessionaire.Llm.
+P:System.DateTime.Now; Read the time from a TimeProvider passed in
+P:System.DateTime.UtcNow; Read the time from a TimeProvider passed in
+P:System.DateTime.Today; Read the time from a TimeProvider passed in
+P:System.DateTimeOffset.Now; Read the time from a TimeProvider passed in
+P:System.DateTimeOffset.UtcNow; Read the time from a TimeProvider passed in
+P:System.Environment.TickCount; Read the time from a TimeProvider passed in
+P:System.Environment.TickCount64; Read the time from a TimeProvider passed in
+T:System.Diagnostics.Stopwatch; Measure time with a TimeProvider passed in
+M:System.Random.#ctor; Take a seeded Random from the caller
+M:System.Threading.Thread.Sleep(System.Int32); Core never blocks a thread to wait
+M:System.Threading.Thread.Sleep(System.TimeSpan); Core never blocks a thread to wait
+M:System.Threading.Tasks.Task.Delay(System.Int32); Wait on a TimeProvider passed in
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan); Wait on a TimeProvider passed in
+M:System.Threading.Tasks.Task.Delay(System.Int32,System.Threading.CancellationToken); Wait on a TimeProvider passed in
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.Threading.CancellationToken); Wait on a TimeProvider passed in
+N:System.Net.Http; Core has no HTTP: model calls go through IChatModel, implemented in Concessionaire.Llm
