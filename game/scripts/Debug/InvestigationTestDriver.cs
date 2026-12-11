@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+using Concessionaire.Core.Save;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Investigation;
 using Concessionaire.Game.Ui;
@@ -26,6 +27,12 @@ namespace Concessionaire.Game.Debug;
 /// Not input: the investigator is stood in front of each prop and person (<c>PlaceAt</c>, the same call
 /// the debug <c>--view=</c> uses) because walking the villa is the prologue drive's job, and the driver
 /// never turns the camera except in that same placement. Everything else is read, not driven.
+/// </para>
+/// <para>
+/// With <c>--save-resume</c> it plays the save instead: two puzzles solved, the board looked at, Save and return to
+/// menu from the pause card, then Campaign (Tutorial with <c>--tutorial</c>) and Continue; the resumed case must hold
+/// the same evidence, pins, slot progress and room. Then it damages the save (truncated, a newer version, and for a
+/// case its case file gone) and checks the card's message for each, and that New case goes on.
 /// </para>
 /// Any failed wait ends the run with one <c>[test-drive] FAILED:</c> line and a non-zero exit.
 /// </summary>
@@ -123,6 +130,12 @@ public partial class InvestigationTestDriver : Node
         GD.Print($"[test-drive] {(tutorial ? "tutorial" : "case")} drive, locale {_locale}, killer {killer}");
         Require(AgentModels.NetworkModelsCreated == 0 && (!tutorial || AgentModels.NetworkRequests == 0), "a network model was made before the drive began");
 
+        if (OS.GetCmdlineUserArgs().Contains("--save-resume"))
+        {
+            await SaveResume(tutorial);
+            return;
+        }
+
         await Seconds(2.0);
         await Shot("start");
         await PauseAndResume();
@@ -211,6 +224,248 @@ public partial class InvestigationTestDriver : Node
         await KeyPresses.Send(this, "enter");
         await WaitFor(() => _scene.Pause is null && !GetTree().Paused, 5, "Enter on Resume did not put the pause card down");
         GD.Print("[test-drive] the pause card went up and down");
+    }
+
+    /// <summary>
+    /// Two puzzles, a look at the board, then Save and return to menu and Continue: everything must come back as it was.
+    /// </summary>
+    private async Task SaveResume(bool tutorial)
+    {
+        var saves = SaveService.Instance;
+        var mode = tutorial ? SaveMode.Tutorial : SaveMode.Campaign;
+        var session = _scene.Session!;
+        await Seconds(2.0);
+        Require(saves.LastReason == "start" && System.IO.File.Exists(saves.FilePath(mode)), "the case was not saved when it opened");
+
+        var slots = _scene.Props.Keys.OrderBy(k => k, StringComparer.Ordinal).Take(2).ToList();
+        var first = true;
+        foreach (var slotId in slots)
+        {
+            await SolveSlot(slotId, first);
+            first = false;
+        }
+
+        await KeyPresses.Send(this, "tab");
+        await WaitFor(() => _scene.Board.IsOpen, 5, "Tab did not open the evidence board");
+        await Seconds(1.0);
+        await Shot("board_pinned");
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => !_scene.PanelOpen, 5, "Esc did not put the board down");
+        await WaitFor(() => _scene.SavedTag is not null, 3, "putting the board down did not show the Saved tag");
+        Require(saves.LastReason == "board", $"putting the board down saved for '{saves.LastReason}'");
+        await Seconds(0.3);
+        await Shot("saved_tag");
+        await WaitFor(() => _scene.SavedTag is null, 3, "the Saved tag stayed up past a second and a half");
+
+        var evidence = session.Evidence.Select(e => e.EvidenceId).ToList();
+        var pins = _scene.Board.Pins.ToList();
+        var progress = _scene.Props.Keys.ToDictionary(k => k, k => Describe(session, k), StringComparer.Ordinal);
+        var feet = _scene.Player.GlobalPosition;
+        var room = _scene.Rooms.Locate(feet);
+        Require(evidence.Count == 2 && pins.Count == 2, $"two puzzles gave {evidence.Count} evidence and {pins.Count} pins");
+        Require(room.Length > 0, "the investigator is in no room");
+        GD.Print($"[test-drive] before saving: evidence {string.Join(",", evidence)}, pins {string.Join(",", pins)}, room {room}");
+
+        // The pause card: Options opens the menu's options beside it, and Esc puts them away.
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => _scene.Pause is not null && GetTree().Paused, 5, "Esc did not put the pause card up");
+        await Seconds(0.8);
+        await Shot("pause");
+        var pause = _scene.Pause!;
+        Require(pause.MenuButton.Name == "SaveQuitButton", "the investigation's pause card does not offer Save and return to menu");
+        await FocusUntil(() => FocusName() == "OptionsButton", "focus did not reach Options", "down");
+        await KeyPresses.Send(this, "enter");
+        await WaitFor(() => pause.OptionsOpen && pause.Options.Visible, 5, "Options did not open the options panel");
+        await Seconds(0.6);
+        await Shot("pause_options");
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => !pause.OptionsOpen && _scene.Pause is not null, 5, "Esc did not put the options away (or it closed the pause card)");
+        await Seconds(0.3);
+        Require(FocusName() == "OptionsButton", $"focus did not come back to Options (focus: {FocusName()})");
+
+        await FocusUntil(() => FocusName() == "SaveQuitButton", "focus did not reach Save and return to menu", "down");
+        await KeyPresses.Send(this, "enter");
+        await WaitFor(() => MainMenu.Current is not null, 20, "Save and return did not reach the menu");
+        Require(saves.LastReason == "menu", $"Save and return saved for '{saves.LastReason}'");
+        Require(saves.Peek(mode) is { SlotsSolved: 2, SlotCount: 6 }, "the save does not hold two of six puzzles solved");
+        await Seconds(2.5);
+
+        await OpenChoice(tutorial);
+        var choice = MainMenu.Current!.Choice;
+        Require(choice.ContinueButton is not null && choice.Message is null, $"the card offers no Continue (message {choice.Message})");
+        Require(FocusName() == "ContinueButton", $"Continue does not have focus on the card (focus: {FocusName()})");
+        await Shot("continue_card");
+        await KeyPresses.Send(this, "enter");
+        await WaitFor(() => InvestigationScene.Current is { Session: not null, Desk: not null } s && s != _scene && s.IsNodeReady(), 30, "Continue did not open the investigation");
+        _scene = InvestigationScene.Current!;
+        session = _scene.Session!;
+        Require(_scene.ResumedFrom is not null, "the investigation did not resume the save");
+        await Seconds(1.5);
+
+        Require(session.Evidence.Select(e => e.EvidenceId).SequenceEqual(evidence), $"evidence came back as {string.Join(",", session.Evidence.Select(e => e.EvidenceId))}");
+        Require(_scene.Board.Pins.SequenceEqual(pins), $"pins came back as {string.Join(",", _scene.Board.Pins)}");
+        foreach (var (slotId, before) in progress)
+        {
+            var after = Describe(session, slotId);
+            Require(after == before, $"{slotId} came back as {after}, not {before}");
+        }
+
+        var now = _scene.Player.GlobalPosition;
+        Require(now.DistanceTo(feet) < 0.05f, $"the investigator came back at {now}, not {feet}");
+        Require(_scene.Rooms.Locate(now) == room, $"the investigator came back in {_scene.Rooms.Locate(now)}, not {room}");
+        Require(!_scene.PanelOpen && _scene.Pause is null && !GetTree().Paused, "a panel or the pause card is up after Continue");
+        Require(Input.MouseMode == Input.MouseModeEnum.Captured && _scene.Player.InputEnabled, "the investigator cannot walk after Continue");
+        await Shot("resumed");
+        GD.Print($"[test-drive] resumed: evidence, pins, slot progress and room ({room}) all came back");
+
+        await SaveFails();
+        await DamagedSaves(tutorial, mode);
+        Require(AgentModels.NetworkModelsCreated == 0, $"{AgentModels.NetworkModelsCreated} HTTP model(s) were created");
+    }
+
+    /// <summary>A save that cannot be written: the pause card stays up and says so, and the case goes on.</summary>
+    private async Task SaveFails()
+    {
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => _scene.Pause is not null, 5, "Esc did not put the pause card up");
+        await Seconds(0.5);
+        var pause = _scene.Pause!;
+        SaveService.DebugFailWrites = true;
+        try
+        {
+            await FocusUntil(() => FocusName() == "SaveQuitButton", "focus did not reach Save and return to menu", "down");
+            await KeyPresses.Send(this, "enter");
+            await WaitFor(() => pause.ShowsSaveFailure, 5, "a failed save did not say so on the pause card");
+            await Seconds(0.8);
+            Require(InvestigationScene.Current == _scene && _scene.Pause == pause && GetTree().Paused, "a failed save left the case");
+            Require(CaseGenerationService.Instance.ActiveCase is not null, "a failed save cancelled the case");
+            Require(FocusName() == "SaveQuitButton", $"focus is not on Save and return after the failure (focus: {FocusName()})");
+            await Shot("save_failed");
+        }
+        finally
+        {
+            SaveService.DebugFailWrites = false;
+        }
+
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => _scene.Pause is null && !GetTree().Paused, 5, "Esc did not resume after a failed save");
+        Require(_scene.Session is { AccusationMade: false }, "the case is gone after a failed save");
+        GD.Print("[test-drive] a failed save kept the case and said so");
+    }
+
+    /// <summary>The save damaged three ways: each card says why, and New case goes on after its warning.</summary>
+    private async Task DamagedSaves(bool tutorial, SaveMode mode)
+    {
+        var saves = SaveService.Instance;
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => _scene.Pause is not null, 5, "Esc did not put the pause card up");
+        await Seconds(0.5);
+        await FocusUntil(() => FocusName() == "SaveQuitButton", "focus did not reach Save and return to menu", "down");
+        await KeyPresses.Send(this, "enter");
+        await WaitFor(() => MainMenu.Current is not null, 20, "Save and return did not reach the menu");
+        await Seconds(2.5);
+
+        if (!tutorial)
+        {
+            // Continue with a model that does not answer: the card says so, naming Continue, and stays.
+            MainMenu.DebugModelUnreachable = true;
+            try
+            {
+                await OpenChoice(tutorial);
+                var card = MainMenu.Current!.Choice;
+                await KeyPresses.Send(this, "enter");
+                await WaitFor(() => card.Status == "ui.campaign.model_unreachable", 5, "Continue did not say the model is unreachable");
+                await Seconds(0.6);
+                Require(MainMenu.Current is not null && MainMenu.Current.ChoiceOpen, "an unreachable model left the card");
+                await Shot("continue_unreachable");
+            }
+            finally
+            {
+                MainMenu.DebugModelUnreachable = false;
+            }
+
+            await KeyPresses.Send(this, "esc");
+            await WaitFor(() => !MainMenu.Current!.ChoiceOpen, 3, "Esc did not put the card away");
+            await Seconds(0.4);
+        }
+
+        var path = saves.FilePath(mode);
+        var good = System.IO.File.ReadAllText(path);
+        System.IO.File.Delete(path + ".bak");
+
+        // Truncated, with no backup to fall back to.
+        System.IO.File.WriteAllText(path, good[..(good.Length / 2)]);
+        await ExpectMessage(tutorial, "ui.save.corrupt", "save_corrupt");
+
+        // A version from a newer game, its checksum left alone: too new, not damaged.
+        var node = System.Text.Json.Nodes.JsonNode.Parse(good)!.AsObject();
+        node["version"] = 99;
+        node["payload"]!["version"] = 99;
+        System.IO.File.WriteAllText(path, node.ToJsonString());
+        await ExpectMessage(tutorial, "ui.save.too_new", "save_too_new");
+
+        if (!tutorial)
+        {
+            // A generated case whose file is gone.
+            System.IO.File.WriteAllText(path, good);
+            var caseFile = ProjectSettings.GlobalizePath(CaseGenerationService.CaseDirectory + "debug-case.json");
+            var caseText = System.IO.File.ReadAllText(caseFile);
+            System.IO.File.Delete(caseFile);
+            await ExpectMessage(tutorial, "ui.save.case_missing", "save_case_missing");
+            System.IO.File.WriteAllText(caseFile, caseText);
+        }
+
+        // New case, from the damaged save's card: a warning first, then on.
+        System.IO.File.WriteAllText(path, good[..(good.Length / 2)]);
+        await OpenChoice(tutorial);
+        var choice = MainMenu.Current!.Choice;
+        Require(FocusName() == "NewCaseButton", $"New case does not have focus on a damaged save's card (focus: {FocusName()})");
+        await KeyPresses.Send(this, "enter");
+        await WaitFor(() => choice.Status == "ui.campaign.replace_warning", 3, "New case did not warn that it replaces the save");
+        await Seconds(0.5);
+        await Shot("new_case_warning");
+        await KeyPresses.Send(this, "enter");
+        if (tutorial)
+        {
+            await WaitFor(() => GetTree().CurrentScene?.SceneFilePath == MainMenu.PrologueScene, 20, "New case did not start the tutorial's prologue");
+        }
+        else
+        {
+            await WaitFor(() => TopicScreen.Current is not null, 20, "New case did not go to the topic screen");
+        }
+
+        await Seconds(1.5);
+        await Shot("new_case");
+        saves.Delete(mode);
+        GD.Print("[test-drive] damaged saves: each card said why, and New case went on");
+    }
+
+    private async Task ExpectMessage(bool tutorial, string key, string shot)
+    {
+        await OpenChoice(tutorial);
+        var choice = MainMenu.Current!.Choice;
+        Require(choice.Message == key && choice.ContinueButton is null, $"the card says {choice.Message ?? "nothing"}, not {key}");
+        await Shot(shot);
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => !MainMenu.Current!.ChoiceOpen, 3, "Esc did not put the card away");
+        await Seconds(0.4);
+    }
+
+    /// <summary>Campaign (or Tutorial) on the menu, by input: focus to it, then Enter.</summary>
+    private async Task OpenChoice(bool tutorial)
+    {
+        var menu = MainMenu.Current ?? throw new DriveFailure("not at the menu");
+        var want = tutorial ? "ui_menu_tutorial" : "ui_menu_campaign";
+        await FocusUntil(() => FocusName() == want, $"focus did not reach {want}", "up", "down");
+        await KeyPresses.Send(this, "enter");
+        await WaitFor(() => menu.ChoiceOpen, 5, "the menu entry did not open the Continue / New case card");
+        await Seconds(0.8);
+    }
+
+    private static string Describe(Concessionaire.Core.Investigation.InvestigationSession session, string slotId)
+    {
+        var p = session.Progress(slotId);
+        return $"{p.Version}/hint {p.HintLevel}/{(p.Solved ? "solved" : "open")}/{p.Attempts} tries";
     }
 
     private async Task TalkTo(string npcId)

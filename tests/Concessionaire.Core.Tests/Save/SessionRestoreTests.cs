@@ -317,6 +317,24 @@ public sealed class SessionRestoreTests : IDisposable
         Assert.Throws<ArgumentOutOfRangeException>(() => SlotProgress.Restore((PuzzleVersion)7, 0, false, 1));
     }
 
+    [Fact]
+    public async Task Resume_judges_with_the_given_judge()
+    {
+        var judge = new HeldAccusationJudge();
+        using var resumed = InvestigationSession.Resume(
+            _case, _template, _compiled, new FakeChatModel(), new ManualClock(), Prologue, _session.Capture(), judge: judge);
+
+        var accusing = resumed.AccuseAsync("gamal", "The evidence points to him.", CancellationToken.None);
+
+        Assert.True(judge.Asked);
+        Assert.True(resumed.IsAccusing);
+        judge.Release();
+        _context.RunUntil(() => accusing.IsCompleted);
+        var result = await accusing;
+        Assert.Equal(AccusationStatus.Judged, result.Status);
+        Assert.False(resumed.IsAccusing);
+    }
+
     private InvestigationSession Resume(InvestigationProgress progress) =>
         InvestigationSession.Resume(_case, _template, _compiled, new FakeChatModel(), new ManualClock(), Prologue, progress);
 
@@ -364,6 +382,34 @@ public sealed class SessionRestoreTests : IDisposable
         var profiles = _template.Agents.ToDictionary(
             a => a, a => AgentProfile.FromJson(File.ReadAllText(Content("agents", a + ".json"))));
         return CaseCompiler.Compile(generated, _template, testimony, profiles, new Strings());
+    }
+
+    /// <summary>Holds the accusation verdict until released; puzzle answers are always correct.</summary>
+    private sealed class HeldAccusationJudge : ILearningJudge
+    {
+        private readonly TaskCompletionSource<AccusationVerdict> _verdict = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public bool Asked { get; private set; }
+
+        public void Release() => _verdict.SetResult(new AccusationVerdict(true, true, "Yes."));
+
+        public Task<Verdict> JudgeAsync(
+            TopicIdea idea, PuzzleContent puzzle, string answer, PuzzleVersion version, int currentHintLevel, string locale, CancellationToken ct) =>
+            Task.FromResult(new Verdict(VerdictKind.Correct, "Feedback.", null));
+
+        public Task<AccusationVerdict> JudgeAccusationAsync(
+            GeneratedCase c,
+            IReadOnlyCollection<string> suspectIds,
+            IReadOnlyList<string> revealedEvidenceText,
+            string accusedId,
+            string explanation,
+            IReadOnlyDictionary<string, string>? displayNames,
+            string locale,
+            CancellationToken ct)
+        {
+            Asked = true;
+            return _verdict.Task;
+        }
     }
 
     private sealed class Strings : ILineText

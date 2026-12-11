@@ -1,4 +1,5 @@
 using System;
+using Concessionaire.Core.Settings;
 using Concessionaire.Game.Core;
 using Godot;
 
@@ -6,25 +7,52 @@ namespace Concessionaire.Game.Ui;
 
 /// <summary>
 /// The pause card, for the prologue and the investigation: "Paused" on a crimson tag, then
-/// Resume and Back to menu painted with the cream brush, flush to the reading start and mirrored
-/// in Arabic, laid out like the prologue's other cards. While it is up the scene tree is paused
-/// (the card alone keeps running) and the mouse is free. Esc (or the pad's B or Start) and Resume
-/// put it down and raise <see cref="Resumed"/>; the scene that opened it gives the walk and the
-/// mouse back. Back to menu abandons the run: the case is cancelled, as the menu itself would.
-/// Nothing is saved.
+/// Resume, Options and a way back to the menu painted with the cream brush, flush to the reading
+/// start and mirrored in Arabic, laid out like the prologue's other cards. While it is up the scene
+/// tree is paused (the card alone keeps running) and the mouse is free. Esc (or the pad's B or
+/// Start) and Resume put it down and raise <see cref="Resumed"/>; the scene that opened it gives the
+/// walk and the mouse back. Options opens the main menu's own <see cref="OptionsPanel"/> beside the
+/// card; Esc puts it away again.
+/// <para>
+/// With <see cref="SavesOnQuit"/> (the investigation), the way back is Save and return to menu: the
+/// case is saved, then left for the menu, where Campaign continues it; if it cannot be saved, the card stays
+/// up and says so, and the case goes on as it was (Resume, or try again). Without it (the prologue, which
+/// nothing saves), it is Back to menu, which abandons the run: the case is cancelled, as the menu
+/// itself would.
+/// </para>
 /// </summary>
 public partial class PauseCard : Control
 {
     public const string MenuScene = "res://scenes/main_menu.tscn";
 
     private bool _closing;
+    private VBoxContainer _column = null!;
+    private InputHints _hints = null!;
+    private OptionsPanel _options = null!;
+    private bool _optionsOpen;
+    private Label _error = null!;
+    private MarginContainer _errorBox = null!;
 
     /// <summary>The card on screen, if any.</summary>
     public static PauseCard? Current { get; private set; }
 
     public MenuItemButton ResumeButton { get; private set; } = null!;
 
+    public MenuItemButton OptionsButton { get; private set; } = null!;
+
+    /// <summary>Save and return to menu, or Back to menu in the prologue.</summary>
     public MenuItemButton MenuButton { get; private set; } = null!;
+
+    /// <summary>Whether the way back saves the case first (the investigation) rather than abandoning it (the prologue).</summary>
+    public bool SavesOnQuit { get; init; }
+
+    /// <summary>Whether the options panel is open over the card.</summary>
+    public bool OptionsOpen => _optionsOpen;
+
+    public OptionsPanel Options => _options;
+
+    /// <summary>Whether the card says the case could not be saved.</summary>
+    public bool ShowsSaveFailure => _errorBox.Visible;
 
     /// <summary>The card was put down and the game goes on.</summary>
     public event Action? Resumed;
@@ -43,6 +71,8 @@ public partial class PauseCard : Control
             Current = null;
         }
 
+        SettingsService.Instance.Changed -= OnSettingsChanged;
+
         // Never leave the game paused behind a card that is gone.
         if (IsInsideTree())
         {
@@ -56,15 +86,14 @@ public partial class PauseCard : Control
         ProcessMode = ProcessModeEnum.Always;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
-        var rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
-        LayoutDirection = rtl ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr;
+        LayoutDirection = Direction();
 
         // The stopped scene shows dimly through, as it does under the investigation's panels.
         var ground = new ColorRect { Color = UiTheme.Palette("scrim") with { A = 0.84f }, MouseFilter = MouseFilterEnum.Ignore };
         ground.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(ground);
 
-        var column = new VBoxContainer { Name = "Column", LayoutDirection = LayoutDirection };
+        var column = _column = new VBoxContainer { Name = "Column", LayoutDirection = LayoutDirection };
         column.AddThemeConstantOverride("separation", 0);
         AddChild(column);
         // Start side, a little above the middle, as the prologue's cards sit; Godot mirrors the anchors for RTL.
@@ -80,11 +109,31 @@ public partial class PauseCard : Control
         ResumeButton = new MenuItemButton("ui.pause.resume") { Name = "ResumeButton" };
         column.AddChild(Indented(ResumeButton));
         ResumeButton.Pressed += Resume;
-        MenuButton = new MenuItemButton("ui.case.back_to_menu") { Name = "MenuButton" };
+        OptionsButton = new MenuItemButton("ui.pause.options") { Name = "OptionsButton" };
+        column.AddChild(Indented(OptionsButton));
+        OptionsButton.Pressed += OpenOptions;
+        MenuButton = SavesOnQuit
+            ? new MenuItemButton("ui.pause.save_quit") { Name = "SaveQuitButton" }
+            : new MenuItemButton("ui.case.back_to_menu") { Name = "MenuButton" };
         column.AddChild(Indented(MenuButton));
-        MenuButton.Pressed += BackToMenu;
 
-        var hints = new InputHints { Name = "Hints", LayoutDirection = LayoutDirection };
+        // Said when Save and return could not save: the card stays, so the player can resume or try again.
+        _error = new Label
+        {
+            Name = "SaveFailed",
+            Text = "ui.save.failed",
+            ThemeTypeVariation = "Subtitle",
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            CustomMinimumSize = new Vector2(900, 0),
+        };
+        _errorBox = Indented(_error);
+        _errorBox.AddThemeConstantOverride("margin_top", 28);
+        _errorBox.Visible = false;
+        column.AddChild(_errorBox);
+        MenuButton.Pressed += SavesOnQuit ? SaveAndQuit : BackToMenu;
+        LinkFocus();
+
+        var hints = _hints = new InputHints { Name = "Hints", LayoutDirection = LayoutDirection };
         AddChild(hints);
         hints.AnchorLeft = hints.AnchorRight = 1f;
         hints.AnchorTop = hints.AnchorBottom = 1f;
@@ -92,6 +141,18 @@ public partial class PauseCard : Control
         hints.GrowVertical = GrowDirection.Begin;
         hints.OffsetLeft = hints.OffsetRight = -90f;
         hints.OffsetTop = hints.OffsetBottom = -70f;
+
+        // The main menu's own options, at the end side and centred on the height, as the menu sets them.
+        _options = new OptionsPanel { LayoutDirection = LayoutDirection };
+        AddChild(_options);
+        _options.AnchorLeft = _options.AnchorRight = 1f;
+        _options.AnchorTop = _options.AnchorBottom = 0.5f;
+        _options.GrowHorizontal = GrowDirection.Begin;
+        _options.GrowVertical = GrowDirection.Both;
+        _options.OffsetLeft = _options.OffsetRight = -170f;
+        _options.OffsetTop = _options.OffsetBottom = 0f;
+        _options.CloseRequested += CloseOptions;
+        SettingsService.Instance.Changed += OnSettingsChanged;
 
         GetTree().Paused = true;
         Input.MouseMode = Input.MouseModeEnum.Visible;
@@ -111,14 +172,27 @@ public partial class PauseCard : Control
             return;
         }
 
-        if (IsRequest(@event) || @event is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.B })
+        var back = IsRequest(@event) || @event is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.B };
+        if (back && _optionsOpen)
+        {
+            GetViewport().SetInputAsHandled();
+            CloseOptions();
+        }
+        else if (back)
         {
             GetViewport().SetInputAsHandled();
             Resume();
         }
         else if (GetViewport().GuiGetFocusOwner() is null && @event is InputEventKey or InputEventJoypadButton)
         {
-            ResumeButton.GrabFocus();
+            if (_optionsOpen)
+            {
+                _options.FocusFirst();
+            }
+            else
+            {
+                ResumeButton.GrabFocus();
+            }
         }
     }
 
@@ -136,6 +210,73 @@ public partial class PauseCard : Control
         QueueFree();
     }
 
+    /// <summary>Opens the options beside the card; the card's own entries step back until it is put away.</summary>
+    public void OpenOptions()
+    {
+        if (_closing || _optionsOpen)
+        {
+            return;
+        }
+
+        _optionsOpen = true;
+        SetEntriesEnabled(false);
+        _column.Modulate = new Color(1, 1, 1, 0.5f);
+        _options.Open();
+    }
+
+    private void CloseOptions()
+    {
+        if (!_optionsOpen)
+        {
+            return;
+        }
+
+        _optionsOpen = false;
+        _options.Close();
+        _column.Modulate = Colors.White;
+        SetEntriesEnabled(true);
+        OptionsButton.GrabFocus();
+    }
+
+    private void SetEntriesEnabled(bool enabled)
+    {
+        foreach (var button in new[] { ResumeButton, OptionsButton, MenuButton })
+        {
+            button.FocusMode = enabled ? FocusModeEnum.All : FocusModeEnum.None;
+            button.MouseFilter = enabled ? MouseFilterEnum.Stop : MouseFilterEnum.Ignore;
+        }
+    }
+
+    /// <summary>Down the card and back up; the list stops at its ends.</summary>
+    private void LinkFocus()
+    {
+        var buttons = new[] { ResumeButton, OptionsButton, MenuButton };
+        for (var i = 0; i < buttons.Length; i++)
+        {
+            var previous = buttons[Math.Max(i - 1, 0)];
+            var next = buttons[Math.Min(i + 1, buttons.Length - 1)];
+            buttons[i].FocusNeighborTop = buttons[i].GetPathTo(previous);
+            buttons[i].FocusNeighborBottom = buttons[i].GetPathTo(next);
+            buttons[i].FocusPrevious = buttons[i].GetPathTo(previous);
+            buttons[i].FocusNext = buttons[i].GetPathTo(next);
+            buttons[i].FocusNeighborLeft = buttons[i].GetPathTo(buttons[i]);
+            buttons[i].FocusNeighborRight = buttons[i].GetPathTo(buttons[i]);
+        }
+    }
+
+    /// <summary>The language may change in the options: the card follows it to the other side.</summary>
+    private void OnSettingsChanged(GameSettings settings)
+    {
+        var direction = Direction();
+        LayoutDirection = direction;
+        _column.LayoutDirection = direction;
+        _hints.LayoutDirection = direction;
+        _options.LayoutDirection = direction;
+    }
+
+    private static LayoutDirectionEnum Direction() =>
+        SettingsService.Instance.CurrentLocale.IsRightToLeft ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr;
+
     private static Control Spacer(float height) => new() { CustomMinimumSize = new Vector2(0, height), MouseFilter = MouseFilterEnum.Ignore };
 
     private static MarginContainer Indented(Control child)
@@ -147,6 +288,32 @@ public partial class PauseCard : Control
         child.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         margin.AddChild(child);
         return margin;
+    }
+
+    /// <summary>The case is saved, then left for the menu, where Campaign (or Tutorial) continues it.</summary>
+    private void SaveAndQuit()
+    {
+        if (_closing || SceneFader.Instance.IsBusy)
+        {
+            return;
+        }
+
+        if (!SaveService.Instance.SaveNow("menu"))
+        {
+            // Nothing is lost: the case stays in play, and the card says so and stays up.
+            GD.PushError("[pause] the case could not be saved; staying in the case.");
+            _errorBox.Visible = true;
+            UiSounds.Swish();
+            MenuButton.GrabFocus();
+            return;
+        }
+
+        _closing = true;
+
+        // The save holds the case now: the menu continues it from there, not from memory.
+        CaseGenerationService.Instance.Cancel();
+        GetTree().Paused = false;
+        SceneFader.Instance.ChangeScene(MenuScene);
     }
 
     private void BackToMenu()

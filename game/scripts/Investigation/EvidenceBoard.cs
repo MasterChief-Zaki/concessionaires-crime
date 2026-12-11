@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Localization;
+using Concessionaire.Core.Save;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Ui;
 using Godot;
@@ -23,6 +25,7 @@ public partial class EvidenceBoard : Control
     private const float BoardWidth = 1640f;
     private const float BoardHeight = 860f;
 
+    private readonly List<BoardPin> _pins = [];
     private InvestigationSession _session = null!;
     private Func<string, string> _nameOf = id => id;
     private Tween? _fade;
@@ -42,6 +45,36 @@ public partial class EvidenceBoard : Control
     public event Action? AccuseRequested;
 
     public bool IsOpen => _open;
+
+    /// <summary>
+    /// Every piece of evidence found, pinned where it went up: its column (the suspect's, in the board's order) and
+    /// its place down that column. The board pins each piece as it is found; a save keeps the pins.
+    /// </summary>
+    public IReadOnlyList<BoardPin> Pins
+    {
+        get
+        {
+            SyncPins();
+            return _pins.ToList().AsReadOnly();
+        }
+    }
+
+    /// <summary>Puts back the pins of a save. A pin on evidence not found is dropped; evidence with no pin is pinned anew.</summary>
+    public void RestorePins(IReadOnlyList<BoardPin> pins)
+    {
+        ArgumentNullException.ThrowIfNull(pins);
+        _pins.Clear();
+        var found = _session?.Evidence.Select(e => e.EvidenceId).ToHashSet(StringComparer.Ordinal) ?? [];
+        foreach (var pin in pins)
+        {
+            if (found.Contains(pin.EvidenceId) && _pins.All(p => p.EvidenceId != pin.EvidenceId))
+            {
+                _pins.Add(pin);
+            }
+        }
+
+        SyncPins();
+    }
 
     public override void _Ready()
     {
@@ -98,7 +131,11 @@ public partial class EvidenceBoard : Control
     {
         _session = session;
         _nameOf = nameOf;
-        _session.EvidenceFound += _ => Refresh();
+        _session.EvidenceFound += _ =>
+        {
+            SyncPins();
+            Refresh();
+        };
     }
 
     /// <summary>Puts the board up, with everything found so far pinned, and <paramref name="noteKey"/>'s line under its title if given.</summary>
@@ -206,6 +243,30 @@ public partial class EvidenceBoard : Control
         }
 
         Callable.From(LinkFocus).CallDeferred();
+    }
+
+    /// <summary>Drops pins on evidence no longer found and pins each new piece where the board puts it.</summary>
+    private void SyncPins()
+    {
+        if (_session is null)
+        {
+            return;
+        }
+
+        var board = _session.Board();
+        var found = board.SelectMany(c => c.Cards).Select(c => c.Entry.EvidenceId).ToHashSet(StringComparer.Ordinal);
+        _pins.RemoveAll(p => !found.Contains(p.EvidenceId));
+        for (var column = 0; column < board.Count; column++)
+        {
+            for (var row = 0; row < board[column].Cards.Count; row++)
+            {
+                var id = board[column].Cards[row].Entry.EvidenceId;
+                if (_pins.All(p => p.EvidenceId != id))
+                {
+                    _pins.Add(new BoardPin(id, column, row));
+                }
+            }
+        }
     }
 
     /// <summary>

@@ -7,6 +7,8 @@ using Concessionaire.Core.Case;
 using Concessionaire.Core.Dialogue;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Prologue;
+using Concessionaire.Core.Save;
+using Concessionaire.Core.Settings;
 using Concessionaire.Game.Audio;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Debug;
@@ -30,6 +32,12 @@ namespace Concessionaire.Game.Investigation;
 /// judgements capped at <see cref="LearningEvaluator.DefaultCallTimeout"/>. A <c>--case=</c> debug
 /// case is played on the <see cref="DebugChatModel"/>, with no network. The
 /// <see cref="InvestigationSession"/> is built here and updated every frame.
+/// </para>
+/// <para>
+/// The case is saved as it is played (<see cref="SaveService"/>): once when it opens, then on evidence found, a
+/// judged verdict, a conversation or the board put down. A save the menu's Continue set up is resumed instead of a
+/// fresh session: the investigator stands where they were (placed during the load fade; the start marker if that
+/// spot is no longer somewhere to stand), the board's pins go back, and every panel starts closed.
 /// </para>
 /// <para>
 /// Debug builds only: <c>--view=NAME</c> stands the investigator at the <c>DebugView_NAME</c>
@@ -57,6 +65,13 @@ public partial class InvestigationScene : Node3D
     private Control _boardHint = null!;
     private CaseTemplate? _template;
     private PauseCard? _pause;
+    private SaveMode _saveMode;
+    private string? _caseFile;
+    private string? _caseHash;
+    private double _playSeconds;
+    private string? _saveSoon;
+    private Control? _savedTag;
+    private Tween? _savedTween;
 
     public static InvestigationScene? Current { get; private set; }
 
@@ -93,6 +108,24 @@ public partial class InvestigationScene : Node3D
     /// <summary>The people in the house, by persona id.</summary>
     public IReadOnlyDictionary<string, CaseNpc> Npcs => _npcs;
 
+    /// <summary>Which room of the house a point is in.</summary>
+    public RoomLocator Rooms { get; private set; } = null!;
+
+    /// <summary>The save this investigation resumed, or null for a fresh one.</summary>
+    public SaveGame? ResumedFrom { get; private set; }
+
+    /// <summary>The "Saved" tag, while it shows.</summary>
+    public Control? SavedTag => _savedTag;
+
+    /// <summary>
+    /// Whether the timed autosave may run: the case is open and not over, no panel or card is up, no fade is busy, and
+    /// no model call is in flight (no agent thinking, no answer being judged).
+    /// </summary>
+    public bool CanAutosave =>
+        Session is { AccusationMade: false, IsAccusing: false } session
+        && !PanelOpen && _pause is null && FailureCard is null && !SceneFader.Instance.IsBusy
+        && session.Runner.ActiveThoughts == 0 && !(Desk is { } desk && _props.Keys.Any(desk.IsJudging));
+
     /// <summary>The investigator examined a puzzle's prop (its slot id). The puzzle panel opens on it.</summary>
     public event Action<string>? PropExamined;
 
@@ -103,6 +136,8 @@ public partial class InvestigationScene : Node3D
 
     public override void _ExitTree()
     {
+        SaveService.Instance.Saved -= ShowSavedTag;
+        SettingsService.Instance.Changed -= OnSettingsChanged;
         Session?.Dispose();
         Session = null;
         if (Current == this)
@@ -116,6 +151,7 @@ public partial class InvestigationScene : Node3D
         // The prologue's stair gate is not part of the investigation: the house is open.
         FindChild("PrologueStairGate", recursive: true, owned: false)?.QueueFree();
         AddChild(new RainAmbience(RainAmbience.FindWindows(this)));
+        Rooms = new RoomLocator(this);
         BuildHud();
 
         var cases = CaseGenerationService.Instance;
@@ -130,6 +166,19 @@ public partial class InvestigationScene : Node3D
         PlaceProps(template);
         PlaceNpcs(template, cases);
         AttachPanels();
+        WireSaves();
+        if (ResumedFrom is { } save)
+        {
+            _board.RestorePins(save.Pins);
+            _playSeconds = save.PlaySeconds;
+            PlaceSaved(save.Player);
+        }
+        else
+        {
+            // A fresh case is saved at once: from here, Continue goes back to it (and a new case replaces an old save).
+            Callable.From(() => SaveService.Instance.SaveNow("start")).CallDeferred();
+        }
+
         if (OS.IsDebugBuild())
         {
             ApplyDebugView();
@@ -140,7 +189,65 @@ public partial class InvestigationScene : Node3D
         }
     }
 
-    public override void _Process(double delta) => Session?.Update(delta);
+    public override void _Process(double delta)
+    {
+        if (Session is not { } session)
+        {
+            return;
+        }
+
+        session.Update(delta);
+        _playSeconds += delta;
+    }
+
+    /// <summary>
+    /// The save of the case as it stands, or false with the reason it cannot be saved now: there is no case open, the
+    /// accusation is up, being judged or made, or the case has no file for a save to point to.
+    /// </summary>
+    public bool TryBuildSave(out SaveGame? game, out string why)
+    {
+        game = null;
+        var cases = CaseGenerationService.Instance;
+        if (Session is not { } session || FailureCard is not null || cases.ActiveCase is not { } c)
+        {
+            why = "no case is open";
+            return false;
+        }
+
+        if (session.AccusationMade || session.IsAccusing || _accuse.IsOpen || _accuse.IsJudging)
+        {
+            why = "the accusation is up or made";
+            return false;
+        }
+
+        if (_caseFile is null || _caseHash is null)
+        {
+            why = "the case has no file for a save to point to";
+            return false;
+        }
+
+        InvestigationProgress progress;
+        try
+        {
+            progress = session.Capture();
+        }
+        catch (InvalidOperationException exception)
+        {
+            why = exception.Message;
+            return false;
+        }
+
+        var locale = SettingsService.Instance.CurrentLocale.Code;
+        var feet = Player.GlobalPosition;
+        var place = new PlayerPlace(
+            Rooms.Locate(feet), feet.X, feet.Y, feet.Z, Mathf.RadToDeg(Player.Yaw), Mathf.RadToDeg(Player.Pitch));
+        IReadOnlyList<OverheardLine> overheard = _saveMode == SaveMode.Tutorial ? [] : SaveService.Lines(cases.PrologueBeats, locale);
+        game = new SaveGame(
+            SaveJson.CurrentVersion, _saveMode, _caseFile, _caseHash, c.Topic, session.InvestigatorName, locale, DateTimeOffset.Now,
+            _playSeconds, progress, _board.Pins, overheard, place);
+        why = string.Empty;
+        return true;
+    }
 
     /// <summary>
     /// Tab (or the pad's Back) puts the evidence board up, and Esc (or the pad's Start) the pause card, unless a
@@ -176,7 +283,7 @@ public partial class InvestigationScene : Node3D
         }
 
         SetPanelOpen(true);
-        _pause = new PauseCard();
+        _pause = new PauseCard { SavesOnQuit = true };
         _pause.Resumed += () =>
         {
             _pause = null;
@@ -203,13 +310,27 @@ public partial class InvestigationScene : Node3D
     {
         void Log(string message) => GD.Print($"[investigation] {message}");
         var locale = SettingsService.Instance.CurrentLocale.Code;
+        var save = SaveService.Instance.TakePending(c);
         try
         {
             if (cases.Tutorial is { } tutorial && ReferenceEquals(tutorial.Case, c))
             {
                 template = tutorial.Template;
-                Session = tutorial.StartSession(_clock, Log);
-                GD.Print($"[investigation] the tutorial, offline ({c.Locale})");
+                _saveMode = SaveMode.Tutorial;
+                if (save is null)
+                {
+                    Session = tutorial.StartSession(_clock, Log);
+                    GD.Print($"[investigation] the tutorial, offline ({c.Locale})");
+                }
+                else if (Fits(save, c, template))
+                {
+                    Session = tutorial.ResumeSession(_clock, save.Progress, Log, locale);
+                    GD.Print($"[investigation] the tutorial resumed, offline ({c.Locale}), {save.Progress.SolvedOrder.Count} solved");
+                }
+                else
+                {
+                    return false;
+                }
             }
             else
             {
@@ -221,8 +342,29 @@ public partial class InvestigationScene : Node3D
                     return false;
                 }
 
-                Session = new InvestigationSession(c, template, compiled, model, judge, _clock, cases.PrologueLines, log: Log);
-                GD.Print($"[investigation] \"{c.Topic}\" ({c.Locale}), {cases.PrologueLines.Count} prologue lines remembered");
+                _saveMode = SaveMode.Campaign;
+                if (save is null)
+                {
+                    Session = new InvestigationSession(c, template, compiled, model, judge, _clock, cases.PrologueLines, log: Log);
+                    GD.Print($"[investigation] \"{c.Topic}\" ({c.Locale}), {cases.PrologueLines.Count} prologue lines remembered");
+                }
+                else if (Fits(save, c, template))
+                {
+                    Session = InvestigationSession.Resume(c, template, compiled, model, _clock, null, save.Progress, log: Log, locale: locale, judge: judge);
+                    GD.Print($"[investigation] \"{c.Topic}\" ({c.Locale}) resumed, {save.Progress.SolvedOrder.Count} solved");
+                }
+                else
+                {
+                    return false;
+                }
+            }
+
+            ResumedFrom = save;
+            _caseFile = cases.CaseFile;
+            _caseHash = _caseFile is { } file && SaveService.ReadText(file) is { } text ? SaveJson.Sha256(text) : null;
+            if (_caseHash is null)
+            {
+                GD.PushWarning("[investigation] the case has no file to point a save to; it will not be saved.");
             }
         }
         catch (Exception exception) when (exception is IOException or ArgumentException or InvalidOperationException
@@ -235,6 +377,18 @@ public partial class InvestigationScene : Node3D
 
         Session.Locale = locale;
         return true;
+    }
+
+    /// <summary>Whether a save fits the case it is resumed into; the problems go to the log.</summary>
+    private static bool Fits(SaveGame save, GeneratedCase c, CaseTemplate template)
+    {
+        var problems = SaveValidator.Validate(save, c, template);
+        foreach (var problem in problems)
+        {
+            GD.PushError($"[investigation] the save does not fit the case: {problem}");
+        }
+
+        return problems.Count == 0;
     }
 
     private static CompiledCase Compile(GeneratedCase c, CaseTemplate template)
@@ -419,11 +573,14 @@ public partial class InvestigationScene : Node3D
         _talk.Attach(Session!, NameOf);
         _board.Attach(Session!, NameOf);
         _accuse.Attach(Session!, NameOf);
-        if (SettingsService.Instance.CurrentLocale.IsRightToLeft)
-        {
-            _boardHint.LayoutDirection = Control.LayoutDirectionEnum.Rtl;
-        }
+        ApplyHintDirection();
     }
+
+    /// <summary>The board hint sits at the end corner: mirrored for Arabic, and back again for a Latin language.</summary>
+    private void ApplyHintDirection() =>
+        _boardHint.LayoutDirection = SettingsService.Instance.CurrentLocale.IsRightToLeft
+            ? Control.LayoutDirectionEnum.Rtl
+            : Control.LayoutDirectionEnum.Ltr;
 
     /// <summary>A person's name: text in the player's language for the tutorial, else a translation key.</summary>
     private string NameOf(string id) => _npcs.TryGetValue(id, out var npc) ? npc.DisplayName : InvestigationCast.NameKey(id);
@@ -476,6 +633,8 @@ public partial class InvestigationScene : Node3D
             return;
         }
 
+        // The case is over: it is no longer something to continue.
+        SaveService.Instance.Delete(_saveMode);
         var names = session.Suspects.ToDictionary(id => id, NameOf, StringComparer.Ordinal);
         var found = session.Evidence.Select(e => e.EvidenceId).ToHashSet(StringComparer.Ordinal);
         DebriefScreen.Pending = new DebriefView(debrief, names, found, _template.Slots, c.Topic);
@@ -542,6 +701,137 @@ public partial class InvestigationScene : Node3D
         _boardHint.Visible = false;
         FailureCard = new CaseWaitCard { OpenFailed = true };
         _hud.AddChild(FailureCard);
+    }
+
+    /// <summary>
+    /// The case is saved on evidence found, a judged verdict, a conversation or the board put down; the "Saved" tag
+    /// shows for each save. Saves asked for in the same frame are written once, after it.
+    /// </summary>
+    private void WireSaves()
+    {
+        Session!.EvidenceFound += _ => SaveSoon("evidence");
+        Desk!.Settled += (_, result) =>
+        {
+            if (result.Status == AnswerStatus.Judged)
+            {
+                SaveSoon("verdict");
+            }
+        };
+        _talk.Closed += () => SaveSoon("conversation");
+        _board.Closed += () => SaveSoon("board");
+        SaveService.Instance.Saved += ShowSavedTag;
+        SettingsService.Instance.Changed += OnSettingsChanged;
+    }
+
+    private void SaveSoon(string reason)
+    {
+        if (_saveSoon is not null)
+        {
+            return;
+        }
+
+        _saveSoon = reason;
+        Callable.From(() =>
+        {
+            var why = _saveSoon;
+            _saveSoon = null;
+            if (why is not null && IsInsideTree())
+            {
+                SaveService.Instance.SaveNow(why);
+            }
+        }).CallDeferred();
+    }
+
+    /// <summary>The player changed language in the pause card's options: the agents, the judge and the board hint follow.</summary>
+    private void OnSettingsChanged(GameSettings settings)
+    {
+        ApplyHintDirection();
+        if (Session is { } session)
+        {
+            session.Locale = SettingsService.Instance.CurrentLocale.Code;
+        }
+    }
+
+    /// <summary>"Saved", on a small crimson tag in the top end corner, for a second and a half.</summary>
+    private void ShowSavedTag()
+    {
+        if (SaveService.Instance.LastReason is "menu" or "quit" || !IsInsideTree())
+        {
+            return;
+        }
+
+        _savedTween?.Kill();
+        _savedTag?.QueueFree();
+        var rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
+        var tag = new BrushTag("ui.save.saved", "PanelHeader", 0.6f)
+        {
+            Name = "SavedTag",
+            HugsText = true,
+            LayoutDirection = rtl ? Control.LayoutDirectionEnum.Rtl : Control.LayoutDirectionEnum.Ltr,
+        };
+        // The end side (Godot mirrors the anchors for RTL), clear of the edge.
+        tag.AnchorLeft = tag.AnchorRight = 1f;
+        tag.AnchorTop = tag.AnchorBottom = 0f;
+        tag.GrowHorizontal = Control.GrowDirection.Begin;
+        tag.GrowVertical = Control.GrowDirection.End;
+        tag.OffsetLeft = tag.OffsetRight = -56f;
+        tag.OffsetTop = tag.OffsetBottom = 44f;
+        _hud.AddChild(tag);
+        _savedTag = tag;
+        tag.Modulate = new Color(1, 1, 1, UiTheme.ReducedMotion ? 1 : 0);
+        _savedTween = tag.CreateTween();
+        if (!UiTheme.ReducedMotion)
+        {
+            _savedTween.TweenProperty(tag, "modulate:a", 1f, 0.15).SetTrans(Tween.TransitionType.Sine);
+        }
+
+        _savedTween.TweenInterval(UiTheme.ReducedMotion ? 1.5 : 1.1);
+        if (!UiTheme.ReducedMotion)
+        {
+            _savedTween.TweenProperty(tag, "modulate:a", 0f, 0.25).SetTrans(Tween.TransitionType.Sine);
+        }
+
+        _savedTween.TweenCallback(Callable.From(() =>
+        {
+            if (_savedTag == tag)
+            {
+                _savedTag = null;
+            }
+
+            tag.QueueFree();
+        }));
+    }
+
+    /// <summary>
+    /// Stands the investigator where the save left them, during the load fade. A frame or two later, once the house's
+    /// physics and navigation are up, the spot is checked: off the navigation mesh or inside a collider, they stand at
+    /// the start marker instead.
+    /// </summary>
+    private async void PlaceSaved(PlayerPlace place)
+    {
+        var feet = new Vector3(place.X, place.Y, place.Z);
+        Player.PlaceAt(feet, Mathf.DegToRad(place.Yaw), Mathf.DegToRad(place.Pitch));
+        for (var frame = 0; frame < 3; frame++)
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        }
+
+        if (!IsInsideTree())
+        {
+            return;
+        }
+
+        if (Rooms.CanStand(Player, feet, out var problem))
+        {
+            GD.Print($"[investigation] resumed in {Rooms.Locate(feet)}, where the save left off");
+            return;
+        }
+
+        GD.PushWarning($"[investigation] the saved spot in {place.RoomId} is {problem}; starting at the start marker.");
+        if (Marker<Marker3D>("PlayerStart_investigation") is { } start)
+        {
+            Player.PlaceAt(start.GlobalPosition, Heading(start));
+        }
     }
 
     /// <summary>TEST TOOL: <c>--view=NAME</c> stands the investigator at the <c>DebugView_NAME</c> marker.</summary>

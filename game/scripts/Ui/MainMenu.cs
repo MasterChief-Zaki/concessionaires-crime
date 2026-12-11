@@ -1,4 +1,7 @@
+using System;
 using System.Collections.Generic;
+using System.Threading;
+using Concessionaire.Core.Save;
 using Concessionaire.Core.Settings;
 using Concessionaire.Game.Core;
 using Godot;
@@ -9,12 +12,17 @@ namespace Concessionaire.Game.Ui;
 /// The title screen, painted straight on the hall over the scrim: the title lockup and its
 /// strapline tag, the five menu entries with the cream brush selection, the hint bar, and
 /// the Options and Credits cards. Mirrors to the right for RTL locales.
+/// <para>
+/// Campaign and Tutorial each go straight in when no save of theirs is waiting. When one is, they open the
+/// <see cref="CampaignChoiceCard"/>: Continue (a Campaign case checks the model answers first) or New case.
+/// </para>
 /// </summary>
 public partial class MainMenu : Control
 {
     public const string PlaceholderScene = "res://scenes/chapter_placeholder.tscn";
     public const string PrologueScene = "res://scenes/prologue/prologue.tscn";
     public const string TopicScene = "res://scenes/topic_select.tscn";
+    public const string InvestigationScene = "res://scenes/investigation/investigation.tscn";
 
     private const float SideMargin = 150f;
     private const float MenuTop = 590f;
@@ -30,12 +38,24 @@ public partial class MainMenu : Control
     private Control _catcher = null!;
     private OptionsPanel _options = null!;
     private CreditsPanel _credits = null!;
+    private CampaignChoiceCard _choice = null!;
+    private SaveLoad? _choiceLoad;
+    private CancellationTokenSource? _check;
     private MenuPanel? _openPanel;
     private MenuItemButton? _selected;
     private bool _rtl;
     private Tween? _dimTween;
 
     public static MainMenu? Current { get; private set; }
+
+    /// <summary>TEST TOOL (debug builds): Continue's model check fails at once, as if the model did not answer.</summary>
+    public static bool DebugModelUnreachable { get; set; }
+
+    /// <summary>The Continue / New case card (shown only while it is the open panel).</summary>
+    public CampaignChoiceCard Choice => _choice;
+
+    /// <summary>Whether the Continue / New case card is up.</summary>
+    public bool ChoiceOpen => _openPanel == _choice;
 
     public override void _EnterTree() => Current = this;
 
@@ -46,6 +66,7 @@ public partial class MainMenu : Control
             Current = null;
         }
 
+        CancelCheck();
         SettingsService.Instance.Changed -= OnSettingsChanged;
         UiTheme.Changed -= OnUiThemeChanged;
     }
@@ -74,8 +95,8 @@ public partial class MainMenu : Control
         _menu = new VBoxContainer { Name = "Menu" };
         _menu.AddThemeConstantOverride("separation", 0);
         AddChild(_menu);
-        AddItem("ui.menu.campaign", () => SceneFader.Instance.ChangeScene(TopicScene));
-        AddItem("ui.menu.tutorial", StartTutorial);
+        AddItem("ui.menu.campaign", () => OpenSaved(SaveMode.Campaign));
+        AddItem("ui.menu.tutorial", () => OpenSaved(SaveMode.Tutorial));
         AddItem("ui.menu.options", () => OpenPanel(_options));
         AddItem("ui.menu.credits", () => OpenPanel(_credits));
         AddItem("ui.menu.quit", () => SceneFader.Instance.QuitGame());
@@ -112,10 +133,15 @@ public partial class MainMenu : Control
 
         _options = new OptionsPanel();
         _credits = new CreditsPanel();
+        _choice = new CampaignChoiceCard { Name = "CampaignChoice" };
         AddChild(_options);
         AddChild(_credits);
+        AddChild(_choice);
         _options.CloseRequested += ClosePanel;
         _credits.CloseRequested += ClosePanel;
+        _choice.CloseRequested += ClosePanel;
+        _choice.ContinueRequested += Continue;
+        _choice.NewCaseRequested += NewCase;
 
         AddChild(new UiFlicker { Name = "Flicker" });
 
@@ -217,6 +243,121 @@ public partial class MainMenu : Control
     }
 
     /// <summary>
+    /// Campaign or Tutorial: straight in with no save of its own waiting, else the Continue / New case card, which
+    /// also says why a save cannot be read.
+    /// </summary>
+    private void OpenSaved(SaveMode mode)
+    {
+        var load = SaveService.Instance.Load(mode);
+        if (load.Status == SaveLoadStatus.Missing)
+        {
+            Begin(mode);
+            return;
+        }
+
+        _choiceLoad = load;
+        _choice.Fill(mode, load);
+        OpenPanel(_choice);
+    }
+
+    /// <summary>A new case: the topic screen for the Campaign, the prologue for the Tutorial.</summary>
+    private void Begin(SaveMode mode)
+    {
+        if (mode == SaveMode.Tutorial)
+        {
+            StartTutorial();
+        }
+        else
+        {
+            SceneFader.Instance.ChangeScene(TopicScene);
+        }
+    }
+
+    private void NewCase()
+    {
+        if (SceneFader.Instance.IsBusy || _check is not null)
+        {
+            return;
+        }
+
+        Begin(_choice.Mode);
+    }
+
+    /// <summary>
+    /// Continue: a Campaign case first checks the model answers (a debug case plays on the debug model and skips it),
+    /// then the save is set up and the investigation resumes it. The Tutorial needs no model.
+    /// </summary>
+    private async void Continue()
+    {
+        if (SceneFader.Instance.IsBusy || _check is not null || _choiceLoad is not { } load)
+        {
+            return;
+        }
+
+        var mode = _choice.Mode;
+        var unreachable = DebugModelUnreachable && OS.IsDebugBuild();
+        if (mode == SaveMode.Campaign && (!CaseGenerationService.Instance.IsDebugCase || unreachable))
+        {
+            _choice.SetBusy(true);
+            _choice.ShowStatus("ui.topic.checking", error: false);
+            var check = _check = new CancellationTokenSource();
+            bool ok;
+            try
+            {
+                var (healthy, detail) = unreachable
+                    ? (false, "test: the model is unreachable")
+                    : await ModelHealth.CheckAsync(check.Token);
+                GD.Print($"[menu] model check for Continue: {(healthy ? "ok" : "failed")}, {detail}");
+                ok = healthy;
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+            finally
+            {
+                if (_check == check)
+                {
+                    _check = null;
+                }
+
+                check.Dispose();
+            }
+
+            // The card may have been put away, or the menu left, while the check ran.
+            if (!IsInstanceValid(this) || !IsInsideTree() || _openPanel != _choice || SceneFader.Instance.IsBusy)
+            {
+                return;
+            }
+
+            _choice.SetBusy(false);
+            if (!ok)
+            {
+                _choice.ShowStatus("ui.campaign.model_unreachable", error: true);
+                _choice.FocusFirst();
+                return;
+            }
+        }
+
+        if (SaveService.Instance.Continue(load) is { } problem)
+        {
+            _choice.ShowStatus(problem, error: true);
+            return;
+        }
+
+        SceneFader.Instance.ChangeScene(InvestigationScene);
+    }
+
+    private void CancelCheck()
+    {
+        if (_check is { } check)
+        {
+            _check = null;
+            check.Cancel();
+        }
+    }
+
+    /// <summary>
     /// The Tutorial: the offline "Game Development" case, played from the prologue on. It needs no model and no
     /// network, so the whole game can be played without an API key.
     /// </summary>
@@ -268,6 +409,7 @@ public partial class MainMenu : Control
             return;
         }
 
+        CancelCheck();
         _openPanel.Close();
         _openPanel = null;
         foreach (var item in _items)
@@ -300,7 +442,7 @@ public partial class MainMenu : Control
         var locale = SettingsService.Instance.CurrentLocale;
         _rtl = locale.IsRightToLeft;
         var dir = _rtl ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr;
-        foreach (var c in new Control[] { _menu, _hints, _options, _credits })
+        foreach (var c in new Control[] { _menu, _hints, _options, _credits, _choice })
         {
             c.LayoutDirection = dir;
         }
@@ -323,6 +465,7 @@ public partial class MainMenu : Control
         Pin(_hints, top: false, 90f, 70f, endSide: true);
         PinPanel(_options);
         PinPanel(_credits);
+        PinPanel(_choice);
         _title.Layout();
     }
 
