@@ -161,6 +161,7 @@ ui.talk.rejected,They are not listening just now. Wait a moment and try again.,�
 ui.talk.leave,Leave,امشي,Partir
 ui.talk.unanswered,(you left before they answered),(مشيت قبل ما الرد ييجي),(la réponse n’est pas venue avant votre départ)
 ui.key.tab,Tab,Tab,Tab
+ui.hint.submit,Submit,إرسال,Envoyer
 ui.hint.board,Evidence board,لوحة الأدلة,Tableau des indices
 ui.board.title,Evidence board,لوحة الأدلة,Le tableau des indices
 ui.board.other,Other,أدلة تانية,Autres

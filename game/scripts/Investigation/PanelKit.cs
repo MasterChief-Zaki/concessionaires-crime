@@ -119,9 +119,9 @@ public static class PanelKit
     }
 
     /// <summary>The hint bar in the bottom corner at the reading end, as the menu's.</summary>
-    public static InputHints Hints(Control parent)
+    public static InputHints Hints(Control parent, bool submit = false)
     {
-        var hints = new InputHints { Name = "Hints" };
+        var hints = new InputHints { Name = "Hints", Submit = submit };
         parent.AddChild(hints);
         hints.AnchorLeft = hints.AnchorRight = 1f;
         hints.AnchorTop = hints.AnchorBottom = 1f;

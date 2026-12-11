@@ -107,7 +107,7 @@ public partial class AccusationPanel : Control
         _make.Pressed += Accuse;
         _card.Body.AddChild(PanelKit.Spacer(10));
 
-        _hints = PanelKit.Hints(this);
+        _hints = PanelKit.Hints(this, submit: true);
     }
 
     public override void _ExitTree()
@@ -192,6 +192,15 @@ public partial class AccusationPanel : Control
         {
             GetViewport().SetInputAsHandled();
             Close();
+        }
+        else if (_open && !_finished && @event is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Start })
+        {
+            // The pad's Ctrl+Enter: on from the explanation to the confirm step.
+            GetViewport().SetInputAsHandled();
+            if (_choose.Visible)
+            {
+                ToConfirm();
+            }
         }
     }
 

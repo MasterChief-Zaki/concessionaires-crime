@@ -11,7 +11,11 @@ public partial class InputHints : HBoxContainer
 {
     private Label _selectKey = null!;
     private Label _backKey = null!;
+    private Label? _submitKey;
     private bool _gamepad;
+
+    /// <summary>Also shows the submit shortcut (Ctrl+Enter on a keyboard, Start on a pad), for panels with a box to write in. Set before the bar enters the tree.</summary>
+    public bool Submit { get; set; }
 
     public override void _Ready()
     {
@@ -19,6 +23,7 @@ public partial class InputHints : HBoxContainer
         AddThemeConstantOverride("separation", 30);
         _selectKey = Pair("ui.hint.select");
         _backKey = Pair("ui.hint.back");
+        _submitKey = Submit ? Pair("ui.hint.submit") : null;
         Refresh();
     }
 
@@ -68,5 +73,9 @@ public partial class InputHints : HBoxContainer
     {
         _selectKey.Text = _gamepad ? "A" : Tr("ui.key.enter").ToUpperInvariant();
         _backKey.Text = _gamepad ? "B" : Tr("ui.key.esc").ToUpperInvariant();
+        if (_submitKey is not null)
+        {
+            _submitKey.Text = _gamepad ? "START" : "CTRL+ENTER";
+        }
     }
 }
