@@ -41,13 +41,13 @@ The entries are Campaign, Tutorial, Options, Credits and Quit Game. Options hold
 Campaign starts the full case. It needs a language model (see [setup.md](https://github.com/MasterChief-Zaki/concessionaires-crime/blob/main/docs/setup.md)). The quickest way is an OpenRouter key: in Options, choose Connect with OpenRouter, or paste a key. With a key and no `llm.json`, the game uses a built-in budget model, which costs about $0.13 a case (an estimate, from the model's published prices). Free models are an option with limits. The Tutorial needs no key.
 
 - **Topic and name.** A screen asks "What do you want to learn?" and what your investigator is called. Type any topic, from a historical period to how a piece of technology works. Press Begin. The game first checks that the model answers. If it does not, the screen shows an error and suggests trying again: wait a moment, then press Begin again, or check your key in Options (or your `llm.json`). When the check passes, the game starts building your case in the background and moves on to the prologue.
-- **Prologue.** You are Nadia, a waitress at a rainy New Year's Eve party in Metwally's villa in Zamalek. Carry your tray through the grand hall and stand near the tables of guests to overhear their conversations. There are four. Each table has its own murmur, so you can find it by ear, and its lines show as subtitles while you are within earshot.
+- **Prologue.** You are Nadia, a waitress at a rainy New Year's Eve party in Metwally's villa in Zamalek. The grand hall is full of party guests in 1940s and 1950s Cairo dress, seated and standing. Carry your tray through the hall and stand near the tables of guests to overhear their conversations. There are four conversations to hear. Each table has its own murmur, so you can find it by ear, and its lines show as subtitles while you are within earshot.
   - A table waits for you. Until you come near, the guests only pass the time. When you arrive, they tell you what you have missed, in story order, so nothing is lost if you wander off.
   - A line counts once you have heard about 80% of it. A short step away in the middle of a line is forgiven.
   - Where two tables are in earshot, you hear the nearer one.
   - The order card in the top corner stamps each line you hear. It counts the conversations you have heard through, with a pip for each that fills line by line and turns crimson when that conversation is complete.
 
-  ![Nadia's view in the grand hall: her tray in front, guests at a table, the order card at the top left showing 0 of 4 conversations with two pips part filled, and a subtitle of Gamal's line](media/prologue-hall.jpg)
+  ![Nadia's view in the grand hall: her tray in front, party guests seated and standing around the tables, the order card at the top left showing 0 of 4 conversations with two pips part filled, and a subtitle of Gamal's line](media/prologue-hall.jpg)
 
   When you have heard them all, the stair opens, and you go up. At the head of the stair you reach the office door. A short cutscene follows, you discover three people dead, and the house is sealed. No one leaves before morning.
 - **Waiting card.** Your case is written while the prologue plays. If it is not ready when the prologue ends, a waiting card shows its progress. It has a Back button, which returns you to the menu. If a model call fails in a way that can clear by itself (a server error, a dropped connection or a slow reply), the game tries it again on its own. If the case still could not be written, the card says so and offers Try again, which carries on from what was already written, as well as Back to menu.
@@ -108,5 +108,4 @@ Open Options and change Language to cycle between English, Egyptian Arabic and F
 These are not built yet:
 
 - voice acting;
-- talking animation and lip movement for the characters;
 - the investigator's first-person arms.

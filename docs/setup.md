@@ -28,7 +28,7 @@ The key always comes from the environment variable named in `apiKeyEnv`, never f
 
 ## Playing on Linux (experimental)
 
-From v0.4.0 there is a Linux build for 64-bit x86 PCs. It is **experimental**: it is built and smoke-tested in a container (Ubuntu 24.04, software rendering), but has had little testing on real Linux hardware. There is no ARM build.
+There is a Linux build for 64-bit x86 PCs. The first packaged Linux release will be v0.4.0; the steps below are for that download. It is **experimental**: it is built and smoke-tested in a container (Ubuntu 24.04, software rendering), but has had little testing on real Linux hardware. There is no ARM build.
 
 **Requirements.** A 64-bit x86 PC running a current desktop Linux distribution, an X11 session or Wayland with XWayland, and a GPU with Vulkan drivers: Mesa RADV (AMD) or ANV (Intel), or the NVIDIA driver. Neither Godot nor .NET is needed; the .NET runtime is inside the binary.
 
