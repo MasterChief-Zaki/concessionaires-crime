@@ -69,9 +69,21 @@ public static class AgentModels
     public static LlmOptions? LoadOptions() => LoadOptions(out _);
 
     /// <summary>As <see cref="CreateNetwork"/>, with what the model check needs to explain a failure.</summary>
-    internal static NetworkModel Build(LlmRole role, Func<LlmOptions, LlmOptions>? adjust)
+    internal static NetworkModel Build(LlmRole role, Func<LlmOptions, LlmOptions>? adjust) => Build(role, adjust, create: true);
+
+    /// <summary>
+    /// What <see cref="Build(LlmRole, Func{LlmOptions, LlmOptions}?)"/> would find for <paramref name="role"/> now, without building a model or
+    /// counting a request: the role's options and whether the fix is an OpenRouter key. <c>Model</c> is null.
+    /// </summary>
+    internal static NetworkModel Inspect(LlmRole role) => Build(role, null, create: false);
+
+    private static NetworkModel Build(LlmRole role, Func<LlmOptions, LlmOptions>? adjust, bool create)
     {
-        NetworkRequests++;
+        if (create)
+        {
+            NetworkRequests++;
+        }
+
         if (LoadOptions(out var path) is not { } loaded)
         {
             return new NetworkModel(null, "offline (llm.json is invalid)", false, null, null);
@@ -106,6 +118,11 @@ public static class AgentModels
         if (options.IsOpenRouter && key is null)
         {
             return new NetworkModel(null, "offline (no key)", true, options, null);
+        }
+
+        if (!create)
+        {
+            return new NetworkModel(null, "not built", false, options, key);
         }
 
         NetworkModelsCreated++;

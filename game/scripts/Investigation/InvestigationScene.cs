@@ -477,13 +477,16 @@ public partial class InvestigationScene : Node3D
                 return;
             }
 
-            var options = AgentModels.LoadOptions();
-            var free = options is { IsOpenRouter: true } && OpenRouterAccount.UsesOnlyFreeModels(options);
+            // The agents' options as they stand now: with no llm.json and the key forgotten mid-case, the
+            // built-in OpenRouter models are gone too, and the fix is still a key.
+            var agents = AgentModels.Inspect(LlmRole.Agents);
+            var openRouter = agents.Options is { IsOpenRouter: true };
+            var free = openRouter && AgentModels.LoadOptions() is { } all && OpenRouterAccount.UsesOnlyFreeModels(all);
 
             // Refused because the key was forgotten mid-case: say there is none, not that it was refused.
-            var noKey = kind == ChatErrorKind.Unauthorized && options is { IsOpenRouter: true } && PlayerKeys.Resolve(options) is null;
+            var noKey = kind == ChatErrorKind.Unauthorized && agents.NoKey;
             GD.Print($"[investigation] model notice: {kind}{(noKey ? " (no key)" : string.Empty)}");
-            notice.Show(ModelFailureText.KeyFor(kind, noKey, free));
+            notice.Show(ModelFailureText.KeyFor(kind, noKey, free, retryAfter: null, openRouter));
         }).CallDeferred();
     }
 
