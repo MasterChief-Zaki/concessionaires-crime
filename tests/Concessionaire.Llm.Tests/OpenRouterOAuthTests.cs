@@ -163,8 +163,52 @@ public class OpenRouterOAuthTests
     {
         var handler = new FakeHandler(_ => throw new InvalidOperationException("no exchange expected"));
 
-        await Assert.ThrowsAsync<IOException>(() =>
+        var exception = await Assert.ThrowsAsync<ChatModelException>(() =>
             OpenRouterOAuth.ConnectAsync(new HttpClient(handler), _ => throw new IOException("test no browser"), CancellationToken.None));
+
+        Assert.Equal(ChatErrorKind.Network, exception.Kind);
+        Assert.IsType<IOException>(exception.InnerException);
+        Assert.Empty(handler.Requests);
+    }
+
+    [Fact]
+    public async Task ConnectIgnoresAForgedRedirectAndKeepsWaiting()
+    {
+        var handler = new FakeHandler(_ => Json(HttpStatusCode.OK, """{"key":"test-key-connected"}"""));
+
+        void OpenBrowser(Uri url)
+        {
+            var query = Query(url);
+            var port = new Uri(query["callback_url"]).Port;
+            _ = Task.Run(async () =>
+            {
+                await LoopbackCallbackTests.SendAsync(port, "GET /callback?code=forged&state=evil HTTP/1.1");
+                await LoopbackCallbackTests.SendAsync(port, $"GET /callback?code=test-code&state={Uri.EscapeDataString(query["state"])} HTTP/1.1");
+            });
+        }
+
+        var key = await OpenRouterOAuth.ConnectAsync(new HttpClient(handler), OpenBrowser, CancellationToken.None);
+
+        Assert.Equal("test-key-connected", key.Value);
+        using var exchange = JsonDocument.Parse(Assert.Single(handler.Requests).Body);
+        Assert.Equal("test-code", exchange.RootElement.GetProperty("code").GetString());
+    }
+
+    [Fact]
+    public async Task ConnectReportsADenialAsUnauthorized()
+    {
+        var handler = new FakeHandler(_ => throw new InvalidOperationException("no exchange expected"));
+
+        void OpenBrowser(Uri url)
+        {
+            var port = new Uri(Query(url)["callback_url"]).Port;
+            _ = Task.Run(() => LoopbackCallbackTests.SendAsync(port, "GET /callback?error=access_denied HTTP/1.1"));
+        }
+
+        var exception = await Assert.ThrowsAsync<ChatModelException>(() => OpenRouterOAuth.ConnectAsync(new HttpClient(handler), OpenBrowser, CancellationToken.None));
+
+        Assert.Equal(ChatErrorKind.Unauthorized, exception.Kind);
+        Assert.Empty(handler.Requests);
     }
 
     internal static Dictionary<string, string> Query(Uri url) =>

@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Net.Http;
+using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -128,9 +129,16 @@ public static class OpenRouterOAuth
     /// Runs the whole sign-in: listens on a loopback port, asks <paramref name="openBrowser"/> to show
     /// the sign-in page (the game passes <c>OS.ShellOpen</c>), waits for the redirect, then trades the
     /// code for a key. The key is a <see cref="KeySource.Session"/> key; the caller decides whether to
-    /// save it. Gives up with a <see cref="ChatErrorKind.Timeout"/> after <see cref="SignInTimeout"/>;
-    /// cancel <paramref name="ct"/> when the player backs out.
+    /// save it. Redirects that do not carry this sign-in's state are ignored.
     /// </summary>
+    /// <remarks>
+    /// Every failure is a <see cref="ChatModelException"/>, and none carries the key:
+    /// <see cref="ChatErrorKind.Network"/> when the listener cannot start or the browser cannot be opened;
+    /// <see cref="ChatErrorKind.Unauthorized"/> when the player refuses access or the code is expired
+    /// or wrong; <see cref="ChatErrorKind.Timeout"/> after <see cref="SignInTimeout"/>; otherwise the kind
+    /// <see cref="ExchangeAsync"/> maps. Cancelling <paramref name="ct"/> (the player backs out) throws
+    /// <see cref="OperationCanceledException"/> instead.
+    /// </remarks>
     public static async Task<ResolvedKey> ConnectAsync(HttpClient http, Action<Uri> openBrowser, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(http);
@@ -139,8 +147,27 @@ public static class OpenRouterOAuth
         timeout.CancelAfter(SignInTimeout);
         var pkce = CreatePkce();
         var state = Base64Url(RandomNumberGenerator.GetBytes(16));
-        await using var callback = LoopbackCallback.Start();
-        openBrowser(AuthorizeUrl(callback.CallbackUri, pkce.Challenge, state));
+        LoopbackCallback callback;
+        try
+        {
+            callback = LoopbackCallback.Start();
+        }
+        catch (SocketException exception)
+        {
+            throw new ChatModelException(ChatErrorKind.Network, "Could not listen for the OpenRouter sign-in on this computer: " + exception.Message, null, exception);
+        }
+
+        await using var _ = callback.ConfigureAwait(false);
+        try
+        {
+            openBrowser(AuthorizeUrl(callback.CallbackUri, pkce.Challenge, state));
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // Whatever the opener throws (no browser, no shell): the player cannot reach the sign-in page.
+            throw new ChatModelException(ChatErrorKind.Network, "Could not open the browser for the OpenRouter sign-in.", null, exception);
+        }
+
         string code;
         try
         {
