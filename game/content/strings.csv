@@ -211,6 +211,8 @@ ui.talk.unanswered,(you left before they answered),(مشيت قبل ما الر�
 ui.key.tab,Tab,Tab,Tab
 ui.hint.submit,Submit,إرسال,Envoyer
 ui.hint.board,Evidence board,لوحة الأدلة,Tableau des indices
+ui.hint.look_at_prop,Look at it,بُص عليها,Regarder l’objet
+ui.hint.back_to_puzzle,Back to the puzzle,ارجع للّغز,Revenir à l’énigme
 ui.board.title,Evidence board,لوحة الأدلة,Le tableau des indices
 ui.board.other,Other,أدلة تانية,Autres
 ui.board.empty,Nothing pinned yet.,لسّه مافيش حاجة متعلّقة.,Rien d’épinglé pour l’instant.
