@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Concessionaire.Core.Settings;
 using Concessionaire.Game.Core;
+using Concessionaire.Game.Investigation;
 using Concessionaire.Game.Prologue;
 using Concessionaire.Game.Ui;
 using Godot;
@@ -20,7 +21,9 @@ namespace Concessionaire.Game.Debug;
 /// <c>--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn</c> (debug builds
 /// only) applies the same run-only settings, opens the prologue and hands it to the
 /// <see cref="PrologueTestDriver"/> test tool, which plays it through the hall, the discovery and
-/// the hand-off with simulated input and saves its own captures. <c>--scene=</c> the discovery
+/// the hand-off with simulated input and saves its own captures. With <c>--scene=res://scenes/investigation/investigation.tscn</c>
+/// and <c>--case=FILE</c> or <c>--tutorial</c> it hands the run to the <see cref="InvestigationTestDriver"/> instead, which plays
+/// the whole case through the real panels. <c>--scene=</c> the discovery
 /// scene starts at the top of the stair instead. <c>--timescale=3</c> runs the game that much faster.
 /// </para>
 /// </summary>
@@ -157,14 +160,20 @@ public partial class ScreenshotRunner : Node
     /// <summary>Waits for the prologue (or the discovery) scene, then starts the test driver on the root, so it follows the run across scenes.</summary>
     private async System.Threading.Tasks.Task StartTestDrive(string shots)
     {
-        for (var i = 0; i < 600 && PrologueScene.Current is null && DiscoveryScene.Current is null; i++)
+        for (var i = 0; i < 600 && PrologueScene.Current is null && DiscoveryScene.Current is null && InvestigationScene.Current is null; i++)
         {
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
 
+        if (InvestigationScene.Current is not null)
+        {
+            GetTree().Root.AddChild(new InvestigationTestDriver(shots));
+            return;
+        }
+
         if (PrologueScene.Current is null && DiscoveryScene.Current is null)
         {
-            GD.PushError("--test-drive needs --scene=res://scenes/prologue/prologue.tscn (or discovery.tscn).");
+            GD.PushError("--test-drive needs --scene=res://scenes/prologue/prologue.tscn (or discovery.tscn, or investigation.tscn with --case= or --tutorial).");
             GetTree().Quit(1);
             return;
         }

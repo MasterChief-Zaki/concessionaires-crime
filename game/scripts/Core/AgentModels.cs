@@ -26,7 +26,13 @@ public static class AgentModels
 {
     public const string FileName = "llm.json";
 
-    private static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan };
+    private static readonly Lazy<HttpClient> Http = new(() => new HttpClient { Timeout = Timeout.InfiniteTimeSpan });
+
+    /// <summary>How many times a network model was asked for (a test drive of the offline Tutorial asserts none).</summary>
+    public static int NetworkRequests { get; private set; }
+
+    /// <summary>How many HTTP models were built (a test drive of the offline Tutorial asserts none).</summary>
+    public static int NetworkModelsCreated { get; private set; }
 
     /// <summary>The model to drive agents with, and a line saying which it is.</summary>
     public static (IChatModel Model, string Description) Create()
@@ -44,6 +50,7 @@ public static class AgentModels
     /// </summary>
     public static (IChatModel? Model, string Description) CreateNetwork(Func<LlmOptions, LlmOptions>? adjust = null)
     {
+        NetworkRequests++;
         var path = FindConfig();
         LlmOptions options;
         try
@@ -66,7 +73,8 @@ public static class AgentModels
             return (null, path is null ? "offline (no llm.json)" : "offline (llm.json names no model)");
         }
 
-        return (new TimedChatModel(new OpenAiCompatibleChatModel(Http, options)), $"{options.Model} at {options.BaseUrl}");
+        NetworkModelsCreated++;
+        return (new TimedChatModel(new OpenAiCompatibleChatModel(Http.Value, options)), $"{options.Model} at {options.BaseUrl}");
     }
 
     private static string? FindConfig()
