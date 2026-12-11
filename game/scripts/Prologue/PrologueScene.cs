@@ -343,6 +343,9 @@ public partial class PrologueScene : Node3D
         ArgumentNullException.ThrowIfNull(parent);
         ArgumentNullException.ThrowIfNull(content);
         var used = new HashSet<string>(StringComparer.Ordinal);
+
+        // Guests are dressed in the order they are placed, so neighbours never look alike.
+        var dealt = 0;
         foreach (var group in content.Groups)
         {
             foreach (var (speaker, markerName) in group.Seats)
@@ -350,7 +353,7 @@ public partial class PrologueScene : Node3D
                 if (level.FindChild(markerName, recursive: true, owned: false) is Node3D marker && used.Add(markerName))
                 {
                     var seated = markerName.StartsWith("NpcSeat_", StringComparison.Ordinal);
-                    var body = Body(content, speaker, seated, parent);
+                    var body = Body(content, speaker, seated, parent, ref dealt);
                     Place(parent, body, marker);
                     if (body is CharacterActor actor)
                     {
@@ -380,7 +383,7 @@ public partial class PrologueScene : Node3D
             if ((seated || name.StartsWith("NpcStand_", StringComparison.Ordinal) || name.StartsWith("FillerSpot_", StringComparison.Ordinal)) && used.Add(name))
             {
                 var id = $"filler:background_{index++}";
-                Place(parent, new FillerGuest(id, seated, GuestWardrobe.SeedOf(id)), marker);
+                Place(parent, new FillerGuest(id, seated, GuestWardrobe.ForGuest(dealt++, seated)), marker);
             }
         }
     }
@@ -394,7 +397,7 @@ public partial class PrologueScene : Node3D
     }
 
     /// <summary>The party member's model (loaded); the lady's table's and the guests' bodies; a stand-in for anyone else or a model that will not load.</summary>
-    private static Node3D Body(PrologueContent content, string speaker, bool seated, Node3D parent)
+    private static Node3D Body(PrologueContent content, string speaker, bool seated, Node3D parent, ref int dealt)
     {
         if (content.SpeakerNames.TryGetValue(speaker, out var key) && InvestigationCast.IdForNameKey(key) is { } id)
         {
@@ -418,7 +421,7 @@ public partial class PrologueScene : Node3D
             actor.Free();
         }
 
-        return SpeakerIds.IsFiller(speaker) ? new FillerGuest(speaker, seated, GuestWardrobe.SeedOf(speaker)) : new StandInNpc(speaker, seated);
+        return SpeakerIds.IsFiller(speaker) ? new FillerGuest(speaker, seated, GuestWardrobe.ForGuest(dealt++, seated)) : new StandInNpc(speaker, seated);
     }
 
     private static void Place(Node3D parent, Node3D npc, Node3D marker)

@@ -7,14 +7,17 @@ namespace Concessionaire.Game.Prologue;
 
 /// <summary>
 /// A background guest at the party: one of the three guest bodies (<c>res://art/characters/fillers/</c>), dressed by
-/// <see cref="GuestWardrobe"/> (face, tarboush, moustache, gloves, pearls, capelet, colours) and alive on its spot. It
-/// idles seated or standing from its own moment and now and then shifts, glances away or nods; it has no face rig and
-/// says nothing with its mouth. Off screen or far away its animation sleeps. The root never moves.
+/// <see cref="GuestWardrobe"/> and alive on its spot. Each body carries every cut, hat, moustache and accessory it can
+/// wear; this shows the guest's, blends two of its faces, puts on its skin, hair colour and clothes, and scales its
+/// build. It idles seated or standing from its own moment and now and then shifts, glances away or nods; it has no
+/// face rig and says nothing with its mouth. Off screen or far away its animation sleeps. The root never moves.
 /// </summary>
 public partial class FillerGuest : Node3D
 {
     /// <summary>Beyond this distance a guest's animation sleeps (as do the main characters' faces at 16 m).</summary>
     public const float SleepDistance = 22f;
+
+    private const string Materials = "res://art/characters/fillers/materials/";
 
     /// <summary>The neutral cloth patterns are light grey: tints are divided by this (linear) to land on their colour.</summary>
     private const float PatternLinear = 0.79f;
@@ -24,6 +27,14 @@ public partial class FillerGuest : Node3D
         [GuestBody.TallMan] = ("res://art/characters/fillers/filler_man_tall.tscn", "FillerTall"),
         [GuestBody.StoutMan] = ("res://art/characters/fillers/filler_man_stout.tscn", "FillerStout"),
         [GuestBody.Woman] = ("res://art/characters/fillers/filler_woman.tscn", "FillerWoman"),
+    };
+
+    /// <summary>The colour of the film painted under each hair atlas (where the borrowed skin's own hairline shows).</summary>
+    private static readonly Dictionary<string, string> ScalpColours = new()
+    {
+        ["black"] = "1A1512",
+        ["dark"] = "2A211B",
+        ["silver"] = "9E9A95",
     };
 
     private static readonly string[] StandingMoments = ["Idle_Stand_Shift", "Idle_Stand_LookAway", "Nod", "Talk_A"];
@@ -40,18 +51,19 @@ public partial class FillerGuest : Node3D
     private double _now;
     private double _check;
 
-    public FillerGuest(string speakerId, bool seated, int seed)
+    public FillerGuest(string speakerId, bool seated, GuestLook look)
     {
+        ArgumentNullException.ThrowIfNull(speakerId);
+        ArgumentNullException.ThrowIfNull(look);
         SpeakerId = speakerId;
         Seated = seated;
-        Seed = seed;
+        Look = look;
         Name = "Npc_" + speakerId.Replace(':', '_');
-        _random = new Random(seed);
-        Look = GuestWardrobe.For(seed, seated);
+        _random = new Random(GuestWardrobe.SeedOf(speakerId));
     }
 
     public FillerGuest()
-        : this("filler:anon", seated: false, seed: 0)
+        : this("filler:anon", seated: false, GuestWardrobe.ForGuest(0, seated: false))
     {
     }
 
@@ -70,8 +82,6 @@ public partial class FillerGuest : Node3D
     public string SpeakerId { get; }
 
     public bool Seated { get; }
-
-    public int Seed { get; }
 
     public GuestLook Look { get; }
 
@@ -102,10 +112,9 @@ public partial class FillerGuest : Node3D
         var root = scene.Instantiate<Node3D>();
         root.Name = "Guest";
         AddChild(root);
-        if (!Seated)
-        {
-            root.Scale = Vector3.One * Look.Scale;
-        }
+
+        // Build: broader or slighter across, taller or shorter (a seated guest keeps the chair's height and depth).
+        root.Scale = Seated ? new Vector3(Look.Width, 1, 1) : new Vector3(Look.Width, Look.Height, (Look.Width + 1) / 2);
 
         var skeleton = root.GetNodeOrNull<Node3D>($"Model/{prefix}/Skeleton3D");
         if (skeleton is not null)
@@ -150,7 +159,7 @@ public partial class FillerGuest : Node3D
             _player.Active = near && (_onScreen is null || _onScreen.IsOnScreen());
         }
 
-        // A moment's variation over the idle. Hands-behind guests keep still: the moments are posed hands in front.
+        // A moment's variation over the idle. Second-pose guests keep still: the moments are posed from the first.
         if (_player.Active && _now >= _nextMoment && !Look.HandsBehind && _player.CurrentAnimation == _idle)
         {
             var moments = Seated ? SeatedMoments : StandingMoments;
@@ -164,6 +173,31 @@ public partial class FillerGuest : Node3D
         }
     }
 
+    /// <summary>Whether the body's part called <paramref name="part"/> (its node name without the body prefix) is worn.</summary>
+    public static bool Wears(GuestLook look, string part)
+    {
+        ArgumentNullException.ThrowIfNull(look);
+        ArgumentNullException.ThrowIfNull(part);
+        var fitted = look.Headwear is GuestHeadwear.Tarboush or GuestHeadwear.Turban;
+        return part switch
+        {
+            _ when part.StartsWith("Hair_", StringComparison.Ordinal) => part[5..] == look.Hair + (fitted ? "Trim" : string.Empty),
+            _ when part.StartsWith("HairCap_", StringComparison.Ordinal) => part[8..] == look.Hair,
+            _ when part.StartsWith("Scalp_", StringComparison.Ordinal) => part[6..] == look.Hair,
+            _ when part.StartsWith("Hat_", StringComparison.Ordinal) => look.Headwear == GuestHeadwear.Hat && part[4..] == look.Hair,
+            _ when part.StartsWith("Moustache_", StringComparison.Ordinal) => part[10..] == look.Moustache,
+            "Tarboush" => look.Headwear == GuestHeadwear.Tarboush,
+            "Turban" => look.Headwear == GuestHeadwear.Turban,
+            "Spectacles" => look.Spectacles is not null,
+            "Pearls" => look.Pearls,
+            "Cape" => look.Wrap == GuestWrap.Capelet,
+            "Bolero" => look.Wrap == GuestWrap.Bolero,
+            "Stole" => look.Wrap == GuestWrap.Stole,
+            "Bag" => look.Bag is not null,
+            _ => true,
+        };
+    }
+
     private void OnFinished(StringName clip)
     {
         if (_player is not null && clip != (StringName)_idle)
@@ -175,56 +209,64 @@ public partial class FillerGuest : Node3D
     private void Dress(Node3D skeleton, string prefix)
     {
         var look = Look;
-        for (var k = 0; k < GuestWardrobe.Faces; k++)
-        {
-            Show(skeleton, $"{prefix}_Skin{k}", k == look.Face);
-            Show(skeleton, $"{prefix}_Lashes{k}", k == look.Face);
-            Show(skeleton, $"{prefix}_Scalp{k}", k == look.Face);
-            Show(skeleton, $"{prefix}_Moustache{k}_fouad", k == look.Face && look.Moustache);
-        }
-
-        Show(skeleton, $"{prefix}_Tarboush", look.Tarboush);
-        Show(skeleton, $"{prefix}_HairShort", look.Tarboush);
-        Show(skeleton, $"{prefix}_Hair", !look.Tarboush);
-        Show(skeleton, $"{prefix}_Pearls", look.Pearls);
-        Show(skeleton, $"{prefix}_Cape", look.Cape is not null);
-        var gloves = look.Gloves is null ? null : ResourceLoader.Load<Material>($"res://art/characters/fillers/materials/{prefix.ToLowerInvariant()}_gloves.tres");
+        var lower = prefix.ToLowerInvariant();
+        var skin = Load($"{Materials}{lower}_{look.Skin}_skin_t{look.Tone}.tres");
+        var gloves = look.Gloves is null ? null : Load($"{Materials}{lower}_gloves.tres");
+        var hair = Load($"{Materials}guest_{look.HairShade}_hair.tres");
+        var cap = Load($"{Materials}guest_{look.HairShade}_haircap.tres");
+        var film = look.HairTint is { } tint ? Darker(tint) : ScalpColours.GetValueOrDefault(look.HairShade, "2A211B");
         foreach (var child in skeleton.GetChildren())
         {
-            if (child is not MeshInstance3D mesh || !mesh.Visible)
+            if (child is not MeshInstance3D mesh)
             {
                 continue;
             }
 
-            // Strands, lashes and the scalp film shade nothing anyone would miss across a hall: no shadow to draw.
             var meshName = mesh.Name.ToString();
-            if (meshName.Contains("_Hair", StringComparison.Ordinal) || meshName.Contains("_Lashes", StringComparison.Ordinal)
-                || meshName.Contains("_Moustache", StringComparison.Ordinal) || meshName.Contains("_Scalp", StringComparison.Ordinal))
+            var part = meshName.StartsWith(prefix + "_", StringComparison.Ordinal) ? meshName[(prefix.Length + 1)..] : meshName;
+            mesh.Visible = Wears(look, part);
+            if (!mesh.Visible)
+            {
+                continue;
+            }
+
+            // Strands, lashes, the scalp film and fine frames shade nothing anyone would miss across a hall.
+            var strands = part.StartsWith("Hair", StringComparison.Ordinal) || part.StartsWith("Moustache", StringComparison.Ordinal);
+            if (strands || part.StartsWith("Lashes", StringComparison.Ordinal) || part.StartsWith("Scalp", StringComparison.Ordinal)
+                || part == "Spectacles")
             {
                 mesh.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
             }
 
+            if (part is "Skin" or "Lashes" || part.StartsWith("Moustache_", StringComparison.Ordinal))
+            {
+                SetFace(mesh, look);
+            }
+
             for (var i = 0; i < mesh.GetSurfaceOverrideMaterialCount(); i++)
             {
-                if (mesh.GetActiveMaterial(i) is not BaseMaterial3D source)
+                var source = mesh.GetActiveMaterial(i) as BaseMaterial3D;
+                var name = source?.ResourceName ?? string.Empty;
+                Material? dressed = part switch
                 {
-                    continue;
-                }
-
-                var name = source.ResourceName;
-                Material? dressed = name switch
-                {
-                    _ when name.EndsWith("_Hands_Skin", StringComparison.Ordinal) && gloves is not null =>
-                        Tint(gloves, look.Gloves!, divide: false),
-                    _ when name.EndsWith("_Skin", StringComparison.Ordinal) =>
-                        Tint(source, Grey(look.SkinTone), divide: false),
-                    _ when name.EndsWith("_Cape_Tint", StringComparison.Ordinal) && look.Cape is not null =>
-                        Tint(source, look.Cape, divide: true),
-                    _ when name.EndsWith("_Tint", StringComparison.Ordinal) => Tint(source, look.Cloth, divide: true),
+                    "Skin" when name.EndsWith("_Hands_Skin", StringComparison.Ordinal) && gloves is not null =>
+                        Tint(gloves, look.Gloves!, TintMode.Set),
+                    "Skin" when skin is not null && name.EndsWith("_Skin", StringComparison.Ordinal) => skin,
+                    _ when part.StartsWith("HairCap_", StringComparison.Ordinal) && cap is not null =>
+                        Tint(cap, look.HairTint is { } t ? Darker(t) : "9A9A9A", TintMode.Multiply),
+                    _ when strands && hair is not null => Hair(hair, look.HairTint, matte: true),
+                    _ when part.StartsWith("Scalp_", StringComparison.Ordinal) && source is not null => Tint(source, film, TintMode.Set),
+                    _ when source is null => null,
+                    _ when name.EndsWith("_Turban_Tint", StringComparison.Ordinal) || name.EndsWith("_Hat_Tint", StringComparison.Ordinal) =>
+                        look.HeadwearColour is null ? null : Tint(source, look.HeadwearColour, TintMode.Divide),
+                    _ when name.EndsWith("_Cape_Tint", StringComparison.Ordinal) =>
+                        look.Cape is null ? null : Tint(source, look.Cape, TintMode.Divide),
+                    _ when name.EndsWith("_Tint", StringComparison.Ordinal) => Tint(source, look.Cloth, TintMode.Divide),
+                    _ when name.EndsWith("_Frames", StringComparison.Ordinal) && look.Spectacles is not null =>
+                        Tint(source, look.Spectacles, TintMode.Set),
+                    _ when name.EndsWith("_Bag", StringComparison.Ordinal) && look.Bag is not null => Tint(source, look.Bag, TintMode.Set),
                     _ when name.EndsWith("_Shoes", StringComparison.Ordinal) && look.Body == GuestBody.Woman =>
-                        Tint(source, look.Cloth, divide: false),
-                    _ when name.EndsWith("_Hair", StringComparison.Ordinal) || name.EndsWith("_HairCap", StringComparison.Ordinal) =>
-                        look.Hair == "FFFFFF" ? null : Tint(source, look.Hair, divide: false, matte: name.EndsWith("_Hair", StringComparison.Ordinal)),
+                        Tint(source, look.Cloth, TintMode.Multiply),
                     _ => null,
                 };
                 if (dressed is not null)
@@ -235,30 +277,47 @@ public partial class FillerGuest : Node3D
         }
     }
 
-    private static void Show(Node3D skeleton, string name, bool visible)
+    private static void SetFace(MeshInstance3D mesh, GuestLook look)
     {
-        if (skeleton.GetNodeOrNull<Node3D>(name) is { } node)
+        for (var k = 0; k < GuestWardrobe.Faces; k++)
         {
-            node.Visible = visible;
+            var index = mesh.FindBlendShapeByName($"Face{k}");
+            if (index >= 0)
+            {
+                mesh.SetBlendShapeValue(index, k == look.Face ? 1 - look.Blend : k == look.SecondFace ? look.Blend : 0);
+            }
+        }
+
+        for (var k = 0; k < GuestWardrobe.Features.Count && k < look.Features.Count; k++)
+        {
+            var index = mesh.FindBlendShapeByName(GuestWardrobe.Features[k]);
+            if (index >= 0)
+            {
+                mesh.SetBlendShapeValue(index, look.Features[k]);
+            }
         }
     }
 
-    /// <summary>A skin tone multiplier as a colour, a touch warmer as it darkens.</summary>
-    private static string Grey(float k)
+    private static BaseMaterial3D? Load(string path) =>
+        ResourceLoader.Exists(path) ? ResourceLoader.Load<BaseMaterial3D>(path) : null;
+
+    private static Material Hair(BaseMaterial3D atlas, string? tint, bool matte) =>
+        tint is null ? atlas : Tint(atlas, tint, TintMode.Multiply, matte);
+
+    /// <summary>The colour a tint lands on over the silver atlas, a shade darker (hair seen as a mass reads darker than a strand).</summary>
+    private static string Darker(string hex)
     {
-        var r = (int)Math.Round(Math.Clamp(k, 0, 1) * 255);
-        var g = (int)Math.Round(Math.Clamp(k * 0.985f, 0, 1) * 255);
-        var b = (int)Math.Round(Math.Clamp(k * 0.97f, 0, 1) * 255);
-        return $"{r:X2}{g:X2}{b:X2}";
+        var c = Color.FromHtml(hex) * 0.75f;
+        return c.ToHtml(includeAlpha: false);
     }
 
     /// <summary>
-    /// A copy of <paramref name="source"/> coloured <paramref name="hex"/>: multiplied over its texture (or its flat
-    /// colour), or (divide) so that the light grey cloth pattern lands on the colour itself; matte softens its sheen.
+    /// A copy of <paramref name="source"/> coloured <paramref name="hex"/>: set as its colour, multiplied over its
+    /// texture, or (divide) so that the light grey cloth pattern lands on the colour itself; matte softens its sheen.
     /// </summary>
-    private static Material Tint(Material source, string hex, bool divide, bool matte = false)
+    private static Material Tint(BaseMaterial3D source, string hex, TintMode mode, bool matte = false)
     {
-        var key = (source.GetInstanceId(), hex + (divide ? "/d" : "/m"));
+        var key = (source.GetInstanceId(), $"{hex}/{mode}/{matte}");
         if (Tinted.TryGetValue(key, out var cached))
         {
             return cached;
@@ -266,7 +325,7 @@ public partial class FillerGuest : Node3D
 
         var copy = (BaseMaterial3D)source.Duplicate();
         var colour = Color.FromHtml(hex);
-        if (divide)
+        if (mode == TintMode.Divide)
         {
             var lin = colour.SrgbToLinear();
             colour = new Color(Math.Min(1, lin.R / PatternLinear), Math.Min(1, lin.G / PatternLinear), Math.Min(1, lin.B / PatternLinear)).LinearToSrgb();
@@ -281,5 +340,12 @@ public partial class FillerGuest : Node3D
 
         Tinted[key] = copy;
         return copy;
+    }
+
+    private enum TintMode
+    {
+        Set,
+        Multiply,
+        Divide,
     }
 }
