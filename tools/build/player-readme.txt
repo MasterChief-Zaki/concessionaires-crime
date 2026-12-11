@@ -80,11 +80,16 @@ With no model, the game still starts. That means no OpenRouter key and no
 llm.json, or an llm.json that names no model (an llm.json that is found is
 always used, so it replaces the built-in OpenRouter model):
 
-- Campaign plays the prologue. Gamal and Samir run on an offline stand-in:
-  they keep to their scripted lines instead of talking freely.
-- Tutorial shows a card saying the chapter is not written yet; Back returns
-  to the menu.
+- The whole Tutorial plays: the prologue, then the offline "Game
+  Development" case, with prepared answers and scripted suspects.
+- Campaign needs a model. The topic screen checks for one before the case
+  starts, and says so if it finds none.
 - Options, Credits and the three languages all work.
+
+With a model, a call that fails in a way that can clear by itself (a server
+error, a dropped connection or a slow reply) is tried again on its own. If
+the case still cannot be written, the waiting card offers Try again, which
+carries on from what was already written.
 
 If llm.json cannot be read, the game ignores it and runs the same way.
 

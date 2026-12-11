@@ -12,7 +12,8 @@ This is a prototype. The game plays from the main menu to the debrief on the cur
 | Topic and name screen, with a model check before the case starts | Built |
 | Case generation, in the background during the prologue, with a waiting card | Built |
 | Prologue as Nadia (the overheard conversations, the stumble, the discovery, the sealed house) | Built |
-| Investigation: puzzle props and panel, question menus, free talk with two suspects, evidence board, accusation, debrief | Built |
+| Loading card between chapters | Built |
+| Investigation: puzzle props with an Examine close-up, question menus, free talk with two suspects, evidence board, accusation, debrief | Built |
 | Pause card (Esc) and controller support | Built |
 | Autosave, and Continue from Campaign or Tutorial | Built |
 | Offline Tutorial case, "Game Development" | Built |
@@ -30,8 +31,10 @@ Not built yet:
 
 ## Features
 
-- First-person exploration of Metwally's two-floor villa in Zamalek.
+- First-person exploration of Metwally's two-floor villa in Zamalek, lit by lamps and window light, with scanned marble, brass, terrazzo and plaster.
+- A prologue in which you overhear the party's conversations table by table, as Nadia the waitress.
 - Any topic, turned into a case with puzzles ordered from foundations to the deepest ideas.
+- Clue props shown in a close-up before their puzzle, so you can study them.
 - Free-text answers judged by meaning, with unlimited tries and hints that get more direct each time.
 - Two LLM-driven suspects who talk freely, and three scripted witnesses with a shared question menu.
 - One accusation with a typed explanation, then a debrief that recaps the topic.
@@ -70,7 +73,7 @@ For Campaign, open Options and choose Connect with OpenRouter (or paste a key); 
 
 ## How to play
 
-Choose Campaign from the main menu, or Tutorial for the offline case. Walk with WASD or the arrow keys and look with the mouse. In Campaign, type a topic and your investigator's name. The game checks that the model answers, then starts. In the prologue you are Nadia: move among the guests and listen to their conversations. The case is written in the background meanwhile. Then the house is sealed and you play the investigator. Solve topic puzzles in your own words to unlock evidence, question the suspects and witnesses, pin evidence on the board (Tab), then accuse once. Esc pauses. The full guide, with controls, is in [docs/how-to-play.md](docs/how-to-play.md).
+Choose Campaign from the main menu, or Tutorial for the offline case. Walk with WASD or the arrow keys and look with the mouse. In Campaign, type a topic and your investigator's name. The game checks that the model answers, then starts. In the prologue you are Nadia: carry your tray to each table and listen to its conversation. The case is written in the background meanwhile. Then the house is sealed and you play the investigator. Examine clue props (E) and solve their puzzles in your own words to unlock evidence, question the suspects and witnesses, pin evidence on the board (Tab), then accuse once. Esc pauses. The full guide, with controls, is in [docs/how-to-play.md](docs/how-to-play.md).
 
 ## Languages
 

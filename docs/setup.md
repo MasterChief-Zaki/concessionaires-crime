@@ -262,6 +262,9 @@ The captures need a display. There is no supported headless play mode; the unit 
 
 ## Troubleshooting
 
+**The waiting card says the case could not be written.**
+Press Try again. The game keeps what was already written and carries on from there. If it fails again, check the log for the model's error, and see the other entries here.
+
 **The topic screen says the model did not answer, or the log says "offline".**
 A local model may still be starting: wait a moment and press Begin again. Look at the Godot output for lines starting `[agents] model:` or `[cases] model check:`. They say which model is in use, or why the check failed, for example `offline (no llm.json)` or `offline (llm.json names no model)`. Check that `llm.json` is in the user data folder, that it names a model, and that `baseUrl` is correct and ends at the API root (for example `.../v1`, not `.../v1/chat/completions`). For Ollama, check that it is running (`ollama list`).
 
@@ -269,7 +272,7 @@ A local model may still be starting: wait a moment and press Begin again. Look a
 The file could not be read: invalid JSON, a `baseUrl` that is not an absolute http or https URL, or a number out of range (`temperature` must be 0 to 2).
 
 **Calls time out.**
-Each call is limited by `timeoutSeconds`. Raise it, use a faster or smaller model, or lower `maxTokens`. Each call logs its duration, so you can see which ones are slow. In the investigation, a failed answer check or accusation check shows an error and can be tried again; a failed accusation check does not use up your accusation.
+Each call is limited by `timeoutSeconds`. A call that fails in a way that can clear by itself (a server error, a dropped connection, or no answer in time) is tried again automatically, a few times at most and always within that limit. A rate limit is retried only when the provider says how long to wait and the wait fits. A bad key, no credit or a refused request is reported at once. If calls keep timing out, raise `timeoutSeconds`, use a faster or smaller model, or lower `maxTokens`. Each call logs its duration, so you can see which ones are slow. In the investigation, a failed answer check or accusation check shows an error and can be tried again; a failed accusation check does not use up your accusation.
 
 **Authorisation errors (401 or 403).**
 The variable named in `apiKeyEnv` is empty or unset in the environment Godot started in. Set it, then restart Godot. Remember that the editor reads the environment once, when it starts.
