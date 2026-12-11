@@ -1,6 +1,6 @@
 # How to play
 
-Concessionaire's Crime is a first-person mystery in which you learn a topic by investigating a murder. This guide describes the game as it is on `main` now. The packaged pre-release (v0.1.0-prototype) predates the investigation; a newer release will follow. A few things are planned but not built, and they are listed at the end. For installation, see [setup.md](setup.md).
+Concessionaire's Crime is a first-person mystery in which you learn a topic by investigating a murder. This guide describes the game as it is on `main` now. The packaged pre-release [v0.2.0-prototype](https://github.com/MasterChief-Zaki/concessionaires-crime/releases/tag/v0.2.0-prototype) contains all of it. A few things are planned but not built, and they are listed at the end. For installation, see [setup.md](https://github.com/MasterChief-Zaki/concessionaires-crime/blob/main/docs/setup.md).
 
 ## Controls
 
@@ -34,7 +34,7 @@ The entries are Campaign, Tutorial, Options, Credits and Quit Game. Options hold
 
 ### 2. Campaign
 
-Campaign starts the full case. It needs a language model (see [setup.md](setup.md)).
+Campaign starts the full case. It needs a language model (see [setup.md](https://github.com/MasterChief-Zaki/concessionaires-crime/blob/main/docs/setup.md)).
 
 - **Topic and name.** A screen asks "What do you want to learn?" and what your investigator is called. Type any topic, from a historical period to how a piece of technology works. Press Begin. The game first checks that the model answers. If it does not, the screen shows an error and suggests trying again: wait a moment, then press Begin again, or check your `llm.json`. When the check passes, the game starts building your case in the background and moves on to the prologue.
 - **Prologue.** You are Nadia, a waitress at a rainy New Year's Eve party in Metwally's villa in Zamalek. Carry your tray through the grand hall and stand near groups of guests to overhear their conversations. There are four. A small card in the top corner counts the conversations you have fully overheard. Stay close and hear each one through. When you have heard them all, the stair opens, and you go up. At the head of the stair you reach the office door. A short cutscene follows, you discover three people dead, and the house is sealed. No one leaves before morning.
