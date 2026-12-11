@@ -7,9 +7,9 @@ using static Concessionaire.Core.Tests.Prologue.PrologueFixtures;
 
 namespace Concessionaire.Core.Tests.Prologue;
 
-// Timeline with PrologueFixtures.TwoGroups (lines 2 s, gap 1 s, repeat delay 5 s):
-// g1: b1 0-2, c1 3-5, b2 6-8, c1 9-11, then the missed beats again from 16.
-// g2: b3 0.5-2.5, chatter 3.5-5.5, then b3 again from 10.5 if it was missed.
+// Timeline with PrologueFixtures.TwoGroups (lines 2 s, gap 1 s, idle pause 5 s):
+// Nobody near: g1 says only c1, at 0-2, 7-9, 14-16...; g2 says c2 0.5-2.5, a1 7.5-9.5, a2 14.5-16.5...
+// Nadia in Z1 from the start: b1 0-2, c1 3-5 (it answers b1), b2 6-8, then g1 falls quiet.
 public class PrologueDirectorTests
 {
     private readonly ManualClock _clock = new();
@@ -64,10 +64,10 @@ public class PrologueDirectorTests
 
         RunTo(director, 1);
 
-        // Nobody is in a zone: nothing is overheard, but both groups' first lines are spoken.
+        // Nobody is in a zone: nothing is overheard, but both groups pass the time aloud.
         Assert.Empty(_ears.Lines);
-        Assert.Contains(spoken, l => l.GroupId == "g1" && l.LineId == "b1" && l.StartedAt == 0 && l.EndsAt == 2);
-        Assert.Contains(spoken, l => l.GroupId == "g2" && l.LineId == "b3");
+        Assert.Contains(spoken, l => l.GroupId == "g1" && l.LineId == "c1" && l.StartedAt == 0 && l.EndsAt == 2);
+        Assert.Contains(spoken, l => l.GroupId == "g2" && l.LineId == "c2");
         Assert.All(spoken, l => Assert.False(string.IsNullOrEmpty(l.Text)));
     }
 
@@ -92,18 +92,25 @@ public class PrologueDirectorTests
     }
 
     [Fact]
-    public void BeatSpokenOutsideEveryZoneIsNotHeard()
+    public void ATableKeepsItsBeatsUntilSheComes()
     {
         var director = Create();
-        RunTo(director, 12);
+        RunTo(director, 30);
 
         Assert.Empty(_heard);
         Assert.Empty(_ears.Lines);
-        Assert.Equal("b1@en_GB", ((MessagePayload.Say)director.Conversation("g1").Ledger[0].Command.Payload).Text);
+        var said = new[] { "g1", "g2" }.SelectMany(g => director.Conversation(g).Ledger).Select(m => ((MessagePayload.Say)m.Command.Payload).Text).ToArray();
+        Assert.Contains("c1@en_GB", said);
+        Assert.Contains("a1@en_GB", said);
+        Assert.DoesNotContain(said, t => t.StartsWith('b'));
+
+        // Idle talk is slow: a 5 s pause after every line.
+        var g1 = director.Conversation("g1").Ledger;
+        Assert.Equal(5, g1.Count);
     }
 
     [Fact]
-    public void LeavingTheZoneMidLineLosesTheBeat()
+    public void LeavingTheZoneForGoodMidLineLosesTheBeat()
     {
         var director = Create();
         director.PlayerEnteredZone("Z1");
@@ -115,7 +122,82 @@ public class PrologueDirectorTests
     }
 
     [Fact]
-    public void EnteringMidLineShowsTheRestButDoesNotCountIt()
+    public void AShortStepOutMidLineIsForgiven()
+    {
+        var director = Create();
+        director.PlayerEnteredZone("Z1");
+        RunTo(director, 1);
+        director.PlayerExitedZone("Z1");
+        RunTo(director, 1.5);
+        director.PlayerEnteredZone("Z1");
+        RunTo(director, 2.5);
+
+        Assert.Equal(["b1"], _heard.Select(h => h.Beat.LineId));
+        Assert.Single(_ears.Lines, l => l.LineId == "b1");
+    }
+
+    [Fact]
+    public void AStepOutLongerThanTheGraceCountsOnlyWhatWasHeard()
+    {
+        var director = Create();
+        director.PlayerEnteredZone("Z1");
+        RunTo(director, 0.5);
+        director.PlayerExitedZone("Z1");
+        RunTo(director, 1.25);
+        director.PlayerEnteredZone("Z1");
+        RunTo(director, 2.5);
+
+        // 0.5 s + 0.75 s of a 2 s line: under 80%.
+        Assert.Empty(_heard);
+    }
+
+    [Fact]
+    public void SteppingOutJustBeforeTheEndStillCounts()
+    {
+        var director = Create();
+        director.PlayerEnteredZone("Z1");
+        RunTo(director, 1.75);
+        director.PlayerExitedZone("Z1");
+        RunTo(director, 2.5);
+
+        Assert.Equal(["b1"], _heard.Select(h => h.Beat.LineId));
+    }
+
+    [Fact]
+    public void ReturningEarlyInABeatCountsIt()
+    {
+        var director = Create(LongFirstBeat());
+        director.PlayerEnteredZone("Z1");
+        director.Update();
+        director.PlayerExitedZone("Z1");
+        RunTo(director, 1.5);
+        director.PlayerEnteredZone("Z1");
+        RunTo(director, 10.5);
+
+        // 8.5 s of a 10 s beat: over 80%. Its subtitle was already up, so it is not shown twice.
+        Assert.Equal(["b1"], _heard.Select(h => h.Beat.LineId));
+        Assert.Single(_ears.Lines, l => l.LineId == "b1");
+    }
+
+    [Fact]
+    public void ReturningLateInABeatTellsItAgainBeforeGoingOn()
+    {
+        var director = Create(LongFirstBeat());
+        director.PlayerEnteredZone("Z1");
+        director.Update();
+        director.PlayerExitedZone("Z1");
+        RunTo(director, 3);
+        director.PlayerEnteredZone("Z1");
+        RunTo(director, 27);
+
+        // 7 s of 10: missed, so b1 is told again at once, and the story goes on in order.
+        Assert.Equal(["b1", "b2"], _heard.Select(h => h.Beat.LineId));
+        var said = director.Conversation("g1").Ledger.Select(m => ((MessagePayload.Say)m.Command.Payload).Text);
+        Assert.Equal(["b1@en_GB", "b1@en_GB", "c1@en_GB", "b2@en_GB"], said);
+    }
+
+    [Fact]
+    public void ArrivingMidLineHearsTheRestThenTheBeats()
     {
         var director = Create();
         RunTo(director, 1);
@@ -123,12 +205,14 @@ public class PrologueDirectorTests
         director.Update();
 
         var line = Assert.Single(_ears.Lines);
-        Assert.Equal("b1", line.LineId);
+        Assert.Equal("c1", line.LineId);
         Assert.Equal(0, line.StartedAt);
         Assert.Equal(2, line.EndsAt);
 
-        RunTo(director, 2.5);
-        Assert.Empty(_heard);
+        RunTo(director, 5);
+        var beat = Assert.Single(_heard);
+        Assert.Equal("b1", beat.Beat.LineId);
+        Assert.Equal(3, _ears.Lines[1].StartedAt);
     }
 
     [Fact]
@@ -145,18 +229,33 @@ public class PrologueDirectorTests
     }
 
     [Fact]
-    public void MissedBeatsAreSpokenAgainAfterTheRepeatDelay()
+    public void ArrivingStartsTheBeatsWithoutWaitingOutTheIdlePause()
     {
         var director = Create();
         RunTo(director, 12);
         director.PlayerEnteredZone("Z1");
-        RunTo(director, 15.9);
-        Assert.Empty(_heard);
-
-        RunTo(director, 24);
+        RunTo(director, 20);
 
         Assert.Equal(["b1", "b2"], _heard.Select(h => h.Beat.LineId));
         Assert.Equal(["g1"], _completed);
+        Assert.Equal([12d, 15, 18], _ears.Lines.Select(l => l.StartedAt));
+    }
+
+    [Fact]
+    public void AnAnswerIsSaidBeforeTheBeatItLeadsTo()
+    {
+        var director = Create();
+        director.PlayerEnteredZone("Z1");
+        RunTo(director, 2.5);
+        Assert.Equal(["b1"], _heard.Select(h => h.Beat.LineId));
+        director.PlayerExitedZone("Z1");
+        RunTo(director, 13);
+        director.PlayerEnteredZone("Z1");
+        RunTo(director, 40);
+
+        // Back for b2: c1 answers b1 and leads into b2, so she hears it first (unless she just did).
+        var g1 = _ears.Lines.Where(l => l.StartedAt >= 13).Select(l => l.LineId);
+        Assert.Equal(["c1", "b2"], g1);
     }
 
     [Fact]
@@ -167,11 +266,31 @@ public class PrologueDirectorTests
         RunTo(director, 3);
         director.PlayerExitedZone("Z1");
         RunTo(director, 17);
+        director.PlayerEnteredZone("Z1");
+        RunTo(director, 30);
 
         var lines = director.Conversation("g1").Ledger
             .Select(m => ((MessagePayload.Say)m.Command.Payload).Text)
             .ToArray();
-        Assert.Equal(["b1@en_GB", "c1@en_GB", "b2@en_GB", "c1@en_GB", "b2@en_GB"], lines);
+        Assert.Equal(["b1@en_GB", "c1@en_GB", "c1@en_GB", "c1@en_GB", "b2@en_GB"], lines);
+    }
+
+    [Fact]
+    public void ATableFallsQuietOnceSheHasHeardItAll()
+    {
+        var director = Create();
+        director.PlayerEnteredZone("Z1");
+        RunTo(director, 8);
+        Assert.Equal(["g1"], _completed);
+        var count = director.Conversation("g1").Ledger.Count;
+
+        RunTo(director, 40);
+        Assert.Equal(count, director.Conversation("g1").Ledger.Count);
+
+        // Once she leaves, it takes up its idle talk again.
+        director.PlayerExitedZone("Z1");
+        RunTo(director, 50);
+        Assert.True(director.Conversation("g1").Ledger.Count > count);
     }
 
     [Fact]
@@ -221,6 +340,7 @@ public class PrologueDirectorTests
     public void BeatsAreSayMessagesCommittedToTheGroupsConversation()
     {
         var director = Create();
+        director.PlayerEnteredZone("Z1");
         director.Update();
         director.Locale = "ar_EG";
         RunTo(director, 3);
@@ -257,17 +377,57 @@ public class PrologueDirectorTests
     }
 
     [Fact]
-    public void AgentChatterComesFromTheAgentHost()
+    public void OverlappingZonesFollowTheNearestTable()
+    {
+        var director = Create();
+        director.SetZoneCentre("Z1", 0, 0);
+        director.SetZoneCentre("Z2", 4, 0);
+        director.UpdatePlayerPosition(1.5, 0);
+        director.PlayerEnteredZone("Z1");
+        director.PlayerEnteredZone("Z2");
+
+        // Z2 was entered last, but the Z1 table is nearer.
+        Assert.Equal("g1", director.FocusedGroupId);
+    }
+
+    [Fact]
+    public void TheNearestTableTakesOverOnlyPastTheHysteresis()
+    {
+        var director = Create();
+        director.SetZoneCentre("Z1", 0, 0);
+        director.SetZoneCentre("Z2", 4, 0);
+        director.UpdatePlayerPosition(1.9, 0);
+        director.PlayerEnteredZone("Z1");
+        director.PlayerEnteredZone("Z2");
+        Assert.Equal("g1", director.FocusedGroupId);
+
+        // Just past the middle: Z2 is nearer, but by less than the hysteresis.
+        director.UpdatePlayerPosition(2.2, 0);
+        Assert.Equal("g1", director.FocusedGroupId);
+
+        director.UpdatePlayerPosition(2.3, 0);
+        Assert.Equal("g2", director.FocusedGroupId);
+
+        // And back the same way: g2 holds until g1 is clearly nearer.
+        director.UpdatePlayerPosition(1.8, 0);
+        Assert.Equal("g2", director.FocusedGroupId);
+        director.UpdatePlayerPosition(1.7, 0);
+        Assert.Equal("g1", director.FocusedGroupId);
+    }
+
+    [Fact]
+    public void AgentChatterComesFromTheAgentHostBetweenBeats()
     {
         _agent.Ready = true;
-        var director = Create();
+        var director = Create(AgentWithTwoBeats());
+        director.PlayerEnteredZone("Z2");
         RunTo(director, 4);
 
         var request = Assert.Single(_agent.Requests);
         Assert.Equal("g2", request.GroupId);
         Assert.Equal("agent:A", request.SpeakerId);
         Assert.Equal("en_GB", request.Locale);
-        Assert.Equal(3.5, request.Now);
+        Assert.Equal(3, request.Now);
         Assert.Equal(director.Conversation("g2").ConversationId, request.ConversationId);
         Assert.Single(request.Ledger);
 
@@ -277,15 +437,26 @@ public class PrologueDirectorTests
     }
 
     [Fact]
-    public void AgentNotReadyFallsBackToScriptedChatter()
+    public void AgentsAreNotAskedWhileSheIsAway()
     {
-        var director = Create();
+        _agent.Ready = true;
+        var director = Create(AgentWithTwoBeats());
+        RunTo(director, 30);
+
+        Assert.Empty(_agent.Requests);
+    }
+
+    [Fact]
+    public void AgentNotReadyLetsTheNextBeatFollow()
+    {
+        var director = Create(AgentWithTwoBeats());
+        director.PlayerEnteredZone("Z2");
         RunTo(director, 4);
 
         Assert.Single(_agent.Requests);
-        var chatter = director.Conversation("g2").Ledger[1].Command;
-        Assert.Equal("filler:f2", chatter.SenderId);
-        Assert.Equal(new MessagePayload.Say("c2@en_GB", "en_GB"), chatter.Payload);
+        var next = director.Conversation("g2").Ledger[1].Command;
+        Assert.Equal("agent:A", next.SenderId);
+        Assert.Equal(new MessagePayload.Say("b4@en_GB", "en_GB"), next.Payload);
     }
 
     [Fact]
@@ -301,39 +472,20 @@ public class PrologueDirectorTests
     }
 
     [Fact]
-    public void SayBeatSpeaksAsTheGroupsNextLine()
+    public void SayBeatNeverTellsABeatToAnEmptyRoomOrTwice()
     {
         var director = Create();
+        Assert.Equal(SayBeatStatus.Queued, director.SayBeat("agent:A", "b3"));
         RunTo(director, 7);
-        Assert.Equal(2, director.Conversation("g2").Ledger.Count);
+        Assert.DoesNotContain(director.Conversation("g2").Ledger, m => m.Command.Payload is MessagePayload.Say { Text: "b3@en_GB" });
 
         director.PlayerEnteredZone("Z2");
+        RunTo(director, 12);
         Assert.Equal(SayBeatStatus.Queued, director.SayBeat("agent:A", "b3"));
-        director.Update();
+        RunTo(director, 30);
 
-        var ledger = director.Conversation("g2").Ledger;
-        Assert.Equal(3, ledger.Count);
-        Assert.Equal("agent:A", ledger[2].Command.SenderId);
-        RunTo(director, 9);
-
-        Assert.Equal(["b3"], _heard.Select(h => h.Beat.LineId));
+        Assert.Equal(1, director.Conversation("g2").Ledger.Count(m => m.Command.Payload is MessagePayload.Say { Text: "b3@en_GB" }));
         Assert.Empty(director.RemainingBeats("agent:A"));
-    }
-
-    [Fact]
-    public void ABeatAlreadyWaitingOrBeingSaidIsNotQueuedTwice()
-    {
-        var director = Create();
-        RunTo(director, 7);
-
-        Assert.Equal(SayBeatStatus.Queued, director.SayBeat("agent:A", "b3"));
-        Assert.Equal(SayBeatStatus.Queued, director.SayBeat("agent:A", "b3"));
-        director.Update();
-        Assert.Equal(SayBeatStatus.Queued, director.SayBeat("agent:A", "b3"));
-        RunTo(director, 16);
-
-        var beats = director.Conversation("g2").Ledger.Count(m => m.Command.Payload is MessagePayload.Say { Text: "b3@en_GB" });
-        Assert.Equal(3, beats);
     }
 
     [Fact]
@@ -350,16 +502,17 @@ public class PrologueDirectorTests
     }
 
     [Fact]
-    public void RejectedAgentChatterFallsBackToScriptedChatter()
+    public void RejectedAgentChatterIsDropped()
     {
         _agent.Ready = true;
         var seams = new RecordingSeams { RejectText = "free speech 1" };
-        var director = new PrologueDirector(TwoGroups(), _clock, new Text(), _gate, _agent, _ears, seams);
+        var director = new PrologueDirector(AgentWithTwoBeats(), _clock, new Text(), _gate, _agent, _ears, seams);
+        director.PlayerEnteredZone("Z2");
         RunTo(director, 4);
 
         Assert.Single(_agent.Requests);
-        var chatter = director.Conversation("g2").Ledger.Last().Command;
-        Assert.Equal("filler:f2", chatter.SenderId);
+        var next = director.Conversation("g2").Ledger.Last().Command;
+        Assert.Equal(new MessagePayload.Say("b4@en_GB", "en_GB"), next.Payload);
     }
 
     [Fact]
@@ -403,11 +556,31 @@ public class PrologueDirectorTests
     }
 
     [Fact]
+    public void WithoutAFixedLengthEachLineLastsAsLongAsItTakesToSay()
+    {
+        var content = TwoGroups() with { Timing = Timing with { LineSeconds = null } };
+        var director = new PrologueDirector(content, _clock, new LongText(), _gate, _agent, _ears);
+        director.Locale = "ar_EG";
+        director.PlayerEnteredZone("Z1");
+        director.Update();
+
+        var line = Assert.Single(_ears.Lines);
+        var expected = System.Math.Max(Concessionaire.Core.Animation.SpeechTiming.EstimateSeconds(line.Text, "ar_EG"), PrologueDirector.MinLineSeconds);
+        Assert.Equal(expected, line.EndsAt - line.StartedAt, 6);
+        Assert.True(line.EndsAt - line.StartedAt > 2);
+    }
+
+    [Fact]
     public void GroupForZoneMapsZoneNamesToGroups()
     {
         var director = Create();
         Assert.Equal("g2", director.GroupForZone("Z2"));
         Assert.Null(director.GroupForZone("Z9"));
+    }
+
+    private sealed class LongText : ILineText
+    {
+        public string Resolve(string lineId, string locale) => "كانت موجودة الساعة تمانية. الساعة تسعة، المسمار بس. في حد بدأ يلم حاجته.";
     }
 
     private sealed class RecordingSeams : IPrologueSeams

@@ -314,6 +314,7 @@ public sealed class ToolExecutor
     {
         RejectionCode.NotYourTurn => " Wait for your turn: call pass.",
         RejectionCode.TurnLimitReached or RejectionCode.ConversationClosed => " Call pass.",
+        RejectionCode.TooLong => " Say it again, shorter.",
         _ => string.Empty,
     };
 

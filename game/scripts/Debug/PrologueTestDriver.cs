@@ -333,10 +333,11 @@ public partial class PrologueTestDriver : Node
             var started = scene.Now;
             while (!director.Progress.First(p => p.GroupId == group.Id).IsComplete && scene.Now - started < GroupTimeout)
             {
-                if (!overheardShot && SubtitleShowing())
+                // A table's line mid-way, its row fully up: the subtitle as the player reads it.
+                if (!overheardShot && HallSubtitleAtFullLife(scene) is { } rows)
                 {
                     overheardShot = true;
-                    await Seconds(0.8);
+                    GD.Print($"[test-drive] hall subtitle at full life: {rows}");
                     await Shot("02_overhear");
                 }
 
@@ -423,6 +424,22 @@ public partial class PrologueTestDriver : Node
         var layer = GetTree().CurrentScene?.FindChild("Subtitles", recursive: true, owned: false) as SubtitleLayer;
         var rows = layer?.GetChild<Control>(0).GetChildren().OfType<Control>().Select(r => r.Modulate.A.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture));
         GD.Print($"[test-drive] {shot}: subtitles visible={layer?.IsVisibleInTree()} lines={layer?.VisibleLines} rows=[{string.Join(", ", rows ?? [])}]");
+    }
+
+    /// <summary>The subtitle rows, logged, once a table's line is mid-way and its row fully faded in; else null.</summary>
+    private static string? HallSubtitleAtFullLife(PrologueScene scene)
+    {
+        if (scene.FindChild("Subtitles", recursive: true, owned: false) is not SubtitleLayer layer)
+        {
+            return null;
+        }
+
+        var now = scene.Now;
+        var rows = layer.Rows.ToArray();
+        var full = rows.Any(r => r.Line.GroupId is not null && r.Alpha >= 0.95f && now > r.Line.StartedAt + 0.6 && now < r.Line.EndsAt - 0.6);
+        return full
+            ? string.Join("; ", rows.Select(r => $"{r.Line.GroupId}/{r.Line.LineId ?? "free"} alpha {r.Alpha:0.00} at {now - r.Line.StartedAt:0.0} of {r.Line.EndsAt - r.Line.StartedAt:0.0} s"))
+            : null;
     }
 
     private bool SubtitleShowing() =>

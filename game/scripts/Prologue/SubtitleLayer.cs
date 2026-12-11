@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Ui;
@@ -11,13 +12,15 @@ namespace Concessionaire.Game.Prologue;
 /// Subtitles for overheard speech, in the Affiche style: the speaker's name on a crimson
 /// brush tag, the line in the Subtitle face on a lamp-black band. Lines fade in and out with
 /// time, and fade with how well she hears them: full near the group's centre, faint at the
-/// zone's edge, gone once she is out. Right-to-left in Arabic. Holds at most two lines.
+/// zone's edge, gone once she is out. Right-to-left in Arabic. Holds at most two lines, and never
+/// the same line twice. The band sits clear of the tray she carries.
 /// </summary>
 public partial class SubtitleLayer : Control, IOverhearListener
 {
     private const int MaxLines = 2;
     private const double FadeIn = 0.2;
     private const double FadeOut = 0.45;
+    private const float ScrimAlpha = 0.82f;
 
     private readonly List<Entry> _entries = [];
     private readonly Func<double> _now;
@@ -41,6 +44,9 @@ public partial class SubtitleLayer : Control, IOverhearListener
     }
 
     public int VisibleLines => _entries.Count;
+
+    /// <summary>Each line shown and its row's opacity now (the test drive logs it).</summary>
+    public IEnumerable<(OverheardLine Line, float Alpha)> Rows => _entries.Select(e => (e.Line, e.Row.Modulate.A));
 
     /// <summary>How present overheard speech is right now, 0 to 1: the most visible line. The mix ducks under it.</summary>
     public float SpeechPresence
@@ -71,13 +77,18 @@ public partial class SubtitleLayer : Control, IOverhearListener
         _column.OffsetLeft = -560;
         _column.OffsetRight = 560;
         _column.OffsetTop = -420;
-        _column.OffsetBottom = -110;
+        _column.OffsetBottom = -200;
         _column.GrowVertical = GrowDirection.Begin;
     }
 
     public void Overhear(OverheardLine line)
     {
         ArgumentNullException.ThrowIfNull(line);
+        if (_entries.Exists(e => e.Line.GroupId == line.GroupId && e.Line.SequenceNumber == line.SequenceNumber && e.Line.SpeakerId == line.SpeakerId))
+        {
+            return;
+        }
+
         while (_entries.Count >= MaxLines)
         {
             Remove(_entries[0]);
@@ -95,7 +106,7 @@ public partial class SubtitleLayer : Control, IOverhearListener
         row.AddChild(new BrushTag(nameKey, "Tag") { SizeFlagsHorizontal = SizeFlags.ShrinkBegin, ZIndex = 1 });
 
         var band = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.Fill };
-        var style = new StyleBoxFlat { BgColor = UiTheme.Palette("scrim") with { A = 0.72f } };
+        var style = new StyleBoxFlat { BgColor = UiTheme.Palette("scrim") with { A = ScrimAlpha } };
         style.SetCornerRadiusAll(3);
         style.ContentMarginLeft = style.ContentMarginRight = 34;
         style.ContentMarginTop = 16;

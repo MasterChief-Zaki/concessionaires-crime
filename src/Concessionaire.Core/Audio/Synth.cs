@@ -162,6 +162,172 @@ public static class Synth
     }
 
     /// <summary>
+    /// A table's conversation heard as murmur: <paramref name="voices"/> voices (1 to 4) taking
+    /// turns in phrases of syllables, each a buzzing source through two moving vowel formants,
+    /// with pauses between phrases. Voice-like but wordless, so it never competes with the
+    /// subtitles. Mono, seamless.
+    /// </summary>
+    public static float[] Murmur(int seed, float seconds, int voices = 2)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(voices, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(voices, 4);
+        var random = new Random(seed);
+        var frames = (int)(SampleRate * seconds);
+        var fade = SampleRate;
+        var total = frames + fade;
+        var mix = new float[total];
+
+        // Turns: one voice talks a phrase, then another answers; now and then they overlap.
+        var speaker = new int[total];
+        Array.Fill(speaker, -1);
+        var t = (int)(random.NextDouble() * 0.4 * SampleRate);
+        var current = random.Next(voices);
+        while (t < total)
+        {
+            var phrase = (int)(Lerp(0.9f, 2.6f, (float)random.NextDouble()) * SampleRate);
+            for (var i = t; i < Math.Min(t + phrase, total); i++)
+            {
+                speaker[i] = current;
+            }
+
+            t += phrase + (int)(Lerp(0.15f, 0.7f, (float)random.NextDouble()) * SampleRate);
+            current = voices == 1 ? 0 : (current + 1 + random.Next(voices - 1)) % voices;
+        }
+
+        for (var v = 0; v < voices; v++)
+        {
+            var voice = Voice(random, total, i => speaker[i] == v);
+            for (var i = 0; i < total; i++)
+            {
+                mix[i] += voice[i];
+            }
+        }
+
+        return LoopCrossfade(mix, 1, fade);
+    }
+
+    /// <summary>
+    /// A hall full of guests talking, far off: many murmured voices spread across the stereo
+    /// field and darkened, with no one voice standing out. Stereo, seamless.
+    /// </summary>
+    public static float[] Crowd(int seed, float seconds, int voices = 10)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(voices, 2);
+        var random = new Random(seed);
+        var frames = (int)(SampleRate * seconds);
+        var fade = SampleRate;
+        var total = frames + fade;
+        var output = new float[total * 2];
+        for (var v = 0; v < voices; v++)
+        {
+            // Each guest talks in phrases of their own, at their own place in the room.
+            var talking = new bool[total];
+            var t = (int)(random.NextDouble() * SampleRate);
+            while (t < total)
+            {
+                var phrase = (int)(Lerp(0.8f, 2.4f, (float)random.NextDouble()) * SampleRate);
+                for (var i = t; i < Math.Min(t + phrase, total); i++)
+                {
+                    talking[i] = true;
+                }
+
+                t += phrase + (int)(Lerp(0.6f, 2.5f, (float)random.NextDouble()) * SampleRate);
+            }
+
+            var voice = Voice(random, total, i => talking[i]);
+            var pan = Lerp(0.15f, 0.85f, (float)random.NextDouble());
+            var left = MathF.Cos(pan * MathF.PI / 2);
+            var right = MathF.Sin(pan * MathF.PI / 2);
+            for (var i = 0; i < total; i++)
+            {
+                output[i * 2] += voice[i] * left;
+                output[i * 2 + 1] += voice[i] * right;
+            }
+        }
+
+        // Far off: the room takes the top end away.
+        for (var c = 0; c < 2; c++)
+        {
+            float lp1 = 0, lp2 = 0;
+            var cut = OnePole(1100f);
+            for (var i = 0; i < total; i++)
+            {
+                lp1 += cut * (output[i * 2 + c] - lp1);
+                lp2 += cut * (lp1 - lp2);
+                output[i * 2 + c] = lp2;
+            }
+        }
+
+        return LoopCrossfade(output, 2, fade);
+    }
+
+    /// <summary>
+    /// One wordless voice, speaking while <paramref name="talking"/> says so: syllables at about
+    /// five a second on a buzzing source with a falling, wandering pitch, through two vowel formants.
+    /// </summary>
+    private static float[] Voice(Random random, int total, Func<int, bool> talking)
+    {
+        // Low or high voice: about 95-130 Hz or 175-230 Hz.
+        var low = random.NextDouble() < 0.5;
+        var basePitch = low ? Lerp(95f, 130f, (float)random.NextDouble()) : Lerp(175f, 230f, (float)random.NextDouble());
+        (float F1, float F2)[] vowels = [(730, 1090), (270, 2290), (300, 870), (530, 1840), (570, 840), (660, 1720)];
+        var samples = new float[total];
+        double phase = 0;
+        float env = 0, f1 = 500, f2 = 1500, targetF1 = 500, targetF2 = 1500;
+        float y1a = 0, y2a = 0, y1b = 0, y2b = 0;
+        var syllableLeft = 0;
+        var syllableLength = 1;
+        var stressed = 1f;
+        var contour = 0f;
+        var smooth = OnePole(30f);
+        var glide = OnePole(18f);
+        for (var i = 0; i < total; i++)
+        {
+            var on = talking(i);
+            if (syllableLeft <= 0)
+            {
+                syllableLength = (int)(Lerp(0.13f, 0.28f, (float)random.NextDouble()) * SampleRate);
+                syllableLeft = syllableLength;
+                var vowel = vowels[random.Next(vowels.Length)];
+                targetF1 = vowel.F1 * (low ? 1f : 1.15f);
+                targetF2 = vowel.F2 * (low ? 1f : 1.12f);
+                stressed = random.NextDouble() < 0.3 ? 1f : 0.65f;
+                contour = Lerp(-0.08f, 0.12f, (float)random.NextDouble());
+            }
+
+            var progress = 1f - ((float)syllableLeft / syllableLength);
+            syllableLeft--;
+
+            // Each syllable swells and closes; between phrases the voice is silent.
+            var shape = on ? MathF.Sin(MathF.PI * progress) * stressed : 0f;
+            env += smooth * (shape - env);
+            f1 += glide * (targetF1 - f1);
+            f2 += glide * (targetF2 - f2);
+
+            var pitch = basePitch * (1f + contour * (1f - progress)) * (1f + 0.01f * (float)(random.NextDouble() * 2 - 1));
+            phase += pitch / SampleRate;
+            phase -= Math.Floor(phase);
+            var source = (float)(1 - 2 * phase) * 0.6f + (float)(random.NextDouble() * 2 - 1) * 0.08f;
+
+            var a = Resonate(source, f1, 90f, ref y1a, ref y2a);
+            var b = Resonate(source, f2, 140f, ref y1b, ref y2b);
+            samples[i] = (a + 0.6f * b) * env;
+        }
+
+        return samples;
+    }
+
+    /// <summary>A two-pole resonator at <paramref name="frequency"/> with the given bandwidth, unity gain at its peak.</summary>
+    private static float Resonate(float x, float frequency, float bandwidth, ref float y1, ref float y2)
+    {
+        var r = MathF.Exp(-MathF.PI * bandwidth / SampleRate);
+        var y = (1 - r) * x + 2 * r * MathF.Cos(MathF.Tau * frequency / SampleRate) * y1 - r * r * y2;
+        y2 = y1;
+        y1 = y;
+        return y;
+    }
+
+    /// <summary>
     /// A silver tray dropped on a wooden floor, mono: a hard broadband hit, the tray ringing on
     /// inharmonic metal partials, and the rim chattering faster and faster as it spins down flat.
     /// <paramref name="size"/> scales the pitch the other way (about 0.9-1.1: a bigger tray rings lower).

@@ -6,16 +6,17 @@ namespace Concessionaire.Core.Prologue;
 /// <param name="LineId">Translation key of the line, e.g. <c>prologue.sample.g1.beat1</c>.</param>
 /// <param name="SpeakerId">Speaker ID: <c>agent:*</c>, <c>static:*</c>, <c>scripted:*</c> or <c>filler:*</c>.</param>
 /// <param name="Seconds">How long the line takes to say; null uses the content's default.</param>
-public sealed record LineSpec(string LineId, string SpeakerId, double? Seconds = null);
+/// <param name="After">For chatter: the beat it answers. It is said after that beat, leading on to the next.</param>
+public sealed record LineSpec(string LineId, string SpeakerId, double? Seconds = null, string? After = null);
 
 /// <summary>When lines start and how long the groups wait before going round again.</summary>
-/// <param name="LineSeconds">Default length of a line.</param>
+/// <param name="LineSeconds">Fixed length of every line without its own; null estimates each from its text.</param>
 /// <param name="LineGap">Pause between two lines of the same group.</param>
-/// <param name="RepeatDelay">Pause after a round before the group repeats the beats still missed.</param>
+/// <param name="RepeatDelay">Pause between two idle lines of a group the player is not listening to.</param>
 /// <param name="AmbientInterval">Pause between two ambient filler lines in the hall.</param>
-public sealed record PrologueTiming(double LineSeconds, double LineGap, double RepeatDelay, double AmbientInterval)
+public sealed record PrologueTiming(double? LineSeconds, double LineGap, double RepeatDelay, double AmbientInterval)
 {
-    public static PrologueTiming Default { get; } = new(4.5, 1.0, 6.0, 8.0);
+    public static PrologueTiming Default { get; } = new(null, 1.0, 6.0, 8.0);
 }
 
 /// <summary>
@@ -25,7 +26,7 @@ public sealed record PrologueTiming(double LineSeconds, double LineGap, double R
 /// <param name="Id">Group ID, e.g. <c>g1</c>.</param>
 /// <param name="ZoneId">Name of the hearing zone (an Area3D in the level), e.g. <c>OverhearZone_group1</c>.</param>
 /// <param name="Beats">Required lines, in speaking order.</param>
-/// <param name="Chatter">Scripted lines said between beats, round-robin.</param>
+/// <param name="Chatter">Scripted chatter: a line with <see cref="LineSpec.After"/> answers that beat; all of it passes the time while the player is away.</param>
 /// <param name="Seats">Where each speaker sits or stands: speaker ID to level marker name.</param>
 /// <param name="StartOffset">Seconds before the group's first line, so groups do not speak in unison.</param>
 public sealed record ConversationGroupSpec(

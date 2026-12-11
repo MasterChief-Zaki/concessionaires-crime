@@ -135,13 +135,14 @@ public sealed class PrologueSessionTests : IDisposable
         Assert.Equal(new StoryBeat("b3", "b3@en_GB", Required: true), beat);
         Run(9);
 
+        // The table tells the beat once, in its place, whether or not the agent offers it.
         var ledger = _session.Director.Conversation("g2").Ledger;
-        Assert.Equal(2, ledger.Count(m => m.Command.Payload is MessagePayload.Say { Text: "b3@en_GB" }));
+        Assert.Equal(1, ledger.Count(m => m.Command.Payload is MessagePayload.Say { Text: "b3@en_GB" }));
         Assert.Empty(_session.Director.RemainingBeats("agent:A"));
     }
 
     [Fact]
-    public void FreeAgentSpeechIsSaidInTheNextChatterSlotUnderItsOwnCommand()
+    public void FreeAgentSpeechIsSaidBetweenBeatsUnderItsOwnCommand()
     {
         var model = new FakeChatModel
         {
@@ -149,16 +150,15 @@ public sealed class PrologueSessionTests : IDisposable
                 ? FakeChatModel.Result()
                 : FakeChatModel.Result(FakeChatModel.Tool(AgentTools.Say, new { text = "test free line" })),
         };
-        Start(model: model);
+        Start(AgentWithTwoBeats(), model);
 
-        Run(16);
+        _session.PlayerEnteredZone("Z2");
+        Run(12);
 
-        // The first slot falls back to scripted chatter while the thought is pending.
-        var ledger = _session.Director.Conversation("g2").Ledger.ToList();
-        var scripted = ledger.FindIndex(m => m.Command.Payload is MessagePayload.Say { Text: "a1@en_GB" });
-        var free = ledger.FindIndex(m => m.Command.Payload is MessagePayload.Say { Text: "test free line" });
-        Assert.InRange(scripted, 0, free - 1);
-        Assert.Equal("agent:A", ledger[free].Command.SenderId);
+        var said = _session.Director.Conversation("g2").Ledger.Select(m => ((MessagePayload.Say)m.Command.Payload).Text).ToList();
+        var free = said.IndexOf("test free line");
+        Assert.InRange(free, said.IndexOf("b3@en_GB") + 1, said.IndexOf("b4@en_GB") - 1);
+        Assert.Equal("agent:A", _session.Director.Conversation("g2").Ledger[free].Command.SenderId);
     }
 
     [Fact]
@@ -203,7 +203,8 @@ public sealed class PrologueSessionTests : IDisposable
 
     private void Start(PrologueContent? content = null, IChatModel? model = null, IEnumerable<StaticNpcDef>? dialogue = null)
     {
-        _session = new PrologueSession(content ?? TwoGroups(), _clock, new Text(), _gate, model ?? new ScriptedChatModel(), dialogue, _log.Add)
+        var profiles = new Dictionary<string, AgentProfile> { ["agent:A"] = Concessionaire.Core.Tests.Agents.Fixtures.Profile("agent:A") };
+        _session = new PrologueSession(content ?? TwoGroups(), _clock, new Text(), _gate, model ?? new ScriptedChatModel(), dialogue, _log.Add, profiles: profiles)
         {
             PlayerEars = _ears,
         };

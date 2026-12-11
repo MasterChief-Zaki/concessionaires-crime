@@ -64,6 +64,8 @@ public class PrologueContentTests
     [InlineData("\"lineSeconds\": 3", "\"lineSeconds\": 0", "above zero")]
     [InlineData("\"beats\": [ { \"line\": \"b1\", \"speaker\": \"static:S1\", \"seconds\": 5 } ]", "\"beats\": []", "at least one required beat")]
     [InlineData("{\n  \"placeholder\"", "{ oops", "not valid JSON")]
+    [InlineData("\"line\": \"c1\", \"speaker\"", "\"line\": \"c1\", \"after\": \"b9\", \"speaker\"", "not a beat of group 'g1'")]
+    [InlineData("\"line\": \"x1\", \"speaker\"", "\"line\": \"x1\", \"after\": \"b1\", \"speaker\"", "Only chatter may say")]
     public void RejectsBrokenContent(string find, string replace, string message)
     {
         var json = Minimal.Replace(find, replace, StringComparison.Ordinal);
@@ -71,6 +73,25 @@ public class PrologueContentTests
 
         var error = Assert.Throws<FormatException>(() => PrologueContentParser.Parse(json));
         Assert.Contains(message, error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ChatterMaySayWhichBeatItAnswers()
+    {
+        var json = Minimal.Replace("\"line\": \"c1\", \"speaker\"", "\"line\": \"c1\", \"after\": \"b1\", \"speaker\"", StringComparison.Ordinal);
+
+        var chatter = Assert.Single(Assert.Single(PrologueContentParser.Parse(json).Groups).Chatter);
+
+        Assert.Equal(new LineSpec("c1", "filler:f", After: "b1"), chatter);
+    }
+
+    [Fact]
+    public void ShippedChatterAnswersTheBeatBeforeIt()
+    {
+        foreach (var group in PrologueContentParser.Parse(ShippedJson).Groups)
+        {
+            Assert.All(group.Chatter, c => Assert.NotNull(c.After));
+        }
     }
 
     [Fact]

@@ -20,6 +20,7 @@ public enum RejectionCode
     TurnLimitReached,
     ConversationClosed,
     EmptyText,
+    TooLong,
 }
 
 public sealed record MessageRejection(RejectionCode Code, string Message);

@@ -9,7 +9,9 @@ namespace Concessionaire.Game.Audio;
 /// Autoload that runs the mix: applies the master slider on a perceptual curve and ducks the
 /// Music and Ambience buses under speech. Speech is whatever <see cref="SpeechPresence"/>
 /// reports (the prologue's subtitles, 0 to 1) or anything playing on the Voice bus.
-/// Buses are laid out in <c>default_bus_layout.tres</c>: Master ← Music, Ambience, Voice, SFX.
+/// Buses are laid out in <c>default_bus_layout.tres</c>: Master ← Music, Ambience, Voice, SFX, Murmur.
+/// Murmur carries the wordless voices of the party: it follows the Voice slider, but it is not
+/// speech, so it never ducks the mix.
 /// </summary>
 public partial class AudioMix : Node
 {
@@ -18,6 +20,7 @@ public partial class AudioMix : Node
     public const string AmbienceBus = "Ambience";
     public const string VoiceBus = "Voice";
     public const string SfxBus = "SFX";
+    public const string MurmurBus = "Murmur";
 
     /// <summary>How far music drops under full speech; ambience drops by <see cref="AmbienceDuckDb"/>.</summary>
     public const float MusicDuckDb = -9f;
@@ -80,6 +83,16 @@ public partial class AudioMix : Node
         if (index >= 0)
         {
             AudioServer.SetBusMute(index, AudioMath.IsSilent(slider));
+        }
+
+        if (bus == VolumeBus.Voice)
+        {
+            SetBus(MurmurBus, db);
+            var murmur = AudioServer.GetBusIndex(MurmurBus);
+            if (murmur >= 0)
+            {
+                AudioServer.SetBusMute(murmur, AudioMath.IsSilent(slider));
+            }
         }
     }
 

@@ -58,7 +58,8 @@ public class OfflineModelTests
         var primary = new FakeChatModel();
         primary.Throws(new ChatModelException(ChatErrorKind.Network, "down"))
             .Throws(new ChatModelException(ChatErrorKind.Network, "down"));
-        var model = new FallbackChatModel(primary, new ScriptedChatModel(), failureThreshold: 2);
+        var reported = new List<bool>();
+        var model = new FallbackChatModel(primary, new ScriptedChatModel(), failureThreshold: 2, failed: (_, gaveUp) => reported.Add(gaveUp));
         var request = new ChatRequest(Prompt, AgentTools.All, Turn(addressedBy: null));
 
         Assert.Equal(AgentTools.Pass, (await model.CompleteAsync(request, CancellationToken.None)).ToolCalls[0].Name);
@@ -68,6 +69,7 @@ public class OfflineModelTests
         await model.CompleteAsync(request, CancellationToken.None);
 
         Assert.Equal(2, primary.Requests.Count);
+        Assert.Equal([false, true], reported);
     }
 
     [Fact]

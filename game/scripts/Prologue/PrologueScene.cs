@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Concessionaire.Core.Agents;
 using Concessionaire.Core.Dialogue;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Prologue;
@@ -44,6 +45,9 @@ public partial class PrologueScene : Node3D
     public const string VillaHallScene = "res://levels/villa/rooms/grand_hall.tscn";
 
     public const string ContentPath = "res://content/prologue/prologue.json";
+
+    /// <summary>The agents' prologue profiles, one JSON file per agent, keyed by the speaker ID inside.</summary>
+    public const string AgentsDir = "res://content/prologue/agents";
 
     /// <summary>Static NPC dialogue, one JSON file per NPC, loaded when present.</summary>
     public const string DialogueDir = "res://content/dialogue";
@@ -125,7 +129,8 @@ public partial class PrologueScene : Node3D
             gate is null ? new MissingGate() : new StairGate(gate),
             model,
             LoadDialogue(),
-            message => GD.Print($"[prologue] {message}"))
+            message => GD.Print($"[prologue] {message}"),
+            profiles: LoadProfiles())
         {
             Locale = SettingsService.Instance.CurrentLocale.Code,
         };
@@ -136,13 +141,23 @@ public partial class PrologueScene : Node3D
         BindExit();
         BuildHud(content);
         AddChild(new RainAmbience(RainAmbience.FindWindows(this)));
+        AddChild(new HallMurmur(
+            Director.Content.Groups.Where(g => _zones.ContainsKey(g.ZoneId)).Select(g => new HallMurmur.Table(g.Id, _zones[g.ZoneId].Centre, _zones[g.ZoneId].Radius)),
+            () => Player.GlobalPosition,
+            () => Director.FocusedGroupId,
+            id => !Director.HasUnheard(id),
+            () => _subtitles.SpeechPresence));
         if (AudioMix.Instance is { } mix)
         {
             mix.SpeechPresence = () => _subtitles.SpeechPresence;
         }
 
-        Director.GroupComplete += _ => _progress.SetProgress(Director.CompletedGroups, Director.GroupCount);
-        Director.BeatHeard += e => Remember(content, e);
+        Director.BeatHeard += e =>
+        {
+            Remember(content, e);
+            _progress.SetProgress(Director.Progress);
+            _progress.Pulse();
+        };
         Director.AllComplete += OnAllComplete;
         SettingsService.Instance.Changed += OnSettingsChanged;
     }
@@ -160,6 +175,8 @@ public partial class PrologueScene : Node3D
             return;
         }
 
+        // Where rings overlap, she listens to the nearest table.
+        Session.UpdatePlayerPosition(Player.GlobalPosition.X, Player.GlobalPosition.Z);
         Session.Update(delta);
         Player.Listening = Director.FocusedGroupId is not null;
         if (!_finished && CaseWaitCard.HasFailed)
@@ -226,6 +243,33 @@ public partial class PrologueScene : Node3D
         }
 
         return new GreyboxHall { Name = "GreyboxHall" };
+    }
+
+    /// <summary>Reads every agent profile under <see cref="AgentsDir"/>; a broken one is reported and skipped.</summary>
+    public static Dictionary<string, AgentProfile> LoadProfiles()
+    {
+        var profiles = new Dictionary<string, AgentProfile>(StringComparer.Ordinal);
+        if (!DirAccess.DirExistsAbsolute(AgentsDir))
+        {
+            return profiles;
+        }
+
+        foreach (var name in DirAccess.GetFilesAt(AgentsDir).Where(n => n.EndsWith(".json", StringComparison.Ordinal)))
+        {
+            var path = $"{AgentsDir}/{name}";
+            try
+            {
+                using var file = FileAccess.Open(path, FileAccess.ModeFlags.Read);
+                var profile = AgentProfile.FromJson(file.GetAsText());
+                profiles[profile.Id] = profile;
+            }
+            catch (Exception exception) when (exception is FormatException or System.Text.Json.JsonException)
+            {
+                GD.PushError($"{path}: {exception.Message}");
+            }
+        }
+
+        return profiles;
     }
 
     private static List<StaticNpcDef> LoadDialogue()
@@ -382,6 +426,7 @@ public partial class PrologueScene : Node3D
                 _ => DefaultZoneRadius,
             }).DefaultIfEmpty(DefaultZoneRadius).Max();
             _zones[id] = (zone.GlobalPosition, radius);
+            Director.SetZoneCentre(id, zone.GlobalPosition.X, zone.GlobalPosition.Z);
             zone.Monitoring = true;
             zone.CollisionMask |= 1;
             zone.BodyEntered += body =>
@@ -447,7 +492,7 @@ public partial class PrologueScene : Node3D
         _progress.AnchorTop = _progress.AnchorBottom = 0;
         _progress.OffsetLeft = _progress.OffsetRight = 64;
         _progress.OffsetTop = _progress.OffsetBottom = 56;
-        _progress.SetProgress(0, Director.GroupCount);
+        _progress.SetProgress(Director.Progress);
     }
 
     private static Control.LayoutDirectionEnum Direction(bool rtl) =>
@@ -472,10 +517,10 @@ public partial class PrologueScene : Node3D
             }
         }
 
-        _progress.SetProgress(Director.CompletedGroups, Director.GroupCount);
+        _progress.SetProgress(Director.Progress);
     }
 
-    /// <summary>How clearly she hears a group: full near its centre, fading to the zone's edge.</summary>
+    /// <summary>How clearly she hears a group: full near its centre, still clear (0.85) at the zone's edge, gone outside.</summary>
     private float Audibility(string? groupId)
     {
         if (groupId is null)
@@ -491,7 +536,7 @@ public partial class PrologueScene : Node3D
         var (centre, radius) = Zone(groupId);
         var offset = Player.GlobalPosition - centre;
         var distance = new Vector2(offset.X, offset.Z).Length();
-        return Mathf.Lerp(1f, 0.3f, Mathf.SmoothStep(radius * 0.55f, radius, distance));
+        return Mathf.Lerp(1f, 0.85f, Mathf.SmoothStep(radius * 0.7f, radius, distance));
     }
 
     private void OnAllComplete()

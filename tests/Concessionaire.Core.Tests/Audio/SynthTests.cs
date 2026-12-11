@@ -39,6 +39,42 @@ public class SynthTests
     }
 
     [Fact]
+    public void MurmurIsRepeatableSeamlessAndPausesBetweenPhrases()
+    {
+        var murmur = Synth.Murmur(3, 4f);
+        Assert.Equal(murmur, Synth.Murmur(3, 4f));
+        Assert.NotEqual(murmur, Synth.Murmur(4, 4f));
+        Assert.Equal(Synth.SampleRate * 4, murmur.Length);
+        Assert.True(Synth.Rms(murmur) > 0.001f);
+
+        // Speech comes and goes: some 50 ms windows are near silent, others clearly voiced.
+        var window = Synth.SampleRate / 20;
+        var levels = Enumerable.Range(0, murmur.Length / window)
+            .Select(w => Synth.Rms(murmur[(w * window)..((w + 1) * window)]))
+            .ToArray();
+        Assert.Contains(levels, l => l < levels.Max() * 0.1f);
+        Assert.True(levels.Count(l => l > levels.Max() * 0.3f) > levels.Length / 5);
+
+        var seam = Math.Abs(murmur[0] - murmur[^1]);
+        var typicalStep = Enumerable.Range(1, murmur.Length - 1).Average(i => Math.Abs(murmur[i] - murmur[i - 1]));
+        Assert.True(seam < typicalStep * 8 + 0.01f, $"Seam jump {seam} vs typical step {typicalStep}");
+    }
+
+    [Fact]
+    public void CrowdIsStereoAndDark()
+    {
+        var crowd = Synth.Crowd(5, 3f, voices: 6);
+        Assert.Equal(Synth.SampleRate * 3 * 2, crowd.Length);
+        var left = Enumerable.Range(0, crowd.Length / 2).Select(i => crowd[i * 2]).ToArray();
+        var right = Enumerable.Range(0, crowd.Length / 2).Select(i => crowd[i * 2 + 1]).ToArray();
+        Assert.NotEqual(left, right);
+
+        // Darkened: sample-to-sample movement is small next to the signal itself.
+        var step = Enumerable.Range(1, left.Length - 1).Average(i => Math.Abs(left[i] - left[i - 1]));
+        Assert.True(step < Synth.Rms(left) * 0.3f, $"step {step} vs rms {Synth.Rms(left)}");
+    }
+
+    [Fact]
     public void LoopCrossfadeShortensByTheFadeAndKeepsTheMiddle()
     {
         var input = Enumerable.Range(0, 100).Select(i => (float)i).ToArray();
