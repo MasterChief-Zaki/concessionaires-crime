@@ -47,7 +47,7 @@ Campaign starts the full case. It needs a language model (see [setup.md](https:/
   - Where two tables are in earshot, you hear the nearer one.
   - The order card in the top corner stamps each line you hear. It counts the conversations you have heard through, with a pip for each that fills line by line and turns crimson when that conversation is complete.
 
-  ![Nadia's view in the grand hall: her tray in front, guests at a table, the order card at the top left showing 0 of 4 conversations with two pips part filled, and a subtitle of Gamal's line](media/prologue-hall.jpg)
+  ![Nadia's view in the grand hall: her tray in front, party guests seated and standing around the tables, the order card at the top left showing 0 of 4 conversations with two pips part filled, and a subtitle of Gamal's line](media/prologue-hall.jpg)
 
   When you have heard them all, the stair opens, and you go up. At the head of the stair you reach the office door. A short cutscene follows, you discover three people dead, and the house is sealed. No one leaves before morning.
 - **Waiting card.** Your case is written while the prologue plays. If it is not ready when the prologue ends, a waiting card shows its progress. It has a Back button, which returns you to the menu. If a model call fails in a way that can clear by itself (a server error, a dropped connection or a slow reply), the game tries it again on its own. If the case still could not be written, the card says so and offers Try again, which carries on from what was already written, as well as Back to menu.

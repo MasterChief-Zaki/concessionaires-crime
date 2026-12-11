@@ -10,7 +10,7 @@ The clip above loops a few seconds of the Tutorial; [watch the longer clip (MP4,
 
 | | |
 | --- | --- |
-| ![The prologue: Nadia carries her tray through the lamp-lit grand hall, the order card counts conversations overheard, and a subtitle shows Gamal's line](docs/media/prologue-hall.jpg) | ![The investigation: the grand hall with Gamal and Samir Dawoud among the tables, and an Examine prompt on a stack of books](docs/media/villa-room.jpg) |
+| ![The prologue: Nadia carries her tray through the lamp-lit grand hall among seated and standing party guests, one in a tarboosh, while the order card counts conversations overheard and a subtitle shows Gamal's line](docs/media/prologue-hall.jpg) | ![The investigation: the grand hall with Gamal and Samir Dawoud among the tables, and an Examine prompt on a stack of books](docs/media/villa-room.jpg) |
 | ![The Examine close-up: the stack of books framed alone on its table](docs/media/examine-closeup.jpg) | ![The main menu in Egyptian Arabic, laid out right to left, with the Arabic title](docs/media/menu-ar.jpg) |
 
 The villa floor plan is in [docs/level/villa_layout.md](docs/level/villa_layout.md).
