@@ -1,0 +1,34 @@
+#!/bin/sh
+# Pre-push gate: refuses commits whose messages carry attribution lines, then runs
+# the same format, build and test checks as CI. Enable with:
+#   git config core.hooksPath tools/hooks
+
+zero=0000000000000000000000000000000000000000
+gate=no
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+    # A deleted branch pushes nothing to check.
+    [ "$local_sha" = "$zero" ] && continue
+    gate=yes
+    if [ "$remote_sha" = "$zero" ]; then
+        range="$local_sha --not --remotes"
+    else
+        range="$remote_sha..$local_sha"
+    fi
+    # shellcheck disable=SC2086
+    if git log --format=%B $range | grep -iqE "co-authored-by|generated with"; then
+        echo "pre-push: a commit in $local_ref carries an attribution line; push refused." >&2
+        exit 1
+    fi
+done
+
+[ "$gate" = yes ] || exit 0
+
+root=$(git rev-parse --show-toplevel) || exit 1
+cd "$root" || exit 1
+
+echo "pre-push: format, build, test..."
+dotnet format Concessionaire.sln --verify-no-changes || { echo "pre-push: format check failed." >&2; exit 1; }
+dotnet build Concessionaire.sln -nologo -v q || { echo "pre-push: build failed." >&2; exit 1; }
+dotnet test Concessionaire.sln --no-build -nologo -v q || { echo "pre-push: tests failed." >&2; exit 1; }
+echo "pre-push: gate passed."
