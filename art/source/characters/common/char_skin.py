@@ -108,8 +108,8 @@ def build_npc_skin(info, spec, hair_cover=None):
     # The MakeHuman skins paint stubble or a hairline on the scalp: start from clean skin above
     # the brow line, then paint this character's own hair on top.
     head = info["head"]
-    scalp = mask & (z > ez + 0.035) & ~((ax > ex + 0.035) & (z < ez + 0.06))
-    k = np.clip((z - (ez + 0.035)) / 0.02, 0, 1) * scalp
+    side = np.clip((ax - (ex + 0.035)) / 0.012, 0, 1) * np.clip((ez + 0.06 - z) / 0.02, 0, 1)
+    k = np.clip((z - (ez + 0.04)) / 0.04, 0, 1) * mask * (1 - side)
     clean_tex = clean * 0.98 * (0.95 + 0.08 * fbm(SKIN_SIZE, SKIN_SIZE, 4, seed=13, base=32))[..., None]
     out = out * (1 - k[..., None]) + clean_tex * k[..., None]
 
@@ -125,7 +125,10 @@ def build_npc_skin(info, spec, hair_cover=None):
         out = blend(out, bag, hexc("4E3226"), getattr(spec, "UNDER_EYE", 0.1))
     nose = soft(np.hypot(x, (z - (lm["nose_z"] + 0.004)) * 0.8), 0.004, 0.012) * frontal
     out = blend(out, nose, hexc("A85844"), 0.10)
-    ear = soft(ax - 0.07, 0.0, 0.01) * (z > ez - 0.04) * (z < ez + 0.05) * (y > ey - 0.02) * (y < ey + 0.12)
+    # The ears: beyond the side of the head, behind the eyes, faded in on every side (hard bounds
+    # here painted bands straight across the face).
+    ear = (np.clip((ax - 0.064) / 0.008, 0, 1) * soft(np.abs(z - (ez - 0.005)), 0.03, 0.015)
+           * np.clip((y - (ey + 0.005)) / 0.012, 0, 1) * np.clip((ey + 0.12 - y) / 0.02, 0, 1))
     out = blend(out, ear * mask, hexc("9E4E3A"), 0.10)
     # Colour zones, kept subtle: a flushed nose, cheeks and ears, a cooler jaw on the men, a
     # warmer, yellower forehead; blotchy at a fine scale so it is not a smooth gradient.
@@ -137,11 +140,12 @@ def build_npc_skin(info, spec, hair_cover=None):
         ck = soft(np.hypot(x - s * (ex + 0.02), (z - (ez - 0.038)) * 1.1), 0.006, 0.02) * frontal
         out = blend(out, ck * blotch, hexc("AC4C3C"), flush)
     out = blend(out, ear * mask * blotch, hexc("B04A38"), flush * 1.1)
-    fh = mask & (z > ez + 0.02) & (y < ey + 0.02)
-    out = blend(out, fh * np.clip((z - ez - 0.02) / 0.03, 0, 1) * blotch, hexc("B89060"), 0.06)
+    fh = mask * np.clip((ey + 0.03 - y) / 0.02, 0, 1) * np.clip((z - ez - 0.02) / 0.03, 0, 1)
+    out = blend(out, fh * blotch, hexc("B89060"), 0.06)
     if spec.SEX == "male":
-        jaw_c = mask & (z < mz + 0.01) & (z > lm["chin_z"] - 0.03) & (y < ey + 0.05)
-        out = blend(out, jaw_c * np.clip((mz + 0.01 - z) / 0.02, 0, 1) * 1.0, hexc("6E625E"), 0.05 + 0.08 * getattr(spec, "STUBBLE", 0.0))
+        jaw_c = (mask * np.clip((z - (lm["chin_z"] - 0.05)) / 0.02, 0, 1) * np.clip((ey + 0.06 - y) / 0.02, 0, 1)
+                 * np.clip((mz + 0.01 - z) / 0.025, 0, 1))
+        out = blend(out, jaw_c, hexc("6E625E"), 0.05 + 0.08 * getattr(spec, "STUBBLE", 0.0))
 
     # Beard shadow: jaw, chin, upper lip and cheeks below the cheekbone, fading up the face.
     stub = getattr(spec, "STUBBLE", 0.0)
@@ -225,7 +229,7 @@ def build_npc_skin(info, spec, hair_cover=None):
     if hair_col and hair_cover is not None:
         cov = hair_cover(pos) * mask
         wisp = 0.65 + 0.35 * fbm(SKIN_SIZE, SKIN_SIZE, 3, seed=31, base=160)
-        out = blend(out, cov * wisp, hexc(hair_col), 0.92)
+        out = blend(out, cov * wisp, hexc(hair_col), getattr(spec, "HAIR_PAINT_K", 0.92))
 
     out = dilate(np.clip(out, 0, 1), mask)
     tex = image_from_array(f"{name.lower()}_skin_diff", out.astype(np.float32), path=f"{name.lower()}_skin_diff.png")
@@ -322,7 +326,7 @@ def eye_texture(spec, size=EYE_TEX):
     out = out * (1 - 0.35 * red[..., None]) + np.array(hexc("B0584A")) * 0.35 * red[..., None]
     rows = (np.arange(h) / h)[:, None]
     cols = (np.arange(w) / w)[None, :]
-    iris_col = np.array(hexc(getattr(spec, "IRIS", "5E3F28")))
+    iris_col = np.array(hexc(getattr(spec, "IRIS", "3A281C")))
     rng = np.random.default_rng(len(spec.NAME))
     for cy, cx in EYE_IRIS:
         dy, dx = rows - cy, cols - cx

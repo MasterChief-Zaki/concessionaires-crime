@@ -463,9 +463,11 @@ def combover(cards, scalp, H, rng):
             az_s, el_s = angles(d)
             pts.append(scalp.C + d * (scalp.radius(az_s, el_s) + 0.0012 + 0.0012 * math.sin(math.pi * t)))
             norms.append(d)
-        w = rng.uniform(0.004, 0.007)
+        w = rng.uniform(0.005, 0.009)
+        g = rng.random() < 0.4
+        band = (BAND_GREY if g else BAND_DENSE) if rng.random() < 0.5 else (BAND_GREY_SPARSE if g else BAND_SPARSE)
         cards.strand(pts, norms, lambda t, w=w: w * (1 - 0.5 * smoothstep(0.7, 1.0, t)),
-                     BAND_GREY_SPARSE if rng.random() < 0.4 else BAND_SPARSE, shade=0.9, root_dark=0.8,
+                     band, shade=0.9, root_dark=0.8,
                      root_fade=0.1, tip_fade=0.8, u_scale=1 / 0.08, u0=rng.uniform(0, 1))
 
 
