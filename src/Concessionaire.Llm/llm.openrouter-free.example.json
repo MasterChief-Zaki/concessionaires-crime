@@ -7,11 +7,13 @@
   // List only ids ending in ":free". A paid fallback would bill you silently.
   "model": "meta/muse-ember-1.1:free",
   "fallbackModels": ["nvidia/nemotron-3.5-super-vl:free"],
-  "timeoutSeconds": 60,
+  // The same waits as the budget set: 30 seconds for the suspects, 40 for the judge. Free
+  // models can be slower; if calls often time out, raise these.
+  "timeoutSeconds": 30,
   "maxTokens": 800,
   "roles": {
     "generation": { "maxTokens": 16000, "timeoutSeconds": 180 },
-    "judge": { "maxTokens": 1500, "timeoutSeconds": 60 },
+    "judge": { "maxTokens": 1500, "timeoutSeconds": 40 },
     "probe": { "timeoutSeconds": 30, "maxTokens": 16 }
   },
   "openRouter": {
