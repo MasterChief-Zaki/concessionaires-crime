@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/characters/nawal/nawal_nawal_lashes_diff.png" id="1_albedo"]
+
+[resource]
+resource_name = "Nawal_Lashes"
+albedo_texture = ExtResource("1_albedo")
+transparency = 2
+alpha_scissor_threshold = 0.3
+cull_mode = 2
+roughness = 0.7
+metallic_specular = 0.2
+texture_filter = 5

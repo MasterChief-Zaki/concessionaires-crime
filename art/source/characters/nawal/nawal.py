@@ -38,7 +38,18 @@ DETAIL = [
     ("chin/chin-prominent-incr", 0.15),
     ("neck/neck-scale-vert-incr", 0.3),
     ("neck/neck-scale-horiz-decr", 0.15),
+    ("forehead/forehead-temple-decr", 0.3),
+    ("ears/l-ear-lobe-incr", 0.3), ("ears/r-ear-lobe-incr", 0.3),
 ]
+
+# Fine-boned and sharp, with age: slightly hollow temples and cheeks, a softened jawline.
+SCULPT = [
+    ((0.062, 0.028, 0.02), (-0.002, 0.0, 0.0), 0.015),
+    ((0.046, 0.004, -0.05), (-0.002, 0.001, 0.0), 0.014),
+    ((0.045, 0.02, -0.095), (0.0015, 0.0, -0.0025), 0.016),
+]
+IRIS = "4C3A2A"
+SCLERA_DULL = 0.4
 
 SKIN_SRC = "old_caucasian_female"
 SKIN_TONE = "B78B6E"
@@ -52,23 +63,27 @@ MAKEUP = dict(liner=0.2, lid=0.15, lid_col="6B5A55", powder=0.25)
 AGE_LINES = 0.55
 LASH_COL = "1A1412"
 
-HAIR_COLS = ("8A8682", "B5B1AC", "DCD8D2", "C8C4BE")
+HAIR_COLS = ("6E6A66", "A8A39D", "D6D2CC", "ECE9E4")
 HAIR_PAINT = "9C9893"
 HAIR = dict(
     kind="updo",
     hairline=[(0.0, 0.42), (0.5, 0.40), (0.9, 0.33), (1.2, 0.2), (1.5, 0.1), (1.75, 0.02),
               (2.0, -0.12), (2.4, -0.38), (2.8, -0.48), (math.pi, -0.52)],
-    top=0.02, side=0.014, back=0.012, front_lift=0.012,
-    rough=0.42,
+    top=0.024, side=0.016, back=0.013, front_lift=0.012,
+    rough=0.4,
+    seed=65,
     bun_el=-0.25,
-    style=dict(),
+    cap_shade=0.75,
+    grey=dict(all=0.6),
+    # Soft set waves swept back into a low chignon wound from strand groups, a few flyaways.
+    style=dict(clumps=210, wave_len=0.05, bun=(0.05, 0.038, 0.032), bun_groups=12, flyaways=26),
 )
 
 OUTFIT = dict(
     kind="gown",
-    gown=dict(col="0F3A40", cloth="silk", rough=0.32, sleeve_t=0.55, hem_z=0.05),
+    gown=dict(col="1B5C62", cloth="silk", rough=0.32, sleeve_t=0.55, hem_z=0.05),
     cape=dict(col="E9DFC9", cloth="flannel", rough=0.9),
-    shoes=dict(col="0F3A40", rough=0.3),
+    shoes=dict(col="1B5C62", rough=0.3),
 )
 
 PROPS = [
