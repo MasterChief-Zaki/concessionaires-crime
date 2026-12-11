@@ -141,6 +141,12 @@ public partial class PrologueScene : Node3D
         BindExit();
         BuildHud(content);
         AddChild(new RainAmbience(RainAmbience.FindWindows(this)));
+        AddChild(new HallMurmur(
+            Director.Content.Groups.Where(g => _zones.ContainsKey(g.ZoneId)).Select(g => new HallMurmur.Table(g.Id, _zones[g.ZoneId].Centre, _zones[g.ZoneId].Radius)),
+            () => Player.GlobalPosition,
+            () => Director.FocusedGroupId,
+            id => !Director.HasUnheard(id),
+            () => _subtitles.SpeechPresence));
         if (AudioMix.Instance is { } mix)
         {
             mix.SpeechPresence = () => _subtitles.SpeechPresence;
