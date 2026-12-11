@@ -33,11 +33,29 @@ DETAIL = [
     ("neck/neck-double-incr", 0.4),
     ("neck/measure-neck-circ-incr", 0.3),
     ("stomach/stomach-pregnant-incr", 0.25),
+    ("neck/neck-double-incr", 0.25),
+    ("nose/nose-point-width-incr", 0.3), ("nose/nose-scale-depth-incr", 0.1),
+    ("eyes/l-eye-scale-decr", 0.1), ("eyes/r-eye-scale-decr", 0.1),
+    ("eyes/l-eye-eyefold-down", 0.35), ("eyes/r-eye-eyefold-down", 0.35),
+    ("ears/l-ear-lobe-incr", 0.4), ("ears/r-ear-lobe-incr", 0.4),
+    ("ears/l-ear-scale-incr", 0.15), ("ears/r-ear-scale-incr", 0.15),
+    ("forehead/forehead-scale-vert-incr", 0.2),
+    ("mouth/mouth-laugh-lines-in", 0.3),
 ]
+
+# Heavy and soft: jowls, full cheeks, a fold under the chin, a fleshy nose.
+SCULPT = [
+    ((0.045, 0.01, -0.1), (0.004, -0.002, -0.004), 0.02),
+    ((0.04, -0.008, -0.05), (0.002, -0.003, -0.001), 0.018),
+    ((0.0, 0.03, -0.14), (0.0, -0.006, -0.002), 0.025),
+    ((0.0, -0.03, -0.045), (0.0, -0.0015, -0.001), 0.01),
+]
+IRIS = "36261C"
 
 SKIN_SRC = "middleage_caucasian_male"
 SKIN_TONE = "8A5A40"
-LASHES = "eyelashes02"
+LASHES = "eyelashes01"
+LASH_COL = "201814"
 BROWS = None
 BROW = dict(col="1C1410", thick=0.0060, arch=0.0025, lift=0.0150, length=0.044, arch_at=0.6, inner_up=0.004)
 STUBBLE = 0.45
@@ -53,15 +71,18 @@ HAIR_COLS = ("15100D", "2A211B", "554539", "A7A29C")
 HAIR_PAINT = "2A221D"
 HAIR = dict(
     kind="short",
-    # Receded: high at the front, thin over the crown.
-    hairline=[(0.0, 0.78), (0.5, 0.74), (0.9, 0.55), (1.2, 0.33), (1.5, 0.16), (1.75, 0.10),
+    # Receded: a high forehead, a bare crown, the sides and back kept; a few long strands from a
+    # low parting combed across the top.
+    hairline=[(0.0, 0.80), (0.5, 0.76), (0.9, 0.56), (1.2, 0.33), (1.5, 0.16), (1.75, 0.10),
               (2.0, -0.10), (2.4, -0.42), (2.8, -0.55), (math.pi, -0.6)],
-    top=0.006, side=0.006, back=0.006, front_lift=0.0,
-    crown=(2.2, 1.1, 0.45),
+    bald=(0.72, 0.12),
+    combover=(64, 0.4, 1.7),
+    top=0.005, side=0.006, back=0.006, front_lift=0.0,
     rough=0.5,
-    grey=dict(temples=0.7, all=0.25),
-    style=dict(back=0.6, down=0.4, part=0.055, across=1.2, len_top=0.12, len_side=0.03, messy=0.08,
-               cards=700, edge_cards=140, width=(0.005, 0.009)),
+    seed=52,
+    grey=dict(temples=0.6, all=0.25),
+    style=dict(back=0.6, down=0.4, part=0.06, across=1.3, len_top=0.13, len_side=0.03, messy=0.08,
+               clumps=200, base_cards=210, edge_cards=140, strays=30, per_clump=(2, 4), width=(0.004, 0.007)),
 )
 
 OUTFIT = dict(

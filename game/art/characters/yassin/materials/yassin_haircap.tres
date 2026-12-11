@@ -6,6 +6,11 @@
 [resource]
 resource_name = "Yassin_HairCap"
 albedo_texture = ExtResource("1_albedo")
-metallic_specular = 0.15
-roughness = 0.9
+metallic_specular = 0.3
+roughness = 0.7
+normal_enabled = true
+normal_scale = 0.4
+normal_texture = ExtResource("2_normal")
+anisotropy_enabled = true
+anisotropy = 0.5
 texture_filter = 5

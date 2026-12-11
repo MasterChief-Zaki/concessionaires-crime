@@ -2,17 +2,20 @@
 
 [ext_resource type="PackedScene" path="res://art/characters/fouad/fouad.glb" id="1_model"]
 [ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_bib.tres" id="2_fouad_bib"]
-[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_facing.tres" id="3_fouad_facing"]
-[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_hair.tres" id="4_fouad_hair"]
-[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_haircap.tres" id="5_fouad_haircap"]
-[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_jacket.tres" id="6_fouad_jacket"]
-[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_lens.tres" id="7_fouad_lens"]
-[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_neckwear.tres" id="8_fouad_neckwear"]
-[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_shirt.tres" id="9_fouad_shirt"]
-[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_shoes.tres" id="10_fouad_shoes"]
-[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_skin.tres" id="11_fouad_skin"]
-[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_trousers.tres" id="12_fouad_trousers"]
-[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_waist.tres" id="13_fouad_waist"]
+[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_cornea.tres" id="3_fouad_cornea"]
+[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_eyes.tres" id="4_fouad_eyes"]
+[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_facing.tres" id="5_fouad_facing"]
+[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_hair.tres" id="6_fouad_hair"]
+[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_haircap.tres" id="7_fouad_haircap"]
+[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_jacket.tres" id="8_fouad_jacket"]
+[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_lashes.tres" id="9_fouad_lashes"]
+[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_lens.tres" id="10_fouad_lens"]
+[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_neckwear.tres" id="11_fouad_neckwear"]
+[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_shirt.tres" id="12_fouad_shirt"]
+[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_shoes.tres" id="13_fouad_shoes"]
+[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_skin.tres" id="14_fouad_skin"]
+[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_trousers.tres" id="15_fouad_trousers"]
+[ext_resource type="Material" path="res://art/characters/fouad/materials/fouad_waist.tres" id="16_fouad_waist"]
 
 [node name="Fouad" type="Node3D"]
 
@@ -26,49 +29,57 @@ autoplay = &"Idle_Stand"
 surface_material_override/0 = ExtResource("2_fouad_bib")
 
 [node name="Fouad_BowTie" parent="Model/Fouad/Skeleton3D"]
-surface_material_override/0 = ExtResource("8_fouad_neckwear")
+surface_material_override/0 = ExtResource("11_fouad_neckwear")
 
 [node name="Fouad_Cuffs" parent="Model/Fouad/Skeleton3D"]
-surface_material_override/0 = ExtResource("9_fouad_shirt")
+surface_material_override/0 = ExtResource("12_fouad_shirt")
 
 [node name="Fouad_Cummerbund" parent="Model/Fouad/Skeleton3D"]
-surface_material_override/0 = ExtResource("13_fouad_waist")
+surface_material_override/0 = ExtResource("16_fouad_waist")
+
+[node name="Fouad_Eyes" parent="Model/Fouad/Skeleton3D"]
+surface_material_override/0 = ExtResource("4_fouad_eyes")
+surface_material_override/1 = ExtResource("3_fouad_cornea")
 
 [node name="Fouad_Hair" parent="Model/Fouad/Skeleton3D"]
-surface_material_override/0 = ExtResource("4_fouad_hair")
+surface_material_override/0 = ExtResource("6_fouad_hair")
 
 [node name="Fouad_HairCap" parent="Model/Fouad/Skeleton3D"]
-surface_material_override/0 = ExtResource("5_fouad_haircap")
+surface_material_override/0 = ExtResource("7_fouad_haircap")
 
 [node name="Fouad_Jacket" parent="Model/Fouad/Skeleton3D"]
-surface_material_override/0 = ExtResource("6_fouad_jacket")
+surface_material_override/0 = ExtResource("8_fouad_jacket")
 
 [node name="Fouad_Lapels" parent="Model/Fouad/Skeleton3D"]
-surface_material_override/0 = ExtResource("6_fouad_jacket")
-surface_material_override/1 = ExtResource("3_fouad_facing")
+surface_material_override/0 = ExtResource("8_fouad_jacket")
+surface_material_override/1 = ExtResource("5_fouad_facing")
+
+[node name="Fouad_Lashes" parent="Model/Fouad/Skeleton3D"]
+surface_material_override/0 = ExtResource("9_fouad_lashes")
+cast_shadow = 0
 
 [node name="Fouad_Lenses" parent="Model/Fouad/Skeleton3D"]
-surface_material_override/0 = ExtResource("7_fouad_lens")
+surface_material_override/0 = ExtResource("10_fouad_lens")
 
 [node name="Fouad_Pockets" parent="Model/Fouad/Skeleton3D"]
-surface_material_override/0 = ExtResource("6_fouad_jacket")
+surface_material_override/0 = ExtResource("8_fouad_jacket")
 
 [node name="Fouad_Shirt" parent="Model/Fouad/Skeleton3D"]
-surface_material_override/0 = ExtResource("9_fouad_shirt")
+surface_material_override/0 = ExtResource("12_fouad_shirt")
 
 [node name="Fouad_ShirtCollar" parent="Model/Fouad/Skeleton3D"]
-surface_material_override/0 = ExtResource("9_fouad_shirt")
+surface_material_override/0 = ExtResource("12_fouad_shirt")
 
 [node name="Fouad_Shoes" parent="Model/Fouad/Skeleton3D"]
-surface_material_override/0 = ExtResource("10_fouad_shoes")
+surface_material_override/0 = ExtResource("13_fouad_shoes")
 
 [node name="Fouad_Skin" parent="Model/Fouad/Skeleton3D"]
-surface_material_override/0 = ExtResource("11_fouad_skin")
+surface_material_override/0 = ExtResource("14_fouad_skin")
 
 [node name="Fouad_Stripes" parent="Model/Fouad/Skeleton3D"]
-surface_material_override/0 = ExtResource("3_fouad_facing")
+surface_material_override/0 = ExtResource("5_fouad_facing")
 
 [node name="Fouad_Trousers" parent="Model/Fouad/Skeleton3D"]
-surface_material_override/0 = ExtResource("12_fouad_trousers")
+surface_material_override/0 = ExtResource("15_fouad_trousers")
 
 [editable path="Model"]

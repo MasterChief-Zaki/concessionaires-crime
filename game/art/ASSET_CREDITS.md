@@ -15,7 +15,7 @@ Everything else under `game/art/` is original work, built by the scripts in `art
 | MakeHuman base mesh, morph targets, Mixamo-style rig and weights | MakeHuman team | CC0 1.0 | https://github.com/makehumancommunity/mpfb2 | Nadia's body, face shape and skeleton (`characters/nadia/`) |
 | MakeHuman system assets: young female skin, low-poly eyes, eyelashes02 | MakeHuman team | CC0 1.0 | https://github.com/makehumancommunity/makehuman-assets | Nadia's skin texture base (re-toned and repainted), eyes and lashes. Her hair, brows, lace, papers drawing and fabric textures are procedural, made in-house |
 | MakeHuman base mesh, morph targets, rig and weights (as above) | MakeHuman team | CC0 1.0 | https://github.com/makehumancommunity/mpfb2 | The party NPCs' bodies, faces and skeletons (`characters/yassin/`, `gamal/`, `samir/`, `fouad/`, `nawal/`) |
-| MakeHuman system assets: young, middle-aged and old male and female skins, low-poly eyes, eyelashes01 and eyelashes02 | MakeHuman team | CC0 1.0 | https://github.com/makehumancommunity/makehuman-assets | The NPCs' skin texture bases (re-toned and repainted), eyes and lashes. Their hair, brows, moustaches, cloth, jewellery and props are procedural, made in-house |
+| MakeHuman system assets: young, middle-aged and old male and female skins, high-poly eyes (with cornea), eyelashes01 and eyelashes02 | MakeHuman team | CC0 1.0 | https://github.com/makehumancommunity/makehuman-assets | The NPCs' skin texture bases (re-toned and repainted), eye meshes and lashes. Their irises, hair, brows, moustaches, skin pore detail (`characters/common/`), cloth, jewellery and props are procedural, made in-house |
 
 ## Furniture props (`game/art/props/`)
 

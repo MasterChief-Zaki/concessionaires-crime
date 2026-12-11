@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbc4u5q4m6rcn"
-path="res://.godot/imported/yassin_yassin_eye_diff.png-5bccb6c6820a69e6619153ca3d4ab53f.ctex"
+uid="uid://bscnff8fwwset"
+path="res://.godot/imported/skin_detail_nor.png-fdd336c31339f3f53e62f5e728bb228b.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "666ce45783821b8ee22d8be573f0d63d"
 }
 
 [deps]
 
-source_file="res://art/characters/yassin/yassin_yassin_eye_diff.png"
-dest_files=["res://.godot/imported/yassin_yassin_eye_diff.png-5bccb6c6820a69e6619153ca3d4ab53f.ctex"]
+source_file="res://art/characters/common/skin_detail_nor.png"
+dest_files=["res://.godot/imported/skin_detail_nor.png-fdd336c31339f3f53e62f5e728bb228b.ctex"]
 
 [params]
 
@@ -26,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

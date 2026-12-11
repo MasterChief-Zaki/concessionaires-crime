@@ -79,6 +79,7 @@ def build_npc_body(spec, name):
     body_verts = sorted({v for i in body_faces for v in faces[i]})
     floor = morphed[body_verts, 1].min()
     factor = spec.HEIGHT / (morphed[body_verts, 1].max() - floor)
+    sculpt(morphed, faces, groups, getattr(spec, "SCULPT", []), floor, factor)
     V = mh_to_blender(morphed, floor, factor)
 
     joints = {}
@@ -165,7 +166,7 @@ def build_npc_body(spec, name):
         skin(obj, rig)
         return obj
 
-    eyes = fit(f"{name}_Eyes", os.path.join(ASSETS, "eyes", "low-poly"))
+    eyes = fit(f"{name}_Eyes", os.path.join(ASSETS, "eyes", getattr(spec, "EYE_MESH", "high-poly")))
     lashes = fit(f"{name}_Lashes", os.path.join(ASSETS, "eyelashes", spec.LASHES))
     brows = fit(f"{name}_Brows", os.path.join(ASSETS, "eyebrows", spec.BROWS)) if getattr(spec, "BROWS", None) else None
 
@@ -176,6 +177,38 @@ def build_npc_body(spec, name):
         "mouth": joint("joint-mouth"), "head": joint("joint-head"),
         "neck": joint("joint-neck"), "pelvis": joint("joint-pelvis"),
     }
+
+
+def sculpt(morphed, faces, groups, strokes, floor, factor):
+    """Hand sculpting on top of the MakeHuman targets, in place on the morphed base mesh (so the
+    fitted eyes, lashes and brows follow). Each stroke is (at, move, radius[, mirror]): `at` and
+    `move` in metres in Blender axes (x the character's left, y back, z up) relative to the point
+    between the eyes, a Gaussian brush of `radius` metres; mirrored to the right side unless
+    mirror is False."""
+    if not strokes:
+        return
+    eyes = set()
+    for i, g in enumerate(groups):
+        if g in ("joint-l-eye", "joint-r-eye"):
+            eyes.update(faces[i])
+    e = morphed[sorted(eyes)].mean(axis=0)  # MH units
+    # Blender-relative position of every vertex (metres), from the MH coordinates.
+    rel = np.stack([(morphed[:, 0] - e[0]) * factor, -(morphed[:, 2] - e[2]) * factor,
+                    (morphed[:, 1] - e[1]) * factor], axis=1)
+    disp = np.zeros_like(rel)
+    for st in strokes:
+        at, move, r = np.array(st[0], float), np.array(st[1], float), float(st[2])
+        mirror = st[3] if len(st) > 3 else True
+        for s in ((1, -1) if mirror and abs(at[0]) > 1e-6 else (1,)):
+            c = at * np.array([s, 1, 1])
+            mv = move * np.array([s, 1, 1])
+            d2 = ((rel - c) ** 2).sum(axis=1) / (r * r)
+            k = np.exp(-d2)
+            disp += k[:, None] * mv[None, :]
+    # Back to MH units and axes (x, y up, z front).
+    morphed[:, 0] += disp[:, 0] / factor
+    morphed[:, 1] += disp[:, 2] / factor
+    morphed[:, 2] -= disp[:, 1] / factor
 
 
 def bone_head(rig, bn):

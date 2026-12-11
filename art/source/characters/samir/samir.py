@@ -29,38 +29,60 @@ DETAIL = [
     ("mouth/mouth-scale-horiz-incr", 0.12),
     ("mouth/mouth-angles-up", 0.5),
     ("mouth/mouth-upperlip-volume-decr", 0.15),
-    ("expression/units/caucasian/mouth-corner-puller", 0.45),
+    ("expression/units/caucasian/mouth-corner-puller", 0.25),
     ("cheek/l-cheek-bones-incr", 0.4), ("cheek/r-cheek-bones-incr", 0.4),
     ("chin/chin-triangle", 0.3),
     ("chin/chin-prominent-incr", 0.2),
     ("neck/neck-scale-horiz-decr", 0.1),
+    ("nose/nose-width2-decr", 0.25), ("nose/nose-point-width-decr", 0.25),
+    ("nose/nose-nostrils-angle-up", 0.2),
+    ("chin/chin-width-decr", 0.2),
+    ("forehead/forehead-scale-vert-decr", 0.25),
+    ("ears/l-ear-shape-pointed", 0.3), ("ears/r-ear-shape-pointed", 0.3),
+    ("ears/l-ear-scale-decr", 0.1), ("ears/r-ear-scale-decr", 0.1),
+    # Sly and lopsided: one brow up, lids a little lowered, a smile pulled to one side.
+    ("expression/units/caucasian/eyebrows-left-up", 0.4),
+    ("expression/units/caucasian/eyebrows-right-down", 0.15),
+    ("expression/units/caucasian/eye-left-slit", 0.22), ("expression/units/caucasian/eye-right-slit", 0.3),
 ]
+
+# Sharp: a narrow pointed chin, cheekbones lifted, the left mouth corner drawn up into the smirk.
+SCULPT = [
+    ((0.052, 0.006, -0.022), (0.0015, -0.0015, 0.0015), 0.014),
+    ((0.0, -0.004, -0.122), (0.0, -0.002, -0.002), 0.014, False),
+    ((0.025, -0.004, -0.074), (0.0012, 0.0, 0.0028), 0.008, False),
+    ((0.045, 0.03, -0.095), (-0.003, 0.0, 0.0), 0.018),
+]
+IRIS = "3F2B1D"
 
 SKIN_SRC = "young_caucasian_male2"
 SKIN_TONE = "A57052"
-LASHES = "eyelashes02"
+LASHES = "eyelashes01"
+LASH_COL = "1C1512"
 BROWS = None
 BROW = dict(col="110B09", thick=0.0050, arch=0.0075, lift=0.0160, length=0.043, arch_at=0.58)
 STUBBLE = 0.3
 LIPS = dict(col="8A4A3E", k=0.35)
-MOUSTACHE = dict(col="120C0A", k=0.92, span=0.023, height=0.0034, gap=0.0035, droop=0.0)
+MOUSTACHE = dict(col="120C0A", k=0.95, span=0.022, height=0.0042, gap=0.0008, droop=0.0)
 AGE_LINES = 0.12
 
-HAIR_COLS = ("0A0807", "1A1310", "48362C", "8A8580")
+HAIR_COLS = ("0A0807", "1A1310", "4A382E", "8A8580")
 HAIR_PAINT = "130E0C"
 HAIR = dict(
     kind="short",
-    hairline=[(0.0, 0.34), (0.45, 0.33), (0.85, 0.30), (1.2, 0.22), (1.5, 0.15), (1.75, 0.08),
+    # A slight widow's peak.
+    hairline=[(0.0, 0.30), (0.2, 0.34), (0.45, 0.33), (0.85, 0.30), (1.2, 0.22), (1.5, 0.15), (1.75, 0.08),
               (2.0, -0.12), (2.4, -0.45), (2.8, -0.58), (math.pi, -0.65)],
-    top=0.024, side=0.007, back=0.009, front_lift=0.016,
-    rough=0.38,
-    style=dict(back=1.0, down=0.45, len_top=0.13, len_side=0.04, messy=0.06, wave=0.35, waves=1.6,
-               cards=1000, edge_cards=170, width=(0.007, 0.012)),
+    top=0.026, side=0.0065, back=0.008, front_lift=0.02,
+    rough=0.32,
+    seed=34,
+    style=dict(back=1.0, down=0.45, len_top=0.14, len_side=0.035, messy=0.0, wave=0.22, wave_len=0.05,
+               clumps=250, base_cards=200, edge_cards=150, strays=10, width=(0.006, 0.010)),
 )
 
 OUTFIT = dict(
     kind="suit",
-    jacket=dict(col="5A0F14", cloth="velvet", rough=0.95, lapel="shawl", facing_kind="satin", facing_col="0F0D0F",
+    jacket=dict(col="3E0A0E", cloth="velvet", rough=0.95, lapel="shawl", facing_kind="satin", facing_col="0F0D0F",
                 facing_rough=0.22, buttons=0, open=0.045, hem=0.445, button=0.57, ease=0.012, pads=0.006,
                 lapel_w=0.07, v_top=0.085, cutaway=0.06, flaps=False),
     trousers=dict(col="111013", cloth="wool", stripe=True, hem_r=0.068, thigh_r=0.082),

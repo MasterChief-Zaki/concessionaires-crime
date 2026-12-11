@@ -2,17 +2,20 @@
 
 [ext_resource type="PackedScene" path="res://art/characters/yassin/yassin.glb" id="1_model"]
 [ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_bib.tres" id="2_yassin_bib"]
-[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_facing.tres" id="3_yassin_facing"]
-[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_hair.tres" id="4_yassin_hair"]
-[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_haircap.tres" id="5_yassin_haircap"]
-[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_jacket.tres" id="6_yassin_jacket"]
-[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_neckwear.tres" id="7_yassin_neckwear"]
-[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_shirt.tres" id="8_yassin_shirt"]
-[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_shoes.tres" id="9_yassin_shoes"]
-[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_skin.tres" id="10_yassin_skin"]
-[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_square.tres" id="11_yassin_square"]
-[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_trousers.tres" id="12_yassin_trousers"]
-[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_waist.tres" id="13_yassin_waist"]
+[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_cornea.tres" id="3_yassin_cornea"]
+[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_eyes.tres" id="4_yassin_eyes"]
+[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_facing.tres" id="5_yassin_facing"]
+[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_hair.tres" id="6_yassin_hair"]
+[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_haircap.tres" id="7_yassin_haircap"]
+[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_jacket.tres" id="8_yassin_jacket"]
+[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_lashes.tres" id="9_yassin_lashes"]
+[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_neckwear.tres" id="10_yassin_neckwear"]
+[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_shirt.tres" id="11_yassin_shirt"]
+[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_shoes.tres" id="12_yassin_shoes"]
+[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_skin.tres" id="13_yassin_skin"]
+[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_square.tres" id="14_yassin_square"]
+[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_trousers.tres" id="15_yassin_trousers"]
+[ext_resource type="Material" path="res://art/characters/yassin/materials/yassin_waist.tres" id="16_yassin_waist"]
 
 [node name="Yassin" type="Node3D"]
 
@@ -26,49 +29,57 @@ autoplay = &"Idle_Stand"
 surface_material_override/0 = ExtResource("2_yassin_bib")
 
 [node name="Yassin_BowTie" parent="Model/Yassin/Skeleton3D"]
-surface_material_override/0 = ExtResource("7_yassin_neckwear")
+surface_material_override/0 = ExtResource("10_yassin_neckwear")
 
 [node name="Yassin_Cuffs" parent="Model/Yassin/Skeleton3D"]
-surface_material_override/0 = ExtResource("8_yassin_shirt")
+surface_material_override/0 = ExtResource("11_yassin_shirt")
 
 [node name="Yassin_Cummerbund" parent="Model/Yassin/Skeleton3D"]
-surface_material_override/0 = ExtResource("13_yassin_waist")
+surface_material_override/0 = ExtResource("16_yassin_waist")
+
+[node name="Yassin_Eyes" parent="Model/Yassin/Skeleton3D"]
+surface_material_override/0 = ExtResource("4_yassin_eyes")
+surface_material_override/1 = ExtResource("3_yassin_cornea")
 
 [node name="Yassin_Hair" parent="Model/Yassin/Skeleton3D"]
-surface_material_override/0 = ExtResource("4_yassin_hair")
+surface_material_override/0 = ExtResource("6_yassin_hair")
 
 [node name="Yassin_HairCap" parent="Model/Yassin/Skeleton3D"]
-surface_material_override/0 = ExtResource("5_yassin_haircap")
+surface_material_override/0 = ExtResource("7_yassin_haircap")
 
 [node name="Yassin_Jacket" parent="Model/Yassin/Skeleton3D"]
-surface_material_override/0 = ExtResource("6_yassin_jacket")
+surface_material_override/0 = ExtResource("8_yassin_jacket")
 
 [node name="Yassin_Lapels" parent="Model/Yassin/Skeleton3D"]
-surface_material_override/0 = ExtResource("6_yassin_jacket")
-surface_material_override/1 = ExtResource("3_yassin_facing")
+surface_material_override/0 = ExtResource("8_yassin_jacket")
+surface_material_override/1 = ExtResource("5_yassin_facing")
+
+[node name="Yassin_Lashes" parent="Model/Yassin/Skeleton3D"]
+surface_material_override/0 = ExtResource("9_yassin_lashes")
+cast_shadow = 0
 
 [node name="Yassin_PocketSquare" parent="Model/Yassin/Skeleton3D"]
-surface_material_override/0 = ExtResource("11_yassin_square")
+surface_material_override/0 = ExtResource("14_yassin_square")
 
 [node name="Yassin_Pockets" parent="Model/Yassin/Skeleton3D"]
-surface_material_override/0 = ExtResource("6_yassin_jacket")
+surface_material_override/0 = ExtResource("8_yassin_jacket")
 
 [node name="Yassin_Shirt" parent="Model/Yassin/Skeleton3D"]
-surface_material_override/0 = ExtResource("8_yassin_shirt")
+surface_material_override/0 = ExtResource("11_yassin_shirt")
 
 [node name="Yassin_ShirtCollar" parent="Model/Yassin/Skeleton3D"]
-surface_material_override/0 = ExtResource("8_yassin_shirt")
+surface_material_override/0 = ExtResource("11_yassin_shirt")
 
 [node name="Yassin_Shoes" parent="Model/Yassin/Skeleton3D"]
-surface_material_override/0 = ExtResource("9_yassin_shoes")
+surface_material_override/0 = ExtResource("12_yassin_shoes")
 
 [node name="Yassin_Skin" parent="Model/Yassin/Skeleton3D"]
-surface_material_override/0 = ExtResource("10_yassin_skin")
+surface_material_override/0 = ExtResource("13_yassin_skin")
 
 [node name="Yassin_Stripes" parent="Model/Yassin/Skeleton3D"]
-surface_material_override/0 = ExtResource("3_yassin_facing")
+surface_material_override/0 = ExtResource("5_yassin_facing")
 
 [node name="Yassin_Trousers" parent="Model/Yassin/Skeleton3D"]
-surface_material_override/0 = ExtResource("12_yassin_trousers")
+surface_material_override/0 = ExtResource("15_yassin_trousers")
 
 [editable path="Model"]
