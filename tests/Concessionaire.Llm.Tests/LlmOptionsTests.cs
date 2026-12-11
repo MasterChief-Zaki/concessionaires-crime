@@ -227,7 +227,7 @@ public class LlmOptionsTests
         Assert.Equal("deny", options.DataCollection);
         Assert.Equal(16000, options.ForRole(LlmRole.Generation).MaxTokens);
         Assert.Equal(TimeSpan.FromSeconds(180), options.ForRole(LlmRole.Generation).Timeout);
-        Assert.Equal("minimal", options.ForRole(LlmRole.Probe).ReasoningEffort);
+        Assert.Null(options.ForRole(LlmRole.Probe).ReasoningEffort);
         Assert.Null(options.Temperature);
     }
 

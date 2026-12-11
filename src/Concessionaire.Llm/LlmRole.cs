@@ -73,7 +73,7 @@ public static class OpenRouterPreset
           "roles": {
             "generation": { "maxTokens": 16000, "timeoutSeconds": 180 },
             "judge": { "maxTokens": 1500, "timeoutSeconds": 40 },
-            "probe": { "reasoningEffort": "minimal", "timeoutSeconds": 30, "maxTokens": 16 }
+            "probe": { "timeoutSeconds": 30, "maxTokens": 16 }
           },
           "openRouter": { "dataCollection": "{{DataCollection}}" }
         }

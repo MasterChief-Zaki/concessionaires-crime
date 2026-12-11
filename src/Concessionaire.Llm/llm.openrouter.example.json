@@ -11,17 +11,16 @@
   // thinking counts inside maxTokens on most providers, so leave room.
   "timeoutSeconds": 30,
   "maxTokens": 800,
-  // Do not add "temperature" or a reasoningEffort to the top level or to other roles with the
-  // default "requireParameters": true. OpenAI and Anthropic models do not list temperature, and
+  // Do not add "temperature" or a reasoningEffort, here or to a role, with the default
+  // "requireParameters": true. OpenAI and Anthropic models do not list temperature, and
   // a provider that lacks a parameter you send leaves no provider (a 503 "no provider").
-  // (The probe's "minimal" below is the one exception; remove it if the check returns 503.)
   "roles": {
     // Writing the case: the longest call, at most 16000 tokens and 180 seconds.
     "generation": { "maxTokens": 16000, "timeoutSeconds": 180 },
     // Judging an answer or an accusation.
     "judge": { "maxTokens": 1500, "timeoutSeconds": 40 },
     // The one-word check before a case starts.
-    "probe": { "reasoningEffort": "minimal", "timeoutSeconds": 30, "maxTokens": 16 }
+    "probe": { "timeoutSeconds": 30, "maxTokens": 16 }
   },
   "openRouter": {
     // "deny" sends prompts only to providers that do not collect or train on them.
