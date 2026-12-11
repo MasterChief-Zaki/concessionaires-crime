@@ -4,19 +4,13 @@ using Godot;
 
 namespace Concessionaire.Game.Ui;
 
-/// <summary>The steps a heavy scene change shows: the scene read from disk, the scene set up, the first frames lit.</summary>
-public enum LoadingStep
-{
-    Loading,
-    Building,
-    Settling,
-}
-
 /// <summary>
 /// The card shown on the veil while a heavy scene loads: a chapter title on the crimson sign-painter's band, as on the
 /// prologue's cards. The band is laid from the reading start as the scene comes in, the painter lettering the title;
-/// under it the current step breathes, with the order-card pips of the case's waiting card. No percentage and no bar:
-/// the band is the progress. Mirrored in Arabic. With reduced motion the band moves in whole steps and nothing breathes.
+/// under it the current step breathes, with the order-card pips of the case's waiting card filling one per step. No
+/// percentage and no bar: the band is the progress. Mirrored in Arabic. With reduced motion the band moves in whole
+/// steps and nothing breathes. Before the new scene's first frame (which can hold the screen still for seconds) the
+/// card is shown finished, so a still frame reads as done rather than stuck.
 /// <para>
 /// When the scene cannot be loaded, the card turns into the error card, laid out like the case's, with one way on.
 /// </para>
@@ -35,8 +29,8 @@ public partial class LoadingCard : Control
     /// <summary>How far the band is laid before anything has loaded, so the title never sits on a bare start.</summary>
     private const float FirstReveal = 0.06f;
 
-    /// <summary>How far the band is laid once the scene is read from disk; the rest is laid while it settles.</summary>
-    private const float LoadedReveal = 0.72f;
+    /// <summary>How much of the card the load itself fills; the rest is laid when the scene is handed over.</summary>
+    private const float LoadedShare = 0.85f;
 
     /// <summary>How quickly the band catches up with the progress it is told about, per second.</summary>
     private const float Catch = 6f;
@@ -51,6 +45,7 @@ public partial class LoadingCard : Control
     private Tween? _pulse;
     private float _target;
     private float _shown;
+    private int _index = -1;
 
     public LoadingCard(string titleKey)
     {
@@ -125,7 +120,7 @@ public partial class LoadingCard : Control
 
         _shown = _target = FirstReveal;
         _title.Brush?.ShowTo(_shown);
-        Show(LoadingStep.Loading, 0f);
+        Show(0f);
 
         if (!UiTheme.ReducedMotion)
         {
@@ -151,50 +146,69 @@ public partial class LoadingCard : Control
         brush.ShowTo(_shown);
     }
 
-    /// <summary>Shows <paramref name="step"/>, with <paramref name="fraction"/> (0 to 1) of it done.</summary>
-    public void Show(LoadingStep step, float fraction)
+    /// <summary>
+    /// Shows <paramref name="loaded"/> (0 to 1) of the scene read: the band, the step line and the pips all follow it,
+    /// a step and a pip a third of the way at a time. Never goes back.
+    /// </summary>
+    public void Show(float loaded) => ShowProgress(Mathf.Clamp(loaded, 0f, 1f) * LoadedShare);
+
+    /// <summary>
+    /// TEST TOOL: shows exactly what a player sees with <paramref name="loaded"/> of the scene read, or the finished
+    /// card at 1, even if more was done, so the card can be captured part way.
+    /// </summary>
+    public void HoldAt(float loaded)
+    {
+        _target = _shown = FirstReveal;
+        _index = -1;
+        if (loaded >= 1f)
+        {
+            Complete();
+            return;
+        }
+
+        Show(loaded);
+        _shown = _target;
+        _title?.Brush?.ShowTo(_shown);
+    }
+
+    /// <summary>
+    /// The finished card: the band laid in full, the last step and every pip filled, and the line still. Shown before
+    /// the new scene's first frame, which can hold the screen for seconds.
+    /// </summary>
+    public void Complete()
+    {
+        ShowProgress(1f);
+        _target = _shown = 1f;
+        _title?.Brush?.ShowTo(1f);
+        _pulse?.Kill();
+        _pulse = null;
+        if (_step is not null)
+        {
+            _step.Modulate = Colors.White;
+        }
+    }
+
+    private void ShowProgress(float progress)
     {
         if (ShowsFailure || _step is null || _pips is null)
         {
             return;
         }
 
-        var index = (int)step;
-        _step.Text = StepKeys[index];
-        _pips.Set(index, StepKeys.Length);
-        fraction = Mathf.Clamp(fraction, 0f, 1f);
-        var target = step switch
+        var steps = StepKeys.Length;
+        var index = Mathf.Clamp((int)(progress * steps), 0, steps - 1);
+        if (index < _index)
         {
-            LoadingStep.Loading => Mathf.Lerp(FirstReveal, LoadedReveal - 0.1f, fraction),
-            LoadingStep.Building => LoadedReveal,
-            _ => Mathf.Lerp(LoadedReveal, 1f, fraction),
-        };
-
-        if (UiTheme.ReducedMotion)
-        {
-            // In whole steps: a third of the band for each.
-            target = (index + (step == LoadingStep.Settling && fraction >= 1f ? 1f : 0.5f)) / StepKeys.Length;
+            return;
         }
 
+        _index = index;
+        _step.Text = StepKeys[index];
+        _pips.Set(index + 1, steps);
+        var target = UiTheme.ReducedMotion
+            ? progress >= 1f ? 1f : Mathf.Max(FirstReveal, (float)index / steps + 0.5f / steps)
+            : Mathf.Lerp(FirstReveal, 1f, progress);
         _target = Mathf.Max(_target, target);
-    }
-
-    /// <summary>
-    /// TEST TOOL: shows the first step with <paramref name="fraction"/> of the load done, even if more was done, so
-    /// the card can be captured part way.
-    /// </summary>
-    public void HoldAt(float fraction)
-    {
-        _target = _shown = FirstReveal;
-        Show(LoadingStep.Loading, fraction);
-    }
-
-    /// <summary>Lays the rest of the band at once and fills the last pip: the scene is ready.</summary>
-    public void Complete()
-    {
-        _target = _shown = 1f;
-        _title?.Brush?.ShowTo(1f);
-        _pips?.Set(StepKeys.Length, StepKeys.Length);
     }
 
     /// <summary>

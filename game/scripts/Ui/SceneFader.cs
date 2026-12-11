@@ -124,7 +124,7 @@ public partial class SceneFader : CanvasLayer
                 card = RaiseCard(title);
             }
 
-            card?.Show(LoadingStep.Loading, done.Values.Sum() / paths.Count);
+            card?.Show(done.Values.Sum() / paths.Count);
             if (pending.Count > 0)
             {
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
@@ -152,8 +152,14 @@ public partial class SceneFader : CanvasLayer
             return;
         }
 
-        card?.Show(LoadingStep.Building, 0f);
-        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if (card is not null)
+        {
+            // The new scene's first frame can hold the screen for seconds: show the card finished first, and let it
+            // reach the screen, so the still frame reads as done rather than stuck.
+            card.Complete();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        }
         GetTree().ChangeSceneToPacked(scene);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
@@ -211,7 +217,7 @@ public partial class SceneFader : CanvasLayer
 
     /// <summary>
     /// TEST TOOL (debug builds): <c>--hold-loading</c>, or <c>--hold-loading=0.3</c>, holds the loading card with that
-    /// much of the load done (0.55 by default), so it can be captured.
+    /// much of the load done (0.55 by default; 1 shows the finished card), so it can be captured as a player sees it.
     /// </summary>
     private static float? HoldFraction()
     {
@@ -244,17 +250,15 @@ public partial class SceneFader : CanvasLayer
         return card;
     }
 
-    /// <summary>Lets the new scene draw a few frames under the card while the band is laid to its end, then lifts the card.</summary>
+    /// <summary>Lets the new scene draw a few frames under the finished card, then lifts the card.</summary>
     private async System.Threading.Tasks.Task Settle(LoadingCard card)
     {
         var start = Time.GetTicksMsec();
         for (var frames = 0; frames < SettleFrames || Time.GetTicksMsec() - start < SettleSeconds * 1000; frames++)
         {
-            card.Show(LoadingStep.Settling, (float)((Time.GetTicksMsec() - start) / (SettleSeconds * 1000)));
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
 
-        card.Complete();
         var lift = card.CreateTween();
         lift.TweenInterval(UiTheme.ReducedMotion ? 0 : 0.15);
         lift.TweenProperty(card, "modulate:a", 0f, UiTheme.ReducedMotion ? 0.08 : 0.3).SetTrans(Tween.TransitionType.Sine);
