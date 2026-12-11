@@ -15,7 +15,8 @@ namespace Concessionaire.Game.Ui;
 /// card; Esc puts it away again.
 /// <para>
 /// With <see cref="SavesOnQuit"/> (the investigation), the way back is Save and return to menu: the
-/// case is saved, then left for the menu, where Campaign continues it. Without it (the prologue, which
+/// case is saved, then left for the menu, where Campaign continues it; if it cannot be saved, the card stays
+/// up and says so, and the case goes on as it was (Resume, or try again). Without it (the prologue, which
 /// nothing saves), it is Back to menu, which abandons the run: the case is cancelled, as the menu
 /// itself would.
 /// </para>
@@ -29,6 +30,8 @@ public partial class PauseCard : Control
     private InputHints _hints = null!;
     private OptionsPanel _options = null!;
     private bool _optionsOpen;
+    private Label _error = null!;
+    private MarginContainer _errorBox = null!;
 
     /// <summary>The card on screen, if any.</summary>
     public static PauseCard? Current { get; private set; }
@@ -47,6 +50,9 @@ public partial class PauseCard : Control
     public bool OptionsOpen => _optionsOpen;
 
     public OptionsPanel Options => _options;
+
+    /// <summary>Whether the card says the case could not be saved.</summary>
+    public bool ShowsSaveFailure => _errorBox.Visible;
 
     /// <summary>The card was put down and the game goes on.</summary>
     public event Action? Resumed;
@@ -110,6 +116,20 @@ public partial class PauseCard : Control
             ? new MenuItemButton("ui.pause.save_quit") { Name = "SaveQuitButton" }
             : new MenuItemButton("ui.case.back_to_menu") { Name = "MenuButton" };
         column.AddChild(Indented(MenuButton));
+
+        // Said when Save and return could not save: the card stays, so the player can resume or try again.
+        _error = new Label
+        {
+            Name = "SaveFailed",
+            Text = "ui.save.failed",
+            ThemeTypeVariation = "Subtitle",
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            CustomMinimumSize = new Vector2(900, 0),
+        };
+        _errorBox = Indented(_error);
+        _errorBox.AddThemeConstantOverride("margin_top", 28);
+        _errorBox.Visible = false;
+        column.AddChild(_errorBox);
         MenuButton.Pressed += SavesOnQuit ? SaveAndQuit : BackToMenu;
         LinkFocus();
 
@@ -278,11 +298,17 @@ public partial class PauseCard : Control
             return;
         }
 
-        _closing = true;
         if (!SaveService.Instance.SaveNow("menu"))
         {
-            GD.PushError("[pause] the case could not be saved on the way to the menu; the last autosave stands.");
+            // Nothing is lost: the case stays in play, and the card says so and stays up.
+            GD.PushError("[pause] the case could not be saved; staying in the case.");
+            _errorBox.Visible = true;
+            UiSounds.Swish();
+            MenuButton.GrabFocus();
+            return;
         }
+
+        _closing = true;
 
         // The save holds the case now: the menu continues it from there, not from memory.
         CaseGenerationService.Instance.Cancel();

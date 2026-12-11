@@ -318,8 +318,39 @@ public partial class InvestigationTestDriver : Node
         await Shot("resumed");
         GD.Print($"[test-drive] resumed: evidence, pins, slot progress and room ({room}) all came back");
 
+        await SaveFails();
         await DamagedSaves(tutorial, mode);
         Require(AgentModels.NetworkModelsCreated == 0, $"{AgentModels.NetworkModelsCreated} HTTP model(s) were created");
+    }
+
+    /// <summary>A save that cannot be written: the pause card stays up and says so, and the case goes on.</summary>
+    private async Task SaveFails()
+    {
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => _scene.Pause is not null, 5, "Esc did not put the pause card up");
+        await Seconds(0.5);
+        var pause = _scene.Pause!;
+        SaveService.DebugFailWrites = true;
+        try
+        {
+            await FocusUntil(() => FocusName() == "SaveQuitButton", "focus did not reach Save and return to menu", "down");
+            await KeyPresses.Send(this, "enter");
+            await WaitFor(() => pause.ShowsSaveFailure, 5, "a failed save did not say so on the pause card");
+            await Seconds(0.8);
+            Require(InvestigationScene.Current == _scene && _scene.Pause == pause && GetTree().Paused, "a failed save left the case");
+            Require(CaseGenerationService.Instance.ActiveCase is not null, "a failed save cancelled the case");
+            Require(FocusName() == "SaveQuitButton", $"focus is not on Save and return after the failure (focus: {FocusName()})");
+            await Shot("save_failed");
+        }
+        finally
+        {
+            SaveService.DebugFailWrites = false;
+        }
+
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => _scene.Pause is null && !GetTree().Paused, 5, "Esc did not resume after a failed save");
+        Require(_scene.Session is { AccusationMade: false }, "the case is gone after a failed save");
+        GD.Print("[test-drive] a failed save kept the case and said so");
     }
 
     /// <summary>The save damaged three ways: each card says why, and New case goes on after its warning.</summary>
@@ -333,6 +364,30 @@ public partial class InvestigationTestDriver : Node
         await KeyPresses.Send(this, "enter");
         await WaitFor(() => MainMenu.Current is not null, 20, "Save and return did not reach the menu");
         await Seconds(2.5);
+
+        if (!tutorial)
+        {
+            // Continue with a model that does not answer: the card says so, naming Continue, and stays.
+            MainMenu.DebugModelUnreachable = true;
+            try
+            {
+                await OpenChoice(tutorial);
+                var card = MainMenu.Current!.Choice;
+                await KeyPresses.Send(this, "enter");
+                await WaitFor(() => card.Status == "ui.campaign.model_unreachable", 5, "Continue did not say the model is unreachable");
+                await Seconds(0.6);
+                Require(MainMenu.Current is not null && MainMenu.Current.ChoiceOpen, "an unreachable model left the card");
+                await Shot("continue_unreachable");
+            }
+            finally
+            {
+                MainMenu.DebugModelUnreachable = false;
+            }
+
+            await KeyPresses.Send(this, "esc");
+            await WaitFor(() => !MainMenu.Current!.ChoiceOpen, 3, "Esc did not put the card away");
+            await Seconds(0.4);
+        }
 
         var path = saves.FilePath(mode);
         var good = System.IO.File.ReadAllText(path);
@@ -365,30 +420,6 @@ public partial class InvestigationTestDriver : Node
         await OpenChoice(tutorial);
         var choice = MainMenu.Current!.Choice;
         Require(FocusName() == "NewCaseButton", $"New case does not have focus on a damaged save's card (focus: {FocusName()})");
-        if (!tutorial)
-        {
-            // Continue with a model that does not answer: the card says so, naming Continue, and stays.
-            MainMenu.DebugModelUnreachable = true;
-            try
-            {
-                await OpenChoice(tutorial);
-                var card = MainMenu.Current!.Choice;
-                await KeyPresses.Send(this, "enter");
-                await WaitFor(() => card.Status == "ui.campaign.model_unreachable", 5, "Continue did not say the model is unreachable");
-                await Seconds(0.6);
-                Require(MainMenu.Current is not null && MainMenu.Current.ChoiceOpen, "an unreachable model left the card");
-                await Shot("continue_unreachable");
-            }
-            finally
-            {
-                MainMenu.DebugModelUnreachable = false;
-            }
-
-            await KeyPresses.Send(this, "esc");
-            await WaitFor(() => !MainMenu.Current!.ChoiceOpen, 3, "Esc did not put the card away");
-            await Seconds(0.4);
-        }
-
         await KeyPresses.Send(this, "enter");
         await WaitFor(() => choice.Status == "ui.campaign.replace_warning", 3, "New case did not warn that it replaces the save");
         await Seconds(0.5);

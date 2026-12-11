@@ -208,6 +208,7 @@ ui.save.corrupt,The saved case is damaged and cannot be read.,القضية ال�
 ui.save.too_new,The saved case comes from a newer version of the game.,القضية المحفوظة من نسخة أحدث من اللعبة.,L’affaire sauvegardée vient d’une version plus récente du jeu.
 ui.save.case_missing,"The saved case's file is missing or has changed, so it cannot go on.",ملف القضية المحفوظة ضاع أو اتغيّر، فمش هينفع نكمّلها.,Le fichier de l’affaire sauvegardée a disparu ou a changé : elle ne peut pas reprendre.
 ui.save.saved,Saved,اتحفظت,Sauvegardé
+ui.save.failed,"The case could not be saved. Resume and play on, or try again.","ماقدرناش نحفظ القضية. كمّل لعب، أو جرّب تاني.","L’affaire n’a pas pu être sauvegardée. Reprenez la partie, ou réessayez."
 ui.campaign.continue,Continue,كمّل القضية,Continuer
 ui.campaign.continue_detail,{0} of {1} puzzles solved · saved {2},{0} من {1} ألغاز اتحلّت · اتحفظت {2},{0} énigmes résolues sur {1} · sauvegardé le {2}
 ui.campaign.new_case,New case,قضية جديدة,Nouvelle affaire

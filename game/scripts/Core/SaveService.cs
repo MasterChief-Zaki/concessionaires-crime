@@ -49,6 +49,9 @@ public partial class SaveService : Node
     /// <summary>Why the last save was written (evidence, verdict, conversation, board, timer, menu, quit, start).</summary>
     public string? LastReason { get; private set; }
 
+    /// <summary>TEST TOOL (debug builds): every save fails as if the disk refused it.</summary>
+    public static bool DebugFailWrites { get; set; }
+
     /// <summary>The save <see cref="Continue"/> set up, until the investigation takes it.</summary>
     public PendingResume? Pending { get; private set; }
 
@@ -143,6 +146,11 @@ public partial class SaveService : Node
 
         try
         {
+            if (DebugFailWrites && OS.IsDebugBuild())
+            {
+                throw new IOException("Test drive: the save was refused.");
+            }
+
             Store(game!.Mode).Write(game);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
