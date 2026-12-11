@@ -11,5 +11,5 @@ radius = 0.0390
 [node name="Model" parent="." instance=ExtResource("1_model")]
 
 [node name="Collision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 0.0930, -0.0000)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 0.0935, -0.0000)
 shape = SubResource("Shape_body")
