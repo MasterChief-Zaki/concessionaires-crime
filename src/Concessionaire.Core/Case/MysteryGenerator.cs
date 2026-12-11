@@ -54,7 +54,22 @@ public sealed class MysteryGenerator(IChatModel model, Random random)
     private readonly IChatModel _model = model ?? throw new ArgumentNullException(nameof(model));
     private readonly Random _random = random ?? throw new ArgumentNullException(nameof(random));
 
-    public async Task<GeneratedCase> GenerateAsync(CaseRequest request, CaseTemplate template, IProgress<GenerationStage>? progress, CancellationToken ct)
+    public Task<GeneratedCase> GenerateAsync(CaseRequest request, CaseTemplate template, IProgress<GenerationStage>? progress, CancellationToken ct) =>
+        GenerateAsync(request, template, progress, null, null, ct);
+
+    /// <summary>
+    /// Generates the case, starting from <paramref name="resumeFrom"/> when given (its killer, ideas and, if present,
+    /// puzzles are kept and not asked for again). <paramref name="reached"/> is called, on the generating thread, with
+    /// a checkpoint after the topic is analysed and again after the puzzles pass validation; a resumed run first reports
+    /// the checkpoint it resumed from.
+    /// </summary>
+    public async Task<GeneratedCase> GenerateAsync(
+        CaseRequest request,
+        CaseTemplate template,
+        IProgress<GenerationStage>? progress,
+        GenerationCheckpoint? resumeFrom,
+        Action<GenerationCheckpoint>? reached,
+        CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(template);
@@ -66,12 +81,29 @@ public sealed class MysteryGenerator(IChatModel model, Random random)
             throw new ArgumentException("The template needs agents and slots.", nameof(template));
         }
 
-        var killer = template.Agents[_random.Next(template.Agents.Count)];
+        if (resumeFrom is not null)
+        {
+            CheckFits(resumeFrom, request, template);
+
+            // Reported again, so whoever keeps the latest checkpoint still holds it should this run fail too.
+            reached?.Invoke(resumeFrom);
+        }
+
+        var killer = resumeFrom?.KillerId ?? template.Agents[_random.Next(template.Agents.Count)];
         var topic = PromptText.Quote(request.Topic);
 
-        progress?.Report(GenerationStage.AnalyzingTopic);
-        var ideas = await new TopicAnalyzer(_model)
-            .AnalyzeAsync(request.Topic, request.Locale, template.Slots.Count, ct).ConfigureAwait(false);
+        IReadOnlyList<TopicIdea> ideas;
+        if (resumeFrom is not null)
+        {
+            ideas = resumeFrom.Ideas;
+        }
+        else
+        {
+            progress?.Report(GenerationStage.AnalyzingTopic);
+            ideas = await new TopicAnalyzer(_model)
+                .AnalyzeAsync(request.Topic, request.Locale, template.Slots.Count, ct).ConfigureAwait(false);
+            reached?.Invoke(new GenerationCheckpoint(request, killer, ideas, null));
+        }
 
         var draft = new GeneratedCase(
             CaseVersion,
@@ -84,15 +116,25 @@ public sealed class MysteryGenerator(IChatModel model, Random random)
             Array.Empty<NpcTopicLine>(),
             DateTimeOffset.UtcNow);
 
-        progress?.Report(GenerationStage.WritingPuzzles);
-        var slots = await StructuredCall.CallAsync(
-            _model,
-            PuzzleSystem(language),
-            PuzzleUser(topic, template, ideas, language),
-            PuzzleTool,
-            json => ParseSlots(json, template, ideas, _random),
-            s => Messages(CaseValidator.ValidateSlots(draft with { Slots = s }, template)),
-            ct).ConfigureAwait(false);
+        IReadOnlyList<SlotContent> slots;
+        if (resumeFrom?.Slots is { } kept)
+        {
+            slots = kept;
+        }
+        else
+        {
+            progress?.Report(GenerationStage.WritingPuzzles);
+            slots = await StructuredCall.CallAsync(
+                _model,
+                PuzzleSystem(language),
+                PuzzleUser(topic, template, ideas, language),
+                PuzzleTool,
+                json => ParseSlots(json, template, ideas, _random),
+                s => Messages(CaseValidator.ValidateSlots(draft with { Slots = s }, template)),
+                ct).ConfigureAwait(false);
+            reached?.Invoke(new GenerationCheckpoint(request, killer, ideas, slots));
+        }
+
         draft = draft with { Slots = slots };
 
         progress?.Report(GenerationStage.WritingTestimony);
@@ -291,4 +333,30 @@ public sealed class MysteryGenerator(IChatModel model, Random random)
 
     private static IReadOnlyList<string> Messages(IReadOnlyList<CaseProblem> problems) =>
         problems.Select(p => $"{p.Code} at {p.Path}: {p.Message}").ToList();
+
+    /// <summary>A checkpoint can only resume the request and template it was made for.</summary>
+    private static void CheckFits(GenerationCheckpoint checkpoint, CaseRequest request, CaseTemplate template)
+    {
+        const string name = "resumeFrom";
+        if (checkpoint.Request != request)
+        {
+            throw new ArgumentException("The checkpoint was made for another request.", name);
+        }
+
+        if (!template.Agents.Contains(checkpoint.KillerId, StringComparer.Ordinal))
+        {
+            throw new ArgumentException($"The checkpoint's killer '{checkpoint.KillerId}' is not one of the template's agents.", name);
+        }
+
+        if (checkpoint.Ideas is null || checkpoint.Ideas.Count != template.Slots.Count)
+        {
+            throw new ArgumentException("The checkpoint's ideas do not fill the template's slots.", name);
+        }
+
+        if (checkpoint.Slots is { } slots
+            && !slots.Select(s => s?.SlotId).SequenceEqual(template.Slots.Select(s => s.Id), StringComparer.Ordinal))
+        {
+            throw new ArgumentException("The checkpoint's puzzles do not fit the template's slots.", name);
+        }
+    }
 }
