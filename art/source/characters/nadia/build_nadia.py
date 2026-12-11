@@ -34,11 +34,11 @@ HAND_PREFIXES = HAND_PREFIX
 
 
 def keep_normals(obj):
-    """Freezes the current smooth normals as custom normals, so the pieces of a split mesh
-    keep shading as one surface across the cut (the glTF export writes them)."""
+    """Freezes the current normals as custom normals, so the pieces of a split mesh keep shading as
+    one surface across the cut (the glTF export writes them). Normals already set (the bodice's) are kept."""
     me = obj.data
     me.update()
-    normals = [tuple(me.vertices[l.vertex_index].normal) for l in me.loops]
+    normals = [tuple(c.vector) for c in me.corner_normals]
     me.normals_split_custom_set(normals)
 
 

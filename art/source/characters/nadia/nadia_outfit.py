@@ -8,6 +8,7 @@ HEM_Z = 0.315
 APRON_HEM_Z = 0.43
 SLEEVE_T = 0.42      # sleeve ends this far down the forearm (0 elbow, 1 wrist)
 WRAP_T = (0.50, 0.97)  # the forearm wrap, same parameter
+LEG_HIDE_Z = 0.37     # leg skin above this (rest pose) is never seen under the skirt (hem at HEM_Z)
 
 
 # ------------------------------------------------------------------ textures
@@ -203,6 +204,7 @@ def build_dress(info, mats):
         v.co = c
     dress.vertex_groups.remove(dress.vertex_groups["chest"])
     offset_smooth(dress, 0.0055, 0.8, 14)
+    structure_bodice(dress)
     # Sleeves: a little ease over the upper arm, tapering to sit on the forearm at the hem.
     for v in dress.data.vertices:
         if group_weight(dress, v, ARM_BONES) > 0.5:
@@ -217,6 +219,100 @@ def build_dress(info, mats):
     # Hide the skin under the dress (with a margin so nothing pokes through).
     hidden = [covered_by_dress(body, rig, v, margin=0.02) for v in body.data.vertices]
     return dress, hidden
+
+
+BODICE_Z = (1.06, 1.25)  # the bust panel of the bodice: below the collar, above the waist seam
+BODICE_X = 0.13
+
+
+def structure_bodice(dress, followers=()):
+    """A 1950s uniform bodice is cut and lined: it lies over the bust as one smooth, structured front, with no
+    point at the tip of the bust and no dip between the breasts. Only depth (y) moves, over the front panel:
+    the small forms are smoothed away, then each horizontal slab is filled out to its convex front, so the cloth
+    bridges the centre. Followers (the buttons on the panel) move with the cloth under them.
+    Runs on the fresh dress in a full build, and on the saved dress in a refit."""
+    me = dress.data
+    n = len(me.vertices)
+    co = np.array([v.co[:] for v in me.vertices])
+    nrm = np.array([v.normal[:] for v in me.vertices])
+    z0, z1 = BODICE_Z
+    w = (np.clip((co[:, 2] - z0) / 0.04, 0, 1) * np.clip((z1 - co[:, 2]) / 0.04, 0, 1)
+         * np.clip((BODICE_X - np.abs(co[:, 0])) / 0.04, 0, 1) * (nrm[:, 1] < -0.2))
+    w = w * w * (3 - 2 * w)
+    nb = [[] for _ in range(n)]
+    for e in me.edges:
+        a, b = e.vertices
+        nb[a].append(b)
+        nb[b].append(a)
+    # The depth of the panel low-passed over its face (x, z): a few centimetres wide, so the bust keeps its volume
+    # and loses its tip, and the hollow between the breasts fills in. Only the front panel moves.
+    front = np.nonzero(w > 0.01)[0]
+    y = co[:, 1].copy()
+    kd2 = KDTree(len(front))
+    for k, i in enumerate(front):
+        kd2.insert((co[i, 0], co[i, 2], 0.0), k)
+    kd2.balance()
+    for i in front:
+        hits = kd2.find_range((co[i, 0], co[i, 2], 0.0), 0.075)
+        idx = front[np.array([h[1] for h in hits])]
+        g = np.exp(-(np.array([h[2] for h in hits]) / 0.03) ** 2)
+        lp = float((co[idx, 1] * g).sum() / g.sum())
+        y[i] = co[i, 1] + (lp - co[i, 1]) * w[i]
+    # The convex front of each row: the cloth bridges the centre rather than dipping into it.
+    fill = y.copy()
+    for i in front:
+        s = front[np.abs(co[front, 2] - co[i, 2]) < 0.004]
+        P = sorted(zip(co[s, 0], y[s]))
+        hull = []
+        for p in P:  # lower hull in (x, y): the most forward (smallest y) envelope
+            while len(hull) >= 2 and ((hull[-1][0] - hull[-2][0]) * (p[1] - hull[-2][1])
+                                      - (hull[-1][1] - hull[-2][1]) * (p[0] - hull[-2][0])) <= 0:
+                hull.pop()
+            hull.append(p)
+        hx, hy = [h[0] for h in hull], [h[1] for h in hull]
+        if len(hx) >= 2 and hx[0] <= co[i, 0] <= hx[-1]:
+            fill[i] = min(y[i], float(np.interp(co[i, 0], hx, hy)))
+    y = y + (fill - y) * w
+    co0 = np.array([v.co[:] for v in me.vertices])
+    new = np.column_stack([co[:, 0], y, co[:, 2]])
+    dy = new[:, 1] - co0[:, 1]
+    for v, c in zip(me.vertices, new):
+        v.co = c
+    me.update()
+    moved = np.linalg.norm(new - co0, axis=1) > 1e-6
+    # Keep the normals elsewhere (frozen ones hide the cut to the sleeves); refresh them where the cloth moved.
+    old = [tuple(c.vector) for c in me.corner_normals]
+    near = moved.copy()
+    for i in np.nonzero(moved)[0]:
+        near[nb[i]] = True
+    # Over the panel, the normals of the surface blurred over a few centimetres: one soft curve.
+    VN = np.array([v.normal[:] for v in me.vertices])
+    kd = KDTree(n)
+    for i, c in enumerate(new):
+        kd.insert(c, i)
+    kd.balance()
+    soft = VN.copy()
+    for i in np.nonzero(near)[0]:
+        hits = kd.find_range(new[i], 0.04)
+        idx = np.array([h[1] for h in hits])
+        g = np.exp(-(np.array([h[2] for h in hits]) / 0.02) ** 2)
+        a = (VN[idx] * g[:, None]).sum(0)
+        soft[i] = a / max(np.linalg.norm(a), 1e-9)
+    me.normals_split_custom_set([tuple(soft[l.vertex_index]) if near[l.vertex_index] else old[k]
+                                 for k, l in enumerate(me.loops)])
+    if followers:
+        kd = KDTree(n)
+        for i, c in enumerate(co0):
+            kd.insert(c, i)
+        kd.balance()
+        for f in followers:
+            for v in f.data.vertices:
+                _, j, _ = kd.find(v.co)
+                v.co.y += float(dy[j])  # depth only: the buttons stay on their line
+            f.data.update()
+    print(f"  bodice: {int(moved.sum())} points moved, deepest {dy.min() * 1000:.1f} mm forward, "
+          f"{dy.max() * 1000:.1f} mm back")
+    return dy
 
 
 # ------------------------------------------------------------------ skirt
@@ -590,11 +686,12 @@ def hide_skin(body, hidden_flags):
 
 
 def leg_hidden(body, rig):
-    """Legs are hidden under the skirt above mid-shin, feet under the shoes' soles."""
+    """Legs are hidden under the skirt from just below the knee, feet under the shoes' soles: a knee raised in a
+    stride or on a stair otherwise came through the skirt and the apron."""
     out = []
     for v in body.data.vertices:
         legs = group_weight(body, v, ("LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg", "Hips"))
-        out.append(legs > 0.5 and 0.47 < v.co.z < WAIST_Z)
+        out.append(legs > 0.5 and LEG_HIDE_Z < v.co.z < WAIST_Z)
     return out
 
 
