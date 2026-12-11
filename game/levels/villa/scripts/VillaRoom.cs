@@ -16,6 +16,12 @@ public partial class VillaRoom : Node3D
     /// <summary>Render layer of lamp glass, which the room lights do not light.</summary>
     private const uint LampGlassLayer = 1u << 19;
 
+    /// <summary>
+    /// Render layer (11) the room shell is on as well as layer 1. The grime decals (<c>cull_mask</c>
+    /// in the room scene) project onto it alone, so soot and scuffs stay off the props, runners and figures.
+    /// </summary>
+    private const uint ShellLayer = 1u << 10;
+
     /// <summary>Start of each shelf row, on the shelf's front edge.</summary>
     [Export]
     public Vector3[] BookRowStarts { get; set; } = [];
@@ -80,6 +86,15 @@ public partial class VillaRoom : Node3D
         {
             AddMultiMesh("Balusters", baluster.Mesh, BuildBalusters(), false);
             baluster.QueueFree();
+        }
+
+        foreach (var node in model.FindChildren("*", "MeshInstance3D", true, false))
+        {
+            var mesh = (MeshInstance3D)node;
+            if (!mesh.Name.ToString().Contains("Runner", System.StringComparison.Ordinal))
+            {
+                mesh.Layers |= ShellLayer;
+            }
         }
 
         foreach (var node in model.FindChildren("Detail*", "MeshInstance3D", true, false))

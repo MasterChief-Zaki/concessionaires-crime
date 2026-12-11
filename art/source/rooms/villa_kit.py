@@ -55,6 +55,10 @@ def prop_path(prop: str, lamp: bool) -> str:
     return f"res://art/props/{prop}/{prop}.{'glb' if lamp else 'tscn'}"
 Z = Vector((0, 0, 1))
 
+# Render layer (11) that only the room shells are on, besides layer 1: grime decals project onto
+# it alone, so soot and scuffs stay on walls and floors and off the props and figures.
+SHELL_LAYER = 1 << 10
+
 # Metres per texture repeat (u, v) for world-projected UVs.
 TILE: dict[str, tuple[float, float]] = {
     "M_Mosaic": (1.6, 1.6), "M_Damask": (1.0, 1.4), "M_Plaster": (2.0, 2.0), "M_Rib": (2.0, 2.0),
@@ -896,7 +900,7 @@ class Room:
                          f"size = Vector3({dc['size'][0]:.3f}, {dc['depth']:.3f}, {dc['size'][1]:.3f})\n"
                          f'texture_albedo = ExtResource("{tex_ids[dc["texture"]]}")\n'
                          "modulate = Color({:.3f}, {:.3f}, {:.3f}, {:.3f})\n".format(*dc["tint"], dc["alpha"]) +
-                         "albedo_mix = 1.0\nupper_fade = 0.2\nlower_fade = 0.2\ncull_mask = 1\n"
+                         f"albedo_mix = 1.0\nupper_fade = 0.2\nlower_fade = 0.2\ncull_mask = {SHELL_LAYER}\n"
                          "distance_fade_enabled = true\ndistance_fade_begin = 22.0\ndistance_fade_length = 4.0")
 
         if self.probes:
