@@ -4,7 +4,7 @@ How to build and run Concessionaire's Crime, and how to connect a language model
 
 ## Playing the packaged build
 
-The packaged Windows build needs neither Godot nor the .NET SDK. The current download is the [v0.1.0-prototype pre-release](https://github.com/MasterChief-Zaki/concessionaires-crime/releases/tag/v0.1.0-prototype). It predates the investigation. A newer release will follow. To play what is on `main` today, build from source (below).
+The packaged Windows build needs neither Godot nor the .NET SDK. The current download is the [v0.2.0-prototype pre-release](https://github.com/MasterChief-Zaki/concessionaires-crime/releases/tag/v0.2.0-prototype). A newer release will follow. To play what is on `main` today, build from source (below).
 
 1. Download `ConcessionairesCrime-<version>-win64.zip` and, if you want to check it, its `.sha256` file. In PowerShell, `Get-FileHash ConcessionairesCrime-<version>-win64.zip` must print the same hash.
 2. Extract the zip to a folder of your choice.
