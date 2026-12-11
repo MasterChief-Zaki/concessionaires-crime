@@ -1466,6 +1466,62 @@ def build_gown_skirt(info, spec, mats, top_z, seg=64, rings=26):
     return sk
 
 
+def jewel_neckline(lm, co):
+    """A high round neck at the base of the neck, a touch lower at the front, above a choker."""
+    front = smoothstep(0.0, -0.08, co.y - lm["neck_y"])
+    return lm["neck_z"] + 0.016 - 0.008 * front
+
+
+CHEMISETTE_LIFT = 0.0028  # how far the chemisette stands off the skin
+
+
+def build_chemisette(info, spec, mat, lm=None):
+    """A fitted chemisette in the gown's silk, filling the boat neck up to a jewel neckline, so the collarbones,
+    the tops of the shoulders and the upper back are covered (spec.OUTFIT["gown"]["neck"] == "jewel"). It sits
+    just off the skin and tucks under the bodice and the capelet. Hides the skin under it.
+    Runs inside build_gown in a full build, and on a saved build in refit_pass.py."""
+    body, rig = info["body"], info["rig"]
+    if lm is None:  # a saved build: the skin under the skirt is gone, so only the neck's landmarks
+        lm = {"neck_z": bone_head(rig, "Neck").z, "neck_y": bone_head(rig, "Neck").y}
+    n = info["name"]
+    W = weights_of(body)
+    keep = []
+    for v, w in zip(body.data.vertices, W):
+        c = v.co
+        ok = (w.get("Head", 0) < 0.3 and wsum(w, HANDS) < 0.1
+              and gown_neckline(lm, c) - 0.07 < c.z < jewel_neckline(lm, c)
+              and w.get("LeftLowerArm", 0) + w.get("RightLowerArm", 0) < 0.1)
+        keep.append(ok)
+    # Grown by two rings: the skin is coarse here, and a cut on its vertices leaves a ragged, gapped edge.
+    for _ in range(2):
+        grow = list(keep)
+        for e in body.data.edges:
+            a, b = e.vertices
+            if keep[a] or keep[b]:
+                grow[a] = grow[b] = True
+        keep = [g and W[i].get("Head", 0) < 0.5 for i, g in enumerate(grow)]
+    ch = region_copy(body, f"{n}_Chemisette", keep, n)
+    if ch.data.shape_keys:
+        ch.shape_key_clear()
+    smooth_offset(ch, CHEMISETTE_LIFT, 0.5, 6)
+    rim(ch, 0.002)
+    # The skin's own weights came with the copy: keep them, so the chemisette moves exactly as the neck and
+    # shoulders under it do (weights transferred by proximity let it ride up the neck as the head turns).
+    box_uv(ch, 0.2)
+    ch.data.materials.clear()
+    ch.data.materials.append(mat)
+    for p in ch.data.polygons:
+        p.use_smooth = True
+    limit_weights(ch)
+    skin(ch, rig)
+
+    # The skin under all of it goes (less the one ring hide_covered_skin keeps at the edge), or it shows through
+    # where the arm lifts the shoulder.
+    hide_covered_skin(info, [keep])
+    info["collar_lift"] = CHEMISETTE_LIFT + 0.001
+    return ch
+
+
 def build_gown(info, spec):
     body, rig = info["body"], info["rig"]
     lm = body_landmarks(info)
@@ -1568,5 +1624,6 @@ def build_gown(info, spec):
         return co.z > 0.02
 
     hide_covered_skin(info, [body_flags(info, covered)])
-    info.update(bodice=bd, skirt=sk, shoes=shoes, cape=cape)
+    chem = build_chemisette(info, spec, mats["gown"], lm) if G.get("neck") == "jewel" else None
+    info.update(bodice=bd, skirt=sk, shoes=shoes, cape=cape, chemisette=chem)
     return info

@@ -5,6 +5,7 @@ build_npc.py does:
 
 What it redoes, each from the same code a full build runs:
     the short back and sides below the main hair (char_hair.build_hair_taper), when spec.HAIR has a "taper"
+    a gown's chemisette up to a jewel neckline (char_outfit.build_chemisette), when the gown has neck="jewel"
     the idles and acting clips (char_anim.bake_npc_clips), from the spec's POSE and ACTING
 
 For when the MakeHuman data a full rebuild needs is not at hand. The face rig is already in the saved build, so
@@ -46,6 +47,18 @@ def refit_pass(npc_id):
     rig_landmarks(info)
     if spec.HAIR.get("taper"):
         build_hair_taper(info, spec)
+    G = spec.OUTFIT.get("gown", {})
+    if G.get("neck") == "jewel" and not bpy.data.objects.get(f"{name}_Chemisette"):
+        build_chemisette(info, spec, bpy.data.materials[f"{name}_Gown"])
+        pearls = bpy.data.objects.get(f"{name}_Pearls")
+        if pearls:
+            # The strands were laid on the skin: stand them out over the chemisette, round the neck's axis.
+            cy = sum(v.co.y for v in pearls.data.vertices) / len(pearls.data.vertices)
+            for v in pearls.data.vertices:
+                d = Vector((v.co.x, v.co.y - cy, 0.0))
+                if d.length > 1e-6:
+                    v.co += d.normalized() * info["collar_lift"]
+            pearls.data.update()
     actions = bake_npc_clips(rig, info, spec)
     push_tracks_npc(rig, actions)
     objs = [rig] + [o for o in collection(name).objects if o.type == "MESH"]

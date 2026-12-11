@@ -88,7 +88,8 @@ HAIR = dict(
 
 OUTFIT = dict(
     kind="gown",
-    gown=dict(col="1B5C62", cloth="silk", rough=0.32, sleeve_t=0.55, hem_z=0.05),
+    # A jewel neckline: a chemisette of the same silk fills the boat neck to the base of the neck.
+    gown=dict(col="1B5C62", cloth="silk", rough=0.32, sleeve_t=0.55, hem_z=0.05, neck="jewel"),
     cape=dict(col="E9DFC9", cloth="flannel", rough=0.9),
     shoes=dict(col="1B5C62", rough=0.3),
 )
