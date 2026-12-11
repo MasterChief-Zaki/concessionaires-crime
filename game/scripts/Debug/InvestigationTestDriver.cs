@@ -125,6 +125,7 @@ public partial class InvestigationTestDriver : Node
 
         await Seconds(2.0);
         await Shot("start");
+        await PauseAndResume();
 
         var first = true;
         foreach (var slotId in _scene.Props.Keys.OrderBy(k => k, StringComparer.Ordinal))
@@ -185,7 +186,31 @@ public partial class InvestigationTestDriver : Node
         await Shot($"{slotId}_solved");
         await KeyPresses.Send(this, "esc");
         await WaitFor(() => !_scene.PanelOpen, 5, $"Esc did not put {slotId} down");
+        Require(_scene.Pause is null && !GetTree().Paused, $"the Esc that put {slotId} down also put the pause card up");
         GD.Print($"[test-drive] solved {slotId}");
+    }
+
+    /// <summary>Esc with no panel open puts the pause card up; Esc puts it down, and so does Enter on Resume.</summary>
+    private async Task PauseAndResume()
+    {
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => _scene.Pause is not null && GetTree().Paused, 5, "Esc did not put the pause card up");
+        Require(!_scene.Player.InputEnabled, "the investigator still walks under the pause card");
+        Require(Input.MouseMode == Input.MouseModeEnum.Visible, "the mouse is not free under the pause card");
+        await Seconds(0.8);
+        Require(FocusName() == "ResumeButton", $"Resume does not have focus on the pause card (focus: {FocusName()})");
+        await Shot("pause");
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => _scene.Pause is null && !GetTree().Paused, 5, "Esc did not put the pause card down");
+        Require(_scene.Player.InputEnabled, "the investigator cannot walk after the pause card");
+        Require(Input.MouseMode == Input.MouseModeEnum.Captured, "the mouse was not taken back after the pause card");
+
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => _scene.Pause is not null, 5, "Esc did not put the pause card up again");
+        await Seconds(0.5);
+        await KeyPresses.Send(this, "enter");
+        await WaitFor(() => _scene.Pause is null && !GetTree().Paused, 5, "Enter on Resume did not put the pause card down");
+        GD.Print("[test-drive] the pause card went up and down");
     }
 
     private async Task TalkTo(string npcId)
@@ -219,6 +244,7 @@ public partial class InvestigationTestDriver : Node
         await Shot($"talk_{npcId}_answered");
         await KeyPresses.Send(this, "esc");
         await WaitFor(() => !_scene.PanelOpen, 5, $"Esc did not leave {npcId}");
+        Require(_scene.Pause is null && !GetTree().Paused, $"the Esc that left {npcId} also put the pause card up");
     }
 
     private async Task Accuse(string killer, bool tutorial)

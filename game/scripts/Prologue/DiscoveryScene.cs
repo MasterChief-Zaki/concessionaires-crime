@@ -91,8 +91,14 @@ public partial class DiscoveryScene : Node3D
     /// <summary>The card on screen at the end (the three dead, the sealed house), if any.</summary>
     public PrologueEndCard? Card { get; private set; }
 
+    /// <summary>The pause card, while it is up.</summary>
+    public PauseCard? Pause { get; private set; }
+
     /// <summary>The hand-off card, once it is up.</summary>
     public CaseWaitCard? WaitCard { get; private set; }
+
+    /// <summary>Whether Esc may pause: only at the door, while she has the walk; never in the cut-scene or the cards.</summary>
+    private bool CanPause => _phase == Phase.Door && Pause is null && Player.InputEnabled && !SceneFader.Instance.IsBusy;
 
     /// <summary>Raised when the stumble starts, and when the screen cuts to black.</summary>
     public event Action<string>? Beat;
@@ -182,6 +188,36 @@ public partial class DiscoveryScene : Node3D
                 ShowCaseFailure();
             }
         }
+    }
+
+    /// <summary>Esc (or the pad's Start) while she has the walk puts the pause card up.</summary>
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (PauseCard.IsRequest(@event) && CanPause)
+        {
+            GetViewport().SetInputAsHandled();
+            OpenPause();
+        }
+    }
+
+    /// <summary>Puts the pause card up: the scene stops, she stands still and the mouse is free, until Resume.</summary>
+    public void OpenPause()
+    {
+        if (!CanPause)
+        {
+            return;
+        }
+
+        var walking = Player.InputEnabled;
+        Player.InputEnabled = false;
+        Pause = new PauseCard();
+        Pause.Resumed += () =>
+        {
+            Pause = null;
+            Player.InputEnabled = walking;
+            Input.MouseMode = Input.MouseModeEnum.Captured;
+        };
+        _hud.AddChild(Pause);
     }
 
     /// <summary>A glass coupe of champagne, built to sit on the tray: a foot, a stem, a shallow round bowl and the wine in it.</summary>

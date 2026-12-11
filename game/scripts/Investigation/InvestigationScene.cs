@@ -56,6 +56,7 @@ public partial class InvestigationScene : Node3D
     private AccusationPanel _accuse = null!;
     private Control _boardHint = null!;
     private CaseTemplate? _template;
+    private PauseCard? _pause;
 
     public static InvestigationScene? Current { get; private set; }
 
@@ -79,6 +80,9 @@ public partial class InvestigationScene : Node3D
 
     /// <summary>Whether a panel is up, with the walker paused under it.</summary>
     public bool PanelOpen => _puzzle.OpenSlot is not null || _talk.OpenNpc is not null || _board.IsOpen || _accuse.IsOpen;
+
+    /// <summary>The pause card, while it is up.</summary>
+    public PauseCard? Pause => _pause;
 
     /// <summary>The error card, when the case could not be opened.</summary>
     public CaseWaitCard? FailureCard { get; private set; }
@@ -138,16 +142,47 @@ public partial class InvestigationScene : Node3D
 
     public override void _Process(double delta) => Session?.Update(delta);
 
-    /// <summary>Tab (or the pad's Back) puts the evidence board up, unless another panel is open.</summary>
+    /// <summary>
+    /// Tab (or the pad's Back) puts the evidence board up, and Esc (or the pad's Start) the pause card, unless a
+    /// panel is open: a panel takes its own Esc, to put itself down, before this sees it.
+    /// </summary>
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (Session is null || PanelOpen || _pause is not null || SceneFader.Instance.IsBusy)
+        {
+            return;
+        }
+
         var tab = @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Tab }
             || @event is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Back };
-        if (tab && Session is not null && !PanelOpen && !SceneFader.Instance.IsBusy)
+        if (tab)
         {
             GetViewport().SetInputAsHandled();
             OpenBoard();
         }
+        else if (PauseCard.IsRequest(@event))
+        {
+            GetViewport().SetInputAsHandled();
+            OpenPause();
+        }
+    }
+
+    /// <summary>Puts the pause card up, as Esc does when no panel is open: the house stops, and the mouse is free.</summary>
+    public void OpenPause()
+    {
+        if (Session is null || PanelOpen || _pause is not null)
+        {
+            return;
+        }
+
+        SetPanelOpen(true);
+        _pause = new PauseCard();
+        _pause.Resumed += () =>
+        {
+            _pause = null;
+            SetPanelOpen(false);
+        };
+        _hud.AddChild(_pause);
     }
 
     private static string ReadText(string path)
