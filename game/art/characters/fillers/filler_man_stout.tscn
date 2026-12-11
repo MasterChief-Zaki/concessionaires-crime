@@ -1,0 +1,145 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/characters/fillers/filler_man_stout.glb" id="1_model"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerstout_bib.tres" id="2_fillerstout_bib"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerstout_buttons.tres" id="3_fillerstout_buttons"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerstout_cornea.tres" id="4_fillerstout_cornea"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerstout_eyes.tres" id="5_fillerstout_eyes"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerstout_facing_tint.tres" id="6_fillerstout_facing_tint"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerstout_frames.tres" id="7_fillerstout_frames"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerstout_jacket_tint.tres" id="8_fillerstout_jacket_tint"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerstout_lashes.tres" id="9_fillerstout_lashes"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerstout_mouthinside.tres" id="10_fillerstout_mouthinside"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerstout_neckwear.tres" id="11_fillerstout_neckwear"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerstout_scalp.tres" id="12_fillerstout_scalp"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerstout_shirt.tres" id="13_fillerstout_shirt"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerstout_shoes.tres" id="14_fillerstout_shoes"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerstout_trousers.tres" id="15_fillerstout_trousers"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerstout_waist.tres" id="16_fillerstout_waist"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/fillerstout_yassin_skin.tres" id="17_fillerstout_yassin_skin"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/filler_tarboushfelt.tres" id="18_filler_tarboushfelt"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/filler_tarboushtassel.tres" id="19_filler_tarboushtassel"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/guest_dark_hair.tres" id="20_guest_dark_hair"]
+[ext_resource type="Material" path="res://art/characters/fillers/materials/guest_dark_haircap.tres" id="21_guest_dark_haircap"]
+
+[node name="FillerStout" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="AnimationPlayer" parent="Model"]
+autoplay = &"Idle_Stand"
+
+[node name="FillerStout_Bib" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("2_fillerstout_bib")
+
+[node name="FillerStout_BowTie" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("11_fillerstout_neckwear")
+
+[node name="FillerStout_Cuffs" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("13_fillerstout_shirt")
+
+[node name="FillerStout_Cummerbund" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("16_fillerstout_waist")
+
+[node name="FillerStout_Eyes" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("5_fillerstout_eyes")
+surface_material_override/1 = ExtResource("4_fillerstout_cornea")
+
+[node name="FillerStout_HairCap_fringe" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("21_guest_dark_haircap")
+visible = false
+
+[node name="FillerStout_HairCap_receding" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("21_guest_dark_haircap")
+visible = false
+
+[node name="FillerStout_HairCap_slick" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("21_guest_dark_haircap")
+
+[node name="FillerStout_Hair_fringe" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("20_guest_dark_hair")
+visible = false
+
+[node name="FillerStout_Hair_receding" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("20_guest_dark_hair")
+visible = false
+
+[node name="FillerStout_Hair_slick" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("20_guest_dark_hair")
+
+[node name="FillerStout_Hair_slickTrim" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("20_guest_dark_hair")
+visible = false
+
+[node name="FillerStout_Jacket" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("8_fillerstout_jacket_tint")
+
+[node name="FillerStout_JacketButtons" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("3_fillerstout_buttons")
+
+[node name="FillerStout_Lapels" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("8_fillerstout_jacket_tint")
+
+[node name="FillerStout_Lashes" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("9_fillerstout_lashes")
+cast_shadow = 0
+
+[node name="FillerStout_Moustache_clipped" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("20_guest_dark_hair")
+visible = false
+
+[node name="FillerStout_Moustache_full" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("20_guest_dark_hair")
+visible = false
+
+[node name="FillerStout_Moustache_pencil" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("20_guest_dark_hair")
+visible = false
+
+[node name="FillerStout_Pockets" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("8_fillerstout_jacket_tint")
+
+[node name="FillerStout_Scalp_fringe" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("12_fillerstout_scalp")
+visible = false
+
+[node name="FillerStout_Scalp_receding" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("12_fillerstout_scalp")
+visible = false
+
+[node name="FillerStout_Scalp_slick" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("12_fillerstout_scalp")
+
+[node name="FillerStout_Shirt" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("13_fillerstout_shirt")
+
+[node name="FillerStout_ShirtCollar" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("13_fillerstout_shirt")
+
+[node name="FillerStout_Shoes" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("14_fillerstout_shoes")
+
+[node name="FillerStout_Skin" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("17_fillerstout_yassin_skin")
+surface_material_override/1 = ExtResource("10_fillerstout_mouthinside")
+
+[node name="FillerStout_Spectacles" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("7_fillerstout_frames")
+visible = false
+
+[node name="FillerStout_Stripes" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("6_fillerstout_facing_tint")
+
+[node name="FillerStout_Studs" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("3_fillerstout_buttons")
+
+[node name="FillerStout_Tarboush" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("18_filler_tarboushfelt")
+surface_material_override/1 = ExtResource("19_filler_tarboushtassel")
+visible = false
+
+[node name="FillerStout_Trousers" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("15_fillerstout_trousers")
+
+[editable path="Model"]

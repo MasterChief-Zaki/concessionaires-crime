@@ -1,0 +1,29 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/characters/yassin/yassin_yassin_skin_diff.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/yassin/yassin_yassin_skin_nor.jpg" id="2_normal"]
+[ext_resource type="Texture2D" path="res://art/characters/yassin/yassin_yassin_skin_rough.png" id="3_rough"]
+[ext_resource type="Texture2D" path="res://art/characters/common/skin_detail_alb.png" id="4_detail_alb"]
+[ext_resource type="Texture2D" path="res://art/characters/common/skin_detail_nor.png" id="5_detail_nor"]
+
+[resource]
+resource_name = "FillerTall_Yassin_Skin_T3"
+albedo_color = Color(0.94, 0.81, 0.67, 1)
+albedo_texture = ExtResource("1_albedo")
+roughness = 0.92
+roughness_texture = ExtResource("3_rough")
+roughness_texture_channel = 1
+metallic_specular = 0.45
+subsurf_scatter_enabled = true
+subsurf_scatter_strength = 0.32
+subsurf_scatter_skin_mode = true
+normal_enabled = true
+normal_scale = 0.35
+normal_texture = ExtResource("2_normal")
+detail_enabled = true
+detail_blend_mode = 3
+detail_uv_layer = 1
+detail_albedo = ExtResource("4_detail_alb")
+detail_normal = ExtResource("5_detail_nor")
+uv2_scale = Vector3(34, 34, 1)
+texture_filter = 5

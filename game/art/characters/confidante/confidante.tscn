@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/characters/confidante/confidante.glb" id="1_model"]
+[ext_resource type="Material" path="res://art/characters/confidante/materials/confidante_cape_own.tres" id="2_confidante_cape_own"]
+[ext_resource type="Material" path="res://art/characters/confidante/materials/confidante_cornea.tres" id="3_confidante_cornea"]
+[ext_resource type="Material" path="res://art/characters/confidante/materials/confidante_eyes.tres" id="4_confidante_eyes"]
+[ext_resource type="Material" path="res://art/characters/confidante/materials/confidante_gold.tres" id="5_confidante_gold"]
+[ext_resource type="Material" path="res://art/characters/confidante/materials/confidante_gown_own.tres" id="6_confidante_gown_own"]
+[ext_resource type="Material" path="res://art/characters/confidante/materials/confidante_hair.tres" id="7_confidante_hair"]
+[ext_resource type="Material" path="res://art/characters/confidante/materials/confidante_haircap.tres" id="8_confidante_haircap"]
+[ext_resource type="Material" path="res://art/characters/confidante/materials/confidante_lashes.tres" id="9_confidante_lashes"]
+[ext_resource type="Material" path="res://art/characters/confidante/materials/confidante_mouthinside.tres" id="10_confidante_mouthinside"]
+[ext_resource type="Material" path="res://art/characters/confidante/materials/confidante_scalp.tres" id="11_confidante_scalp"]
+[ext_resource type="Material" path="res://art/characters/confidante/materials/confidante_shoes.tres" id="12_confidante_shoes"]
+[ext_resource type="Material" path="res://art/characters/confidante/materials/confidante_skin.tres" id="13_confidante_skin"]
+[ext_resource type="Material" path="res://art/characters/confidante/materials/confidante_stone0.tres" id="14_confidante_stone0"]
+
+[node name="Confidante" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="AnimationPlayer" parent="Model"]
+autoplay = &"Idle_Stand"
+
+[node name="Confidante_Bodice" parent="Model/Confidante/Skeleton3D"]
+surface_material_override/0 = ExtResource("6_confidante_gown_own")
+
+[node name="Confidante_Cape" parent="Model/Confidante/Skeleton3D"]
+surface_material_override/0 = ExtResource("2_confidante_cape_own")
+
+[node name="Confidante_Chemisette" parent="Model/Confidante/Skeleton3D"]
+surface_material_override/0 = ExtResource("6_confidante_gown_own")
+
+[node name="Confidante_Eyes" parent="Model/Confidante/Skeleton3D"]
+surface_material_override/0 = ExtResource("4_confidante_eyes")
+surface_material_override/1 = ExtResource("3_confidante_cornea")
+
+[node name="Confidante_Hair" parent="Model/Confidante/Skeleton3D"]
+surface_material_override/0 = ExtResource("7_confidante_hair")
+
+[node name="Confidante_HairCap" parent="Model/Confidante/Skeleton3D"]
+surface_material_override/0 = ExtResource("8_confidante_haircap")
+
+[node name="Confidante_Lashes" parent="Model/Confidante/Skeleton3D"]
+surface_material_override/0 = ExtResource("9_confidante_lashes")
+cast_shadow = 0
+
+[node name="Confidante_Rings" parent="Model/Confidante/Skeleton3D"]
+surface_material_override/0 = ExtResource("5_confidante_gold")
+surface_material_override/1 = ExtResource("14_confidante_stone0")
+
+[node name="Confidante_Scalp" parent="Model/Confidante/Skeleton3D"]
+surface_material_override/0 = ExtResource("11_confidante_scalp")
+
+[node name="Confidante_Shoes" parent="Model/Confidante/Skeleton3D"]
+surface_material_override/0 = ExtResource("12_confidante_shoes")
+
+[node name="Confidante_Skin" parent="Model/Confidante/Skeleton3D"]
+surface_material_override/0 = ExtResource("13_confidante_skin")
+surface_material_override/1 = ExtResource("10_confidante_mouthinside")
+
+[node name="Confidante_Skirt" parent="Model/Confidante/Skeleton3D"]
+surface_material_override/0 = ExtResource("6_confidante_gown_own")
+
+[editable path="Model"]

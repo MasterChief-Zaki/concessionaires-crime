@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/characters/elegant_lady/elegant_lady.glb" id="1_model"]
+[ext_resource type="Material" path="res://art/characters/elegant_lady/materials/elegantlady_cornea.tres" id="2_elegantlady_cornea"]
+[ext_resource type="Material" path="res://art/characters/elegant_lady/materials/elegantlady_eyes.tres" id="3_elegantlady_eyes"]
+[ext_resource type="Material" path="res://art/characters/elegant_lady/materials/elegantlady_gloves.tres" id="4_elegantlady_gloves"]
+[ext_resource type="Material" path="res://art/characters/elegant_lady/materials/elegantlady_gold.tres" id="5_elegantlady_gold"]
+[ext_resource type="Material" path="res://art/characters/elegant_lady/materials/elegantlady_gown_own.tres" id="6_elegantlady_gown_own"]
+[ext_resource type="Material" path="res://art/characters/elegant_lady/materials/elegantlady_hair.tres" id="7_elegantlady_hair"]
+[ext_resource type="Material" path="res://art/characters/elegant_lady/materials/elegantlady_haircap.tres" id="8_elegantlady_haircap"]
+[ext_resource type="Material" path="res://art/characters/elegant_lady/materials/elegantlady_lashes.tres" id="9_elegantlady_lashes"]
+[ext_resource type="Material" path="res://art/characters/elegant_lady/materials/elegantlady_mouthinside.tres" id="10_elegantlady_mouthinside"]
+[ext_resource type="Material" path="res://art/characters/elegant_lady/materials/elegantlady_scalp.tres" id="11_elegantlady_scalp"]
+[ext_resource type="Material" path="res://art/characters/elegant_lady/materials/elegantlady_shoes.tres" id="12_elegantlady_shoes"]
+[ext_resource type="Material" path="res://art/characters/elegant_lady/materials/elegantlady_skin.tres" id="13_elegantlady_skin"]
+[ext_resource type="Material" path="res://art/characters/elegant_lady/materials/elegantlady_stone0.tres" id="14_elegantlady_stone0"]
+
+[node name="ElegantLady" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="AnimationPlayer" parent="Model"]
+autoplay = &"Idle_Stand"
+
+[node name="ElegantLady_Bodice" parent="Model/ElegantLady/Skeleton3D"]
+surface_material_override/0 = ExtResource("6_elegantlady_gown_own")
+
+[node name="ElegantLady_Chemisette" parent="Model/ElegantLady/Skeleton3D"]
+surface_material_override/0 = ExtResource("6_elegantlady_gown_own")
+
+[node name="ElegantLady_Eyes" parent="Model/ElegantLady/Skeleton3D"]
+surface_material_override/0 = ExtResource("3_elegantlady_eyes")
+surface_material_override/1 = ExtResource("2_elegantlady_cornea")
+
+[node name="ElegantLady_Hair" parent="Model/ElegantLady/Skeleton3D"]
+surface_material_override/0 = ExtResource("7_elegantlady_hair")
+
+[node name="ElegantLady_HairCap" parent="Model/ElegantLady/Skeleton3D"]
+surface_material_override/0 = ExtResource("8_elegantlady_haircap")
+
+[node name="ElegantLady_Lashes" parent="Model/ElegantLady/Skeleton3D"]
+surface_material_override/0 = ExtResource("9_elegantlady_lashes")
+cast_shadow = 0
+
+[node name="ElegantLady_Rings" parent="Model/ElegantLady/Skeleton3D"]
+surface_material_override/0 = ExtResource("5_elegantlady_gold")
+surface_material_override/1 = ExtResource("14_elegantlady_stone0")
+
+[node name="ElegantLady_Scalp" parent="Model/ElegantLady/Skeleton3D"]
+surface_material_override/0 = ExtResource("11_elegantlady_scalp")
+
+[node name="ElegantLady_Shoes" parent="Model/ElegantLady/Skeleton3D"]
+surface_material_override/0 = ExtResource("12_elegantlady_shoes")
+
+[node name="ElegantLady_Skin" parent="Model/ElegantLady/Skeleton3D"]
+surface_material_override/0 = ExtResource("13_elegantlady_skin")
+surface_material_override/1 = ExtResource("10_elegantlady_mouthinside")
+surface_material_override/2 = ExtResource("4_elegantlady_gloves")
+
+[node name="ElegantLady_Skirt" parent="Model/ElegantLady/Skeleton3D"]
+surface_material_override/0 = ExtResource("6_elegantlady_gown_own")
+
+[editable path="Model"]

@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Confidante_MouthInside"
+roughness = 0.55
+metallic = 0.00
+albedo_color = Color(0.299, 0.176, 0.169, 1)
+texture_filter = 5
