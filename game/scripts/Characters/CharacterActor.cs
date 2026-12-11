@@ -264,6 +264,22 @@ public partial class CharacterActor : Node3D
 
     // ---------------------------------------------------------------- loading
 
+    /// <summary>Where a character's model scene lives.</summary>
+    public static string ScenePathFor(string characterId) => $"res://art/characters/{characterId}/{characterId}.tscn";
+
+    /// <summary>Every character model in the game, so a loader can read them ahead of the scene that places them.</summary>
+    public static IEnumerable<string> AllScenePaths()
+    {
+        foreach (var id in DirAccess.GetDirectoriesAt("res://art/characters"))
+        {
+            var path = ScenePathFor(id);
+            if (ResourceLoader.Exists(path))
+            {
+                yield return path;
+            }
+        }
+    }
+
     private bool LoadModel()
     {
         if (CharacterId.Length == 0)
@@ -272,7 +288,7 @@ public partial class CharacterActor : Node3D
             return false;
         }
 
-        var path = $"res://art/characters/{CharacterId}/{CharacterId}.tscn";
+        var path = ScenePathFor(CharacterId);
         if (!ResourceLoader.Exists(path) || ResourceLoader.Load<PackedScene>(path) is not { } scene)
         {
             GD.PushWarning($"[actor] {CharacterId}: no character scene at {path}.");

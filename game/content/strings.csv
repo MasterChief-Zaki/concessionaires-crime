@@ -92,6 +92,14 @@ ui.case.open_failed,The case could not be opened. Go back to the menu and try ag
 ui.pause.title,Paused,استراحة,Pause
 ui.pause.resume,Resume,كمّل,Reprendre
 ui.case.investigation,The investigation,التحقيق,L’enquête
+ui.loading.prologue,Prologue,المقدّمة,Prologue
+ui.loading.menu,Main menu,القائمة الرئيسية,Menu principal
+ui.loading.step.rooms,Setting out the rooms,بنرتّب الأوض,Mise en place des pièces
+ui.loading.step.curtain,Raising the curtain,بنرفع الستارة,Lever de rideau
+ui.loading.step.lamps,Lighting the lamps,بننوّر اللمض,On allume les lampes
+ui.loading.failed_title,This could not be opened,ماقدرناش نفتح ده,Impossible d’ouvrir ceci
+ui.loading.failed,Part of the game could not be loaded. Go back to the menu and try again.,جزء من اللعبة ماتحمّلش. ارجع للقائمة وجرّب تاني.,Une partie du jeu n’a pas pu être chargée. Revenez au menu et réessayez.
+ui.loading.failed_menu,The menu could not be loaded. The game will close.,القائمة ماتحمّلتش. اللعبة هتقفل.,Le menu n’a pas pu être chargé. Le jeu va se fermer.
 npc.agent_a.name,Gamal,جمال,Gamal
 npc.agent_b.name,Samir Dawoud,سمير داود,Samir Dawoud
 npc.static_s1.name,Dr Fouad Mansour,دكتور فؤاد منصور,Dr Fouad Mansour
