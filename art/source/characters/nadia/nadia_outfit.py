@@ -689,11 +689,12 @@ def hide_skin(body, hidden_flags):
 
 def leg_hidden(body, rig):
     """Legs are hidden under the skirt from just below the knee, feet under the shoes' soles: a knee raised in a
-    stride or on a stair otherwise came through the skirt and the apron."""
+    stride or on a stair otherwise came through the skirt and the apron. So is the small of the back below the
+    waist, which is the spine's more than the hips': it showed inside the waistband when she leant into a stair."""
     out = []
     for v in body.data.vertices:
-        legs = group_weight(body, v, ("LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg", "Hips"))
-        out.append(legs > 0.5 and LEG_HIDE_Z < v.co.z < WAIST_Z)
+        low = group_weight(body, v, ("LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg", "Hips", "Spine"))
+        out.append(low > 0.5 and LEG_HIDE_Z < v.co.z < WAIST_Z)
     return out
 
 
