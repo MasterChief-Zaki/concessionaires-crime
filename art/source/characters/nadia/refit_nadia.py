@@ -6,7 +6,8 @@ the way build_nadia.py does:
 What it redoes, each from the same code a full build runs:
     the structured bodice front (nadia_outfit.structure_bodice), the buttons riding on it
     the leg skin hidden under the skirt (nadia_outfit.leg_hidden)
-    the full-body clips (nadia_anim.bake_clips), for the skirt's follow
+    the full-body clips (nadia_anim.bake_clips), for the skirt's follow, and a check that no leg skin stands
+        outside the skirt in any frame of them (nadia_anim.skirt_clearance)
 
 The first-person arms and clips and the tray are unchanged and not re-exported. The repository's .blend is read,
 never written: set REFIT_BLEND_OUT to a path to keep the refitted scene.
@@ -40,6 +41,9 @@ def refit_nadia():
         bpy.data.actions.remove(a)
     actions = B["bake_clips"](rig, only=body_clips)
     B["push_tracks"](rig, actions)
+    clear = B["skirt_clearance"](rig, legs, bpy.data.objects["Nadia_Skirt"], bpy.data.objects["Nadia_Apron"], body_clips)
+    for clip, (faults, worst) in clear.items():
+        print(f"Nadia: {clip}: {faults} leg-frames with skin outside the skirt" + (f", up to {worst * 1000:.0f} mm" if faults else ""))
     body_objs = [rig] + [o for o in B["collection"]("Nadia").objects if o.type == "MESH"]
     B["report"](body_objs)
     B["export"](os.path.join(B["OUT_CHAR"], "nadia.glb"), body_objs)
