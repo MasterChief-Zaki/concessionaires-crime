@@ -140,11 +140,69 @@ public sealed class StaticLearningJudgeTests
     {
         var c = Case("b");
 
-        var verdict = await Judge.JudgeAccusationAsync(c, ["a", "b"], [], accused, explanation, null, c.Locale, CancellationToken.None);
+        var verdict = await Judge.JudgeAccusationAsync(c, ["a", "b"], [], ["b-1", "b-2"], accused, explanation, null, c.Locale, CancellationToken.None);
 
         Assert.Equal(killer, verdict.KillerCorrect);
         Assert.Equal(sound, verdict.ReasoningSound);
         Assert.Equal(!killer ? "en-wrong" : sound ? "en-solved" : "en-weak", verdict.Feedback);
+    }
+
+    [Theory]
+    [InlineData(new string[0], false)]
+    [InlineData(new[] { "b-1" }, false)]
+    [InlineData(new[] { "b-2" }, false)]
+    [InlineData(new[] { "b-1", "b-2" }, true)]
+    public async Task Accusation_counts_only_groups_whose_evidence_was_revealed(string[] revealed, bool sound)
+    {
+        var c = Case("b");
+
+        var verdict = await Judge.JudgeAccusationAsync(c, ["a", "b"], [], revealed, "b", "the moon and the harbour log", null, c.Locale, CancellationToken.None);
+
+        Assert.True(verdict.KillerCorrect);
+        Assert.Equal(sound, verdict.ReasoningSound);
+    }
+
+    [Fact]
+    public async Task Each_killer_is_judged_by_their_own_accusation_judge()
+    {
+        var c = Case("a");
+
+        var sound = await Judge.JudgeAccusationAsync(c, ["a", "b"], [], ["a-1", "a-2"], "a", "the wind and the sail", null, c.Locale, CancellationToken.None);
+        var weak = await Judge.JudgeAccusationAsync(c, ["a", "b"], [], ["a-1", "a-2"], "a", "the moon and the harbour log", null, c.Locale, CancellationToken.None);
+
+        Assert.True(sound.Solved);
+        Assert.Equal("en-a-solved", sound.Feedback);
+        Assert.False(weak.ReasoningSound);
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            Judge.JudgeAccusationAsync(Case("z"), ["a", "z"], [], [], "a", "anything at all", null, "en_GB", CancellationToken.None));
+    }
+
+    [Fact]
+    public void Validate_wants_one_accusation_per_killer_naming_that_killers_evidence()
+    {
+        var template = new CaseTemplate(
+            ["a", "b", "c"],
+            [],
+            [],
+            new Dictionary<string, IReadOnlyList<EvidencePiece>>
+            {
+                ["a"] = [new("a-1", "k", "a", null)],
+                ["b"] = [new("b-1", "k", "b", null), new("b-2", "k", "b", null)],
+            },
+            new Dictionary<string, string>(),
+            new Dictionary<string, string>());
+        var content = Content() with
+        {
+            Accusations = [.. Content().Accusations, Content().Accusations[1] with { Groups = [Group("free", ["free"])] }],
+        };
+
+        var problems = content.Validate([], ["a", "b", "c"], template);
+
+        Assert.Contains(problems, p => p.Contains("killer 'c' needs exactly one accusation judge, not 0", StringComparison.Ordinal));
+        Assert.Contains(problems, p => p.Contains("killer 'b' needs exactly one accusation judge, not 2", StringComparison.Ordinal));
+        Assert.Contains(problems, p => p.Contains("'a-2' is not evidence in the a run", StringComparison.Ordinal));
+        Assert.Contains(problems, p => p.Contains("group 'free': names no evidence", StringComparison.Ordinal));
+        Assert.Empty(Content().Validate([], ["a", "b"]));
     }
 
     [Fact]
@@ -184,18 +242,20 @@ public sealed class StaticLearningJudgeTests
                 "feedback": { "correct": { "en_GB": "c" }, "partial": { "en_GB": "p" }, "misconception": { "en_GB": "m" } },
                 "hints": [{ "en_GB": "1" }, { "en_GB": "2" }, { "en_GB": "3" }]
               }],
-              "accusation": {
+              "accusations": [{
                 "killerId": "b", "minGroups": 1,
-                "groups": [{ "id": "log", "required": false, "terms": { "en_GB": ["log"] } }],
+                "groups": [{ "id": "log", "required": false, "evidence": ["b-2"], "terms": { "en_GB": ["log"] } }],
                 "feedback": { "solved": { "en_GB": "s" }, "weakReasoning": { "en_GB": "w" }, "wrongSuspect": { "en_GB": "x" } }
-              }
+              }]
             }
             """;
 
         var content = StaticJudgeContent.Parse(json);
 
         Assert.True(Assert.Single(content.Slots).Groups[0].Required);
-        Assert.False(content.Accusation.Groups[0].Required);
+        Assert.False(content.AccusationFor("b")!.Groups[0].Required);
+        Assert.Equal(["b-2"], content.AccusationFor("b")!.Groups[0].Evidence);
+        Assert.Null(content.AccusationFor("a"));
         Assert.Throws<FormatException>(() => StaticJudgeContent.Parse("{\"slots\": []}"));
     }
 
@@ -230,9 +290,19 @@ public sealed class StaticLearningJudgeTests
                 new SlotFeedback(Text("correct"), Text("partial"), Text("misconception")),
                 [Text("h1"), Text("h2"), Text("h3")]),
         ],
-        new AccusationJudge(
-            "b",
-            2,
-            [Group("moon", ["moon"], ["قمر"], ["lune"]), Group("log", ["harbour log", "log"], ["سجل"], ["registre"])],
-            new AccusationFeedback(Text("solved"), Text("weak"), Text("wrong"))));
+        [
+            new AccusationJudge(
+                "a",
+                2,
+                [Group("wind", ["wind"], ["رياح"], ["vent"]) with { Evidence = ["a-1"] }, Group("sail", ["sail"], ["شراع"], ["voile"]) with { Evidence = ["a-2"] }],
+                new AccusationFeedback(Text("a-solved"), Text("a-weak"), Text("a-wrong"))),
+            new AccusationJudge(
+                "b",
+                2,
+                [
+                    Group("moon", ["moon"], ["قمر"], ["lune"]) with { Evidence = ["b-1"] },
+                    Group("log", ["harbour log", "log"], ["سجل"], ["registre"]) with { Evidence = ["b-2"] },
+                ],
+                new AccusationFeedback(Text("solved"), Text("weak"), Text("wrong"))),
+        ]);
 }

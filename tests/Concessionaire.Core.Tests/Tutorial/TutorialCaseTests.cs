@@ -221,7 +221,7 @@ public sealed class TutorialCaseTests : IDisposable
         Assert.Equal("tut.a.gamal.quarrel.cleared", Ask(session, "gamal", "tut.q.gamal.quarrel"));
         Assert.Contains(session.MenuFor("nawal"), q => q.Id == "gen.q.nawal");
 
-        var explanation = tutorial.JudgeContent.Accusation.Groups[0].Terms[locale][0] + " " + tutorial.JudgeContent.Accusation.Groups[1].Terms[locale][0];
+        var explanation = tutorial.JudgeContent.AccusationFor("samir")!.Groups[0].Terms[locale][0] + " " + tutorial.JudgeContent.AccusationFor("samir")!.Groups[1].Terms[locale][0];
         var accusation = await session.AccuseAsync("samir", explanation, CancellationToken.None);
 
         Assert.Equal(AccusationStatus.Judged, accusation.Status);
@@ -231,7 +231,7 @@ public sealed class TutorialCaseTests : IDisposable
         Assert.Equal(["samir-2", "samir-3", "samir-5", "samir-6"], debrief.KillerChain.Select(e => e.EvidenceId));
         Assert.Equal(tutorial.Case.Ideas.Select(i => i.Id), debrief.IdeasInFoundOrder.Select(i => i.Id));
         Assert.Empty(debrief.UnsolvedIdeaIds);
-        Assert.Equal(tutorial.JudgeContent.Accusation.Feedback.Solved[locale], debrief.Feedback);
+        Assert.Equal(tutorial.JudgeContent.AccusationFor("samir")!.Feedback.Solved[locale], debrief.Feedback);
         Assert.Equal(0, model.Calls);
     }
 
@@ -264,7 +264,7 @@ public sealed class TutorialCaseTests : IDisposable
         Assert.False(debrief.Solved);
         Assert.Equal("samir", debrief.KillerId);
         Assert.Equal("gamal", debrief.AccusedId);
-        Assert.Equal(tutorial.JudgeContent.Accusation.Feedback.WrongSuspect["en_GB"], debrief.Feedback);
+        Assert.Equal(tutorial.JudgeContent.AccusationFor("samir")!.Feedback.WrongSuspect["en_GB"], debrief.Feedback);
         Assert.Equal(4, debrief.KillerChain.Count);
         Assert.Equal(["game-loop"], debrief.IdeasInFoundOrder.Select(i => i.Id));
         Assert.Equal(5, debrief.UnsolvedIdeaIds.Count);
@@ -281,7 +281,7 @@ public sealed class TutorialCaseTests : IDisposable
         var accusation = await session.AccuseAsync("samir", "I just have a feeling about him.", CancellationToken.None);
 
         Assert.False(accusation.Debrief!.Solved);
-        Assert.Equal(tutorial.JudgeContent.Accusation.Feedback.WeakReasoning["en_GB"], accusation.Debrief.Feedback);
+        Assert.Equal(tutorial.JudgeContent.AccusationFor("samir")!.Feedback.WeakReasoning["en_GB"], accusation.Debrief.Feedback);
     }
 
     [Fact]

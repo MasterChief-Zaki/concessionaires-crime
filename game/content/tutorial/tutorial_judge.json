@@ -456,81 +456,89 @@
       ]
     }
   ],
-  "accusation": {
-    "killerId": "samir",
-    "minGroups": 2,
-    "groups": [
-      {
-        "id": "debt",
-        "required": false,
-        "terms": {
-          "en_GB": ["debt", "moneylender", "money", "owe", "creditor", "lease", "financ", "broke"],
-          "ar_EG": ["ديون", "مديون", "=دين", "الدين اللي", "مرابي", "فلوس", "مالي", "افلاس", "d2yon", "flous"],
-          "fr": ["dette", "usurier", "argent", "créancier", "=bail", "financ", "ruiné"]
+  "accusations": [
+    {
+      "killerId": "samir",
+      "minGroups": 2,
+      "groups": [
+        {
+          "id": "debt",
+          "required": false,
+          "evidence": ["samir-2"],
+          "terms": {
+            "en_GB": ["debt", "moneylender", "money", "owe", "creditor", "lease", "financ", "broke"],
+            "ar_EG": ["ديون", "مديون", "=دين", "الدين اللي", "مرابي", "فلوس", "مالي", "افلاس", "d2yon", "flous"],
+            "fr": ["dette", "usurier", "argent", "créancier", "=bail", "financ", "ruiné"]
+          }
+        },
+        {
+          "id": "earring",
+          "required": false,
+          "evidence": ["samir-3"],
+          "terms": {
+            "en_GB": ["earring", "velvet", "thread"],
+            "ar_EG": ["=حلق", "الحلق", "حلقها", "قرط", "قطيفه", "خيط"],
+            "fr": ["boucle d'oreille", "boucle", "velours", "=fil"]
+          }
+        },
+        {
+          "id": "cuff",
+          "required": false,
+          "evidence": ["samir-6"],
+          "terms": {
+            "en_GB": ["champagne", "cuff", "sleeve", "glass", "spilt", "spilled", "jacket"],
+            "ar_EG": ["شمبانيا", "الكم", "زجاج", "ازاز", "قزاز", "كاس", "جاكته", "الجاكت"],
+            "fr": ["champagne", "manchette", "poignet", "verre", "éclat", "veste"]
+          }
+        },
+        {
+          "id": "foreknowledge",
+          "required": false,
+          "evidence": ["samir-5"],
+          "terms": {
+            "en_GB": ["his card", "the card", "archive", "knew about", "knew of", "the meeting", "treasure", "under this house", "under the house", "in this house"],
+            "ar_EG": ["الكارت", "كارت", "ارشيف", "كان عارف", "الميعاد", "الاجتماع", "الكنز", "تحت البيت", "في البيت ده"],
+            "fr": ["carte", "archive", "savait", "rendez-vous", "trésor", "sous la maison", "sous cette maison", "dans cette maison"]
+          }
+        },
+        {
+          "id": "alibi",
+          "required": false,
+          "evidence": ["samir-6"],
+          "terms": {
+            "en_GB": ["=lie", "=lied", "=lies", "lying", "alibi", "never left", "claimed", "pretended"],
+            "ar_EG": ["كدب", "كذب", "ادعى", "حجه غياب", "ما سابش الصاله", "عمره ما ساب"],
+            "fr": ["menti", "mensonge", "alibi", "jamais quitté", "prétend"]
+          }
+        },
+        {
+          "id": "footprints",
+          "required": false,
+          "evidence": ["samir-4"],
+          "terms": {
+            "en_GB": ["footprint", "footstep", "came after", "arrived after", "after the tray"],
+            "ar_EG": ["اثار", "خطوات", "جه بعد", "وصل بعد"],
+            "fr": ["empreinte", "traces de pas", "arrivé après", "venu après"]
+          }
         }
-      },
-      {
-        "id": "earring",
-        "required": false,
-        "terms": {
-          "en_GB": ["earring", "velvet", "thread"],
-          "ar_EG": ["=حلق", "الحلق", "حلقها", "قرط", "قطيفه", "خيط"],
-          "fr": ["boucle d'oreille", "boucle", "velours", "=fil"]
+      ],
+      "feedback": {
+        "solved": {
+          "en_GB": "The pieces lock together like the brass works of a cabinet: a reason, foreknowledge, and the marks that put him at that door. The house can breathe again.",
+          "ar_EG": "الحتت ركبت في بعض زي تروس النحاس جوّه الصندوق: سبب، ومعرفة من قبلها، وعلامات بتحطّه قدّام الباب ده بالظبط. البيت يقدر ياخد نفسه تاني.",
+          "fr": "Les pièces s'emboîtent comme les rouages de laiton d'une machine : un mobile, une connaissance préalable, et les traces qui le placent devant cette porte. La maison peut respirer de nouveau."
+        },
+        "weakReasoning": {
+          "en_GB": "You have named the right person, but a name is not a case. A court would want the evidence joined link by link, and you left the links on the table.",
+          "ar_EG": "إنت سمّيت الشخص الصح، بس الاسم لوحده مش قضية. المحكمة عايزة الأدلة متوصّلة ببعض حلقة حلقة، وإنت سبت الحلقات على الترابيزة.",
+          "fr": "Vous avez nommé la bonne personne, mais un nom n'est pas une affaire. Un tribunal voudrait les preuves reliées maillon par maillon, et vous avez laissé les maillons sur la table."
+        },
+        "wrongSuspect": {
+          "en_GB": "The house goes quiet as the name is spoken. Somewhere in the hall, someone who has been holding their breath lets it out.",
+          "ar_EG": "البيت سكت لما الاسم اتقال. وفي حتة في الصالة، حد كان كاتم نفسه أخيرًا خرّجه.",
+          "fr": "La maison se tait quand le nom est prononcé. Quelque part dans le hall, quelqu'un qui retenait son souffle le relâche enfin."
         }
-      },
-      {
-        "id": "cuff",
-        "required": false,
-        "terms": {
-          "en_GB": ["champagne", "cuff", "sleeve", "glass", "spilt", "spilled", "jacket"],
-          "ar_EG": ["شمبانيا", "الكم", "زجاج", "ازاز", "قزاز", "كاس", "جاكته", "الجاكت"],
-          "fr": ["champagne", "manchette", "poignet", "verre", "éclat", "veste"]
-        }
-      },
-      {
-        "id": "foreknowledge",
-        "required": false,
-        "terms": {
-          "en_GB": ["his card", "the card", "archive", "knew about", "knew of", "the meeting", "treasure", "under this house", "under the house", "in this house"],
-          "ar_EG": ["الكارت", "كارت", "ارشيف", "كان عارف", "الميعاد", "الاجتماع", "الكنز", "تحت البيت", "في البيت ده"],
-          "fr": ["carte", "archive", "savait", "rendez-vous", "trésor", "sous la maison", "sous cette maison", "dans cette maison"]
-        }
-      },
-      {
-        "id": "alibi",
-        "required": false,
-        "terms": {
-          "en_GB": ["=lie", "=lied", "=lies", "lying", "alibi", "never left", "claimed", "pretended"],
-          "ar_EG": ["كدب", "كذب", "ادعى", "حجه غياب", "ما سابش الصاله", "عمره ما ساب"],
-          "fr": ["menti", "mensonge", "alibi", "jamais quitté", "prétend"]
-        }
-      },
-      {
-        "id": "footprints",
-        "required": false,
-        "terms": {
-          "en_GB": ["footprint", "footstep", "came after", "arrived after", "after the tray"],
-          "ar_EG": ["اثار", "خطوات", "جه بعد", "وصل بعد"],
-          "fr": ["empreinte", "traces de pas", "arrivé après", "venu après"]
-        }
-      }
-    ],
-    "feedback": {
-      "solved": {
-        "en_GB": "The pieces lock together like the brass works of a cabinet: a reason, foreknowledge, and the marks that put him at that door. The house can breathe again.",
-        "ar_EG": "الحتت ركبت في بعض زي تروس النحاس جوّه الصندوق: سبب، ومعرفة من قبلها، وعلامات بتحطّه قدّام الباب ده بالظبط. البيت يقدر ياخد نفسه تاني.",
-        "fr": "Les pièces s'emboîtent comme les rouages de laiton d'une machine : un mobile, une connaissance préalable, et les traces qui le placent devant cette porte. La maison peut respirer de nouveau."
-      },
-      "weakReasoning": {
-        "en_GB": "You have named the right person, but a name is not a case. A court would want the evidence joined link by link, and you left the links on the table.",
-        "ar_EG": "إنت سمّيت الشخص الصح، بس الاسم لوحده مش قضية. المحكمة عايزة الأدلة متوصّلة ببعض حلقة حلقة، وإنت سبت الحلقات على الترابيزة.",
-        "fr": "Vous avez nommé la bonne personne, mais un nom n'est pas une affaire. Un tribunal voudrait les preuves reliées maillon par maillon, et vous avez laissé les maillons sur la table."
-      },
-      "wrongSuspect": {
-        "en_GB": "The house goes quiet as the name is spoken. Somewhere in the hall, someone who has been holding their breath lets it out.",
-        "ar_EG": "البيت سكت لما الاسم اتقال. وفي حتة في الصالة، حد كان كاتم نفسه أخيرًا خرّجه.",
-        "fr": "La maison se tait quand le nom est prononcé. Quelque part dans le hall, quelqu'un qui retenait son souffle le relâche enfin."
       }
     }
-  }
+  ]
 }

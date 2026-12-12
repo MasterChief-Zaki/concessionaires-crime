@@ -540,6 +540,7 @@ public sealed class InvestigationSession : IDisposable
                     _case,
                     _template.Agents,
                     _evidence.Found.Select(e => e.Text).ToList(),
+                    _evidence.Found.Select(e => e.EvidenceId).ToList(),
                     accusedId,
                     explanation,
                     names,

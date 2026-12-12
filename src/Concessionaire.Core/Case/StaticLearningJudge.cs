@@ -64,6 +64,7 @@ public sealed class StaticLearningJudge : ILearningJudge
         GeneratedCase c,
         IReadOnlyCollection<string> suspectIds,
         IReadOnlyList<string> revealedEvidenceText,
+        IReadOnlyCollection<string> revealedEvidenceIds,
         string accusedId,
         string explanation,
         IReadOnlyDictionary<string, string>? displayNames,
@@ -73,6 +74,7 @@ public sealed class StaticLearningJudge : ILearningJudge
         ArgumentNullException.ThrowIfNull(c);
         ArgumentNullException.ThrowIfNull(suspectIds);
         ArgumentNullException.ThrowIfNull(revealedEvidenceText);
+        ArgumentNullException.ThrowIfNull(revealedEvidenceIds);
         ArgumentException.ThrowIfNullOrWhiteSpace(accusedId);
         if (!suspectIds.Contains(accusedId, StringComparer.Ordinal))
         {
@@ -81,15 +83,13 @@ public sealed class StaticLearningJudge : ILearningJudge
 
         ThrowIfRejected(explanation, nameof(explanation));
         ct.ThrowIfCancellationRequested();
-        var accusation = _content.Accusation;
-        if (accusation.KillerId != c.KillerId)
-        {
-            throw new InvalidOperationException($"The judge was written for killer '{accusation.KillerId}', not '{c.KillerId}'.");
-        }
+        var accusation = _content.AccusationFor(c.KillerId)
+            ?? throw new InvalidOperationException($"The judge has no accusation judge for killer '{c.KillerId}'.");
 
+        // Only what the player has found may carry the case: a group about a clue still hidden earns nothing.
         var killerCorrect = string.Equals(accusedId, c.KillerId, StringComparison.Ordinal);
         var normalised = AnswerText.Normalise(explanation);
-        var hits = accusation.Groups.Count(g => g.IsHitBy(normalised));
+        var hits = accusation.Counting(revealedEvidenceIds).Count(g => g.IsHitBy(normalised));
         var sound = killerCorrect && hits >= accusation.MinGroups;
         var feedback = !killerCorrect ? accusation.Feedback.WrongSuspect
             : sound ? accusation.Feedback.Solved
