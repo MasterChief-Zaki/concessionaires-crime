@@ -57,9 +57,9 @@
       ],
       "feedback": {
         "correct": {
-          "en_GB": "Notice, decide, show, and round again: that is how the machine stays alive. The lock gives with a click.",
-          "ar_EG": "تلاحظ، تقرر، تعرض، وتلف تاني: كده الماكينة بتفضل صاحية. والقفل بيتفتح بتكّة.",
-          "fr": "Remarquer, décider, montrer, et recommencer : c'est ainsi que la machine reste en vie. La serrure cède avec un déclic."
+          "en_GB": "Notice, decide, show, and round again: that is how the machine stays alive. A new piece of evidence joins your board.",
+          "ar_EG": "تلاحظ، تقرر، تعرض، وتلف تاني: كده الماكينة بتفضل صاحية. ودليل جديد اتضاف للوحة الأدلة.",
+          "fr": "Remarquer, décider, montrer, et recommencer : c'est ainsi que la machine reste en vie. Une nouvelle pièce rejoint votre tableau des indices."
         },
         "partial": {
           "en_GB": "You have part of the machine, but not all of it. Something in the cycle is still missing from your account.",
@@ -131,9 +131,9 @@
       ],
       "feedback": {
         "correct": {
-          "en_GB": "A player who is answered plays on. The lock answers you in turn.",
-          "ar_EG": "اللاعب اللي بيلاقي رد بيكمّل لعب. والقفل رد عليك هو كمان.",
-          "fr": "Un joueur à qui l'on répond continue de jouer. La serrure vous répond à son tour."
+          "en_GB": "A player who is answered plays on. The house answers you in turn, with a new piece of evidence.",
+          "ar_EG": "اللاعب اللي بيلاقي رد بيكمّل لعب. والبيت رد عليك هو كمان، بدليل جديد.",
+          "fr": "Un joueur à qui l'on répond continue de jouer. La maison vous répond à son tour, avec une nouvelle pièce du dossier."
         },
         "partial": {
           "en_GB": "The order is nearly there, but you have not said what the silence did to the player, or why.",
@@ -221,9 +221,9 @@
       ],
       "feedback": {
         "correct": {
-          "en_GB": "Action, goal, rule: each holds the other two up, like the legs of a stool. The drawer slides open.",
-          "ar_EG": "الفعل والهدف والقاعدة: كل واحد شايل التانيين زي رجلين الكرسي. والدُرج بيتفتح.",
-          "fr": "L'action, le but, la règle : chacun tient les deux autres debout, comme les pieds d'un tabouret. Le tiroir s'ouvre."
+          "en_GB": "Action, goal, rule: each holds the other two up, like the legs of a stool. Another piece of evidence comes to light.",
+          "ar_EG": "الفعل والهدف والقاعدة: كل واحد شايل التانيين زي رجلين الكرسي. ودليل تاني ظهر.",
+          "fr": "L'action, le but, la règle : chacun tient les deux autres debout, comme les pieds d'un tabouret. Une autre pièce du dossier apparaît."
         },
         "partial": {
           "en_GB": "Your pairs are sound, but you have not said what each part does for the others, or what went wrong when one was missing.",
@@ -294,9 +294,9 @@
       ],
       "feedback": {
         "correct": {
-          "en_GB": "No sign on the landing told you that; the light did. The panel swings back without a word.",
-          "ar_EG": "ولا لافتة على البسطة قالتلك ده؛ النور هو اللي قال. واللوح بيلفّ ويتفتح من غير ولا كلمة.",
-          "fr": "Aucun panneau du palier ne vous l'a dit ; c'est la lumière. Le panneau pivote sans un mot."
+          "en_GB": "No sign on the landing told you that; the light did. Another piece of evidence comes to light, without a word.",
+          "ar_EG": "ولا لافتة على البسطة قالتلك ده؛ النور هو اللي قال. ودليل تاني ظهر، من غير ولا كلمة.",
+          "fr": "Aucun panneau du palier ne vous l'a dit ; c'est la lumière. Une autre pièce du dossier apparaît, sans un mot."
         },
         "partial": {
           "en_GB": "You have found where he contradicts himself, or what guided the visitors, but not both, and not what it teaches.",
@@ -367,9 +367,9 @@
       ],
       "feedback": {
         "correct": {
-          "en_GB": "First a child's riddle, then one trick more, and one more. You climbed the booklet the way it was meant to be climbed. The bookcase gives.",
-          "ar_EG": "الأول فزّورة عيال، وبعدين حيلة زيادة، وكمان واحدة. طلعت الكتيّب زي ما المفروض يتطلع. والمكتبة بتتفتح.",
-          "fr": "D'abord une devinette d'enfant, puis une astuce de plus, et encore une. Vous avez gravi le livret comme il fallait le gravir. La bibliothèque cède."
+          "en_GB": "First a child's riddle, then one trick more, and one more. You climbed the booklet the way it was meant to be climbed. A new piece of evidence joins your board.",
+          "ar_EG": "الأول فزّورة عيال، وبعدين حيلة زيادة، وكمان واحدة. طلعت الكتيّب زي ما المفروض يتطلع. ودليل جديد اتضاف للوحة الأدلة.",
+          "fr": "D'abord une devinette d'enfant, puis une astuce de plus, et encore une. Vous avez gravi le livret comme il fallait le gravir. Une nouvelle pièce rejoint votre tableau des indices."
         },
         "partial": {
           "en_GB": "You have one side of it. Say why each failure failed, and what should change as the learner grows better.",
@@ -440,9 +440,9 @@
       ],
       "feedback": {
         "correct": {
-          "en_GB": "Watch, change, try again: the inventor never learnt it, but you have. Behind the panel something waits for you.",
-          "ar_EG": "تتفرج، تغيّر، تجرب تاني: المخترع عمره ما اتعلمها، بس إنت اتعلمتها. ورا اللوح فيه حاجة مستنياك.",
-          "fr": "Observer, modifier, essayer de nouveau : l'inventeur ne l'a jamais appris, mais vous, si. Derrière le panneau, quelque chose vous attend."
+          "en_GB": "Watch, change, try again: the inventor never learnt it, but you have. One more piece of evidence is yours.",
+          "ar_EG": "تتفرج، تغيّر، تجرب تاني: المخترع عمره ما اتعلمها، بس إنت اتعلمتها. ودليل كمان بقى معاك.",
+          "fr": "Observer, modifier, essayer de nouveau : l'inventeur ne l'a jamais appris, mais vous, si. Une pièce de plus du dossier est à vous."
         },
         "partial": {
           "en_GB": "You are close. Say what should have been done with what was seen, and what comes after that.",
