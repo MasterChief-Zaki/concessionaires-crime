@@ -4,7 +4,8 @@ the way build_nadia.py does:
     game/art/characters/nadia/nadia.glb
 
 What it redoes, each from the same code a full build runs:
-    the structured bodice front (nadia_outfit.structure_bodice), the buttons riding on it
+    the structured bodice front (nadia_outfit.structure_bodice), the buttons riding on it; done once, a dress
+        that carries its mark is left alone (it smooths further every time it is run)
     the leg skin hidden under the skirt (nadia_outfit.leg_hidden)
     the full-body clips (nadia_anim.bake_clips), for the skirt's follow, and a check that no leg skin stands
         outside the skirt in any frame of them (nadia_anim.skirt_clearance)
@@ -35,7 +36,8 @@ def refit_nadia():
     B["pose_clear"](rig)
     bpy.context.view_layer.update()
     dress = bpy.data.objects["Nadia_Dress"]
-    B["structure_bodice"](dress, [bpy.data.objects["Nadia_Buttons"]])
+    if not dress.data.get("bodice_structured"):
+        B["structure_bodice"](dress, [bpy.data.objects["Nadia_Buttons"]])
     legs = bpy.data.objects["Nadia_Legs"]
     B["hide_skin"](legs, B["leg_hidden"](legs, rig))
     names = ("Nadia_Hair", "Nadia_HairCap", "Nadia_Headband", "Nadia_Head")
