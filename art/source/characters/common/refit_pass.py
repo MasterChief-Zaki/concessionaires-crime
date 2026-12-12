@@ -6,6 +6,7 @@ build_npc.py does:
 What it redoes, each from the same code a full build runs:
     the short back and sides below the main hair (char_hair.build_hair_taper), when spec.HAIR has a "taper"
     a gown's chemisette up to a jewel neckline (char_outfit.build_chemisette), when the gown has neck="jewel"
+    the finishing pass over the clothes (char_polish.polish_npc)
     the idles and acting clips (char_anim.bake_npc_clips), from the spec's POSE and ACTING
 Each part is added once: a build that already has its taper or its chemisette keeps it, so the pass can be run
 again on its own output and gives the same meshes.
@@ -69,6 +70,7 @@ def refit_pass(npc_id):
                 if d.length > 1e-6:
                     v.co += d.normalized() * info["collar_lift"]
             pearls.data.update()
+    polish_npc(info, spec)
     actions = bake_npc_clips(rig, info, spec)
     push_tracks_npc(rig, actions)
     objs = [rig] + [o for o in collection(name).objects if o.type == "MESH"]

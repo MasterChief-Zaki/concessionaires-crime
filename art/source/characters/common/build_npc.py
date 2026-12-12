@@ -14,7 +14,7 @@ import sys
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _G = globals()
 for _name in ("char_base.py", "char_skin.py", "char_hair.py", "char_outfit.py", "char_props.py", "char_anim.py", "godot_export.py",
-              "char_face.py"):
+              "char_face.py", "char_polish.py"):
     _path = os.path.join(_HERE, _name)
     with open(_path, encoding="utf8") as _fh:
         exec(compile(_fh.read(), _path, "exec"), _G)
@@ -53,6 +53,7 @@ def build_character(npc_id):
     build_npc_face_materials(info, spec)
     build_npc_outfit(info, spec)
     build_props(info, spec)
+    polish_npc(info, spec)
     drop_covered_scalp(info)
     info["height"] = spec.HEIGHT
     add_face_rig(info)
