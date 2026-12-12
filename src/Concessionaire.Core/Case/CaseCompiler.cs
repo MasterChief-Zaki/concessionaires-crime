@@ -150,7 +150,9 @@ public static class CaseCompiler
         actors.UnionWith(t.Agents.Select(a => new ActorId(a)));
         actors.UnionWith(npcs.Select(n => n.Npc));
         var flags = t.Slots.Select(s => SolvedFlag(s.Id)).Append(KillerChainComplete).ToHashSet();
-        var clues = evidence.Select(e => EvidenceClue(e.Id)).ToHashSet();
+        // Every chain's clues, not only this run's: a menu may hold a line for each killer, shown only once that
+        // run's evidence is found, so it must validate whichever killer is drawn.
+        var clues = t.Evidence.Values.SelectMany(pieces => pieces).Concat(evidence).Select(e => EvidenceClue(e.Id)).ToHashSet();
         var codex = c.Ideas.Select(i => IdeaEntry(i.Id)).ToHashSet();
         var questions = npcs.SelectMany(n => n.Questions).Select(q => q.Id).ToHashSet(StringComparer.Ordinal);
         return new WorldCatalog(actors, null, null, clues, flags, codex, questions);

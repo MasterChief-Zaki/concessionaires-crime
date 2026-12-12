@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -138,7 +139,7 @@ public partial class CaseGenerationService : Node
         {
             LoadDebugCase(path);
         }
-        else if (OS.IsDebugBuild() && Array.IndexOf(OS.GetCmdlineUserArgs(), "--tutorial") >= 0)
+        else if (OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Any(a => a == "--tutorial" || a.StartsWith("--offline-case=", StringComparison.Ordinal)))
         {
             // Deferred, so a debug capture's --locale is applied first.
             Callable.From(LoadDebugTutorial).CallDeferred();
@@ -251,19 +252,23 @@ public partial class CaseGenerationService : Node
     }
 
     /// <summary>
-    /// Cancels any earlier job and makes the offline tutorial, in the current language, the case to play: it is
-    /// Ready at once and needs no model or network. Throws <see cref="CaseGenerationException"/> if the tutorial's
-    /// content does not hold together.
+    /// Cancels any earlier job and makes the offline case <paramref name="caseId"/> (the Game Development case when
+    /// null), in the current language, the case to play: it is Ready at once and needs no model or network. The killer
+    /// is drawn at random among the case's suspects unless <paramref name="killerId"/> names one (a test drive's
+    /// <c>--killer=</c>); the save keeps it. Throws <see cref="CaseGenerationException"/> if the case's content does
+    /// not hold together.
     /// </summary>
-    public void StartTutorial(string? investigatorName = null)
+    public void StartTutorial(string? caseId = null, string? investigatorName = null, string? killerId = null)
     {
-        var tutorial = TutorialCaseLoader.Load(SettingsService.Instance.CurrentLocale.Code, investigatorName);
+        var info = TutorialCaseLoader.Info(caseId ?? OfflineCaseIndex.DefaultId);
+        var killer = killerId ?? TutorialCaseLoader.ChooseKiller(info);
+        var tutorial = TutorialCaseLoader.Load(info.Id, killer, SettingsService.Instance.CurrentLocale.Code, investigatorName);
         Cancel(force: true);
         Memory.Clear();
         Replace(GenerationJob.Completed(tutorial.Case), null, debug: false);
         Tutorial = tutorial;
-        CaseFile = TutorialFile(tutorial);
-        GD.Print($"[cases] tutorial loaded ({tutorial.Case.Locale})");
+        CaseFile = TutorialCaseLoader.CaseFile(tutorial);
+        GD.Print($"[cases] offline case {info.Id} loaded ({tutorial.Case.Locale})");
     }
 
     /// <summary>
@@ -302,7 +307,7 @@ public partial class CaseGenerationService : Node
         Tutorial = tutorial;
         CaseFile = caseFile;
         HandedOff = true;
-        GD.Print($"[cases] resuming the tutorial ({tutorial.Case.Locale})");
+        GD.Print($"[cases] resuming the offline case {tutorial.Info.Id} ({tutorial.Case.Locale})");
     }
 
     /// <summary>Abandons the current case (the player left for the menu). A <c>--case=</c> debug case is kept.</summary>
@@ -433,23 +438,27 @@ public partial class CaseGenerationService : Node
         }
     }
 
-    /// <summary>TEST TOOL: <c>--tutorial</c>. Kept like a <c>--case=</c> case: arriving at the menu does not cancel it.</summary>
+    /// <summary>
+    /// TEST TOOL: <c>--tutorial</c> starts the Game Development case, <c>--offline-case=&lt;id&gt;</c> another;
+    /// <c>--killer=&lt;id&gt;</c> fixes the killer the run would draw. Kept like a <c>--case=</c> case: arriving at the
+    /// menu does not cancel it.
+    /// </summary>
     private void LoadDebugTutorial()
     {
+        var args = OS.GetCmdlineUserArgs();
+        string? Arg(string name) => args.FirstOrDefault(a => a.StartsWith(name, StringComparison.Ordinal)) is { } a ? a[name.Length..] : null;
         try
         {
-            StartTutorial();
+            StartTutorial(Arg("--offline-case="), killerId: Arg("--killer="));
             IsDebugCase = true;
         }
-        catch (Exception exception) when (exception is CaseGenerationException or InvalidOperationException or System.Text.Json.JsonException)
+        catch (Exception exception) when (exception is CaseGenerationException or InvalidOperationException or ArgumentException
+            or FormatException or System.Text.Json.JsonException)
         {
             var problems = exception is CaseGenerationException g ? " " + string.Join("; ", g.Problems) : string.Empty;
             GD.PushError($"[cases] --tutorial could not be loaded: {exception.Message}{problems}");
         }
     }
-
-    /// <summary>The tutorial's case file in its language, as a Godot path: what a Tutorial save points to.</summary>
-    private static string TutorialFile(TutorialCase tutorial) => TutorialCaseLoader.ContentRoot + TutorialCase.CasePath(tutorial.Case.Locale);
 
     /// <summary>
     /// TEST TOOL: a save must point to a Godot path, so a <c>--case=</c> file given as an OS path is copied, word for

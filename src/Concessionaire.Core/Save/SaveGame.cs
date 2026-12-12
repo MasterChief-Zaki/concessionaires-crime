@@ -11,7 +11,10 @@ public sealed record PlayerPlace(string RoomId, float X, float Y, float Z, float
 /// <summary>A piece of evidence pinned to the evidence board, at a position on the board.</summary>
 public sealed record BoardPin(string EvidenceId, float X, float Y);
 
-/// <summary>Which game a save continues. Each has its own file, so the Tutorial never overwrites the Campaign.</summary>
+/// <summary>
+/// Which game a save continues. The Campaign has one file; the Tutorial one per offline case, so no case overwrites
+/// another or the Campaign.
+/// </summary>
 public enum SaveMode
 {
     Campaign,
@@ -24,6 +27,9 @@ public enum SaveMode
 /// (<see cref="SaveJson.Sha256"/>), so an edited or missing case is caught on load. A Tutorial save is offline: no
 /// agent memory and no prologue lines. <see cref="PrologueOverheard"/> holds the prologue lines exactly as the prologue
 /// reported them, for the notebook; what the agents know is <see cref="InvestigationProgress.PrologueMemory"/>.
+/// A Tutorial save also names its offline case (<see cref="OfflineCaseId"/>) and the killer drawn for the run
+/// (<see cref="KillerId"/>), since the case file holds no killer of its own; both are null in a Campaign save, whose
+/// case file holds its killer.
 /// </summary>
 public sealed record SaveGame(
     int Version,
@@ -40,6 +46,12 @@ public sealed record SaveGame(
     IReadOnlyList<OverheardLine> PrologueOverheard,
     PlayerPlace Player)
 {
+    /// <summary>The offline case a Tutorial save continues (an id in the offline case index); null for the Campaign.</summary>
+    public string? OfflineCaseId { get; init; }
+
+    /// <summary>The killer drawn when the Tutorial run began; null for the Campaign.</summary>
+    public string? KillerId { get; init; }
+
     /// <summary>Whether <paramref name="path"/> is a Godot <c>user://</c> or <c>res://</c> path with no <c>..</c> segment.</summary>
     public static bool IsGodotPath(string? path) =>
         path is not null

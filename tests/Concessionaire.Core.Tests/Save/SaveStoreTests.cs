@@ -12,10 +12,10 @@ public sealed class SaveStoreTests : IDisposable
 
     public SaveStoreTests()
     {
-        _store = new SaveStore(_directory, SaveMode.Tutorial);
+        _store = new SaveStore(_directory, SaveMode.Tutorial, SaveSamples.OfflineCaseId);
     }
 
-    private string MainPath => Path.Combine(_directory, SaveStore.TutorialFileName);
+    private string MainPath => Path.Combine(_directory, SaveStore.FileNameFor(SaveMode.Tutorial, SaveSamples.OfflineCaseId));
 
     private string BackupPath => MainPath + ".bak";
 
@@ -95,8 +95,8 @@ public sealed class SaveStoreTests : IDisposable
         _store.Write(SaveSamples.TutorialGame(playSeconds: 10));
         _store.Write(SaveSamples.TutorialGame(playSeconds: 20));
         var text = File.ReadAllText(MainPath);
-        var envelopeVersion = text.IndexOf("\"version\": 1,", StringComparison.Ordinal);
-        File.WriteAllText(MainPath, text[..envelopeVersion] + "\"version\": 7," + text[(envelopeVersion + "\"version\": 1,".Length)..]);
+        var envelopeVersion = text.IndexOf("\"version\": 2,", StringComparison.Ordinal);
+        File.WriteAllText(MainPath, text[..envelopeVersion] + "\"version\": 7," + text[(envelopeVersion + "\"version\": 2,".Length)..]);
 
         var load = _store.Read(SaveSamples.ReadCase);
 
@@ -250,5 +250,52 @@ public sealed class SaveStoreTests : IDisposable
         File.Copy(Path.Combine(_directory, SaveStore.FileName), MainPath);
 
         Assert.Equal(SaveLoadStatus.Corrupt, _store.Read(SaveSamples.ReadCase).Status);
+    }
+
+    [Fact]
+    public void Each_offline_case_has_its_own_file()
+    {
+        var other = new SaveStore(_directory, SaveMode.Tutorial, "simple-machines");
+        _store.Write(SaveSamples.TutorialGame());
+
+        Assert.Equal("tutorial.game-development.save.json", Path.GetFileName(MainPath));
+        Assert.Equal(SaveLoadStatus.Missing, other.Read(SaveSamples.ReadCase).Status);
+        Assert.Null(other.Peek());
+        Assert.Throws<ArgumentException>(() => other.Write(SaveSamples.TutorialGame()));
+        other.Delete();
+        Assert.Equal(SaveLoadStatus.Ok, _store.Read(SaveSamples.ReadCase).Status);
+    }
+
+    [Fact]
+    public void A_save_of_another_offline_case_in_the_file_is_Corrupt()
+    {
+        _store.Write(SaveSamples.TutorialGame());
+        var other = new SaveStore(_directory, SaveMode.Tutorial, "simple-machines");
+        File.Copy(MainPath, Path.Combine(_directory, SaveStore.FileNameFor(SaveMode.Tutorial, "simple-machines")));
+
+        Assert.Equal(SaveLoadStatus.Corrupt, other.Read(SaveSamples.ReadCase).Status);
+    }
+
+    [Fact]
+    public void The_old_single_tutorial_file_is_read_as_the_game_development_save_until_it_writes_its_own()
+    {
+        _store.Write(SaveSamples.TutorialGame(playSeconds: 10));
+        var legacy = Path.Combine(_directory, SaveStore.LegacyTutorialFileName);
+        File.Move(MainPath, legacy);
+
+        Assert.Equal(10, _store.Read(SaveSamples.ReadCase).Game!.PlaySeconds);
+        Assert.Equal(SaveLoadStatus.Missing, new SaveStore(_directory, SaveMode.Tutorial, "simple-machines").Read(SaveSamples.ReadCase).Status);
+        _store.Write(SaveSamples.TutorialGame(playSeconds: 20));
+        Assert.False(File.Exists(legacy));
+        Assert.Equal(20, _store.Read(SaveSamples.ReadCase).Game!.PlaySeconds);
+    }
+
+    [Theory]
+    [InlineData(SaveMode.Tutorial, null)]
+    [InlineData(SaveMode.Tutorial, "../campaign")]
+    [InlineData(SaveMode.Campaign, "game-development")]
+    public void A_store_names_an_offline_case_only_for_the_tutorial(SaveMode mode, string? caseId)
+    {
+        Assert.Throws<ArgumentException>(() => new SaveStore(_directory, mode, caseId));
     }
 }

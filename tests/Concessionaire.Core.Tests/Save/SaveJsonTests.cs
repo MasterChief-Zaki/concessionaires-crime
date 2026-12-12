@@ -45,7 +45,9 @@ public sealed class SaveJsonTests
         var envelope = JsonNode.Parse(SaveJson.Serialize(SaveSamples.TutorialGame()))!.AsObject();
 
         Assert.Equal(SaveJson.Format, envelope["format"]!.GetValue<string>());
-        Assert.Equal(1, envelope["version"]!.GetValue<int>());
+        Assert.Equal(2, envelope["version"]!.GetValue<int>());
+        Assert.Equal("game-development", envelope["payload"]!["offlineCaseId"]!.GetValue<string>());
+        Assert.Equal("samir", envelope["payload"]!["killerId"]!.GetValue<string>());
         Assert.Equal(64, envelope["sha256"]!.GetValue<string>().Length);
         Assert.Equal("tutorial", envelope["payload"]!["mode"]!.GetValue<string>());
         var slots = envelope["payload"]!["progress"]!["slots"]!.AsArray();
@@ -137,7 +139,7 @@ public sealed class SaveJsonTests
     [Fact]
     public void Migrating_the_current_version_is_identity()
     {
-        var payload = JsonNode.Parse("""{"version": 1, "topic": "Tides"}""")!.AsObject();
+        var payload = JsonNode.Parse("""{"version": 2, "topic": "Tides"}""")!.AsObject();
 
         var migrated = SaveMigrations.Migrate(payload, SaveJson.CurrentVersion);
 
@@ -148,6 +150,60 @@ public sealed class SaveJsonTests
     public void There_is_one_migration_step_per_older_version()
     {
         Assert.Equal(SaveJson.CurrentVersion - 1, SaveMigrations.StepCount);
+    }
+
+    [Fact]
+    public void A_version_1_tutorial_save_continues_as_the_game_development_case_with_samir_the_killer()
+    {
+        var payload = JsonNode.Parse(JsonNode.Parse(SaveJson.Serialize(SaveSamples.TutorialGame()))!["payload"]!.ToJsonString())!.AsObject();
+        payload.Remove("offlineCaseId");
+        payload.Remove("killerId");
+
+        var load = SaveJson.Deserialize(Envelope(payload, 1));
+
+        Assert.Equal(SaveLoadStatus.Ok, load.Status);
+        Assert.Equal("game-development", load.Game!.OfflineCaseId);
+        Assert.Equal("samir", load.Game.KillerId);
+    }
+
+    [Fact]
+    public void A_version_1_campaign_save_names_no_offline_case()
+    {
+        var payload = JsonNode.Parse(JsonNode.Parse(SaveJson.Serialize(SaveSamples.CampaignGame()))!["payload"]!.ToJsonString())!.AsObject();
+        payload.Remove("offlineCaseId");
+        payload.Remove("killerId");
+
+        var load = SaveJson.Deserialize(Envelope(payload, 1));
+
+        Assert.Equal(SaveLoadStatus.Ok, load.Status);
+        Assert.Null(load.Game!.OfflineCaseId);
+        Assert.Null(load.Game.KillerId);
+    }
+
+    [Theory]
+    [InlineData(null, "samir")]
+    [InlineData("Game Development", "samir")]
+    [InlineData("game-development", null)]
+    public void A_tutorial_save_without_its_case_or_killer_is_Corrupt(string? caseId, string? killerId)
+    {
+        var payload = JsonNode.Parse(JsonNode.Parse(SaveJson.Serialize(SaveSamples.TutorialGame()))!["payload"]!.ToJsonString())!.AsObject();
+        payload["offlineCaseId"] = caseId;
+        payload["killerId"] = killerId;
+
+        Assert.Equal(SaveLoadStatus.Corrupt, SaveJson.Deserialize(Envelope(payload, SaveJson.CurrentVersion)).Status);
+    }
+
+    private static string Envelope(JsonObject payload, int version)
+    {
+        payload["version"] = version;
+        var envelope = new JsonObject
+        {
+            ["format"] = SaveJson.Format,
+            ["version"] = version,
+            ["sha256"] = SaveJson.Sha256(payload.ToJsonString()),
+            ["payload"] = payload,
+        };
+        return envelope.ToJsonString();
     }
 
     private static string WithVersion(int version)

@@ -6,12 +6,16 @@ namespace Concessionaire.Core.Save;
 
 /// <summary>
 /// Brings an older save payload up to <see cref="SaveJson.CurrentVersion"/>, one ordered step at a time. Step
-/// <c>i</c> turns a version <c>i + 1</c> payload into version <c>i + 2</c>. Version 1 is the first, so there are none yet.
+/// <c>i</c> turns a version <c>i + 1</c> payload into version <c>i + 2</c>.
 /// </summary>
 public static class SaveMigrations
 {
+    /// <summary>The one offline case, and its one killer, before the Tutorial offered a choice of either.</summary>
+    internal const string Version1Case = "game-development";
+    internal const string Version1Killer = "samir";
+
     /// <summary>Exactly <see cref="SaveJson.CurrentVersion"/> - 1 steps.</summary>
-    private static readonly IReadOnlyList<Func<JsonObject, JsonObject>> Steps = [];
+    private static readonly IReadOnlyList<Func<JsonObject, JsonObject>> Steps = [NameTheOfflineCase];
 
     /// <summary>The number of steps; a test pins it to <see cref="SaveJson.CurrentVersion"/> - 1.</summary>
     internal static int StepCount => Steps.Count;
@@ -31,6 +35,18 @@ public static class SaveMigrations
         }
 
         payload["version"] = SaveJson.CurrentVersion;
+        return payload;
+    }
+
+    /// <summary>
+    /// 1 to 2: a save names its offline case and killer. A version 1 Tutorial save was the Game Development case, whose
+    /// killer was always Samir; a Campaign save names neither.
+    /// </summary>
+    private static JsonObject NameTheOfflineCase(JsonObject payload)
+    {
+        var tutorial = payload["mode"]?.GetValue<string>() == "tutorial";
+        payload["offlineCaseId"] = tutorial ? Version1Case : null;
+        payload["killerId"] = tutorial ? Version1Killer : null;
         return payload;
     }
 }

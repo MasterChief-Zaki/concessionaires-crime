@@ -61,7 +61,7 @@ public sealed class TutorialCaseTests : IDisposable
     [Fact]
     public void Investigator_name_can_be_overridden()
     {
-        var tutorial = TutorialCase.Load(Read, "en_GB", new Strings(), "  Hana  ");
+        var tutorial = TutorialContent.Load("en_GB", investigatorName: "  Hana  ");
 
         Assert.Equal("Hana", tutorial.Case.InvestigatorName);
     }
@@ -69,9 +69,12 @@ public sealed class TutorialCaseTests : IDisposable
     [Fact]
     public void Unknown_locale_resolves_to_a_shipped_file()
     {
-        Assert.Equal("tutorial/tutorial_case.fr.json", TutorialCase.CasePath("fr_CA"));
-        Assert.Equal("tutorial/tutorial_case.ar_EG.json", TutorialCase.CasePath("ar"));
-        Assert.Equal("tutorial/tutorial_case.en_GB.json", TutorialCase.CasePath("de"));
+        var info = TutorialContent.GameDevelopment;
+
+        Assert.Equal("tutorial/tutorial_case.fr.json", info.CasePath("fr_CA"));
+        Assert.Equal("tutorial/tutorial_case.ar_EG.json", info.CasePath("ar"));
+        Assert.Equal("tutorial/tutorial_case.en_GB.json", info.CasePath("de"));
+        Assert.Equal("tutorial/npcs/nawal.json", info.DialoguePath("nawal"));
     }
 
     [Theory]
@@ -374,7 +377,7 @@ public sealed class TutorialCaseTests : IDisposable
         return answer ?? throw new InvalidOperationException($"{npcId} did not answer {questionId}.");
     }
 
-    private static TutorialCase Load(string locale) => TutorialCase.Load(Read, locale, new Strings());
+    private static TutorialCase Load(string locale) => TutorialContent.Load(locale);
 
     private static string Read(string path) => File.ReadAllText(Path.Combine(RepoPaths.Root, "game", "content", path));
 

@@ -12,7 +12,7 @@ using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Save;
 using Concessionaire.Core.Seam;
 using Concessionaire.Core.Tests.Agents;
-using Concessionaire.Core.Tutorial;
+using Concessionaire.Core.Tests.Tutorial;
 using Xunit;
 using CaseSamples = Concessionaire.Core.Tests.Case.CaseSamples;
 
@@ -166,7 +166,7 @@ public sealed class SessionRestoreTests : IDisposable
     [Fact]
     public async Task Tutorial_resumes_offline_and_plays_to_the_end()
     {
-        var tutorial = TutorialCase.Load(Read, "en_GB", new Strings());
+        var tutorial = TutorialContent.Load("en_GB");
         using var session = tutorial.StartSession(new ManualClock());
         foreach (var slot in tutorial.Case.Slots.Take(2))
         {
@@ -226,7 +226,7 @@ public sealed class SessionRestoreTests : IDisposable
     [Fact]
     public void Offline_resume_refuses_agent_memory()
     {
-        var tutorial = TutorialCase.Load(Read, "en_GB", new Strings());
+        var tutorial = TutorialContent.Load("en_GB");
         using var session = tutorial.StartSession(new ManualClock());
         var progress = session.Capture();
 
@@ -244,7 +244,7 @@ public sealed class SessionRestoreTests : IDisposable
         try
         {
             var saved = SaveSamples.TutorialGame();
-            var store = new SaveStore(directory, SaveMode.Tutorial);
+            var store = new SaveStore(directory, SaveMode.Tutorial, SaveSamples.OfflineCaseId);
             store.Write(saved);
             var load = store.Read(SaveSamples.ReadCase);
             Assert.Equal(SaveLoadStatus.Ok, load.Status);

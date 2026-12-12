@@ -11,26 +11,30 @@ using Concessionaire.Core.Save;
 namespace Concessionaire.Core.Tutorial;
 
 /// <summary>
-/// The fixed, hand-made tutorial case on game development, played with no model: authored puzzles in each locale, a
-/// <see cref="StaticLearningJudge"/>, and both suspects as scripted NPCs. Paths are relative to the game's content
-/// folder (<c>res://content/</c>).
+/// A fixed, hand-made offline case from the Tutorial picker (<see cref="OfflineCaseIndex"/>), played with no model:
+/// authored puzzles in each locale, a <see cref="StaticLearningJudge"/>, and both suspects as scripted NPCs. Either
+/// suspect the case lists may be the killer: the content holds a chain, an accusation judge and menu lines for each,
+/// and the killer of a run is chosen when it starts (<see cref="ChooseKiller"/>) and saved with it.
 /// </summary>
 public sealed class TutorialCase
 {
-    public const string TemplatePath = "investigation/case_template.json";
-    public const string JudgePath = "tutorial/tutorial_judge.json";
-    public const string TextPath = "tutorial/tutorial_text.json";
-
-    private TutorialCase(GeneratedCase c, CaseTemplate template, StaticJudgeContent judge, LineTable text, CompiledCase compiled)
+    private TutorialCase(
+        OfflineCaseInfo info, GeneratedCase c, CaseTemplate template, StaticJudgeContent judge, LineTable text, CompiledCase compiled, IReadOnlyList<string> killers)
     {
+        Info = info;
         Case = c;
         Template = template;
         JudgeContent = judge;
         Judge = new StaticLearningJudge(judge);
         Text = text;
         Compiled = compiled;
+        Killers = killers;
     }
 
+    /// <summary>Which offline case this is.</summary>
+    public OfflineCaseInfo Info { get; }
+
+    /// <summary>The case as played: its <see cref="GeneratedCase.KillerId"/> is this run's killer.</summary>
     public GeneratedCase Case { get; }
 
     public CaseTemplate Template { get; }
@@ -39,67 +43,161 @@ public sealed class TutorialCase
 
     public ILearningJudge Judge { get; }
 
-    /// <summary>The tutorial's own lines (menus, evidence, names) in every locale, over the game's strings.</summary>
+    /// <summary>The case's own lines (menus, evidence, names) in every locale, over the game's strings.</summary>
     public LineTable Text { get; }
 
     public CompiledCase Compiled { get; }
 
-    /// <summary>The case file for a locale; unknown locales resolve to a shipped one.</summary>
-    public static string CasePath(string locale) => $"tutorial/tutorial_case.{Locales.Resolve(locale).Code}.json";
-
-    /// <summary>The scripted menu of a witness or suspect in the tutorial.</summary>
-    public static string DialoguePath(string npcId) => $"tutorial/npcs/{npcId}.json";
+    /// <summary>Who may be the killer in this case.</summary>
+    public IReadOnlyList<string> Killers { get; }
 
     /// <summary>The line ID of an NPC's display name in <see cref="Text"/>.</summary>
     public static string NameId(string npcId) => $"tut.name.{npcId}";
 
+    /// <summary>A killer for a new run of <paramref name="info"/>, picked with <paramref name="random"/> among its killers.</summary>
+    public static string ChooseKiller(OfflineCaseInfo info, CaseTemplate template, Random random)
+    {
+        ArgumentNullException.ThrowIfNull(random);
+        var killers = KillersOf(info, template);
+        return killers[random.Next(killers.Count)];
+    }
+
     /// <summary>
-    /// Loads, validates and compiles the tutorial in <paramref name="locale"/>. <paramref name="read"/> returns the text
-    /// of a content file by its path relative to the content folder. <paramref name="investigatorName"/> replaces the
-    /// case's default name when given. Throws <see cref="CaseGenerationException"/> listing every problem when the
-    /// content does not hold together.
+    /// Loads, validates and compiles <paramref name="info"/> in <paramref name="locale"/>, with <paramref name="killerId"/>
+    /// as the killer. <paramref name="read"/> returns the text of a content file by its path relative to the content
+    /// folder. <paramref name="investigatorName"/> replaces the case's default name when given. Every killer the case
+    /// lists is checked, not only this run's, so a broken variant is caught whichever is drawn. Throws
+    /// <see cref="CaseGenerationException"/> listing every problem when the content does not hold together, and
+    /// <see cref="ArgumentException"/> when <paramref name="killerId"/> is not one of the case's killers.
     /// </summary>
-    public static TutorialCase Load(Func<string, string> read, string locale, ILineText strings, string? investigatorName = null)
+    public static TutorialCase Load(
+        Func<string, string> read, OfflineCaseInfo info, string locale, ILineText strings, string killerId, string? investigatorName = null)
     {
         ArgumentNullException.ThrowIfNull(read);
+        ArgumentNullException.ThrowIfNull(info);
         ArgumentNullException.ThrowIfNull(strings);
-        var template = CaseJson.DeserializeTemplate(read(TemplatePath));
-        var c = CaseJson.DeserializeCase(read(CasePath(locale)));
+        var template = CaseJson.DeserializeTemplate(read(info.Template));
+        var killers = KillersOf(info, template);
+        if (!killers.Contains(killerId, StringComparer.Ordinal))
+        {
+            throw new ArgumentException($"'{killerId}' is not a killer of the {info.Id} case; it has {string.Join(", ", killers)}.", nameof(killerId));
+        }
+
+        var shipped = CaseJson.DeserializeCase(read(info.CasePath(locale)));
         if (!string.IsNullOrWhiteSpace(investigatorName))
         {
-            c = c with { InvestigatorName = investigatorName.Trim() };
+            shipped = shipped with { InvestigatorName = investigatorName.Trim() };
         }
 
-        var judge = StaticJudgeContent.Parse(read(JudgePath));
-        var text = LineTable.Parse(read(TextPath), strings);
-        var testimony = template.StaticNpcs.ToDictionary(n => n.NpcId, n => StaticDialogueLoader.Parse(read(DialoguePath(n.NpcId))), StringComparer.Ordinal);
-        var suspects = template.Agents.ToDictionary(id => id, id => StaticDialogueLoader.Parse(read(DialoguePath(id))), StringComparer.Ordinal);
+        var judge = StaticJudgeContent.Parse(read(info.Judge));
+        var text = LineTable.Parse(read(info.Text), strings);
+        var testimony = template.StaticNpcs.ToDictionary(n => n.NpcId, n => StaticDialogueLoader.Parse(read(info.DialoguePath(n.NpcId))), StringComparer.Ordinal);
+        var suspects = template.Agents.ToDictionary(id => id, id => StaticDialogueLoader.Parse(read(info.DialoguePath(id))), StringComparer.Ordinal);
+        var menus = testimony.Values.Concat(suspects.Values).ToList();
 
         var problems = new List<string>();
-        problems.AddRange(CaseValidator.Validate(c, template).Select(p => $"{p.Path}: {p.Message}"));
-        problems.AddRange(judge.Validate([c]));
-        problems.AddRange(text.Validate(RequiredLines(template, c, testimony.Values.Concat(suspects.Values))));
-        if (problems.Count > 0)
+        var variants = killers.Select(k => shipped with { KillerId = k }).ToList();
+        foreach (var variant in variants)
         {
-            throw new CaseGenerationException("The tutorial case does not hold together.", problems);
+            problems.AddRange(CaseValidator.Validate(variant, template).Select(p => $"{variant.KillerId} run, {p.Path}: {p.Message}"));
         }
 
-        var compiled = CaseCompiler.CompileOffline(c, template, testimony, suspects, text);
-        return new TutorialCase(c, template, judge, text, compiled);
+        problems.AddRange(judge.Validate([shipped], killers, template));
+        problems.AddRange(text.Validate(killers.SelectMany(k => RequiredLines(template, k, menus))));
+        problems.AddRange(WitnessLeaks(shipped, menus, text));
+
+        CompiledCase? compiled = null;
+        foreach (var variant in variants)
+        {
+            try
+            {
+                var built = CaseCompiler.CompileOffline(variant, template, testimony, suspects, text);
+                if (variant.KillerId == killerId)
+                {
+                    compiled = built;
+                }
+            }
+            catch (CaseGenerationException exception)
+            {
+                problems.AddRange(exception.Problems.Select(p => $"{variant.KillerId} run: {p}"));
+            }
+        }
+
+        if (problems.Count > 0 || compiled is null)
+        {
+            throw new CaseGenerationException($"The {info.Id} case does not hold together.", problems);
+        }
+
+        var c = variants.Single(v => v.KillerId == killerId);
+        return new TutorialCase(info, c, template, judge, text, compiled, killers);
+    }
+
+    /// <summary>
+    /// The scripted lines (questions and answers of every witness and suspect, in every locale) that would give a
+    /// puzzle away by holding a slot's reference answer, original or remedial. A player must not be able to pass a
+    /// puzzle by repeating what someone said.
+    /// </summary>
+    public static IReadOnlyList<string> WitnessLeaks(GeneratedCase c, IEnumerable<StaticNpcDef> menus, ILineText text)
+    {
+        ArgumentNullException.ThrowIfNull(c);
+        ArgumentNullException.ThrowIfNull(menus);
+        ArgumentNullException.ThrowIfNull(text);
+        var problems = new List<string>();
+        var ids = menus
+            .SelectMany(m => m.Questions.SelectMany(q => q.Answers.Select(a => a.AnswerId).Prepend(q.Id)))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        foreach (var id in ids)
+        {
+            foreach (var locale in Locales.All)
+            {
+                var line = text.Resolve(id, locale.Code);
+                var spoken = AnswerText.Normalise(line);
+                foreach (var slot in c.Slots)
+                {
+                    foreach (var puzzle in new[] { slot.Original, slot.Remedial })
+                    {
+                        var reference = AnswerText.Normalise(puzzle.ReferenceAnswer);
+                        if (reference.Trim().Length > 0 && spoken.Contains(reference, StringComparison.Ordinal))
+                        {
+                            problems.Add($"Line '{id}' ({locale.Code}) holds the reference answer of {slot.SlotId}.");
+                        }
+                    }
+                }
+            }
+        }
+
+        return problems.Distinct(StringComparer.Ordinal).ToList();
     }
 
     /// <summary>Starts the offline investigation: no model is held or called.</summary>
     public InvestigationSession StartSession(ManualClock clock, Action<string>? log = null) =>
         InvestigationSession.Offline(Case, Template, Compiled, Judge, clock, log);
 
-    /// <summary>Continues a saved tutorial offline: no model is held or called, and loading raises no events.</summary>
+    /// <summary>Continues a saved case offline: no model is held or called, and loading raises no events.</summary>
     public InvestigationSession ResumeSession(ManualClock clock, InvestigationProgress progress, Action<string>? log = null, string? locale = null) =>
         InvestigationSession.ResumeOffline(Case, Template, Compiled, Judge, clock, progress, log, locale);
 
     /// <summary>An NPC's display name in <paramref name="locale"/>.</summary>
     public string DisplayName(string npcId, string locale) => Text.Resolve(NameId(npcId), locale);
 
-    private static IEnumerable<string> RequiredLines(CaseTemplate template, GeneratedCase c, IEnumerable<StaticNpcDef> menus)
+    private static IReadOnlyList<string> KillersOf(OfflineCaseInfo info, CaseTemplate template)
+    {
+        ArgumentNullException.ThrowIfNull(info);
+        ArgumentNullException.ThrowIfNull(template);
+        var killers = info.Killers.Count > 0 ? info.Killers : template.Agents;
+        var unknown = killers.Where(k => !template.Agents.Contains(k, StringComparer.Ordinal)).ToList();
+        if (unknown.Count > 0 || killers.Count == 0)
+        {
+            throw new CaseGenerationException(
+                $"The {info.Id} case names killers who are not suspects.", unknown.Select(k => $"'{k}' is not a suspect of the template.").ToList());
+        }
+
+        return killers;
+    }
+
+    /// <summary>Every line the case must author itself: each menu's questions and answers, the chain, and the names.</summary>
+    private static IEnumerable<string> RequiredLines(CaseTemplate template, string killerId, IEnumerable<StaticNpcDef> menus)
     {
         foreach (var menu in menus)
         {
@@ -113,7 +211,7 @@ public sealed class TutorialCase
             }
         }
 
-        if (template.Evidence.TryGetValue(c.KillerId, out var pieces))
+        if (template.Evidence.TryGetValue(killerId, out var pieces))
         {
             foreach (var piece in pieces)
             {
