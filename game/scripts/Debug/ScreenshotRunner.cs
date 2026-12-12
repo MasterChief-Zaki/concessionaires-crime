@@ -18,6 +18,8 @@ namespace Concessionaire.Game.Debug;
 /// <c>--fps</c> measures the frame rate before the capture, uncapped; <c>--effect-costs</c> (debug builds) then measures
 /// what each rendering effect costs, switching them off one at a time (<c>RenderEffects</c>); <c>--scale=1.3333</c> renders the 3D
 /// at that multiple of the window (2560x1440 from 1920x1080), as the villa walkthrough does.
+/// <c>--views="name:x,y,z,yaw,pitch;..."</c> looks through a free camera at each place in turn and saves <c>SHOT_name.png</c>
+/// for each (with <c>--fps</c>, measuring each view first), for checking a scene from fixed viewpoints.
 /// <para>
 /// <c>--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn</c> (debug builds
 /// only) applies the same run-only settings, opens the prologue and hands it to the
@@ -172,6 +174,12 @@ public partial class ScreenshotRunner : Node
             GD.Print($"Average {fps:0.0} fps ({1000.0 / fps:0.00} ms) over {seconds:0.0} s, uncapped");
         }
 
+        if (args.TryGetValue("views", out var views))
+        {
+            await CaptureViews(path!, views, args.ContainsKey("fps"));
+            return;
+        }
+
 #if DEBUG
         // --effect-costs: what each rendering effect costs here, switched off one at a time (debug builds only).
         if (OS.IsDebugBuild() && args.ContainsKey("effect-costs"))
@@ -186,6 +194,55 @@ public partial class ScreenshotRunner : Node
         var error = image.SavePng(path!);
         GD.Print(error == Error.Ok ? $"Saved {image.GetWidth()}x{image.GetHeight()} capture to {path}" : $"Capture failed: {error}");
         GetTree().Quit(error == Error.Ok ? 0 : 1);
+    }
+
+    /// <summary>Saves <c>path_name.png</c> from each of the views (<c>name:x,y,z,yaw,pitch</c>, separated by semicolons), then quits.</summary>
+    private async System.Threading.Tasks.Task CaptureViews(string path, string views, bool measure)
+    {
+        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        var stem = path.EndsWith(".png", System.StringComparison.OrdinalIgnoreCase) ? path[..^4] : path;
+        var camera = new Camera3D { Fov = 62, Near = 0.05f };
+        GetTree().CurrentScene.AddChild(camera);
+        var failed = false;
+        foreach (var view in views.Split(';', System.StringSplitOptions.RemoveEmptyEntries))
+        {
+            var named = view.Split(':', 2);
+            var numbers = named.Length == 2 ? named[1].Split(',') : [];
+            var at = new float[5];
+            var parsed = numbers.Length == 5;
+            for (var i = 0; parsed && i < 5; i++)
+            {
+                parsed = float.TryParse(numbers[i], System.Globalization.NumberStyles.Float, invariant, out at[i]);
+            }
+
+            if (!parsed)
+            {
+                GD.PushError($"--views: '{view}' is not name:x,y,z,yaw,pitch");
+                failed = true;
+                continue;
+            }
+
+            camera.GlobalPosition = new Vector3(at[0], at[1], at[2]);
+            camera.RotationDegrees = new Vector3(at[4], at[3], 0);
+            camera.MakeCurrent();
+            await ToSignal(GetTree().CreateTimer(2.5), SceneTreeTimer.SignalName.Timeout);
+            if (measure)
+            {
+                var start = Time.GetTicksUsec();
+                var frames = Engine.GetFramesDrawn();
+                await ToSignal(GetTree().CreateTimer(4.0), SceneTreeTimer.SignalName.Timeout);
+                var seconds = (Time.GetTicksUsec() - start) / 1_000_000.0;
+                var fps = (Engine.GetFramesDrawn() - frames) / seconds;
+                GD.Print($"VIEW {named[0]}: {fps:0.0} fps ({1000.0 / fps:0.00} ms)");
+            }
+
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            var error = GetViewport().GetTexture().GetImage().SavePng($"{stem}_{named[0]}.png");
+            GD.Print(error == Error.Ok ? $"Saved view {named[0]}" : $"View {named[0]} failed: {error}");
+            failed |= error != Error.Ok;
+        }
+
+        GetTree().Quit(failed ? 1 : 0);
     }
 
     /// <summary>Waits for the prologue (or the discovery) scene, then starts the test driver on the root, so it follows the run across scenes.</summary>
