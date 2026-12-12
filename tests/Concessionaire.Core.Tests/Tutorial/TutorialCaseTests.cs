@@ -20,6 +20,8 @@ public sealed class TutorialCaseTests : IDisposable
 {
     public static readonly TheoryData<string> AllLocales = new(Locales.All.Select(l => l.Code));
 
+    public static readonly TheoryData<string, string> LocalesAndKillers = Killers();
+
     private readonly ManualSynchronizationContext _context = new();
 
     public void Dispose() => _context.Dispose();
@@ -32,8 +34,9 @@ public sealed class TutorialCaseTests : IDisposable
 
         Assert.Equal(locale, tutorial.Case.Locale);
         Assert.Equal("samir", tutorial.Case.KillerId);
+        Assert.Equal(["gamal", "samir"], tutorial.Killers.Order(StringComparer.Ordinal));
         Assert.Empty(CaseValidator.Validate(tutorial.Case, tutorial.Template));
-        Assert.Empty(tutorial.JudgeContent.Validate([tutorial.Case]));
+        Assert.Empty(tutorial.JudgeContent.Validate([tutorial.Case], tutorial.Killers, tutorial.Template));
         Assert.Empty(tutorial.Compiled.Agents);
         Assert.Equal(5, tutorial.Compiled.StaticNpcs.Count);
     }
@@ -44,7 +47,7 @@ public sealed class TutorialCaseTests : IDisposable
         var tutorial = Load("en_GB");
         var cases = Locales.All.Select(l => Load(l.Code).Case).ToList();
 
-        Assert.Empty(tutorial.JudgeContent.Validate(cases));
+        Assert.Empty(tutorial.JudgeContent.Validate(cases, tutorial.Killers, tutorial.Template));
         Assert.All(cases, c => Assert.Equal(cases[0].Ideas.Select(i => i.Id), c.Ideas.Select(i => i.Id)));
     }
 
@@ -190,19 +193,21 @@ public sealed class TutorialCaseTests : IDisposable
     }
 
     [Theory]
-    [MemberData(nameof(AllLocales))]
-    public async Task Full_offline_playthrough_solves_the_case_without_a_model(string locale)
+    [MemberData(nameof(LocalesAndKillers))]
+    public async Task Full_offline_playthrough_solves_the_case_without_a_model(string locale, string killer)
     {
-        var tutorial = Load(locale);
+        var tutorial = TutorialContent.Load(locale, killer);
+        var innocent = killer == "samir" ? "gamal" : "samir";
         var model = new ThrowingChatModel();
         using var session = new InvestigationSession(
             tutorial.Case, tutorial.Template, tutorial.Compiled, model, tutorial.Judge, new ManualClock());
         var found = new List<EvidenceEntry>();
         session.EvidenceFound += found.Add;
 
-        // The killer's menu lies before the chain is complete.
-        Assert.Equal(["tut.q.samir.night"], session.MenuFor("samir").Select(q => q.Id));
-        Assert.Equal("tut.a.samir.night", Ask(session, "samir", "tut.q.samir.night"));
+        // Before any evidence, each suspect has only their account of the night, and neither cracks.
+        Assert.Equal([$"tut.q.{killer}.night"], session.MenuFor(killer).Select(q => q.Id));
+        Assert.Equal($"tut.a.{killer}.night", Ask(session, killer, $"tut.q.{killer}.night"));
+        Assert.Equal([$"tut.q.{innocent}.night"], session.MenuFor(innocent).Select(q => q.Id));
 
         foreach (var slot in tutorial.Case.Slots)
         {
@@ -212,30 +217,91 @@ public sealed class TutorialCaseTests : IDisposable
             session.Update(0.1);
         }
 
-        Assert.Equal(["samir-1", "samir-2", "samir-3", "samir-4", "samir-5", "samir-6"], found.Select(e => e.EvidenceId));
+        Assert.Equal(Enumerable.Range(1, 6).Select(i => $"{killer}-{i}"), found.Select(e => e.EvidenceId));
         Assert.All(found, e => Assert.DoesNotContain("PLACEHOLDER", e.Text, StringComparison.Ordinal));
         Assert.True(session.World.GetFlag(CaseCompiler.KillerChainComplete));
 
-        // Evidence opened the interrogation, and the complete chain cracks the lies.
-        Assert.Equal(
-            ["tut.q.samir.night", "tut.q.samir.debt", "tut.q.samir.earring", "tut.q.samir.card", "tut.q.samir.cuff"],
-            session.MenuFor("samir").Select(q => q.Id));
-        Assert.Equal("tut.a.samir.cuff.cracked", Ask(session, "samir", "tut.q.samir.cuff"));
-        Assert.Equal("tut.a.gamal.quarrel.cleared", Ask(session, "gamal", "tut.q.gamal.quarrel"));
+        // Evidence opened the interrogation, the complete chain cracks the killer's lies, and the clearing piece
+        // gives the innocent suspect his answer. The innocent one never cracks.
+        if (killer == "samir")
+        {
+            Assert.Equal(
+                ["tut.q.samir.night", "tut.q.samir.debt", "tut.q.samir.hinge", "tut.q.samir.card", "tut.q.samir.stair"],
+                session.MenuFor("samir").Select(q => q.Id));
+            Assert.Equal("tut.a.samir.stair.cracked", Ask(session, "samir", "tut.q.samir.stair"));
+            Assert.Equal("tut.a.samir.night.cracked", Ask(session, "samir", "tut.q.samir.night"));
+            Assert.Equal("tut.a.gamal.quarrel.cleared", Ask(session, "gamal", "tut.q.gamal.quarrel"));
+        }
+        else
+        {
+            Assert.Equal(
+                ["tut.q.gamal.night", "tut.q.gamal.samir", "tut.q.gamal.tin", "tut.q.gamal.blotter", "tut.q.gamal.tura", "tut.q.gamal.slate"],
+                session.MenuFor("gamal").Select(q => q.Id));
+            Assert.Equal("tut.a.gamal.slate.cracked", Ask(session, "gamal", "tut.q.gamal.slate"));
+            Assert.Equal(["tut.q.samir.night", "tut.q.samir.debt", "tut.q.samir.cheque"], session.MenuFor("samir").Select(q => q.Id));
+            Assert.Equal("tut.a.samir.cheque", Ask(session, "samir", "tut.q.samir.cheque"));
+            Assert.Equal("tut.a.samir.night", Ask(session, "samir", "tut.q.samir.night"));
+            Assert.Equal("tut.a.samir.debt", Ask(session, "samir", "tut.q.samir.debt"));
+        }
+
         Assert.Contains(session.MenuFor("nawal"), q => q.Id == "gen.q.nawal");
 
-        var explanation = tutorial.JudgeContent.AccusationFor("samir")!.Groups[0].Terms[locale][0] + " " + tutorial.JudgeContent.AccusationFor("samir")!.Groups[1].Terms[locale][0];
-        var accusation = await session.AccuseAsync("samir", explanation, CancellationToken.None);
+        var judge = tutorial.JudgeContent.AccusationFor(killer)!;
+        var explanation = judge.Groups[0].Terms[locale][0] + " " + judge.Groups[1].Terms[locale][0];
+        var accusation = await session.AccuseAsync(killer, explanation, CancellationToken.None);
 
         Assert.Equal(AccusationStatus.Judged, accusation.Status);
         var debrief = accusation.Debrief!;
         Assert.True(debrief.Solved);
-        Assert.Equal("samir", debrief.KillerId);
-        Assert.Equal(["samir-2", "samir-3", "samir-5", "samir-6"], debrief.KillerChain.Select(e => e.EvidenceId));
+        Assert.Equal(killer, debrief.KillerId);
+        Assert.Equal(new[] { 2, 3, 5, 6 }.Select(i => $"{killer}-{i}"), debrief.KillerChain.Select(e => e.EvidenceId));
         Assert.Equal(tutorial.Case.Ideas.Select(i => i.Id), debrief.IdeasInFoundOrder.Select(i => i.Id));
         Assert.Empty(debrief.UnsolvedIdeaIds);
-        Assert.Equal(tutorial.JudgeContent.AccusationFor("samir")!.Feedback.Solved[locale], debrief.Feedback);
+        Assert.Equal(judge.Feedback.Solved[locale], debrief.Feedback);
         Assert.Equal(0, model.Calls);
+    }
+
+    [Theory]
+    [InlineData("gamal")]
+    [InlineData("samir")]
+    public void Every_line_each_killers_run_needs_is_authored_in_every_locale(string killer)
+    {
+        var tutorial = TutorialContent.Load("en_GB", killer);
+        var ids = tutorial.Compiled.StaticNpcs
+            .SelectMany(n => n.Questions.SelectMany(q => q.Answers.Select(a => a.AnswerId).Prepend(q.Id)))
+            .Where(id => id.StartsWith("tut.", StringComparison.Ordinal))
+            .Concat(tutorial.Template.Evidence[killer].Select(e => e.TextKey));
+
+        Assert.Empty(tutorial.Text.Validate(ids));
+        Assert.All(
+            tutorial.Template.Evidence[killer],
+            e => Assert.All(Locales.All, l => Assert.DoesNotContain("PLACEHOLDER", tutorial.Text.Resolve(e.TextKey, l.Code), StringComparison.Ordinal)));
+    }
+
+    [Theory]
+    [InlineData("gamal", "He took cyanide from the library tin and lied about the speech notes on the footman's slate.")]
+    [InlineData("samir", "He was in debt, and a thread of his velvet is on the cabinet hinge.")]
+    public async Task Each_killer_is_solved_by_reasoning_from_their_own_chain(string killer, string explanation)
+    {
+        var tutorial = TutorialContent.Load("en_GB", killer);
+        using var session = tutorial.StartSession(new ManualClock());
+        await Solve(session, tutorial, "slot1", "slot2", "slot3", "slot4", "slot5", "slot6");
+
+        var accusation = await session.AccuseAsync(killer, explanation, CancellationToken.None);
+
+        Assert.True(accusation.Debrief!.Solved);
+    }
+
+    [Fact]
+    public async Task Reasons_for_the_other_run_do_not_solve_this_one()
+    {
+        var tutorial = TutorialContent.Load("en_GB", "gamal");
+        using var session = tutorial.StartSession(new ManualClock());
+        await Solve(session, tutorial, "slot1", "slot2", "slot3", "slot4", "slot5", "slot6");
+
+        var accusation = await session.AccuseAsync("gamal", "The velvet on the hinge and the kitchen boy on the servants' stair.", CancellationToken.None);
+
+        Assert.False(accusation.Debrief!.Solved);
     }
 
     [Fact]
@@ -334,6 +400,18 @@ public sealed class TutorialCaseTests : IDisposable
         Assert.False(session.AccusationMade);
         await Solve(session, tutorial, "slot4");
         Assert.Equal(AccusationStatus.Judged, (await session.AccuseAsync("samir", "He owed the moneylender.", CancellationToken.None)).Status);
+    }
+
+    private static TheoryData<string, string> Killers()
+    {
+        var data = new TheoryData<string, string>();
+        foreach (var locale in Locales.All)
+        {
+            data.Add(locale.Code, "samir");
+            data.Add(locale.Code, "gamal");
+        }
+
+        return data;
     }
 
     private static InvestigationSession Offline(TutorialCase tutorial) =>

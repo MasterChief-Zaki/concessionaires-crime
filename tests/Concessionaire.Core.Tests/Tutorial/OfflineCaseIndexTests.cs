@@ -24,7 +24,7 @@ public class OfflineCaseIndexTests
 
         Assert.Equal(OfflineCaseIndex.DefaultId, index.Cases[0].Id);
         Assert.Equal("ui.offline.case.game_development", info.TitleKey);
-        Assert.Equal(["samir"], info.Killers);
+        Assert.Equal(["gamal", "samir"], info.Killers.Order(StringComparer.Ordinal));
         Assert.Equal(OfflineCaseInfo.DefaultTemplate, info.Template);
     }
 
@@ -74,6 +74,7 @@ public class OfflineCaseIndexTests
     }
 
     [Theory]
+    [InlineData("gamal")]
     [InlineData("samir")]
     public void Each_killer_plays_their_own_chain(string killer)
     {

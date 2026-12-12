@@ -4,41 +4,46 @@
     {
       "id": "tut.q.samir.night",
       "answers": [
-        { "when": { "flag": "f.case.chain_complete" }, "answer": "tut.a.samir.night.cracked" },
+        { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.samir-6" } ] }, "answer": "tut.a.samir.night.cracked" },
         { "answer": "tut.a.samir.night" }
       ]
     },
     {
       "id": "tut.q.samir.debt",
-      "showIf": { "clue": "c.evidence.samir-2" },
+      "showIf": { "any": [ { "clue": "c.evidence.samir-2" }, { "clue": "c.evidence.gamal-1" } ] },
       "answers": [
-        { "when": { "flag": "f.case.chain_complete" }, "answer": "tut.a.samir.debt.cracked" },
+        { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.samir-2" } ] }, "answer": "tut.a.samir.debt.cracked" },
         { "answer": "tut.a.samir.debt" }
       ]
     },
     {
-      "id": "tut.q.samir.earring",
+      "id": "tut.q.samir.hinge",
       "showIf": { "clue": "c.evidence.samir-3" },
       "answers": [
-        { "when": { "flag": "f.case.chain_complete" }, "answer": "tut.a.samir.earring.cracked" },
-        { "answer": "tut.a.samir.earring" }
+        { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.samir-3" } ] }, "answer": "tut.a.samir.hinge.cracked" },
+        { "answer": "tut.a.samir.hinge" }
       ]
     },
     {
       "id": "tut.q.samir.card",
       "showIf": { "clue": "c.evidence.samir-5" },
       "answers": [
-        { "when": { "flag": "f.case.chain_complete" }, "answer": "tut.a.samir.card.cracked" },
+        { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.samir-5" } ] }, "answer": "tut.a.samir.card.cracked" },
         { "answer": "tut.a.samir.card" }
       ]
     },
     {
-      "id": "tut.q.samir.cuff",
+      "id": "tut.q.samir.stair",
       "showIf": { "clue": "c.evidence.samir-6" },
       "answers": [
-        { "when": { "flag": "f.case.chain_complete" }, "answer": "tut.a.samir.cuff.cracked" },
-        { "answer": "tut.a.samir.cuff" }
+        { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.samir-6" } ] }, "answer": "tut.a.samir.stair.cracked" },
+        { "answer": "tut.a.samir.stair" }
       ]
+    },
+    {
+      "id": "tut.q.samir.cheque",
+      "showIf": { "clue": "c.evidence.gamal-4" },
+      "answers": [ { "answer": "tut.a.samir.cheque" } ]
     }
   ]
 }

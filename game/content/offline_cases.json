@@ -8,7 +8,7 @@
       "judge": "tutorial/tutorial_judge.json",
       "text": "tutorial/tutorial_text.json",
       "npcs": "tutorial/npcs/{npc}.json",
-      "killers": ["samir"]
+      "killers": ["gamal", "samir"]
     }
   ]
 }
