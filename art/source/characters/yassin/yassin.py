@@ -72,7 +72,7 @@ HAIR = dict(
     hairline=[(0.0, 0.34), (0.45, 0.33), (0.8, 0.30), (1.15, 0.22), (1.45, 0.14), (1.7, 0.10),
               (1.95, -0.10), (2.4, -0.42), (2.8, -0.55), (math.pi, -0.6)],
     top=0.013, side=0.004, back=0.0045, front_lift=0.004,
-    rough=0.26,
+    rough=0.4,
     seed=29,
     # Brilliantined flat, parted on his left, the long side swept across and back.
     style=dict(back=1.0, down=0.6, part=0.04, across=0.6, len_top=0.09, len_side=0.028, messy=0.0,
