@@ -11,8 +11,13 @@ namespace Concessionaire.Core.Case;
 /// Judges answers with no model, against authored <see cref="StaticJudgeContent"/>. An answer in any shipped language
 /// is folded by <see cref="AnswerText"/> and matched against each idea's concept groups:
 /// <list type="bullet">
-/// <item>correct when every required group is hit (an answer copied from the prop text is at most partial);</item>
-/// <item>misconception when a listed misconception is hit, when nothing is, or when the answer only repeats the question;</item>
+/// <item>correct when every required group is hit and no misconception is (an answer copied from the prop text is at
+/// most partial);</item>
+/// <item>partial when every required group is hit alongside a misconception: the answer knows the parts but also holds
+/// the mistake (a misconception counts only where it is asserted, not denied or cited as someone's claim: see
+/// <see cref="AnswerText.Asserts"/>);</item>
+/// <item>misconception when a listed misconception is hit with a required group missing, when nothing is hit, or when
+/// the answer only repeats the question;</item>
 /// <item>partial otherwise: some groups are hit, such as the bare term without the reasoning.</item>
 /// </list>
 /// Feedback and hints follow the same escalation as <see cref="LearningEvaluator"/>: the hint is at the level the slot
@@ -104,13 +109,15 @@ public sealed class StaticLearningJudge : ILearningJudge
 
         var hit = judge.Groups.Where(g => g.IsHitBy(normalised)).ToList();
         var allRequired = judge.Groups.Where(g => g.Required).All(hit.Contains);
+        var mistaken = judge.Misconceptions.Any(m => m.IsAssertedBy(normalised));
         if (allRequired)
         {
+            // Every part named, but alongside a listed mistake (or only copied from the prop): not yet understanding.
             var copied = AnswerText.Normalise(puzzle.PropText).Contains(normalised, StringComparison.Ordinal);
-            return copied ? VerdictKind.Partial : VerdictKind.Correct;
+            return copied || mistaken ? VerdictKind.Partial : VerdictKind.Correct;
         }
 
-        if (judge.Misconceptions.Any(m => m.IsHitBy(normalised)))
+        if (mistaken)
         {
             return VerdictKind.Misconception;
         }

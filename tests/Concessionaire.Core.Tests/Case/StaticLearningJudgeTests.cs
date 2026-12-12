@@ -38,6 +38,29 @@ public sealed class StaticLearningJudgeTests
         Assert.Equal(expected, AnswerText.Contains(AnswerText.Normalise(text), term));
 
     [Theory]
+    [InlineData("it plays once like a film", "like a film", true)]
+    [InlineData("it is not like a film", "like a film", false)]
+    [InlineData("he says the game needs no testing", "needs no testing", false)]
+    [InlineData("he says it is fine but it needs no testing", "needs no testing", true)]
+    [InlineData("مش زي الفيلم", "زي الفيلم", false)]
+    [InlineData("زي الفيلم بالظبط", "زي الفيلم", true)]
+    [InlineData("il prétend que c'est leur faute", "leur faute", false)]
+    [InlineData("c'est leur faute", "leur faute", true)]
+    public void Asserts_skips_denied_and_reported_phrases(string text, string term, bool expected)
+    {
+        Assert.True(AnswerText.Contains(AnswerText.Normalise(text), term));
+        Assert.Equal(expected, AnswerText.Asserts(AnswerText.Normalise(text), term));
+    }
+
+    [Fact]
+    public async Task A_misconception_cited_to_refute_it_does_not_cost_a_correct_answer()
+    {
+        var verdict = await Judge.JudgeAsync(Idea, Puzzle, "Some say it is the wind, but the moon's gravity pulls the sea.", PuzzleVersion.Original, 0, "en_GB", CancellationToken.None);
+
+        Assert.Equal(VerdictKind.Correct, verdict.Kind);
+    }
+
+    [Theory]
     [InlineData("The moon's gravity pulls the oceans.", VerdictKind.Correct)]
     [InlineData("La gravité de la lune attire la mer.", VerdictKind.Correct)]
     [InlineData("جاذبية القمر بتشد البحر", VerdictKind.Correct)]
@@ -51,6 +74,26 @@ public sealed class StaticLearningJudgeTests
         var verdict = await Judge.JudgeAsync(Idea, Puzzle, answer, PuzzleVersion.Original, 0, "en_GB", CancellationToken.None);
 
         Assert.Equal(expected, verdict.Kind);
+    }
+
+    [Theory]
+    [InlineData("The moon's gravity pulls the sea, and the wind helps it.")]
+    [InlineData("La gravité de la lune attire la mer, avec le vent.")]
+    [InlineData("جاذبية القمر بتشد البحر مع الرياح")]
+    public async Task Every_group_hit_alongside_a_misconception_is_partial(string answer)
+    {
+        var verdict = await Judge.JudgeAsync(Idea, Puzzle, answer, PuzzleVersion.Original, 0, "en_GB", CancellationToken.None);
+
+        Assert.Equal(VerdictKind.Partial, verdict.Kind);
+        Assert.Equal("en-partial", verdict.Feedback);
+    }
+
+    [Fact]
+    public async Task A_misconception_with_a_group_missing_is_still_a_misconception()
+    {
+        var verdict = await Judge.JudgeAsync(Idea, Puzzle, "The moon and the wind.", PuzzleVersion.Original, 0, "en_GB", CancellationToken.None);
+
+        Assert.Equal(VerdictKind.Misconception, verdict.Kind);
     }
 
     [Fact]
