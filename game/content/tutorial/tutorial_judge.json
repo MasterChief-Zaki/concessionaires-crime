@@ -6,33 +6,42 @@
         {
           "id": "input",
           "terms": {
-            "en_GB": ["input", "=read", "=reads", "=reading", "lever", "control", "what the player", "what the players", "players are doing", "player does", "player's action", "players' action", "button", "press", "knob", "=hand", "check", "notice", "senses", "feels"],
-            "ar_EG": ["مدخل", "ادخال", "بتقرا", "تقرا", "يقرا", "بيقرا", "قراءه", "رافع", "تحكم", "=زر", "زرار", "اللاعب بيعمل", "اللاعبين بيعملوا", "فعل اللاعب", "حركه اللاعب", "=ايد", "=ايده", "بتتحسس", "تتحسس", "بيدوس", "input", "bt2ra", "bete2ra"],
-            "fr": ["entrée", "=lit", "=lire", "=lisent", "lecture", "levier", "commande", "manette", "bouton", "ce que fait le joueur", "ce que font les joueurs", "action du joueur", "actions des joueurs", "vérifie", "main du", "capte", "tâte"]
+            "en_GB": ["input", "=read", "=reads", "=reading", "control", "what the player", "what the players", "players are doing", "player does", "player's action", "players' action", "button", "press", "knob", "=hand", "check", "notice", "senses", "feels"],
+            "ar_EG": ["مدخل", "ادخال", "بتقرا", "تقرا", "يقرا", "بيقرا", "قراءه", "تحكم", "=زر", "زرار", "اللاعب بيعمل", "اللاعبين بيعملوا", "فعل اللاعب", "حركه اللاعب", "=ايد", "=ايده", "بتتحسس", "تتحسس", "بيدوس", "input", "bt2ra", "bete2ra"],
+            "fr": ["entrée", "=lit", "=lire", "=lisent", "lecture", "commande", "manette", "bouton", "ce que fait le joueur", "ce que font les joueurs", "action du joueur", "actions des joueurs", "vérifie", "main du", "capte", "tâte"]
           }
         },
         {
           "id": "update",
           "terms": {
-            "en_GB": ["update", "works out", "work out", "working out", "calculat", "compute", "change", "move", "advance", "state", "rule", "decide", "where the car", "consequence"],
-            "ar_EG": ["تحديث", "بتحدث", "تحدث", "تحسب", "بتحسب", "يحسب", "حساب", "اتغير", "يتغير", "بيتغير", "حاله", "قواعد", "بقت فين", "يتحرك", "تحرك", "تقرر", "t7dis", "update"],
-            "fr": ["mise à jour", "met à jour", "mettre à jour", "calcul", "change", "avance", "état", "règle", "décide", "où se trouve", "conséquence"]
+            "en_GB": ["update", "works out", "work out", "working out", "calculat", "compute", "change", "advance", "state", "rule", "decide", "consequence"],
+            "ar_EG": ["تحديث", "بتحدث", "تحدث", "تحسب", "بتحسب", "يحسب", "حساب", "اتغير", "يتغير", "بيتغير", "حاله", "قواعد", "تقرر", "t7dis", "update"],
+            "fr": ["mise à jour", "met à jour", "mettre à jour", "calcul", "change", "avance", "état", "règle", "décide", "conséquence"]
           }
         },
         {
           "id": "show",
           "terms": {
-            "en_GB": ["show", "display", "draw", "render", "screen", "picture", "image", "lamp", "glass", "=see", "=sees", "=seen", "visible"],
-            "ar_EG": ["تعرض", "بتعرض", "عرض", "يعرض", "ترسم", "رسم", "شاشه", "صوره", "بيشوفه", "يشوف", "المصباح", "الزجاج", "تظهر", "يظهر", "بتوري", "display", "bt3rd"],
-            "fr": ["affich", "montre", "dessin", "écran", "image", "lampe", "=voit", "=voir", "projet", "visible"]
+            "en_GB": ["show", "display", "draw", "render", "screen", "picture", "image", "=see", "=sees", "=seen", "visible"],
+            "ar_EG": ["تعرض", "بتعرض", "=عرض", "يعرض", "ترسم", "=رسم", "شاشه", "صوره", "بيشوفه", "يشوف", "تظهر", "يظهر", "بتوري", "display", "bt3rd"],
+            "fr": ["affich", "montre", "dessin", "écran", "image", "=voit", "=voir", "projet", "visible"]
           }
         },
         {
           "id": "repeat",
           "terms": {
-            "en_GB": ["repeat", "again", "loop", "continu", "constant", "over and over", "every frame", "each frame", "many times", "times a second", "never stop", "keep", "cycle", "each turn", "every turn", "nonstop", "all the time", "endless"],
+            "en_GB": ["repeat", "again", "loop", "continu", "constant", "over and over", "every frame", "each frame", "many times", "times a second", "never stop", "cycle", "each turn", "every turn", "nonstop", "all the time", "endless"],
             "ar_EG": ["تكرر", "يتكرر", "بتكرر", "تكرار", "على طول", "باستمرار", "مستمر", "حلقه", "دوره", "كل لفه", "كل لحظه", "كل مره", "كذا مره", "في الثانيه", "تاني", "من الاول", "ما بتقفش", "ما بيقفش", "tekrar", "loop", "3ala tool"],
             "fr": ["répèt", "répét", "recommenc", "boucle", "sans cesse", "sans arrêt", "en continu", "continuel", "chaque image", "plusieurs fois", "fois par seconde", "toujours", "cycle", "chaque tour", "chaque instant", "à nouveau", "de nouveau", "encore"]
+          }
+        },
+        {
+          "id": "prop",
+          "required": false,
+          "terms": {
+            "en_GB": ["lever", "move", "where the car", "lamp", "glass", "keep", "handle", "horse", "knob", "toy", "shutter"],
+            "ar_EG": ["رافع", "بقت فين", "يتحرك", "تحرك", "المصباح", "الزجاج", "الحصان", "الخيل", "المقبض", "العربيه", "اللعبه بتاعه الولد"],
+            "fr": ["levier", "où se trouve", "lampe", "manivelle", "cheval", "chevaux", "=bouton du", "jouet", "volet"]
           }
         }
       ],
@@ -88,15 +97,15 @@
           "id": "response",
           "terms": {
             "en_GB": ["respon", "react", "answer each", "answer the player", "answers the player", "bell", "=ring", "=rings", "ringing", "light", "lamp", "flash", "sound", "noise", "thunder", "boom", "visible", "audible", "hear", "signal", "feedback", "effect"],
-            "ar_EG": ["=رد", "رد فعل", "ترد", "يرد", "بترد", "جرس", "بيرن", "يرن", "=نور", "النور", "لمبه", "بتنور", "صوت", "رعد", "بيدوي", "يدوي", "باين", "يسمع", "اشاره", "rad fe3l", "sot"],
+            "ar_EG": ["=رد", "رد فعل", "=ترد", "=يرد", "بترد", "جرس", "بيرن", "يرن", "=نور", "النور", "لمبه", "بتنور", "صوت", "رعد", "بيدوي", "يدوي", "باين", "يسمع", "اشاره", "rad fe3l", "=sot", "بيرد"],
             "fr": ["répon", "réagi", "réaction", "sonnette", "retenti", "un son", "sonore", "bruit", "lumière", "lampe", "clignot", "tonnerre", "gronde", "visible", "entend", "signal", "retour"]
           }
         },
         {
           "id": "understanding",
           "terms": {
-            "en_GB": ["know", "knew", "understand", "tell whether", "tell if", "can't tell", "cannot tell", "sure", "register", "counted", "confirm", "confus", "broken", "unsure", "whether", "give up", "gave up", "walk away", "walked away", "repeat", "unnoticed", "doubt"],
-            "ar_EG": ["يعرف", "عارف", "يفهم", "فاهم", "اتحسب", "اتسجل", "يتلخبط", "متلخبط", "لخبطه", "يزهق", "يسيب", "يعيد", "عطلان", "بايظ", "متاكد", "يشك", "ye3raf", "yefham"],
+            "en_GB": ["know", "knew", "understand", "tell whether", "tell if", "can't tell", "cannot tell", "=sure", "register", "counted", "confirm", "confus", "broken", "unsure", "whether", "give up", "gave up", "walk away", "walked away", "repeat", "unnoticed", "doubt", "make sure", "not sure"],
+            "ar_EG": ["يعرف", "عارف", "يفهم", "فاهم", "اتحسب", "اتسجل", "يتلخبط", "متلخبط", "لخبطه", "يزهق", "يسيب", "يعيد", "عطلان", "بايظ", "متاكد", "=يشك", "ye3raf", "yefham", "بيشك"],
             "fr": ["sait", "savoir", "sache", "comprend", "compris", "compté", "pris en compte", "enregistr", "confirm", "embrouill", "perdu", "cassé", "abandonn", "recommence", "répète", "inaperçu", "doute"]
           }
         },
@@ -161,33 +170,42 @@
         {
           "id": "action",
           "terms": {
-            "en_GB": ["action", "mechanic", "what you do", "what the player does", "verb", "move", "moving", "sail card", "turning the", "turn the card"],
-            "ar_EG": ["الفعل", "فعل", "اليه", "الحركه", "تحريك", "يحرك", "بطاقه الشراع", "قلب", "يقلب", "ميكانيك", "el fe3l"],
-            "fr": ["action", "mécanique", "geste", "ce que fait le joueur", "avancer", "déplac", "carte de voile", "=coup", "=coups"]
+            "en_GB": ["action", "mechanic", "what you do", "what the player does", "verb", "what they do", "repeats all game", "repeated"],
+            "ar_EG": ["=الفعل", "=فعل", "اليه", "ميكانيك", "el fe3l", "اللي اللاعب بيعمله", "اللي بيعمله اللاعب", "اللي بيكرره", "بيكرره", "3amaleya", "el 7araka el asasiya"],
+            "fr": ["action", "mécanique", "geste", "ce que fait le joueur", "=coup", "=coups", "ce qu'il fait", "répète"]
           }
         },
         {
           "id": "goal",
           "terms": {
-            "en_GB": ["goal", "aim", "objective", "target", "=win", "winning", "reach", "harbour", "aswan", "destination", "finish", "bear off", "bearing"],
-            "ar_EG": ["هدف", "غايه", "يكسب", "الفوز", "يوصل", "ميناء", "اسوان", "تقفيل", "يقفل", "hadaf"],
-            "fr": ["=but", "objectif", "cible", "gagner", "atteindre", "=port", "assouan", "arrivée", "sortir ses"]
+            "en_GB": ["goal", "=aim", "objective", "target", "=win", "winning", "reach", "destination", "finish", "=aims", "aiming"],
+            "ar_EG": ["هدف", "غايه", "يكسب", "الفوز", "يوصل", "hadaf"],
+            "fr": ["=but", "objectif", "cible", "gagner", "atteindre", "arrivée"]
           }
         },
         {
           "id": "rules",
           "terms": {
-            "en_GB": ["rule", "limit", "constraint", "forbid", "restrict", "not allowed", "may not", "must not", "cannot", "can't", "only as far", "dice", "lifted"],
-            "ar_EG": ["قاعده", "قواعد", "الحد", "حدد", "ممنوع", "مسموح", "قيود", "قيد", "الزهر", "زهر", "يترفع", "ما تمشيش غير", "2wa3ed"],
-            "fr": ["règle", "limit", "contrainte", "interdi", "restreint", "pas le droit", "ne peut", "=les dés", "aux dés", "soulev"]
+            "en_GB": ["rule", "limit", "constraint", "forbid", "restrict", "not allowed", "may not", "must not", "cannot", "can't", "only as far"],
+            "ar_EG": ["قاعده", "قواعد", "الحد", "حدد", "ممنوع", "مسموح", "قيود", "قيد", "ما تمشيش غير", "2wa3ed"],
+            "fr": ["règle", "limit", "contrainte", "interdi", "restreint", "pas le droit", "ne peut"]
           }
         },
         {
           "id": "together",
           "terms": {
-            "en_GB": ["challenge", "purpose", "pointless", "aimless", "meaning", "too easy", "trivial", "together", "depend", "without", "worth", "interesting", "each other"],
-            "ar_EG": ["تحدي", "معنى", "معني", "لازمه", "سهل", "على الفاضي", "مع بعض", "من غير", "بدون", "يستاهل", "ممتع", "بعض", "محتاج"],
-            "fr": ["défi", "=sens", "trop facile", "ensemble", "dépend", "=sans", "vaut", "intéress", "à quoi bon", "inutile", "les uns", "les unes"]
+            "en_GB": ["challenge", "purpose", "pointless", "aimless", "meaning", "too easy", "trivial", "together", "depend", "worth", "interesting", "each other"],
+            "ar_EG": ["تحدي", "معنى", "معني", "لازمه", "سهل", "على الفاضي", "مع بعض", "يستاهل", "ممتع", "ببعض", "محتاج", "ma3 ba3d", "m3 ba3d", "ma3a ba3d", "ta7addi", "t7adi", "=ma3na", "=sahl", "yestahel", "yestahl", "=mamte3"],
+            "fr": ["défi", "=sens", "trop facile", "ensemble", "dépend", "vaut", "intéress", "à quoi bon", "inutile", "les uns", "les unes"]
+          }
+        },
+        {
+          "id": "prop",
+          "required": false,
+          "terms": {
+            "en_GB": ["move", "moving", "sail card", "turning the", "turn the card", "harbour", "aswan", "bear off", "bearing", "dice", "lifted", "without", "boat", "felucca", "pieces", "counters"],
+            "ar_EG": ["الحركه", "تحريك", "يحرك", "بطاقه الشراع", "=قلب", "يقلب", "ميناء", "اسوان", "تقفيل", "يقفل", "الزهر", "=زهر", "يترفع", "من غير", "بدون", "مركب", "المراكب", "فلوكه", "فلايك", "القشاط", "الطاوله"],
+            "fr": ["avancer", "déplac", "carte de voile", "=port", "assouan", "sortir ses", "=les dés", "aux dés", "soulev", "=sans", "bateau", "felouque", "pions"]
           }
         }
       ],
@@ -243,7 +261,7 @@
           "id": "medium",
           "terms": {
             "en_GB": ["light", "lantern", "lamp", "bright", "dark", "landmark", "lion", "layout", "path", "shape", "corridor", "space", "placement", "seen from", "colour", "color", "architecture", "environment"],
-            "ar_EG": ["=نور", "النور", "فانوس", "فوانيس", "مصباح", "ساطع", "ضلمه", "ظلام", "علامه", "علامات", "الاسد", "ترتيب", "ممر", "شكل", "المكان", "الطريق", "لون", "اضاءه"],
+            "ar_EG": ["=نور", "النور", "فانوس", "فوانيس", "مصباح", "ساطع", "ضلمه", "ظلام", "علامه", "علامات", "الاسد", "ترتيب", "ممر", "=شكل", "المكان", "الطريق", "لون", "اضاءه", "=nour", "el nour", "el noor", "=noor", "fanoos", "fawanis", "=dalma", "alamat", "3alamat", "el asad", "el tari2", "el makan", "=shakl", "=lon", "=loon", "el mamar"],
             "fr": ["lumière", "lanterne", "lampe", "éclair", "vive", "sombre", "=noir", "repère", "lion", "disposition", "allée", "chemin", "forme", "espace", "couloir", "couleur", "décor"]
           }
         },
@@ -251,7 +269,7 @@
           "id": "guide",
           "terms": {
             "en_GB": ["guide", "lead", "=led", "draw", "attract", "steer", "direct", "show the way", "show them", "shows them", "teach", "catch the eye", "attention", "follow", "walk towards", "where to go", "=eye"],
-            "ar_EG": ["يوجه", "توجيه", "بيوجه", "وجه", "يدل", "يرشد", "ارشاد", "يقود", "تقود", "بيشد", "يشد", "يوري", "يوروه", "ودوا", "بيودي", "يودي", "يعلم", "تعلم", "انتباه", "يروح فين", "يمشي ناحيه"],
+            "ar_EG": ["يوجه", "توجيه", "بيوجه", "توجه", "=يدل", "يرشد", "ارشاد", "يقود", "تقود", "بيشد", "يشد", "يوري", "يوروه", "ودوا", "بيودي", "يودي", "يعلم", "تعلم", "انتباه", "يروح فين", "يمشي ناحيه", "بيدل", "ywaga", "yewaga", "ywagah", "tawgih", "taw2ih", "=yedel", "yedell", "yershed", "=y2od", "ye2ood", "yeshed", "yshed", "ywari", "yewarri", "ye3allem", "y3alem", "ywadi", "yewaddi", "yemshi na7yet"],
             "fr": ["guid", "mène", "mener", "menant", "attir", "orient", "dirig", "montre", "enseign", "apprend", "regard", "où aller", "suivre", "condui"]
           }
         },
@@ -259,7 +277,7 @@
           "id": "wordless",
           "terms": {
             "en_GB": ["without", "no sign", "no words", "not a word", "wordless", "not told", "never told", "no one told", "nobody told", "no instruction", "instead of", "rather than", "unread", "nobody reads", "no one reads", "no need for"],
-            "ar_EG": ["من غير", "بدون", "مش محتاج", "ولا كلمه", "بدل", "محدش بيقرا", "ما حدش", "مفيش لافتات", "min gher", "men gher"],
+            "ar_EG": ["من غير", "بدون", "مش محتاج", "ولا كلمه", "=بدل", "محدش بيقرا", "ما حدش", "مفيش لافتات", "min gher", "men gher", "بدل ما"],
             "fr": ["=sans", "aucun panneau", "aucun mot", "pas un mot", "plutôt que", "au lieu de", "personne ne lit", "sans lecteur"]
           }
         }
@@ -332,7 +350,7 @@
           "id": "extremes",
           "terms": {
             "en_GB": ["frustrat", "give up", "gave up", "giving up", "quit", "bored", "boring", "boredom", "too easy", "too hard", "too difficult", "overwhelm", "lose heart", "tears", "yawn", "stopped coming"],
-            "ar_EG": ["احباط", "اتضايق", "يتضايق", "استسلم", "يستسلم", "=ساب", "فساب", "وساب", "يسيب", "زهق", "يزهق", "ملل", "يمل", "سهل قوي", "صعب قوي", "اتقل عليه", "zah2", "zehe2"],
+            "ar_EG": ["احباط", "اتضايق", "يتضايق", "استسلم", "يستسلم", "=ساب", "فساب", "وساب", "يسيب", "زهق", "يزهق", "ملل", "=يمل", "سهل قوي", "صعب قوي", "اتقل عليه", "zah2", "zehe2", "بيمل"],
             "fr": ["frustr", "abandonn", "renonc", "ennui", "ennuy", "trop facile", "trop difficile", "trop dur", "dépassé", "décourag"]
           }
         }

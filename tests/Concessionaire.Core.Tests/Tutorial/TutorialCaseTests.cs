@@ -98,6 +98,21 @@ public sealed class TutorialCaseTests : IDisposable
     [InlineData("ar_EG", "playtesting", "العيب فيهم مش في اللعبة.", VerdictKind.Misconception)]
     [InlineData("ar_EG", "core-mechanic", "الفعل هو تحريك المراكب، والهدف الوصول لأسوان، والقاعدة ممنوع ترفع المركب، ومن غير القواعد الهدف سهل على الفاضي.", VerdictKind.Correct)]
     [InlineData("ar_EG", "core-mechanic", "الفعل هو تحريك المراكب، والهدف الوصول لأسوان، والقاعدة ممنوع ترفع المركب.", VerdictKind.Partial)]
+
+    // Retelling the prop is not explaining it: its own nouns count for nothing required.
+    [InlineData("en_GB", "game-loop", "The handle turns, the levers move the horses, and the lamp throws them on the glass.", VerdictKind.Partial)]
+    [InlineData("en_GB", "core-mechanic", "Turning the sail card moves a boat to the harbour at Aswan, and boats may not be lifted.", VerdictKind.Partial)]
+    [InlineData("ar_EG", "core-mechanic", "بتقلب بطاقة الشراع والمركب يتحرك لحد ميناء أسوان، وممنوع يترفع.", VerdictKind.Partial)]
+    [InlineData("fr", "core-mechanic", "On retourne la carte de voile pour avancer le bateau jusqu'au port d'Assouan, sans jamais le soulever.", VerdictKind.Partial)]
+    [InlineData("en_GB", "core-mechanic", "The action is what the player repeats, the goal gives it a purpose, and a rule makes that goal a challenge; each needs the others.", VerdictKind.Correct)]
+
+    // Short Arabic stems match only as whole words: بالفعل is "indeed", مشكلة is "problem".
+    [InlineData("ar_EG", "core-mechanic", "هي بالفعل لعبة حلوة.", VerdictKind.Misconception)]
+    [InlineData("ar_EG", "teaching-level", "دي بالفعل مشكلة.", VerdictKind.Misconception)]
+
+    // Arabizi.
+    [InlineData("ar_EG", "core-mechanic", "el fe3l howa elly el la3eb by3mlo, el hadaf howa el wosool, w el 2wa3ed bt7ded, w kollohom ma3 ba3d by3mlo ta7addi", VerdictKind.Correct)]
+    [InlineData("ar_EG", "teaching-level", "el nour w el 3alamat bywaga el la3eb men gher kalam", VerdictKind.Correct)]
     public async Task Judge_gives_authored_verdicts_in_every_locale(string locale, string ideaId, string answer, VerdictKind expected)
     {
         var tutorial = Load(locale);
