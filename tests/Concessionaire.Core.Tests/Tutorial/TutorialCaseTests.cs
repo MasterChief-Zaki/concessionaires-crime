@@ -254,9 +254,8 @@ public sealed class TutorialCaseTests : IDisposable
     {
         var tutorial = Load("en_GB");
         var model = new ThrowingChatModel();
-        using var session = new InvestigationSession(
-            tutorial.Case, tutorial.Template, tutorial.Compiled, model, tutorial.Judge, new ManualClock());
-        await session.SubmitAnswerAsync("slot1", tutorial.Case.Slots[0].Original.ReferenceAnswer, CancellationToken.None);
+        using var session = Offline(tutorial);
+        await Solve(session, tutorial, "slot1", "slot2", "slot3", "slot4");
 
         var accusation = await session.AccuseAsync("gamal", "Nadia's notebook says he quarrelled with the Pasha about the office.", CancellationToken.None);
 
@@ -266,9 +265,9 @@ public sealed class TutorialCaseTests : IDisposable
         Assert.Equal("gamal", debrief.AccusedId);
         Assert.Equal(tutorial.JudgeContent.AccusationFor("samir")!.Feedback.WrongSuspect["en_GB"], debrief.Feedback);
         Assert.Equal(4, debrief.KillerChain.Count);
-        Assert.Equal(["game-loop"], debrief.IdeasInFoundOrder.Select(i => i.Id));
-        Assert.Equal(5, debrief.UnsolvedIdeaIds.Count);
-        Assert.Equal(AnswerStatus.Closed, (await session.SubmitAnswerAsync("slot2", "anything", CancellationToken.None)).Status);
+        Assert.Equal(["game-loop", "feedback", "core-mechanic", "teaching-level"], debrief.IdeasInFoundOrder.Select(i => i.Id));
+        Assert.Equal(2, debrief.UnsolvedIdeaIds.Count);
+        Assert.Equal(AnswerStatus.Closed, (await session.SubmitAnswerAsync("slot5", "anything", CancellationToken.None)).Status);
         Assert.Equal(0, model.Calls);
     }
 
@@ -277,6 +276,7 @@ public sealed class TutorialCaseTests : IDisposable
     {
         var tutorial = Load("en_GB");
         using var session = tutorial.StartSession(new ManualClock());
+        await Solve(session, tutorial, "slot1", "slot2", "slot3", "slot4", "slot5", "slot6");
 
         var accusation = await session.AccuseAsync("samir", "I just have a feeling about him.", CancellationToken.None);
 
@@ -297,6 +297,52 @@ public sealed class TutorialCaseTests : IDisposable
                     tutorial.JudgeContent.Slots.Single(s => s.IdeaId == line.IdeaId),
                     tutorial.Case.Slots.Single(s => s.IdeaId == line.IdeaId).Original,
                     line.Answer)));
+        }
+    }
+
+    [Fact]
+    public async Task The_accusation_opens_only_once_the_false_lead_is_cleared_and_two_pieces_point_at_the_killer()
+    {
+        var tutorial = Load("en_GB");
+        using var session = tutorial.StartSession(new ManualClock());
+        var states = new List<bool> { session.CanAccuse };
+
+        // slot1 points at the innocent suspect, slot2 and slot3 at the killer, slot4 clears the innocent one.
+        foreach (var slot in new[] { "slot1", "slot2", "slot4", "slot3" })
+        {
+            await Solve(session, tutorial, slot);
+            states.Add(session.CanAccuse);
+        }
+
+        Assert.Equal([false, false, false, false, true], states);
+    }
+
+    [Fact]
+    public async Task Accusing_too_early_says_so_and_does_not_use_the_accusation_up()
+    {
+        var tutorial = Load("en_GB");
+        using var session = tutorial.StartSession(new ManualClock());
+        await Solve(session, tutorial, "slot1", "slot2", "slot3");
+
+        var early = await session.AccuseAsync("samir", "He owed the moneylender and lied about the hall.", CancellationToken.None);
+
+        Assert.Equal(AccusationStatus.TooEarly, early.Status);
+        Assert.Null(early.Debrief);
+        Assert.False(session.AccusationMade);
+        await Solve(session, tutorial, "slot4");
+        Assert.Equal(AccusationStatus.Judged, (await session.AccuseAsync("samir", "He owed the moneylender.", CancellationToken.None)).Status);
+    }
+
+    private static InvestigationSession Offline(TutorialCase tutorial) =>
+        new(tutorial.Case, tutorial.Template, tutorial.Compiled, new ThrowingChatModel(), tutorial.Judge, new ManualClock());
+
+    private static async Task Solve(InvestigationSession session, TutorialCase tutorial, params string[] slotIds)
+    {
+        foreach (var slotId in slotIds)
+        {
+            var slot = tutorial.Case.Slots.Single(s => s.SlotId == slotId);
+            Assert.Equal(VerdictKind.Correct, (await session.SubmitAnswerAsync(slotId, slot.Original.ReferenceAnswer, CancellationToken.None)).Verdict!.Kind);
+            session.Update(0.1);
         }
     }
 

@@ -35,6 +35,12 @@ public sealed class InvestigationSession : IDisposable
 {
     public const string PlayerId = "player";
 
+    /// <summary>
+    /// How many pieces pointing at the killer an offline case needs found before the accusation opens, beside every
+    /// piece that clears the other suspect (see <see cref="CanAccuse"/>).
+    /// </summary>
+    public const int MinImplicatingToAccuse = 2;
+
     /// <summary>Where everyone stands: rooms are the game's concern, not the seam's.</summary>
     public static readonly LocationId HouseLocation = new("l.investigation.house");
 
@@ -311,6 +317,17 @@ public sealed class InvestigationSession : IDisposable
     public bool IsOffline { get; private init; }
 
     /// <summary>
+    /// Whether the player has found enough to accuse. A case played with a model may always accuse. An offline case
+    /// (where the judge only matches phrasings) needs a case that could be argued: every piece of this run that
+    /// explains a suspect away (so the false lead is closed), and at least <see cref="MinImplicatingToAccuse"/> pieces
+    /// pointing at the killer. The rule is the same whoever the killer is, so it gives nothing away.
+    /// </summary>
+    public bool CanAccuse =>
+        !IsOffline
+        || (_evidence.All.Where(e => e.Clears is not null).All(e => _evidence.IsFound(e.EvidenceId))
+            && _evidence.Found.Count(e => e.Implicates == _case.KillerId) >= MinImplicatingToAccuse);
+
+    /// <summary>
     /// The player's current language: the agents speak it, and the evaluator writes its feedback in it. Generated case
     /// content stays in the case locale.
     /// </summary>
@@ -501,7 +518,8 @@ public sealed class InvestigationSession : IDisposable
 
     /// <summary>
     /// The one accusation. The suspects are the template's agents; the judge sees only the evidence the player found.
-    /// A judged accusation ends the case; a blank or overlong explanation, or a judge failure, does not use it up.
+    /// A judged accusation ends the case; a blank or overlong explanation, a judge failure, or an accusation made
+    /// before <see cref="CanAccuse"/> (<see cref="AccusationStatus.TooEarly"/>) does not use it up.
     /// A second accusation, or one while the first is being judged, throws.
     /// </summary>
     public async Task<AccusationResult> AccuseAsync(string accusedId, string explanation, CancellationToken ct)
@@ -517,6 +535,11 @@ public sealed class InvestigationSession : IDisposable
         if (!_template.Agents.Contains(accusedId, StringComparer.Ordinal))
         {
             throw new ArgumentException($"'{accusedId}' is not a suspect.", nameof(accusedId));
+        }
+
+        if (!CanAccuse)
+        {
+            return new AccusationResult(AccusationStatus.TooEarly, Error: "Find more evidence before you accuse anyone.");
         }
 
         switch (LearningEvaluator.Precheck(explanation))
