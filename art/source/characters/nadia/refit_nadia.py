@@ -8,6 +8,8 @@ What it redoes, each from the same code a full build runs:
     the leg skin hidden under the skirt (nadia_outfit.leg_hidden)
     the full-body clips (nadia_anim.bake_clips), for the skirt's follow, and a check that no leg skin stands
         outside the skirt in any frame of them (nadia_anim.skirt_clearance)
+    the hair's finishing (nadia_hair.finish_hair): the under-cap carried down to the hairline, the locks over the
+        back of the crown, the lace band seated on the locks; done once, a second refit leaves the hair alone
 
 The first-person arms and clips and the tray are unchanged and not re-exported. The repository's .blend is read,
 never written: set REFIT_BLEND_OUT to a path to keep the refitted scene.
@@ -36,6 +38,9 @@ def refit_nadia():
     B["structure_bodice"](dress, [bpy.data.objects["Nadia_Buttons"]])
     legs = bpy.data.objects["Nadia_Legs"]
     B["hide_skin"](legs, B["leg_hidden"](legs, rig))
+    names = ("Nadia_Hair", "Nadia_HairCap", "Nadia_Headband", "Nadia_Head")
+    if B["finish_hair"](*(bpy.data.objects[n] for n in names)):
+        print("Nadia: hair finished")
     body_clips = [c[0] for c in B["CLIPS"] if not c[4]]
     for a in [a for a in bpy.data.actions if a.name in body_clips]:
         bpy.data.actions.remove(a)

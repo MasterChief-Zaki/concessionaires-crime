@@ -41,6 +41,17 @@ def angles(d):
     return math.atan2(d.x, -d.y), math.asin(max(-1.0, min(1.0, d.z / d.length)))
 
 
+def hair_volume(az, el):
+    """Volume of hair above the scalp, clear of the hairline: full on top, puffed over the temples, close at
+    the nape."""
+    a = abs(az)
+    top = 0.016 + 0.016 * smoothstep(0.15, 0.95, el)
+    temple = 0.022 * math.exp(-((a - 1.2) / 0.5) ** 2) * math.exp(-((el - 0.32) / 0.32) ** 2)
+    front = 0.012 * math.exp(-(a / 0.7) ** 2) * smoothstep(0.1, 0.5, el)
+    nape = smoothstep(-0.25, 0.25, el) if a > 1.9 else 1.0
+    return (top + temple + front) * (0.45 + 0.55 * nape)
+
+
 class Scalp:
     """Scalp radius from HAIR_C by direction, sampled on an (azimuth, elevation) grid and smoothed
     so the ears do not dent the hair. thickness() is the hair's volume above the scalp."""
@@ -80,16 +91,10 @@ class Scalp:
         return ((R[j0, i0] * (1 - a) + R[j0, i1] * a) * (1 - b) + (R[j0 + 1, i0] * (1 - a) + R[j0 + 1, i1] * a) * b)
 
     def thickness(self, az, el):
-        """Volume of hair above the scalp: full on top, puffed over the temples, close at the nape,
-        growing in from the hairline."""
-        a = abs(az)
+        """Volume of hair above the scalp: hair_volume, growing in from the hairline."""
         hl = self.hl[int(((az + math.pi) / (2 * math.pi) * self.NA)) % self.NA] if hasattr(self, "hl") else -2.0
         grow = 0.35 + 0.65 * smoothstep(hl, hl + 0.3, el)
-        top = 0.016 + 0.016 * smoothstep(0.15, 0.95, el)
-        temple = 0.022 * math.exp(-((a - 1.2) / 0.5) ** 2) * math.exp(-((el - 0.32) / 0.32) ** 2)
-        front = 0.012 * math.exp(-(a / 0.7) ** 2) * smoothstep(0.1, 0.5, el)
-        nape = smoothstep(-0.25, 0.25, el) if a > 1.9 else 1.0
-        return (top + temple + front) * (0.45 + 0.55 * nape) * grow
+        return hair_volume(az, el) * grow
 
     def point(self, d, h):
         az, el = angles(d)
@@ -469,6 +474,7 @@ def build_hair(info):
     band = build_headband(scalp, [hair, cap])
     set_weights(band, lambda co: {"Head": 1.0})
     skin(band, rig)
+    finish_hair(hair, cap, band, body)
 
     # The scalp under the cap is never seen: drop it.
     covered = [on_scalp(v.co, 0.012) for v in body.data.vertices]
@@ -481,6 +487,238 @@ def build_hair(info):
     bm.free()
     info.update(hair=hair, hair_cap=cap, headband=band, scalp=scalp)
     return hair
+
+
+# ------------------------------------------------------------------ finishing
+# These work on the hair as built (the under-cap, the cards, the band and the skin under them), not on the scalp it
+# was grown from, so refit_nadia.py can run them on a saved build as well: the same code either way.
+def cap_edge(bm):
+    """The under-cap's lower edge: its longest boundary loop, as (edge, the vertex it is walked from)."""
+    best, best_len, seen = [], 0.0, set()
+    for first in bm.edges:
+        if not first.is_boundary or first in seen:
+            continue
+        loop, e, v = [], first, first.verts[0]
+        while e is not None and e not in seen:
+            seen.add(e)
+            loop.append((e, v))
+            v = e.other_vert(v)
+            e = next((x for x in v.link_edges if x.is_boundary and x not in seen), None)
+        length = sum(x.calc_length() for x, _ in loop)
+        if length > best_len:
+            best, best_len = loop, length
+    return best
+
+
+def hairline_skirt(cap, head):
+    """Carries the under-cap from its edge down to the hairline the skin is painted for. The hairline search
+    bottoms out round the back of the head, so the cap and the locks' roots stop some 3 cm short of the nape and
+    2 cm off the neck: the inside of the head showed through that gap under the bun, and the locks' square root
+    ends stood against bare skin as a saw-tooth from the ears back. The skirt closes the gap and gives the hair a
+    clean edge below the roots."""
+    sb = bmesh.new()
+    sb.from_mesh(head.data)
+    skin_bvh = BVHTree.FromBMesh(sb)
+    sb.free()
+    bm = bmesh.new()
+    bm.from_mesh(cap.data)
+    uv = bm.loops.layers.uv.active
+    edge = cap_edge(bm)
+    down = Vector((0.0, 0.0, -1.0))
+    low = {}
+    for _, v in edge:
+        az = azimuth(v.co)
+        # 2 mm below the edge at the brow (the front rolls cover it), 7 mm from the ears back, and never
+        # above the painted hairline.
+        zt = min(v.co.z - (0.002 + 0.005 * smoothstep(1.65, 1.9, abs(az))), hairline_z(az) - 0.003)
+        p = None
+        if abs(az) > 1.85:
+            # Behind the ear and round the nape: the skin at that height, looking out from the head's axis.
+            d = Vector((math.sin(az), -math.cos(az), 0.0))
+            hit = skin_bvh.ray_cast(Vector((HAIR_C.x, HAIR_C.y, zt)), d, 0.2)
+            if hit[0] is not None and abs(hit[0].x) < 0.066:
+                p = hit[0] + (hit[1] if hit[1].dot(d) > 0 else -hit[1]) * 0.0012
+        if p is None:
+            # Elsewhere the edge lies on the skin: a short step down it.
+            n = skin_bvh.find_nearest(v.co)[1]
+            along = (down - n * n.dot(down)).normalized()
+            step = skin_bvh.find_nearest(v.co + along * (v.co.z - zt))
+            p = step[0] + (step[1] if step[1].dot(step[0] - HAIR_C) > 0 else -step[1]) * 0.0012
+        low[v] = bm.verts.new(p)
+    for e, a in edge:
+        b = e.other_vert(a)
+        loops = {l.vert: l for l in e.link_faces[0].loops}
+        # The cap's U runs up the head (a third per 12 mm row): carry it on down the skirt.
+        corner = {a: loops[a][uv].uv.copy(), b: loops[b][uv].uv.copy()}
+        for x in (a, b):
+            corner[low[x]] = corner[x] - Vector(((low[x].co - x.co).length / 0.036, 0.0))
+        # Wound against the cap face across the edge, so both face the same way.
+        order = (b, a, low[a], low[b]) if e.link_loops[0].vert is a else (a, b, low[b], low[a])
+        face = bm.faces.new(order)
+        face.smooth = True
+        for l in face.loops:
+            l[uv].uv = corner[l.vert]
+    bm.to_mesh(cap.data)
+    bm.free()
+    cap.data.update()
+
+
+def append_cards(obj, cards):
+    """Adds a Cards' ribbons to a card mesh already built."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    uv = bm.loops.layers.uv.active
+    vs = [bm.verts.new(v) for v in cards.verts]
+    for f, uvs in zip(cards.faces, cards.uvs):
+        face = bm.faces.new([vs[i] for i in f])
+        face.smooth = True
+        for l, t in zip(face.loops, uvs):
+            l[uv].uv = t
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+
+
+def cap_shell(cap):
+    """The under-cap without the bun's core (a separate island), as a BVH; the core's centre; and the cap's
+    lower edge as (from, to) points round the head."""
+    bm = bmesh.new()
+    bm.from_mesh(cap.data)
+    shell, stack = set(), [max(bm.verts, key=lambda v: v.co.z)]
+    while stack:
+        v = stack.pop()
+        if v not in shell:
+            shell.add(v)
+            stack.extend(e.other_vert(v) for e in v.link_edges)
+    core = [v.co for v in bm.verts if v not in shell]
+    centre = sum(core, Vector()) / len(core)
+    edge = [(v.co.copy(), e.other_vert(v).co.copy()) for e, v in cap_edge(bm)]
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.verts[0] not in shell], context="FACES")
+    bvh = BVHTree.FromBMesh(bm)
+    bm.free()
+    return bvh, centre, edge
+
+
+def lock_card(cards, rng, pts, norms, width, amp, root=0.45):
+    """One lock along pts as a card, with the swept locks' waves (sideways and outward, in step along it)."""
+    wave_len, phase = rng.uniform(0.045, 0.06), rng.uniform(-0.4, 0.4)
+    tans, _ = frame_along(pts)
+    acc, out = 0.0, []
+    for i, p in enumerate(pts):
+        if i:
+            acc += (pts[i] - pts[i - 1]).length
+        side = tans[i].cross(norms[i]).normalized()
+        w = 2 * math.pi * acc / wave_len + phase
+        fade = smoothstep(0.0, 0.05, acc)
+        out.append(p + side * amp * 0.35 * math.sin(w) * fade + norms[i] * amp * (0.5 + 0.5 * math.cos(w)) * fade)
+    cards.ribbon(out, norms, lambda t: width * (root + (1 - root) * smoothstep(0.0, 0.12, t)) * (1 - 0.5 * smoothstep(0.85, 1.0, t)),
+                 u_scale=1 / 0.09, u0=rng.uniform(0, 1), cross=True)
+
+
+def crown_fill(cards, rng, shell):
+    """Locks over the back of the crown and down into the bun. The swept locks all root round the hairline and
+    turn in to the bun from the sides, which left the strip down the back of the head to the under-cap alone: a
+    dark trench from behind the lace band to the bun, with the locks' torn edges either side of it."""
+    across = Vector((1.0, 0.0, 0.0))
+    # Two layers, as the swept locks: an under one for body, an outer one level with the locks either side.
+    for count, h0, h1 in ((16, 0.62, 0.80), (30, 0.82, 1.0)):
+        for k in range(count):
+            s = -1 + 2 * (k + rng.uniform(0.15, 0.85)) / count
+            h = rng.uniform(h0, h1)
+            # From just behind the band, over the top (th: the angle back from straight up), to under the bun's
+            # upper rolls; the strip is widest on top and narrows as the side locks close in.
+            th0, th1 = -0.30 + rng.uniform(-0.05, 0.05), math.pi / 2 - rng.uniform(0.02, 0.10)
+            pts, norms = [], []
+            for i in range(20):
+                t = i / 19
+                th = th0 + (th1 - th0) * t
+                half = 0.12 + 0.22 * (1 - smoothstep(0.4, 1.4, th))
+                d = (Vector((0.0, math.sin(th), math.cos(th))) + across * s * half).normalized()
+                hit = shell.ray_cast(HAIR_C + d * 0.3, -d)
+                if hit[0] is None:
+                    break
+                # The cap lies at 0.32 of the hair's volume: rise from just above it to the lock's own height.
+                hh = 0.36 + (h - 0.36) * smoothstep(0.0, 0.2, t)
+                pts.append(HAIR_C + d * ((hit[0] - HAIR_C).length + (hh - 0.32) * hair_volume(*angles(d))))
+                norms.append(d)
+            if len(pts) >= 6:
+                lock_card(cards, rng, pts, norms, rng.uniform(0.016, 0.024), 0.004)
+
+
+def nape_locks(cards, rng, shell, bun_c, edge):
+    """Short locks combed up from the hairline into the bun, from behind the ears round the nape: they dress the
+    under-cap's skirt there, which would otherwise show as a plain dark panel under the bun."""
+    d_bun = (bun_c - HAIR_C).normalized()
+    for a, b in edge:
+        if min(abs(azimuth(a)), abs(azimuth(b))) < 1.75:
+            continue
+        count = max(1, round((b - a).length / 0.003))
+        for k in range(count):
+            d0 = (a.lerp(b, (k + rng.uniform(0.2, 0.8)) / count) - HAIR_C).normalized()
+            # Rooted a hair above the edge, lying close to the skirt, then lifting a little on the way up.
+            t0, lift = rng.uniform(0.01, 0.05), rng.uniform(0.0025, 0.0055)
+            pts, norms = [], []
+            for i in range(12):
+                t = t0 + (0.8 - t0) * i / 11
+                d = (d0 * (1 - t) + d_bun * t).normalized()
+                hit = shell.ray_cast(HAIR_C + d * 0.3, -d)
+                if hit[0] is None:
+                    break
+                pts.append(hit[0] + d * (0.0008 + lift * smoothstep(0.0, 0.35, i / 11)))
+                norms.append(d)
+            if len(pts) >= 6:
+                lock_card(cards, rng, pts, norms, rng.uniform(0.010, 0.016), 0.002, root=0.25)
+
+
+def seat_headband(band, hair_objs):
+    """Lifts the lace band clear of every lock under it: it was laid on the hair's smoothed outline, and single
+    locks came through the lace."""
+    bm = bmesh.new()
+    for o in hair_objs:
+        bm.from_mesh(o.data)
+    bvh = BVHTree.FromBMesh(bm)
+    bm.free()
+    verts = band.data.vertices
+    dirs = [(v.co - HAIR_C).normalized() for v in verts]
+    radii = []
+    for v, d in zip(verts, dirs):
+        a = d.orthogonal().normalized()
+        b = d.cross(a)
+        r = (v.co - HAIR_C).length
+        # The highest hair within a patch about the size of the gap to the next vertex.
+        for da in (-0.06, -0.03, 0.0, 0.03, 0.06):
+            for db in (-0.06, -0.03, 0.0, 0.03, 0.06):
+                d2 = (d + a * da + b * db).normalized()
+                hit = bvh.ray_cast(HAIR_C + d2 * 0.3, -d2)
+                if hit[0] is not None:
+                    r = max(r, (hit[0] - HAIR_C).dot(d) + 0.002)
+        radii.append(r)
+    # Three vertices to a row across the band: fill the dips along it, so it lies taut over the locks.
+    for _ in range(2):
+        for i in range(3, len(radii) - 3):
+            radii[i] = max(radii[i], 0.5 * (radii[i - 3] + radii[i + 3]))
+    for v, d, r in zip(verts, dirs, radii):
+        v.co = HAIR_C + d * r
+    band.data.update()
+
+
+def finish_hair(hair, cap, band, head):
+    """Closes the hairline and the crown, dresses the nape and seats the band, on the hair as built. Marks the
+    cap, so a second run (a refit of a build that already has them) leaves the hair alone. Returns whether it did
+    anything."""
+    if cap.data.get("hair_finished"):
+        return False
+    hairline_skirt(cap, head)
+    cards, rng = Cards(), np.random.default_rng(1953)
+    shell, bun_c, edge = cap_shell(cap)
+    crown_fill(cards, rng, shell)
+    nape_locks(cards, rng, shell, bun_c, edge)
+    append_cards(hair, cards)
+    seat_headband(band, [hair, cap])
+    for o in (hair, cap, band):
+        set_weights(o, lambda co: {"Head": 1.0})
+    cap.data["hair_finished"] = True
+    return True
 
 
 # ------------------------------------------------------------------ headband
