@@ -69,6 +69,22 @@ public class CloseUpFramingTests
     }
 
     [Fact]
+    public void A_small_thing_picked_up_to_examine_may_be_framed_closer_than_a_prop()
+    {
+        // An earring: about two centimetres.
+        var corners = Box(new Vector3(-0.01f, 0f, -0.01f), new Vector3(0.01f, 0.02f, 0.01f));
+        var centre = new Vector3(0f, 0.01f, 0f);
+        var forward = CloseUpFraming.ViewDirection(Eye, centre);
+
+        var prop = CloseUpFraming.Fit(corners, forward, Fov, Aspect, Screen, Margin, Fill);
+        var picked = CloseUpFraming.Fit(corners, forward, Fov, Aspect, Screen, Margin, Fill, minDistance: 0.05f);
+
+        Assert.Equal(CloseUpFraming.MinDistance, Vector3.Distance(prop.Position, centre), 3);
+        Assert.InRange(Vector3.Distance(picked.Position, centre), 0.05f, CloseUpFraming.MinDistance - 0.1f);
+        Assert.Throws<ArgumentOutOfRangeException>(() => CloseUpFraming.Fit(corners, forward, Fov, Aspect, Screen, Margin, Fill, minDistance: 0f));
+    }
+
+    [Fact]
     public void A_strip_off_to_one_side_is_respected()
     {
         var corners = Box(new Vector3(-0.2f, 0.8f, -0.2f), new Vector3(0.2f, 1.2f, 0.2f));

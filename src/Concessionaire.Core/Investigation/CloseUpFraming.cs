@@ -69,9 +69,12 @@ public static class CloseUpFraming
     /// corners of the prop's bounds) inside <paramref name="strip"/> shrunk by <paramref name="margin"/> of its size on
     /// each side, centred in it, the points' extent filling <paramref name="fill"/> of the strip's width or height,
     /// whichever binds. <paramref name="verticalFov"/> is in degrees; <paramref name="aspect"/> is width over height.
+    /// The camera keeps at least <paramref name="minDistance"/> (by default <see cref="MinDistance"/>) from the points'
+    /// middle; a small thing picked up to examine may be framed closer.
     /// </summary>
     public static CloseUpShot Fit(
-        IReadOnlyList<Vector3> points, Vector3 forward, float verticalFov, float aspect, ScreenRect strip, float margin, float fill)
+        IReadOnlyList<Vector3> points, Vector3 forward, float verticalFov, float aspect, ScreenRect strip, float margin, float fill,
+        float minDistance = MinDistance)
     {
         ArgumentNullException.ThrowIfNull(points);
         if (points.Count == 0)
@@ -81,6 +84,7 @@ public static class CloseUpFraming
 
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(aspect);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fill);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(minDistance);
         if (verticalFov is <= 0f or >= 180f)
         {
             throw new ArgumentOutOfRangeException(nameof(verticalFov), verticalFov, "The field of view must be between 0 and 180 degrees.");
@@ -106,7 +110,7 @@ public static class CloseUpFraming
 
         var centre = (min + max) * 0.5f;
         var radius = MathF.Max((max - min).Length() * 0.5f, 0.01f);
-        var distance = MathF.Max(MinDistance, radius / (fill * MathF.Min(tanV * strip.Height, tanH * strip.Width) * 0.5f));
+        var distance = MathF.Max(minDistance, radius / (fill * MathF.Min(tanV * strip.Height, tanH * strip.Width) * 0.5f));
         var aside = 0f;
         var lift = 0f;
         for (var i = 0; i < Iterations; i++)
@@ -120,7 +124,7 @@ public static class CloseUpFraming
 
             // Too big or too small: stand back or come in, keeping the same place on the screen.
             var ratio = MathF.Max(box.Width / (strip.Width * fill), box.Height / (strip.Height * fill));
-            var next = MathF.Max(MinDistance, distance * ratio);
+            var next = MathF.Max(minDistance, distance * ratio);
             aside *= next / distance;
             lift *= next / distance;
             distance = next;

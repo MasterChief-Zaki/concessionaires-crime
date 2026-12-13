@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="cotton"]
+albedo_color = Color(0.92, 0.89, 0.82, 1)
+roughness = 0.95
+
+[sub_resource type="CylinderMesh" id="long"]
+material = SubResource("cotton")
+top_radius = 0.00022
+bottom_radius = 0.00026
+height = 0.009
+radial_segments = 6
+rings = 2
+
+[sub_resource type="CylinderMesh" id="short"]
+material = SubResource("cotton")
+top_radius = 0.0002
+bottom_radius = 0.00022
+height = 0.0055
+radial_segments = 6
+rings = 1
+
+[node name="EarringThread" type="Node3D"]
+
+[node name="Strand1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9511, 0.3090, 0, -0.3090, 0.9511, 0, 0, 0, 1, 0.0004, -0.0018, 0)
+mesh = SubResource("long")
+
+[node name="Strand2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8480, -0.5299, 0, 0.5299, 0.8480, 0, 0, 0, 1, -0.0012, -0.0022, -0.0002)
+mesh = SubResource("long")
+
+[node name="Strand3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2756, 0.9613, 0, -0.9613, 0.2756, 0, 0, 0, 1, 0.0006, 0.0004, -0.0003)
+mesh = SubResource("short")
