@@ -7,6 +7,12 @@ namespace Concessionaire.Core.Tests.Tutorial;
 /// <summary>The shipped offline cases, read from the repository's content folder, with placeholder game strings.</summary>
 public static class TutorialContent
 {
+    /// <summary>The Simple Machines case.</summary>
+    public const string SimpleMachinesId = "simple-machines";
+
+    /// <summary>Every shipped offline case, by id.</summary>
+    public static readonly string[] CaseIds = [OfflineCaseIndex.DefaultId, SimpleMachinesId];
+
     public static OfflineCaseIndex Index => OfflineCaseIndex.Parse(Read(OfflineCaseIndex.Path));
 
     /// <summary>The Game Development case: the one <c>--tutorial</c> starts.</summary>
@@ -16,6 +22,13 @@ public static class TutorialContent
 
     public static TutorialCase Load(string locale, string killer = "samir", string? investigatorName = null) =>
         TutorialCase.Load(Read, GameDevelopment, locale, new Placeholders(), killer, investigatorName);
+
+    /// <summary>The offline case <paramref name="caseId"/> in <paramref name="locale"/>, with <paramref name="killer"/> as the killer.</summary>
+    public static TutorialCase LoadCase(string caseId, string locale, string killer = "samir") =>
+        TutorialCase.Load(Read, Index.Find(caseId)!, locale, new Placeholders(), killer);
+
+    /// <summary>The prefix of a case's own menu line IDs.</summary>
+    public static string LinePrefix(string caseId) => caseId == OfflineCaseIndex.DefaultId ? "tut." : "sm.";
 
     private sealed class Placeholders : ILineText
     {
