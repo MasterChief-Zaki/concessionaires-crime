@@ -34,8 +34,8 @@ This is a prototype. The game plays from the main menu to the debrief on the cur
 | Pause card (Esc) and controller support | Built |
 | Autosave, and Continue from Campaign or Tutorial | Built |
 | Offline Tutorial cases, "Game Development" and "Simple Machines" | Built |
-| Packaged Windows build | [Pre-release v0.2.0-prototype](https://github.com/MasterChief-Zaki/concessionaires-crime/releases/tag/v0.2.0-prototype), with the whole game except OpenRouter sign-in, including the offline Tutorial. A newer release will follow. |
-| Linux build (x86_64) | Experimental. The export preset and `tools/build/build-linux.ps1` are in place, and it is tested in a Linux container; the first packaged Linux release will be v0.4.0. See [docs/setup.md](docs/setup.md). |
+| Packaged Windows build | v0.4.0 for Windows x64, including OpenRouter sign-in and the offline Tutorial. See [setup](docs/setup.md) for installation. |
+| Packaged Linux build (x86_64) | v0.4.0 experimental build for Linux x86_64. See [setup](docs/setup.md) for requirements and installation. |
 
 [docs/how-to-play.md](docs/how-to-play.md) describes the whole experience, with controls.
 
@@ -59,7 +59,7 @@ Not built yet:
 - English (`en_GB`), Egyptian Arabic (`ar_EG`, right to left, Eastern Arabic numerals) and French (`fr`), switchable in game.
 - Offline Tutorial cases on "Game Development" and "Simple Machines" that need no model, no API key and no network.
 - Keyboard and mouse, or a gamepad.
-- Windows, and Linux (x86_64) as an experimental build; the first packaged Linux release will be v0.4.0.
+- Windows x64 and Linux x86_64 (experimental), packaged as v0.4.0.
 
 ## Quick start
 

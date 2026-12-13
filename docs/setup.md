@@ -4,7 +4,7 @@ How to build and run Concessionaire's Crime, and how to connect a language model
 
 ## Playing the packaged build
 
-The packaged Windows build needs neither Godot nor the .NET SDK. The current download is the [v0.2.0-prototype pre-release](https://github.com/MasterChief-Zaki/concessionaires-crime/releases/tag/v0.2.0-prototype). A newer release will follow. To play what is on `main` today, build from source (below).
+The v0.4.0 packaged Windows build needs neither Godot nor the .NET SDK. Download `ConcessionairesCrime-0.4.0-win64.zip` and its checksum from the [project's Releases page](https://github.com/MasterChief-Zaki/concessionaires-crime/releases).
 
 1. Download `ConcessionairesCrime-<version>-win64.zip` and, if you want to check it, its `.sha256` file. In PowerShell, `Get-FileHash ConcessionairesCrime-<version>-win64.zip` must print the same hash.
 2. Extract the zip to a folder of your choice.
@@ -28,7 +28,7 @@ The key always comes from the environment variable named in `apiKeyEnv`, never f
 
 ## Playing on Linux (experimental)
 
-There is a Linux build for 64-bit x86 PCs. The first packaged Linux release will be v0.4.0; the steps below are for that download. It is **experimental**: it is built and smoke-tested in a container (Ubuntu 24.04, software rendering), but has had little testing on real Linux hardware. There is no ARM build.
+There is an experimental v0.4.0 Linux build for 64-bit x86 PCs. Download `ConcessionairesCrime-0.4.0-linux-x86_64.tar.gz` and its checksum from the [project's Releases page](https://github.com/MasterChief-Zaki/concessionaires-crime/releases). It is built and smoke-tested in a container (Ubuntu 24.04, software rendering), but has had little testing on real Linux hardware. There is no ARM build.
 
 **Requirements.** A 64-bit x86 PC running a current desktop Linux distribution, an X11 session or Wayland with XWayland, and a GPU with Vulkan drivers: Mesa RADV (AMD) or ANV (Intel), or the NVIDIA driver. Neither Godot nor .NET is needed; the .NET runtime is inside the binary.
 
