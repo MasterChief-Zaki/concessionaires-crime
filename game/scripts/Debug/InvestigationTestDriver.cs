@@ -105,6 +105,9 @@ public partial class InvestigationTestDriver : Node
     private readonly List<string> _heard = [];
     private InvestigationScene _scene = null!;
     private string _locale = "en_GB";
+
+    /// <summary>The offline case this drive plays (its save file and accusation), or null for a Campaign case.</summary>
+    private string? _offlineCase;
     private int _shotNumber;
 
     public InvestigationTestDriver(string shots)
@@ -163,6 +166,7 @@ public partial class InvestigationTestDriver : Node
     {
         var cases = CaseGenerationService.Instance;
         var tutorial = cases.Tutorial is not null;
+        _offlineCase = cases.Tutorial?.Info.Id;
         await WaitFor(() => InvestigationScene.Current is { Session: not null, Desk: not null } s && s.IsNodeReady(), 40, "the investigation did not open");
         _scene = InvestigationScene.Current!;
         var session = _scene.Session!;
@@ -509,7 +513,7 @@ public partial class InvestigationTestDriver : Node
         var mode = tutorial ? SaveMode.Tutorial : SaveMode.Campaign;
         var session = _scene.Session!;
         await Seconds(2.0);
-        Require(saves.LastReason == "start" && System.IO.File.Exists(saves.FilePath(mode)), "the case was not saved when it opened");
+        Require(saves.LastReason == "start" && System.IO.File.Exists(saves.FilePath(mode, _offlineCase)), "the case was not saved when it opened");
 
         var slots = _scene.Props.Keys.OrderBy(k => k, StringComparer.Ordinal).Take(2).ToList();
         var first = true;
@@ -561,7 +565,7 @@ public partial class InvestigationTestDriver : Node
         await KeyPresses.Send(this, "enter");
         await WaitFor(() => MainMenu.Current is not null, 20, "Save and return did not reach the menu");
         Require(saves.LastReason == "menu", $"Save and return saved for '{saves.LastReason}'");
-        Require(saves.Peek(mode) is { SlotsSolved: 2, SlotCount: 6 }, "the save does not hold two of six puzzles solved");
+        Require(saves.Peek(mode, _offlineCase) is { SlotsSolved: 2, SlotCount: 6 }, "the save does not hold two of six puzzles solved");
         await Seconds(2.5);
 
         await OpenChoice(tutorial);
@@ -663,7 +667,7 @@ public partial class InvestigationTestDriver : Node
             await Seconds(0.4);
         }
 
-        var path = saves.FilePath(mode);
+        var path = saves.FilePath(mode, _offlineCase);
         var good = System.IO.File.ReadAllText(path);
         System.IO.File.Delete(path + ".bak");
 
@@ -710,7 +714,7 @@ public partial class InvestigationTestDriver : Node
 
         await Seconds(1.5);
         await Shot("new_case");
-        saves.Delete(mode);
+        saves.Delete(mode, _offlineCase);
         GD.Print("[test-drive] damaged saves: each card said why, and New case went on");
     }
 
@@ -749,7 +753,7 @@ public partial class InvestigationTestDriver : Node
             await WaitFor(() => menu.PickerOpen, 5, "Tutorial did not open the list of offline cases");
             await Seconds(0.8);
             var picker = menu.Picker;
-            var playing = CaseGenerationService.Instance.Tutorial?.Info.Id ?? Concessionaire.Core.Tutorial.OfflineCaseIndex.DefaultId;
+            var playing = _offlineCase ?? Concessionaire.Core.Tutorial.OfflineCaseIndex.DefaultId;
             var at = picker.CaseIds.IndexOf(playing);
             Require(at >= 0, $"the list of cases ({string.Join(",", picker.CaseIds)}) does not hold {playing}");
             Require(GetViewport().GuiGetFocusOwner() == picker.CaseButtons[0], $"the first case does not have focus on the list (focus: {FocusName()})");
@@ -850,8 +854,7 @@ public partial class InvestigationTestDriver : Node
         await Seconds(0.3);
 
         await FocusUntil(() => GetViewport().GuiGetFocusOwner() is TextEdit, "focus did not reach the explanation box", advance, advance);
-        var offlineCase = CaseGenerationService.Instance.Tutorial?.Info.Id ?? Concessionaire.Core.Tutorial.OfflineCaseIndex.DefaultId;
-        await KeyPresses.Type(this, (tutorial ? Explanations[offlineCase][killer] : CaseExplanations)[_locale]);
+        await KeyPresses.Type(this, (tutorial ? Explanations[_offlineCase ?? Concessionaire.Core.Tutorial.OfflineCaseIndex.DefaultId][killer] : CaseExplanations)[_locale]);
         await Shot("accuse_typed");
 
         // Tab and the arrows stay in the box: the pad's Start goes on (Ctrl+Enter does the same on a keyboard).
