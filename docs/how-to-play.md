@@ -63,7 +63,7 @@ You play the investigator you named, in first person, in the sealed villa. The v
 
 **Saving.** The game saves your case as you play: when you find evidence, when an answer is judged, when you close a conversation or the evidence board, and every two minutes while you explore. A small "Saved" tag shows in the corner. Nothing is saved while you make your accusation, and the save is removed once the case is judged. Press Esc to open the pause card: Resume, Options (the same settings as the main menu) and Save and return to menu. If saving fails, the card says so and keeps your case, so you can resume and try again.
 
-**Continue.** When a saved case exists, Campaign and Tutorial each open a card with Continue and New case. Continue shows your investigator, the topic, how many puzzles you have solved and when the case was saved, then puts you back where you were. A Campaign case checks the model first. New case asks you to press it again, then replaces the saved case once the new one begins. If a save is damaged, comes from a newer version of the game, or points to a case file that is missing, the card says so and offers New case.
+**Continue.** When a saved case exists, Campaign, and each case in the Tutorial's list, open a card with Continue and New case. Continue shows your investigator, the topic, how many puzzles you have solved and when the case was saved, then puts you back where you were. A Campaign case checks the model first. New case asks you to press it again, then replaces the saved case once the new one begins. If a save is damaged, comes from a newer version of the game, or points to a case file that is missing, the card says so and offers New case.
 
 - **Examining a prop.** Aim at a clue prop and press E (X on a gamepad). The view moves in and frames the prop alone, then the puzzle cards slide in over it; press Enter or E, or click, to bring them in sooner. Press Tab (Y) to put the cards aside and look at the prop, and Tab again to bring them back; what you have typed is kept. Press Esc (B) to put the prop down, and the view returns exactly where you were standing and looking.
 
@@ -86,7 +86,14 @@ Either ending ends with the debrief: the verdict, the truth, the evidence that p
 
 ## Tutorial
 
-The Tutorial entry is a shorter offline case on "Game Development". It needs no model, no API key and no network, so it is the quickest way to learn the controls and the shape of a case. It skips the topic screen. It plays the prologue, then the offline case, with the same investigation, board, accusation and debrief. Everything in it is written in advance: the evaluator checks your answers against prepared content, and the suspects answer from a menu of questions instead of free talk.
+The Tutorial entry opens a list of offline cases. Today it holds one, "Game Development". An offline case is a full case, with the same six puzzles, evidence and accusation as the Campaign, but it needs no model, no API key and no network, so it is the quickest way to learn the controls and the shape of a case. It skips the topic screen. It plays the prologue, then the offline case, with the same investigation, board, accusation and debrief. Everything in it is written in advance: the evaluator checks your answers against prepared content, and the suspects answer from a menu of questions instead of free talk.
+
+- **Either suspect may be the killer.** Each new run picks Gamal or Samir at random, and the evidence, the suspects' answers and the accusation all follow that choice. Playing again may give you the other one.
+- **Each case keeps its own save.** Choose a case in the list. With no save it starts at once; with one, its card offers Continue and New case. Back on that card returns to the list.
+- **The accusation waits for the evidence.** Accuse opens only once you have explained away the false lead and found at least two pieces that point at the same suspect. Before that, the board says what is missing, and nothing is used up. In the accusation, only evidence you have found counts toward your explanation.
+- **Coaching.** The first time each comes up, a small card explains it: examining a prop, looking at the prop under the puzzle cards, the evidence board, the witness questions that new evidence opens, and the accusation. The cards fade by themselves and never stop play.
+
+The Egyptian Arabic and French text of the Tutorial's cases and of these cards is provisional, pending review by a translator.
 
 ## Language
 
