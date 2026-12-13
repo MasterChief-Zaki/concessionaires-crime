@@ -54,21 +54,31 @@ def material_tres(npc_id, mat):
     if nor:
         ext(_tex_path(npc_id, *nor), "2_normal")
     low = name.lower()
-    if low.endswith("_skin"):
+    portrait = low.split("_", 1)[0] in ("gamal", "samir", "yassin", "fouad", "nawal")
+    if low.endswith(("_arches", "_waves", "_whiskers")):
+        props += ["vertex_color_use_as_albedo = true", "metallic_specular = 0.24", f"roughness = {r:.2f}"]
+        if low.endswith("_waves"):
+            ext(_tex_path(npc_id, npc_id + "_hair_nor", "jpg"), "2_normal")
+            props += ["normal_enabled = true", "normal_scale = 0.42", 'normal_texture = ExtResource("2_normal")']
+    elif low.endswith("_skin"):
         if rough:
             ext(_tex_path(npc_id, *rough), "3_rough")
             props += ['roughness_texture = ExtResource("3_rough")', "roughness_texture_channel = 1"]
-        props += ["metallic_specular = 0.45", "subsurf_scatter_enabled = true", "subsurf_scatter_strength = 0.4",
+        props += ["metallic_specular = 0.22" if portrait else "metallic_specular = 0.45",
+                  "subsurf_scatter_enabled = true", "subsurf_scatter_strength = 0.4",
                   "subsurf_scatter_skin_mode = true"]
         if nor:
-            props += ["normal_enabled = true", "normal_scale = 0.35", 'normal_texture = ExtResource("2_normal")']
+            props += ["normal_enabled = true", "normal_scale = 0.13" if portrait else "normal_scale = 0.35",
+                      'normal_texture = ExtResource("2_normal")']
         # Tiled pores on the second UV set (a copy of the first), multiplied in.
         ext("res://art/characters/common/skin_detail_alb.png", "4_detail_alb")
         ext("res://art/characters/common/skin_detail_nor.png", "5_detail_nor")
-        props += ["detail_enabled = true", "detail_blend_mode = 3", "detail_uv_layer = 1",
+        props += ["detail_enabled = false" if portrait else "detail_enabled = true", "detail_blend_mode = 3", "detail_uv_layer = 1",
                   'detail_albedo = ExtResource("4_detail_alb")', 'detail_normal = ExtResource("5_detail_nor")',
                   "uv2_scale = Vector3(34, 34, 1)"]
     elif low.endswith("_hair"):
+        if portrait:
+            r = 0.66
         # Fine strand cards: a depth pre-pass writes the opaque cores, then the soft edges blend
         # over them; the cards are written inner layer first, so they blend in order.
         props += ["transparency = 4", "cull_mode = 2", "vertex_color_use_as_albedo = true",
@@ -82,15 +92,20 @@ def material_tres(npc_id, mat):
                       "anisotropy_enabled = true", "anisotropy = 0.5"]
     elif mat.get("eye"):
         # A moist eye: a soft diffuse iris and sclera under a sharp clear-coat cornea highlight.
-        props += ["roughness = 0.32", "metallic_specular = 0.5", "clearcoat_enabled = true", "clearcoat = 1.0",
-                  "clearcoat_roughness = 0.02"]
+        if portrait:
+            props += ["albedo_color = Color(0.93, 0.87, 0.81, 1)", "roughness = 0.39", "metallic_specular = 0.32"]
+        else:
+            props += ["roughness = 0.32", "metallic_specular = 0.5", "clearcoat_enabled = true", "clearcoat = 1.0",
+                      "clearcoat_roughness = 0.02"]
     elif mat.get("cornea"):
         # Clear: only its sharp specular shows (premultiplied alpha keeps the highlight at full
         # strength while the diffuse vanishes).
-        props += ["transparency = 1", "blend_mode = 4", "albedo_color = Color(0, 0, 0, 0)", "roughness = 0.03",
-                  "metallic_specular = 0.65", "cull_mode = 0"]
+        props += ["transparency = 1", "blend_mode = 4", "albedo_color = Color(0, 0, 0, 0)",
+                  "roughness = 0.14" if portrait else "roughness = 0.03",
+                  "metallic_specular = 0.35" if portrait else "metallic_specular = 0.65", "cull_mode = 0"]
     elif mat.get("lash"):
-        props += ["transparency = 2", "alpha_scissor_threshold = 0.3", "cull_mode = 2", "roughness = 0.7",
+        threshold = 0.65 if portrait and npc_id != "nawal" else 0.3
+        props += ["transparency = 2", f"alpha_scissor_threshold = {threshold}", "cull_mode = 2", "roughness = 0.7",
                   "metallic_specular = 0.2"]
     elif kind in ("wool", "flannel", "cotton", "pique", "pleats", "brocade", "leather"):
         rim = {"wool": 0.3, "flannel": 0.35, "cotton": 0.15, "pique": 0.1, "pleats": 0.2, "brocade": 0.25, "leather": 0.0}[kind]
@@ -112,6 +127,8 @@ def material_tres(npc_id, mat):
         if nor:
             props += ["normal_enabled = true", "normal_scale = 0.5", 'normal_texture = ExtResource("2_normal")']
     elif kind in ("satin", "silk"):
+        if low == "nawal_gown":
+            r = 0.48
         props += ["cull_mode = 2", f"roughness = {max(r, 0.18):.2f}", "metallic_specular = 0.6",
                   "anisotropy_enabled = true", "anisotropy = 0.6"]
         if kind == "silk":
@@ -126,7 +143,7 @@ def material_tres(npc_id, mat):
         props += ["roughness = 0.03", "metallic_specular = 1.0", "clearcoat_enabled = true", "clearcoat = 1.0",
                   "clearcoat_roughness = 0.0", "rim_enabled = true", "rim = 0.4", "rim_tint = 1.0"]
     elif mat.get("lens"):
-        props += ["transparency = 1", "albedo_color = Color(0.86, 0.9, 0.92, 0.12)", "roughness = 0.04",
+        props += ["transparency = 1", "albedo_color = Color(0.86, 0.9, 0.92, 0.035)" if portrait else "albedo_color = Color(0.86, 0.9, 0.92, 0.12)", "roughness = 0.04",
                   "metallic_specular = 0.9", "cull_mode = 2"]
     elif low.endswith("_shoes"):
         props += ["roughness = 0.2", "metallic_specular = 0.6", "clearcoat_enabled = true", "clearcoat = 1.0",

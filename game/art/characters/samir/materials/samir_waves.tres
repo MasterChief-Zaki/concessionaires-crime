@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/characters/samir/samir_samir_hair_nor.jpg" id="2_normal"]
+
+[resource]
+albedo_color = Color(1.000, 1.000, 1.000, 1)
+resource_name = "Samir_Waves"
+vertex_color_use_as_albedo = true
+metallic_specular = 0.24
+roughness = 0.57
+normal_enabled = true
+normal_scale = 0.42
+normal_texture = ExtResource("2_normal")
+texture_filter = 5

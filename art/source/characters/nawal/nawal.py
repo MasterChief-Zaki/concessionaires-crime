@@ -103,13 +103,13 @@ PROPS = [
 # Very upright, chin up; hands folded at the waist. Seated: upright, knees together, hands in
 # the lap.
 POSE = dict(
-    stand=dict(lean=-2.0, neck=-3.0, head=(4.0, 3.0, 0), sway=0.5, look=1.0, feet_yaw=4.0,
+    stand=dict(inset=3, lean=-2.0, neck=-3.0, head=(4.0, 3.0, 0), sway=0.5, look=1.0, feet_yaw=4.0,
                arms=dict(
                    Left=dict(wrist=("hip", 0.04, -0.17, 0.10), palm=(-0.6, -0.2, -0.3), fingers=(-1, -0.2, -0.1),
                              hand="clasp", pole=(0.5, 0.3, 1.0)),
                    Right=dict(wrist=("hip", -0.05, -0.19, 0.12), palm=(0.6, -0.2, -0.3), fingers=(1, -0.2, -0.1),
                               hand="clasp", pole=(-0.5, 0.3, 1.0)))),
-    seat=dict(lap=dict(up=0.13), lean=-2.0, neck=-2.0, head=(3.0, 2.0, 0), spread=0.06, shin_fwd=0.05, look=1.0,
+    seat=dict(lap=dict(up=0.156), lean=-2.0, neck=-2.0, head=(3.0, 2.0, 0), spread=0.06, shin_fwd=0.05, look=1.0,
               arms=dict(
                   Left=dict(wrist="thighL", palm=(0, 0.1, -1), fingers=(-0.6, -0.8, -0.2), hand="relaxed",
                             pole=(0.5, 0.3, 0.75)),

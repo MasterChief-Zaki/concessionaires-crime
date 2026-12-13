@@ -107,15 +107,15 @@ PROPS = [("cigarette", "Right")]
 # A forward stoop, the head a little down; the cigarette held low by the right hip, the left hand
 # loose. Seated: forearms on the thighs, leaning in.
 POSE = dict(
-    stand=dict(lean=4.0, neck=9.0, head=(-5.0, 0, 0), sway=0.8, look=1.2, feet_yaw=8.0, cock=0.4,
+    stand=dict(inset=5, lean=4.0, neck=9.0, head=(-5.0, 0, 0), sway=0.8, look=1.2, feet_yaw=8.0, cock=0.4,
                arms=dict(
                    Left=dict(wrist=("hip", 0.215, 0.0, -0.1), palm=(-1, 0.1, 0), fingers=(0.05, -0.1, -1), hand="relaxed",
                              pole=(0.4, 0.5, 1.3)),
                    Right=dict(wrist=("hip", -0.17, -0.2, 0.07), palm=(0.55, 0.0, 0.8), fingers=(-0.15, -1, 0.15),
                               hand="cigarette", pole=(-0.35, 0.35, 1.0), move=(0, -0.01, 0.025), move_phase=0.5))),
-    seat=dict(lean=10.0, neck=6.0, head=(-3.0, 0, 0), spread=0.13, shin_fwd=0.08, look=1.0,
+    seat=dict(lap=dict(up=0.147), lean=10.0, neck=6.0, head=(-3.0, 0, 0), spread=0.13, shin_fwd=0.08, look=1.0,
               arms=dict(
-                  Left=dict(wrist="thighL", palm=(0, 0.1, -1), fingers=(-0.3, -1, -0.3), hand="relaxed", pole=(0.5, 0.3, 0.75)),
+                  Left=dict(wrist="thighL", palm=(0, 0.1, -1), fingers=(-0.3, -1, -0.08), hand="flat", pole=(0.5, 0.3, 0.75)),
                   Right=dict(wrist="thighR", palm=(0.5, 0, 0.6), fingers=(0.1, -1, 0.0), hand="cigarette",
                              pole=(-0.5, 0.3, 0.75)))),
 )

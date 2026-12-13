@@ -3,7 +3,7 @@
 [resource]
 resource_name = "Fouad_Lens"
 transparency = 1
-albedo_color = Color(0.86, 0.9, 0.92, 0.12)
+albedo_color = Color(0.86, 0.9, 0.92, 0.035)
 roughness = 0.04
 metallic_specular = 0.9
 cull_mode = 2

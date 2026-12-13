@@ -8,9 +8,11 @@ What it redoes, each from the same code a full build runs:
     a gown's chemisette up to a jewel neckline (char_outfit.build_chemisette), when the gown has neck="jewel"
     a jacket's cloth in the spec's colour (char_outfit.recolour_cloth), when the saved one was made in another
     the finishing pass over the clothes (char_polish.polish_npc)
+    the principals' portrait, tailoring and combed waves (char_portrait.dress_principal)
     the idles and acting clips (char_anim.bake_npc_clips), from the spec's POSE and ACTING
 Each part is added once: a build that already has its taper or its chemisette keeps it, so the pass can be run
-again on its own output and gives the same meshes.
+again on its own output and gives the same meshes. To revise the portrait sculpt itself, use
+the pre-portrait source blend or run a fresh build with build_npc.py.
 
 For when the MakeHuman data a full rebuild needs is not at hand. The face rig is already in the saved build, so
 unlike face_pass.py this does not add it again. The repository's .blend is read, never written: set REFIT_BLEND_OUT
@@ -80,6 +82,7 @@ def refit_pass(npc_id):
     if J and cloth is not None and cloth.get("cloth_col") != J["col"]:
         recolour_cloth(cloth, J.get("cloth", "wool"), J["col"])
     polish_npc(info, spec)
+    dress_principal(info, spec)
     actions = bake_npc_clips(rig, info, spec)
     push_tracks_npc(rig, actions)
     objs = [rig] + [o for o in collection(name).objects if o.type == "MESH"]

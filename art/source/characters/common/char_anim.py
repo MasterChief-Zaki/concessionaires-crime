@@ -137,10 +137,12 @@ class NpcPoser:
         rig = self.rig
         for side, s in (("Left", 1), ("Right", -1)):
             # Undo the pelvis rotation at the hip so the legs stay planted, with a slight turn-out.
-            q_leg = eul(z=s * feet_yaw)
+            # The rest legs splay outwards. Bring the dinner shoes back under the hips.
+            inset = self.spec.POSE["stand"].get("inset", 0)
+            q_leg = eul(y=s * inset, z=s * feet_yaw)
             key_rel(rig, f"{side}UpperLeg", q_leg, q_hips, frame)
             key_rot(rig, f"{side}LowerLeg", Quaternion(), frame)
-            key_rot(rig, f"{side}Foot", Quaternion(), frame)
+            key_rel(rig, f"{side}Foot", eul(z=s * feet_yaw), q_leg, frame)
             key_rot(rig, f"{side}Toes", Quaternion(), frame)
 
     def legs_seated(self, frame, q_hips, spread=0.11, shin_fwd=0.10, cross=None):

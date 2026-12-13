@@ -106,16 +106,16 @@ PROPS = [
 
 # Hip cocked, the right hand on the hip, the case turned in the left hand at the waist.
 POSE = dict(
-    stand=dict(lean=-2.0, neck=-1.0, head=(2.0, 6.0, 4.0), sway=1.2, look=1.6, feet_yaw=12.0, cock=1.0,
+    stand=dict(inset=4, lean=-2.0, neck=-1.0, head=(2.0, 6.0, 4.0), sway=1.2, look=1.6, feet_yaw=12.0, cock=1.0,
                arms=dict(
                    Left=dict(wrist=("hip", 0.11, -0.23, 0.13), palm=(-0.35, 0.0, 0.95), fingers=(-0.55, -0.85, 0.1),
                              hand="grip", pole=(0.45, 0.25, 0.95), move=(0.01, 0, 0.01), move_rate=2),
                    Right=dict(wrist=("hip", -0.215, 0.03, 0.06), palm=(0.9, -0.1, 0.1), fingers=(0.25, 0.35, -0.9),
                               hand="relaxed", pole=(-0.75, 0.15, 1.15)))),
-    seat=dict(lean=-4.0, neck=0.0, head=(2.0, 5.0, 3.0), spread=0.15, shin_fwd=0.14, look=1.6, pelvis=-10.0,
+    seat=dict(lap=dict(up=0.155), lean=-4.0, neck=0.0, head=(2.0, 5.0, 3.0), spread=0.15, shin_fwd=0.14, look=1.6, pelvis=-10.0,
               arms=dict(
                   Left=dict(wrist="thighL", palm=(-0.2, 0, 1.0), fingers=(0.1, -1.0, 0.1), hand="grip", pole=(0.5, 0.3, 0.75)),
-                  Right=dict(wrist="thighR", palm=(0, 0.1, -1), fingers=(0.25, -1, -0.25), hand="relaxed",
+                  Right=dict(wrist="thighR", palm=(0, 0.1, -1), fingers=(0.25, -1, -0.05), hand="flat",
                              pole=(-0.5, 0.3, 0.75)))),
 )
 

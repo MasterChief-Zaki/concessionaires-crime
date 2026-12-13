@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+albedo_color = Color(1.000, 1.000, 1.000, 1)
+resource_name = "Fouad_Whiskers"
+vertex_color_use_as_albedo = true
+metallic_specular = 0.24
+roughness = 0.68
+texture_filter = 5
