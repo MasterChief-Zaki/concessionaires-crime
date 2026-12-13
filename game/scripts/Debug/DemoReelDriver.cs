@@ -227,7 +227,12 @@ public partial class DemoReelDriver : Node
         await Press(Godot.Key.Down);
         await Seconds(1.0);
         await Press(Godot.Key.Enter);
-        await WaitFor(() => PrologueScene.Current is { } p && p.IsNodeReady(), 20, "Tutorial did not open the prologue");
+
+        // Tutorial lists the offline cases; the first, Game Development, has focus.
+        await WaitFor(() => MainMenu.Current is { PickerOpen: true }, 5, "Tutorial did not open the list of offline cases");
+        await Seconds(1.6);
+        await Press(Godot.Key.Enter);
+        await WaitFor(() => PrologueScene.Current is { } p && p.IsNodeReady(), 20, "choosing the case did not open the prologue");
         var cases = CaseGenerationService.Instance;
         Require(cases.Tutorial is not null && cases.ActiveCase is not null, "the Tutorial's case is not the active one");
         GD.Print("[demo] STEP menu -> prologue, with the tutorial case ready");

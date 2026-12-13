@@ -44,8 +44,11 @@ public partial class CampaignChoiceCard : MenuPanel
 
     protected override float CardWidth => 820;
 
-    /// <summary>Fills the card for the save of <paramref name="mode"/>: Continue for a good one, its problem otherwise.</summary>
-    public void Fill(SaveMode mode, SaveLoad load)
+    /// <summary>
+    /// Fills the card for the save of <paramref name="mode"/>: Continue for a good one, its problem otherwise. The band
+    /// reads <paramref name="titleKey"/> when given (an offline case's title), else the menu entry's name.
+    /// </summary>
+    public void Fill(SaveMode mode, SaveLoad load, string? titleKey = null)
     {
         ArgumentNullException.ThrowIfNull(load);
         Mode = mode;
@@ -56,7 +59,7 @@ public partial class CampaignChoiceCard : MenuPanel
             child.QueueFree();
         }
 
-        AddHeader(mode == SaveMode.Tutorial ? "ui.menu.tutorial" : "ui.menu.campaign");
+        AddHeader(titleKey ?? (mode == SaveMode.Tutorial ? "ui.menu.tutorial" : "ui.menu.campaign"));
         _continue = null;
         Message = null;
         if (load is { Status: SaveLoadStatus.Ok, Game: { } game })

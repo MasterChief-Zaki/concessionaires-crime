@@ -261,5 +261,10 @@ ui.campaign.continue_detail,{0} of {1} puzzles solved · saved {2},{0} من {1} 
 ui.campaign.new_case,New case,قضية جديدة,Nouvelle affaire
 ui.campaign.replace_warning,A new case replaces the saved one as soon as it begins. Press New case again to go on.,القضية الجديدة هتاخد مكان القضية المحفوظة أول ما تبدأ. دوس «قضية جديدة» تاني عشان تكمّل.,Une nouvelle affaire remplace celle qui est sauvegardée dès qu’elle commence. Appuyez de nouveau sur Nouvelle affaire pour continuer.
 ui.campaign.model_unreachable,"The language model did not answer. It may still be starting: wait a moment and press Continue again. If it keeps failing, check that it is running and that llm.json names it.","نموذج اللغة مارَدّش. ممكن يكون لسه بيشتغل: استنى شوية ودوس «كمّل القضية» تاني. ولو فضل مايرُدّش، اتأكد إنه شغّال وإن ملف ⁨llm.json⁩ فيه اسمه.","Le modèle de langue n’a pas répondu. Il démarre peut-être encore : patientez un instant, puis appuyez de nouveau sur Continuer. Si cela se reproduit, vérifiez qu’il est lancé et que llm.json le désigne."
+ui.offline.choose,"Choose a case. Each one plays offline, with no language model, and keeps its own save.",اختار قضية. كل قضية بتتلعب من غير نت ومن غير نموذج لغة، وليها حفظ لوحدها.,"Choisissez une affaire. Chacune se joue hors ligne, sans modèle de langue, et garde sa propre sauvegarde."
+ui.offline.unavailable,The list of cases could not be read.,ماقدرناش نقرا قايمة القضايا.,La liste des affaires n’a pas pu être lue.
+ui.offline.saved,Saved: {0} of {1} puzzles solved,محفوظة: {0} من {1} ألغاز اتحلّت,Sauvegardée : {0} énigmes résolues sur {1}
+ui.offline.case.game_development,Game Development,تطوير الألعاب,Création de jeux vidéo
+ui.offline.case.game_development.blurb,"Six papers on how games are made, and a killer who may be either suspect.",ست ورقات عن الألعاب بتتعمل إزاي، والقاتل ممكن يكون أي واحد من المشتبه فيهم الاتنين.,"Six documents sur la façon dont on crée les jeux, et un coupable qui peut être l’un ou l’autre suspect."
 ui.pause.options,Options,الإعدادات,Options
 ui.pause.save_quit,Save and return to menu,احفظ وارجع للقائمة,Sauvegarder et revenir au menu
