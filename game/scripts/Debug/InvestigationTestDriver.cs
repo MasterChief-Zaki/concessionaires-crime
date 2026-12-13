@@ -54,21 +54,37 @@ public partial class InvestigationTestDriver : Node
     /// <summary>Seconds with no headway before a <c>--walk-route</c> walk fails.</summary>
     private const double WalkStuckSeconds = 6;
 
-    /// <summary>An offline case's accusation, by killer: each names pieces of that killer's own chain.</summary>
-    private static readonly Dictionary<string, Dictionary<string, string>> Explanations = new(StringComparer.Ordinal)
+    /// <summary>An offline case's accusation, by case and killer: each names pieces of that killer's own chain in that case.</summary>
+    private static readonly Dictionary<string, Dictionary<string, Dictionary<string, string>>> Explanations = new(StringComparer.Ordinal)
     {
-        ["samir"] = new(StringComparer.Ordinal)
+        ["game-development"] = new(StringComparer.Ordinal)
         {
-            ["en_GB"] = "Samir owed the moneylender, and the thread of his green velvet on the cabinet hinge shows he lied when he claimed he never left the hall.",
-            ["ar_EG"] = "سمير كان مديون للمرابي، وفتلة القطيفة الخضرا بتاعته على مفصّلة الدولاب بتقول إنه كدب لما ادعى إنه ماسابش الصالة.",
-            ["fr"] = "Samir devait de l’argent à l’usurier, et le fil de son velours vert sur la charnière de la vitrine prouve qu’il a menti en disant n’avoir jamais quitté le hall.",
+            ["samir"] = new(StringComparer.Ordinal)
+            {
+                ["en_GB"] = "Samir owed the moneylender, and the thread of his green velvet on the cabinet hinge shows he lied when he claimed he never left the hall.",
+                ["ar_EG"] = "سمير كان مديون للمرابي، وفتلة القطيفة الخضرا بتاعته على مفصّلة الدولاب بتقول إنه كدب لما ادعى إنه ماسابش الصالة.",
+                ["fr"] = "Samir devait de l’argent à l’usurier, et le fil de son velours vert sur la charnière de la vitrine prouve qu’il a menti en disant n’avoir jamais quitté le hall.",
+            },
+            ["gamal"] = GamalTinAndSlate,
         },
-        ["gamal"] = new(StringComparer.Ordinal)
+        ["simple-machines"] = new(StringComparer.Ordinal)
         {
-            ["en_GB"] = "Gamal took cyanide from the library tin whose register he keeps, and the footman's slate shows he went up for speech notes that never existed.",
-            ["ar_EG"] = "جمال خد سيانيد من علبة المكتبة اللي هو ماسك دفترها، ولوح الفرّاش بيقول إنه طلع عشان ورق خطبة عمره ما كان موجود.",
-            ["fr"] = "Gamal a pris du cyanure dans la boîte de la bibliothèque dont il tient le registre, et l’ardoise du valet montre qu’il est monté chercher un discours qui n’existait pas.",
+            ["samir"] = new(StringComparer.Ordinal)
+            {
+                ["en_GB"] = "Samir pawned his rings at a goldsmith in the Sagha and kept a twist of gilding salt, and the kitchen boy at the service lift saw him come down the servants' stair.",
+                ["ar_EG"] = "سمير رهن خواتمه عند صايغ في الصاغة وخبّى ورقة ملح طلي الدهب، وصبي المطبخ اللي عند مصعد الخدمة شافه نازل من سلم الخدامين.",
+                ["fr"] = "Samir a mis ses bagues en gage chez un orfèvre du Sagha et gardé un papier de sel à dorer, et le garçon de cuisine du monte-charge l’a vu descendre l’escalier de service.",
+            },
+            ["gamal"] = GamalTinAndSlate,
         },
+    };
+
+    /// <summary>Gamal's chain holds the same tin and slate in both offline cases.</summary>
+    private static Dictionary<string, string> GamalTinAndSlate => new(StringComparer.Ordinal)
+    {
+        ["en_GB"] = "Gamal took cyanide from the library tin whose register he keeps, and the footman's slate shows he went up for speech notes that never existed.",
+        ["ar_EG"] = "جمال خد سيانيد من علبة المكتبة اللي هو ماسك دفترها، ولوح الفرّاش بيقول إنه طلع عشان ورق خطبة عمره ما كان موجود.",
+        ["fr"] = "Gamal a pris du cyanure dans la boîte de la bibliothèque dont il tient le registre, et l’ardoise du valet montre qu’il est monté chercher un discours qui n’existait pas.",
     };
 
     private static readonly Dictionary<string, string> CaseExplanations = new(StringComparer.Ordinal)
@@ -720,7 +736,7 @@ public partial class InvestigationTestDriver : Node
 
     /// <summary>
     /// Campaign (or Tutorial) on the menu, by input: focus to it, then Enter. Tutorial opens the list of offline cases,
-    /// where Enter chooses the first, the one this drive plays.
+    /// with the first case focused; Down moves to the case this drive plays, and Enter chooses it.
     /// </summary>
     private async Task OpenChoice(bool tutorial)
     {
@@ -734,8 +750,11 @@ public partial class InvestigationTestDriver : Node
             await Seconds(0.8);
             var picker = menu.Picker;
             var playing = CaseGenerationService.Instance.Tutorial?.Info.Id ?? Concessionaire.Core.Tutorial.OfflineCaseIndex.DefaultId;
-            Require(picker.CaseIds.Count > 0 && picker.CaseIds[0] == playing, $"the list of cases starts with {string.Join(",", picker.CaseIds)}, not {playing}");
+            var at = picker.CaseIds.IndexOf(playing);
+            Require(at >= 0, $"the list of cases ({string.Join(",", picker.CaseIds)}) does not hold {playing}");
             Require(GetViewport().GuiGetFocusOwner() == picker.CaseButtons[0], $"the first case does not have focus on the list (focus: {FocusName()})");
+            await FocusUntil(() => GetViewport().GuiGetFocusOwner() == picker.CaseButtons[at], $"focus did not reach the {playing} case", "down");
+            GD.Print($"[test-drive] the list of cases holds {string.Join(", ", picker.CaseIds)}; choosing {playing}");
             await Shot("picker");
             await KeyPresses.Send(this, "enter");
         }
@@ -831,7 +850,8 @@ public partial class InvestigationTestDriver : Node
         await Seconds(0.3);
 
         await FocusUntil(() => GetViewport().GuiGetFocusOwner() is TextEdit, "focus did not reach the explanation box", advance, advance);
-        await KeyPresses.Type(this, (tutorial ? Explanations[killer] : CaseExplanations)[_locale]);
+        var offlineCase = CaseGenerationService.Instance.Tutorial?.Info.Id ?? Concessionaire.Core.Tutorial.OfflineCaseIndex.DefaultId;
+        await KeyPresses.Type(this, (tutorial ? Explanations[offlineCase][killer] : CaseExplanations)[_locale]);
         await Shot("accuse_typed");
 
         // Tab and the arrows stay in the box: the pad's Start goes on (Ctrl+Enter does the same on a keyboard).
