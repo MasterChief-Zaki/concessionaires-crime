@@ -19,12 +19,15 @@ and in a gown:
     the chemisette's neckline level, the pearls seated on it
     the sleeves ended level with a turned-back cuff, the skirt joined to the bodice under a waistband, its fall
     smoothed, the bodice tucked under the capelet and the capelet weighted as the gown it lies on
-and for both, the foot inside the shoe weighted as the shoe, whose heel it came through as the ankle bent; and the
+and for both, the shoes: the foot inside the shoe weighted as the shoe, the open ends of the shoe's tube (a slot up
+the back of the heel, another at the toe) closed with a cap, and the faces of the foot that lie inside the shoe
+taken out, since the foot is wider than the tube at the sole and showed along it; and the
 hair: a chignon's bare crown closed with locks combed back over it, strays and lock ends that stood out of the
 hair laid back onto it, and the strands' gloss as the spec gives it.
 
-The skin keeps every vertex where it is (a guest is built on a household skin's vertex order): only the weights
-of the foot inside the shoe, and of the shoulders with a jacket's, change.
+The skin keeps every vertex, where it is (a guest is built on a household skin's vertex order): the weights of
+the foot inside the shoe, and of the shoulders with a jacket's, change, and the foot's faces inside the shoe go
+(their vertices stay, loose).
 """
 
 
@@ -599,6 +602,134 @@ def polish_suit(info, spec, lm):
             for sl in o.material_slots:
                 if sl.material is None:
                     sl.material = gold
+
+
+# ------------------------------------------------------------------ shoes
+def _islands(bm):
+    """The connected parts of a bmesh, each a list of its vertices."""
+    seen, out = set(), []
+    for v in bm.verts:
+        if v in seen:
+            continue
+        part, todo = [], [v]
+        seen.add(v)
+        while todo:
+            u = todo.pop()
+            part.append(u)
+            for e in u.link_edges:
+                w = e.other_vert(u)
+                if w not in seen:
+                    seen.add(w)
+                    todo.append(w)
+        out.append(part)
+    return out
+
+
+def close_shoes(info, dome=0.006):
+    """The shoe is a tube lofted round the foot from heel to toe, given a thickness, and its two ends were left
+    open: a slot up the back of the heel and a smaller one at the toe, with the foot showing in each. Each end gets
+    a shallow rounded cap, built on the ring of the shoe's outer face."""
+    shoes = bpy.data.objects.get(f"{info['name']}_Shoes")
+    if shoes is None or not polish_mark(shoes, "caps"):
+        return 0
+    rig = info["rig"]
+    bm = bmesh.new()
+    bm.from_mesh(shoes.data)
+    dl = bm.verts.layers.deform.verify()
+    caps = []
+    for part in _islands(bm):
+        side = "Left" if sum(v.co.x for v in part) > 0 else "Right"
+        ankle, toe = bone_head(rig, f"{side}Foot"), bone_tail(rig, f"{side}Toes")
+        fwd = Vector((toe.x - ankle.x, toe.y - ankle.y, 0.0)).normalized()
+        across = Vector((-fwd.y, fwd.x, 0.0))
+        along = {v: (v.co - ankle).dot(fwd) for v in part}
+        lo, hi = min(along.values()), max(along.values())
+        ends = [({v for v in part if along[v] < lo + 0.0045}, -fwd), ({v for v in part if along[v] > hi - 0.0045}, fwd)]
+        # The rim that joins the two faces of the shoe at each end; without it they are apart, and the wider is
+        # the outside.
+        rims = {f for e, _ in ends for v in e for f in v.link_faces if all(w in e for w in f.verts)}
+        shell, todo = {part[0]}, [part[0]]
+        while todo:
+            u = todo.pop()
+            for f in u.link_faces:
+                if f not in rims:
+                    for w in f.verts:
+                        if w not in shell:
+                            shell.add(w)
+                            todo.append(w)
+        other = set(part) - shell
+        if not other:
+            print(f"  polish: {shoes.name} {side}: the shoe's two faces could not be told apart; ends left open")
+            continue
+
+        def width(vs):
+            xs = [(v.co - ankle).dot(across) for v in vs]
+            return max(xs) - min(xs)
+        outer = shell if width(shell) > width(other) else other
+        for end, out in ends:
+            ring = [v for v in end if v in outer]
+            inring = set(ring)
+            walk = [ring[0]]
+            while len(walk) < len(ring):
+                nxt = [e.other_vert(walk[-1]) for e in walk[-1].link_edges]
+                nxt = [w for w in nxt if w in inring and w not in walk]
+                if not nxt:
+                    break
+                walk.append(nxt[0])
+            if len(walk) != len(ring) or len(ring) < 3:
+                print(f"  polish: {shoes.name} {side}: an end's ring is not one loop; left open")
+                continue
+            c = sum((v.co for v in walk), Vector()) / len(walk)
+            mid = [bm.verts.new(c + (v.co - c) * 0.5 + out * dome * 0.65) for v in walk]
+            tip = bm.verts.new(c + out * dome)
+            for v, m in zip(walk, mid):
+                for g, x in v[dl].items():
+                    m[dl][g] = x
+            for g, x in min(walk, key=lambda v: abs(v.co.z - c.z))[dl].items():
+                tip[dl][g] = x
+            n = len(walk)
+            for i in range(n):
+                j = (i + 1) % n
+                caps.append((bm.faces.new((walk[i], walk[j], mid[j], mid[i])), out))
+                caps.append((bm.faces.new((mid[i], mid[j], tip)), out))
+    for f, out in caps:
+        f.normal_update()
+        if f.normal.dot(out) < 0:
+            f.normal_flip()
+        f.smooth = True
+        f.material_index = 0
+    bm.to_mesh(shoes.data)
+    bm.free()
+    shoes.data.update()
+    box_uv(shoes, 0.1)
+    return len(caps)
+
+
+def drop_shod_foot(info):
+    """Takes out the faces of the foot that lie inside the shoe (under its upper, as seen from straight above each
+    vertex): the foot's flat sole is wider than the shoe's rounded one and showed along it. The leg above the shoe
+    stays, down to the first faces that pass into it. Every vertex stays, in its place in the mesh's order."""
+    shoes, body = bpy.data.objects.get(f"{info['name']}_Shoes"), info["body"]
+    if shoes is None or not polish_mark(body, "shod"):
+        return 0
+    bvh = _bvh_many([shoes])
+    up = Vector((0.0, 0.0, 1.0))
+    me = body.data
+    inside = [v.co.z < 0.2 and bvh.ray_cast(v.co + up * 1e-4, up, 0.15)[0] is not None for v in me.vertices]
+    count = len(me.vertices)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    kill = [f for f in bm.faces if all(inside[v.index] for v in f.verts)]
+    gone = set(kill)
+    edges = {e for f in kill for e in f.edges if all(g in gone for g in e.link_faces)}
+    bmesh.ops.delete(bm, geom=kill + list(edges), context="EDGES_FACES")
+    if len(bm.verts) != count:
+        bm.free()
+        raise RuntimeError(f"{body.name}: taking the foot's faces out changed the vertex count")
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+    return len(kill)
 
 
 # ------------------------------------------------------------------ gown
@@ -1201,5 +1332,7 @@ def polish_npc(info, spec):
     shoes, body = bpy.data.objects.get(f"{name}_Shoes"), info["body"]
     if shoes is not None and polish_mark(body, "feet"):
         bind_under(body, [shoes], reach=0.05, where=lambda p: p.z < 0.2)
+    close_shoes(info)
+    drop_shod_foot(info)
     polish_hair(info, spec)
     print(f"  polish: {name}")
