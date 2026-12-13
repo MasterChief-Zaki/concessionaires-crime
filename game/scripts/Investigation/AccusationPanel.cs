@@ -549,6 +549,10 @@ public partial class AccusationPanel : Control
                 ToChoose();
                 _chooseError.Text = Tr("ui.accuse.blank");
                 break;
+            case AccusationStatus.TooEarly:
+                ToChoose();
+                _chooseError.Text = Tr("ui.board.accuse_early");
+                break;
             case AccusationStatus.TooLong:
                 ToChoose();
                 _chooseError.Text = PanelKit.Format(

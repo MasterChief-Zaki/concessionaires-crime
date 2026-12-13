@@ -20,7 +20,7 @@ namespace Concessionaire.Core.Save;
 /// </summary>
 public static class SaveJson
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
     public const string Format = "concessionaire-save";
 
     /// <summary>
@@ -137,6 +137,13 @@ public static class SaveJson
         if (g.CaseFile is null || g.CaseHash is null || g.Topic is null || g.InvestigatorName is null || g.Locale is null)
         {
             return "case details";
+        }
+
+        if (g.Mode == SaveMode.Tutorial
+            ? !Tutorial.OfflineCaseIndex.IsValidId(g.OfflineCaseId) || string.IsNullOrWhiteSpace(g.KillerId)
+            : g.OfflineCaseId is not null || g.KillerId is not null)
+        {
+            return "offline case";
         }
 
         if (g.Player?.RoomId is null)

@@ -3,6 +3,11 @@
   "questions": [
     { "id": "tut.q.fouad.invited", "answers": [ { "answer": "tut.a.fouad.invited" } ] },
     {
+      "id": "tut.q.fouad.almonds",
+      "showIf": { "any": [ { "clue": "c.evidence.samir-3" }, { "clue": "c.evidence.gamal-3" } ] },
+      "answers": [ { "answer": "tut.a.fouad.almonds" } ]
+    },
+    {
       "id": "tut.q.fouad.asked",
       "showIf": { "clue": "c.evidence.samir-5" },
       "answers": [ { "answer": "tut.a.fouad.asked" } ]

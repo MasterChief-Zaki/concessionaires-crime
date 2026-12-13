@@ -12,8 +12,18 @@ namespace Concessionaire.Core.Case;
 /// </summary>
 public sealed record ConceptGroup(string Id, IReadOnlyDictionary<string, IReadOnlyList<string>> Terms, bool Required = true)
 {
+    /// <summary>
+    /// For an accusation group: the evidence ids it speaks of. The group counts only once the player has revealed one
+    /// of them, so naming a clue the player never found earns nothing. Empty: the group always counts.
+    /// </summary>
+    public IReadOnlyList<string> Evidence { get; init; } = [];
+
     public bool IsHitBy(string normalisedAnswer) =>
         Terms.Values.Any(terms => terms.Any(term => AnswerText.Contains(normalisedAnswer, term)));
+
+    /// <summary>Whether the answer asserts a term, rather than denying it or citing it as a claim (<see cref="AnswerText.Asserts"/>).</summary>
+    public bool IsAssertedBy(string normalisedAnswer) =>
+        Terms.Values.Any(terms => terms.Any(term => AnswerText.Asserts(normalisedAnswer, term)));
 }
 
 /// <summary>Feedback for each verdict kind, each a map from locale code to text.</summary>
@@ -39,13 +49,25 @@ public sealed record AccusationFeedback(
     IReadOnlyDictionary<string, string> WrongSuspect);
 
 /// <summary>
-/// The accusation check: the explanation is sound when it names the real killer and hits at least
-/// <see cref="MinGroups"/> of the key evidence <see cref="Groups"/> of that killer's chain.
+/// The accusation check for one killer: the explanation is sound when it names that killer and hits at least
+/// <see cref="MinGroups"/> of the key evidence <see cref="Groups"/> of their chain, counting only groups whose
+/// evidence the player has revealed (<see cref="ConceptGroup.Evidence"/>).
 /// </summary>
-public sealed record AccusationJudge(string KillerId, int MinGroups, IReadOnlyList<ConceptGroup> Groups, AccusationFeedback Feedback);
+public sealed record AccusationJudge(string KillerId, int MinGroups, IReadOnlyList<ConceptGroup> Groups, AccusationFeedback Feedback)
+{
+    /// <summary>The groups that count once <paramref name="revealedEvidenceIds"/> have been found.</summary>
+    public IEnumerable<ConceptGroup> Counting(IReadOnlyCollection<string> revealedEvidenceIds)
+    {
+        ArgumentNullException.ThrowIfNull(revealedEvidenceIds);
+        return Groups.Where(g => g.Evidence.Count == 0 || g.Evidence.Any(id => revealedEvidenceIds.Contains(id, StringComparer.Ordinal)));
+    }
+}
 
-/// <summary>Everything a <see cref="StaticLearningJudge"/> needs for one case, in every locale.</summary>
-public sealed record StaticJudgeContent(IReadOnlyList<SlotJudge> Slots, AccusationJudge Accusation)
+/// <summary>
+/// Everything a <see cref="StaticLearningJudge"/> needs for one case, in every locale: a judge for each idea, and an
+/// accusation judge for each killer the case can have (an offline case may be played with either suspect as killer).
+/// </summary>
+public sealed record StaticJudgeContent(IReadOnlyList<SlotJudge> Slots, IReadOnlyList<AccusationJudge> Accusations)
 {
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -69,7 +91,8 @@ public sealed record StaticJudgeContent(IReadOnlyList<SlotJudge> Slots, Accusati
             throw new FormatException($"The judge file is not valid: {exception.Message}", exception);
         }
 
-        if (content?.Slots is null || content.Accusation?.Groups is null || content.Accusation.Feedback is null)
+        if (content?.Slots is null || content.Accusations is null || content.Accusations.Count == 0
+            || content.Accusations.Any(a => a?.Groups is null || a.Feedback is null || a.Groups.Any(g => g?.Evidence is null)))
         {
             throw new FormatException("The judge file is missing a section.");
         }
@@ -77,12 +100,18 @@ public sealed record StaticJudgeContent(IReadOnlyList<SlotJudge> Slots, Accusati
         return content;
     }
 
+    /// <summary>The accusation judge for <paramref name="killerId"/>, or null when the case has none for them.</summary>
+    public AccusationJudge? AccusationFor(string killerId) => Accusations.FirstOrDefault(a => a.KillerId == killerId);
+
     /// <summary>
     /// Checks the judge against the cases it judges, one per locale. Every idea needs exactly one slot judge; every
     /// group, feedback and hint needs every shipped locale; hints 1 and 2 must not hold a reference answer; and every
-    /// reference answer must itself be judged correct. Returns every problem found.
+    /// reference answer must itself be judged correct. There must be exactly one accusation judge for each of
+    /// <paramref name="killers"/> (by default, the cases' killers), and when <paramref name="template"/> is given every
+    /// accusation group must name evidence of its killer's chain. Returns every problem found.
     /// </summary>
-    public IReadOnlyList<string> Validate(IReadOnlyList<GeneratedCase> cases)
+    public IReadOnlyList<string> Validate(
+        IReadOnlyList<GeneratedCase> cases, IReadOnlyCollection<string>? killers = null, CaseTemplate? template = null)
     {
         ArgumentNullException.ThrowIfNull(cases);
         var problems = new List<string>();
@@ -119,7 +148,7 @@ public sealed record StaticJudgeContent(IReadOnlyList<SlotJudge> Slots, Accusati
             }
         }
 
-        CheckAccusation(cases, locales, problems);
+        CheckAccusations(killers ?? cases.Select(c => c.KillerId).Distinct(StringComparer.Ordinal).ToList(), template, locales, problems);
         foreach (var c in cases)
         {
             CheckCase(c, problems);
@@ -130,21 +159,54 @@ public sealed record StaticJudgeContent(IReadOnlyList<SlotJudge> Slots, Accusati
 
     internal SlotJudge? For(string ideaId) => Slots.FirstOrDefault(s => s.IdeaId == ideaId);
 
-    private void CheckAccusation(IReadOnlyList<GeneratedCase> cases, List<string> locales, List<string> problems)
+    private void CheckAccusations(IReadOnlyCollection<string> killers, CaseTemplate? template, List<string> locales, List<string> problems)
     {
-        var a = Accusation;
-        if (a.MinGroups < 1 || a.MinGroups > a.Groups.Count)
+        foreach (var killer in killers)
         {
-            problems.Add($"accusation: minGroups must be between 1 and {a.Groups.Count}, not {a.MinGroups}.");
+            var count = Accusations.Count(a => a.KillerId == killer);
+            if (count != 1)
+            {
+                problems.Add($"accusation: killer '{killer}' needs exactly one accusation judge, not {count}.");
+            }
         }
 
-        CheckGroups(a.Groups, "accusation group", locales, problems);
-        CheckText(a.Feedback.Solved, "accusation feedback.solved", locales, problems);
-        CheckText(a.Feedback.WeakReasoning, "accusation feedback.weakReasoning", locales, problems);
-        CheckText(a.Feedback.WrongSuspect, "accusation feedback.wrongSuspect", locales, problems);
-        foreach (var c in cases.Where(c => c.KillerId != a.KillerId))
+        foreach (var a in Accusations)
         {
-            problems.Add($"accusation: judges killer '{a.KillerId}', but the {c.Locale} case's killer is '{c.KillerId}'.");
+            var at = $"accusation '{a.KillerId}'";
+            if (!killers.Contains(a.KillerId, StringComparer.Ordinal))
+            {
+                problems.Add($"{at}: '{a.KillerId}' is not a killer this case can have.");
+            }
+
+            if (a.MinGroups < 1 || a.MinGroups > a.Groups.Count)
+            {
+                problems.Add($"{at}: minGroups must be between 1 and {a.Groups.Count}, not {a.MinGroups}.");
+            }
+
+            CheckGroups(a.Groups, $"{at} group", locales, problems);
+            CheckText(a.Feedback.Solved, $"{at} feedback.solved", locales, problems);
+            CheckText(a.Feedback.WeakReasoning, $"{at} feedback.weakReasoning", locales, problems);
+            CheckText(a.Feedback.WrongSuspect, $"{at} feedback.wrongSuspect", locales, problems);
+            if (template is null)
+            {
+                continue;
+            }
+
+            var chain = template.Evidence.TryGetValue(a.KillerId, out var pieces)
+                ? pieces.Select(p => p.Id).ToHashSet(StringComparer.Ordinal)
+                : [];
+            foreach (var group in a.Groups.Where(g => g is not null))
+            {
+                if (group.Evidence.Count == 0)
+                {
+                    problems.Add($"{at} group '{group.Id}': names no evidence, so it would count before anything is found.");
+                }
+
+                foreach (var id in group.Evidence.Where(id => !chain.Contains(id)))
+                {
+                    problems.Add($"{at} group '{group.Id}': '{id}' is not evidence in the {a.KillerId} run.");
+                }
+            }
         }
     }
 

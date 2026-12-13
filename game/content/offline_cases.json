@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {
+      "id": "game-development",
+      "titleKey": "ui.offline.case.game_development",
+      "blurbKey": "ui.offline.case.game_development.blurb",
+      "case": "tutorial/tutorial_case.{locale}.json",
+      "judge": "tutorial/tutorial_judge.json",
+      "text": "tutorial/tutorial_text.json",
+      "npcs": "tutorial/npcs/{npc}.json",
+      "killers": ["gamal", "samir"]
+    }
+  ]
+}

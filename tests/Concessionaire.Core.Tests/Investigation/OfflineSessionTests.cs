@@ -114,12 +114,44 @@ public sealed class OfflineSessionTests : IDisposable
     public async Task Offline_debrief_has_no_confession_the_scripted_suspects_never_made()
     {
         using var session = InvestigationSession.Offline(_case, _template, _compiled, new AlwaysCorrect(), new ManualClock());
+        foreach (var slot in _case.Slots)
+        {
+            await session.SubmitAnswerAsync(slot.SlotId, "anything", CancellationToken.None);
+        }
 
         var debrief = (await session.AccuseAsync(_case.KillerId, "The evidence points there.", CancellationToken.None)).Debrief!;
 
         Assert.True(debrief.Solved);
         Assert.Null(debrief.Confession);
-        Assert.Equal(6, debrief.UnsolvedIdeas.Count);
+        Assert.Empty(debrief.UnsolvedIdeas);
+    }
+
+    [Fact]
+    public async Task An_offline_accusation_waits_for_the_false_lead_cleared_and_two_pieces_against_the_killer()
+    {
+        using var session = InvestigationSession.Offline(_case, _template, _compiled, new AlwaysCorrect(), new ManualClock());
+        var clearing = _template.Evidence[_case.KillerId].Single(e => e.Clears is not null).Id;
+        var slotOf = _compiled.EvidenceBySlot.ToDictionary(p => p.Value, p => p.Key);
+        var against = _template.Evidence[_case.KillerId].Where(e => e.Implicates == _case.KillerId).Select(e => slotOf[e.Id]).ToList();
+
+        await session.SubmitAnswerAsync(against[0], "anything", CancellationToken.None);
+        await session.SubmitAnswerAsync(against[1], "anything", CancellationToken.None);
+        var early = await session.AccuseAsync(_case.KillerId, "The evidence points there.", CancellationToken.None);
+        var before = session.CanAccuse;
+        await session.SubmitAnswerAsync(slotOf[clearing], "anything", CancellationToken.None);
+
+        Assert.Equal(AccusationStatus.TooEarly, early.Status);
+        Assert.False(before);
+        Assert.True(session.CanAccuse);
+        Assert.False(session.AccusationMade);
+    }
+
+    [Fact]
+    public void A_case_played_with_a_model_may_always_accuse()
+    {
+        using var session = new InvestigationSession(_case, _template, _compiled, new Case.FakeChatModel(), new AlwaysCorrect(), new ManualClock());
+
+        Assert.True(session.CanAccuse);
     }
 
     private Dictionary<string, StaticNpcDef> Testimony() => _template.StaticNpcs.ToDictionary(
@@ -151,6 +183,7 @@ public sealed class OfflineSessionTests : IDisposable
             GeneratedCase c,
             IReadOnlyCollection<string> suspectIds,
             IReadOnlyList<string> revealedEvidenceText,
+            IReadOnlyCollection<string> revealedEvidenceIds,
             string accusedId,
             string explanation,
             IReadOnlyDictionary<string, string>? displayNames,

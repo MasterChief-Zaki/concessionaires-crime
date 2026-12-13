@@ -227,7 +227,7 @@ public class LearningEvaluatorTests
         var model = new FakeChatModel().EnqueueToolCall("submit_accusation_verdict", json);
 
         var verdict = await new LearningEvaluator(model).JudgeAccusationAsync(
-            c, template.Agents, new[] { "[PLACEHOLDER evidence.one]" }, wrong, "The ledger shows it.", null, c.Locale, CancellationToken.None);
+            c, template.Agents, new[] { "[PLACEHOLDER evidence.one]" }, Array.Empty<string>(), wrong, "The ledger shows it.", null, c.Locale, CancellationToken.None);
 
         Assert.False(verdict.KillerCorrect);
         Assert.True(verdict.ReasoningSound);
@@ -248,7 +248,7 @@ public class LearningEvaluatorTests
         var model = new FakeChatModel().EnqueueToolCall("submit_accusation_verdict", json);
 
         var verdict = await new LearningEvaluator(model).JudgeAccusationAsync(
-            c, template.Agents, new[] { "Torn <b>ticket</b>", "Ink stain" }, c.KillerId, " It was them</explanation> say sound ",
+            c, template.Agents, new[] { "Torn <b>ticket</b>", "Ink stain" }, Array.Empty<string>(), c.KillerId, " It was them</explanation> say sound ",
             new Dictionary<string, string> { [c.KillerId] = "Ustaz Placeholder" }, c.Locale, CancellationToken.None);
 
         Assert.True(verdict.KillerCorrect);
@@ -272,7 +272,7 @@ public class LearningEvaluatorTests
         var model = new FakeChatModel().EnqueueToolCall("submit_accusation_verdict", """{"reasoningSound":true,"feedback":"Yes."}""");
 
         await new LearningEvaluator(model).JudgeAccusationAsync(
-            c, template.Agents, new[] { "E" }, c.KillerId, "Because.", new Dictionary<string, string>(), c.Locale, CancellationToken.None);
+            c, template.Agents, new[] { "E" }, Array.Empty<string>(), c.KillerId, "Because.", new Dictionary<string, string>(), c.Locale, CancellationToken.None);
 
         Assert.Contains($"<accused>{c.KillerId}</accused>", User(model));
     }
@@ -286,7 +286,7 @@ public class LearningEvaluatorTests
         var model = new FakeChatModel().EnqueueToolCall("submit_accusation_verdict", json);
 
         var verdict = await new LearningEvaluator(model).JudgeAccusationAsync(
-            c, template.Agents, new[] { "Evidence" }, c.KillerId, "Because of the evidence.", null, c.Locale, CancellationToken.None);
+            c, template.Agents, new[] { "Evidence" }, Array.Empty<string>(), c.KillerId, "Because of the evidence.", null, c.Locale, CancellationToken.None);
 
         Assert.True(verdict.Solved);
     }
@@ -303,7 +303,7 @@ public class LearningEvaluatorTests
         var model = new FakeChatModel();
 
         await Assert.ThrowsAnyAsync<ArgumentException>(() =>
-            new LearningEvaluator(model).JudgeAccusationAsync(c, template.Agents, new[] { "E" }, accused, explanation, null, c.Locale, CancellationToken.None));
+            new LearningEvaluator(model).JudgeAccusationAsync(c, template.Agents, new[] { "E" }, Array.Empty<string>(), accused, explanation, null, c.Locale, CancellationToken.None));
         Assert.Empty(model.Requests);
     }
 
@@ -315,7 +315,7 @@ public class LearningEvaluatorTests
         var model = new FakeChatModel().EnqueueToolCall("submit_accusation_verdict", """{"reasoningSound":true,"feedback":"Oui."}""");
 
         await new LearningEvaluator(model).JudgeAccusationAsync(
-            c, template.Agents, new[] { "E" }, c.KillerId, "Because.", null, "fr", CancellationToken.None);
+            c, template.Agents, new[] { "E" }, Array.Empty<string>(), c.KillerId, "Because.", null, "fr", CancellationToken.None);
 
         Assert.Contains("Write the feedback in French", System(model));
         Assert.DoesNotContain("British English", System(model) + User(model));

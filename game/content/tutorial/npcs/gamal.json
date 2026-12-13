@@ -12,8 +12,40 @@
     },
     {
       "id": "tut.q.gamal.samir",
-      "showIf": { "any": [ { "clue": "c.evidence.samir-2" }, { "clue": "c.evidence.samir-3" } ] },
+      "showIf": { "any": [ { "clue": "c.evidence.samir-2" }, { "clue": "c.evidence.samir-3" }, { "clue": "c.evidence.gamal-1" } ] },
       "answers": [ { "answer": "tut.a.gamal.samir" } ]
+    },
+    {
+      "id": "tut.q.gamal.tin",
+      "showIf": { "clue": "c.evidence.gamal-2" },
+      "answers": [
+        { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.gamal-2" } ] }, "answer": "tut.a.gamal.tin.cracked" },
+        { "answer": "tut.a.gamal.tin" }
+      ]
+    },
+    {
+      "id": "tut.q.gamal.blotter",
+      "showIf": { "clue": "c.evidence.gamal-3" },
+      "answers": [
+        { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.gamal-3" } ] }, "answer": "tut.a.gamal.blotter.cracked" },
+        { "answer": "tut.a.gamal.blotter" }
+      ]
+    },
+    {
+      "id": "tut.q.gamal.tura",
+      "showIf": { "clue": "c.evidence.gamal-5" },
+      "answers": [
+        { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.gamal-5" } ] }, "answer": "tut.a.gamal.tura.cracked" },
+        { "answer": "tut.a.gamal.tura" }
+      ]
+    },
+    {
+      "id": "tut.q.gamal.slate",
+      "showIf": { "clue": "c.evidence.gamal-6" },
+      "answers": [
+        { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.gamal-6" } ] }, "answer": "tut.a.gamal.slate.cracked" },
+        { "answer": "tut.a.gamal.slate" }
+      ]
     }
   ]
 }

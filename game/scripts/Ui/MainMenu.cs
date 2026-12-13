@@ -14,8 +14,10 @@ namespace Concessionaire.Game.Ui;
 /// strapline tag, the five menu entries with the cream brush selection, the hint bar, and
 /// the Options and Credits cards. Mirrors to the right for RTL locales.
 /// <para>
-/// Campaign and Tutorial each go straight in when no save of theirs is waiting. When one is, they open the
-/// <see cref="CampaignChoiceCard"/>: Continue (a Campaign case checks the model answers first) or New case.
+/// Campaign goes straight in when no save of its own is waiting. Tutorial opens the <see cref="OfflineCasePicker"/>,
+/// the offline cases listed in the content's index; a case goes straight in when no save of its own is waiting.
+/// When one is, they open the <see cref="CampaignChoiceCard"/>: Continue (a Campaign case checks the model answers
+/// first) or New case. Back from an offline case's card returns to the picker.
 /// </para>
 /// </summary>
 public partial class MainMenu : Control
@@ -40,7 +42,9 @@ public partial class MainMenu : Control
     private OptionsPanel _options = null!;
     private CreditsPanel _credits = null!;
     private CampaignChoiceCard _choice = null!;
+    private OfflineCasePicker _picker = null!;
     private SaveLoad? _choiceLoad;
+    private string? _choiceCaseId;
     private CancellationTokenSource? _check;
     private MenuPanel? _openPanel;
     private MenuItemButton? _selected;
@@ -57,6 +61,12 @@ public partial class MainMenu : Control
 
     /// <summary>Whether the Continue / New case card is up.</summary>
     public bool ChoiceOpen => _openPanel == _choice;
+
+    /// <summary>The Tutorial's list of offline cases (shown only while it is the open panel).</summary>
+    public OfflineCasePicker Picker => _picker;
+
+    /// <summary>Whether the list of offline cases is up.</summary>
+    public bool PickerOpen => _openPanel == _picker;
 
     public override void _EnterTree() => Current = this;
 
@@ -97,7 +107,7 @@ public partial class MainMenu : Control
         _menu.AddThemeConstantOverride("separation", 0);
         AddChild(_menu);
         AddItem("ui.menu.campaign", () => OpenSaved(SaveMode.Campaign));
-        AddItem("ui.menu.tutorial", () => OpenSaved(SaveMode.Tutorial));
+        AddItem("ui.menu.tutorial", OpenPicker);
         AddItem("ui.menu.options", () => OpenPanel(_options));
         AddItem("ui.menu.credits", () => OpenPanel(_credits));
         AddItem("ui.menu.quit", () => SceneFader.Instance.QuitGame());
@@ -135,12 +145,16 @@ public partial class MainMenu : Control
         _options = new OptionsPanel();
         _credits = new CreditsPanel();
         _choice = new CampaignChoiceCard { Name = "CampaignChoice" };
+        _picker = new OfflineCasePicker { Name = "OfflineCasePicker" };
         AddChild(_options);
         AddChild(_credits);
         AddChild(_choice);
+        AddChild(_picker);
         _options.CloseRequested += ClosePanel;
         _credits.CloseRequested += ClosePanel;
-        _choice.CloseRequested += ClosePanel;
+        _choice.CloseRequested += BackFromChoice;
+        _picker.CloseRequested += ClosePanel;
+        _picker.CaseChosen += OpenOfflineCase;
         _choice.ContinueRequested += Continue;
         _choice.NewCaseRequested += NewCase;
 
@@ -164,6 +178,10 @@ public partial class MainMenu : Control
             case "credits":
                 _items[3].GrabFocus();
                 OpenPanel(_credits);
+                break;
+            case "tutorial":
+                _items[1].GrabFocus();
+                OpenPicker();
                 break;
             default:
                 break;
@@ -218,7 +236,11 @@ public partial class MainMenu : Control
 
     private void Back()
     {
-        if (_openPanel is not null)
+        if (_openPanel == _choice)
+        {
+            BackFromChoice();
+        }
+        else if (_openPanel is not null)
         {
             ClosePanel();
         }
@@ -257,8 +279,58 @@ public partial class MainMenu : Control
         }
 
         _choiceLoad = load;
+        _choiceCaseId = null;
         _choice.Fill(mode, load);
         OpenPanel(_choice);
+    }
+
+    /// <summary>Tutorial: the list of offline cases, read from the content's index.</summary>
+    private void OpenPicker()
+    {
+        if (!TutorialCaseLoader.TryIndex(out var index, out var problem))
+        {
+            GD.PushError($"[menu] the offline cases could not be read: {problem}");
+        }
+
+        _picker.Fill(index);
+        OpenPanel(_picker);
+    }
+
+    /// <summary>
+    /// An offline case was chosen: straight in with no save of its own waiting, else its Continue / New case card.
+    /// Public as a TEST TOOL too, so a drive can choose a case as the picker does.
+    /// </summary>
+    public void OpenOfflineCase(string caseId)
+    {
+        if (SceneFader.Instance.IsBusy)
+        {
+            return;
+        }
+
+        var load = SaveService.Instance.Load(SaveMode.Tutorial, caseId);
+        if (load.Status == SaveLoadStatus.Missing)
+        {
+            StartTutorial(caseId);
+            return;
+        }
+
+        _choiceLoad = load;
+        _choiceCaseId = caseId;
+        _choice.Fill(SaveMode.Tutorial, load, TutorialCaseLoader.Index.Find(caseId)?.TitleKey);
+        OpenPanel(_choice);
+    }
+
+    /// <summary>Back from the Continue / New case card: to the list of offline cases for one of them, else to the menu.</summary>
+    private void BackFromChoice()
+    {
+        if (_openPanel == _choice && _choice.Mode == SaveMode.Tutorial)
+        {
+            CancelCheck();
+            OpenPicker();
+            return;
+        }
+
+        ClosePanel();
     }
 
     /// <summary>A new case: the topic screen for the Campaign, the prologue for the Tutorial.</summary>
@@ -266,7 +338,7 @@ public partial class MainMenu : Control
     {
         if (mode == SaveMode.Tutorial)
         {
-            StartTutorial();
+            StartTutorial(_choiceCaseId);
         }
         else
         {
@@ -364,10 +436,11 @@ public partial class MainMenu : Control
     }
 
     /// <summary>
-    /// The Tutorial: the offline "Game Development" case, played from the prologue on. It needs no model and no
-    /// network, so the whole game can be played without an API key.
+    /// An offline case from the Tutorial's list (the Game Development case when null), played from the prologue on,
+    /// with its killer drawn at random. It needs no model and no network, so the whole game can be played without an
+    /// API key.
     /// </summary>
-    private void StartTutorial()
+    private void StartTutorial(string? caseId)
     {
         if (SceneFader.Instance.IsBusy)
         {
@@ -376,11 +449,12 @@ public partial class MainMenu : Control
 
         try
         {
-            CaseGenerationService.Instance.StartTutorial();
+            CaseGenerationService.Instance.StartTutorial(caseId);
         }
-        catch (Concessionaire.Core.Case.CaseGenerationException e)
+        catch (Exception e) when (e is Concessionaire.Core.Case.CaseGenerationException or InvalidOperationException or FormatException
+            or ArgumentException or System.Text.Json.JsonException)
         {
-            GD.PushError($"[menu] the tutorial case could not be loaded: {e.Message}");
+            GD.PushError($"[menu] the offline case could not be loaded: {e.Message}");
             return;
         }
 
@@ -448,7 +522,7 @@ public partial class MainMenu : Control
         var locale = SettingsService.Instance.CurrentLocale;
         _rtl = locale.IsRightToLeft;
         var dir = _rtl ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr;
-        foreach (var c in new Control[] { _menu, _hints, _options, _credits, _choice })
+        foreach (var c in new Control[] { _menu, _hints, _options, _credits, _choice, _picker })
         {
             c.LayoutDirection = dir;
         }
@@ -472,6 +546,7 @@ public partial class MainMenu : Control
         PinPanel(_options);
         PinPanel(_credits);
         PinPanel(_choice);
+        PinPanel(_picker);
         _title.Layout();
     }
 

@@ -27,13 +27,16 @@ public interface ILearningJudge
 
     /// <summary>
     /// Judges the final accusation: whether <paramref name="accusedId"/> is the case's killer, and whether the
-    /// explanation connects the evidence soundly. <paramref name="displayNames"/> maps actor ids to shown names.
-    /// Feedback is written in <paramref name="locale"/>, the player's language, as puzzle feedback is.
+    /// explanation connects the evidence soundly. Only the evidence the player has revealed may count: its text is
+    /// <paramref name="revealedEvidenceText"/> and its ids <paramref name="revealedEvidenceIds"/>.
+    /// <paramref name="displayNames"/> maps actor ids to shown names. Feedback is written in <paramref name="locale"/>,
+    /// the player's language, as puzzle feedback is.
     /// </summary>
     Task<AccusationVerdict> JudgeAccusationAsync(
         GeneratedCase c,
         IReadOnlyCollection<string> suspectIds,
         IReadOnlyList<string> revealedEvidenceText,
+        IReadOnlyCollection<string> revealedEvidenceIds,
         string accusedId,
         string explanation,
         IReadOnlyDictionary<string, string>? displayNames,

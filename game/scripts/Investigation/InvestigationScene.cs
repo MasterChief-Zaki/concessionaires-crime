@@ -79,6 +79,7 @@ public partial class InvestigationScene : Node3D
     private CaseTemplate? _template;
     private PauseCard? _pause;
     private SaveMode _saveMode;
+    private string? _offlineCaseId;
     private string? _caseFile;
     private string? _caseHash;
     private double _playSeconds;
@@ -105,6 +106,9 @@ public partial class InvestigationScene : Node3D
     public PuzzleDesk? Desk { get; private set; }
 
     public PuzzlePanel PuzzlePanel => _puzzle;
+
+    /// <summary>The one-time coach cards of an offline case; null in the Campaign.</summary>
+    public OfflineCoach? Coach { get; private set; }
 
     public ConversationPanel ConversationPanel => _talk;
 
@@ -197,6 +201,7 @@ public partial class InvestigationScene : Node3D
         AttachPanels();
         AttachActing();
         WireSaves();
+        AttachCoach();
         if (ResumedFrom is { } save)
         {
             _board.RestorePins(save.Pins);
@@ -280,7 +285,11 @@ public partial class InvestigationScene : Node3D
         IReadOnlyList<OverheardLine> overheard = _saveMode == SaveMode.Tutorial ? [] : SaveService.Lines(cases.PrologueBeats, locale);
         game = new SaveGame(
             SaveJson.CurrentVersion, _saveMode, _caseFile, _caseHash, c.Topic, session.InvestigatorName, locale, DateTimeOffset.Now,
-            _playSeconds, progress, _board.Pins, overheard, place);
+            _playSeconds, progress, _board.Pins, overheard, place)
+        {
+            OfflineCaseId = _offlineCaseId,
+            KillerId = _offlineCaseId is null ? null : c.KillerId,
+        };
         why = string.Empty;
         return true;
     }
@@ -353,6 +362,7 @@ public partial class InvestigationScene : Node3D
             {
                 template = tutorial.Template;
                 _saveMode = SaveMode.Tutorial;
+                _offlineCaseId = tutorial.Info.Id;
                 if (save is null)
                 {
                     Session = tutorial.StartSession(_clock, Log);
@@ -379,6 +389,7 @@ public partial class InvestigationScene : Node3D
                 }
 
                 _saveMode = SaveMode.Campaign;
+                _offlineCaseId = null;
                 if (save is null)
                 {
                     Session = new InvestigationSession(c, template, compiled, model, judge, _clock, cases.PrologueLines, log: Log);
@@ -736,7 +747,7 @@ public partial class InvestigationScene : Node3D
         }
 
         // The case is over: it is no longer something to continue.
-        SaveService.Instance.Delete(_saveMode);
+        SaveService.Instance.Delete(_saveMode, _offlineCaseId);
         var names = session.Suspects.ToDictionary(id => id, NameOf, StringComparer.Ordinal);
         var found = session.Evidence.Select(e => e.EvidenceId).ToHashSet(StringComparer.Ordinal);
         DebriefScreen.Pending = new DebriefView(debrief, names, found, _template.Slots, c.Topic);
@@ -788,6 +799,20 @@ public partial class InvestigationScene : Node3D
         _presenting = null;
         _presentToken++;
         _puzzle.Open(slotId, prop.Type);
+        Coach?.PuzzleOpened();
+    }
+
+    /// <summary>An offline case coaches the controls once, as each becomes useful; a Campaign case does not.</summary>
+    private void AttachCoach()
+    {
+        if (!Session!.IsOffline)
+        {
+            return;
+        }
+
+        Coach = new OfflineCoach { Name = "OfflineCoach" };
+        AddChild(Coach);
+        Coach.Attach(Session, () => _npcs.Keys.Sum(id => Session.MenuFor(id).Count), () => PanelOpen || _pause is not null, () => _puzzle.IsOpen);
     }
 
     /// <summary>

@@ -118,7 +118,7 @@ public partial class EvidenceBoard : Control
         buttons.AddChild(_back);
         buttons.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
         _accuse = new CardButton("ui.board.accuse");
-        _accuse.Pressed += () => AccuseRequested?.Invoke();
+        _accuse.Pressed += PressAccuse;
         buttons.AddChild(_accuse);
         buttons.AddChild(new Control { CustomMinimumSize = new Vector2(16, 0) });
         body.AddChild(PanelKit.Spacer(10));
@@ -187,13 +187,33 @@ public partial class EvidenceBoard : Control
 
     public void Close() => Close(quiet: false);
 
+    /// <summary>The crimson line under the board's title, when it shows.</summary>
+    public string? Note => _note.Visible ? _note.Text : null;
+
     /// <summary>TEST TOOL: presses Accuse, as the player would.</summary>
     public void EmitAccuse()
     {
         if (_open && !_accuse.Disabled)
         {
-            AccuseRequested?.Invoke();
+            PressAccuse();
         }
+    }
+
+    /// <summary>
+    /// Accuse opens the accusation, unless an offline case does not have enough evidence yet
+    /// (<see cref="InvestigationSession.CanAccuse"/>): then the board says what is missing, and nothing is used up.
+    /// </summary>
+    private void PressAccuse()
+    {
+        if (!_session.CanAccuse)
+        {
+            _note.Text = Tr("ui.board.accuse_early");
+            _note.Visible = true;
+            GD.Print("[board] Accuse pressed too early: the evidence does not allow it yet");
+            return;
+        }
+
+        AccuseRequested?.Invoke();
     }
 
     public override void _Input(InputEvent @event)

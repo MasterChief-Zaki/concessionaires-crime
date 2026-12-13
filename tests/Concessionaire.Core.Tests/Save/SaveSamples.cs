@@ -11,6 +11,7 @@ using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Save;
 using Concessionaire.Core.Seam;
 using Concessionaire.Core.Tests.Agents;
+using Concessionaire.Core.Tests.Tutorial;
 using Concessionaire.Core.Tutorial;
 using Xunit;
 using CaseSamples = Concessionaire.Core.Tests.Case.CaseSamples;
@@ -25,10 +26,11 @@ internal static class SaveSamples
 {
     public const string TutorialCaseFile = "res://content/tutorial/tutorial_case.en_GB.json";
     public const string CampaignCaseFile = "user://cases/case-20261211-213005.json";
+    public const string OfflineCaseId = "game-development";
 
     public static readonly string[] PrologueLines = ["Gamal: The Pasha kept the ledger close.", "Samir: Nobody touches the study."];
 
-    private static readonly Lazy<TutorialCase> LazyTutorial = new(() => TutorialCase.Load(Read, "en_GB", new Strings()));
+    private static readonly Lazy<TutorialCase> LazyTutorial = new(() => TutorialContent.Load("en_GB"));
     private static readonly Lazy<CaseTemplate> LazyTemplate = new(CaseSamples.Template);
     private static readonly Lazy<GeneratedCase> LazyCampaign = new(() => CaseSamples.ValidCase(Template));
 
@@ -77,7 +79,11 @@ internal static class SaveSamples
             session.Capture(),
             [new BoardPin(session.Evidence[0].EvidenceId, 0.25f, 0.75f)],
             [],
-            new PlayerPlace("study", 1.5f, 0f, -3.25f, 90f, -10f));
+            new PlayerPlace("study", 1.5f, 0f, -3.25f, 90f, -10f))
+        {
+            OfflineCaseId = OfflineCaseId,
+            KillerId = Tutorial.Case.KillerId,
+        };
     }
 
     /// <summary>

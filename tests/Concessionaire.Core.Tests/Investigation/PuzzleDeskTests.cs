@@ -187,6 +187,7 @@ public sealed class PuzzleDeskTests : IDisposable
             GeneratedCase c,
             IReadOnlyCollection<string> suspectIds,
             IReadOnlyList<string> revealedEvidenceText,
+            IReadOnlyCollection<string> revealedEvidenceIds,
             string accusedId,
             string explanation,
             IReadOnlyDictionary<string, string>? displayNames,

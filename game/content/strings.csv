@@ -220,6 +220,7 @@ ui.board.none_found,Solve the puzzles in the house to find evidence.,حلّ ال
 ui.board.slot,"Puzzle {0}, {1}",اللغز {0}، {1},"Énigme {0}, {1}"
 ui.board.cleared,Explained away,ليها تفسير,Expliqué
 ui.board.accuse,Accuse…,اتّهم…,Accuser…
+ui.board.accuse_early,"Too early to accuse. Find more evidence first: a lead that is explained away, and at least two pieces against the same suspect.",لسّه بدري على الاتهام. لاقي أدلة أكتر الأول: شبهة يبان لها تفسير، وعلى الأقل دليلين ضد نفس المشتبه فيه.,"Trop tôt pour accuser. Trouvez d’abord d’autres indices : une piste expliquée, et au moins deux pièces contre le même suspect."
 ui.room.grand_hall,grand hall,الصالة الكبيرة,grand salon
 ui.room.library,library,المكتبة,bibliothèque
 ui.room.office,office,المكتب,bureau
@@ -261,5 +262,16 @@ ui.campaign.continue_detail,{0} of {1} puzzles solved · saved {2},{0} من {1} 
 ui.campaign.new_case,New case,قضية جديدة,Nouvelle affaire
 ui.campaign.replace_warning,A new case replaces the saved one as soon as it begins. Press New case again to go on.,القضية الجديدة هتاخد مكان القضية المحفوظة أول ما تبدأ. دوس «قضية جديدة» تاني عشان تكمّل.,Une nouvelle affaire remplace celle qui est sauvegardée dès qu’elle commence. Appuyez de nouveau sur Nouvelle affaire pour continuer.
 ui.campaign.model_unreachable,"The language model did not answer. It may still be starting: wait a moment and press Continue again. If it keeps failing, check that it is running and that llm.json names it.","نموذج اللغة مارَدّش. ممكن يكون لسه بيشتغل: استنى شوية ودوس «كمّل القضية» تاني. ولو فضل مايرُدّش، اتأكد إنه شغّال وإن ملف ⁨llm.json⁩ فيه اسمه.","Le modèle de langue n’a pas répondu. Il démarre peut-être encore : patientez un instant, puis appuyez de nouveau sur Continuer. Si cela se reproduit, vérifiez qu’il est lancé et que llm.json le désigne."
+ui.offline.choose,"Choose a case. Each one plays offline, with no language model, and keeps its own save.",اختار قضية. كل قضية بتتلعب من غير نت ومن غير نموذج لغة، وليها حفظ لوحدها.,"Choisissez une affaire. Chacune se joue hors ligne, sans modèle de langue, et garde sa propre sauvegarde."
+ui.offline.unavailable,The list of cases could not be read.,ماقدرناش نقرا قايمة القضايا.,La liste des affaires n’a pas pu être lue.
+ui.offline.saved,Saved: {0} of {1} puzzles solved,محفوظة: {0} من {1} ألغاز اتحلّت,Sauvegardée : {0} énigmes résolues sur {1}
+ui.offline.case.game_development,Game Development,تطوير الألعاب,Création de jeux vidéo
+ui.offline.case.game_development.blurb,"Six papers on how games are made, and a killer who may be either suspect.",ست ورقات عن الألعاب بتتعمل إزاي، والقاتل ممكن يكون أي واحد من المشتبه فيهم الاتنين.,"Six documents sur la façon dont on crée les jeux, et un coupable qui peut être l’un ou l’autre suspect."
+ui.tut.title,A word on the controls,كلمة عن التحكم,Un mot sur les commandes
+ui.tut.examine,"Walk up to a prop and press E (X on a pad) to examine it. Each prop keeps a paper with a puzzle, and solving it turns up evidence.",قرّب من أي حاجة في البيت ودوس ⁨E⁩ (أو ⁨X⁩ في الدراع) عشان تفحصها. مع كل حاجة ورقة فيها لغز، ولما تحلّه بيطلع لك دليل.,"Approchez-vous d’un objet et appuyez sur E (X à la manette) pour l’examiner. Chaque objet garde une feuille avec une énigme, et la résoudre fait apparaître un indice."
+ui.tut.look,Press Tab (Y on a pad) to set the cards aside and look at the prop itself. Press it again to come back.,دوس ⁨Tab⁩ (أو ⁨Y⁩ في الدراع) عشان تشيل الكروت على جنب وتبص على الحاجة نفسها. ودوس تاني عشان ترجع.,Appuyez sur Tab (Y à la manette) pour écarter les cartes et regarder l’objet lui-même. Appuyez de nouveau pour revenir.
+ui.tut.board,Evidence found. Press Tab (View on a pad) while walking to open the evidence board and see how the pieces fit.,لقيت دليل. دوس ⁨Tab⁩ (أو ⁨View⁩ في الدراع) وإنت ماشي عشان تفتح لوحة الأدلة وتشوف الحتت بتركب في بعض إزاي.,Indice trouvé. Appuyez sur Tab (Affichage à la manette) en marchant pour ouvrir le tableau des indices et voir comment les pièces s’assemblent.
+ui.tut.questions,New evidence opens new questions. Talk to the guests again: some of them have more to say now.,الأدلة الجديدة بتفتح أسئلة جديدة. اتكلم مع الضيوف تاني: في منهم عندهم كلام زيادة دلوقتي.,De nouveaux indices ouvrent de nouvelles questions. Reparlez aux invités : certains ont maintenant davantage à dire.
+ui.tut.accuse,"You have enough to accuse. Open the evidence board and choose Accuse… You accuse only once, so explain how the evidence connects.",معاك كفاية عشان تتّهم. افتح لوحة الأدلة واختار «اتّهم…». الاتهام مرة واحدة بس، فاشرح الأدلة بتوصل لبعض إزاي.,Vous en avez assez pour accuser. Ouvrez le tableau des indices et choisissez Accuser… Vous n’accusez qu’une fois : expliquez comment les indices se tiennent.
 ui.pause.options,Options,الإعدادات,Options
 ui.pause.save_quit,Save and return to menu,احفظ وارجع للقائمة,Sauvegarder et revenir au menu

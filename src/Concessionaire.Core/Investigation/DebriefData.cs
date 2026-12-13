@@ -67,6 +67,12 @@ public enum AccusationStatus
 
     /// <summary>The judge could not give a verdict. The accusation was not made; the player may try again.</summary>
     JudgeFailed,
+
+    /// <summary>
+    /// Too little evidence has been found to accuse anyone (see <see cref="InvestigationSession.CanAccuse"/>). The
+    /// accusation was not made; nothing was judged.
+    /// </summary>
+    TooEarly,
 }
 
 /// <summary>The outcome of an accusation. <see cref="Debrief"/> is set only when judged; <see cref="Error"/> explains a failure.</summary>

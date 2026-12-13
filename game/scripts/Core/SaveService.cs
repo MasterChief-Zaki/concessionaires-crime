@@ -14,7 +14,8 @@ namespace Concessionaire.Game.Core;
 
 /// <summary>
 /// Autoload <c>Saves</c>: the case as it is played, kept in <c>user://saves/</c> through <see cref="SaveStore"/>, one
-/// file for the Campaign and one for the Tutorial. The investigation saves on evidence found, a judged verdict, a
+/// file for the Campaign and one per offline case of the Tutorial (<c>caseId</c> below: the Game Development case when
+/// omitted), so Continue works per case. The investigation saves on evidence found, a judged verdict, a
 /// conversation or the board put down, Save and return to menu, and the window closing; and every
 /// <see cref="AutosaveSeconds"/> of play with no panel up and no model call in flight. Nothing is saved before the
 /// investigation (the prologue), while an accusation is up or being judged, or after it.
@@ -93,16 +94,16 @@ public partial class SaveService : Node
         }
     }
 
-    /// <summary>The save file of <paramref name="mode"/>, as an OS path.</summary>
-    public string FilePath(SaveMode mode) => Path.Combine(
-        ProjectSettings.GlobalizePath(_directory), mode == SaveMode.Tutorial ? SaveStore.TutorialFileName : SaveStore.FileName);
+    /// <summary>The save file of <paramref name="mode"/> (and offline case), as an OS path.</summary>
+    public string FilePath(SaveMode mode, string? caseId = null) => Path.Combine(
+        ProjectSettings.GlobalizePath(_directory), SaveStore.FileNameFor(mode, CaseOf(mode, caseId)));
 
     /// <summary>What the Campaign card shows about the save of <paramref name="mode"/>, or null when there is none to read.</summary>
-    public SaveSummary? Peek(SaveMode mode = SaveMode.Campaign)
+    public SaveSummary? Peek(SaveMode mode = SaveMode.Campaign, string? caseId = null)
     {
         try
         {
-            return Store(mode).Peek();
+            return Store(mode, caseId).Peek();
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -112,11 +113,11 @@ public partial class SaveService : Node
     }
 
     /// <summary>The save of <paramref name="mode"/>, checked against its case file. Never throws.</summary>
-    public SaveLoad Load(SaveMode mode = SaveMode.Campaign)
+    public SaveLoad Load(SaveMode mode = SaveMode.Campaign, string? caseId = null)
     {
         try
         {
-            var load = Store(mode).Read(ReadText);
+            var load = Store(mode, caseId).Read(ReadText);
             if (load.Status is not (SaveLoadStatus.Ok or SaveLoadStatus.Missing))
             {
                 GD.PushWarning($"[saves] the {mode} save is {load.Status}: {load.Problem}");
@@ -151,7 +152,7 @@ public partial class SaveService : Node
                 throw new IOException("Test drive: the save was refused.");
             }
 
-            Store(game!.Mode).Write(game);
+            Store(game!.Mode, game.OfflineCaseId).Write(game);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
         {
@@ -167,11 +168,11 @@ public partial class SaveService : Node
     }
 
     /// <summary>Removes the save of <paramref name="mode"/> and its backup: the case is over.</summary>
-    public void Delete(SaveMode mode)
+    public void Delete(SaveMode mode, string? caseId = null)
     {
         try
         {
-            Store(mode).Delete();
+            Store(mode, caseId).Delete();
             GD.Print($"[saves] the {mode} save is deleted");
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -198,7 +199,7 @@ public partial class SaveService : Node
             var c = CaseJson.DeserializeCase(json);
             if (game.Mode == SaveMode.Tutorial)
             {
-                var tutorial = TutorialCaseLoader.Load(c.Locale, game.InvestigatorName);
+                var tutorial = TutorialCaseLoader.Load(game.OfflineCaseId!, game.KillerId!, c.Locale, game.InvestigatorName);
                 cases.ResumeTutorial(tutorial, game.CaseFile);
                 Pending = new PendingResume(game, tutorial.Case);
             }
@@ -293,11 +294,15 @@ public partial class SaveService : Node
             return dir["--save-dir=".Length..].TrimEnd('/') + "/";
         }
 
-        var test = args.Any(a => a == "--test-drive" || a == "--tutorial" || a.StartsWith("--case=", StringComparison.Ordinal));
+        var test = args.Any(a => a == "--test-drive" || a == "--tutorial" || a.StartsWith("--case=", StringComparison.Ordinal)
+            || a.StartsWith("--offline-case=", StringComparison.Ordinal));
         return test ? DebugSaveDirectory : SaveDirectory;
     }
 
-    private SaveStore Store(SaveMode mode) => new(ProjectSettings.GlobalizePath(_directory), mode);
+    private static string? CaseOf(SaveMode mode, string? caseId) =>
+        mode == SaveMode.Tutorial ? caseId ?? Concessionaire.Core.Tutorial.OfflineCaseIndex.DefaultId : null;
+
+    private SaveStore Store(SaveMode mode, string? caseId) => new(ProjectSettings.GlobalizePath(_directory), mode, CaseOf(mode, caseId));
 
     /// <summary>A save set up by <see cref="Continue"/>, and the case object it continues.</summary>
     public sealed record PendingResume(SaveGame Game, GeneratedCase Case);

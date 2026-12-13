@@ -5,16 +5,22 @@ using System.Text;
 namespace Concessionaire.Core.Save;
 
 /// <summary>
-/// One save file in <paramref name="directory"/> (the game passes <c>user://saves/</c>, globalised): the Campaign's or
-/// the Tutorial's, by <paramref name="mode"/>, with the previous good save of the same case kept beside it as
+/// One save file in <paramref name="directory"/> (the game passes <c>user://saves/</c>, globalised): the Campaign's, or
+/// for the Tutorial the one of the offline case <paramref name="offlineCaseId"/> (each case has its own, so Continue
+/// works per case), with the previous good save of the same case kept beside it as
 /// <c>.bak</c>. A write goes to a temporary file, is flushed to disk, then replaces the main file, so a crash mid-write
 /// leaves the old save whole. (<see cref="File.Replace(string, string, string?)"/> is an atomic swap on Windows; on
 /// Linux and macOS .NET emulates it with renames, which are each atomic.)
 /// </summary>
-public sealed class SaveStore(string directory, SaveMode mode = SaveMode.Campaign)
+public sealed class SaveStore(string directory, SaveMode mode = SaveMode.Campaign, string? offlineCaseId = null)
 {
     public const string FileName = "campaign.save.json";
-    public const string TutorialFileName = "tutorial.save.json";
+
+    /// <summary>
+    /// The one Tutorial file before the Tutorial offered a choice of cases: read as the Game Development case's save
+    /// until that case writes its own, and removed then.
+    /// </summary>
+    public const string LegacyTutorialFileName = "tutorial.save.json";
 
     private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
 
@@ -24,11 +30,25 @@ public sealed class SaveStore(string directory, SaveMode mode = SaveMode.Campaig
 
     public SaveMode Mode { get; } = Enum.IsDefined(mode) ? mode : throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unknown save mode.");
 
-    private string MainPath => Path.Combine(_directory, Mode == SaveMode.Tutorial ? TutorialFileName : FileName);
+    /// <summary>The offline case whose save this is; null for the Campaign.</summary>
+    public string? OfflineCaseId { get; } = mode != SaveMode.Tutorial
+        ? offlineCaseId is null ? null : throw new ArgumentException("Only a Tutorial save names an offline case.", nameof(offlineCaseId))
+        : Tutorial.OfflineCaseIndex.IsValidId(offlineCaseId) ? offlineCaseId : throw new ArgumentException($"'{offlineCaseId}' is not an offline case id.", nameof(offlineCaseId));
+
+    private string MainPath => Path.Combine(_directory, FileNameFor(Mode, OfflineCaseId));
 
     private string BackupPath => MainPath + ".bak";
 
     private string TempPath => MainPath + ".tmp";
+
+    /// <summary>The version 1 Tutorial file, if this store's case is the one it held.</summary>
+    private string? LegacyPath => Mode == SaveMode.Tutorial && OfflineCaseId == SaveMigrations.Version1Case
+        ? Path.Combine(_directory, LegacyTutorialFileName)
+        : null;
+
+    /// <summary>The save's file name: <c>campaign.save.json</c>, or <c>tutorial.&lt;case id&gt;.save.json</c>.</summary>
+    public static string FileNameFor(SaveMode mode, string? offlineCaseId) =>
+        mode == SaveMode.Tutorial ? $"tutorial.{offlineCaseId}.save.json" : FileName;
 
     /// <summary>
     /// Writes the save. A good main file of the same case becomes the backup. A main file of another case is
@@ -36,13 +56,18 @@ public sealed class SaveStore(string directory, SaveMode mode = SaveMode.Campaig
     /// file is overwritten, keeping a good backup. A main file from a newer game is overwritten too, deliberately: the
     /// player chose to play on in this version.
     /// </summary>
-    /// <exception cref="ArgumentException">The save is for the other mode, or its case file is not a Godot path.</exception>
+    /// <exception cref="ArgumentException">The save is for the other mode or another offline case, or its case file is not a Godot path.</exception>
     public void Write(SaveGame s)
     {
         ArgumentNullException.ThrowIfNull(s);
         if (s.Mode != Mode)
         {
             throw new ArgumentException($"A {s.Mode} save cannot be written to the {Mode} file.", nameof(s));
+        }
+
+        if (!string.Equals(s.OfflineCaseId, OfflineCaseId, StringComparison.Ordinal))
+        {
+            throw new ArgumentException($"A save of case '{s.OfflineCaseId}' cannot be written to the file of '{OfflineCaseId}'.", nameof(s));
         }
 
         if (!SaveGame.IsGodotPath(s.CaseFile))
@@ -69,6 +94,8 @@ public sealed class SaveStore(string directory, SaveMode mode = SaveMode.Campaig
         {
             File.Delete(BackupPath);
         }
+
+        DeleteLegacy();
     }
 
     /// <summary>
@@ -93,6 +120,16 @@ public sealed class SaveStore(string directory, SaveMode mode = SaveMode.Campaig
         File.Delete(MainPath);
         File.Delete(BackupPath);
         File.Delete(TempPath);
+        DeleteLegacy();
+    }
+
+    private void DeleteLegacy()
+    {
+        if (LegacyPath is { } legacy)
+        {
+            File.Delete(legacy);
+            File.Delete(legacy + ".bak");
+        }
     }
 
     private static bool SameCase(SaveGame a, SaveGame b) =>
@@ -149,24 +186,36 @@ public sealed class SaveStore(string directory, SaveMode mode = SaveMode.Campaig
 
     private static SaveLoad Mismatch(SaveLoad load, string problem) => new(SaveLoadStatus.Mismatch, null, problem, load.FromBackup);
 
-    /// <summary>A file of the other mode, as if it were in the wrong slot, reads as Corrupt.</summary>
+    /// <summary>A file of the other mode, or of another offline case, as if it were in the wrong slot, reads as Corrupt.</summary>
     private SaveLoad LoadOwn(string path)
     {
         var load = Load(path);
-        return load is { Status: SaveLoadStatus.Ok, Game: { } game } && game.Mode != Mode
-            ? new SaveLoad(SaveLoadStatus.Corrupt, null, $"The {Mode} save file holds a {game.Mode} save.")
-            : load;
+        if (load is not { Status: SaveLoadStatus.Ok, Game: { } game })
+        {
+            return load;
+        }
+
+        return game.Mode != Mode ? new SaveLoad(SaveLoadStatus.Corrupt, null, $"The {Mode} save file holds a {game.Mode} save.")
+            : !string.Equals(game.OfflineCaseId, OfflineCaseId, StringComparison.Ordinal)
+                ? new SaveLoad(SaveLoadStatus.Corrupt, null, $"The save file of '{OfflineCaseId}' holds a save of '{game.OfflineCaseId}'.")
+                : load;
     }
 
     private SaveLoad Choose()
     {
-        var main = LoadOwn(MainPath);
+        var own = Choose(MainPath, BackupPath);
+        return own.Status == SaveLoadStatus.Missing && LegacyPath is { } legacy ? Choose(legacy, legacy + ".bak") : own;
+    }
+
+    private SaveLoad Choose(string mainPath, string backupPath)
+    {
+        var main = LoadOwn(mainPath);
         if (main.Status is SaveLoadStatus.Ok or SaveLoadStatus.TooNew)
         {
             return main;
         }
 
-        var backup = LoadOwn(BackupPath);
+        var backup = LoadOwn(backupPath);
         if (backup.Status == SaveLoadStatus.Ok || (main.Status == SaveLoadStatus.Missing && backup.Status == SaveLoadStatus.TooNew))
         {
             return backup with { FromBackup = true };

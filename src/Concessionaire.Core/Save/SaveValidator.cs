@@ -27,6 +27,11 @@ public static class SaveValidator
             problems.Add($"The case file '{s.CaseFile}' is not a user:// or res:// path.");
         }
 
+        if (s.Mode == SaveMode.Tutorial && !string.Equals(s.KillerId, c.KillerId, StringComparison.Ordinal))
+        {
+            problems.Add($"The save's killer '{s.KillerId}' is not the case's killer '{c.KillerId}'.");
+        }
+
         problems.AddRange(ProgressValidator.Validate(s.Progress, c, t, offline: s.Mode == SaveMode.Tutorial));
         var found = new HashSet<string>(s.Progress.EvidenceFound ?? [], StringComparer.Ordinal);
         foreach (var pin in s.Pins)
