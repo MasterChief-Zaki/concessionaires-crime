@@ -243,9 +243,6 @@ def cheque() -> None:
     pr.text((w - 50, 146), "ادفعوا بموجب هذا الشيك لأمر", F.naskh(22), "r")
     pr.text((240, 270), "la somme de", F.besley(26), "l")
     pr.text((w - 50, 270), "مبلغ", F.naskh(26), "r")
-    dr2 = ImageDraw.Draw(d)
-    for y in (196, 296, 340):
-        pr.mask(np.asarray(Image.new("L", (w, h), 0), np.float32))
     lines = Image.new("L", (w, h), 0)
     ld = ImageDraw.Draw(lines)
     for y, x0, x1 in ((96, 390, 700), (200, 240, w - 60), (300, 400, w - 60), (360, 240, 560)):
@@ -253,7 +250,6 @@ def cheque() -> None:
     ld.rectangle([w - 300, 330, w - 60, 390], outline=200, width=2)
     pr.mask(np.asarray(lines, np.float32) / 255.0)
     pr.text((w - 290, 372), "L.E.", F.besley(26, 600), "l")
-    del dr2
     hand = Ink(w, h)
     hand.text((400, 92), "31 décembre", F.besley_italic(30, 600), "l", hand=metwally(10))
     hand.text((300, 196), "Samir Dawoud", F.besley_italic(40, 600), "l", hand=metwally(11))
@@ -569,7 +565,6 @@ def telegrams() -> None:
             wpx = typed(tape, (80, y), row, 36, 190 + k, True)
             strip[y - 38:y + 18, 66:int(80 + wpx + 14)] = 1
         base = base * (1 - 0.1 * strip[..., None]) + np.array([0.96, 0.95, 0.9]) * 0.1 * strip[..., None]
-        base[np.where(strip > 0)[0].min() - 1 if strip.any() else 0] *= 1.0
         hand.text((260, h - 64), "Metwally Pacha", F.besley_italic(28, 500), "l", hand=hp)
         out = lay(base, [(pr, (0.36, 0.18, 0.12), 0.8), (tape, RIBBON, 0.95), (hand, RIBBON, 0.85)])
         save(out, f"story_telegram_{i + 1}_diff")
