@@ -12,16 +12,18 @@ stripped of what makes it that character (props, the single earring, signature c
 faces and hair. A face blends the base's own with two or three of the others, vertex by vertex through the MakeHuman UV
 layout they all share, aligned at the eyes; a guest body carries a basis face and five more as shape keys, and
 FillerGuest mixes two per guest, then shapes them further with feature keys (FEATURES: the nose, lips, brow,
-cheekbones, jaw, chin, the face's length and roundness, age). Each borrowed skin is written in five tones (TONES), light
-olive to a deeper brown. Cuts (HAIR_STYLES) are grown on each head with the five's strand-card hair builder and
-wear one of three strand atlases (SHADES); moustaches, spectacles, a tarboush, a turban, pillbox hats and an evening bag
-are built to fit. Everything a body can wear is in its glb, hidden but for one look; FillerGuest shows the guest's.
-Cloth that guests recolour gets a neutral copy of its pattern, tinted in Godot. The glbs carry no images: every material
-is a Godot override (.tres) pointing at the five's extracted textures or at the few new ones written here.
+cheekbones, jaw, chin, the face's length and roundness, age). Each borrowed skin is written in five tones (TONES),
+light olive to a deeper brown; where a dark painting would have to be lifted far, a lighter painting of it made here
+is used (fair_skin). Cuts (HAIR_STYLES) are sculpted on each head as set, combed shells (guest_hair.py) and wear one
+of three of the five's strand atlases (SHADES); moustaches, spectacles, a tarboush, a turban, small evening hats
+(guest_hats.py), the front of a double-breasted jacket (guest_tailoring.py) and an evening bag are built to fit.
+Everything a body can wear is in its glb, hidden but for one look; FillerGuest shows the guest's. Cloth that guests
+recolour gets a neutral copy of its pattern, tinted in Godot. The glbs carry no images: every material is a Godot
+override (.tres) pointing at the five's extracted textures or at the few new ones written here.
 
 Everyone is dressed for a family audience: full black tie; long gowns closed to the neck with sleeves past the elbow,
-and every woman's shoulders under a capelet, a bolero or a stole. Every cut has a short back and sides or a set nape
-(the household's taper), so no nape shows bare.
+and every woman's shoulders under a capelet, a bolero or a stole. Every cut has a short back and sides or a set nape,
+so no nape shows bare.
 
 With FILLER_PREVIEW set to a folder, each body's cuts and accessories are also rendered in every pose (a check).
 
@@ -50,6 +52,12 @@ import numpy as np  # noqa: E402
 from mathutils import Vector  # noqa: E402
 from mathutils.kdtree import KDTree  # noqa: E402
 
+# The guests' own builders, run in this namespace as the common ones are.
+for _name in ("guest_hair.py", "guest_hats.py", "guest_tailoring.py"):
+    _path = os.path.join(_FILLERS, _name)
+    with open(_path, encoding="utf8") as _fh:
+        exec(compile(_fh.read(), _path, "exec"), globals())
+
 OUT = os.path.join(GAME, "art", "characters")
 FILLER_DIR = os.path.join(OUT, "fillers")
 TEX_DIR = os.path.join(FILLER_DIR, "textures")
@@ -70,15 +78,15 @@ _SEAT = dict(lap=dict(up=0.11), lean=3.0, neck=1.0, head=(0, 0, 0), spread=0.11,
              arms=dict(Left=dict(wrist="thighL", palm=(0, 0.1, -1), fingers=(-0.3, -1, -0.3), hand="relaxed", pole=(0.5, 0.3, 0.75)),
                        Right=dict(wrist="thighR", palm=(0, 0.1, -1), fingers=(0.3, -1, -0.3), hand="relaxed", pole=(-0.5, 0.3, 0.75))))
 _STAND_A = dict(lean=0.5, neck=1.0, head=(0, 0, 0), sway=0.8, look=1.4, feet_yaw=7.0,
-                arms=dict(Left=dict(wrist=("hip", 0.035, -0.17, 0.02), palm=(-0.4, 0.85, 0.1), fingers=(-0.75, -0.1, -0.6),
-                                    hand="clasp", pole=(0.5, 0.25, 1.15)),
-                          Right=dict(wrist=("hip", -0.04, -0.19, 0.03), palm=(0.4, 0.85, 0.1), fingers=(0.75, -0.1, -0.6),
-                                     hand="clasp", pole=(-0.5, 0.25, 1.15))))
+                arms=dict(Left=dict(wrist=("hip", 0.03, -0.165, 0.02), palm=(-0.4, 0.85, 0.1), fingers=(-0.75, -0.1, -0.6),
+                                    hand="clasp", pole=(0.35, 0.8, 0.8)),
+                          Right=dict(wrist=("hip", -0.035, -0.18, 0.03), palm=(0.4, 0.85, 0.1), fingers=(0.75, -0.1, -0.6),
+                                     hand="clasp", pole=(-0.35, 0.8, 0.8))))
 _STAND_B = dict(_STAND_A, lean=-1.0, neck=-1.0,
-                arms=dict(Left=dict(wrist=("hip", 0.03, 0.14, 0.0), palm=(-0.3, -0.9, 0.1), fingers=(-0.8, 0.1, -0.55),
-                                    hand="clasp", pole=(0.6, 0.6, 1.0)),
-                          Right=dict(wrist=("hip", -0.03, 0.15, 0.01), palm=(0.3, -0.9, 0.1), fingers=(0.8, 0.1, -0.55),
-                                     hand="clasp", pole=(-0.6, 0.6, 1.0))))
+                arms=dict(Left=dict(wrist=("hip", 0.035, 0.14, 0.02), palm=(-0.3, -0.9, 0.1), fingers=(-0.8, 0.1, -0.55),
+                                    hand="clasp", pole=(0.8, 0.45, 0.8)),
+                          Right=dict(wrist=("hip", -0.035, 0.15, 0.03), palm=(0.3, -0.9, 0.1), fingers=(0.8, 0.1, -0.55),
+                                     hand="clasp", pole=(-0.8, 0.45, 0.8))))
 _STAND_W_B = dict(_STAND_A, lean=-1.0, cock=0.5,
                   arms=dict(Left=dict(wrist=("hip", 0.0, -0.2, 0.12), palm=(-0.5, 0.3, -0.8), fingers=(-1, -0.2, 0),
                                       hand="relaxed", pole=(0.5, 0.3, 1.0)),
@@ -88,67 +96,60 @@ _STAND_W_B = dict(_STAND_A, lean=-1.0, cock=0.5,
 # A woman sits with her knees together.
 _SEAT_W = dict(_SEAT, lap=dict(up=0.13), spread=0.035, shin_fwd=0.05)
 
-# Hairlines (azimuth from the front, elevation): the sides and back are the five's; the front is each cut's own. No
+# Hairlines, as (azimuth from the front, elevation) round the scalp's centre. A cut has two: its hairline all round
+# (the brow, the temples, down the sideburns, over the ears and round the nape), and the line where its long hair
+# begins; between them lie the short back and sides of a 1940s-50s cut, or the set nape under a woman's updo. No
 # cut's front may sit much higher than its base's own: the base's scalp under its hair was dropped (see
-# build_npc.drop_covered_scalp), and the new cap must cover it.
-_SIDES_M = [(1.45, 0.14), (1.7, 0.10), (1.95, -0.10), (2.4, -0.42), (2.8, -0.55), (math.pi, -0.6)]
-HL_MEN = [(0.0, 0.32), (0.45, 0.31), (0.8, 0.28), (1.15, 0.21)] + _SIDES_M
-HL_PEAK = [(0.0, 0.28), (0.2, 0.32), (0.45, 0.32), (0.85, 0.29), (1.2, 0.21)] + _SIDES_M
-HL_HIGH = [(0.0, 0.40), (0.3, 0.42), (0.6, 0.48), (0.85, 0.45), (1.15, 0.26)] + _SIDES_M
-HL_FRINGE = [(0.0, 0.78), (0.5, 0.74), (0.9, 0.55), (1.2, 0.32), (1.5, 0.16), (1.75, 0.10), (2.0, -0.10), (2.4, -0.42),
-             (2.8, -0.55), (math.pi, -0.6)]
-HL_WOMEN = [(0.0, 0.42), (0.5, 0.40), (0.9, 0.33), (1.2, 0.2), (1.5, 0.1), (1.75, 0.02), (2.0, -0.12), (2.4, -0.38),
-            (2.8, -0.48), (math.pi, -0.52)]
+# build_npc.drop_covered_scalp), and the new hair must cover it.
+_EARS_M = [(1.2, 0.18), (1.34, -0.2), (1.46, 0.02), (1.65, 0.06), (1.86, 0.0), (2.0, -0.4), (2.25, -0.72), (2.8, -0.88),
+           (math.pi, -0.9)]
+_EARS_W = [(1.3, -0.14), (1.42, -0.3), (1.5, -0.33), (1.8, -0.34), (1.95, -0.6), (2.2, -0.8), (2.8, -0.92), (math.pi, -0.95)]
+_SIDES_M = [(1.3, 0.22), (1.6, 0.18), (1.95, 0.02), (2.4, -0.24), (2.8, -0.36), (math.pi, -0.4)]
+_SIDES_W = [(1.3, -0.06), (1.42, -0.18), (1.5, -0.2), (1.8, -0.22), (1.95, -0.4), (2.2, -0.52), (2.8, -0.6), (math.pi, -0.62)]
+_BROW_M = [(0.0, 0.32), (0.45, 0.31), (0.8, 0.28), (1.15, 0.21)]
+_BROW_PEAK = [(0.0, 0.28), (0.2, 0.32), (0.45, 0.32), (0.85, 0.29), (1.15, 0.21)]
+_BROW_HIGH = [(0.0, 0.40), (0.3, 0.42), (0.6, 0.48), (0.85, 0.45), (1.15, 0.26)]
+_BROW_BALD = [(0.0, 0.78), (0.5, 0.74), (0.9, 0.55), (1.15, 0.34)]
+_BROW_W = [(0.0, 0.42), (0.5, 0.40), (0.82, 0.35), (1.02, 0.24), (1.18, 0.06)]
 
-# The cuts, as build_npc_hair specs, with about half the five's cards (a guest is seen across the hall). Every cut is
-# built once per body and shown or hidden by FillerGuest; its colour comes from the strand atlas it wears (black, dark,
-# silver: see SHADES) and, on silver, a tint.
-# The short back and sides of a 1940s-50s cut, from the main hair's edge down to a natural nape line (the household
-# men's), and the set nape under a woman's updo (Nawal's): no bare nape or sides (char_hair.build_hair_taper).
-TAPER_MEN = dict(hairline=[(1.2, 0.18), (1.36, -0.22), (1.47, -0.06), (1.85, -0.08), (1.95, -0.45), (2.2, -0.75),
-                           (2.8, -0.95), (math.pi, -0.97)], top=0.12, len=0.028, cards=520, lift=0.0025)
-TAPER_WOMEN = dict(hairline=[(1.2, 0.2), (1.38, -0.15), (1.5, -0.3), (1.8, -0.34), (1.95, -0.6), (2.2, -0.8),
-                             (2.8, -0.92), (math.pi, -0.95)], top=0.16, len=0.045, cards=560, lift=0.002,
-                   comb=dict(back=1.0, down=-0.9))
-
+# The cuts (guest_hair.GuestCut reads these). Every cut is built once per body and shown or hidden by FillerGuest;
+# its colour comes from the strand atlas it wears (black, dark, silver: see SHADES) and, on silver, a tint.
 HAIR_STYLES = {
     # Brilliantined flat, parted on the right, swept across and back.
-    "slick": dict(kind="short", taper=TAPER_MEN, hairline=HL_MEN, top=0.012, side=0.004, back=0.0045, front_lift=0.003, rough=0.3, seed=101,
-                  cap_margin=0.03,
-                  style=dict(back=1.0, down=0.6, part=-0.035, across=0.6, len_top=0.09, len_side=0.028, wave=0.05,
-                             wave_len=0.055, clumps=230, base_cards=200, edge_cards=150, strays=6, width=(0.006, 0.010))),
-    # Fuller on top in soft set waves, parted on the left; a slight peak.
-    "wave": dict(kind="short", taper=TAPER_MEN, hairline=HL_PEAK, top=0.022, side=0.006, back=0.007, front_lift=0.016, rough=0.35, seed=102,
-                 cap_margin=0.03,
-                 style=dict(back=1.0, down=0.45, part=0.04, across=0.5, len_top=0.13, len_side=0.033, wave=0.2,
-                            wave_len=0.05, clumps=200, base_cards=160, edge_cards=140, strays=8, width=(0.006, 0.010))),
+    "slick": dict(line=_BROW_M + _EARS_M, main=_BROW_M + _SIDES_M, top=0.009, side=0.005, back=0.005, lift=0.004,
+                  part=-0.034, part_len=0.12, sweep=0.22, short=0.002, furrow=0.07, seed=101),
+    # Fuller on top in soft set waves, parted on the left; a slight peak, the front lifted.
+    "wave": dict(line=_BROW_PEAK + _EARS_M, main=_BROW_PEAK + _SIDES_M, top=0.015, side=0.007, back=0.007, lift=0.012,
+                 part=0.038, part_len=0.10, part_depth=0.45, sweep=-0.25, wave=0.0024, wave_len=0.05, swave=0.003,
+                 short=0.002, seed=102),
     # Short and neat, combed back, grey at the temples.
-    "crop": dict(kind="short", taper=TAPER_MEN, hairline=HL_MEN, top=0.009, side=0.0045, back=0.005, front_lift=0.0, rough=0.45, seed=103,
-                 cap_margin=0.03, grey=dict(temples=0.75, all=0.12),
-                 style=dict(back=0.9, down=0.55, len_top=0.065, len_side=0.025, messy=0.06, clumps=210, base_cards=180,
-                            edge_cards=150, strays=14, width=(0.005, 0.008))),
+    "crop": dict(line=_BROW_M + _EARS_M, main=_BROW_M + _SIDES_M, top=0.006, side=0.004, back=0.004, lift=0.0015,
+                 short=0.0018, furrow=0.09, grey=dict(temples=0.75, all=0.12), seed=103),
     # Receding at the temples, combed straight back, pepper and salt.
-    "receding": dict(kind="short", taper=TAPER_MEN, hairline=HL_HIGH, top=0.010, side=0.005, back=0.0055, front_lift=0.0, rough=0.45, seed=104,
-                     cap_margin=0.03, grey=dict(temples=0.6, all=0.35),
-                     style=dict(back=1.0, down=0.5, len_top=0.08, len_side=0.028, messy=0.08, clumps=200, base_cards=170,
-                                edge_cards=140, strays=20, width=(0.005, 0.008))),
+    "receding": dict(line=_BROW_HIGH + _EARS_M, main=_BROW_HIGH + _SIDES_M, top=0.007, side=0.005, back=0.005,
+                     short=0.002, furrow=0.08, grey=dict(temples=0.6, all=0.35), seed=104),
     # Bald on top, the sides and back kept short.
-    "fringe": dict(kind="short", taper=TAPER_MEN, hairline=HL_FRINGE, bald=(0.62, 0.12), top=0.004, side=0.006, back=0.006,
-                   front_lift=0.0, rough=0.5, seed=105, cap_margin=0.03, grey=dict(temples=0.5, all=0.5),
-                   style=dict(back=0.6, down=0.5, len_top=0.05, len_side=0.03, messy=0.05, clumps=120, base_cards=110,
-                              edge_cards=80, strays=16, width=(0.004, 0.007))),
-    # Set waves swept back into a low chignon.
-    "chignon": dict(kind="updo", taper=TAPER_WOMEN, hairline=HL_WOMEN, top=0.024, side=0.016, back=0.013, front_lift=0.012, rough=0.4,
-                    seed=201, bun_el=-0.25, cap_shade=0.75, cap_margin=0.03,
-                    style=dict(clumps=190, wave_len=0.05, bun=(0.046, 0.034, 0.03), bun_groups=14, flyaways=4)),
-    # Lifted off the brow in a soft roll, gathered high at the back of the crown.
-    "pompadour": dict(kind="updo", taper=TAPER_WOMEN, hairline=HL_WOMEN, top=0.026, side=0.016, back=0.014, front_lift=0.022, rough=0.4,
-                      seed=202, bun_el=0.02, cap_shade=0.75, cap_margin=0.03,
-                      style=dict(clumps=190, wave_len=0.045, bun=(0.048, 0.036, 0.032), bun_groups=14, flyaways=4)),
-    # Close Marcel waves to a wide roll at the nape.
-    "roll": dict(kind="updo", taper=TAPER_WOMEN, hairline=HL_WOMEN, top=0.02, side=0.02, back=0.015, front_lift=0.005, rough=0.4, seed=203,
-                 bun_el=-0.48, cap_shade=0.75, cap_margin=0.03,
-                 style=dict(clumps=190, wave_len=0.034, bun=(0.062, 0.028, 0.028), bun_groups=15, flyaways=4)),
+    "fringe": dict(line=_BROW_BALD + _EARS_M, main=_BROW_BALD + _SIDES_M, bald=(0.62, 0.12), top=0.004, side=0.005,
+                   back=0.005, short=0.002, grey=dict(temples=0.5, all=0.5), seed=105),
+    # Soft set waves from a side parting, swept back into a low chignon.
+    "chignon": dict(line=_BROW_W + _EARS_W, main=_BROW_W + _SIDES_W, top=0.012, side=0.012, back=0.010, lift=0.006,
+                    part=0.022, part_len=0.09, part_depth=0.4, wave=0.0026, wave_len=0.05, swave=0.003, axis_z=0.035,
+                    short=0.003, seed=201, volumes=[("bun", dict(el=-0.3, size=(0.052, 0.042, 0.03)))]),
+    # Victory rolls: the front hair rolled up and back either side of the parting, the rest in a wide roll at the nape.
+    "victory": dict(line=_BROW_W + _EARS_W, main=_BROW_W + _SIDES_W, top=0.009, side=0.012, back=0.010, lift=0.0,
+                    wave=0.0016, wave_len=0.055, swave=0.002, axis_z=0.05, short=0.003, seed=202,
+                    volumes=[("roll", dict(path=[(0.42, 0.6, 0.006), (0.8, 0.8, 0.005), (1.35, 0.88, 0.001), (1.9, 0.8, -0.012)],
+                                           radius=lambda t: 0.021 - 0.013 * t, ends=(True, False))),
+                             ("roll", dict(path=[(-0.42, 0.6, 0.006), (-0.8, 0.8, 0.005), (-1.35, 0.88, 0.001), (-1.9, 0.8, -0.012)],
+                                           radius=lambda t: 0.021 - 0.013 * t, ends=(True, False))),
+                             ("bun", dict(el=-0.42, size=(0.062, 0.03, 0.028), coil=1.5))]),
+    # Close Marcel waves from a side parting to a roll round the nape.
+    "waves": dict(line=_BROW_W + _EARS_W, main=_BROW_W + _SIDES_W, top=0.010, side=0.011, back=0.009, lift=0.003,
+                  part=-0.03, part_len=0.10, part_depth=0.4, wave=0.0034, wave_len=0.036, swave=0.004, axis_z=0.06,
+                  short=0.003, seed=203,
+                  volumes=[("roll", dict(path=[(2.1, -0.36, 0.006), (2.65, -0.47, 0.009), (math.pi, -0.5, 0.01),
+                                               (2 * math.pi - 2.65, -0.47, 0.009), (2 * math.pi - 2.1, -0.36, 0.006)],
+                                         radius=lambda t: 0.017 - 0.005 * abs(2 * t - 1) ** 2))]),
 }
 
 # Strand atlases a guest's hair can wear (a built character's hair material): near black, dark brown, silver (tinted
@@ -164,9 +165,9 @@ BASES = {
         face=[("gamal", 0.3), ("samir", 0.25), ("fouad", 0.15)],
         faces=[[("gamal", 0.4), ("fouad", 0.3)], [("samir", 0.4), ("fouad", 0.3)], [("gamal", 0.4), ("samir", 0.35)],
                [("fouad", 0.55)], [("nadia", 0.25), ("gamal", 0.3)]],
-        skins=["gamal", "yassin"],
+        skins=["gamal", "yassin", "samir", "fouad"],
         hair=["slick", "wave", "crop"], trim="slick", shade="black",
-        moustaches=True, tarboush=True, spectacles=True,
+        moustaches=True, tarboush=True, spectacles=True, breasted=True,
         tint=["Yassin_Jacket", "Yassin_Pockets"], cloth={"Yassin_Jacket": "wool", "Yassin_Pockets": "wool"},
         pose=dict(stand=_STAND_A, seat=_SEAT), pose_b=_STAND_B, acting=dict(amp=0.6, head=0.8)),
     "filler_man_stout": dict(
@@ -175,9 +176,9 @@ BASES = {
         face=[("yassin", 0.3), ("gamal", 0.25), ("samir", 0.15)],
         faces=[[("yassin", 0.4), ("gamal", 0.3)], [("samir", 0.4), ("yassin", 0.3)], [("gamal", 0.4), ("samir", 0.35)],
                [("yassin", 0.55)], [("samir", 0.35), ("nadia", 0.2)]],
-        skins=["yassin", "gamal"],
-        hair=["slick", "receding", "fringe"], trim="slick", shade="dark", lift=0.07,
-        moustaches=True, tarboush=True, spectacles=True,
+        skins=["yassin", "gamal", "samir", "fouad"],
+        hair=["slick", "receding", "fringe"], trim="slick", shade="dark", lift=0.04,
+        moustaches=True, tarboush=True, spectacles=True, breasted=True,
         tint=["Fouad_Jacket", "Fouad_Pockets", "Fouad_Facing"],
         cloth={"Fouad_Jacket": "wool", "Fouad_Pockets": "wool", "Fouad_Facing": "satin"},
         pose=dict(stand=_STAND_A, seat=_SEAT), pose_b=_STAND_B, acting=dict(amp=0.6, head=0.9)),
@@ -188,8 +189,8 @@ BASES = {
         faces=[[("nadia", 0.4), ("fouad", 0.15)], [("nadia", 0.3), ("yassin", 0.15)], [("nadia", 0.45), ("samir", 0.15)],
                [("nadia", 0.55)], [("gamal", 0.2), ("nadia", 0.25)]],
         skins=["nadia", "nawal"],
-        hair=["chignon", "pompadour", "roll"], trim="chignon", shade="silver",
-        moustaches=False, tarboush=False, turban=True, hats=True, bag=True, spectacles=True, gloves=True, wraps=True,
+        hair=["chignon", "victory", "waves"], trim="chignon", shade="silver",
+        moustaches=False, tarboush=False, turban=True, hats=dict(chignon="pillbox", waves="tilt"), bag=True, spectacles=True, gloves=True, wraps=True,
         tint=["Nawal_Gown", "Nawal_Cape", "Nawal_Shoes"], cloth={"Nawal_Gown": "silk", "Nawal_Cape": "flannel"},
         pose=dict(stand=_STAND_A, seat=_SEAT_W), pose_b=_STAND_W_B, acting=dict(amp=0.6, head=0.8)),
 }
@@ -199,16 +200,16 @@ SINGLES = {
     "elegant_lady": dict(
         src="nawal", name="ElegantLady", height=1.60,
         drop=["Nawal_Earring", "EarringSingle", "Nawal_Pearls", "Nawal_Cape"],
-        face=dict(donors=[("nadia", 0.5), ("gamal", 0.15)], skin="nadia"),
+        face=dict(donors=[("nadia", 0.5), ("gamal", 0.15)], skin="nadia", tone=0),
         colours={"Nawal_Gown": ("silk", "4A0F1C"), "Nawal_Shoes": (None, "1A0E10")},
-        hair_tint="2A1E19", gloves="141112",
+        cut="waves", hair_tint="2A1E19", gloves="141112",
         pose=dict(stand=_STAND_A, seat=dict(_SEAT_W, lean=-1.0, head=(2.0, 0, 0))), acting=dict(amp=0.85, head=1.0, chin=2.0)),
     "confidante": dict(
         src="nawal", name="Confidante", height=1.60,
         drop=["Nawal_Earring", "EarringSingle", "Nawal_Pearls"],
-        face=dict(donors=[("nadia", 0.35), ("yassin", 0.12)], skin="nawal"),
+        face=dict(donors=[("nadia", 0.35), ("yassin", 0.12)], skin="nawal", tone=2),
         colours={"Nawal_Gown": ("silk", "8C5A5E"), "Nawal_Cape": ("flannel", "1C1A1E"), "Nawal_Shoes": (None, "2A1D1F")},
-        hair_tint="5A4434", gloves=None,
+        cut="chignon", hair_tint="5A4434", gloves=None,
         pose=dict(stand=_STAND_A, seat=_SEAT_W), acting=dict(amp=0.7, head=0.9)),
 }
 
@@ -464,127 +465,6 @@ def skin_to(obj, rig):
     mod.object = rig
 
 
-def scalp_paint(skin, hair, cap, eyes, name):
-    """A hair-coloured film over the skin wherever the hair is rooted, feathered to nothing at its edge (vertex alpha,
-    drawn hashed): a guest's face may wear another character's skin, whose painted hairline is not this hair's (it
-    showed bare temples under a borrowed chignon)."""
-    L, R = eyes_of(eyes)
-    top = min(L[2], R[2]) + 0.005
-    H = co_of(hair)
-    kd = KDTree(len(H))
-    for i, h in enumerate(H):
-        kd.insert(h, i)
-    kd.balance()
-    P = co_of(skin)
-    dist = np.array([kd.find(p)[2] if p[2] > top else 1.0 for p in P])
-    near = dist < 0.016
-    keep = np.array([any(near[v] for v in f.vertices) for f in skin.data.polygons])
-    film = mesh_from_faces(skin, keep, name, skin.parent)
-    film.shape_key_clear()
-    me = film.data
-    # Opaque where the hair grows thick, gone by 1.6 cm out.
-    Q = co_of(film)
-    a = 1 - sstep(0.004, 0.016, np.array([kd.find(q)[2] if q[2] > top else 1.0 for q in Q]))
-    col = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
-    rgba = np.ones((len(Q), 4), np.float32)
-    rgba[:, 3] = a
-    col.data.foreach_set("color", rgba.ravel())
-    me.color_attributes.active_color = col
-    mat = bpy.data.materials.get(f"{skin.parent.name}_Scalp") or material(f"{skin.parent.name}_Scalp", color="9E9A95", rough=0.7)
-    nt = mat.node_tree
-    if not any(n.type == "VERTEX_COLOR" for n in nt.nodes):
-        vc = nt.nodes.new("ShaderNodeVertexColor")
-        vc.layer_name = "Col"
-        p = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-        nt.links.new(vc.outputs["Alpha"], p.inputs["Alpha"])
-    me.materials.clear()
-    me.materials.append(mat)
-    N = np.empty(len(me.vertices) * 3)
-    me.vertices.foreach_get("normal", N)
-    set_co(film, Q + N.reshape(-1, 3) * 0.0006)
-    return film
-
-
-# ------------------------------------------------------------------ tarboush
-def tarboush(rig, skin, cap, eyes, name):
-    """A felt tarboush on the crown, its rim just above the brow, with a black silk tassel down the back."""
-    L, R = eyes_of(eyes)
-    mid = (L + R) / 2
-    rim_z = mid[2] + 0.046
-    pts = np.vstack([co_of(cap), co_of(skin)])
-    pts = pts[(pts[:, 2] > rim_z - 0.015) & (np.abs(pts[:, 0]) < 0.12) & (pts[:, 1] > mid[1] - 0.06)
-              & (pts[:, 1] < mid[1] + 0.25)]
-    near = pts[np.abs(pts[:, 2] - rim_z) < 0.012]
-    cx = 0.0
-    y0, y1 = near[:, 1].min(), near[:, 1].max()
-    cy = (y0 + y1) / 2
-    rx = np.percentile(np.abs(near[:, 0]), 97) + 0.004
-    ry = (y1 - y0) / 2 + 0.004
-    height, top_k, seg, rings = 0.125, 0.84, 40, 6
-    ang = np.arctan2(pts[:, 1] - cy, pts[:, 0] - cx)
-    dist = np.hypot(pts[:, 0] - cx, pts[:, 1] - cy)
-    sector = ((ang % (2 * math.pi)) / (2 * math.pi) * seg).astype(int) % seg
-    verts, faces = [], []
-    for r in range(rings + 1):
-        t = r / rings
-        k = 1 + (top_k - 1) * t
-        z = rim_z - 0.006 * (1 - t) ** 2 + height * t
-        above = pts[:, 2] >= z - 0.012
-        for s in range(seg):
-            a = 2 * math.pi * s / seg
-            back = max(0.0, math.sin(a))  # +y is the back of the head
-            # The cone, widened wherever the skull (widest a little above the brow) would come through.
-            sel = above & ((sector == s) | (sector == (s + 1) % seg) | (sector == (s - 1) % seg))
-            need = (dist[sel].max() + 0.006) if sel.any() else 0.0
-            cone = math.hypot(rx * k * math.cos(a), ry * k * math.sin(a))
-            rad = max(cone, need)
-            verts.append((cx + rad * math.cos(a), cy + rad * math.sin(a), z - 0.016 * back * (1 - t)))  # lower at the back
-    for r in range(rings):
-        for s in range(seg):
-            a, b = r * seg + s, r * seg + (s + 1) % seg
-            faces.append((a, b, b + seg, a + seg))
-    top_c = len(verts)
-    verts.append((cx, cy, rim_z + height + 0.004))
-    for s in range(seg):
-        a, b = rings * seg + s, rings * seg + (s + 1) % seg
-        faces.append((a, b, top_c))
-    # The tassel: a cord from the crown over the back edge, then a hanging bundle.
-    cord = [(cx, cy, rim_z + height + 0.004), (cx, cy + ry * top_k * 0.9, rim_z + height + 0.002),
-            (cx + 0.004, cy + ry * top_k + 0.006, rim_z + height - 0.03)]
-    tv = []
-    tf = []
-    for p0, p1 in zip(cord[:-1], cord[1:]):
-        _tube(tv, tf, Vector(p0), Vector(p1), 0.0022, 0.0022, seg=6, cap=False)
-    _tube(tv, tf, Vector(cord[-1]), Vector((cord[-1][0] + 0.002, cord[-1][1] + 0.012, cord[-1][2] - 0.075)), 0.003, 0.011,
-          seg=10, cap=True)
-    me = bpy.data.meshes.new(name)
-    me.from_pydata(verts + [tuple(v) for v in tv], [], faces + [tuple(i + len(verts) for i in f) for f in tf])
-    me.update()
-    obj = bpy.data.objects.new(name, me)
-    for col in rig.users_collection:
-        col.objects.link(obj)
-    felt = bpy.data.materials.get("Filler_TarboushFelt") or cloth_material("Filler_TarboushFelt", "flannel", "8A2220", 0.92,
-                                                                          normal_strength=0.4)
-    silk = bpy.data.materials.get("Filler_TarboushTassel") or material("Filler_TarboushTassel", color="121012", rough=0.45,
-                                                                       spec=0.5)
-    silk["cloth_kind"] = "satin"
-    me.materials.append(felt)
-    me.materials.append(silk)
-    for p in me.polygons:
-        p.material_index = 0 if p.index < len(faces) else 1
-        p.use_smooth = True
-    uv = me.uv_layers.new(name="UVMap")
-    for p in me.polygons:
-        for li in p.loop_indices:
-            v = me.vertices[me.loops[li].vertex_index].co
-            uv.data[li].uv = (math.atan2(v.y - cy, v.x - cx) / (2 * math.pi) * 3, (v.z - rim_z) * 6)
-    g = obj.vertex_groups.new(name="Head")
-    g.add(list(range(len(me.vertices))), 1.0, "REPLACE")
-    skin_to(obj, rig)
-    return obj, (cx, cy, rx, ry, rim_z)
-
-
-# ------------------------------------------------------------------ materials
 def neutral_cloth(kind):
     """A light grey copy of a cloth pattern: Godot tints it per guest (albedo_color)."""
     name = f"filler_{kind}"
@@ -689,6 +569,22 @@ def material_text(mat):
         text += f'[resource]\nresource_name = "{mat.name}"\n' + "\n".join(props) + "\ntexture_filter = 5\n"
     else:
         text = r[1]
+    if mat.get("skin_of"):
+        # A skin worn in one of the guests' tones (TONES).
+        text = tone_skin(text, mat["skin_of"], mat["skin_tone"])
+    if (mat.name.startswith("Guest_") and mat.name.endswith("_HairCap")) or mat.get("shaded"):
+        # A guest's cap is shaded by its vertex colours (roots, partings and troughs darker).
+        text = text.replace("[resource]\n", "[resource]\nvertex_color_use_as_albedo = true\n", 1)
+    if mat.name.startswith("Guest_") and mat.name.endswith("_Hair"):
+        # Set hair, dressed but not lacquered: over a whole combed shell the five's sheen read as wet vinyl.
+        text = "\n".join("roughness = 0.5" if t.startswith("roughness = ") else
+                         "metallic_specular = 0.35" if t.startswith("metallic_specular = ") else t for t in text.split("\n"))
+    if "_Gown_" in mat.name:
+        # A matt evening crêpe, not a satin: a satin's band of light across the bodice drew the figure under it.
+        gloss = ("anisotropy", "rim_enabled", "rim = ", "rim_tint")
+        text = "\n".join("roughness = 0.82" if t.startswith("roughness = ") else
+                         "metallic_specular = 0.25" if t.startswith("metallic_specular = ") else t
+                         for t in text.split("\n") if not t.startswith(gloss))
     tint = mat.get("tint")
     if tint and mat.name.endswith("_Hair"):
         # Dark-tinted hair caught the lamps in white streaks: a softer sheen.
@@ -715,13 +611,34 @@ def export_glb_bare(path, objs, morph_normals=True):
         o.select_set(o in objs)
     bpy.context.view_layer.objects.active = objs[0]
     fmts = [i.identifier for i in bpy.ops.export_scene.gltf.get_rna_type().properties["export_image_format"].enum_items]
-    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True,
-                              export_apply=False, export_cameras=False, export_lights=False, export_extras=False,
-                              export_skins=True, export_def_bones=False, export_animations=True,
-                              export_image_format="NONE" if "NONE" in fmts else "AUTO", export_materials="EXPORT",
-                              export_animation_mode="NLA_TRACKS", export_force_sampling=True,
-                              export_optimize_animation_size=True, export_anim_single_armature=True,
-                              **({} if morph_normals else _no_morph_normals()))
+    # The exporter writes no colours for a material that reads only their alpha (the hairline's paint, in Blender):
+    # those links are taken out while it runs.
+    cut = []
+    for mat in {sl.material for o in objs for sl in o.material_slots if sl.material and sl.material.node_tree}:
+        for link in list(mat.node_tree.links):
+            if link.from_node.type == "VERTEX_COLOR":
+                cut.append((mat.node_tree, link.from_socket, link.to_socket))
+                mat.node_tree.links.remove(link)
+    try:
+        bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True,
+                                  export_apply=False, export_cameras=False, export_lights=False, export_extras=False,
+                                  export_skins=True, export_def_bones=False, export_animations=True,
+                                  export_image_format="NONE" if "NONE" in fmts else "AUTO", export_materials="EXPORT",
+                                  export_animation_mode="NLA_TRACKS", export_force_sampling=True,
+                                  export_optimize_animation_size=True, export_anim_single_armature=True,
+                                  **_vertex_colours(), **({} if morph_normals else _no_morph_normals()))
+    finally:
+        for tree, a, b in cut:
+            tree.links.new(a, b)
+
+
+def _vertex_colours():
+    """A mesh's "Col" colours as its first set (the only one Godot reads) and no others: the guests' hair is shaded
+    and feathered by them. Left to itself the exporter writes white there and the mesh's colours second."""
+    props = bpy.ops.export_scene.gltf.get_rna_type().properties
+    want = {"export_vertex_color": "NAME", "export_vertex_color_name": "Col", "export_all_vertex_colors": False,
+            "export_active_vertex_color_when_no_material": False}
+    return {k: v for k, v in want.items() if k in props}
 
 
 def _no_morph_normals():
@@ -903,48 +820,6 @@ def shade_materials():
     return out
 
 
-def decimate(obj, ratio):
-    """Fewer faces on a mesh that lies flat under others (a hair cap and its taper band): a guest body carries three."""
-    mod = obj.modifiers.new("Fewer", "DECIMATE")
-    mod.ratio = ratio
-    with bpy.context.temp_override(object=obj, active_object=obj):
-        bpy.ops.object.modifier_move_to_index(modifier=mod.name, index=0)
-        bpy.ops.object.modifier_apply(modifier=mod.name)
-
-
-def grow_cut(rig, name, sid, head, eye_l, mats, lift=0.0, skin=None):
-    """One cut (HAIR_STYLES[sid]) grown on this head: <name>_Hair_<sid> and <name>_HairCap_<sid>, wearing mats (the
-    shade's strand atlas, so no atlas is generated). With the real skin (its Head and Neck weights), the cut's taper
-    is added to its hair and cap."""
-    H = dict(HAIR_STYLES[sid])
-    if lift and not H.get("bald"):
-        # A taller forehead on this head: the front of the hairline raised, fading out by the temples.
-        H["hairline"] = [(az, el + lift * max(0.0, 1 - az / 1.4)) for az, el in H["hairline"]]
-    # The taper is added after, on the real skin (build_npc_hair would add it on the head mesh, which has no weights).
-    spec = types.SimpleNamespace(HAIR={k: v for k, v in H.items() if k != "taper"}, HAIR_COLS=())
-    tmp = f"{name}_{sid}"
-    info = {"name": tmp, "rig": rig, "body": head, "eye_l": Vector(eye_l)}
-    g = globals()
-    made = g["npc_hair_materials"]
-    g["npc_hair_materials"] = lambda n, sp: mats
-    try:
-        build_npc_hair(info, spec)
-    finally:
-        g["npc_hair_materials"] = made
-    hair, cap = info["hair"], info["hair_cap"]
-    if skin is not None and H.get("taper"):
-        build_hair_taper(dict(info, body=skin), types.SimpleNamespace(HAIR=H, HAIR_COLS=()))
-        decimate(cap, 0.4)
-    hair.name = hair.data.name = f"{name}_Hair_{sid}"
-    cap.name = cap.data.name = f"{name}_HairCap_{sid}"
-    for o in (hair, cap):
-        link(o, name)
-    col = bpy.data.collections.get(tmp)
-    if col is not None:
-        bpy.data.collections.remove(col)
-    return hair, cap, info["scalp"]
-
-
 def relax(P, E, m, iters):
     """Laplacian relaxation of positions P, each vertex moving by its share m (0 keeps it)."""
     n = len(P)
@@ -995,6 +870,15 @@ def soften(rig, skin, name):
         d2 = (B[fr, 0] - B[i, 0]) ** 2 + (B[fr, 2] - B[i, 2]) ** 2
         k = np.exp(-d2 / (2 * 0.04 ** 2))
         C[i, 1] = B[i, 1] + mb[i] * (float((k * B[fr, 1]).sum() / k.sum()) - B[i, 1])
+    # And it hangs from its fullest line instead of turning in under it: below that line each point keeps the
+    # depth of the cloth above it, easing back to the waist.
+    top = neck.z - 0.07
+    for i in np.nonzero((mb > 1e-3) & (B[:, 1] < neck.y - 0.02))[0]:
+        above = fr[(np.abs(B[fr, 0] - B[i, 0]) < 0.02) & (B[fr, 2] > B[i, 2]) & (B[fr, 2] < top)]
+        if len(above):
+            hang = float(C[above, 1].min())
+            if hang < C[i, 1]:
+                C[i, 1] += float(sstep(neck.z - 0.34, neck.z - 0.28, B[i, 2])) * (hang - C[i, 1])
     C = relax(C, edges_of(bodice), mb, 10)
     if bodice.data.shape_keys:
         shift_mesh(bodice, C - B)
@@ -1071,8 +955,8 @@ def wraps(rig, name):
     the gown's own surface (bodice and yoke) over the part it covers, stood off it and given an edge, in the capelet's
     cloth (tinted as the capelet is), weighted as the gown, so it moves with every pose.
     Bolero: a short jacket to just under the bust, open down the front, its sleeves to the elbow.
-    Stole: a soft wrap round the back, over the shoulders and down the outside of the arms, its ends hanging at the
-    sides of the open front, rippled. Returns their names (hidden by default)."""
+    Stole: a soft wrap round the back, over both shoulders and the upper arms, open in a V down the front with its
+    two ends hanging to the waist, rippled. Returns their names (hidden by default)."""
     cape = next(s.material for s in bpy.data.objects[f"{name}_Cape"].material_slots if s.material)
     neck = rig.data.bones["Neck"].head_local
     made = []
@@ -1093,8 +977,11 @@ def wraps(rig, name):
                 region = (drop < 0.27) & (fore < 0.35) & ~opening
             else:
                 drop = neck.z - z
-                ends = np.abs(x) > 0.095
-                region = ((drop > 0.03) & (drop < 0.30) & (~front | ends) & (fore < 0.2)) | ((arm > 0.4) & (fore < 0.2))
+                # Over both shoulders from the base of the neck, open in a V down the front, its two ends hanging
+                # to the waist; round the back and the upper arms.
+                opening = front & (np.abs(x) < 0.04 + 0.2 * np.clip(drop - 0.02, 0, None))
+                ends = front & (np.abs(x) > 0.055) & (np.abs(x) < 0.135) & (drop < 0.44)
+                region = ((drop > 0.0) & (drop < 0.30) & ~opening & (fore < 0.2)) | ends | ((arm > 0.4) & (fore < 0.2))
             keep = np.array([all(region[v] for v in f.vertices) for f in src.data.polygons])
             if keep.sum() < 8:
                 continue
@@ -1148,51 +1035,6 @@ def wraps(rig, name):
     return made
 
 
-def scalp_film(skin, scalp, name, colour):
-    """A hair-coloured film on the skin inside this cut's hairline, feathered out at it (vertex alpha, drawn hashed):
-    the skin may be another character's, whose painted hairline is not this cut's."""
-    P = co_of(skin)
-    C = np.array(scalp.C)
-    a = np.zeros(len(P))
-    for i, p in enumerate(P):
-        d = p - C
-        r = np.linalg.norm(d)
-        if r > 0.16 or r < 1e-6:
-            continue
-        az, el = math.atan2(d[0], -d[1]), math.asin(max(-1.0, min(1.0, d[2] / r)))
-        hl = scalp.hairline_el(az)
-        a[i] = sstep(hl - 0.025, hl + 0.015, el) * (1 - scalp.baldness(az, el))
-    keep = np.array([any(a[v] > 0.01 for v in f.vertices) for f in skin.data.polygons])
-    film = mesh_from_faces(skin, keep, name, skin.parent)
-    film.shape_key_clear()
-    me = film.data
-    Q = co_of(film)
-    kd = KDTree(len(P))
-    for i, p in enumerate(P):
-        kd.insert(p, i)
-    kd.balance()
-    alpha = np.array([a[kd.find(q)[1]] for q in Q])
-    col = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
-    rgba = np.ones((len(Q), 4), np.float32)
-    rgba[:, 3] = alpha
-    col.data.foreach_set("color", rgba.ravel())
-    me.color_attributes.active_color = col
-    mname = f"{skin.parent.name}_Scalp"
-    mat = bpy.data.materials.get(mname) or material(mname, color=colour, rough=0.7)
-    nt = mat.node_tree
-    if not any(n.type == "VERTEX_COLOR" for n in nt.nodes):
-        vc = nt.nodes.new("ShaderNodeVertexColor")
-        vc.layer_name = "Col"
-        pr = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-        nt.links.new(vc.outputs["Alpha"], pr.inputs["Alpha"])
-    me.materials.clear()
-    me.materials.append(mat)
-    N = np.empty(len(me.vertices) * 3)
-    me.vertices.foreach_get("normal", N)
-    set_co(film, Q + N.reshape(-1, 3) * 0.0006)
-    return film
-
-
 def grow_moustache(rig, name, tag, skin, eye_l, mo, mat, seed):
     """A moustache of fine cards grown on this face's upper lip (char_hair.moustache_cards)."""
     info = {"body": skin, "eye_l": Vector(eye_l)}
@@ -1229,28 +1071,100 @@ def anchor_map(skin, P, obj, reach=0.03):
     return np.array(out)
 
 
-# Skin tones across the ordinary Egyptian range, as a warm multiplier on a borrowed skin's albedo (which keeps its
-# lips, ears and hands in step with its face), with the sheen and scatter darker skin shows: light olive, wheat,
-# medium tan, warm brown, deeper brown (the borrowed skins are already olive to tan, so the lightest lifts them).
-# Kept warm in every channel, never grey.
+# Skin tones across the ordinary Egyptian range, as the colour a skin's own middle tone lands on (display sRGB): light
+# olive, wheat, medium tan, warm brown, deeper brown. A borrowed skin is tinted, channel by channel in linear light, so
+# that its median becomes the tone's: its lips, ears and hands stay in step with its face, and every skin gives the
+# same five tones whatever it started as. The tones are set for the villa's lamps, not for a white studio: the lamps
+# are a deep amber, and the borrowed skins, olive to brown as painted, all came out dark brown under them; the light
+# tones are therefore paler and less red than they would be painted for daylight, and none is grey.
 TONES = [
-    dict(tint=(1.24, 1.19, 1.12), rough=1.0, scatter=0.4),
-    dict(tint=(1.14, 1.07, 0.97), rough=0.98, scatter=0.38),
-    dict(tint=(1.04, 0.94, 0.81), rough=0.95, scatter=0.35),
-    dict(tint=(0.94, 0.81, 0.67), rough=0.92, scatter=0.32),
-    dict(tint=(0.84, 0.69, 0.55), rough=0.9, scatter=0.29),
+    dict(tone=(192, 150, 114), rough=1.0, scatter=0.4),
+    dict(tone=(204, 160, 126), rough=1.0, scatter=0.4),
+    dict(tone=(178, 134, 100), rough=0.97, scatter=0.36),
+    dict(tone=(156, 112, 82), rough=0.94, scatter=0.33),
+    dict(tone=(134, 92, 68), rough=0.91, scatter=0.3),
 ]
 
+# The median colour of each character's painted skin (display sRGB), measured over the extracted texture.
+SKIN_MEDIAN = {"gamal": (147, 105, 79), "samir": (155, 107, 79), "fouad": (130, 89, 65), "yassin": (165, 123, 96),
+               "nawal": (177, 144, 117), "nadia": (137, 92, 69)}
+# The tone each skin is painted again in, lighter (fair_skin), and how far a painting may be lifted by its material's
+# colour alone before that one is used instead: lifted further, its lights burn out and its darks turn grey.
+FAIR = 1
+MAX_LIFT = 1.6
 
-def write_tones(mat):
+
+def _lin(c):
+    c = c / 255
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _srgb(x):
+    return 12.92 * x if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055
+
+
+def fair_skin(skin_id):
+    """<skin>_skin_fair.jpg among the guests' textures: the character's painted skin taken to TONES[FAIR]. The skin
+    itself is lifted to the tone; what is painted darker than skin (brows, lash lines, nostrils, the lips' line, hair)
+    is left as dark as it was, and the lights are lifted less, so nothing burns out. Returns its res:// path."""
+    res = f"res://art/characters/fillers/textures/{skin_id}_skin_fair.jpg"
+    path = os.path.join(TEX_DIR, f"{skin_id}_skin_fair.jpg")
+    if path in _SAVED:
+        return res
+    os.makedirs(TEX_DIR, exist_ok=True)
+    img = bpy.data.images.load(os.path.join(OUT, skin_id, f"{skin_id}_{skin_id}_skin_diff.jpg"))
+    w, h = img.size
+    px = np.empty(w * h * 4, np.float32)
+    img.pixels.foreach_get(px)
+    px = px.reshape(-1, 4)
+    rgb = px[:, :3].astype(np.float32)
+    lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    m = np.array([_lin(c) for c in SKIN_MEDIAN[skin_id]], np.float32)
+    f = np.array([_lin(c) for c in TONES[FAIR]["tone"]], np.float32)
+    lum = np.array([0.2126, 0.7152, 0.0722], np.float32)
+    rho = (lin @ lum) / float(m @ lum)
+    gain = (f / m)[None, :] ** sstep(0.22, 0.7, rho)[:, None]
+    out = lin * gain * (np.maximum(rho, 1.0) ** -0.45)[:, None]
+    out = np.where(out > 0.8, 0.8 + 0.2 * np.tanh((out - 0.8) / 0.2), out)
+    px[:, :3] = np.where(out <= 0.0031308, out * 12.92, 1.055 * np.maximum(out, 1e-6) ** (1 / 2.4) - 0.055)
+    px[:, 3] = 1.0
+    work = bpy.data.images.new("_fair", w, h, alpha=False)
+    work.colorspace_settings.name = img.colorspace_settings.name
+    work.pixels.foreach_set(px.ravel())
+    if max(w, h) > 1024:
+        work.scale(1024, 1024)
+    work.filepath_raw = path
+    work.file_format = "JPEG"
+    bpy.context.scene.render.image_settings.quality = 90
+    work.save()
+    bpy.data.images.remove(work)
+    bpy.data.images.remove(img)
+    _SAVED.add(path)
+    return res
+
+
+def tone_skin(text, skin_id, k):
+    """A skin material's text in tone k: its colour takes the painting's median to the tone, over the character's own
+    painting or, where that would have to be lifted far, the fair one."""
+    tone, base = TONES[k]["tone"], SKIN_MEDIAN[skin_id]
+    if max(_lin(t) / _lin(b) for t, b in zip(tone, base)) > MAX_LIFT:
+        base = TONES[FAIR]["tone"]
+        own = f"res://art/characters/{skin_id}/{skin_id}_{skin_id}_skin_diff.jpg"
+        if own not in text:
+            raise RuntimeError(f"{skin_id}: the skin material does not use {own}")
+        text = text.replace(own, fair_skin(skin_id), 1)
+    r, g, b = (round(_srgb(_lin(t) / _lin(b)), 3) for t, b in zip(tone, base))
+    return text.replace("albedo_texture = ", f"albedo_color = Color({r}, {g}, {b}, 1)\nalbedo_texture = ", 1)
+
+
+def write_tones(mat, skin_id):
     """The skin material once per tone, as <name>_t<k>.tres (FillerGuest picks one)."""
     base = material_text(mat)
     folder = os.path.join(FILLER_DIR, "materials")
     os.makedirs(folder, exist_ok=True)
     for k, t in enumerate(TONES):
-        r, g, b = t["tint"]
         text = base.replace(f'resource_name = "{mat.name}"', f'resource_name = "{mat.name}_T{k}"', 1)
-        text = text.replace("albedo_texture = ", f"albedo_color = Color({r}, {g}, {b}, 1)\nalbedo_texture = ", 1)
+        text = tone_skin(text, skin_id, k)
         text = re.sub(r"subsurf_scatter_strength = [0-9.]+", f"subsurf_scatter_strength = {t['scatter']}", text)
         text = text.replace("roughness_texture = ", f"roughness = {t['rough']}\nroughness_texture = ", 1)
         with open(os.path.join(folder, f"{mat.name.lower()}_t{k}.tres"), "w", encoding="utf8", newline="\n") as fh:
@@ -1259,6 +1173,9 @@ def write_tones(mat):
 
 # Features a guest's face can have, as shape keys over the basis face (each 0..1; FillerGuest mixes them): the nose's
 # width, length and bridge, the lips, the brow, cheekbones, jaw, chin, the face's length and roundness, and age.
+# How far each goes beyond the first, timid measure of it (which could not be told apart across a table): faces differ
+# by a centimetre in the jaw and half of one in the nose. The lips and age go less far (the texture carries them).
+FEATURE_GAIN = {"LipsFull": 1.3, "LipsThin": 1.3, "Aged": 1.3, "FaceLong": 1.4}
 FEATURES = ["NoseWide", "NoseNarrow", "NoseLong", "NoseBridge", "LipsFull", "LipsThin", "BrowHeavy", "CheekHigh",
             "JawWide", "JawNarrow", "ChinStrong", "ChinSoft", "FaceLong", "FaceRound", "Aged"]
 
@@ -1321,7 +1238,7 @@ def feature_deltas(skin, eyes, P):
     E = edges_of(skin)
     res = []
     for nm in FEATURES:
-        D = out[nm] * (head * lids)[:, None]
+        D = out[nm] * FEATURE_GAIN.get(nm, 1.6) * (head * lids)[:, None]
         res.append((nm, smooth_field(D, E, 2)))
     return res
 
@@ -1334,116 +1251,6 @@ def keyed_follow(obj, P_basis, deltas, idx):
         off = np.where(idx[:, None] >= 0, D[np.maximum(idx, 0)], 0.0)
         keys.append((nm, Q + off))
     add_keys(obj, Q, keys)
-
-
-def headwear(rig, skin, cap, eyes, name, kind):
-    """A turban fitted over the hair: a soft dome wound in diagonal folds, its rim just above the brow and down behind
-    the ears, a gathered knot at the front. Returns (object, fit) as tarboush does."""
-    L, R = eyes_of(eyes)
-    mid = (L + R) / 2
-    rim_z = mid[2] + 0.052
-    pts = np.vstack([co_of(cap), co_of(skin)])
-    pts = pts[(pts[:, 2] > rim_z - 0.05) & (np.abs(pts[:, 0]) < 0.13) & (pts[:, 1] > mid[1] - 0.06)
-              & (pts[:, 1] < mid[1] + 0.26)]
-    near = pts[np.abs(pts[:, 2] - rim_z) < 0.012]
-    cx, cy = 0.0, (near[:, 1].min() + near[:, 1].max()) / 2
-    rx = np.percentile(np.abs(near[:, 0]), 97) + 0.006
-    ry = (near[:, 1].max() - near[:, 1].min()) / 2 + 0.006
-    seg, rings, height = 64, 14, 0.098
-    ang = np.arctan2(pts[:, 1] - cy, pts[:, 0] - cx)
-    dist = np.hypot(pts[:, 0] - cx, pts[:, 1] - cy)
-    sector = ((ang % (2 * math.pi)) / (2 * math.pi) * seg).astype(int) % seg
-    verts, faces = [], []
-    for r in range(rings + 1):
-        t = r / rings
-        for s in range(seg):
-            a = 2 * math.pi * s / seg
-            back = max(0.0, math.sin(a))
-            z = rim_z - 0.035 * back * (1 - t) + height * math.sin(t * math.pi / 2) * (1 - 0.12 * back)
-            above = pts[:, 2] >= z - 0.014
-            sel = above & ((sector == s) | (sector == (s + 1) % seg) | (sector == (s - 1) % seg))
-            need = (dist[sel].max() + 0.008) if sel.any() else 0.0
-            dome = math.hypot(rx * math.cos(a), ry * math.sin(a)) * (1.08 * math.cos(t * math.pi / 2) ** 0.7)
-            # Wound bands: broad diagonal folds crossing at the front, finer creases between them.
-            wrap = math.sin(5 * a + 11 * t) + math.sin(-5 * a + 11 * t + 1.3)
-            fold = (0.0055 * wrap + 0.0018 * math.sin(23 * a - 7 * t)) * math.sin(math.pi * min(1.0, 0.15 + t * 1.1))
-            rad = max(dome, need) + fold + 0.006 * (1 - t)
-            verts.append((cx + rad * math.cos(a), cy + rad * math.sin(a), z))
-    for r in range(rings):
-        for s in range(seg):
-            a, b = r * seg + s, r * seg + (s + 1) % seg
-            faces.append((a, b, b + seg, a + seg))
-    top = len(verts)
-    verts.append((cx, cy, rim_z + height + 0.002))
-    for s in range(seg):
-        faces.append((rings * seg + s, rings * seg + (s + 1) % seg, top))
-    n_shell = len(faces)
-    tv, tf = [], []
-    # The knot: two crossed rolls at the front, a little above the rim.
-    front = Vector((cx, cy - ry - 0.006, rim_z + 0.045))
-    for tilt in (0.45, -0.45):
-        _tube(tv, tf, front + Vector((-0.03, 0.006, -0.02 * tilt)), front + Vector((0.03, 0.006, 0.02 * tilt)), 0.008, 0.011,
-              seg=12, cap=True)
-    _sphere(tv, tf, front + Vector((0, -0.002, 0.002)), 0.0125, 12, 8, scale=(1.1, 0.75, 1.0))
-    me = bpy.data.meshes.new(name)
-    me.from_pydata(verts + [tuple(v) for v in tv], [], faces + [tuple(i + len(verts) for i in f) for f in tf])
-    me.update()
-    obj = bpy.data.objects.new(name, me)
-    for col in rig.users_collection:
-        col.objects.link(obj)
-    for p in me.polygons:
-        p.use_smooth = True
-    uv = me.uv_layers.new(name="UVMap")
-    for p in me.polygons:
-        for li in p.loop_indices:
-            v = me.vertices[me.loops[li].vertex_index].co
-            uv.data[li].uv = (math.atan2(v.y - cy, v.x - cx) / (2 * math.pi) * 4 + v.z * 3, (v.z - rim_z) * 7)
-    g = obj.vertex_groups.new(name="Head")
-    g.add(list(range(len(me.vertices))), 1.0, "REPLACE")
-    skin_to(obj, rig)
-    return obj, (cx, cy, rx, ry, rim_z)
-
-
-def trim_inside(hair, fit, name, below=0.004):
-    """A copy of the hair without the cards a fitted hat (tarboush, turban) covers."""
-    cx, cy, rx, ry, rim_z = fit
-    P = co_of(hair)
-    e = ((P[:, 0] - cx) / (rx * 1.3)) ** 2 + ((P[:, 1] - cy) / (ry * 1.3)) ** 2
-    back = np.clip((P[:, 1] - cy) / ry, 0, 1)
-    under = (P[:, 2] > rim_z + below - 0.035 * back) & (e < 1.0)
-    kill = np.array([any(under[v] for v in f.vertices) for f in hair.data.polygons])
-    new = duplicate(hair, name)
-    delete_faces(new, kill)
-    return new
-
-
-def pillbox(rig, scalp, name, mat):
-    """A small felt pillbox pinned on the hair, tipped forward over the right brow: set on the cut's own surface (its
-    scalp plus the hair's depth there), the rim settled a few millimetres into the strands."""
-    d = direction(-0.35, 0.85)  # forward over her right brow
-    up = (Vector((0, 0, 1)) + d * 0.7).normalized()
-    base = scalp.point(d, 1.0) - up * 0.004
-    # The crown's plane: two axes square to the tilt (the first along the head's width).
-    across = (Vector((1, 0, 0)) - up * up.x).normalized()
-    fwd = up.cross(across).normalized()
-    r, h, seg = 0.044, 0.03, 32
-    verts, faces = [], []
-    for k, (rr, hh) in enumerate(((r * 0.97, -0.006), (r, 0.0), (r, h), (r * 0.9, h + 0.004), (0.0, h + 0.006))):
-        for s in range(seg):
-            a = 2 * math.pi * s / seg
-            p = base + up * hh + (across * math.cos(a) + fwd * math.sin(a)) * rr
-            verts.append(p)
-    for k in range(4):
-        for s in range(seg):
-            a, b = k * seg + s, k * seg + (s + 1) % seg
-            faces.append((a, b, b + seg, a + seg))
-    o = mesh_object(name, verts, faces, col=rig.users_collection[0].name)
-    o.data.materials.append(mat)
-    box_uv(o, 0.06)
-    g = o.vertex_groups.new(name="Head")
-    g.add(list(range(len(o.data.vertices))), 1.0, "REPLACE")
-    skin_to(o, rig)
-    return o
 
 
 def handbag(rig, name, mat):
@@ -1511,6 +1318,19 @@ def build_base(base_id):
     for o in (skin, lashes):
         o.shape_key_clear()
     L, R = eyes_of(eyes)
+    # The head the cuts and hats are fitted to: the skull under the base's own hair, which goes.
+    shades = shade_materials()
+    for _ in range(3):
+        head = head_body(skin, cap0)
+        field = HeadField(head, L)
+        bpy.data.meshes.remove(head.data)
+        # Measured again once anything is laid back: what stood off had raised the skull it was measured on.
+        tucked = tuck_scalp(skin, field, slack=0.002)
+        if not tucked:
+            break
+        print(f"  {tucked} scalp vertices laid back on the skull")
+    for o in (hair0, cap0):
+        bpy.data.objects.remove(o)
     P0, LP0 = co_of(skin), co_of(lashes)
     hidden = []
 
@@ -1520,16 +1340,6 @@ def build_base(base_id):
     basis = P0 + Ddef
     deltas = [(f"Face{k}", D - Ddef) for k, D in enumerate(Ds)]
     deltas += feature_deltas(skin, eyes, basis)
-
-    # Cuts, grown on the scalp (the hair never reaches the face's moving part).
-    shades = shade_materials()
-    head = head_body(skin, cap0)
-    cuts = {sid: grow_cut(rig, name, sid, head, L, shades[cfg["shade"]], cfg.get("lift", 0.0), skin)
-            for sid in cfg["hair"]}
-    scalps = {sid: c[2] for sid, c in cuts.items()}
-    cuts = {sid: c[:2] for sid, c in cuts.items()}
-    for o in (hair0, cap0):
-        bpy.data.objects.remove(o)
 
     add_keys(skin, basis, [(nm, basis + D) for nm, D in deltas])
     LB = LP0 + follow(lashes, P0, Ddef)
@@ -1543,18 +1353,22 @@ def build_base(base_id):
     if cfg.get("gloves"):
         # Its own material (one surface per material in the glb): FillerGuest puts the skin or a glove on it.
         hands_slot(skin, skin_material_for(cfg["skins"][0], f"{name}_{cfg['skins'][0].capitalize()}_Hands_Skin"))
-    for m in skin_mats:
-        write_tones(m)
+    for sid, m in zip(cfg["skins"], skin_mats):
+        write_tones(m, sid)
 
     soften(rig, skin, name)
     yoke(rig, skin, name)
     if cfg.get("wraps"):
         hidden += wraps(rig, name)
 
-    for sid, (hair, cap) in cuts.items():
-        sp = scalp_film(skin, scalps[sid], f"{name}_Scalp_{sid}", SCALP_COLOURS[cfg["shade"]])
+    # Cuts, on the skin as it now is (the hair never reaches the face's moving part).
+    lift, mats = cfg.get("lift", 0.0), shades[cfg["shade"]]
+    cuts = {}
+    for sid in cfg["hair"]:
+        hair, cap, paint, cuts[sid] = build_guest_cut(rig, name, sid, HAIR_STYLES[sid], field, skin, mats, lift,
+                                                      paint=SCALP_COLOURS[cfg["shade"]])
         if sid != cfg["hair"][0]:
-            hidden += [hair.name, cap.name, sp.name]
+            hidden += [hair.name, cap.name, paint.name]
 
     if cfg["moustaches"]:
         for k, (tag, mo) in enumerate(MOUSTACHES.items()):
@@ -1572,23 +1386,26 @@ def build_base(base_id):
         bpy.data.objects.remove(lens)
         frames.data.materials.append(flat_tint(f"{name}_Frames", 0.3))
         hidden.append(frames.name)
-    trim_hair, trim_cap = cuts[cfg["trim"]]
+    if cfg.get("breasted"):
+        hidden.append(double_breast(rig, name).name)
+    # Fitted headwear goes over the first cut combed flat; that cut is built again as what the hat leaves showing.
+    flat = flat_cut(HAIR_STYLES[cfg["trim"]])
+    under, keep = GuestCut(field, flat, lift), None
     if cfg.get("tarboush"):
-        tb, fit = tarboush(rig, skin, trim_cap, eyes, f"{name}_Tarboush")
-        ht = trim_inside(trim_hair, fit, f"{name}_Hair_{cfg['trim']}Trim")
-        hidden += [tb.name, ht.name]
+        tb, keep = tarboush(rig, under, f"{name}_Tarboush")
+        hidden.append(tb.name)
     if cfg.get("turban"):
-        tu, fit = headwear(rig, skin, trim_cap, eyes, f"{name}_Turban", "turban")
-        gown = next(s.material for s in bpy.data.objects[f"{name}_Bodice"].material_slots if s.material)
-        tu.data.materials.append(recolour(gown, "silk", f"{name}_Turban_Tint"))
-        ht = trim_inside(trim_hair, fit, f"{name}_Hair_{cfg['trim']}Trim", below=0.0)
-        hidden += [tu.name, ht.name]
+        gown = next(sl.material for sl in bpy.data.objects[f"{name}_Bodice"].material_slots if sl.material)
+        tu, keep = turban(rig, under, f"{name}_Turban", recolour(gown, "silk", f"{name}_Turban_Tint"))
+        hidden.append(tu.name)
+    if keep is not None:
+        th, tc, _, _ = build_guest_cut(rig, name, cfg["trim"] + "Trim", flat, field, skin, mats, lift, keep=keep)
+        hidden += [th.name, tc.name]
     if cfg.get("hats"):
-        cape = next(s.material for s in bpy.data.objects[f"{name}_Cape"].material_slots if s.material)
+        cape = next(sl.material for sl in bpy.data.objects[f"{name}_Cape"].material_slots if sl.material)
         felt = recolour(cape, "flannel", f"{name}_Hat_Tint")
-        for sid in cuts:
-            hidden.append(pillbox(rig, scalps[sid], f"{name}_Hat_{sid}", felt).name)
-    bpy.data.meshes.remove(head.data)
+        for sid, kind in cfg["hats"].items():
+            hidden.append(HATS[kind](rig, cuts[sid], f"{name}_Hat_{sid}", felt).name)
     if cfg.get("bag"):
         hidden.append(handbag(rig, f"{name}_Bag", flat_tint(f"{name}_Bag", 0.35)).name)
     if cfg.get("gloves"):
@@ -1635,8 +1452,9 @@ def build_single(npc_id):
     LD = follow(lashes, P0, D)
     shift_mesh(skin, D)
     shift_mesh(lashes, LD)
-    scalp_paint(skin, bpy.data.objects[f"{name}_Hair"], bpy.data.objects[f"{name}_HairCap"], eyes, f"{name}_Scalp")
     skin.data.materials[0] = skin_material_for(cfg["face"]["skin"], f"{name}_Skin")
+    skin.data.materials[0]["skin_of"] = cfg["face"]["skin"]
+    skin.data.materials[0]["skin_tone"] = cfg["face"]["tone"]
     if cfg.get("gloves"):
         hands_slot(skin, glove_material(f"{name}_Gloves", cfg["gloves"]))
     for o in rig.children:
@@ -1660,13 +1478,18 @@ def build_single(npc_id):
             m.name = name + m.name[len(old):]
     soften(rig, skin, name)
     yoke(rig, skin, name)
-    # The film under the hairline takes the hair's colour, a shade darker (it was left silver under dark hair).
-    film = bpy.data.materials.get(f"{name}_Scalp")
-    if film is not None and cfg.get("hair_tint"):
-        c = [int(cfg["hair_tint"][i:i + 2], 16) / 255 * 0.8 for i in (0, 2, 4)]
-        lin = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
-        p = next(n for n in film.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-        p.inputs["Base Color"].default_value = (*lin, 1.0)
+    # Her own hair, set as the guests' is (guest_hair), in place of Nawal's: in Nawal's hair materials, tinted, the
+    # paint under the hairline a shade darker than the tint.
+    hair0, cap0 = bpy.data.objects[f"{name}_Hair"], bpy.data.objects[f"{name}_HairCap"]
+    mats = (hair0.material_slots[0].material, cap0.material_slots[0].material)
+    mats[1]["shaded"] = True
+    head = head_body(skin, cap0)
+    field = HeadField(head, eyes_of(eyes)[0])
+    bpy.data.meshes.remove(head.data)
+    for o in (hair0, cap0):
+        bpy.data.objects.remove(o)
+    under = "".join(f"{int(int(cfg['hair_tint'][i:i + 2], 16) * 0.8):02X}" for i in (0, 2, 4))
+    build_guest_cut(rig, name, cfg["cut"], HAIR_STYLES[cfg["cut"]], field, skin, mats, paint=under)
     preview(rig, name, [o.name for o in rig.children], [])
     rebake(rig, cfg)
     objs = [rig] + [o for o in rig.children if o.type == "MESH"]
@@ -1784,15 +1607,16 @@ def lineup(rig, name, cfg, hidden):
         extra = ["Moustache_clipped"] if cfg["moustaches"] and k == 2 else []
         variants.append((sid, k, [f"Hair_{sid}", f"HairCap_{sid}", f"Scalp_{sid}"] + extra))
     trim = cfg["trim"]
-    tr = [f"Hair_{trim}Trim", f"HairCap_{trim}", f"Scalp_{trim}"]
+    tr = [f"Hair_{trim}Trim", f"HairCap_{trim}Trim", f"Scalp_{trim}"]
     if cfg.get("tarboush"):
         variants.append(("tarboush", 3, tr + ["Tarboush", "Moustache_full", "Spectacles"]))
         variants.append(("pencil", 4, [f"Hair_{cfg['hair'][1]}", f"HairCap_{cfg['hair'][1]}", f"Scalp_{cfg['hair'][1]}",
                                        "Moustache_pencil"]))
     if cfg.get("turban"):
         variants.append(("turban", 3, tr + ["Turban", "Bag", "Cape"]))
-        variants.append(("hat", 4, [f"Hair_{cfg['hair'][1]}", f"HairCap_{cfg['hair'][1]}", f"Scalp_{cfg['hair'][1]}",
-                                    f"Hat_{cfg['hair'][1]}", "Spectacles", "Pearls"]))
+        for hat in cfg.get("hats", {}):
+            variants.append((f"hat_{hat}", 4, [f"Hair_{hat}", f"HairCap_{hat}", f"Scalp_{hat}", f"Hat_{hat}", "Spectacles",
+                                               "Pearls"]))
     always = {o.name for o in rig.children if base_vis[o.name] and not any(t in o.name for t in ("_Hair", "_Scalp"))}
     for tag, k, parts in variants:
         show = always | {P + p for p in parts}
