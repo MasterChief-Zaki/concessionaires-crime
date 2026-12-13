@@ -1090,8 +1090,10 @@ def polish_gown(info, spec, lm):
     hem_sleeves(info, spec)
     smooth_skirt(info, lm)
     fit_waist(info, lm)
+    # Only what lies in the capelet or just through it is tucked: with a deeper search a sleeve's vertex found the
+    # far side of the capelet through the arm, and was pulled three centimetres into it.
     if bd is not None and cape is not None and polish_mark(bd, "tuck"):
-        tuck_under(bd, [cape], 0.005)
+        tuck_under(bd, [cape], 0.005, depth=0.008)
 
 
 class HairEnvelope:
