@@ -346,7 +346,8 @@ public sealed class InvestigationSessionTests : IDisposable
         _session.PlayerHeard += heard.Add;
         var menu = _session.MenuFor("nawal");
 
-        Assert.Equal(["q.nawal.t1", "q.nawal.t2", "gen.q.nawal"], menu.Select(q => q.Id));
+        // Her earring question waits until the earring is found in the office.
+        Assert.Equal(["q.nawal.t1", "gen.q.nawal"], menu.Select(q => q.Id));
         Assert.Equal(CommandStatus.Queued, _session.Ask("nawal", "gen.q.nawal").Status);
         _session.Update(0.1);
         _session.Update(0.1);

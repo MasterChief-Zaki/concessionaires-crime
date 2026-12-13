@@ -7,8 +7,8 @@ namespace Concessionaire.Core.Investigation;
 
 /// <summary>
 /// A piece of evidence pinned on the board. <see cref="SlotNumber"/> (from 1) and <see cref="RoomId"/> name the
-/// puzzle it came from; <see cref="Cleared"/> is set once the piece that explains it away
-/// (<see cref="ClearedBy"/>) has been found.
+/// puzzle it came from; for scene evidence the slot number is 0 and the room is where it was found (empty if unknown).
+/// <see cref="Cleared"/> is set once the piece that explains it away (<see cref="ClearedBy"/>) has been found.
 /// </summary>
 public sealed record BoardCard(EvidenceEntry Entry, int SlotNumber, string RoomId, bool Cleared, string? ClearedBy);
 
@@ -34,10 +34,10 @@ public static class BoardLayout
 
         BoardCard Card(EvidenceEntry entry)
         {
-            var index = slots.ToList().FindIndex(s => s.Id == entry.SlotId);
+            var index = entry.IsScene ? -1 : slots.ToList().FindIndex(s => s.Id == entry.SlotId);
             var clearedBy = found.FirstOrDefault(f => f.Clears == entry.EvidenceId)?.EvidenceId;
-            return new BoardCard(
-                entry, index + 1, index >= 0 ? slots[index].RoomId : string.Empty, clearedBy is not null, clearedBy);
+            var room = index >= 0 ? slots[index].RoomId : entry.FoundIn ?? string.Empty;
+            return new BoardCard(entry, index + 1, room, clearedBy is not null, clearedBy);
         }
 
         var columns = suspects

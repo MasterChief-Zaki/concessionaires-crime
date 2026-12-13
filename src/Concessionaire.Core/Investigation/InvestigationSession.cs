@@ -24,7 +24,8 @@ namespace Concessionaire.Core.Investigation;
 /// <item>The player talks in one conversation at a time. <see cref="Talk"/> joins an NPC to it, so the player can
 /// gather a group; the conversation is rebuilt with the new member, and <see cref="LeaveConversation"/> ends it.</item>
 /// <item>Conversations check the floor and the static menus, and static NPCs accept only menu asks.</item>
-/// <item>A correct answer sets the slot's solved flag and reveals its evidence globally. When every piece implicating
+/// <item>A correct answer sets the slot's solved flag and reveals its evidence globally; so does examining a piece of
+/// scene evidence in the house (<see cref="DiscoverSceneEvidence"/>), which needs no puzzle. When every piece implicating
 /// the killer is found, the chain-complete flag is set and the killer's secret is unlocked for the leak guard; its
 /// policy stays <see cref="SecretPolicy.Lie"/>, so the killer still denies it during play.</item>
 /// </list>
@@ -58,6 +59,8 @@ public sealed class InvestigationSession : IDisposable
     private readonly HashSet<string> _judging = new(StringComparer.Ordinal);
     private readonly List<string> _solvedOrder = [];
     private readonly List<string> _members = [];
+    private readonly List<string> _details = [];
+    private readonly IReadOnlyList<EvidencePiece> _scene;
     private readonly EvidenceLog _evidence;
     private readonly CancellationTokenSource _stopping = new();
     private const int MaxClosingPumps = 8;
@@ -156,7 +159,8 @@ public sealed class InvestigationSession : IDisposable
             }
         }
 
-        _evidence = new EvidenceLog(pieces, compiled.EvidenceBySlot, compiled.Text, c.Locale);
+        _scene = template.SceneEvidenceFor(c.KillerId);
+        _evidence = new EvidenceLog(pieces, compiled.EvidenceBySlot, compiled.Text, c.Locale, _scene);
         if (_evidence.Implicating(c.KillerId).Count == 0)
         {
             throw new ArgumentException($"No evidence implicates the killer '{c.KillerId}'.", nameof(template));
@@ -296,8 +300,14 @@ public sealed class InvestigationSession : IDisposable
     /// <summary>The agent participants, by id.</summary>
     public IReadOnlyDictionary<string, AgentNpc> Agents => _agents;
 
-    /// <summary>The evidence found so far, in the order found.</summary>
+    /// <summary>The evidence found so far, in the order found: the puzzles' and the scene's.</summary>
     public IReadOnlyList<EvidenceEntry> Evidence => _evidence.Found;
+
+    /// <summary>The scene evidence lying in the house in this run, found by examining it, in template order.</summary>
+    public IReadOnlyList<EvidencePiece> SceneEvidence => _scene;
+
+    /// <summary>The inspection details found so far (<c>object.detail</c> ids), in the order found.</summary>
+    public IReadOnlyList<string> DetailsFound => _details;
 
     /// <summary>The player's conversation, or null when the player is talking to nobody.</summary>
     public ConversationSeam? CurrentConversation { get; private set; }
@@ -442,24 +452,80 @@ public sealed class InvestigationSession : IDisposable
     }
 
     /// <summary>
-    /// The state to save: slot progress, the solve and evidence order, the world, the agents' memories and the unlocked
-    /// secrets. Everything is copied. An answer still being judged is not counted, since nothing changes until its
+    /// The state to save: slot progress, the solve and evidence order (scene evidence included), the inspection details
+    /// found, the world, the agents' memories and the unlocked secrets. Everything is copied. An answer still being judged is not counted, since nothing changes until its
     /// verdict is applied. The prologue lines the agents were given are saved too, so a resume gives them the same ones.
     /// </summary>
     /// <exception cref="InvalidOperationException">The accusation has been made: the case is over and is not saved.</exception>
-    public InvestigationProgress Capture() => AccusationMade
-        ? throw new InvalidOperationException("The case is over; there is nothing left to save.")
-        : new(
-        _case.Slots
-            .Select(s => Save(s.SlotId, _progress[s.SlotId]))
-            .ToList()
-            .AsReadOnly(),
-        _solvedOrder.ToList().AsReadOnly(),
-        _evidence.Found.Select(e => e.EvidenceId).ToList().AsReadOnly(),
-        World.Capture(),
-        _agents.ToDictionary(p => p.Key, p => p.Value.Memory.Capture(), StringComparer.Ordinal),
-        AgentWorld.UnlockedSecrets.Order(StringComparer.Ordinal).ToList().AsReadOnly(),
-        _prologueMemory);
+    public InvestigationProgress Capture()
+    {
+        if (AccusationMade)
+        {
+            throw new InvalidOperationException("The case is over; there is nothing left to save.");
+        }
+
+        return new(
+            _case.Slots
+                .Select(s => Save(s.SlotId, _progress[s.SlotId]))
+                .ToList()
+                .AsReadOnly(),
+            _solvedOrder.ToList().AsReadOnly(),
+            _evidence.Found.Select(e => e.EvidenceId).ToList().AsReadOnly(),
+            World.Capture(),
+            _agents.ToDictionary(p => p.Key, p => p.Value.Memory.Capture(), StringComparer.Ordinal),
+            AgentWorld.UnlockedSecrets.Order(StringComparer.Ordinal).ToList().AsReadOnly(),
+            _prologueMemory)
+        {
+            DetailsFound = _details.ToList().AsReadOnly(),
+        };
+    }
+
+    /// <summary>
+    /// The player has examined a piece of scene evidence in the house and found what it shows: it is revealed globally,
+    /// as a solved puzzle's evidence is, so it reaches the board, the menus that wait for it and the agents. Returns
+    /// whether it was newly found: false if it was already, or once the case is over.
+    /// </summary>
+    /// <exception cref="ArgumentException"><paramref name="evidenceId"/> is not scene evidence of this run.</exception>
+    public bool DiscoverSceneEvidence(string evidenceId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(evidenceId);
+        if (!_evidence.IsScene(evidenceId))
+        {
+            throw new ArgumentException($"'{evidenceId}' is not scene evidence in this run.", nameof(evidenceId));
+        }
+
+        if (IsClosed || _evidence.IsFound(evidenceId))
+        {
+            return false;
+        }
+
+        World.Apply(new RevealClue(CaseCompiler.EvidenceClue(evidenceId), Global: true));
+        return _evidence.IsFound(evidenceId);
+    }
+
+    /// <summary>
+    /// Remembers an inspection detail the player found (an <c>object.detail</c> id), so it stays found across a save.
+    /// Returns whether it was new; false once the case is over.
+    /// </summary>
+    /// <exception cref="ArgumentException"><paramref name="detailId"/> is not an <c>object.detail</c> id.</exception>
+    public bool RecordDetail(string detailId)
+    {
+        if (!ProgressValidator.IsDetailId(detailId))
+        {
+            throw new ArgumentException($"'{detailId}' is not an object.detail id.", nameof(detailId));
+        }
+
+        if (IsClosed || _details.Contains(detailId, StringComparer.Ordinal))
+        {
+            return false;
+        }
+
+        _details.Add(detailId);
+        return true;
+    }
+
+    /// <summary>Whether the inspection detail <paramref name="detailId"/> has been found.</summary>
+    public bool IsDetailFound(string detailId) => _details.Contains(detailId, StringComparer.Ordinal);
 
     /// <summary>
     /// Brings an NPC into the player's conversation, opening one if there is none. The conversation is rebuilt with
@@ -644,16 +710,33 @@ public sealed class InvestigationSession : IDisposable
     /// </summary>
     internal IReadOnlyList<string> FoundEvidenceLines()
     {
-        var pieces = _template.Evidence[_case.KillerId];
+        // The scene's pieces are read the same way as the puzzles': a found scene clue reaches the agents as the rest do.
+        var pieces = _template.Evidence[_case.KillerId].Concat(_scene).ToList();
         return _evidence.Found.Select(entry =>
         {
             var piece = pieces.First(p => p.Id == entry.EvidenceId);
             var body = _compiled.Text.Resolve(piece.TextKey, InvestigationAgentWorld.ReadingLocale);
             var cleared = piece.Clears is { } id ? pieces.FirstOrDefault(p => p.Id == id)?.Implicates : null;
-            return piece.Implicates is { } who ? $"{body} (points at {DisplayName(who)})"
-                : cleared is not null ? $"{body} (explains away the evidence against {DisplayName(cleared)})"
+            return piece.Implicates is { } who ? $"{body} (points at {ReadingName(who)})"
+                : cleared is not null ? $"{body} (explains away the evidence against {ReadingName(cleared)})"
                 : body;
         }).ToList().AsReadOnly();
+    }
+
+    /// <summary>
+    /// A name as the agents read it: an agent's profile name, else a witness's cast name in British English (as long as
+    /// the text has one), else the id.
+    /// </summary>
+    private string ReadingName(string actorId)
+    {
+        if (_agents.ContainsKey(actorId) || actorId == PlayerId || !InvestigationCast.Ids.Contains(actorId, StringComparer.Ordinal))
+        {
+            return DisplayName(actorId);
+        }
+
+        var key = InvestigationCast.NameKey(actorId);
+        var name = _compiled.Text.Resolve(key, InvestigationAgentWorld.ReadingLocale);
+        return string.IsNullOrWhiteSpace(name) || name == key || name.StartsWith("[PLACEHOLDER", StringComparison.Ordinal) ? actorId : name;
     }
 
     internal StaticNpcDef? StaticDefinition(string npcId) =>
@@ -707,6 +790,7 @@ public sealed class InvestigationSession : IDisposable
         }
 
         _solvedOrder.AddRange(progress.SolvedOrder);
+        _details.AddRange(progress.DetailsFound);
         foreach (var secret in progress.UnlockedSecrets)
         {
             AgentWorld.Unlock(secret);

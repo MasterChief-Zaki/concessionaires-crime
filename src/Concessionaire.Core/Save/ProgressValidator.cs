@@ -25,7 +25,7 @@ public static class ProgressValidator
             || progress.AgentMemory is null || progress.UnlockedSecrets is null || progress.PrologueMemory is null
             || progress.Slots.Any(s => s?.SlotId is null) || progress.SolvedOrder.Any(id => id is null)
             || progress.EvidenceFound.Any(id => id is null) || progress.PrologueMemory.Any(line => line is null)
-            || progress.AgentMemory.Values.Any(m => m is null))
+            || progress.AgentMemory.Values.Any(m => m is null) || progress.DetailsFound is null || progress.DetailsFound.Any(id => id is null))
         {
             return ["The saved progress is missing a section."];
         }
@@ -66,9 +66,11 @@ public static class ProgressValidator
             problems.Add("The solve order does not match the solved slots.");
         }
 
+        // The run's evidence: its puzzles' and the scene's lying in the house this run.
         var evidence = t.Evidence.TryGetValue(c.KillerId, out var pieces)
             ? pieces.Select(p => p.Id).ToHashSet(StringComparer.Ordinal)
             : [];
+        evidence.UnionWith(t.SceneEvidenceFor(c.KillerId).Select(p => p.Id));
         var found = new HashSet<string>(StringComparer.Ordinal);
         foreach (var id in progress.EvidenceFound)
         {
@@ -94,6 +96,19 @@ public static class ProgressValidator
             }
         }
 
+        var details = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var detail in progress.DetailsFound)
+        {
+            if (!IsDetailId(detail))
+            {
+                problems.Add($"Inspection detail '{detail}' is not an object.detail id.");
+            }
+            else if (!details.Add(detail))
+            {
+                problems.Add($"Inspection detail '{detail}' is found twice.");
+            }
+        }
+
         if (progress.UnlockedSecrets.Any(string.IsNullOrWhiteSpace))
         {
             problems.Add("A saved secret id is blank.");
@@ -106,4 +121,9 @@ public static class ProgressValidator
 
         return problems.AsReadOnly();
     }
+
+    /// <summary>Whether <paramref name="id"/> reads <c>object.detail</c>: two non-blank parts around one dot.</summary>
+    public static bool IsDetailId(string? id) =>
+        id is not null && id.Split('.') is [{ } owner, { } detail] && !string.IsNullOrWhiteSpace(owner) && !string.IsNullOrWhiteSpace(detail)
+        && id.Trim() == id;
 }

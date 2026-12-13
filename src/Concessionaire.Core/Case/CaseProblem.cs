@@ -90,6 +90,16 @@ public static class CaseTemplateValidator
             {
                 problems.Add(new(CaseProblemCode.UnknownEvidence, $"sceneEvidence[{i}]", $"Scene evidence '{piece.Id}' has the same id as a run's evidence."));
             }
+            else
+            {
+                CheckScenePiece(template, piece, i, runIds, problems);
+            }
+        }
+
+        var sceneIds = sceneEvidence.Where(p => p is not null).Select(p => p.Id).ToList();
+        foreach (var duplicate in sceneIds.GroupBy(id => id, StringComparer.Ordinal).Where(g => g.Count() > 1))
+        {
+            problems.Add(new(CaseProblemCode.UnknownEvidence, "sceneEvidence", $"Scene evidence '{duplicate.Key}' is listed twice."));
         }
 
         foreach (var (killer, pieces) in template.Evidence)
@@ -172,6 +182,38 @@ public static class CaseTemplateValidator
             {
                 problems.Add(new(CaseProblemCode.UnclearedImplication, $"evidence.{killer}.{piece.Id}", $"Evidence '{piece.Id}' implicates innocent '{piece.Implicates}' and is not cleared by a later slot."));
             }
+        }
+    }
+
+    /// <summary>
+    /// A scene piece may point at a suspect or a witness, may explain away a run's evidence, and may name only suspects as
+    /// the killers whose runs it lies in.
+    /// </summary>
+    private static void CheckScenePiece(CaseTemplate template, EvidencePiece piece, int index, HashSet<string> runIds, List<CaseProblem> problems)
+    {
+        var path = $"sceneEvidence[{index}]";
+        var people = template.Agents.Concat(template.StaticNpcs.Select(n => n.NpcId)).ToHashSet(StringComparer.Ordinal);
+        if (piece.Implicates is not null && !people.Contains(piece.Implicates))
+        {
+            problems.Add(new(CaseProblemCode.UnknownEvidence, $"{path}.implicates", $"Scene evidence '{piece.Id}' implicates unknown person '{piece.Implicates}'."));
+        }
+
+        if (piece.Clears is not null && !runIds.Contains(piece.Clears))
+        {
+            problems.Add(new(CaseProblemCode.UnknownEvidence, $"{path}.clears", $"Scene evidence '{piece.Id}' clears unknown evidence '{piece.Clears}'."));
+        }
+
+        foreach (var killer in piece.Killers ?? [])
+        {
+            if (!template.Agents.Contains(killer, StringComparer.Ordinal))
+            {
+                problems.Add(new(CaseProblemCode.UnknownEvidence, $"{path}.killers", $"Scene evidence '{piece.Id}' names '{killer}', who is not a suspect."));
+            }
+        }
+
+        if (piece.RoomId is { } room && Blank(room))
+        {
+            problems.Add(new(CaseProblemCode.EmptyField, $"{path}.roomId", $"Scene evidence '{piece.Id}' has a blank room."));
         }
     }
 

@@ -15,7 +15,7 @@ public static class SaveMigrations
     internal const string Version1Killer = "samir";
 
     /// <summary>Exactly <see cref="SaveJson.CurrentVersion"/> - 1 steps.</summary>
-    private static readonly IReadOnlyList<Func<JsonObject, JsonObject>> Steps = [NameTheOfflineCase];
+    private static readonly IReadOnlyList<Func<JsonObject, JsonObject>> Steps = [NameTheOfflineCase, NoDetailsFound];
 
     /// <summary>The number of steps; a test pins it to <see cref="SaveJson.CurrentVersion"/> - 1.</summary>
     internal static int StepCount => Steps.Count;
@@ -47,6 +47,20 @@ public static class SaveMigrations
         var tutorial = payload["mode"]?.GetValue<string>() == "tutorial";
         payload["offlineCaseId"] = tutorial ? Version1Case : null;
         payload["killerId"] = tutorial ? Version1Killer : null;
+        return payload;
+    }
+
+    /// <summary>
+    /// 2 to 3: the progress lists the inspection details found. Nothing could be examined before version 3, so a version 2
+    /// save has found none (and its evidence holds no scene evidence).
+    /// </summary>
+    private static JsonObject NoDetailsFound(JsonObject payload)
+    {
+        if (payload["progress"] is JsonObject progress)
+        {
+            progress["detailsFound"] = new JsonArray();
+        }
+
         return payload;
     }
 }
