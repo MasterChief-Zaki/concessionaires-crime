@@ -101,9 +101,14 @@ def material_tres(npc_id, mat):
         if rim:
             props += ["rim_enabled = true", f"rim = {rim}", "rim_tint = 0.6"]
     elif kind == "velvet":
-        # Pile: a broad bright sheen at grazing angles, tinted by the colour; matte face-on.
+        # Pile: a broad bright sheen at grazing angles, tinted by the colour; matte face-on. The light that comes
+        # through the pile's edge is a fifth of the cloth's colour (a build saved before the colour was kept has
+        # the crimson it was made in).
+        back = "0.05, 0.01, 0.012"
+        if mat.get("cloth_col"):
+            back = ", ".join(f"{c * 0.2:.3f}" for c in hexc(mat["cloth_col"]))
         props += ["cull_mode = 2", "roughness = 0.85", "metallic_specular = 0.15", "rim_enabled = true", "rim = 0.45",
-                  "rim_tint = 0.75", "backlight_enabled = true", "backlight = Color(0.05, 0.01, 0.012, 1)"]
+                  "rim_tint = 0.75", "backlight_enabled = true", f"backlight = Color({back}, 1)"]
         if nor:
             props += ["normal_enabled = true", "normal_scale = 0.5", 'normal_texture = ExtResource("2_normal")']
     elif kind in ("satin", "silk"):

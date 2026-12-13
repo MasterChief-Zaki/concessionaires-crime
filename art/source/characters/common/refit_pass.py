@@ -6,6 +6,7 @@ build_npc.py does:
 What it redoes, each from the same code a full build runs:
     the short back and sides below the main hair (char_hair.build_hair_taper), when spec.HAIR has a "taper"
     a gown's chemisette up to a jewel neckline (char_outfit.build_chemisette), when the gown has neck="jewel"
+    a jacket's cloth in the spec's colour (char_outfit.recolour_cloth), when the saved one was made in another
     the finishing pass over the clothes (char_polish.polish_npc)
     the idles and acting clips (char_anim.bake_npc_clips), from the spec's POSE and ACTING
 Each part is added once: a build that already has its taper or its chemisette keeps it, so the pass can be run
@@ -36,7 +37,9 @@ def has_taper(info):
 
 
 def refit_pass(npc_id):
+    global GEN
     spec = prepare_spec(load_spec(npc_id))
+    GEN = os.path.join(os.environ.get("TEMP", _HERE), "npc_textures", npc_id)
     name = spec.NAME
     bpy.context.scene.render.fps = FPS
     rig = bpy.data.objects[name]
@@ -70,6 +73,12 @@ def refit_pass(npc_id):
                 if d.length > 1e-6:
                     v.co += d.normalized() * info["collar_lift"]
             pearls.data.update()
+    # The material keeps the colour its cloth was made in; one saved before it did is made again as well, and
+    # comes out as it was.
+    J = spec.OUTFIT.get("jacket")
+    cloth = bpy.data.materials.get(f"{name}_Jacket")
+    if J and cloth is not None and cloth.get("cloth_col") != J["col"]:
+        recolour_cloth(cloth, J.get("cloth", "wool"), J["col"])
     polish_npc(info, spec)
     actions = bake_npc_clips(rig, info, spec)
     push_tracks_npc(rig, actions)
