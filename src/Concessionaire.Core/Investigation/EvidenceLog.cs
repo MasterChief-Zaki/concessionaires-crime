@@ -9,11 +9,20 @@ namespace Concessionaire.Core.Investigation;
 
 /// <summary>
 /// A piece of evidence as the player sees it. <see cref="Text"/> is resolved in the case locale;
-/// <see cref="Implicates"/> is an agent id and <see cref="Clears"/> the id of the evidence it explains away.
+/// <see cref="Implicates"/> is an agent id (or a witness's, for scene evidence) and <see cref="Clears"/> the id of the
+/// evidence it explains away. <see cref="SlotId"/> is the puzzle that revealed it, empty for scene evidence, which is
+/// found by examining something in the house (<see cref="FoundIn"/> is then its room, if the template names one).
 /// </summary>
-public sealed record EvidenceEntry(string EvidenceId, string Text, string? Implicates, string? Clears, string SlotId);
+public sealed record EvidenceEntry(string EvidenceId, string Text, string? Implicates, string? Clears, string SlotId)
+{
+    /// <summary>Scene evidence only: the room it was found in; null for a puzzle's evidence.</summary>
+    public string? FoundIn { get; init; }
 
-/// <summary>The run's evidence, and the pieces the player has found so far, in the order found.</summary>
+    /// <summary>Whether it was found at the scene rather than by solving a puzzle.</summary>
+    public bool IsScene => SlotId.Length == 0;
+}
+
+/// <summary>The run's evidence, the puzzles' and the scene's, and the pieces the player has found so far, in the order found.</summary>
 public sealed class EvidenceLog
 {
     private readonly List<EvidenceEntry> _all = [];
@@ -24,8 +33,13 @@ public sealed class EvidenceLog
     /// <param name="evidenceBySlot">Maps a slot id to the evidence id it reveals.</param>
     /// <param name="text">Resolves the pieces' text keys.</param>
     /// <param name="locale">The case locale.</param>
+    /// <param name="scene">The scene evidence lying in the house in this run, found by examining it.</param>
     internal EvidenceLog(
-        IReadOnlyList<EvidencePiece> pieces, IReadOnlyDictionary<string, string> evidenceBySlot, ILineText text, string locale)
+        IReadOnlyList<EvidencePiece> pieces,
+        IReadOnlyDictionary<string, string> evidenceBySlot,
+        ILineText text,
+        string locale,
+        IReadOnlyList<EvidencePiece>? scene = null)
     {
         var slotOf = evidenceBySlot.ToDictionary(p => p.Value, p => p.Key, StringComparer.Ordinal);
         foreach (var piece in pieces)
@@ -40,14 +54,31 @@ public sealed class EvidenceLog
             _byClue.Add(CaseCompiler.EvidenceClue(piece.Id), entry);
         }
 
+        foreach (var piece in scene ?? [])
+        {
+            var entry = new EvidenceEntry(piece.Id, text.Resolve(piece.TextKey, locale), piece.Implicates, piece.Clears, string.Empty)
+            {
+                FoundIn = piece.RoomId,
+            };
+            if (!_byClue.TryAdd(CaseCompiler.EvidenceClue(piece.Id), entry))
+            {
+                throw new ArgumentException($"Scene evidence '{piece.Id}' has the same id as other evidence.", nameof(scene));
+            }
+
+            _all.Add(entry);
+        }
+
         Found = _found.AsReadOnly();
     }
 
     /// <summary>The evidence found so far, in the order found.</summary>
     public IReadOnlyList<EvidenceEntry> Found { get; }
 
-    /// <summary>Every piece of the run's evidence, found or not, in template order.</summary>
+    /// <summary>Every piece of the run's evidence, found or not, in template order: the puzzles', then the scene's.</summary>
     public IReadOnlyList<EvidenceEntry> All => _all;
+
+    /// <summary>Whether <paramref name="evidenceId"/> is scene evidence of this run.</summary>
+    public bool IsScene(string evidenceId) => _all.Any(e => e.EvidenceId == evidenceId && e.IsScene);
 
     public bool IsFound(string evidenceId) => _found.Any(e => e.EvidenceId == evidenceId);
 

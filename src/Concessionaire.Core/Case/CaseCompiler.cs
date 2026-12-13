@@ -152,7 +152,9 @@ public static class CaseCompiler
         var flags = t.Slots.Select(s => SolvedFlag(s.Id)).Append(KillerChainComplete).ToHashSet();
         // Every chain's clues, not only this run's: a menu may hold a line for each killer, shown only once that
         // run's evidence is found, so it must validate whichever killer is drawn.
-        var clues = t.Evidence.Values.SelectMany(pieces => pieces).Concat(evidence).Select(e => EvidenceClue(e.Id)).ToHashSet();
+        // The scene's pieces too, every run's: a menu line may wait for something found by examining the house.
+        var clues = t.Evidence.Values.SelectMany(pieces => pieces).Concat(evidence).Concat(t.SceneEvidence ?? [])
+            .Select(e => EvidenceClue(e.Id)).ToHashSet();
         var codex = c.Ideas.Select(i => IdeaEntry(i.Id)).ToHashSet();
         var questions = npcs.SelectMany(n => n.Questions).Select(q => q.Id).ToHashSet(StringComparer.Ordinal);
         return new WorldCatalog(actors, null, null, clues, flags, codex, questions);

@@ -277,3 +277,17 @@ ui.tut.questions,New evidence opens new questions. Talk to the guests again: som
 ui.tut.accuse,"You have enough to accuse. Open the evidence board and choose Accuse… You accuse only once, so explain how the evidence connects.",معاك كفاية عشان تتّهم. افتح لوحة الأدلة واختار «اتّهم…». الاتهام مرة واحدة بس، فاشرح الأدلة بتوصل لبعض إزاي.,Vous en avez assez pour accuser. Ouvrez le tableau des indices et choisissez Accuser… Vous n’accusez qu’une fois : expliquez comment les indices se tiennent.
 ui.pause.options,Options,الإعدادات,Options
 ui.pause.save_quit,Save and return to menu,احفظ وارجع للقائمة,Sauvegarder et revenir au menu
+ui.board.scene,"Found at the scene, {0}",اتلقى في مكان الحادثة، {0},"Trouvé sur place, {0}"
+ui.inspect.name.earring,A single earring,فردة حلق,Une boucle d’oreille
+ui.inspect.action.rotate,Turn it over in your hand to look for a detail.,قلّبها في إيدك ودوّر على تفصيلة.,Tournez l’objet dans votre main pour y chercher un détail.
+ui.inspect.action.light,Move the lamp until the light rakes across it.,حرّك اللمبة لحد ما النور ييجي عليها من الجنب.,Déplacez la lampe jusqu’à ce que la lumière rase l’objet.
+ui.inspect.action.mirror,Tilt the mirror until the writing reads.,ميّل المراية لحد ما الكتابة تتقري.,Inclinez le miroir jusqu’à ce que l’écriture se lise.
+ui.inspect.action.unfold,Open it out to see what is inside.,افتحها عشان تشوف اللي جوّاها.,Dépliez-le pour voir ce qu’il cache.
+ui.inspect.action.compare,Slide the two together until they line up.,قرّب الاتنين من بعض لحد ما ييجوا على بعض بالظبط.,Faites glisser l’un sur l’autre jusqu’à ce qu’ils coïncident.
+ui.inspect.assist,No steady hand needed: hold Reveal and it comes round by itself.,مش محتاج إيد ثابتة: دوس مطوّل على «اكشف» وهي تلف لوحدها.,Pas besoin d’une main sûre : maintenez Révéler et le détail vient tout seul.
+ui.inspect.found,Pinned to the evidence board,اتعلّق على لوحة الأدلة,Épinglé au tableau des indices
+ui.inspect.already,You have already found what this shows.,إنت لقيت اللي فيها خلاص.,Vous avez déjà trouvé ce qu’il révèle.
+ui.hint.inspect.turn,Turn,قلّب,Tourner
+ui.hint.inspect.move,Move,حرّك,Déplacer
+ui.hint.inspect.reveal,Reveal,اكشف,Révéler
+case.inspect.earring.thread,"Caught behind the hook: a few threads of white cotton, as if it had been carried in a pocket.",متعلّق ورا الشنكل: كام فتلة قطن أبيض، كأنه كان متشال في جيب.,"Pris derrière le crochet : quelques fils de coton blanc, comme si on l’avait gardée dans une poche."

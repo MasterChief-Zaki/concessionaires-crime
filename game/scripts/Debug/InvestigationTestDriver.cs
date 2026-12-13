@@ -29,6 +29,12 @@ namespace Concessionaire.Game.Debug;
 /// never turns the camera except in that same placement. Everything else is read, not driven.
 /// </para>
 /// <para>
+/// Before the puzzles it finds Nawal's earring in the office, the first scene evidence: E picks it up in the close-up,
+/// a marked mouse drag, the arrow keys and the pad's stick each turn it, and Reveal (Q) held brings the thread behind
+/// its hook round; then the earring must be on the board under Other, Nawal's question about it open, and the view back
+/// exactly where it was.
+/// </para>
+/// <para>
 /// With <c>--walk-route</c> the props are walked to instead of stood at: from the start, the nearest prop by navmesh
 /// path next, each reached by holding the move and look actions (<see cref="InputWalker"/>), as a gamepad would. A walk
 /// that makes no headway for a few seconds fails the run naming the prop, so furniture moved across the way to a clue
@@ -200,6 +206,7 @@ public partial class InvestigationTestDriver : Node
         }
         else
         {
+            await InspectEarring(tutorial, null);
             var first = true;
             foreach (var slotId in _scene.Props.Keys.OrderBy(k => k, StringComparer.Ordinal))
             {
@@ -291,6 +298,9 @@ public partial class InvestigationTestDriver : Node
             timings.Add($"{slotId} {prop.Name} {walked:0.0}s");
         }
 
+        // Last, upstairs to the office doorway for the earring.
+        await InspectEarring(CaseGenerationService.Instance.Tutorial is not null, (walker, map));
+
         await KeyPresses.Send(this, "tab");
         await WaitFor(() => _scene.Board.IsOpen, 5, "Tab did not open the evidence board");
         await Seconds(1.0);
@@ -299,6 +309,120 @@ public partial class InvestigationTestDriver : Node
         await KeyPresses.Send(this, "esc");
         await WaitFor(() => !_scene.PanelOpen, 5, "Esc did not put the board down");
         GD.Print($"[test-drive] walked the route: {string.Join("; ", timings)}");
+    }
+
+    /// <summary>
+    /// Finds Nawal's earring by input: stood at (or walked to) in the office doorway, picked up with E, turned with a
+    /// mouse drag, the keys and a stick, and its thread brought round with Reveal held. It must then be pinned under
+    /// Other, open Nawal's question about it, and hand the view back unchanged with the earring lying as it lay.
+    /// </summary>
+    private async Task InspectEarring(bool tutorial, (InputWalker Walker, Rid Map)? walk)
+    {
+        var session = _scene.Session!;
+        Require(_scene.Inspectables.TryGetValue("earring", out var earring), "the earring is not lying in the house");
+        var question = tutorial ? "tut.q.nawal.found" : "q.nawal.t2";
+        Require(session.MenuFor("nawal").All(q => q.Id != question), $"Nawal's question {question} is open before the earring is found");
+        if (walk is { } route)
+        {
+            try
+            {
+                await route.Walker.Approach(route.Map, earring!, "the earring", failWhenStuck: true, stuckSeconds: WalkStuckSeconds, aimAt: InputWalker.ReachCentre(earring!));
+            }
+            catch (WalkFailure failure)
+            {
+                await Shot("earring_walk_failed");
+                throw new DriveFailure(failure.Message);
+            }
+        }
+        else
+        {
+            await Stand(earring!, "the earring");
+        }
+
+        await Seconds(0.6);
+        await Shot("earring_prompt");
+        var rest = earring!.Model.GlobalTransform;
+        var eyes = _scene.Player.Camera;
+        var before = eyes.GlobalTransform;
+        var beforeFov = eyes.Fov;
+        var beforeFeet = _scene.Player.GlobalPosition;
+        await KeyPresses.Send(this, "e");
+        var view = _scene.Inspection;
+        await WaitFor(() => view.Started && _scene.CloseUp.Arrived, 5, "E did not pick up the earring");
+        await Seconds(0.4);
+        var camera = GetViewport().GetCamera3D();
+        Require(camera == _scene.CloseUp.Camera, "the close-up did not take the view of the earring");
+        if (!Headless)
+        {
+            var size = GetViewport().GetVisibleRect().Size;
+            var (min, max) = Projected(camera, _scene.CloseUp.FramedPoints, "earring");
+            Require(min.X >= 0 && max.X <= size.X && min.Y >= 0 && max.Y <= size.Y, "the earring can turn out of the frame");
+            GD.Print($"[test-drive] earring framed: x {min.X / size.X:0.00}-{max.X / size.X:0.00}, y {min.Y / size.Y:0.00}-{max.Y / size.Y:0.00}, {camera.GlobalPosition.DistanceTo(earring.GlobalPosition):0.000} m away");
+        }
+
+        var tracker = view.Tracker ?? throw new DriveFailure("the earring has no detail to look for");
+        Require(!tracker.Found && !tracker.OnTarget, $"the thread is already in view ({tracker.Error:0} degrees off)");
+        await Shot("earring_before");
+
+        // The mouse: a drag with the left button held turns it.
+        var turned = tracker.Orientation;
+        var middle = GetViewport().GetVisibleRect().Size / 2;
+        Input.ParseInputEvent(DriveMouseGuard.Mark(new InputEventMouseMotion { Position = middle, GlobalPosition = middle, ButtonMask = MouseButtonMask.Left, Relative = new Vector2(90, 30), ScreenRelative = new Vector2(90, 30) }));
+        await Frames(3);
+        Require(tracker.Orientation != turned, "a mouse drag did not turn the earring");
+
+        // The keys: the right arrow held turns it.
+        turned = tracker.Orientation;
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Right, PhysicalKeycode = Key.Right, Pressed = true });
+        await Seconds(0.3);
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Right, PhysicalKeycode = Key.Right, Pressed = false });
+        await Frames(2);
+        Require(tracker.Orientation != turned, "the arrow keys did not turn the earring");
+
+        // A pad: the right stick turns it.
+        turned = tracker.Orientation;
+        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = JoyAxis.RightY, AxisValue = -1f });
+        await Seconds(0.3);
+        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = JoyAxis.RightY, AxisValue = 0f });
+        await Frames(2);
+        Require(tracker.Orientation != turned, "the pad's stick did not turn the earring");
+        Require(_scene.Pause is null && !GetTree().Paused && view.IsOpen, "turning the earring did something else");
+        await Seconds(0.3);
+        await Shot("earring_turned");
+        GD.Print($"[test-drive] the mouse, the keys and a stick each turned the earring; the thread is {tracker.Error:0} degrees off");
+
+        // Reveal, held: the thread comes round by itself, with no fine movement.
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.Q, Pressed = true });
+        await WaitFor(() => tracker.Found, 8, $"holding Reveal did not find the thread ({tracker.Error:0} degrees off)");
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.Q, Pressed = false });
+        await Seconds(0.35);
+        await Shot("earring_found");
+        var line = TranslationServer.Translate("case.inspect.earring.thread").ToString();
+        Require(view.Line == line, $"the card reads \"{view.Line}\", not the thread's line");
+        Require(view.Pinned && session.Evidence.Any(e => e.EvidenceId == "earring" && e.IsScene), "the earring was not pinned when its thread was found");
+        Require(session.IsDetailFound("earring.thread"), "the thread was not remembered");
+        Require(session.MenuFor("nawal").Any(q => q.Id == question), $"Nawal's question {question} did not open with the earring");
+        await Seconds(1.4);
+        await Shot("earring_line");
+
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => !_scene.PanelOpen, 5, "Esc did not put the earring down");
+        Require(_scene.Pause is null && !GetTree().Paused, "the Esc that put the earring down also put the pause card up");
+        CheckViewBack("earring", before, beforeFov, beforeFeet);
+        var lay = earring.Model.GlobalTransform;
+        Require(lay.Origin.DistanceTo(rest.Origin) < 1e-4f && (lay.Basis.X - rest.Basis.X).Length() + (lay.Basis.Y - rest.Basis.Y).Length() + (lay.Basis.Z - rest.Basis.Z).Length() < 1e-4f, "the earring was not put back as it lay");
+
+        // On the board, under Other: it points at Nawal, who is not a suspect.
+        await KeyPresses.Send(this, "tab");
+        await WaitFor(() => _scene.Board.IsOpen, 5, "Tab did not open the evidence board");
+        await Seconds(1.0);
+        await Shot("board_earring");
+        Require(_scene.Board.Pins.Any(p => p.EvidenceId == "earring"), "the earring is not pinned on the board");
+        Require(session.Board()[^1].Cards.Any(c => c.Entry.EvidenceId == "earring" && c.RoomId == "office"), "the earring is not under Other, found in the office");
+        Require(_scene.Board.FindChild("Card_earring", recursive: true, owned: false) is not null, "the board shows no card for the earring");
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => !_scene.PanelOpen, 5, "Esc did not put the board down");
+        GD.Print($"[test-drive] the earring: found by turning it, pinned under Other, and {question} is open");
     }
 
     private async Task SolveSlot(string slotId, bool first, bool stand = true)

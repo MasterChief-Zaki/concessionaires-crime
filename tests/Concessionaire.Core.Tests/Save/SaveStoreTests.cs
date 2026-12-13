@@ -95,8 +95,9 @@ public sealed class SaveStoreTests : IDisposable
         _store.Write(SaveSamples.TutorialGame(playSeconds: 10));
         _store.Write(SaveSamples.TutorialGame(playSeconds: 20));
         var text = File.ReadAllText(MainPath);
-        var envelopeVersion = text.IndexOf("\"version\": 2,", StringComparison.Ordinal);
-        File.WriteAllText(MainPath, text[..envelopeVersion] + "\"version\": 7," + text[(envelopeVersion + "\"version\": 2,".Length)..]);
+        var current = $"\"version\": {SaveJson.CurrentVersion},";
+        var envelopeVersion = text.IndexOf(current, StringComparison.Ordinal);
+        File.WriteAllText(MainPath, text[..envelopeVersion] + "\"version\": 7," + text[(envelopeVersion + current.Length)..]);
 
         var load = _store.Read(SaveSamples.ReadCase);
 

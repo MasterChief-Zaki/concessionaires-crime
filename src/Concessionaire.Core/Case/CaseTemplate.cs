@@ -1,9 +1,23 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Concessionaire.Core.Case;
 
 /// <summary>A clue. <see cref="Implicates"/> is the id of the person it points at (an agent, or a static NPC for scene evidence); <see cref="Clears"/> is the id of the evidence it explains away.</summary>
-public sealed record EvidencePiece(string Id, string TextKey, string? Implicates, string? Clears);
+public sealed record EvidencePiece(string Id, string TextKey, string? Implicates, string? Clears)
+{
+    /// <summary>Scene evidence only: the room it lies in, shown on its board card; null when the template does not say.</summary>
+    public string? RoomId { get; init; }
+
+    /// <summary>
+    /// Scene evidence only: the killers in whose runs it lies at the scene, such as a clue object that differs by killer;
+    /// null or empty for every run.
+    /// </summary>
+    public IReadOnlyList<string>? Killers { get; init; }
+
+    /// <summary>Whether this scene piece lies at the scene when <paramref name="killerId"/> is the killer.</summary>
+    public bool InRun(string killerId) => Killers is not { Count: > 0 } killers || killers.Contains(killerId);
+}
 
 /// <summary>A puzzle location. <see cref="RewardByKiller"/> maps a killer id to the evidence id the slot reveals in that run.</summary>
 public sealed record SlotTemplate(
@@ -29,8 +43,15 @@ public sealed record CaseTemplate(
     IReadOnlyDictionary<string, string> KillerSecretKeys,
     IReadOnlyDictionary<string, string> NpcVoices)
 {
-    /// <summary>Found at the crime scene in every run, before any puzzle; none when the template lists none.</summary>
+    /// <summary>
+    /// Found at the scene by examining an object rather than by solving a puzzle; none when the template lists none.
+    /// Each lies in every run unless it names its <see cref="EvidencePiece.Killers"/>.
+    /// </summary>
     public IReadOnlyList<EvidencePiece> SceneEvidence { get; init; } = [];
+
+    /// <summary>The scene evidence lying at the scene when <paramref name="killerId"/> is the killer, in template order.</summary>
+    public IReadOnlyList<EvidencePiece> SceneEvidenceFor(string killerId) =>
+        (SceneEvidence ?? []).Where(p => p is not null && p.InRun(killerId)).ToList().AsReadOnly();
 
     /// <summary>
     /// Maps an agent id to short phrases of their confession, by locale (en_GB, ar_EG, fr). The leak guard blocks

@@ -1,0 +1,25 @@
+{
+  "inspectables": [
+    {
+      "id": "earring",
+      "evidence": "earring",
+      "model": "res://art/characters/nawal/earring_single.tscn",
+      "marker": "marker_scene_earring",
+      "nameKey": "ui.inspect.name.earring",
+      "rest": [-90, 34, 0],
+      "details": [
+        {
+          "id": "thread",
+          "action": "rotate",
+          "facing": [0, 0, -1],
+          "tolerance": 30,
+          "hold": 0.6,
+          "at": [0, -0.0015, -0.0031],
+          "attach": "res://scenes/investigation/inspect/earring_thread.tscn",
+          "lineKey": "case.inspect.earring.thread",
+          "provisional": true
+        }
+      ]
+    }
+  ]
+}

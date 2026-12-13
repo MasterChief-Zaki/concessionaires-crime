@@ -20,7 +20,7 @@ namespace Concessionaire.Core.Save;
 /// </summary>
 public static class SaveJson
 {
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
     public const string Format = "concessionaire-save";
 
     /// <summary>
@@ -163,7 +163,7 @@ public static class SaveJson
 
         var p = g.Progress;
         if (p?.Slots is null || p.Slots.Any(s => s?.SlotId is null) || NullIn(p.SolvedOrder) || NullIn(p.EvidenceFound)
-            || NullIn(p.UnlockedSecrets) || NullIn(p.PrologueMemory))
+            || NullIn(p.UnlockedSecrets) || NullIn(p.PrologueMemory) || NullIn(p.DetailsFound))
         {
             return "progress";
         }

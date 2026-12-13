@@ -162,7 +162,8 @@
       "id": "earring",
       "textKey": "case.evidence.earring",
       "implicates": "nawal",
-      "clears": null
+      "clears": null,
+      "roomId": "office"
     }
   ],
   "killerSecretKeys": {
