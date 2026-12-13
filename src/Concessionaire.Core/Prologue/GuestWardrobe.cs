@@ -146,8 +146,8 @@ public static class GuestWardrobe
     /// <summary>Dinner jackets: black, midnight blue, a blue-black, and a white one now and then.</summary>
     public static IReadOnlyList<string> Jackets { get; } = ["141215", "161B2A", "1B1A22", "E6E0D2"];
 
-    /// <summary>Evening gowns: black, midnight, ivory, old gold, plum, slate, dove grey, burgundy-brown.</summary>
-    public static IReadOnlyList<string> Gowns { get; } = ["151215", "1B2238", "D9CFBA", "9A7A3E", "4B2440", "4D5560", "9A948C", "4A2A24"];
+    /// <summary>Evening gowns: black, midnight, ivory, old gold, plum, slate, dove grey, tobacco brown.</summary>
+    public static IReadOnlyList<string> Gowns { get; } = ["151215", "1B2238", "D9CFBA", "9A7A3E", "4B2440", "4D5560", "9A948C", "4A3828"];
 
     /// <summary>Capelets: black, midnight, a soft grey fur tone, ivory.</summary>
     public static IReadOnlyList<string> Capes { get; } = ["151215", "1B2238", "6A625C", "E4DAC6"];

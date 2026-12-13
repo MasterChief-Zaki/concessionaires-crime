@@ -228,7 +228,7 @@ public class GuestWardrobeTests
     [Fact]
     public void NoGuestWearsAClueColour()
     {
-        // Green and crimson are Samir's; teal is Nawal's.
+        // Green is Samir's and teal is Nawal's; a red, even a dark one, reads crimson under the hall's amber lamps.
         var all = GuestWardrobe.Jackets.Concat(GuestWardrobe.Gowns).Concat(GuestWardrobe.Capes).Concat(GuestWardrobe.Turbans)
             .Concat(GuestWardrobe.Hats).Concat(GuestWardrobe.Bags);
         foreach (var hex in all)
@@ -238,6 +238,7 @@ public class GuestWardrobeTests
             var b = int.Parse(hex[4..], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
             Assert.False(g > r + 20 && g > b + 20, $"{hex} reads green");
             Assert.False(r > 120 && r > (g * 2) && r > (b * 2), $"{hex} reads crimson");
+            Assert.False(r > 60 && (r * 5) > (g * 8) && (r * 5) > (b * 8), $"{hex} reads red under the hall's lamps");
             Assert.False(g - r > 30 && b - r > 30, $"{hex} reads teal");
         }
     }
