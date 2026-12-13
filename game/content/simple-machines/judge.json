@@ -249,14 +249,6 @@
             "ar_EG": ["شغل اقل", "بتقلل الشغل", "بيقلل الشغل", "يقلل الشغل", "بيوفر شغل", "بيوفر الشغل", "بتوفر شغل", "بتوفر الشغل", "يوفر شغل", "sho3'l a2al", "shoghl a2al"],
             "fr": ["moins de travail", "réduit le travail", "réduire le travail", "économise du travail", "économise le travail", "épargne du travail", "épargne le travail"]
           }
-        },
-        {
-          "id": "heavier-further",
-          "terms": {
-            "en_GB": ["heavier+further", "heavier+farther", "heavier+longer distance", "heavier+more distance", "heavier+longer way"],
-            "ar_EG": ["اتقل+ابعد", "اتقل+مسافه اطول", "اتقل+مسافه اكبر", "اثقل+ابعد", "اثقل+مسافه اطول", "اثقل+مسافه اكبر"],
-            "fr": ["plus lourd+plus loin", "plus lourd+plus de distance", "plus lourd+distance plus", "plus lourd+plus de chemin"]
-          }
         }
       ],
       "feedback": {
