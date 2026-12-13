@@ -6,7 +6,7 @@
 resource_name = "Fouad_Lashes"
 albedo_texture = ExtResource("1_albedo")
 transparency = 2
-alpha_scissor_threshold = 0.3
+alpha_scissor_threshold = 0.65
 cull_mode = 2
 roughness = 0.7
 metallic_specular = 0.2

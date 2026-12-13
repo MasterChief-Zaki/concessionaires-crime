@@ -1,21 +1,24 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://art/characters/samir/samir.glb" id="1_model"]
-[ext_resource type="Material" path="res://art/characters/samir/materials/samir_bib.tres" id="2_samir_bib"]
-[ext_resource type="Material" path="res://art/characters/samir/materials/samir_cornea.tres" id="3_samir_cornea"]
-[ext_resource type="Material" path="res://art/characters/samir/materials/samir_eyes.tres" id="4_samir_eyes"]
-[ext_resource type="Material" path="res://art/characters/samir/materials/samir_facing.tres" id="5_samir_facing"]
-[ext_resource type="Material" path="res://art/characters/samir/materials/samir_hair.tres" id="6_samir_hair"]
-[ext_resource type="Material" path="res://art/characters/samir/materials/samir_haircap.tres" id="7_samir_haircap"]
-[ext_resource type="Material" path="res://art/characters/samir/materials/samir_jacket.tres" id="8_samir_jacket"]
-[ext_resource type="Material" path="res://art/characters/samir/materials/samir_lashes.tres" id="9_samir_lashes"]
-[ext_resource type="Material" path="res://art/characters/samir/materials/samir_neckwear.tres" id="10_samir_neckwear"]
-[ext_resource type="Material" path="res://art/characters/samir/materials/samir_shirt.tres" id="11_samir_shirt"]
-[ext_resource type="Material" path="res://art/characters/samir/materials/samir_shoes.tres" id="12_samir_shoes"]
-[ext_resource type="Material" path="res://art/characters/samir/materials/samir_skin.tres" id="13_samir_skin"]
-[ext_resource type="Material" path="res://art/characters/samir/materials/samir_square.tres" id="14_samir_square"]
-[ext_resource type="Material" path="res://art/characters/samir/materials/samir_trousers.tres" id="15_samir_trousers"]
-[ext_resource type="Material" path="res://art/characters/samir/materials/samir_waist.tres" id="16_samir_waist"]
+[ext_resource type="Material" path="res://art/characters/samir/materials/samir_arches.tres" id="2_samir_arches"]
+[ext_resource type="Material" path="res://art/characters/samir/materials/samir_bib.tres" id="3_samir_bib"]
+[ext_resource type="Material" path="res://art/characters/samir/materials/samir_cornea.tres" id="4_samir_cornea"]
+[ext_resource type="Material" path="res://art/characters/samir/materials/samir_eyes.tres" id="5_samir_eyes"]
+[ext_resource type="Material" path="res://art/characters/samir/materials/samir_facing.tres" id="6_samir_facing"]
+[ext_resource type="Material" path="res://art/characters/samir/materials/samir_hair.tres" id="7_samir_hair"]
+[ext_resource type="Material" path="res://art/characters/samir/materials/samir_haircap.tres" id="8_samir_haircap"]
+[ext_resource type="Material" path="res://art/characters/samir/materials/samir_jacket.tres" id="9_samir_jacket"]
+[ext_resource type="Material" path="res://art/characters/samir/materials/samir_lashes.tres" id="10_samir_lashes"]
+[ext_resource type="Material" path="res://art/characters/samir/materials/samir_neckwear.tres" id="11_samir_neckwear"]
+[ext_resource type="Material" path="res://art/characters/samir/materials/samir_shirt.tres" id="12_samir_shirt"]
+[ext_resource type="Material" path="res://art/characters/samir/materials/samir_shoes.tres" id="13_samir_shoes"]
+[ext_resource type="Material" path="res://art/characters/samir/materials/samir_skin.tres" id="14_samir_skin"]
+[ext_resource type="Material" path="res://art/characters/samir/materials/samir_square.tres" id="15_samir_square"]
+[ext_resource type="Material" path="res://art/characters/samir/materials/samir_trousers.tres" id="16_samir_trousers"]
+[ext_resource type="Material" path="res://art/characters/samir/materials/samir_waist.tres" id="17_samir_waist"]
+[ext_resource type="Material" path="res://art/characters/samir/materials/samir_waves.tres" id="18_samir_waves"]
+[ext_resource type="Material" path="res://art/characters/samir/materials/samir_whiskers.tres" id="19_samir_whiskers"]
 
 [node name="Samir" type="Node3D"]
 
@@ -25,61 +28,73 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 [node name="AnimationPlayer" parent="Model"]
 autoplay = &"Idle_Stand"
 
+[node name="Samir_Arches" parent="Model/Samir/Skeleton3D"]
+surface_material_override/0 = ExtResource("2_samir_arches")
+
 [node name="Samir_Bib" parent="Model/Samir/Skeleton3D"]
-surface_material_override/0 = ExtResource("2_samir_bib")
+surface_material_override/0 = ExtResource("3_samir_bib")
 
 [node name="Samir_BowTie" parent="Model/Samir/Skeleton3D"]
-surface_material_override/0 = ExtResource("10_samir_neckwear")
+surface_material_override/0 = ExtResource("11_samir_neckwear")
 
 [node name="Samir_Cuffs" parent="Model/Samir/Skeleton3D"]
-surface_material_override/0 = ExtResource("11_samir_shirt")
+surface_material_override/0 = ExtResource("12_samir_shirt")
 
 [node name="Samir_Eyes" parent="Model/Samir/Skeleton3D"]
-surface_material_override/0 = ExtResource("4_samir_eyes")
-surface_material_override/1 = ExtResource("3_samir_cornea")
+surface_material_override/0 = ExtResource("5_samir_eyes")
+surface_material_override/1 = ExtResource("4_samir_cornea")
 
 [node name="Samir_Hair" parent="Model/Samir/Skeleton3D"]
-surface_material_override/0 = ExtResource("6_samir_hair")
+surface_material_override/0 = ExtResource("7_samir_hair")
 
 [node name="Samir_HairCap" parent="Model/Samir/Skeleton3D"]
-surface_material_override/0 = ExtResource("7_samir_haircap")
+surface_material_override/0 = ExtResource("8_samir_haircap")
 
 [node name="Samir_Jacket" parent="Model/Samir/Skeleton3D"]
-surface_material_override/0 = ExtResource("8_samir_jacket")
+surface_material_override/0 = ExtResource("9_samir_jacket")
 
 [node name="Samir_Lapels" parent="Model/Samir/Skeleton3D"]
-surface_material_override/0 = ExtResource("8_samir_jacket")
-surface_material_override/1 = ExtResource("5_samir_facing")
+surface_material_override/0 = ExtResource("9_samir_jacket")
+surface_material_override/1 = ExtResource("6_samir_facing")
 
 [node name="Samir_Lashes" parent="Model/Samir/Skeleton3D"]
-surface_material_override/0 = ExtResource("9_samir_lashes")
+surface_material_override/0 = ExtResource("10_samir_lashes")
 cast_shadow = 0
 
 [node name="Samir_PocketSquare" parent="Model/Samir/Skeleton3D"]
-surface_material_override/0 = ExtResource("14_samir_square")
+surface_material_override/0 = ExtResource("15_samir_square")
 
 [node name="Samir_Pockets" parent="Model/Samir/Skeleton3D"]
-surface_material_override/0 = ExtResource("8_samir_jacket")
+surface_material_override/0 = ExtResource("9_samir_jacket")
+
+[node name="Samir_Points" parent="Model/Samir/Skeleton3D"]
+surface_material_override/0 = ExtResource("12_samir_shirt")
 
 [node name="Samir_Shirt" parent="Model/Samir/Skeleton3D"]
-surface_material_override/0 = ExtResource("11_samir_shirt")
+surface_material_override/0 = ExtResource("12_samir_shirt")
 
 [node name="Samir_ShirtCollar" parent="Model/Samir/Skeleton3D"]
-surface_material_override/0 = ExtResource("11_samir_shirt")
+surface_material_override/0 = ExtResource("12_samir_shirt")
 
 [node name="Samir_Shoes" parent="Model/Samir/Skeleton3D"]
-surface_material_override/0 = ExtResource("12_samir_shoes")
+surface_material_override/0 = ExtResource("13_samir_shoes")
 
 [node name="Samir_Skin" parent="Model/Samir/Skeleton3D"]
-surface_material_override/0 = ExtResource("13_samir_skin")
+surface_material_override/0 = ExtResource("14_samir_skin")
 
 [node name="Samir_Stripes" parent="Model/Samir/Skeleton3D"]
-surface_material_override/0 = ExtResource("5_samir_facing")
+surface_material_override/0 = ExtResource("6_samir_facing")
 
 [node name="Samir_Trousers" parent="Model/Samir/Skeleton3D"]
-surface_material_override/0 = ExtResource("15_samir_trousers")
+surface_material_override/0 = ExtResource("16_samir_trousers")
 
 [node name="Samir_Waistcoat" parent="Model/Samir/Skeleton3D"]
-surface_material_override/0 = ExtResource("16_samir_waist")
+surface_material_override/0 = ExtResource("17_samir_waist")
+
+[node name="Samir_Waves" parent="Model/Samir/Skeleton3D"]
+surface_material_override/0 = ExtResource("18_samir_waves")
+
+[node name="Samir_Whiskers" parent="Model/Samir/Skeleton3D"]
+surface_material_override/0 = ExtResource("19_samir_whiskers")
 
 [editable path="Model"]
