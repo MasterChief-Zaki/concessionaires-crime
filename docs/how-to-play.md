@@ -47,7 +47,9 @@ Campaign starts the full case. It needs a language model (see [setup.md](https:/
   - Where two tables are in earshot, you hear the nearer one.
   - The order card in the top corner stamps each line you hear. It counts the conversations you have heard through, with a pip for each that fills line by line and turns crimson when that conversation is complete.
 
-  ![Nadia's view in the grand hall: her tray in front, party guests seated and standing around the tables, the order card at the top left showing 0 of 4 conversations with two pips part filled, and a subtitle of Gamal's line](media/prologue-hall.jpg)
+  ![Nadia holds her tray beside Gamal's table. The first circle on her order card is partly filled as he speaks.](media/prologue-hall.jpg)
+
+  [Watch Nadia overhear Gamal's table (MP4, 25 s)](media/prologue.mp4). Look for the first circle to turn crimson and the count to change to 1/4.
 
   When you have heard them all, the stair opens, and you go up. At the head of the stair you reach the office door. A short cutscene follows, you discover three people dead, and the house is sealed. No one leaves before morning.
 - **Waiting card.** Your case is written while the prologue plays. If it is not ready when the prologue ends, a waiting card shows its progress. It has a Back button, which returns you to the menu. If a model call fails in a way that can clear by itself (a server error, a dropped connection or a slow reply), the game tries it again on its own. If the case still could not be written, the card says so and offers Try again, which carries on from what was already written, as well as Back to menu.
@@ -67,14 +69,33 @@ You play the investigator you named, in first person, in the sealed villa. The v
 
 - **Examining a prop.** Aim at a clue prop and press E (X on a gamepad). The view moves in and frames the prop alone, then the puzzle cards slide in over it; press Enter or E, or click, to bring them in sooner. Press Tab (Y) to put the cards aside and look at the prop, and Tab again to bring them back; what you have typed is kept. Press Esc (B) to put the prop down, and the view returns exactly where you were standing and looking.
 
-  ![The Examine close-up: a stack of old books framed alone on a round table](media/examine-closeup.jpg) ![The puzzle cards over the close-up: an instruction card on the left, the question and an empty answer box on the right, and the hint bar with Enter, Esc, Ctrl+Enter and Tab for "Look at it"](media/puzzle-card.jpg)
+  | Find the prompt | Examine the books | Read the clue |
+  | --- | --- | --- |
+  | ![The Examine prompt appears over the books on a table between Gamal and Samir](media/villa-room.jpg) | ![A close-up of the stack of books](media/examine-closeup.jpg) | ![An instruction card on the left and a question with an empty answer box on the right](media/puzzle-card.jpg) |
+
+  [Watch the first puzzle in Game Development (MP4, 26 s)](media/gameplay.mp4). The investigator gives a partial answer and gets a hint.
+
 - **Topic puzzles.** Puzzles are placed in rooms, easiest first. The cards show you something to read, or items to put in order or to pair up, and ask a question. You answer in your own words; there is no menu of choices and no fixed phrase to find. An AI evaluator judges the meaning of what you wrote. A correct answer gives you a piece of evidence.
 - **Hints and retries.** If your answer is close but incomplete, you get a hint and try again. If it shows a misunderstanding, a short in-world explanation follows and the puzzle comes back from another angle. There is no limit on tries. Each retry gives more direct help, but you always have to put the idea into your own words to move on. If the evaluator cannot be reached, the panel says so and you can try again.
-- **Witnesses.** Three scripted witnesses (Nawal, Fouad and Yassin) answer from a menu of questions. Their answers depend on what you have already found, and each carries one idea from your topic.
-- **Suspects.** Two suspects, Gamal and Samir, are driven by a language model. Talk to them freely, in your own language. One of them is the killer and will conceal it. Each case picks which one at random. They can help, mislead, or accuse each other.
-- **Evidence board.** Press Tab to open the board. It lists the evidence you have collected, and it is where you start the accusation.
 
-  ![The evidence board two puzzles in: one note pinned under Gamal, one under Samir Dawoud, nothing yet under Other, and the Accuse button at the bottom right](media/evidence-board.jpg)
+#### Questioning people
+
+![From left to right, the two suspects Gamal and Samir, then the three witnesses Nawal, Fouad and Yassin](media/cast.jpg)
+
+Walk up to someone and press **E** (**X** on a gamepad) when the Talk prompt appears.
+
+- **Gamal** and **Samir** are the suspects, on the left. In Campaign, you can ask them questions in your own words. Each case randomly picks one of them as the killer. Both can help, mislead or accuse each other.
+- **Nawal**, **Fouad** and **Yassin** are the witnesses, on the right. Choose a question from the menu. Their answers depend on what you have found, and each witness carries one idea from your topic.
+
+In the Tutorial you also choose questions from a menu when talking to suspects. [Watch Samir answer a question about the crash upstairs (MP4, 23 s)](media/samir.mp4).
+
+![Samir Dawoud beside his reply, with the available question and the Leave option below](media/samir.jpg)
+
+#### Reviewing evidence
+
+Press **Tab** to open the evidence board. Review the notes under each suspect, then choose **Accuse** when you are ready.
+
+![The evidence board after two puzzles, with one note under each suspect and the Accuse button at the bottom right](media/evidence-board.jpg)
 
 ### 4. The accusation
 
@@ -88,7 +109,7 @@ Either ending ends with the debrief: the verdict, the truth, the evidence that p
 
 The Tutorial entry opens a list of offline cases. Today it holds two: "Game Development", and "Simple Machines", on how levers, pulleys, ramps and screws trade force for distance. An offline case is a full case, with the same six puzzles, evidence and accusation as the Campaign, but it needs no model, no API key and no network, so it is the quickest way to learn the controls and the shape of a case. It skips the topic screen. It plays the prologue, then the offline case, with the same investigation, board, accusation and debrief. Everything in it is written in advance: the evaluator checks your answers against prepared content, and the suspects answer from a menu of questions instead of free talk.
 
-![The Tutorial picker over the dimmed main menu: a buff card titled "Tutorial" explains that each case plays offline and keeps its own save, and lists the "Game Development" case with its blurb, above a Back button](media/tutorial-picker.jpg)
+![The Tutorial picker lists Game Development and Simple Machines, with Game Development highlighted](media/tutorial-picker.jpg)
 
 - **Either suspect may be the killer.** Each new run picks Gamal or Samir at random, and the evidence, the suspects' answers and the accusation all follow that choice. Playing again may give you the other one.
 - **Each case keeps its own save.** Choose a case in the list. With no save it starts at once; with one, its card offers Continue and New case. Back on that card returns to the list.

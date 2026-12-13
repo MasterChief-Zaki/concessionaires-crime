@@ -46,13 +46,25 @@ After `--smoke-frames=N` frames (default 60) it prints `SMOKE OK` or `SMOKE FAIL
 
 ## Documentation media
 
-`tools/docs/capture-media.ps1` re-captures the screenshots and the gameplay clip in `docs/media/` (used by `README.md` and `docs/how-to-play.md`) from the offline Tutorial, with no model and no key, and re-encodes them with `ffmpeg`:
+`tools/docs/capture-media.ps1` records gameplay for the [README](../../README.md) and the [player guide](../../docs/how-to-play.md). It uses the prologue and the offline Game Development Tutorial. You need the Godot .NET editor and `ffmpeg` on `PATH`. The game needs no model or API key for these captures.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/docs/capture-media.ps1 -Godot C:\path\to\Godot_v4.7.2-stable_mono_win64_console.exe
 ```
 
-It needs the Godot .NET editor binary (the capture tools run only in debug runs) and `ffmpeg` on `PATH`. `-Only menu,loading,prologue,investigation,board,clip` redoes part of the set; `-ClipStart`, `-ClipLength`, `-GifStart` and `-GifLength` choose the cut, and `-ReuseTake` re-encodes the last take without recording again. The windows take over the screen for several minutes, so leave the mouse alone. Raw captures and logs stay in `build/media-capture/`. Look at every image before committing, and retake any that is dark, caught mid-transition or glitched.
+Use `-Only` with a comma-separated list to refresh part of the set. For example, `-Only prologue,investigation,clip,conversation` refreshes all three videos and their matching images.
+
+| Selection | Output in `docs/media/` |
+| --- | --- |
+| `prologue` | Nadia overhears a table in `prologue.mp4` and `prologue-hall.jpg`. |
+| `investigation` | The Examine prompt, books and puzzle cards in three stills. |
+| `clip` | The same investigation take in `gameplay.mp4` and the shorter `gameplay.gif`. |
+| `conversation` | Samir answers a question in `samir.mp4` and `samir.jpg`. |
+| `menu`, `picker`, `loading`, `board` | English and Arabic menus, Tutorial picker, loading card and evidence board, respectively. |
+
+Raw recordings and logs stay in `build/media-capture/`. Use `-ReuseTake` to re-encode existing recordings. The investigation cut accepts `-ClipStart`, `-ClipLength`, `-GifStart` and `-GifLength` in seconds. Record again if you need a longer take. Leave the game windows alone during capture and review the stills, subtitles and cuts before committing.
+
+The cast strip is a separate studio render. For `cast.jpg`, arrange the five Godot portraits in the order Gamal, Samir, Nawal, Fouad and Yassin, each 360 × 420 pixels.
 
 # Linux build (experimental)
 
