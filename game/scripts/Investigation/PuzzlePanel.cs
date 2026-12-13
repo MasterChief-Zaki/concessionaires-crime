@@ -85,6 +85,9 @@ public partial class PuzzlePanel : Control
     /// <summary>TEST TOOL: keeps "Solved" up instead of putting the puzzle down, for captures.</summary>
     public static bool DebugHoldSolved { get; set; }
 
+    /// <summary>True while a puzzle is up.</summary>
+    public bool IsOpen => _open;
+
     /// <summary>True while the cards are put aside (Tab, or the pad's Y) to look at the examined prop.</summary>
     public bool Peeking { get; private set; }
 

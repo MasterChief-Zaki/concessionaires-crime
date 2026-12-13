@@ -1,0 +1,239 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Concessionaire.Core.Investigation;
+using Concessionaire.Game.Core;
+using Concessionaire.Game.Ui;
+using Godot;
+
+namespace Concessionaire.Game.Investigation;
+
+/// <summary>
+/// One-time coach cards for an offline case: a small buff card under a crimson tag, at the top of the screen, each
+/// shown once ever, at the moment it becomes useful. Examine, as the house opens; looking at the prop, as the first
+/// puzzle comes up; the evidence board, at the first evidence; witness questions, when evidence first opens a new
+/// question; Accuse, when the evidence first allows it. A card never takes input or focus, so it cannot block play or
+/// a test drive: it fades by itself, and the next one waits its turn. While a panel is up a card waits, hidden and
+/// with its clock stopped, so it never covers a panel's title; the one card about the puzzle shows only over the
+/// puzzle, without its tag, in the strip under the cards that the hint bar leaves free, and goes when the puzzle does. Which cards were seen is kept in <see cref="SeenPath"/>. Mirrors for Arabic.
+/// </summary>
+public partial class OfflineCoach : CanvasLayer
+{
+    public const string SeenPath = "user://coach.cfg";
+    public const string Examine = "ui.tut.examine";
+    public const string Look = "ui.tut.look";
+    public const string Board = "ui.tut.board";
+    public const string Questions = "ui.tut.questions";
+    public const string Accuse = "ui.tut.accuse";
+
+    private const string Section = "seen";
+    private const double ShowSeconds = 9;
+
+    private readonly Queue<string> _waiting = new();
+    private readonly ConfigFile _seen = new();
+    private InvestigationSession _session = null!;
+    private Func<int> _questionCount = null!;
+    private Func<bool> _panelOpen = null!;
+    private Func<bool> _puzzleOpen = null!;
+    private PanelContainer? _card;
+    private Tween? _tween;
+    private int _questions;
+    private bool _canAccuse;
+
+    /// <summary>The key of the card on screen, if any.</summary>
+    public string? Showing { get; private set; }
+
+    /// <summary>Every card shown in this run, in order (for test drives).</summary>
+    public List<string> Shown { get; } = [];
+
+    /// <summary>Every card shown or waiting its turn in this run (for test drives).</summary>
+    public IEnumerable<string> Offered => [.. Shown, .. _waiting];
+
+    public override void _Ready()
+    {
+        Layer = 15;
+
+        // A test drive is coached afresh each run, whatever an earlier run saw.
+        if (!(OS.IsDebugBuild() && System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--test-drive") >= 0))
+        {
+            _seen.Load(SeenPath);
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_card is null || _tween is null)
+        {
+            return;
+        }
+
+        // The puzzle's own card goes with the puzzle.
+        if (Showing == Look && !_puzzleOpen())
+        {
+            _tween.Kill();
+            _tween = null;
+            ShowNext();
+            return;
+        }
+
+        // Any other card waits under a panel, its clock stopped.
+        var hold = Showing != Look && _panelOpen();
+        if (hold && _card.Visible)
+        {
+            _card.Visible = false;
+            _tween.Pause();
+        }
+        else if (!hold && !_card.Visible)
+        {
+            _card.Visible = true;
+            _tween.Play();
+        }
+    }
+
+    /// <summary>
+    /// Watches <paramref name="session"/>; <paramref name="questionCount"/> counts the questions now on every
+    /// witness's and suspect's menu, so a rise after evidence means evidence opened a question;
+    /// <paramref name="panelOpen"/> says whether a panel or the pause card is up, <paramref name="puzzleOpen"/> whether
+    /// the puzzle is.
+    /// </summary>
+    public void Attach(InvestigationSession session, Func<int> questionCount, Func<bool> panelOpen, Func<bool> puzzleOpen)
+    {
+        _session = session;
+        _questionCount = questionCount;
+        _panelOpen = panelOpen;
+        _puzzleOpen = puzzleOpen;
+        _questions = questionCount();
+        _canAccuse = session.CanAccuse;
+        session.EvidenceFound += _ => Callable.From(AfterEvidence).CallDeferred();
+        GetTree().CreateTimer(1.5).Timeout += () => Offer(Examine);
+    }
+
+    /// <summary>A puzzle's cards came up over its prop.</summary>
+    public void PuzzleOpened() => Offer(Look);
+
+    /// <summary>Queues <paramref name="key"/> unless it was seen before.</summary>
+    public void Offer(string key)
+    {
+        if (!IsInsideTree() || (bool)_seen.GetValue(Section, key, false) || Showing == key || _waiting.Contains(key))
+        {
+            return;
+        }
+
+        _seen.SetValue(Section, key, true);
+        _seen.Save(SeenPath);
+        if (key == Look && Showing is { } held)
+        {
+            // The puzzle's card is wanted now, over the puzzle: the card on screen waits behind it.
+            var rest = _waiting.ToArray();
+            _waiting.Clear();
+            foreach (var next in rest.Prepend(held).Prepend(key))
+            {
+                _waiting.Enqueue(next);
+            }
+
+            Shown.Remove(held);
+            ShowNext();
+            return;
+        }
+
+        _waiting.Enqueue(key);
+        if (Showing is null)
+        {
+            ShowNext();
+        }
+    }
+
+    private void AfterEvidence()
+    {
+        if (!IsInsideTree())
+        {
+            return;
+        }
+
+        Offer(Board);
+        var questions = _questionCount();
+        if (questions > _questions)
+        {
+            Offer(Questions);
+        }
+
+        _questions = questions;
+        if (!_canAccuse && _session.CanAccuse && !_session.AccusationMade)
+        {
+            _canAccuse = true;
+            Offer(Accuse);
+        }
+    }
+
+    private void ShowNext()
+    {
+        _card?.QueueFree();
+        _card = null;
+        if (!_waiting.TryDequeue(out var key))
+        {
+            Showing = null;
+            return;
+        }
+
+        Showing = key;
+        Shown.Add(key);
+        GD.Print($"[coach] {key}");
+        var rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
+        var card = _card = new PanelContainer
+        {
+            Name = "CoachCard",
+            ThemeTypeVariation = "CardPanel",
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            FocusMode = Control.FocusModeEnum.None,
+            LayoutDirection = rtl ? Control.LayoutDirectionEnum.Rtl : Control.LayoutDirectionEnum.Ltr,
+            CustomMinimumSize = new Vector2(640, 0),
+        };
+        if (key == Look)
+        {
+            // Over the puzzle: low in the corner across from the hint bar (the left, or the right in Arabic).
+            card.AnchorLeft = card.AnchorRight = rtl ? 1f : 0f;
+            card.AnchorTop = card.AnchorBottom = 1f;
+            card.GrowHorizontal = rtl ? Control.GrowDirection.Begin : Control.GrowDirection.End;
+            card.GrowVertical = Control.GrowDirection.Begin;
+            card.OffsetLeft = card.OffsetRight = rtl ? -24f : 24f;
+            card.OffsetTop = card.OffsetBottom = -8f;
+        }
+        else
+        {
+            card.AnchorLeft = card.AnchorRight = 0.5f;
+            card.AnchorTop = card.AnchorBottom = 0f;
+            card.GrowHorizontal = Control.GrowDirection.Both;
+            card.GrowVertical = Control.GrowDirection.End;
+            card.OffsetTop = card.OffsetBottom = 40f;
+        }
+
+        var body = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        body.AddThemeConstantOverride("separation", 6);
+        card.AddChild(body);
+        if (key != Look)
+        {
+            var tag = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+            tag.AddChild(new BrushTag("ui.tut.title", "PanelHeader", 0.6f) { HugsText = true });
+            body.AddChild(tag);
+        }
+
+        var text = PanelKit.Text(key, translate: true);
+        text.CustomMinimumSize = new Vector2(600, 0);
+        PanelType.Reading(text);
+        body.AddChild(PanelKit.Indent(text));
+        body.AddChild(PanelKit.Spacer(key == Look ? 2 : 8));
+        AddChild(card);
+
+        _tween?.Kill();
+        card.Modulate = new Color(1, 1, 1, UiTheme.ReducedMotion ? 1 : 0);
+        _tween = card.CreateTween();
+        if (!UiTheme.ReducedMotion)
+        {
+            _tween.TweenProperty(card, "modulate:a", 1f, 0.25).SetTrans(Tween.TransitionType.Sine);
+        }
+
+        _tween.TweenInterval(ShowSeconds);
+        _tween.TweenProperty(card, "modulate:a", 0f, 0.4);
+        _tween.TweenCallback(Callable.From(ShowNext));
+    }
+}

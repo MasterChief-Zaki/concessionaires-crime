@@ -107,6 +107,9 @@ public partial class InvestigationScene : Node3D
 
     public PuzzlePanel PuzzlePanel => _puzzle;
 
+    /// <summary>The one-time coach cards of an offline case; null in the Campaign.</summary>
+    public OfflineCoach? Coach { get; private set; }
+
     public ConversationPanel ConversationPanel => _talk;
 
     public EvidenceBoard Board => _board;
@@ -198,6 +201,7 @@ public partial class InvestigationScene : Node3D
         AttachPanels();
         AttachActing();
         WireSaves();
+        AttachCoach();
         if (ResumedFrom is { } save)
         {
             _board.RestorePins(save.Pins);
@@ -795,6 +799,20 @@ public partial class InvestigationScene : Node3D
         _presenting = null;
         _presentToken++;
         _puzzle.Open(slotId, prop.Type);
+        Coach?.PuzzleOpened();
+    }
+
+    /// <summary>An offline case coaches the controls once, as each becomes useful; a Campaign case does not.</summary>
+    private void AttachCoach()
+    {
+        if (!Session!.IsOffline)
+        {
+            return;
+        }
+
+        Coach = new OfflineCoach { Name = "OfflineCoach" };
+        AddChild(Coach);
+        Coach.Attach(Session, () => _npcs.Keys.Sum(id => Session.MenuFor(id).Count), () => PanelOpen || _pause is not null, () => _puzzle.IsOpen);
     }
 
     /// <summary>
