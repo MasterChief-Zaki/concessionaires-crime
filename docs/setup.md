@@ -305,7 +305,7 @@ godot --path game -- --shot=menu.png --locale=fr --size=1920x1080
 
 The test drive is a test tool, not gameplay: nothing in the game moves or steers the player. Its walking routes are written for a particular hall layout, so it may report that the end card did not show when the level changes. Treat its result as a development aid, not a pass or fail gate.
 
-`tools/docs/capture-media.ps1` uses these to re-capture the screenshots and the clip in `docs/media/`; see [tools/build/README.md](../tools/build/README.md#documentation-media).
+To refresh the gameplay screenshots, GIF and three videos in `docs/media/`, follow the [documentation media instructions](../tools/build/README.md#documentation-media).
 
 The captures need a display. There is no supported headless play mode; the unit tests are the headless check.
 

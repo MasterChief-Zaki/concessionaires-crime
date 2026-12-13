@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-    Captures the screenshots and the gameplay clip used in README.md and docs/how-to-play.md.
+    Captures the gameplay screenshots and videos used in README.md and docs/how-to-play.md.
 
 .DESCRIPTION
-    Runs the game from source with the debug capture tools (ScreenshotRunner, the prologue and
-    investigation test drives, the demo reel driver and Godot's movie writer), then re-encodes the
+    Runs the game from source with the debug capture tools (ScreenshotRunner, the investigation
+    test drive, the demo reel driver and Godot's movie writer), then re-encodes the
     results into docs/media/:
 
       menu-en.jpg          the main menu in English
@@ -12,9 +12,12 @@
       tutorial-picker.jpg  the Tutorial's list of offline cases, over the dimmed menu
       loading-card.jpg     the loading card, held part way with --hold-loading
       prologue-hall.jpg    the prologue hall, Nadia's tray and an overheard line
+      prologue.mp4         25 s at a table in the grand hall (H.264, 1280x720)
       villa-room.jpg       a villa room, with the Examine prompt on a clue prop
       examine-closeup.jpg  the Examine close-up of that prop
       puzzle-card.jpg      the puzzle cards over the close-up
+      samir.jpg            Samir answering a question in the Tutorial
+      samir.mp4            23 s of the conversation (H.264, 1280x720)
       evidence-board.jpg   the evidence board, two puzzles into the Tutorial
       gameplay.mp4         26 s of the Tutorial investigation (H.264, 1280x720)
       gameplay.gif         an 8 s loop from the same take, for the top of the README
@@ -32,7 +35,7 @@
     Path to Godot_v4.7.2-stable_mono_win64.exe (or its _console.exe). Defaults to $env:GODOT.
 
 .PARAMETER Only
-    Capture only these, as a comma list: menu, picker, loading, prologue, investigation, board, clip. Default: all of them.
+    Capture only these, as a comma list: menu, picker, loading, prologue, investigation, conversation, board, clip. Default: all of them.
 
 .PARAMETER ClipStart
     Seconds into the demo take where the MP4 starts.
@@ -50,7 +53,7 @@
     Skip the headless asset import, for a project already imported (for example by a separate headless run).
 
 .PARAMETER ReuseTake
-    With clip: re-encode the last demo take in build/media-capture/ instead of recording a new one, to try another
+    With prologue, investigation, conversation or clip: re-encode the last take in build/media-capture/ instead of recording a new one, to try another
     cut. The defaults cut the walk to the first clue, the Examine close-up, the cards, typing and the first hint
     (MP4), and the walk, close-up and cards (GIF).
 
@@ -63,7 +66,7 @@
 [CmdletBinding()]
 param(
     [string]$Godot = $env:GODOT,
-    [string]$Only = 'menu,picker,loading,prologue,investigation,board,clip',
+    [string]$Only = 'menu,picker,loading,prologue,investigation,conversation,board,clip',
     [double]$ClipStart = 2,
     [double]$ClipLength = 26,
     [double]$GifStart = 4.5,
@@ -76,7 +79,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 # A comma list, so that it works with -File as well as from a PowerShell prompt.
-$Parts = @('menu', 'picker', 'loading', 'prologue', 'investigation', 'board', 'clip')
+$Parts = @('menu', 'picker', 'loading', 'prologue', 'investigation', 'conversation', 'board', 'clip')
 $Selected = @($Only -split '[,\s]+' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 foreach ($part in $Selected) {
     if ($Parts -notcontains $part) { Write-Host "CAPTURE FAILED: unknown part '$part' (use $($Parts -join ', '))." -ForegroundColor Red; exit 1 }
@@ -111,7 +114,7 @@ function Invoke-Godot([string[]]$EngineArgs, [string[]]$UserArgs = @(), [string]
     if ($UserArgs.Count -gt 0) { $all += @('--') + $UserArgs }
     $line = ($all | ForEach-Object { ConvertTo-Arg $_ }) -join ' '
     Write-Host "    godot $line" -ForegroundColor DarkGray
-    $process = Start-Process -FilePath $Godot -ArgumentList $line -PassThru -NoNewWindow `
+    $process = Start-Process -FilePath $Godot -ArgumentList $line -PassThru -WindowStyle Hidden `
         -RedirectStandardOutput $Log -RedirectStandardError "$Log.err"
     $null = $process.Handle # keeps the exit code readable after WaitForExit
     if (-not $process.WaitForExit($RunTimeoutSeconds * 1000)) {
@@ -161,6 +164,35 @@ function Publish-Still([string]$Png, [string]$Name) {
     Write-Host ("    {0}.jpg  {1:N0} KB" -f $Name, ((Get-Item -LiteralPath $jpg).Length / 1KB))
 }
 
+# Capture each segment once, even if the caller wants both stills and video.
+function Get-Take([string]$Segment, [string[]]$UserArgs, [int]$Frames = 0) {
+    $avi = Join-Path $Scratch "$Segment.avi"
+    if ($ReuseTake -and (Test-Path -LiteralPath $avi)) { return $avi }
+
+    Remove-Item -LiteralPath $avi -ErrorAction SilentlyContinue
+    $engine = @('--write-movie', $avi, '--fixed-fps', '30')
+    if ($Frames -gt 0) { $engine += @('--quit-after', "$Frames") }
+    $code = Invoke-Godot $engine (@("--demo=$Segment", '--locale=en_GB', "--size=$Size") + $UserArgs) (Join-Path $Scratch "$Segment.log")
+    if ($code -ne 0 -or -not (Test-Path -LiteralPath $avi)) { Stop-Capture "$Segment recording failed (exit $code)." }
+    return $avi
+}
+
+function Publish-Frame([string]$Source, [string]$Name, [double]$Time) {
+    $png = Join-Path $Scratch "$Name.png"
+    & ffmpeg -hide_banner -loglevel error -y -ss $Time -i $Source -frames:v 1 -abort_on empty_output $png
+    if ($LASTEXITCODE -ne 0) { Stop-Capture "ffmpeg could not extract $Name." }
+    Publish-Still $png $Name
+}
+
+function Publish-Clip([string]$Source, [string]$Name, [double]$Start, [double]$Length) {
+    $mp4 = Join-Path $Media "$Name.mp4"
+    & ffmpeg -hide_banner -loglevel error -y -ss $Start -t $Length -i $Source `
+        -vf 'scale=1280:720:flags=lanczos:out_range=tv,format=yuv420p' -c:v libx264 -preset slow -crf 24 -profile:v high `
+        -c:a aac -b:a 96k -movflags +faststart $mp4
+    if ($LASTEXITCODE -ne 0) { Stop-Capture "ffmpeg could not write $mp4." }
+    Write-Host ("    {0}.mp4  {1:N1} MB" -f $Name, ((Get-Item -LiteralPath $mp4).Length / 1MB))
+}
+
 if (-not $Godot -or -not (Test-Path -LiteralPath $Godot)) { Stop-Capture 'pass -Godot or set $env:GODOT to the Godot 4.7.2 .NET executable.' }
 if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { Stop-Capture 'ffmpeg is not on PATH.' }
 
@@ -199,17 +231,31 @@ if ($Selected -contains 'loading') {
 }
 
 if ($Selected -contains 'prologue') {
-    Write-Step 'Prologue hall'
-    $dir = Invoke-Drive 'prologue' @('--locale=en_GB', '--scene=res://scenes/prologue/prologue.tscn')
-    Publish-Still (Find-Shot $dir '_02_overhear_') 'prologue-hall'
+    Write-Step 'Prologue hall and conversation'
+    $group = Get-Take 'group' @('--scene=res://scenes/prologue/prologue.tscn')
+    # Start as Nadia reaches the table and keep the first stamp on the order card.
+    Publish-Clip $group 'prologue' 17.4 25
+    Publish-Frame $group 'prologue-hall' 23
 }
 
-if ($Selected -contains 'investigation') {
+$tutorial = @('--scene=res://scenes/investigation/investigation.tscn', '--tutorial')
+if ($Selected -contains 'investigation' -or $Selected -contains 'clip') {
     Write-Step 'Tutorial investigation'
-    $dir = Invoke-Drive 'investigation' @('--locale=en_GB', '--scene=res://scenes/investigation/investigation.tscn', '--tutorial')
-    Publish-Still (Find-Shot $dir '_prop_prompt\.png$') 'villa-room'
-    Publish-Still (Find-Shot $dir '^\d+_(?!prop_prompt).+_prop\.png$') 'examine-closeup'
-    Publish-Still (Find-Shot $dir '_open\.png$') 'puzzle-card'
+    # Only record through the last requested cut, with a little room for trimming.
+    $end = [Math]::Max(28.0, [Math]::Max($ClipStart + $ClipLength, $GifStart + $GifLength))
+    $avi = Get-Take 'investigate' $tutorial ([Math]::Ceiling(($end + 2) * 30))
+    if ($Selected -contains 'investigation') {
+        Publish-Frame $avi 'villa-room' 8.5
+        Publish-Frame $avi 'examine-closeup' 10
+        Publish-Frame $avi 'puzzle-card' 13
+    }
+}
+
+if ($Selected -contains 'conversation') {
+    Write-Step 'Tutorial conversation with Samir'
+    $answer = Get-Take 'answer' ($tutorial + @('--npc=samir'))
+    Publish-Clip $answer 'samir' 4 23
+    Publish-Frame $answer 'samir' 19.5
 }
 
 if ($Selected -contains 'board') {
@@ -220,21 +266,8 @@ if ($Selected -contains 'board') {
 }
 
 if ($Selected -contains 'clip') {
-    Write-Step 'Gameplay clip (demo reel, investigate segment)'
-    $avi = Join-Path $Scratch 'investigate.avi'
-    if (-not ($ReuseTake -and (Test-Path -LiteralPath $avi))) {
-        Remove-Item -LiteralPath $avi -ErrorAction SilentlyContinue
-        $code = Invoke-Godot @('--write-movie', $avi, '--fixed-fps', '30') `
-            @('--demo=investigate', '--scene=res://scenes/investigation/investigation.tscn', '--tutorial', '--locale=en_GB', "--size=$Size") `
-            (Join-Path $Scratch 'clip.log')
-        if (-not (Test-Path -LiteralPath $avi)) { Stop-Capture "no movie was written (exit $code)." }
-    }
-
-    $mp4 = Join-Path $Media 'gameplay.mp4'
-    & ffmpeg -hide_banner -loglevel error -y -ss $ClipStart -t $ClipLength -i $avi `
-        -vf 'scale=1280:720:flags=lanczos:out_range=tv,format=yuv420p' -c:v libx264 -preset slow -crf 24 -profile:v high `
-        -c:a aac -b:a 96k -movflags +faststart $mp4
-    if ($LASTEXITCODE -ne 0) { Stop-Capture 'ffmpeg could not write the MP4.' }
+    Write-Step 'Gameplay clip and loop'
+    Publish-Clip $avi 'gameplay' $ClipStart $ClipLength
 
     $gif = Join-Path $Media 'gameplay.gif'
     $palette = Join-Path $Scratch 'palette.png'
@@ -244,7 +277,6 @@ if ($Selected -contains 'clip') {
     & ffmpeg -hide_banner -loglevel error -y -ss $GifStart -t $GifLength -i $avi -i $palette `
         -lavfi "$filters [x]; [x][1:v] paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle" -loop 0 $gif
     if ($LASTEXITCODE -ne 0) { Stop-Capture 'ffmpeg could not write the GIF.' }
-    Write-Host ("    gameplay.mp4  {0:N1} MB" -f ((Get-Item -LiteralPath $mp4).Length / 1MB))
     Write-Host ("    gameplay.gif  {0:N1} MB" -f ((Get-Item -LiteralPath $gif).Length / 1MB))
 }
 

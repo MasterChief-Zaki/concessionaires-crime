@@ -2,18 +2,20 @@
 
 A first-person learning mystery for Godot 4 (.NET, C#). You type any topic you want to understand. A language model turns it into a murder investigation in an old villa in Zamalek, Cairo. You solve the case by explaining ideas from that topic in your own words. An AI evaluator judges what you mean, not how you phrase it, and every idea you grasp unlocks a piece of evidence. You question two suspects driven by a language model (Gamal and Samir) and three scripted witnesses (Nawal, Fouad and Yassin), then make one accusation and face the debrief. Each case picks one of the two suspects at random. The game opens with a prologue: you are Nadia, a waitress at a rainy New Year's Eve party at the villa.
 
-## Screenshots
+## Meet the cast
 
-[![The Tutorial: the investigator walks to a stack of books in the grand hall, examines it in close-up, and the puzzle cards slide in](docs/media/gameplay.gif)](docs/media/gameplay.mp4)
+![Gamal in a dark suit, Samir in green, Nawal in pearls, Fouad in round glasses and Yassin in a black bow tie](docs/media/cast.jpg)
 
-The clip above loops a few seconds of the Tutorial; [watch the longer clip (MP4, 26 s)](docs/media/gameplay.mp4).
+From left to right, **Gamal** and **Samir** are the suspects. **Nawal**, **Fouad** and **Yassin** are the witnesses.
 
-| | |
-| --- | --- |
-| ![The prologue: Nadia carries her tray through the lamp-lit grand hall among seated and standing party guests, one in a tarboosh, while the order card counts conversations overheard and a subtitle shows Gamal's line](docs/media/prologue-hall.jpg) | ![The investigation: the grand hall with Gamal and Samir Dawoud among the tables, an Examine prompt on a stack of books, and a one-time tip card on the controls](docs/media/villa-room.jpg) |
-| ![The Examine close-up: the stack of books framed alone on its table](docs/media/examine-closeup.jpg) | ![The main menu in Egyptian Arabic, laid out right to left, with the Arabic title](docs/media/menu-ar.jpg) |
+## Gameplay videos
 
-The villa floor plan is in [docs/level/villa_layout.md](docs/level/villa_layout.md).
+| [Overhear Gamal at the party](docs/media/prologue.mp4) | [Examine the first clue](docs/media/gameplay.mp4) | [Question Samir](docs/media/samir.mp4) |
+| :---: | :---: | :---: |
+| [<img src="docs/media/prologue-hall.jpg" width="320" alt="Nadia listens at a table near the grand staircase">](docs/media/prologue.mp4) | [<img src="docs/media/gameplay.gif" width="320" alt="The investigator examines a stack of books and finds a puzzle">](docs/media/gameplay.mp4) | [<img src="docs/media/samir.jpg" width="320" alt="Samir answers a question about the crash upstairs">](docs/media/samir.mp4) |
+| MP4 · 25 s | MP4 · 26 s | MP4 · 23 s |
+
+The investigation clips use the offline **Game Development** Tutorial. See the [illustrated guide](docs/how-to-play.md) for controls and the [villa floor plan](docs/level/villa_layout.md) for room locations.
 
 ## Status
 
@@ -90,6 +92,10 @@ Choose Campaign from the main menu, or Tutorial for the offline case. Walk with 
 ## Languages
 
 English, Egyptian Arabic and French. Change the language under Options in the main menu. The Arabic title is shown only in Egyptian Arabic. The French strapline and the Egyptian Arabic text are provisional, pending review by a translator.
+
+| English | Egyptian Arabic |
+| --- | --- |
+| ![Main menu in English, with the title and options on the left](docs/media/menu-en.jpg) | ![Main menu in Egyptian Arabic, with the Arabic title and options on the right](docs/media/menu-ar.jpg) |
 
 ## Project structure
 
