@@ -201,7 +201,7 @@ SINGLES = {
         src="nawal", name="ElegantLady", height=1.60,
         drop=["Nawal_Earring", "EarringSingle", "Nawal_Pearls", "Nawal_Cape"],
         face=dict(donors=[("nadia", 0.5), ("gamal", 0.15)], skin="nadia", tone=0),
-        colours={"Nawal_Gown": ("silk", "4A0F1C"), "Nawal_Shoes": (None, "1A0E10")},
+        colours={"Nawal_Gown": ("silk", "1B3A7A"), "Nawal_Shoes": (None, "1A0E10")},
         cut="waves", hair_tint="2A1E19", gloves="141112",
         pose=dict(stand=_STAND_A, seat=dict(_SEAT_W, lean=-1.0, head=(2.0, 0, 0))), acting=dict(amp=0.85, head=1.0, chin=2.0)),
     "confidante": dict(
