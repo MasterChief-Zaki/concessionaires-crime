@@ -88,6 +88,8 @@ Either ending ends with the debrief: the verdict, the truth, the evidence that p
 
 The Tutorial entry opens a list of offline cases. Today it holds one, "Game Development". An offline case is a full case, with the same six puzzles, evidence and accusation as the Campaign, but it needs no model, no API key and no network, so it is the quickest way to learn the controls and the shape of a case. It skips the topic screen. It plays the prologue, then the offline case, with the same investigation, board, accusation and debrief. Everything in it is written in advance: the evaluator checks your answers against prepared content, and the suspects answer from a menu of questions instead of free talk.
 
+![The Tutorial picker over the dimmed main menu: a buff card titled "Tutorial" explains that each case plays offline and keeps its own save, and lists the "Game Development" case with its blurb, above a Back button](media/tutorial-picker.jpg)
+
 - **Either suspect may be the killer.** Each new run picks Gamal or Samir at random, and the evidence, the suspects' answers and the accusation all follow that choice. Playing again may give you the other one.
 - **Each case keeps its own save.** Choose a case in the list. With no save it starts at once; with one, its card offers Continue and New case. Back on that card returns to the list.
 - **The accusation waits for the evidence.** Accuse opens only once you have explained away the false lead and found at least two pieces that point at the same suspect. Before that, the board says what is missing, and nothing is used up. In the accusation, only evidence you have found counts toward your explanation.

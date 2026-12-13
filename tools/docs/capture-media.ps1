@@ -9,6 +9,7 @@
 
       menu-en.jpg          the main menu in English
       menu-ar.jpg          the main menu in Egyptian Arabic (right to left)
+      tutorial-picker.jpg  the Tutorial's list of offline cases, over the dimmed menu
       loading-card.jpg     the loading card, held part way with --hold-loading
       prologue-hall.jpg    the prologue hall, Nadia's tray and an overheard line
       villa-room.jpg       a villa room, with the Examine prompt on a clue prop
@@ -31,7 +32,7 @@
     Path to Godot_v4.7.2-stable_mono_win64.exe (or its _console.exe). Defaults to $env:GODOT.
 
 .PARAMETER Only
-    Capture only these, as a comma list: menu, loading, prologue, investigation, board, clip. Default: all of them.
+    Capture only these, as a comma list: menu, picker, loading, prologue, investigation, board, clip. Default: all of them.
 
 .PARAMETER ClipStart
     Seconds into the demo take where the MP4 starts.
@@ -62,7 +63,7 @@
 [CmdletBinding()]
 param(
     [string]$Godot = $env:GODOT,
-    [string]$Only = 'menu,loading,prologue,investigation,board,clip',
+    [string]$Only = 'menu,picker,loading,prologue,investigation,board,clip',
     [double]$ClipStart = 2,
     [double]$ClipLength = 26,
     [double]$GifStart = 4.5,
@@ -75,7 +76,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 # A comma list, so that it works with -File as well as from a PowerShell prompt.
-$Parts = @('menu', 'loading', 'prologue', 'investigation', 'board', 'clip')
+$Parts = @('menu', 'picker', 'loading', 'prologue', 'investigation', 'board', 'clip')
 $Selected = @($Only -split '[,\s]+' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 foreach ($part in $Selected) {
     if ($Parts -notcontains $part) { Write-Host "CAPTURE FAILED: unknown part '$part' (use $($Parts -join ', '))." -ForegroundColor Red; exit 1 }
@@ -185,10 +186,16 @@ if ($Selected -contains 'menu') {
     Publish-Still (Save-Still 'menu-ar' @('--locale=ar_EG', '--delay=9')) 'menu-ar'
 }
 
+if ($Selected -contains 'picker') {
+    Write-Step 'Tutorial picker'
+    # Tutorial from the menu opens the list of offline cases.
+    Publish-Still (Save-Still 'tutorial-picker' @('--locale=en_GB', '--delay=7', '--keys=down,accept', '--settle=2')) 'tutorial-picker'
+}
+
 if ($Selected -contains 'loading') {
     Write-Step 'Loading card'
-    # Tutorial from the menu, then the card held part way through loading the prologue.
-    Publish-Still (Save-Still 'loading-card' @('--locale=en_GB', '--delay=7', '--keys=down,accept', '--hold-loading=0.6', '--settle=3')) 'loading-card'
+    # Tutorial from the menu, the first case from the picker, then the card held part way through loading.
+    Publish-Still (Save-Still 'loading-card' @('--locale=en_GB', '--delay=7', '--keys=down,accept,accept', '--hold-loading=0.6', '--settle=3')) 'loading-card'
 }
 
 if ($Selected -contains 'prologue') {
