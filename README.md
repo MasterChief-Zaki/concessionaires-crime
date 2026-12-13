@@ -31,7 +31,7 @@ This is a prototype. The game plays from the main menu to the debrief on the cur
 | Investigation: puzzle props with an Examine close-up, question menus, free talk with two suspects, evidence board, accusation, debrief | Built |
 | Pause card (Esc) and controller support | Built |
 | Autosave, and Continue from Campaign or Tutorial | Built |
-| Offline Tutorial case, "Game Development" | Built |
+| Offline Tutorial cases, "Game Development" and "Simple Machines" | Built |
 | Packaged Windows build | [Pre-release v0.2.0-prototype](https://github.com/MasterChief-Zaki/concessionaires-crime/releases/tag/v0.2.0-prototype), with the whole game except OpenRouter sign-in, including the offline Tutorial. A newer release will follow. |
 | Linux build (x86_64) | Experimental. The export preset and `tools/build/build-linux.ps1` are in place, and it is tested in a Linux container; the first packaged Linux release will be v0.4.0. See [docs/setup.md](docs/setup.md). |
 
@@ -55,7 +55,7 @@ Not built yet:
 - One accusation with a typed explanation, then a debrief that recaps the topic.
 - Connect with OpenRouter, or paste a key, and Campaign starts with a built-in budget model (about $0.13 a case, an estimate). Any other OpenAI-compatible endpoint, hosted or local (Ollama), works through `llm.json`. Campaign needs a model; the Tutorial does not.
 - English (`en_GB`), Egyptian Arabic (`ar_EG`, right to left, Eastern Arabic numerals) and French (`fr`), switchable in game.
-- An offline Tutorial case on "Game Development" that needs no model, no API key and no network.
+- Offline Tutorial cases on "Game Development" and "Simple Machines" that need no model, no API key and no network.
 - Keyboard and mouse, or a gamepad.
 - Windows, and Linux (x86_64) as an experimental build; the first packaged Linux release will be v0.4.0.
 
