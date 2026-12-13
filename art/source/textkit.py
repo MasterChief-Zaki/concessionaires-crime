@@ -127,17 +127,31 @@ def _runs(text: str) -> tuple[bool, list[tuple[str, bool]]]:
     """(paragraph is right to left, [(run text, run is right to left)] in logical order).
     A right-to-left line keeps numbers and Latin words left to right, with the punctuation
     between their characters (10:41, 2 : 1, M.)."""
-    rtl = any(_is_arabic(c) for c in text)
-    if not rtl:
+    first = next((k for k in map(_kind, text) if k in ("R", "L")), "L")
+    if not any(_is_arabic(c) for c in text):
         return False, [(text, False)]
     kinds = [_kind(c) for c in text]
+    if first == "L":  # a left-to-right line with Arabic in it: only the Arabic stretches run right to left
+        for i, k in enumerate(kinds):
+            if k == "-":
+                prev = next((kinds[j] for j in range(i - 1, -1, -1) if kinds[j] != "-"), None)
+                nxt = next((kinds[j] for j in range(i + 1, len(text)) if kinds[j] != "-"), None)
+                kinds[i] = "R" if prev == "R" and nxt == "R" else "L"
+        runs: list[tuple[str, bool]] = []
+        for ch, k in zip(text, kinds):
+            r = k == "R"
+            if runs and runs[-1][1] == r:
+                runs[-1] = (runs[-1][0] + ch, r)
+            else:
+                runs.append((ch, r))
+        return False, runs
     for i, k in enumerate(kinds):  # neutrals inside a number or a Latin word join it
         if k == "-":
             prev = next((kinds[j] for j in range(i - 1, -1, -1) if kinds[j] != "-" or text[j] != " "), None)
             nxt = next((kinds[j] for j in range(i + 1, len(text)) if kinds[j] != "-" or text[j] != " "), None)
             if text[i] != " " and prev in ("N", "L") and nxt in ("N", "L"):
                 kinds[i] = "N"
-    runs: list[tuple[str, bool]] = []
+    runs = []
     cur, cur_rtl = "", True
     for ch, k in zip(text, kinds):
         r = k not in ("N", "L")
