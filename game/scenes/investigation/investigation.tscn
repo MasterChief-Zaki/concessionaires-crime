@@ -82,3 +82,8 @@ transform = Transform3D(-0.3032, 0.1745, -0.9368, 0.0000, 0.9831, 0.1831, 0.9529
 
 [node name="DebugView_yassin" type="Marker3D" parent="Markers/DebugViews"]
 transform = Transform3D(-0.0294, -0.0965, 0.9949, 0.0000, 0.9953, 0.0966, -0.9996, 0.0028, -0.0293, -9.6000, 5.4500, -8.9000)
+
+[node name="SceneEvidence" type="Node3D" parent="Markers"]
+
+[node name="marker_scene_earring" type="Marker3D" parent="Markers/SceneEvidence"]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 1.0000, -8.6200, 5.4500, -10.2300)

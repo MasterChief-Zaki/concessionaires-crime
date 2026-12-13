@@ -67,6 +67,7 @@ public partial class ExamineCloseUp : Node3D
 
     private readonly List<(GeometryInstance3D Node, uint Layers)> _hidden = [];
     private Camera3D _camera = null!;
+    private float _minDistance = CloseUpFraming.MinDistance;
     private OmniLight3D _fill = null!;
     private Light3D? _key;
     private Camera3D? _eyes;
@@ -124,9 +125,12 @@ public partial class ExamineCloseUp : Node3D
 
     /// <summary>
     /// Takes the view from <paramref name="eyes"/> and eases it to a close-up of <paramref name="prop"/>.
-    /// <paramref name="exclude"/> are the bodies the wall check looks past (the prop's, the walker's).
+    /// <paramref name="exclude"/> are the bodies the wall check looks past (the prop's, the walker's). An object picked up
+    /// to examine is <paramref name="turnable"/>: it is framed by the sphere it sweeps as it turns, so it stays in view
+    /// however it is turned, and may come as near as <paramref name="minDistance"/>.
     /// </summary>
-    public void Frame(Camera3D eyes, Node3D prop, Godot.Collections.Array<Rid> exclude)
+    public void Frame(
+        Camera3D eyes, Node3D prop, Godot.Collections.Array<Rid> exclude, bool turnable = false, float minDistance = CloseUpFraming.MinDistance)
     {
         ArgumentNullException.ThrowIfNull(eyes);
         ArgumentNullException.ThrowIfNull(prop);
@@ -136,10 +140,22 @@ public partial class ExamineCloseUp : Node3D
         Arrived = false;
 
         RestoreWorld();
-        var shown = prop is PuzzleProp { Model: { } model } ? model : prop;
+        var shown = prop switch
+        {
+            PuzzleProp { Model: { } model } => model,
+            InspectableProp { Model: { } model } => model,
+            _ => prop,
+        };
         FramedCorners = Corners(shown);
         var points = Silhouette(shown);
+        if (turnable)
+        {
+            points = Sphere(points);
+            FramedCorners = points;
+        }
+
         FramedPoints = points;
+        _minDistance = minDistance;
         var viewport = GetViewport().GetVisibleRect().Size;
         var aspect = viewport.X / Mathf.Max(viewport.Y, 1f);
         var (target, fov) = BestView(eyes.GlobalPosition, points, aspect, exclude);
@@ -198,6 +214,38 @@ public partial class ExamineCloseUp : Node3D
     private static Vector3 FromNumerics(System.Numerics.Vector3 v) => new(v.X, v.Y, v.Z);
 
     private static Vector3 Centre(List<Vector3> points) => points.Aggregate(Vector3.Zero, (sum, c) => sum + c) / points.Count;
+
+    /// <summary>Points on the sphere round <paramref name="points"/>' bounds: what an object sweeps as it is turned about its middle.</summary>
+    private static List<Vector3> Sphere(List<Vector3> points)
+    {
+        var box = new Aabb(points[0], Vector3.Zero);
+        foreach (var point in points)
+        {
+            box = box.Expand(point);
+        }
+
+        var centre = box.GetCenter();
+        var radius = Mathf.Max(points.Max(p => p.DistanceTo(centre)), 0.005f);
+        var sphere = new List<Vector3>();
+        for (var i = 0; i < 6; i++)
+        {
+            var axis = new Vector3(i % 3 == 0 ? 1 : 0, i % 3 == 1 ? 1 : 0, i % 3 == 2 ? 1 : 0) * (i < 3 ? 1 : -1);
+            sphere.Add(centre + (axis * radius));
+        }
+
+        foreach (var x in new[] { -1f, 1f })
+        {
+            foreach (var y in new[] { -1f, 1f })
+            {
+                foreach (var z in new[] { -1f, 1f })
+                {
+                    sphere.Add(centre + (new Vector3(x, y, z).Normalized() * radius));
+                }
+            }
+        }
+
+        return sphere;
+    }
 
     /// <summary>
     /// Points on every visible mesh under <paramref name="root"/>, in the world: the corners of its triangles, thinned
@@ -363,7 +411,7 @@ public partial class ExamineCloseUp : Node3D
             foreach (var pitch in Pitches)
             {
                 var forward = CloseUpFraming.ViewDirection(ToNumerics(around), ToNumerics(centre), pitch);
-                var (shot, fov) = Within(points, forward, aspect, screen, centre, limit);
+                var (shot, fov) = Within(points, forward, aspect, screen, centre, limit, _minDistance);
                 var wanted = FromNumerics(shot.Position);
                 var basis = Basis.LookingAt(FromNumerics(shot.Forward), Vector3.Up);
                 var clear = Clearance(centre, wanted, exclude);
@@ -375,7 +423,7 @@ public partial class ExamineCloseUp : Node3D
                 if (clear > bestClear)
                 {
                     bestClear = clear;
-                    var reach = Mathf.Max((centre.DistanceTo(wanted) * clear) - WallGap, CloseUpFraming.MinDistance);
+                    var reach = Mathf.Max((centre.DistanceTo(wanted) * clear) - WallGap, _minDistance);
                     best = (new Transform3D(basis, centre + ((wanted - centre).Normalized() * reach)), fov);
                 }
             }
@@ -387,12 +435,12 @@ public partial class ExamineCloseUp : Node3D
 
     /// <summary>The framing along <paramref name="forward"/> at the narrowest field of view that keeps the camera within <paramref name="limit"/> of the prop.</summary>
     private static (CloseUpShot Shot, float Fov) Within(
-        List<System.Numerics.Vector3> points, System.Numerics.Vector3 forward, float aspect, ScreenRect screen, Vector3 centre, float limit)
+        List<System.Numerics.Vector3> points, System.Numerics.Vector3 forward, float aspect, ScreenRect screen, Vector3 centre, float limit, float minDistance)
     {
         var fov = CloseUpFov;
         while (true)
         {
-            var shot = CloseUpFraming.Fit(points, forward, fov, aspect, screen, Margin, Fill);
+            var shot = CloseUpFraming.Fit(points, forward, fov, aspect, screen, Margin, Fill, minDistance);
             if (fov >= WidestFov || FromNumerics(shot.Position).DistanceTo(centre) <= limit)
             {
                 return (shot, fov);

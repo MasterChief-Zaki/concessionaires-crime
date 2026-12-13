@@ -366,9 +366,16 @@ public partial class EvidenceBoard : Control
         return box;
     }
 
-    /// <summary>"Puzzle 2, library": the puzzle's number in the player's digits, and its room.</summary>
+    /// <summary>"Puzzle 2, library": the puzzle's number in the player's digits, and its room; for scene evidence, where it lay.</summary>
     private string SlotName(BoardCard card)
     {
+        if (card.Entry.IsScene)
+        {
+            // "Found at the scene, office": no puzzle, only where it lay.
+            var where = card.RoomId.Length > 0 ? Tr("ui.room." + card.RoomId) : string.Empty;
+            return PanelKit.Format(this, "ui.board.scene", where).TrimEnd(' ', ',', '،');
+        }
+
         var number = NumberFormat.Integer(card.SlotNumber, SettingsService.Instance.CurrentLocale);
         var room = card.RoomId.Length > 0 ? Tr("ui.room." + card.RoomId) : string.Empty;
         return PanelKit.Format(this, "ui.board.slot", number, room);

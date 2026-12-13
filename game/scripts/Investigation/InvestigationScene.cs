@@ -52,6 +52,7 @@ public partial class InvestigationScene : Node3D
     public const string ScenePath = "res://scenes/investigation/investigation.tscn";
     public const string AgentsFolder = "res://content/investigation/agents/";
     public const string MenuScene = "res://scenes/main_menu.tscn";
+    public const string InspectablesPath = "res://content/investigation/inspectables.json";
 
     /// <summary>A verdict, its feedback and a hint fit easily; an agent's turn budget may not.</summary>
     private const int JudgeTokens = 1024;
@@ -61,6 +62,7 @@ public partial class InvestigationScene : Node3D
 
     private readonly ManualClock _clock = new();
     private readonly Dictionary<string, PuzzleProp> _props = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, InspectableProp> _inspectables = new(StringComparer.Ordinal);
     private readonly Dictionary<string, CaseNpc> _npcs = new(StringComparer.Ordinal);
     private CanvasLayer _hud = null!;
     private ModelNoticeBanner _notice = null!;
@@ -75,6 +77,7 @@ public partial class InvestigationScene : Node3D
     private ConversationPanel _talk = null!;
     private EvidenceBoard _board = null!;
     private AccusationPanel _accuse = null!;
+    private InspectionView _inspect = null!;
     private Control _boardHint = null!;
     private CaseTemplate? _template;
     private PauseCard? _pause;
@@ -116,9 +119,16 @@ public partial class InvestigationScene : Node3D
 
     public AccusationPanel AccusationPanel => _accuse;
 
+    /// <summary>Examining a piece of scene evidence in the close-up.</summary>
+    public InspectionView Inspection => _inspect;
+
+    /// <summary>The objects lying in the house to examine for scene evidence in this run, by inspectable id.</summary>
+    public IReadOnlyDictionary<string, InspectableProp> Inspectables => _inspectables;
+
     /// <summary>Whether a panel is up (or the close-up is still handing the view back), with the walker paused under it.</summary>
     public bool PanelOpen =>
-        _puzzle.OpenSlot is not null || _talk.OpenNpc is not null || _board.IsOpen || _accuse.IsOpen || CloseUp is { Active: true };
+        _puzzle.OpenSlot is not null || _talk.OpenNpc is not null || _board.IsOpen || _accuse.IsOpen || _inspect.IsOpen
+        || CloseUp is { Active: true };
 
     /// <summary>The pause card, while it is up.</summary>
     public PauseCard? Pause => _pause;
@@ -197,6 +207,7 @@ public partial class InvestigationScene : Node3D
         _template = template;
         SpawnPlayer();
         PlaceProps(template);
+        PlaceInspectables(template);
         PlaceNpcs(template, cases);
         AttachPanels();
         AttachActing();
@@ -569,6 +580,73 @@ public partial class InvestigationScene : Node3D
         }
     }
 
+    /// <summary>
+    /// The objects of <see cref="InspectablesPath"/> whose scene evidence lies in the house this run, each on its marker.
+    /// Content that does not hold together is logged, and nothing of it is placed.
+    /// </summary>
+    private void PlaceInspectables(CaseTemplate template)
+    {
+        IReadOnlyList<Inspectable> objects;
+        try
+        {
+            objects = InspectableContent.Parse(ReadText(InspectablesPath));
+        }
+        catch (Exception exception) when (exception is IOException or FormatException or ArgumentException)
+        {
+            GD.PushError($"[investigation] the inspectables could not be read: {exception.Message}");
+            return;
+        }
+
+        var problems = InspectableContent.Validate(objects, template);
+        foreach (var problem in problems)
+        {
+            GD.PushError($"[investigation] inspectables: {problem}");
+        }
+
+        if (problems.Count > 0)
+        {
+            return;
+        }
+
+        var parent = new Node3D { Name = "SceneEvidence" };
+        AddChild(parent);
+        var lying = Session!.SceneEvidence.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var definition in objects.Where(o => lying.Contains(o.Evidence)))
+        {
+            if (Marker<Marker3D>(definition.Marker) is not { } marker)
+            {
+                GD.PushError($"[investigation] no marker '{definition.Marker}' for {definition.Id}.");
+                continue;
+            }
+
+            var prop = new InspectableProp(definition);
+            parent.AddChild(prop);
+            prop.GlobalPosition = marker.GlobalPosition;
+            prop.Rotation = new Vector3(0, Heading(marker), 0);
+            prop.Activated += _ => OpenInspection(definition.Id);
+            _inspectables.Add(definition.Id, prop);
+        }
+    }
+
+    /// <summary>
+    /// Picks up a piece of scene evidence to examine, as E on it does: the close-up frames it, near and with room to
+    /// turn, and it can be worked once the camera is there.
+    /// </summary>
+    public void OpenInspection(string inspectableId)
+    {
+        if (Session is not { } session || PanelOpen || !_inspectables.TryGetValue(inspectableId, out var prop))
+        {
+            return;
+        }
+
+        GD.Print($"[investigation] examined {inspectableId}");
+        SetPanelOpen(true);
+        var exclude = prop.OwnBodies();
+        exclude.Add(Player.GetRid());
+        CloseUp.Frame(Player.Camera, prop, exclude, turnable: true, minDistance: InspectionView.NearestFraming);
+        _inspect.Open(prop, session, CloseUp);
+    }
+
     private void PlaceNpcs(CaseTemplate template, CaseGenerationService cases)
     {
         var parent = new Node3D { Name = "People" };
@@ -611,8 +689,11 @@ public partial class InvestigationScene : Node3D
         hud.AddChild(_board);
         _accuse = GD.Load<PackedScene>(AccusationPanel.ScenePath).Instantiate<AccusationPanel>();
         hud.AddChild(_accuse);
+        _inspect = new InspectionView();
+        hud.AddChild(_inspect);
         // The walk comes back only once the close-up has eased back to the investigator's eyes.
         _puzzle.Closed += () => CloseUp.Release(() => SetPanelOpen(false));
+        _inspect.Closed += () => CloseUp.Release(() => SetPanelOpen(false));
         _talk.Closed += () => SetPanelOpen(false);
         _board.Closed += () => SetPanelOpen(false);
         _board.AccuseRequested += OpenAccusation;
@@ -911,6 +992,7 @@ public partial class InvestigationScene : Node3D
         };
         _talk.Closed += () => SaveSoon("conversation");
         _board.Closed += () => SaveSoon("board");
+        _inspect.DetailFound += _ => SaveSoon("detail");
         SaveService.Instance.Saved += ShowSavedTag;
         SettingsService.Instance.Changed += OnSettingsChanged;
     }
