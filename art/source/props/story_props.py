@@ -322,29 +322,30 @@ def ev_tura_report() -> list:
 
 # ------------------------------------------------------------------ gamal-6: the footman's slate
 def _slate(mat: str) -> list:
-    """A pine-framed slate on a small easel at the foot of the stair. Slate is the writing face."""
+    """A pine-framed slate hung by a cord from a brass hook on the south face of the stair's west newel,
+    out of the way of the stair (wall prop: the newel's face is y = 0, the slate's front faces -Y), with
+    its chalk on a string. Slate is the writing face."""
     sw, sh = SHEETS["slate"][0], SHEETS["slate"][1]
-    lean = R(-12, "X")
-    zc = 0.82
+    zc, yc = 0.74, -0.011
+    tilt = T(0, yc, zc) @ R(-4, "X")  # hangs a little away from the post at the bottom
     fr = K.Part("Frame")
     for x0, x1, y0, y1 in ((-sw / 2 - 0.025, sw / 2 + 0.025, -sh / 2 - 0.025, -sh / 2),
                            (-sw / 2 - 0.025, sw / 2 + 0.025, sh / 2, sh / 2 + 0.025),
                            (-sw / 2 - 0.025, -sw / 2, -sh / 2, sh / 2), (sw / 2, sw / 2 + 0.025, -sh / 2, sh / 2)):
         fr.add(K.box((x1 - x0, 0.018, y1 - y0), ((x0 + x1) / 2, 0, (y0 + y1) / 2), bevel=0.003), "M_WoodBeech",
-               T(0, 0, zc) @ lean)
-    # The easel: two front legs, a back leg and the ledge the slate rests on.
-    top = T(0, 0, zc) @ lean @ V((0, 0.012, sh / 2 + 0.03))
-    for x in (-0.16, 0.16):
-        fr.add(K.tube([V((x * 1.25, -0.09, 0.0)), V((x * 0.6, top.y, top.z))], 0.012, 8), "M_WoodBeech")
-    fr.add(K.tube([V((0, 0.32, 0.0)), V((0, top.y + 0.01, top.z - 0.02))], 0.012, 8), "M_WoodBeech")
-    ledge = T(0, 0, zc) @ lean @ V((0, -0.02, -sh / 2 - 0.035))
-    fr.add(K.box((sw + 0.12, 0.05, 0.016), tuple(ledge), bevel=0.003), "M_WoodBeech")
-    fr.add(K.tube([ledge + V((-0.06, -0.01, 0.012)), ledge + V((0.0, -0.015, 0.012))], 0.005, 8), "M_Chalk")
+               tilt)
+    hook = V((0.0, -0.012, zc + sh / 2 + 0.13))
+    fr.add(K.tube([V((0, 0.0, hook.z)), hook, hook + V((0, -0.004, 0.012))], 0.003, 6), "M_Brass")
+    corners = [tilt @ V((x, 0.0, sh / 2 + 0.02)) for x in (-sw / 2 + 0.03, sw / 2 - 0.03)]
+    fr.add(K.tube([corners[0], hook + V((0, 0, 0.004)), corners[1]], 0.0018, 5), "M_Cord")
+    lo = tilt @ V((sw / 2 + 0.01, -0.01, -sh / 2 - 0.02))
+    fr.add(K.tube([lo, lo + V((0.01, -0.004, -0.09))], 0.0012, 4), "M_Cord")
+    fr.add(K.tube([lo + V((0.01, -0.004, -0.09)), lo + V((0.012, -0.005, -0.14))], 0.005, 8), "M_Chalk")
     face = K.quad([(-sw / 2, -0.0095, -sh / 2), (sw / 2, -0.0095, -sh / 2), (sw / 2, -0.0095, sh / 2),
                    (-sw / 2, -0.0095, sh / 2)])
     sl = K.Part("Slate")
-    sl.add(face, mat, T(0, 0, zc) @ lean)
-    sl.add(K.box((sw, 0.016, sh), (0, 0.0, 0)), "M_Bakelite", T(0, 0, zc) @ lean)
+    sl.add(face, mat, tilt)
+    sl.add(K.box((sw, 0.016, sh), (0, 0.0, 0)), "M_Bakelite", tilt)
     return [fr.finish(30), sl.finish(10)]
 
 
