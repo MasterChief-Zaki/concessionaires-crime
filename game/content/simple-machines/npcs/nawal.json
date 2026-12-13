@@ -1,0 +1,13 @@
+{
+  "npc": "nawal",
+  "questions": [
+    { "id": "sm.q.nawal.earring", "answers": [ { "answer": "sm.a.nawal.earring" } ] },
+    { "id": "sm.q.nawal.crash", "answers": [ { "answer": "sm.a.nawal.crash" } ] },
+    { "id": "sm.q.nawal.found", "answers": [ { "answer": "sm.a.nawal.found" } ] },
+    {
+      "id": "sm.q.nawal.samir",
+      "showIf": { "any": [ { "clue": "c.evidence.samir-6" }, { "clue": "c.evidence.gamal-1" } ] },
+      "answers": [ { "answer": "sm.a.nawal.samir" } ]
+    }
+  ]
+}

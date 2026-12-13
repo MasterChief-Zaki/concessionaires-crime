@@ -1,0 +1,54 @@
+{
+  "npc": "samir",
+  "questions": [
+    {
+      "id": "sm.q.samir.night",
+      "answers": [
+        { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.samir-6" } ] }, "answer": "sm.a.samir.night.cracked" },
+        { "answer": "sm.a.samir.night" }
+      ]
+    },
+    {
+      "id": "sm.q.samir.case",
+      "showIf": { "clue": "c.evidence.samir-2" },
+      "answers": [
+        { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.samir-2" } ] }, "answer": "sm.a.samir.case.cracked" },
+        { "answer": "sm.a.samir.case" }
+      ]
+    },
+    {
+      "id": "sm.q.samir.debt",
+      "showIf": { "clue": "c.evidence.gamal-1" },
+      "answers": [ { "answer": "sm.a.samir.debt" } ]
+    },
+    {
+      "id": "sm.q.samir.hinge",
+      "showIf": { "clue": "c.evidence.samir-3" },
+      "answers": [
+        { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.samir-3" } ] }, "answer": "sm.a.samir.hinge.cracked" },
+        { "answer": "sm.a.samir.hinge" }
+      ]
+    },
+    {
+      "id": "sm.q.samir.ledger",
+      "showIf": { "clue": "c.evidence.samir-5" },
+      "answers": [
+        { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.samir-5" } ] }, "answer": "sm.a.samir.ledger.cracked" },
+        { "answer": "sm.a.samir.ledger" }
+      ]
+    },
+    {
+      "id": "sm.q.samir.stair",
+      "showIf": { "clue": "c.evidence.samir-6" },
+      "answers": [
+        { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.samir-6" } ] }, "answer": "sm.a.samir.stair.cracked" },
+        { "answer": "sm.a.samir.stair" }
+      ]
+    },
+    {
+      "id": "sm.q.samir.cheque",
+      "showIf": { "clue": "c.evidence.gamal-4" },
+      "answers": [ { "answer": "sm.a.samir.cheque" } ]
+    }
+  ]
+}

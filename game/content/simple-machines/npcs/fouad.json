@@ -1,0 +1,16 @@
+{
+  "npc": "fouad",
+  "questions": [
+    { "id": "sm.q.fouad.invited", "answers": [ { "answer": "sm.a.fouad.invited" } ] },
+    {
+      "id": "sm.q.fouad.almonds",
+      "showIf": { "any": [ { "clue": "c.evidence.samir-3" }, { "clue": "c.evidence.gamal-3" } ] },
+      "answers": [ { "answer": "sm.a.fouad.almonds" } ]
+    },
+    {
+      "id": "sm.q.fouad.silence",
+      "showIf": { "clue": "c.evidence.samir-5" },
+      "answers": [ { "answer": "sm.a.fouad.silence" } ]
+    }
+  ]
+}
