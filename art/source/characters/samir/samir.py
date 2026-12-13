@@ -1,5 +1,5 @@
-"""Samir (placeholder name), agentic NPC: the society's jester. 34, wiry, loose-limbed. A deep
-crimson velvet shawl-collar dinner jacket worn open over a gold-on-black brocade waistcoat, a
+"""Samir (placeholder name), agentic NPC: the society's jester. 34, wiry, loose-limbed. A
+bottle-green velvet shawl-collar dinner jacket worn open over a gold-on-black brocade waistcoat, a
 black bow tie, a gold silk puff, rings on several fingers, a silver cigarette case in hand.
 Wavy black hair swept back with lift, a pencil moustache, a smile that does not quite rest.
 Built by ../common/build_npc.py; see the design sheet for the reasoning."""
@@ -86,7 +86,7 @@ HAIR = dict(
 
 OUTFIT = dict(
     kind="suit",
-    jacket=dict(col="3E0A0E", cloth="velvet", rough=0.95, lapel="shawl", facing_kind="satin", facing_col="0F0D0F",
+    jacket=dict(col="0D5A38", cloth="velvet", rough=0.95, lapel="shawl", facing_kind="satin", facing_col="0F0D0F",
                 facing_rough=0.22, buttons=0, open=0.045, hem=0.445, button=0.57, ease=0.012, pads=0.006,
                 lapel_w=0.07, v_top=0.085, cutaway=0.06, flaps=False),
     trousers=dict(col="111013", cloth="wool", stripe=True, hem_r=0.068, thigh_r=0.082),
