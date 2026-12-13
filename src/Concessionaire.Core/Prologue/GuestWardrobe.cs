@@ -23,7 +23,7 @@ public enum GuestHeadwear
     /// <summary>A woman's wound silk turban, her hair gathered beneath it.</summary>
     Turban,
 
-    /// <summary>A woman's small pillbox hat pinned on her hair.</summary>
+    /// <summary>A woman's small evening hat pinned on her hair: a pillbox or a brimmed tilt hat, by her cut.</summary>
     Hat,
 }
 
@@ -51,7 +51,8 @@ public enum GuestWrap
 /// <param name="SecondFace">Another face blended in (never <paramref name="Face"/>).</param>
 /// <param name="Blend">How much of <paramref name="SecondFace"/>, 0.15 to 0.45.</param>
 /// <param name="Skin">Whose painted skin the face wears (a character ID).</param>
-/// <param name="Tone">The skin tone, 0 (light olive) to <see cref="GuestWardrobe.Tones"/> - 1 (deeper brown).</param>
+/// <param name="Tone">The skin tone, 0 to <see cref="GuestWardrobe.Tones"/> - 1: light olive, wheat, medium tan, warm
+/// brown, deeper brown.</param>
 /// <param name="Hair">The cut (one of the body's <see cref="GuestWardrobe.CutsFor"/>).</param>
 /// <param name="HairShade">The strand atlas: black, dark or silver.</param>
 /// <param name="HairTint">A colour over silver hair, or null to leave it as it is.</param>
@@ -60,6 +61,8 @@ public enum GuestWrap
 /// <param name="Moustache">full, clipped, pencil, or null.</param>
 /// <param name="Spectacles">The frames' colour, or null for none.</param>
 /// <param name="Cloth">The dinner jacket's or the gown's colour.</param>
+/// <param name="DoubleBreasted">A man's dinner jacket is double-breasted (four buttons, closed square across the
+/// front) rather than single-breasted.</param>
 /// <param name="Wrap">What a woman wears over her shoulders (a man: none).</param>
 /// <param name="Cape">The colour of a woman's wrap, or null for none.</param>
 /// <param name="Gloves">A woman's evening gloves, or null for bare hands.</param>
@@ -85,6 +88,7 @@ public sealed record GuestLook(
     string? Moustache,
     string? Spectacles,
     string Cloth,
+    bool DoubleBreasted,
     GuestWrap Wrap,
     string? Cape,
     string? Gloves,
@@ -100,8 +104,8 @@ public sealed record GuestLook(
 /// shuffled decks rather than drawn independently, so neighbours differ and no two guests share body, cut, hair colour
 /// and clothes.
 /// <list type="bullet">
-/// <item>Everyone is dressed for a family audience: men in full black tie; women in long gowns with sleeves past the
-/// elbow and a high boat neck (the built bodies carry only these).</item>
+/// <item>Everyone is dressed for a family audience: men in full black tie, single- or double-breasted; women in long
+/// gowns with sleeves past the elbow and a high boat neck (the built bodies carry only these).</item>
 /// <item>Nobody wears velvet, green or crimson (story clues: only Samir wore green velvet), and nobody wears a lounge
 /// suit (only Gamal does).</item>
 /// <item>No woman wears teal with a cream capelet (Nawal's look), and none wears a single earring (Nawal's lost one is
@@ -116,6 +120,13 @@ public static class GuestWardrobe
     /// <summary>Skin tones per skin (materials <c>..._skin_t0</c> to <c>_t4</c>): light olive, wheat, medium tan, warm
     /// brown, deeper brown.</summary>
     public const int Tones = 5;
+
+    // The tones dealt in turn: neighbours never share one, the first five guests cover all five, and across a hall
+    // the light and medium tones outnumber the browns (three, four, four, two and one in every fourteen).
+    private static readonly int[] ToneDeal = [1, 3, 0, 2, 4, 1, 0, 2, 1, 3, 0, 2, 1, 2];
+
+    // The men's skins with dark hair painted under the hairline; Fouad's is bare on top and grey at the sides.
+    private static readonly string[] DarkSkins = ["yassin", "gamal", "samir"];
 
     /// <summary>The face's feature shape keys on every guest body, in the order <see cref="GuestLook.Features"/> weighs
     /// them.</summary>
@@ -135,8 +146,8 @@ public static class GuestWardrobe
     /// <summary>Dinner jackets: black, midnight blue, a blue-black, and a white one now and then.</summary>
     public static IReadOnlyList<string> Jackets { get; } = ["141215", "161B2A", "1B1A22", "E6E0D2"];
 
-    /// <summary>Evening gowns: black, midnight, ivory, old gold, plum, slate, dove grey, burgundy-brown.</summary>
-    public static IReadOnlyList<string> Gowns { get; } = ["151215", "1B2238", "D9CFBA", "9A7A3E", "4B2440", "4D5560", "9A948C", "4A2A24"];
+    /// <summary>Evening gowns: black, midnight, ivory, old gold, plum, slate, dove grey, tobacco brown.</summary>
+    public static IReadOnlyList<string> Gowns { get; } = ["151215", "1B2238", "D9CFBA", "9A7A3E", "4B2440", "4D5560", "9A948C", "4A3828"];
 
     /// <summary>Capelets: black, midnight, a soft grey fur tone, ivory.</summary>
     public static IReadOnlyList<string> Capes { get; } = ["151215", "1B2238", "6A625C", "E4DAC6"];
@@ -147,7 +158,7 @@ public static class GuestWardrobe
     /// <summary>Turbans: ivory, black, midnight, old gold, dove grey.</summary>
     public static IReadOnlyList<string> Turbans { get; } = ["E4DAC6", "151215", "1B2238", "9A7A3E", "8E8882"];
 
-    /// <summary>Pillbox hats: black, midnight, ivory, plum.</summary>
+    /// <summary>Evening hats: black, midnight, ivory, plum.</summary>
     public static IReadOnlyList<string> Hats { get; } = ["151215", "1B2238", "E4DAC6", "4B2440"];
 
     /// <summary>Evening bags: black, gilt, ivory.</summary>
@@ -173,22 +184,24 @@ public static class GuestWardrobe
          ("fringe", "silver", false), ("receding", "silver", false)], 12);
 
     private static readonly IReadOnlyList<(string Cut, int Hair)> WomensHeads = Shuffled(
-        [.. from cut in new[] { "chignon", "pompadour", "roll" } from hair in Enumerable.Range(0, 6) select (cut, hair)], 13);
+        [.. from cut in new[] { "chignon", "victory", "waves" } from hair in Enumerable.Range(0, 6) select (cut, hair)], 13);
+
+    // The cuts a small hat can be pinned on (victory rolls leave it no room).
+    private static readonly string[] HatCuts = ["chignon", "waves"];
 
     /// <summary>The cuts a body is built with (FillerGuest shows one; the first can go under a hat).</summary>
     public static IReadOnlyList<string> CutsFor(GuestBody body) => body switch
     {
         GuestBody.TallMan => ["slick", "wave", "crop"],
         GuestBody.StoutMan => ["slick", "receding", "fringe"],
-        _ => ["chignon", "pompadour", "roll"],
+        _ => ["chignon", "victory", "waves"],
     };
 
     /// <summary>Whose painted skins a body's faces can wear.</summary>
     public static IReadOnlyList<string> SkinsFor(GuestBody body) => body switch
     {
-        GuestBody.TallMan => ["gamal", "yassin"],
-        GuestBody.StoutMan => ["yassin", "gamal"],
-        _ => ["nadia", "nawal"],
+        GuestBody.Woman => ["nadia", "nawal"],
+        _ => ["yassin", "gamal", "samir", "fouad"],
     };
 
     /// <summary>The look for the guest dealt <paramref name="ordinal"/>th: the same ordinal gives the same guest.</summary>
@@ -202,10 +215,7 @@ public static class GuestWardrobe
         var face = (j * 2) % Faces;
         var second = (face + 1 + (j % (Faces - 1))) % Faces;
         var blend = 0.15f + (0.3f * (float)random.NextDouble());
-        var skins = SkinsFor(body);
-        var skin = skins[(j + (j / skins.Count)) % skins.Count];
-        // Neighbours never share a tone, and every five guests cover all five.
-        var tone = ((ordinal * 2) + (ordinal / Tones)) % Tones;
+        var tone = ToneDeal[ordinal % ToneDeal.Length];
         // Women from 1.54 to 1.68 m (the body is 1.60 m); men a little either side of theirs.
         var height = seated ? 1f : body == GuestBody.Woman
             ? 0.9625f + (0.0875f * (float)random.NextDouble())
@@ -222,8 +232,8 @@ public static class GuestWardrobe
         }
 
         return body == GuestBody.Woman
-            ? Woman(j, seated, random, face, second, blend, skin, tone, height, width)
-            : Man(body, j, seated, random, face, second, blend, skin, tone, height, width);
+            ? Woman(j, seated, random, face, second, blend, tone, height, width)
+            : Man(body, j, seated, random, face, second, blend, tone, height, width);
     }
 
     /// <summary>A seed from a speaker ID that is the same every run (string.GetHashCode is not).</summary>
@@ -243,12 +253,15 @@ public static class GuestWardrobe
     }
 
     private static GuestLook Man(
-        GuestBody body, int j, bool seated, Random random, int face, int second, float blend, string skin, int tone, float height, float width)
+        GuestBody body, int j, bool seated, Random random, int face, int second, float blend, int tone, float height, float width)
     {
         var deck = body == GuestBody.TallMan ? TallHeads : StoutHeads;
         var (cut, shade, tarboush) = deck[j % deck.Count];
         var headwear = tarboush ? GuestHeadwear.Tarboush : GuestHeadwear.None;
         var older = cut is "crop" or "receding" or "fringe" || shade == "silver";
+        // A bare crown, or silver hair worn open, needs the one skin with no dark hair painted on it.
+        var bare = cut == "fringe" || (shade == "silver" && !tarboush);
+        var skin = bare ? "fouad" : DarkSkins[(j + (j / DarkSkins.Length)) % DarkSkins.Length];
         var moustache = ((j + (body == GuestBody.StoutMan ? 2 : 0)) % 5) switch
         {
             1 => "full",
@@ -256,17 +269,27 @@ public static class GuestWardrobe
             4 => "clipped",
             _ => null,
         };
-        var spectacles = random.NextDouble() < (older ? 0.55 : 0.12) ? Frames[j % Frames.Count] : null;
+        // Two of the skins have a moustache painted on: a real one goes over it.
+        moustache ??= skin switch
+        {
+            "samir" => "pencil",
+            "fouad" => "clipped",
+            _ => null,
+        };
+        // The balding stout man keeps his eyes bare: with spectacles he would be Fouad's double.
+        var spectacles = cut != "fringe" && random.NextDouble() < (older ? 0.55 : 0.12) ? Frames[j % Frames.Count] : null;
+        // One dinner jacket in three is double-breasted.
+        var breasted = j % 3 == 1;
         // One man in four or so in a white dinner jacket; the rest in the dark ones.
         var jacket = (j % 4) == 3 ? Jackets[3] : Jackets[((j * 2) + (body == GuestBody.StoutMan ? 1 : 0)) % 3];
         var behind = !seated && j % 3 == 2;
         return new GuestLook(
-            body, face, second, blend, skin, tone, cut, shade, null, headwear, null, moustache, spectacles, jacket, GuestWrap.None, null, null,
-            false, null, behind, height, width, FeaturesFor(random, older));
+            body, face, second, blend, skin, tone, cut, shade, null, headwear, null, moustache, spectacles, jacket, breasted,
+            GuestWrap.None, null, null, false, null, behind, height, width, FeaturesFor(random, older));
     }
 
     private static GuestLook Woman(
-        int j, bool seated, Random random, int face, int second, float blend, string skin, int tone, float height, float width)
+        int j, bool seated, Random random, int face, int second, float blend, int tone, float height, float width)
     {
         var (cut, hair) = WomensHeads[j % WomensHeads.Count];
         var headwear = (j % 5) switch
@@ -279,6 +302,10 @@ public static class GuestWardrobe
         {
             cut = CutsFor(GuestBody.Woman)[0];
         }
+        else if (headwear == GuestHeadwear.Hat && !HatCuts.Contains(cut))
+        {
+            cut = HatCuts[(j / 5) % HatCuts.Length];
+        }
 
         var colour = headwear switch
         {
@@ -288,6 +315,8 @@ public static class GuestWardrobe
         };
         var (shade, tint) = WomensHair[hair];
         var grey = shade == "silver" && tint is null;
+        // Grey heads wear the older woman's skin; of the rest, one in three does (lined, under hair kept dark).
+        var skin = grey || j % 3 == 2 ? "nawal" : "nadia";
         var gown = Gowns[((j * 3) + 2) % Gowns.Count];
         // Every woman covers her shoulders: a capelet, a bolero or a stole, in turn.
         var wrap = (j % 3) switch
@@ -303,7 +332,7 @@ public static class GuestWardrobe
         var bag = behind ? Bags[(j / 3) % Bags.Count] : null;
         var spectacles = grey && random.NextDouble() < 0.5 ? Frames[j % Frames.Count] : null;
         return new GuestLook(
-            GuestBody.Woman, face, second, blend, skin, tone, cut, shade, tint, headwear, colour, null, spectacles, gown, wrap, cape,
+            GuestBody.Woman, face, second, blend, skin, tone, cut, shade, tint, headwear, colour, null, spectacles, gown, false, wrap, cape,
             gloves, pearls, bag, behind, height, width, FeaturesFor(random, grey));
     }
 

@@ -182,10 +182,12 @@ public partial class FillerGuest : Node3D
         return part switch
         {
             _ when part.StartsWith("Hair_", StringComparison.Ordinal) => part[5..] == look.Hair + (fitted ? "Trim" : string.Empty),
-            _ when part.StartsWith("HairCap_", StringComparison.Ordinal) => part[8..] == look.Hair,
+            _ when part.StartsWith("HairCap_", StringComparison.Ordinal) => part[8..] == look.Hair + (fitted ? "Trim" : string.Empty),
             _ when part.StartsWith("Scalp_", StringComparison.Ordinal) => part[6..] == look.Hair,
             _ when part.StartsWith("Hat_", StringComparison.Ordinal) => look.Headwear == GuestHeadwear.Hat && part[4..] == look.Hair,
             _ when part.StartsWith("Moustache_", StringComparison.Ordinal) => part[10..] == look.Moustache,
+            "DoubleBreast" => look.DoubleBreasted,
+            "JacketButtons" => !look.DoubleBreasted,
             "Tarboush" => look.Headwear == GuestHeadwear.Tarboush,
             "Turban" => look.Headwear == GuestHeadwear.Turban,
             "Spectacles" => look.Spectacles is not null,

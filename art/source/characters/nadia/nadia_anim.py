@@ -287,10 +287,19 @@ def key_body(ctl, frame, hips=(0, 0, 0), hip_rot=(0, 0, 0), spine=(0, 0, 0), che
         key_rot(rig, f"{side}Shoulder", eul(), frame)
 
 
-def key_skirt(ctl, frame, swing_l, swing_r, sway=0.0, lift=0.0, cap=24.0):
-    """Skirt panels follow the thighs (swing in degrees, + forward) with a little lag. The front follows enough
-    of the swing that the knee stays under the skirt and the apron in a stride, a step of a turn or on a stair,
-    capped (higher on a stair) so the hem does not lift off the shins."""
+# The side panels and their own leg: how much of the thigh's forward swing the panel tips with (and its cap), how far
+# it stands off a raised knee per degree of swing, and how it gives way to a leg stepping out (past the spread the
+# skirt's flare already clears, up to a cap that keeps the hem below the leg skin's cut edge).
+SIDE_FOLLOW, SIDE_CAP, SIDE_OFF = 0.7, 40.0, 0.12
+SPREAD_FREE, SPREAD_CAP = 8.0, 6.0
+
+
+def key_skirt(ctl, frame, swing_l, swing_r, sway=0.0, lift=0.0, cap=24.0, spread_l=0.0, spread_r=0.0):
+    """Skirt panels follow the thighs (swing in degrees, + forward; spread, + outward) with a little lag. The front
+    follows enough of the swing that the knee stays under the skirt and the apron in a stride, a step of a turn or
+    on a stair, capped (higher on a stair) so the hem does not lift off the shins. Each side panel follows its own
+    leg: a raised knee sits between the front panel and the side one, so the side tips forward with its thigh and
+    stands off it, and gives way to a leg stepping out, or the knee comes through the skirt's side."""
     rig = ctl.rig
     fwd = max(swing_l, swing_r, 0.0)
     back = min(swing_l, swing_r, 0.0)
@@ -299,21 +308,97 @@ def key_skirt(ctl, frame, swing_l, swing_r, sway=0.0, lift=0.0, cap=24.0):
     key_rot(rig, "SkirtFront2", eul(x=-front * 0.4), frame)
     key_rot(rig, "SkirtBack1", eul(x=-(back * 0.5) + lift * 0.3), frame)
     key_rot(rig, "SkirtBack2", eul(x=-back * 0.2), frame)
-    key_rot(rig, "SkirtLeft1", eul(y=sway + (swing_l - swing_r) * 0.08), frame)
+    tip_l = min(max(swing_l, 0.0) * SIDE_FOLLOW, SIDE_CAP)
+    tip_r = min(max(swing_r, 0.0) * SIDE_FOLLOW, SIDE_CAP)
+    off_l = max(max(swing_l, 0.0) * SIDE_OFF, min(max(spread_l - SPREAD_FREE, 0.0), SPREAD_CAP))
+    off_r = max(max(swing_r, 0.0) * SIDE_OFF, min(max(spread_r - SPREAD_FREE, 0.0), SPREAD_CAP))
+    # About Y, + swings the left panel in and the right one out. The sway leans both; a leg only ever pushes its
+    # own panel out, and takes over from the sway as it starts to push.
+    lean_l = sway + (min(sway, -off_l) - sway) * smoothstep(0.0, 2.0, off_l)
+    lean_r = sway + (max(sway, off_r) - sway) * smoothstep(0.0, 2.0, off_r)
+    key_rot(rig, "SkirtLeft1", eul(x=-tip_l, y=lean_l), frame)
     key_rot(rig, "SkirtLeft2", eul(y=sway * 0.5), frame)
-    key_rot(rig, "SkirtRight1", eul(y=sway - (swing_l - swing_r) * 0.08), frame)
+    key_rot(rig, "SkirtRight1", eul(x=-tip_r, y=lean_r), frame)
     key_rot(rig, "SkirtRight2", eul(y=sway * 0.5), frame)
 
 
 def thigh_swing(rig, frame):
-    """The thighs' real forward swing at a frame (degrees, + forward), once the feet and body are keyed: what the
-    skirt has to clear, a raised knee on a stair included."""
+    """The thighs' real swing at a frame, once the feet and body are keyed: what the skirt has to clear, a raised
+    knee on a stair included. Returns (left, right) forward swing and (left, right) outward spread, in degrees,
+    measured in her own frame (the skirt bones turn with Root, so a turn must not read as a swing)."""
     bpy.context.scene.frame_set(frame)
-    out = []
-    for side in ("Left", "Right"):
+    turn = rig.pose.bones["Root"].matrix.to_quaternion() @ rest_q(rig, "Root").inverted()
+    swing, spread = [], []
+    for side, s in (("Left", 1.0), ("Right", -1.0)):
         pb = rig.pose.bones[f"{side}UpperLeg"]
-        d = pb.tail - pb.head
-        out.append(math.degrees(math.atan2(-d.y, -d.z)))
+        d = turn.inverted() @ (pb.tail - pb.head)
+        swing.append(math.degrees(math.atan2(-d.y, -d.z)))
+        spread.append(math.degrees(math.atan2(s * d.x, -d.z)))
+    return swing, spread
+
+
+def skirt_clearance(rig, legs, skirt, apron, clips):
+    """Checks every frame of the clips for leg skin standing outside the skirt: a leg vertex counts when no cloth
+    covers it looking outward from the hips' axis while the skirt lies between it and the axis. Returns
+    {clip: (leg-frames at fault, worst depth in metres)}; all zeros is the aim."""
+    from mathutils.bvhtree import BVHTree
+    scene = bpy.context.scene
+    names = {g.index: g.name for g in legs.vertex_groups}
+    leg_verts = [v.index for v in legs.data.vertices
+                 if sum(g.weight for g in v.groups if names[g.group].endswith(("UpperLeg", "LowerLeg"))) > 0.5]
+    side = {i: 0 if legs.data.vertices[i].co.x > 0 else 1 for i in leg_verts}
+
+    def cloth_bvh(objs, dg):
+        bm = bmesh.new()
+        for o in objs:
+            ev = o.evaluated_get(dg)
+            me = ev.to_mesh()
+            me.transform(o.matrix_world)
+            bm.from_mesh(me)
+            ev.to_mesh_clear()
+        bvh = BVHTree.FromBMesh(bm)
+        bm.free()
+        return bvh
+
+    ad = rig.animation_data
+    before = ad.action
+    muted = [(t, t.mute) for t in ad.nla_tracks]
+    for t, _ in muted:
+        t.mute = True
+    out = {}
+    for clip in clips:
+        act = bpy.data.actions[clip]
+        ad.action = act
+        if hasattr(ad, "action_slot") and getattr(act, "slots", None):
+            ad.action_slot = act.slots[0]
+        faults, worst = 0, 0.0
+        for f in range(int(act.frame_range[1]) + 1):
+            scene.frame_set(f)
+            dg = bpy.context.evaluated_depsgraph_get()
+            inner, cover = cloth_bvh([skirt], dg), cloth_bvh([skirt, apron], dg)
+            ev = legs.evaluated_get(dg)
+            me = ev.to_mesh()
+            hips = rig.matrix_world @ rig.pose.bones["Hips"].head
+            bad = [False, False]
+            for i in leg_verts:
+                p = legs.matrix_world @ me.vertices[i].co
+                d = Vector((p.x - hips.x, p.y - hips.y, 0.0))
+                reach = d.length
+                if reach < 1e-4:
+                    continue
+                d.normalize()
+                if cover.ray_cast(p + d * 1e-4, d, 1.5)[0] is not None:
+                    continue
+                hit = inner.ray_cast(p - d * 1e-4, -d, reach)
+                if hit[0] is not None:
+                    bad[side[i]] = True
+                    worst = max(worst, hit[3])
+            ev.to_mesh_clear()
+            faults += sum(bad)
+        out[clip] = (faults, worst)
+    ad.action = before
+    for t, m in muted:
+        t.mute = m
     return out
 
 
@@ -402,8 +487,8 @@ def clip_walk(ctl, n=30, fp=False, stairs=False):
         p = tray0 + Vector((0.6 * sway, -0.01 if not stairs else -0.03, 0.6 * bob + 0.004 * math.cos(2 * w - 0.6) + (0.012 if stairs else 0)))
         ctl.set_tray(p, tilt=(0.6 * math.sin(2 * w - 0.8) + (FP_TILT if fp else 0.0), 0.8 * math.sin(w - 0.5), 0), frame=f)
         ctl.set_hands(f, fp)
-        sl, sr = thigh_swing(rig, f)
-        key_skirt(ctl, f, sl, sr, sway=-2.5 * math.sin(w - 0.6), cap=30.0 if stairs else 24.0)
+        (sl, sr), (pl, pr) = thigh_swing(rig, f)
+        key_skirt(ctl, f, sl, sr, sway=-2.5 * math.sin(w - 0.6), cap=30.0 if stairs else 24.0, spread_l=pl, spread_r=pr)
 
 
 def clip_turn(ctl, n=36, direction=1):
@@ -434,8 +519,8 @@ def clip_turn(ctl, n=36, direction=1):
         p = eul(z=yaw) @ TRAY_REST
         ctl.set_tray(p, tilt=(0.6 * wob, -1.5 * wob * direction, 0), yaw=yaw, frame=f)
         ctl.set_hands(f)
-        sl, sr = thigh_swing(rig, f)
-        key_skirt(ctl, f, sl, sr, sway=-6 * direction * math.sin(math.pi * t))
+        (sl, sr), (pl, pr) = thigh_swing(rig, f)
+        key_skirt(ctl, f, sl, sr, sway=-6 * direction * math.sin(math.pi * t), spread_l=pl, spread_r=pr)
 
 
 def clip_listen(ctl, n=24):

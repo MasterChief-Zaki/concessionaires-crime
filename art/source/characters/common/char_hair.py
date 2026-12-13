@@ -913,6 +913,9 @@ def build_hair_taper(info, spec):
             if ws.get("Neck", 0.0) > 1e-4:
                 neck.add([i], ws["Neck"] / tot, "REPLACE")
         skin(o, info["rig"])
+    # Marked, so a pass over a saved build does not add the taper a second time (refit_pass.has_taper).
+    hair["taper_cards"] = n_cards
+    cap["taper_band"] = len(cap.data.vertices) - n_cap
     print(f"  taper: {made} cards, {len(bfaces)} band faces")
     return hair
 

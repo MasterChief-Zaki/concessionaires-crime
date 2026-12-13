@@ -72,7 +72,7 @@ HAIR = dict(
     hairline=[(0.0, 0.34), (0.45, 0.33), (0.8, 0.30), (1.15, 0.22), (1.45, 0.14), (1.7, 0.10),
               (1.95, -0.10), (2.4, -0.42), (2.8, -0.55), (math.pi, -0.6)],
     top=0.013, side=0.004, back=0.0045, front_lift=0.004,
-    rough=0.26,
+    rough=0.4,
     seed=29,
     # Brilliantined flat, parted on his left, the long side swept across and back.
     style=dict(back=1.0, down=0.6, part=0.04, across=0.6, len_top=0.09, len_side=0.028, messy=0.0,
@@ -102,9 +102,9 @@ OUTFIT = dict(
 POSE = dict(
     stand=dict(lean=-1.0, neck=-2.0, head=(-1.0, 0, 0), sway=0.6, look=0.6, feet_yaw=7.0,
                arms=dict(
-                   Left=dict(wrist=("hip", 0.03, -0.17, -0.04), palm=(-0.35, 0.9, 0.1), fingers=(-0.75, -0.1, -0.65),
+                   Left=dict(wrist=("hip", 0.03, -0.17, 0.03), palm=(-0.35, 0.9, 0.1), fingers=(-0.75, -0.1, -0.65),
                              hand="clasp", pole=(0.5, 0.25, 1.15)),
-                   Right=dict(wrist=("hip", -0.035, -0.19, -0.03), palm=(0.35, 0.9, 0.1), fingers=(0.75, -0.1, -0.65),
+                   Right=dict(wrist=("hip", -0.035, -0.19, 0.04), palm=(0.35, 0.9, 0.1), fingers=(0.75, -0.1, -0.65),
                               hand="clasp", pole=(-0.5, 0.25, 1.15)))),
     seat=dict(lap=dict(up=0.11), lean=2.0, neck=0.0, head=(0, 0, 0), spread=0.10, shin_fwd=0.06, look=0.8,
               arms=dict(

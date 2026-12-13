@@ -1,6 +1,6 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://art/characters/gamal/gamal_gamal_skin_diff.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/fillers/textures/gamal_skin_fair.jpg" id="1_albedo"]
 [ext_resource type="Texture2D" path="res://art/characters/gamal/gamal_gamal_skin_nor.jpg" id="2_normal"]
 [ext_resource type="Texture2D" path="res://art/characters/gamal/gamal_gamal_skin_rough.png" id="3_rough"]
 [ext_resource type="Texture2D" path="res://art/characters/common/skin_detail_alb.png" id="4_detail_alb"]
@@ -8,7 +8,7 @@
 
 [resource]
 resource_name = "FillerTall_Gamal_Skin_T0"
-albedo_color = Color(1.24, 1.19, 1.12, 1)
+albedo_color = Color(0.942, 0.939, 0.91, 1)
 albedo_texture = ExtResource("1_albedo")
 roughness = 1.0
 roughness_texture = ExtResource("3_rough")

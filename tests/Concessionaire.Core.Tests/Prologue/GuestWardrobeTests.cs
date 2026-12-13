@@ -159,9 +159,76 @@ public class GuestWardrobeTests
     }
 
     [Fact]
+    public void AHallReadsLightAndMediumMoreThanBrown()
+    {
+        // Under the villa's amber lamps every skin reads a step darker: most guests are dealt the lighter tones.
+        var tones = Enumerable.Range(0, 28).Select(i => GuestWardrobe.ForGuest(i, seated: false).Tone).ToList();
+        Assert.True(tones.Count(t => t <= 2) >= 20, "fewer than 20 of 28 guests in the light and medium tones");
+        Assert.True(tones.Count(t => t <= 1) >= 12, "fewer than 12 of 28 guests in the two lightest tones");
+        Assert.Equal(GuestWardrobe.Tones, tones.Distinct().Count());
+    }
+
+    [Fact]
+    public void SkinsSuitTheHairWornOverThem()
+    {
+        for (var i = 0; i < 120; i++)
+        {
+            var look = GuestWardrobe.ForGuest(i, seated: i % 2 == 0);
+            if (look.Body == GuestBody.Woman)
+            {
+                // Nawal's skin is painted silver under the hairline; Nadia's dark.
+                if (look.HairShade == "silver" && look.HairTint is null)
+                {
+                    Assert.Equal("nawal", look.Skin);
+                }
+
+                continue;
+            }
+
+            // Fouad's skin is bare on top with grey sides; the other three have dark hair painted on.
+            var bare = look.Hair == "fringe" || (look.HairShade == "silver" && look.Headwear == GuestHeadwear.None);
+            Assert.Equal(bare, look.Skin == "fouad");
+            // Fouad's and Samir's skins have a moustache painted on: a real one is worn over it.
+            if (look.Skin is "fouad" or "samir")
+            {
+                Assert.NotNull(look.Moustache);
+            }
+        }
+    }
+
+    [Fact]
+    public void HatsSitOnlyOnCutsThatHaveRoomForThem()
+    {
+        var hats = 0;
+        for (var i = 0; i < 120; i++)
+        {
+            var look = GuestWardrobe.ForGuest(i, seated: false);
+            if (look.Headwear == GuestHeadwear.Hat)
+            {
+                hats++;
+                Assert.Contains(look.Hair, new[] { "chignon", "waves" });
+            }
+        }
+
+        Assert.True(hats > 0);
+    }
+
+    [Fact]
+    public void DinnerJacketsComeSingleAndDoubleBreasted()
+    {
+        var men = Enumerable.Range(0, 27).Select(i => GuestWardrobe.ForGuest(i, seated: false)).Where(l => l.Body != GuestBody.Woman).ToList();
+        Assert.Contains(men, l => l.DoubleBreasted);
+        Assert.Contains(men, l => !l.DoubleBreasted);
+        Assert.Contains(men, l => l.DoubleBreasted && l.Body == GuestBody.TallMan);
+        Assert.Contains(men, l => l.DoubleBreasted && l.Body == GuestBody.StoutMan);
+        Assert.DoesNotContain(
+            Enumerable.Range(0, 120).Select(i => GuestWardrobe.ForGuest(i, seated: false)), l => l.Body == GuestBody.Woman && l.DoubleBreasted);
+    }
+
+    [Fact]
     public void NoGuestWearsAClueColour()
     {
-        // Green and crimson are Samir's; teal is Nawal's.
+        // Green is Samir's and teal is Nawal's; a red, even a dark one, reads crimson under the hall's amber lamps.
         var all = GuestWardrobe.Jackets.Concat(GuestWardrobe.Gowns).Concat(GuestWardrobe.Capes).Concat(GuestWardrobe.Turbans)
             .Concat(GuestWardrobe.Hats).Concat(GuestWardrobe.Bags);
         foreach (var hex in all)
@@ -171,6 +238,7 @@ public class GuestWardrobeTests
             var b = int.Parse(hex[4..], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
             Assert.False(g > r + 20 && g > b + 20, $"{hex} reads green");
             Assert.False(r > 120 && r > (g * 2) && r > (b * 2), $"{hex} reads crimson");
+            Assert.False(r > 60 && (r * 5) > (g * 8) && (r * 5) > (b * 8), $"{hex} reads red under the hall's lamps");
             Assert.False(g - r > 30 && b - r > 30, $"{hex} reads teal");
         }
     }

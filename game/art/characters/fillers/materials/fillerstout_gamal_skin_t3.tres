@@ -8,14 +8,14 @@
 
 [resource]
 resource_name = "FillerStout_Gamal_Skin_T3"
-albedo_color = Color(0.94, 0.81, 0.67, 1)
+albedo_color = Color(1.059, 1.062, 1.034, 1)
 albedo_texture = ExtResource("1_albedo")
-roughness = 0.92
+roughness = 0.94
 roughness_texture = ExtResource("3_rough")
 roughness_texture_channel = 1
 metallic_specular = 0.45
 subsurf_scatter_enabled = true
-subsurf_scatter_strength = 0.32
+subsurf_scatter_strength = 0.33
 subsurf_scatter_skin_mode = true
 normal_enabled = true
 normal_scale = 0.35

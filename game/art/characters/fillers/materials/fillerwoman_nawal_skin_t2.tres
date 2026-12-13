@@ -8,14 +8,14 @@
 
 [resource]
 resource_name = "FillerWoman_Nawal_Skin_T2"
-albedo_color = Color(1.04, 0.94, 0.81, 1)
+albedo_color = Color(1.006, 0.933, 0.863, 1)
 albedo_texture = ExtResource("1_albedo")
-roughness = 0.95
+roughness = 0.97
 roughness_texture = ExtResource("3_rough")
 roughness_texture_channel = 1
 metallic_specular = 0.45
 subsurf_scatter_enabled = true
-subsurf_scatter_strength = 0.35
+subsurf_scatter_strength = 0.36
 subsurf_scatter_skin_mode = true
 normal_enabled = true
 normal_scale = 0.35

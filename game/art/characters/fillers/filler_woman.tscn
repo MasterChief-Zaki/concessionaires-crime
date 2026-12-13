@@ -53,11 +53,15 @@ surface_material_override/1 = ExtResource("4_fillerwoman_cornea")
 [node name="FillerWoman_HairCap_chignon" parent="Model/FillerWoman/Skeleton3D"]
 surface_material_override/0 = ExtResource("20_guest_silver_haircap")
 
-[node name="FillerWoman_HairCap_pompadour" parent="Model/FillerWoman/Skeleton3D"]
+[node name="FillerWoman_HairCap_chignonTrim" parent="Model/FillerWoman/Skeleton3D"]
 surface_material_override/0 = ExtResource("20_guest_silver_haircap")
 visible = false
 
-[node name="FillerWoman_HairCap_roll" parent="Model/FillerWoman/Skeleton3D"]
+[node name="FillerWoman_HairCap_victory" parent="Model/FillerWoman/Skeleton3D"]
+surface_material_override/0 = ExtResource("20_guest_silver_haircap")
+visible = false
+
+[node name="FillerWoman_HairCap_waves" parent="Model/FillerWoman/Skeleton3D"]
 surface_material_override/0 = ExtResource("20_guest_silver_haircap")
 visible = false
 
@@ -68,11 +72,11 @@ surface_material_override/0 = ExtResource("19_guest_silver_hair")
 surface_material_override/0 = ExtResource("19_guest_silver_hair")
 visible = false
 
-[node name="FillerWoman_Hair_pompadour" parent="Model/FillerWoman/Skeleton3D"]
+[node name="FillerWoman_Hair_victory" parent="Model/FillerWoman/Skeleton3D"]
 surface_material_override/0 = ExtResource("19_guest_silver_hair")
 visible = false
 
-[node name="FillerWoman_Hair_roll" parent="Model/FillerWoman/Skeleton3D"]
+[node name="FillerWoman_Hair_waves" parent="Model/FillerWoman/Skeleton3D"]
 surface_material_override/0 = ExtResource("19_guest_silver_hair")
 visible = false
 
@@ -80,11 +84,7 @@ visible = false
 surface_material_override/0 = ExtResource("9_fillerwoman_hat_tint")
 visible = false
 
-[node name="FillerWoman_Hat_pompadour" parent="Model/FillerWoman/Skeleton3D"]
-surface_material_override/0 = ExtResource("9_fillerwoman_hat_tint")
-visible = false
-
-[node name="FillerWoman_Hat_roll" parent="Model/FillerWoman/Skeleton3D"]
+[node name="FillerWoman_Hat_waves" parent="Model/FillerWoman/Skeleton3D"]
 surface_material_override/0 = ExtResource("9_fillerwoman_hat_tint")
 visible = false
 
@@ -102,11 +102,11 @@ surface_material_override/1 = ExtResource("17_fillerwoman_stone0")
 [node name="FillerWoman_Scalp_chignon" parent="Model/FillerWoman/Skeleton3D"]
 surface_material_override/0 = ExtResource("15_fillerwoman_scalp")
 
-[node name="FillerWoman_Scalp_pompadour" parent="Model/FillerWoman/Skeleton3D"]
+[node name="FillerWoman_Scalp_victory" parent="Model/FillerWoman/Skeleton3D"]
 surface_material_override/0 = ExtResource("15_fillerwoman_scalp")
 visible = false
 
-[node name="FillerWoman_Scalp_roll" parent="Model/FillerWoman/Skeleton3D"]
+[node name="FillerWoman_Scalp_waves" parent="Model/FillerWoman/Skeleton3D"]
 surface_material_override/0 = ExtResource("15_fillerwoman_scalp")
 visible = false
 

@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://art/characters/yassin/yassin_yassin_hair_nor.jpg" id="2_normal"]
 
 [resource]
+vertex_color_use_as_albedo = true
 resource_name = "Guest_Black_HairCap"
 albedo_texture = ExtResource("1_albedo")
 metallic_specular = 0.3

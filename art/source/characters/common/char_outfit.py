@@ -140,7 +140,22 @@ def cloth_material(mname, kind, col, rough, normal_strength=0.6, spec=0.35, col2
     m = material(mname, rough=rough, base_tex=d, normal_tex=n, normal_strength=normal_strength, spec=spec)
     m.use_backface_culling = False
     m["cloth_kind"] = kind
+    m["cloth_col"] = col
     return m
+
+
+def recolour_cloth(mat, kind, col, col2=None):
+    """Makes a cloth material's maps again in another colour, as cloth_material made them, and sets them where the
+    old ones were: for a saved build whose spec has since changed the cloth. The material and its nodes stay."""
+    nt = mat.node_tree
+    p = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    base = next(k.from_node for k in nt.links
+                if k.from_node.type == "TEX_IMAGE" and k.to_node == p and k.to_socket.name == "Base Color")
+    bump = next(k.from_node for k in nt.links if k.from_node.type == "TEX_IMAGE" and k.to_node.type == "NORMAL_MAP")
+    base.image, bump.image = cloth_maps(kind, col, mat.name, col2)
+    mat["cloth_kind"] = kind
+    mat["cloth_col"] = col
+    return mat
 
 
 def flat_material(mname, col, rough, metal=0.0, spec=0.5):

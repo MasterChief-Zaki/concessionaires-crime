@@ -230,7 +230,8 @@ def structure_bodice(dress, followers=()):
     point at the tip of the bust and no dip between the breasts. Only depth (y) moves, over the front panel:
     the small forms are smoothed away, then each horizontal slab is filled out to its convex front, so the cloth
     bridges the centre. Followers (the buttons on the panel) move with the cloth under them.
-    Runs on the fresh dress in a full build, and on the saved dress in a refit."""
+    Runs on the fresh dress in a full build, and on a saved dress in a refit: once only, as it smooths further each
+    time it is run, so it marks the dress and refit_nadia.py leaves a marked one alone."""
     me = dress.data
     n = len(me.vertices)
     co = np.array([v.co[:] for v in me.vertices])
@@ -310,6 +311,7 @@ def structure_bodice(dress, followers=()):
                 _, j, _ = kd.find(v.co)
                 v.co.y += float(dy[j])  # depth only: the buttons stay on their line
             f.data.update()
+    me["bodice_structured"] = True
     print(f"  bodice: {int(moved.sum())} points moved, deepest {dy.min() * 1000:.1f} mm forward, "
           f"{dy.max() * 1000:.1f} mm back")
     return dy
@@ -687,11 +689,12 @@ def hide_skin(body, hidden_flags):
 
 def leg_hidden(body, rig):
     """Legs are hidden under the skirt from just below the knee, feet under the shoes' soles: a knee raised in a
-    stride or on a stair otherwise came through the skirt and the apron."""
+    stride or on a stair otherwise came through the skirt and the apron. So is the small of the back below the
+    waist, which is the spine's more than the hips': it showed inside the waistband when she leant into a stair."""
     out = []
     for v in body.data.vertices:
-        legs = group_weight(body, v, ("LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg", "Hips"))
-        out.append(legs > 0.5 and LEG_HIDE_Z < v.co.z < WAIST_Z)
+        low = group_weight(body, v, ("LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg", "Hips", "Spine"))
+        out.append(low > 0.5 and LEG_HIDE_Z < v.co.z < WAIST_Z)
     return out
 
 

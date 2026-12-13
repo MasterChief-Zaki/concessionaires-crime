@@ -4,9 +4,13 @@ the way build_nadia.py does:
     game/art/characters/nadia/nadia.glb
 
 What it redoes, each from the same code a full build runs:
-    the structured bodice front (nadia_outfit.structure_bodice), the buttons riding on it
+    the structured bodice front (nadia_outfit.structure_bodice), the buttons riding on it; done once, a dress
+        that carries its mark is left alone (it smooths further every time it is run)
     the leg skin hidden under the skirt (nadia_outfit.leg_hidden)
-    the full-body clips (nadia_anim.bake_clips), for the skirt's follow
+    the full-body clips (nadia_anim.bake_clips), for the skirt's follow, and a check that no leg skin stands
+        outside the skirt in any frame of them (nadia_anim.skirt_clearance)
+    the hair's finishing (nadia_hair.finish_hair): the under-cap carried down to the hairline, the locks over the
+        back of the crown, the lace band seated on the locks; done once, a second refit leaves the hair alone
 
 The first-person arms and clips and the tray are unchanged and not re-exported. The repository's .blend is read,
 never written: set REFIT_BLEND_OUT to a path to keep the refitted scene.
@@ -32,14 +36,21 @@ def refit_nadia():
     B["pose_clear"](rig)
     bpy.context.view_layer.update()
     dress = bpy.data.objects["Nadia_Dress"]
-    B["structure_bodice"](dress, [bpy.data.objects["Nadia_Buttons"]])
+    if not dress.data.get("bodice_structured"):
+        B["structure_bodice"](dress, [bpy.data.objects["Nadia_Buttons"]])
     legs = bpy.data.objects["Nadia_Legs"]
     B["hide_skin"](legs, B["leg_hidden"](legs, rig))
+    names = ("Nadia_Hair", "Nadia_HairCap", "Nadia_Headband", "Nadia_Head")
+    if B["finish_hair"](*(bpy.data.objects[n] for n in names)):
+        print("Nadia: hair finished")
     body_clips = [c[0] for c in B["CLIPS"] if not c[4]]
     for a in [a for a in bpy.data.actions if a.name in body_clips]:
         bpy.data.actions.remove(a)
     actions = B["bake_clips"](rig, only=body_clips)
     B["push_tracks"](rig, actions)
+    clear = B["skirt_clearance"](rig, legs, bpy.data.objects["Nadia_Skirt"], bpy.data.objects["Nadia_Apron"], body_clips)
+    for clip, (faults, worst) in clear.items():
+        print(f"Nadia: {clip}: {faults} leg-frames with skin outside the skirt" + (f", up to {worst * 1000:.0f} mm" if faults else ""))
     body_objs = [rig] + [o for o in B["collection"]("Nadia").objects if o.type == "MESH"]
     B["report"](body_objs)
     B["export"](os.path.join(B["OUT_CHAR"], "nadia.glb"), body_objs)
