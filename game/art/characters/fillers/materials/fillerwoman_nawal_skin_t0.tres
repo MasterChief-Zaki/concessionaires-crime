@@ -8,7 +8,7 @@
 
 [resource]
 resource_name = "FillerWoman_Nawal_Skin_T0"
-albedo_color = Color(1.24, 1.19, 1.12, 1)
+albedo_color = Color(1.083, 1.04, 0.976, 1)
 albedo_texture = ExtResource("1_albedo")
 roughness = 1.0
 roughness_texture = ExtResource("3_rough")

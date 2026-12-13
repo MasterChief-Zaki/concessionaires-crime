@@ -1,19 +1,21 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://art/characters/gamal/gamal_gamal_skin_diff.jpg" id="1_albedo"]
-[ext_resource type="Texture2D" path="res://art/characters/gamal/gamal_gamal_skin_nor.jpg" id="2_normal"]
-[ext_resource type="Texture2D" path="res://art/characters/gamal/gamal_gamal_skin_rough.png" id="3_rough"]
+[ext_resource type="Texture2D" path="res://art/characters/fillers/textures/fouad_skin_fair.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/fouad/fouad_fouad_skin_nor.jpg" id="2_normal"]
+[ext_resource type="Texture2D" path="res://art/characters/fouad/fouad_fouad_skin_rough.png" id="3_rough"]
 [ext_resource type="Texture2D" path="res://art/characters/common/skin_detail_alb.png" id="4_detail_alb"]
 [ext_resource type="Texture2D" path="res://art/characters/common/skin_detail_nor.png" id="5_detail_nor"]
 
 [resource]
-resource_name = "FillerStout_Gamal_Skin"
+resource_name = "FillerStout_Fouad_Skin_T3"
+albedo_color = Color(0.768, 0.709, 0.668, 1)
 albedo_texture = ExtResource("1_albedo")
+roughness = 0.94
 roughness_texture = ExtResource("3_rough")
 roughness_texture_channel = 1
 metallic_specular = 0.45
 subsurf_scatter_enabled = true
-subsurf_scatter_strength = 0.4
+subsurf_scatter_strength = 0.33
 subsurf_scatter_skin_mode = true
 normal_enabled = true
 normal_scale = 0.35

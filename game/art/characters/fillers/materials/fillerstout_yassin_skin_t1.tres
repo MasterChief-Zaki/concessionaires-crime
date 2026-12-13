@@ -1,6 +1,6 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://art/characters/yassin/yassin_yassin_skin_diff.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/fillers/textures/yassin_skin_fair.jpg" id="1_albedo"]
 [ext_resource type="Texture2D" path="res://art/characters/yassin/yassin_yassin_skin_nor.jpg" id="2_normal"]
 [ext_resource type="Texture2D" path="res://art/characters/yassin/yassin_yassin_skin_rough.png" id="3_rough"]
 [ext_resource type="Texture2D" path="res://art/characters/common/skin_detail_alb.png" id="4_detail_alb"]
@@ -8,14 +8,14 @@
 
 [resource]
 resource_name = "FillerStout_Yassin_Skin_T1"
-albedo_color = Color(1.14, 1.07, 0.97, 1)
+albedo_color = Color(1.0, 1.0, 1.0, 1)
 albedo_texture = ExtResource("1_albedo")
-roughness = 0.98
+roughness = 1.0
 roughness_texture = ExtResource("3_rough")
 roughness_texture_channel = 1
 metallic_specular = 0.45
 subsurf_scatter_enabled = true
-subsurf_scatter_strength = 0.38
+subsurf_scatter_strength = 0.4
 subsurf_scatter_skin_mode = true
 normal_enabled = true
 normal_scale = 0.35

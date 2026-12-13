@@ -42,6 +42,11 @@ surface_material_override/0 = ExtResource("13_fillerstout_shirt")
 [node name="FillerStout_Cummerbund" parent="Model/FillerStout/Skeleton3D"]
 surface_material_override/0 = ExtResource("16_fillerstout_waist")
 
+[node name="FillerStout_DoubleBreast" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("8_fillerstout_jacket_tint")
+surface_material_override/1 = ExtResource("3_fillerstout_buttons")
+visible = false
+
 [node name="FillerStout_Eyes" parent="Model/FillerStout/Skeleton3D"]
 surface_material_override/0 = ExtResource("5_fillerstout_eyes")
 surface_material_override/1 = ExtResource("4_fillerstout_cornea")
@@ -56,6 +61,10 @@ visible = false
 
 [node name="FillerStout_HairCap_slick" parent="Model/FillerStout/Skeleton3D"]
 surface_material_override/0 = ExtResource("21_guest_dark_haircap")
+
+[node name="FillerStout_HairCap_slickTrim" parent="Model/FillerStout/Skeleton3D"]
+surface_material_override/0 = ExtResource("21_guest_dark_haircap")
+visible = false
 
 [node name="FillerStout_Hair_fringe" parent="Model/FillerStout/Skeleton3D"]
 surface_material_override/0 = ExtResource("20_guest_dark_hair")
