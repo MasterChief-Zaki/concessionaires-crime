@@ -33,11 +33,11 @@ surface_material_override/0 = ExtResource("6_elegantlady_gown_own")
 surface_material_override/0 = ExtResource("3_elegantlady_eyes")
 surface_material_override/1 = ExtResource("2_elegantlady_cornea")
 
-[node name="ElegantLady_Hair" parent="Model/ElegantLady/Skeleton3D"]
-surface_material_override/0 = ExtResource("7_elegantlady_hair")
-
-[node name="ElegantLady_HairCap" parent="Model/ElegantLady/Skeleton3D"]
+[node name="ElegantLady_HairCap_waves" parent="Model/ElegantLady/Skeleton3D"]
 surface_material_override/0 = ExtResource("8_elegantlady_haircap")
+
+[node name="ElegantLady_Hair_waves" parent="Model/ElegantLady/Skeleton3D"]
+surface_material_override/0 = ExtResource("7_elegantlady_hair")
 
 [node name="ElegantLady_Lashes" parent="Model/ElegantLady/Skeleton3D"]
 surface_material_override/0 = ExtResource("9_elegantlady_lashes")
@@ -47,7 +47,7 @@ cast_shadow = 0
 surface_material_override/0 = ExtResource("5_elegantlady_gold")
 surface_material_override/1 = ExtResource("14_elegantlady_stone0")
 
-[node name="ElegantLady_Scalp" parent="Model/ElegantLady/Skeleton3D"]
+[node name="ElegantLady_Scalp_waves" parent="Model/ElegantLady/Skeleton3D"]
 surface_material_override/0 = ExtResource("11_elegantlady_scalp")
 
 [node name="ElegantLady_Shoes" parent="Model/ElegantLady/Skeleton3D"]

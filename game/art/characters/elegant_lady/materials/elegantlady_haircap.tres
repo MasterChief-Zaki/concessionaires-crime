@@ -5,6 +5,7 @@
 
 [resource]
 albedo_color = Color(0.165, 0.118, 0.098, 1)
+vertex_color_use_as_albedo = true
 resource_name = "ElegantLady_HairCap"
 albedo_texture = ExtResource("1_albedo")
 metallic_specular = 0.3

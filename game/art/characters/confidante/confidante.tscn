@@ -36,11 +36,11 @@ surface_material_override/0 = ExtResource("6_confidante_gown_own")
 surface_material_override/0 = ExtResource("4_confidante_eyes")
 surface_material_override/1 = ExtResource("3_confidante_cornea")
 
-[node name="Confidante_Hair" parent="Model/Confidante/Skeleton3D"]
-surface_material_override/0 = ExtResource("7_confidante_hair")
-
-[node name="Confidante_HairCap" parent="Model/Confidante/Skeleton3D"]
+[node name="Confidante_HairCap_chignon" parent="Model/Confidante/Skeleton3D"]
 surface_material_override/0 = ExtResource("8_confidante_haircap")
+
+[node name="Confidante_Hair_chignon" parent="Model/Confidante/Skeleton3D"]
+surface_material_override/0 = ExtResource("7_confidante_hair")
 
 [node name="Confidante_Lashes" parent="Model/Confidante/Skeleton3D"]
 surface_material_override/0 = ExtResource("9_confidante_lashes")
@@ -50,7 +50,7 @@ cast_shadow = 0
 surface_material_override/0 = ExtResource("5_confidante_gold")
 surface_material_override/1 = ExtResource("14_confidante_stone0")
 
-[node name="Confidante_Scalp" parent="Model/Confidante/Skeleton3D"]
+[node name="Confidante_Scalp_chignon" parent="Model/Confidante/Skeleton3D"]
 surface_material_override/0 = ExtResource("11_confidante_scalp")
 
 [node name="Confidante_Shoes" parent="Model/Confidante/Skeleton3D"]

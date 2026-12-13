@@ -8,6 +8,7 @@
 
 [resource]
 resource_name = "Confidante_Skin"
+albedo_color = Color(1.006, 0.933, 0.863, 1)
 albedo_texture = ExtResource("1_albedo")
 roughness_texture = ExtResource("3_rough")
 roughness_texture_channel = 1
