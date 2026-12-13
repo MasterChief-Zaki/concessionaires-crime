@@ -102,7 +102,7 @@ The script:
 
 It exits 0 on success; on failure it prints one line starting `BUILD FAILED:` and exits 1.
 
-`BuildCommon.ps1` holds the steps the two builds share. `build-windows.ps1` still carries its own copies of them, unchanged, so the v0.3.0 Windows build comes from exactly the script that was tested; it can move onto `BuildCommon.ps1` after that release.
+`BuildCommon.ps1` holds the steps the two builds share. `build-windows.ps1` still carries its own copies of them; the Windows and Linux v0.4.0 packages use the same version.
 
 ## In Docker
 

@@ -1,6 +1,6 @@
 # Steps shared by the packaged builds. Dot-sourced by build-linux.ps1. Works in Windows PowerShell 5.1 and
 # PowerShell 7, so build-windows.ps1 can move onto it later; it still carries its own copies of these steps
-# for now, so the v0.3.0 Windows build is made by exactly the script that was tested.
+# for now; the Windows and Linux release scripts keep their platform-specific export steps.
 
 # Find-KeyLeak: refuses any OpenRouter key marker in the packed files or the build.
 . (Join-Path $PSScriptRoot 'KeyGuard.ps1')
@@ -95,6 +95,9 @@ function Copy-PlayerFiles([string]$Repo, [string]$OutDir, [string]$Readme) {
     $howToPlay = $howToPlay.Replace($HowToPlayLink, $HowToPlayLocal)
     # The screenshots in docs/media are not shipped either: drop the lines that show them.
     $howToPlay = [regex]::Replace($howToPlay, '(?m)(?:^[ \t]*\r?\n)?^[ \t]*(?:!\[[^\]]*\]\(media/[^)]+\)[ \t]*)+\r?\n', '')
+    $howToPlay = [regex]::Replace($howToPlay, '!\[[^\]]*\]\(media/[^)]+\)', '')
+    # Keep captions for gameplay clips, but make them plain text because the media files are not shipped.
+    $howToPlay = [regex]::Replace($howToPlay, '\[([^\]]+)\]\(media/[^)]+\.mp4\)', '$1')
     if ($howToPlay -match '\]\((?!https?://|#)[^)]+\)') {
         Stop-Build "HOW-TO-PLAY.md would ship a relative link that is not in the package: $($Matches[0])."
     }

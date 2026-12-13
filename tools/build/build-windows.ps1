@@ -28,7 +28,7 @@
 [CmdletBinding()]
 param(
     [string]$Godot = $env:GODOT,
-    [string]$Version = '0.2.0',
+    [string]$Version = '0.4.0',
     [switch]$SkipGate
 )
 
@@ -203,6 +203,9 @@ try {
     $howToPlay = $howToPlay.Replace($HowToPlayLink, $HowToPlayLocal)
     # The screenshots in docs/media are not shipped either: drop the lines that show them.
     $howToPlay = [regex]::Replace($howToPlay, '(?m)(?:^[ \t]*\r?\n)?^[ \t]*(?:!\[[^\]]*\]\(media/[^)]+\)[ \t]*)+\r?\n', '')
+    $howToPlay = [regex]::Replace($howToPlay, '!\[[^\]]*\]\(media/[^)]+\)', '')
+    # Keep captions for gameplay clips, but make them plain text because the media files are not shipped.
+    $howToPlay = [regex]::Replace($howToPlay, '\[([^\]]+)\]\(media/[^)]+\.mp4\)', '$1')
     if ($howToPlay -match '\]\((?!https?://|#)[^)]+\)') {
         Stop-Build "HOW-TO-PLAY.md would ship a relative link that is not in the zip: $($Matches[0])."
     }
