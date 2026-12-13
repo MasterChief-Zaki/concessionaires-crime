@@ -23,7 +23,7 @@ The key always comes from the environment variable named in `apiKeyEnv`, never f
 
 **Without a model** (no `llm.json` and no OpenRouter key, or an `llm.json` that names no model or cannot be read) the game still starts. Some of it plays offline and some needs a model:
 
-- **Works offline:** the main menu, **Options**, **Credits**, the three languages, the prologue and the whole **Tutorial** (the offline "Game Development" case, with its prepared evaluator and scripted suspects). The Tutorial needs no model, no key and no network.
+- **Works offline:** the main menu, **Options**, **Credits**, the three languages, the prologue and the whole **Tutorial** (the offline "Game Development" and "Simple Machines" cases, with their prepared evaluators and scripted suspects). The Tutorial needs no model, no key and no network.
 - **Needs a model:** **Campaign**. Generating the case from your topic, free talk with Gamal and Samir, and the evaluator that judges your answers and your accusation all use it. The topic screen checks the model before the case starts. If the check fails, it shows an error and suggests trying again.
 
 ## Playing on Linux (experimental)

@@ -1,0 +1,726 @@
+{
+  "slots": [
+    {
+      "ideaId": "lever",
+      "groups": [
+        {
+          "id": "fulcrum",
+          "terms": {
+            "en_GB": ["fulcrum", "pivot", "turning point", "turns about", "turns on", "turns around", "balance point", "point of support", "=support point"],
+            "ar_EG": ["ارتكاز", "نقطه الدوران", "محور الدوران", "بيلف حوالين", "بتلف حوالين", "=المحور", "=محور", "irtikaz", "ertekaz", "erteka2z", "irtika2z"],
+            "fr": ["point d'appui", "=appui", "pivot", "axe de rotation", "tourne autour"]
+          }
+        },
+        {
+          "id": "less-force",
+          "terms": {
+            "en_GB": ["less force", "small force", "smaller force", "little force", "less effort", "less strength", "smaller push", "small push", "less push", "less pull", "lighter push", "less hard", "multipl", "magnif", "mechanical advantage", "small effort", "easier to lift", "force for distance", "trades force"],
+            "ar_EG": ["قوه اقل", "قوه صغيره", "قوه اصغر", "مجهود اقل", "مجهود صغير", "زقه اصغر", "زقه صغيره", "شد اقل", "شده اقل", "=اخف", "الاخف", "بيضاعف القوه", "بتضاعف القوه", "يضاعف القوه", "القوه بالمسافه", "2owa a2al", "2owa so3'ayara", "2owa soghayara"],
+            "fr": ["moins de force", "petite force", "force plus petite", "moins d'effort", "multipli", "démultipli", "moindre force", "peu de force", "effort plus petit", "plus facile à soulever", "force contre de la distance"]
+          }
+        },
+        {
+          "id": "more-distance",
+          "terms": {
+            "en_GB": ["distance", "further", "farther", "long way", "longer way", "moves more", "travels more", "goes down more", "sinks more"],
+            "ar_EG": ["مسافه", "ابعد", "طريق اطول", "طريق طويل", "بينزل اكتر", "بيمشي اكتر", "masafa", "ab3ad"],
+            "fr": ["distance", "plus loin", "plus de chemin", "chemin plus long", "parcour", "long chemin"]
+          }
+        },
+        {
+          "id": "prop",
+          "required": false,
+          "terms": {
+            "en_GB": ["block", "bar", "piano", "saad", "corner", "oak", "iron", "seesaw", "plank", "trestle", "fikri", "hamdi", "porter"],
+            "ar_EG": ["القرمه", "قرمه", "القضيب", "البيانو", "سعد", "الركن", "بلوط", "حديد", "المرجيحه", "اللوح", "الحماله", "فكري", "حمدي"],
+            "fr": ["billot", "barre", "piano", "saad", "=coin", "chêne", "=fer", "bascule", "planche", "tréteau", "fikri", "hamdi"]
+          }
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "creates",
+          "terms": {
+            "en_GB": ["creates force", "creates work", "creates extra", "creates energy", "makes extra force", "makes extra work", "extra work", "extra force", "more work out", "made him stronger", "makes him stronger", "became stronger", "become stronger", "grew stronger", "free work", "out of nothing", "from nothing", "something for nothing", "adds strength"],
+            "ar_EG": ["بيعمل قوه", "بتعمل قوه", "بيعمل شغل", "بتعمل شغل", "شغل زياده", "قوه زياده", "من العدم", "بقى اقوى", "بقي اقوى", "صار اقوى", "ببلاش", "sho3'l zyada", "shoghl zeyada"],
+            "fr": ["crée de la force", "crée du travail", "crée de l'énergie", "créer de la force", "créer du travail", "travail en plus", "travail de plus", "force en plus", "devenu plus fort", "à partir de rien", "gratuit"]
+          }
+        },
+        {
+          "id": "reduces-work",
+          "terms": {
+            "en_GB": ["less work", "reduces the work", "reduce the work", "reduces work", "saves work", "save work", "saving work", "saves the work", "less energy"],
+            "ar_EG": ["شغل اقل", "بتقلل الشغل", "بيقلل الشغل", "يقلل الشغل", "بيوفر شغل", "بيوفر الشغل", "بتوفر شغل", "بتوفر الشغل", "يوفر شغل", "sho3'l a2al", "shoghl a2al"],
+            "fr": ["moins de travail", "réduit le travail", "réduire le travail", "économise du travail", "économise le travail", "épargne du travail", "épargne le travail"]
+          }
+        },
+        {
+          "id": "same-distance",
+          "terms": {
+            "en_GB": ["same distance", "equal distance", "move the same", "moves the same", "as far as the load", "as far as the corner"],
+            "ar_EG": ["نفس المسافه", "المسافه نفسها", "قد بعض"],
+            "fr": ["même distance", "distance égale", "autant que la charge"]
+          }
+        }
+      ],
+      "feedback": {
+        "correct": {
+          "en_GB": "A small push far out, a long swing, a heavy load lifted a little: the lever trades force for distance. A new piece of evidence joins your board.",
+          "ar_EG": "زقة صغيرة بعيد، ومرجحة طويلة، وحمل تقيل يطلع حبة: العتلة بتبدّل القوة بالمسافة. ودليل جديد اتضاف للوحة الأدلة.",
+          "fr": "Une petite poussée loin du point d'appui, une longue course, une lourde charge levée d'un peu : le levier échange de la force contre de la distance. Une nouvelle pièce rejoint votre tableau des indices."
+        },
+        "partial": {
+          "en_GB": "You have part of it. Something about where the bar turns, or about what the pushing end pays, is still missing.",
+          "ar_EG": "إنت مسكت حتّة منها. لسه ناقص حاجة عن المكان اللي القضيب بيلف عليه، أو عن الطرف اللي بيتزق بيدفع إيه.",
+          "fr": "Vous en tenez une partie. Il manque encore quelque chose sur l'endroit où la barre tourne, ou sur ce que paie le bout qu'on pousse."
+        },
+        "misconception": {
+          "en_GB": "Nobody on that page grew stronger, and nothing was made from nothing. Look at how far each end of the bar moved.",
+          "ar_EG": "محدش في الورقة دي بقى أقوى، ومفيش حاجة اتعملت من العدم. بص كل طرف من القضيب مشي قد إيه.",
+          "fr": "Personne sur cette page n'est devenu plus fort, et rien n'a été créé de rien. Regardez de combien chaque bout de la barre a bougé."
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Find the one point that does not move while the bar turns.",
+          "ar_EG": "دوّر على النقطة الوحيدة اللي ما بتتحركش والقضيب بيلف.",
+          "fr": "Cherchez le seul point qui ne bouge pas quand la barre tourne."
+        },
+        {
+          "en_GB": "Compare how far the end that is pushed moves with how far the load rises. Why does the boy at the far end need so little strength?",
+          "ar_EG": "قارن الطرف اللي بيتزق بيمشي قد إيه بالحمل بيطلع قد إيه. ليه الولد اللي في الطرف البعيد محتاج قوة قليلة كده؟",
+          "fr": "Comparez la course du bout qu'on pousse à la montée de la charge. Pourquoi le garçon au bout le plus loin a-t-il besoin de si peu de force ?"
+        },
+        {
+          "en_GB": "A lever turns about its fulcrum. Push far from it and a small force lifts a heavy load near it, but your end travels much further than the load rises: force is traded for distance, and no work is made. Now say it about this page, in your own words.",
+          "ar_EG": "العتلة بتلف حوالين نقطة الارتكاز. لو زقّيت بعيد عنها، قوة صغيرة ترفع حمل تقيل قريب منها، بس طرفك بيمشي مسافة أكبر بكتير من اللي الحمل بيطلعها: القوة بتتبدّل بالمسافة، ومفيش شغل بيتعمل من عندها. قولها بقى عن الورقة دي بكلامك.",
+          "fr": "Un levier tourne autour de son point d'appui. Poussez loin de lui et une petite force lève une lourde charge placée près de lui, mais votre bout parcourt bien plus de chemin que la charge ne monte : la force s'échange contre la distance, et aucun travail n'est créé. Dites-le maintenant pour cette page, avec vos mots."
+        }
+      ]
+    },
+    {
+      "ideaId": "pulley",
+      "groups": [
+        {
+          "id": "direction",
+          "terms": {
+            "en_GB": ["direction", "whole weight", "full weight", "all the weight", "entire weight", "same force", "same pull", "turns the pull", "redirect", "doesn't reduce", "does not reduce", "no easier", "no lighter", "pull down instead"],
+            "ar_EG": ["اتجاه", "الوزن كله", "وزنه كله", "وزن الصندوق كله", "وزن القفص كله", "كل الوزن", "نفس القوه", "نفس الشد", "بتقلب الشد", "بيقلب الشد", "ما بتقللش", "itigah", "etegah", "el wazn kollo"],
+            "fr": ["direction", "tout le poids", "poids entier", "même force", "même traction", "renvoie", "renvoyer", "ne réduit pas", "pas moins lourd"]
+          }
+        },
+        {
+          "id": "shared",
+          "terms": {
+            "en_GB": ["share", "divid", "split", "quarter", "fraction", "less force", "less pull", "lighter pull", "pulls less", "less hard", "each length", "each rope", "each strand", "mechanical advantage"],
+            "ar_EG": ["يقسم", "تقسم", "بيتقسم", "=ربع", "الربع", "شد اقل", "شده اقل", "قوه اقل", "=اخف", "الاخف", "كل طول", "كل حبل", "=rob3", "2asem", "2assem"],
+            "fr": ["partag", "divis", "quart", "quatre fois moins", "moins fort", "moins de force", "fraction", "chaque brin"]
+          }
+        },
+        {
+          "id": "more-rope",
+          "terms": {
+            "en_GB": ["more rope", "much rope", "times the rope", "times as much", "longer rope", "haul more", "pull more rope", "further", "farther", "more distance", "longer distance", "metres of rope"],
+            "ar_EG": ["حبل اكتر", "اضعاف الحبل", "حبل اطول", "يسحب اكتر", "بيسحب اكتر", "مسافه اكبر", "مسافه اطول", "ابعد", "habl aktar", "7abl aktar"],
+            "fr": ["plus de corde", "fois plus de corde", "corde plus longue", "haler plus", "plus loin", "plus de distance", "plus de chemin"]
+          }
+        },
+        {
+          "id": "prop",
+          "required": false,
+          "terms": {
+            "en_GB": ["cage", "beam", "lift", "kitchen boy", "wheel", "crate", "mast", "bosun", "deck boy", "rail", "sabbagh"],
+            "ar_EG": ["القفص", "الكمره", "المصعد", "صبي المطبخ", "عجله", "الصندوق", "الصاري", "الدرابزين", "صباغ", "صبي السطح"],
+            "fr": ["cabine", "poutre", "monte-charge", "garçon de cuisine", "roue", "caisse", "=mât", "mousse", "bastingage", "sabbagh"]
+          }
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "halves",
+          "terms": {
+            "en_GB": ["single pulley halves", "one pulley halves", "fixed pulley halves", "single wheel halves", "one wheel halves", "fixed wheel halves", "single block halves", "one block halves", "fixed block halves", "single pulley half", "single pulley cuts"],
+            "ar_EG": ["البكره الواحده بتقسم", "بكره واحده بتقسم", "العجله الواحده بتقسم", "عجله واحده بتقسم", "البكره الثابته بتقسم", "بتقسم الوزن نصين", "بتقسم القوه نصين", "بتقسم الشد نصين", "bt2sem el wazn nossein"],
+            "fr": ["une seule poulie divise", "poulie simple divise", "poulie fixe divise", "une poulie divise", "une seule roue divise", "divise le poids par deux", "divise la force par deux"]
+          }
+        },
+        {
+          "id": "reduces-work",
+          "terms": {
+            "en_GB": ["less work", "reduces the work", "reduce the work", "reduces work", "saves work", "save work", "saving work", "saves the work", "less energy"],
+            "ar_EG": ["شغل اقل", "بتقلل الشغل", "بيقلل الشغل", "يقلل الشغل", "بيوفر شغل", "بيوفر الشغل", "بتوفر شغل", "بتوفر الشغل", "يوفر شغل", "sho3'l a2al", "shoghl a2al"],
+            "fr": ["moins de travail", "réduit le travail", "réduire le travail", "économise du travail", "économise le travail", "épargne du travail", "épargne le travail"]
+          }
+        },
+        {
+          "id": "less-rope",
+          "terms": {
+            "en_GB": ["less rope", "shorter rope", "less to haul", "fewer metres"],
+            "ar_EG": ["حبل اقل", "حبل اقصر"],
+            "fr": ["moins de corde", "corde plus courte"]
+          }
+        }
+      ],
+      "feedback": {
+        "correct": {
+          "en_GB": "One wheel turns the pull; more lengths of rope share the load, and the rope pays for it. A new piece of evidence joins your board.",
+          "ar_EG": "العجلة الواحدة بتقلب الشد؛ والأطوال الزيادة من الحبل بتقسم الحمل، والحبل هو اللي بيدفع التمن. ودليل جديد اتضاف للوحة الأدلة.",
+          "fr": "Une roue renvoie la traction ; plus de brins se partagent la charge, et la corde paie la différence. Une nouvelle pièce rejoint votre tableau des indices."
+        },
+        "partial": {
+          "en_GB": "You have some of the rigging right. Look again at what the single wheel does, and at what the lightest haul costs.",
+          "ar_EG": "إنت ظبطت حتّة من الحبال. بص تاني العجلة الواحدة بتعمل إيه، وأخف شدة بتكلّف إيه.",
+          "fr": "Une partie du gréement est juste. Regardez encore ce que fait la roue seule, et ce que coûte la traction la plus légère."
+        },
+        "misconception": {
+          "en_GB": "A wheel at the top alone does not lighten anything, and nothing is saved in the end. Count the lengths of rope that actually hold the load.",
+          "ar_EG": "العجلة اللي فوق لوحدها ما بتخففش حاجة، وفي الآخر مفيش حاجة بتتوفّر. عِدّ أطوال الحبل اللي شايلة الحمل بجد.",
+          "fr": "Une roue seule en haut n'allège rien, et rien n'est économisé au bout du compte. Comptez les brins qui tiennent vraiment la charge."
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "For each rigging, count how many lengths of rope hold up the load itself.",
+          "ar_EG": "في كل طريقة، عِدّ كام طول حبل شايلين الحمل نفسه.",
+          "fr": "Pour chaque gréement, comptez combien de brins tiennent la charge elle-même."
+        },
+        {
+          "en_GB": "With one wheel fixed at the top, the boy pulls down instead of up; is the pull any lighter? And when four lengths hold the cage, how much rope comes through his hands for one floor?",
+          "ar_EG": "بعجلة واحدة ثابتة فوق، الولد بيشد لتحت بدل لفوق؛ هل الشدة بقت أخف؟ ولما أربع أطوال يشيلوا القفص، كام حبل بيعدّي في إيده علشان دور واحد؟",
+          "fr": "Avec une roue fixée en haut, le garçon tire vers le bas au lieu du haut ; la traction est-elle plus légère ? Et quand quatre brins tiennent la cabine, combien de corde lui passe entre les mains pour un étage ?"
+        },
+        {
+          "en_GB": "A single fixed pulley only changes the direction of the pull, so the whole weight is still pulled. Each length of rope holding the moving block shares the load, so four lengths need about a quarter of the pull, but four times as much rope must be hauled. Now order them and say why, in your own words.",
+          "ar_EG": "البكرة الواحدة الثابتة بتغيّر اتجاه الشد بس، فالوزن كله لسه بيتشد. وكل طول حبل شايل البكرة المتحركة بيقسم الحمل، فأربع أطوال محتاجين تقريبًا ربع الشدة، بس لازم يتسحب أربع أضعاف الحبل. رتّبهم بقى وقول ليه، بكلامك.",
+          "fr": "Une seule poulie fixe ne change que la direction de la traction : on tire toujours tout le poids. Chaque brin qui tient la moufle mobile partage la charge, si bien que quatre brins demandent environ un quart de la traction, mais il faut haler quatre fois plus de corde. Rangez-les maintenant et dites pourquoi, avec vos mots."
+        }
+      ]
+    },
+    {
+      "ideaId": "ramp",
+      "groups": [
+        {
+          "id": "less-force",
+          "terms": {
+            "en_GB": ["smallest push", "smaller push", "small push", "smallest pull", "smaller pull", "small pull", "less force", "least force", "less push", "less pull", "less effort", "smaller force", "lighter push", "lighter pull", "less hard"],
+            "ar_EG": ["اصغر زقه", "زقه اصغر", "زقه صغيره", "شده اصغر", "اصغر شده", "شده صغيره", "شده اقل", "قوه اقل", "قوه اصغر", "مجهود اقل", "=اخف", "الاخف", "as3'ar za2a", "2owa a2al"],
+            "fr": ["plus petite poussée", "poussée plus petite", "petite poussée", "traction plus petite", "plus petite traction", "petite traction", "moins de force", "moins fort", "moins d'effort", "poussée plus faible", "traction plus faible", "force plus petite"]
+          }
+        },
+        {
+          "id": "more-distance",
+          "terms": {
+            "en_GB": ["longest distance", "longer distance", "greater distance", "more distance", "further", "farther", "longer way", "long way", "longer path", "over a longer", "more metres", "longer push", "push for longer"],
+            "ar_EG": ["اطول مسافه", "مسافه اطول", "مسافه اكبر", "ابعد", "طريق اطول", "masafa atwal", "masafa akbar"],
+            "fr": ["plus longue distance", "distance plus longue", "plus grande distance", "plus loin", "plus de chemin", "chemin plus long"]
+          }
+        },
+        {
+          "id": "same-work",
+          "terms": {
+            "en_GB": ["same work", "work+same", "work+equal", "saves no work", "no work saved", "save no work", "force times distance", "force by distance", "force multiplied by distance", "doesn't save work", "does not save work"],
+            "ar_EG": ["هي هي", "هو هو", "نفس الشغل", "الشغل+نفسه", "الشغل+هو هو", "ما بيوفرش شغل", "ما بيوفرش الشغل", "مش بيوفر شغل", "القوه في المسافه", "nafs el sho3'l", "nafs el shoghl"],
+            "fr": ["même travail", "la même", "le même", "aucun travail", "force fois distance", "force multipliée par la distance", "n'épargne pas de travail", "ne fait pas économiser"]
+          }
+        },
+        {
+          "id": "prop",
+          "required": false,
+          "terms": {
+            "en_GB": ["safe", "lorry", "plank", "roller", "carter", "trolley", "brick", "rope", "kilo"],
+            "ar_EG": ["الخزنه", "اللوري", "اللوح", "درافيل", "العربجي", "عربيه", "الطوب", "الحبل", "كيلو"],
+            "fr": ["coffre", "camion", "planche", "rouleau", "charretier", "chariot", "brique", "corde", "kilo"]
+          }
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "steeper-easier",
+          "terms": {
+            "en_GB": ["steeper is easier", "steeper one is easier", "steeper ramp is easier", "steep ramp is easier", "steeper plank is easier", "shorter plank is easier", "short plank is easier", "short ramp is easier", "shorter ramp is easier", "steep is easier", "steeper is better", "steeper needs less"],
+            "ar_EG": ["الاوقف اسهل", "الواقف اسهل", "الاوقف احسن", "القصير اسهل", "القصير الواقف اسهل", "الاوقف محتاج قوه اقل", "el aw2af as-hal", "el aw2af as7al"],
+            "fr": ["plus raide est plus facile", "rampe raide est plus facile", "raide est plus facile", "raide, c'est plus facile", "courte est plus facile", "raide plus facile", "plus raide demande moins"]
+          }
+        },
+        {
+          "id": "reduces-work",
+          "terms": {
+            "en_GB": ["less work", "reduces the work", "reduce the work", "reduces work", "saves work", "save work", "saving work", "saves the work", "less energy"],
+            "ar_EG": ["شغل اقل", "بتقلل الشغل", "بيقلل الشغل", "يقلل الشغل", "بيوفر شغل", "بيوفر الشغل", "بتوفر شغل", "بتوفر الشغل", "يوفر شغل", "sho3'l a2al", "shoghl a2al"],
+            "fr": ["moins de travail", "réduit le travail", "réduire le travail", "économise du travail", "économise le travail", "épargne du travail", "épargne le travail"]
+          }
+        }
+      ],
+      "feedback": {
+        "correct": {
+          "en_GB": "A gentle slope asks for a small push and a long walk; a steep one for a big push and a short walk. The work is the same. A new piece of evidence joins your board.",
+          "ar_EG": "المنحدر الهادي عايز زقة صغيرة ومشوار طويل؛ والواقف عايز زقة كبيرة ومشوار قصير. والشغل هو هو. ودليل جديد اتضاف للوحة الأدلة.",
+          "fr": "Une pente douce demande une petite poussée et une longue marche ; une pente raide, une grande poussée et une courte marche. Le travail est le même. Une nouvelle pièce rejoint votre tableau des indices."
+        },
+        "partial": {
+          "en_GB": "Your pairs may be right, but something is missing from the why: the push, the distance, or what stays the same.",
+          "ar_EG": "يمكن التوفيق بتاعك صح، بس لسه فيه حاجة ناقصة في الليه: الزقة، أو المسافة، أو الحاجة اللي بتفضل هي هي.",
+          "fr": "Vos paires sont peut-être justes, mais il manque quelque chose au pourquoi : la poussée, la distance, ou ce qui reste pareil."
+        },
+        "misconception": {
+          "en_GB": "A steeper slope is not kinder to the men, and no plank saves them any work. Multiply each push by how far it was kept up.",
+          "ar_EG": "المنحدر الأوقف مش أرحم بالرجالة، ومفيش لوح بيوفّر عليهم شغل. اضرب كل زقة في المسافة اللي استمرت فيها.",
+          "fr": "Une pente plus raide n'épargne pas les hommes, et aucune planche ne leur économise du travail. Multipliez chaque poussée par la distance sur laquelle elle a été tenue."
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Every way ends at the same height. What changes from one way to the next?",
+          "ar_EG": "كل الطرق بتوصل لنفس الارتفاع. إيه اللي بيتغيّر من طريقة للتانية؟",
+          "fr": "Toutes les façons finissent à la même hauteur. Qu'est-ce qui change de l'une à l'autre ?"
+        },
+        {
+          "en_GB": "The longer the plank, the smaller the push, and the further it is kept up. Multiply each push by its distance: what do you notice?",
+          "ar_EG": "كل ما اللوح يطول، الزقة تصغر، وتستمر مسافة أطول. اضرب كل زقة في مسافتها: لاحظت إيه؟",
+          "fr": "Plus la planche est longue, plus la poussée est petite, et plus elle est tenue longtemps. Multipliez chaque poussée par sa distance : que remarquez-vous ?"
+        },
+        {
+          "en_GB": "A ramp trades force for distance: a longer, gentler slope needs a smaller push over a longer way, a steeper one a bigger push over a shorter way, and force times distance comes to about the same, so no work is saved. Pair them and explain it in your own words.",
+          "ar_EG": "المنحدر بيبدّل القوة بالمسافة: المنحدر الأطول والأهدى محتاج زقة أصغر على طريق أطول، والأوقف زقة أكبر على طريق أقصر، والقوة في المسافة بتطلع تقريبًا هي هي، فمفيش شغل بيتوفّر. وفّقهم واشرحها بكلامك.",
+          "fr": "Une rampe échange de la force contre de la distance : une pente plus longue et plus douce demande une poussée plus petite sur un chemin plus long, une plus raide une poussée plus grande sur un chemin plus court, et force fois distance revient à peu près au même, donc aucun travail n'est épargné. Associez-les et expliquez-le avec vos mots."
+        }
+      ]
+    },
+    {
+      "ideaId": "work-in-work-out",
+      "groups": [
+        {
+          "id": "trade",
+          "terms": {
+            "en_GB": ["small force", "smaller force", "large force", "bigger force", "big force", "force for distance", "force+distance", "trades", "trading", "=trade", "exchang", "long distance", "further", "farther"],
+            "ar_EG": ["قوه صغيره", "قوه كبيره", "قوه اكبر", "قوه اقل", "القوه بالمسافه", "قوه+مسافه", "بيبدل", "بتبدل", "بيبادل", "ابعد", "2owa+masafa", "byebaddel"],
+            "fr": ["petite force", "grande force", "force plus grande", "moins de force", "force contre de la distance", "force+distance", "échang", "plus loin", "longue distance"]
+          }
+        },
+        {
+          "id": "less-out",
+          "terms": {
+            "en_GB": ["a little less", "less work", "less than the work", "less than he puts", "less than it takes", "less than what", "work out is less", "never more", "no more work", "not more work", "cannot give more", "can't give more", "lost", "friction", "heat", "waste"],
+            "ar_EG": ["اقل حبه", "شغل اقل", "اقل من اللي", "اقل من الداخل", "عمره ما يبقى اكتر", "ما يقدرش يطلع اكتر", "ضاع", "بيضيع", "احتكاك", "سخونيه", "a2al shwaya", "e7tekak"],
+            "fr": ["un peu moins", "moins de travail", "moins que", "jamais plus", "pas plus de travail", "ne peut pas rendre plus", "perd", "perte", "frottement", "chaleur", "gaspill"]
+          }
+        },
+        {
+          "id": "prop",
+          "required": false,
+          "terms": {
+            "en_GB": ["hoist", "sack", "boy", "nephew", "iskandar", "windlass", "bucket", "crank", "well", "tanta", "courtyard"],
+            "ar_EG": ["الونش", "الشوال", "الصبي", "اسكندر", "الدولاب", "الجردل", "البير", "طنطا", "الحوش"],
+            "fr": ["palan", "=sac", "garçon", "neveu", "iskandar", "treuil", "seau", "manivelle", "puits", "tantah"]
+          }
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "creates",
+          "terms": {
+            "en_GB": ["creates energy", "creates work", "create energy", "create work", "makes energy", "makes work", "gives out more", "gives more work", "more work out", "extra work", "free energy", "free work", "multiplies the work", "multiplies work", "out of nothing", "from nothing", "five times what"],
+            "ar_EG": ["بيعمل طاقه", "بتعمل طاقه", "بيعمل شغل", "بتعمل شغل", "يعمل شغل", "من العدم", "بيطلع شغل اكتر", "بيطلع اكتر", "شغل زياده", "بيضاعف الشغل", "خمس اضعاف اللي", "sho3'l aktar", "shoghl aktar"],
+            "fr": ["crée de l'énergie", "crée du travail", "créer de l'énergie", "créer du travail", "rend plus de travail", "travail en plus", "énergie gratuite", "à partir de rien", "multiplie le travail", "rend plus qu", "cinq fois ce que"]
+          }
+        },
+        {
+          "id": "multiplies-work",
+          "terms": {
+            "en_GB": ["multiplies the work too", "work is multiplied", "more force means more work"],
+            "ar_EG": ["الشغل بيتضاعف", "بيضاعف الشغل كمان"],
+            "fr": ["multiplie aussi le travail", "le travail est multiplié"]
+          }
+        }
+      ],
+      "feedback": {
+        "correct": {
+          "en_GB": "Force times distance in, a little less out: no machine has ever beaten that. A new piece of evidence joins your board.",
+          "ar_EG": "القوة في المسافة داخلة، وأقل حبة خارجة: عمر ما آلة غلبت القاعدة دي. ودليل جديد اتضاف للوحة الأدلة.",
+          "fr": "Force fois distance à l'entrée, un peu moins à la sortie : aucune machine n'a jamais vaincu cette règle. Une nouvelle pièce rejoint votre tableau des indices."
+        },
+        "partial": {
+          "en_GB": "You see part of it. Count what goes in and what comes out the same way, force times distance, and say which is larger.",
+          "ar_EG": "إنت شايف حتّة منها. احسب الداخل والخارج بنفس الطريقة، القوة في المسافة، وقول مين الأكبر.",
+          "fr": "Vous en voyez une partie. Comptez ce qui entre et ce qui sort de la même façon, force fois distance, et dites lequel est le plus grand."
+        },
+        "misconception": {
+          "en_GB": "Comparing the forces alone is the trap the writer fell into. A machine never gives back more than it is given.",
+          "ar_EG": "المقارنة بالقوى بس هي الفخ اللي الكاتب وقع فيه. الآلة عمرها ما بترجّع أكتر من اللي اتدّى لها.",
+          "fr": "Comparer seulement les forces, c'est le piège où l'auteur est tombé. Une machine ne rend jamais plus qu'on ne lui donne."
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "The writer compares two numbers. Which two numbers has he left out?",
+          "ar_EG": "الكاتب بيقارن رقمين. أنهي رقمين نسيهم؟",
+          "fr": "L'auteur compare deux nombres. Lesquels a-t-il laissés de côté ?"
+        },
+        {
+          "en_GB": "Multiply the pull by how far it travelled, and the load by how far it rose. Which product is larger, and where did the difference go?",
+          "ar_EG": "اضرب الشدة في المسافة اللي مشيتها، والحمل في المسافة اللي طلعها. أنهي ناتج أكبر، والفرق راح فين؟",
+          "fr": "Multipliez la traction par la distance parcourue, et la charge par sa montée. Quel produit est le plus grand, et où est passée la différence ?"
+        },
+        {
+          "en_GB": "Work is force times distance. A machine can turn a small force over a long distance into a large force over a short one, but the work that comes out is never more than the work put in; with friction it is a little less. Now show it with the writer's own figures, in your own words.",
+          "ar_EG": "الشغل هو القوة في المسافة. الآلة ممكن تحوّل قوة صغيرة على مسافة طويلة لقوة كبيرة على مسافة قصيرة، بس الشغل اللي بيطلع عمره ما يبقى أكتر من اللي اتحط؛ ومع الاحتكاك بيبقى أقل حبة. ورّيها بقى بأرقام الكاتب نفسه، بكلامك.",
+          "fr": "Le travail, c'est la force fois la distance. Une machine peut changer une petite force sur une longue distance en une grande force sur une courte, mais le travail qui sort n'est jamais supérieur au travail fourni ; avec le frottement, il est un peu moindre. Montrez-le maintenant avec les chiffres de l'auteur, avec vos mots."
+        }
+      ]
+    },
+    {
+      "ideaId": "screw",
+      "groups": [
+        {
+          "id": "ramp",
+          "terms": {
+            "en_GB": ["ramp", "inclined plane", "incline", "slope", "wound", "wrapped", "spiral", "coiled", "sloping"],
+            "ar_EG": ["منحدر", "ملفوف", "سطح مايل", "حلزون", "لولب", "=مايل", "man7adar", "manhadar"],
+            "fr": ["rampe", "plan incliné", "enroulé", "pente", "spirale", "hélice"]
+          }
+        },
+        {
+          "id": "long-way",
+          "terms": {
+            "en_GB": ["long way", "longer way", "long distance", "longer distance", "further", "farther", "many turns", "more turns", "lots of turns", "round and round", "long path", "big circle", "long circle", "great distance"],
+            "ar_EG": ["طريق طويل", "طريق اطول", "مسافه طويله", "مسافه اطول", "مسافه اكبر", "لفات كتير", "لفات كتيره", "لفات اكتر", "ابعد", "دايره كبيره", "laffat kteer", "laffat ketir", "masafa 6awila", "masafa tawila", "masafa 6aweela"],
+            "fr": ["long chemin", "longue distance", "plus loin", "nombreux tours", "beaucoup de tours", "plus de tours", "plus de chemin", "grand cercle", "long cercle"]
+          }
+        },
+        {
+          "id": "force",
+          "terms": {
+            "en_GB": ["small push", "small force", "little force", "less force", "smaller force", "big squeeze", "large force", "great force", "huge force", "bigger force", "multipl", "magnif", "mechanical advantage", "small effort"],
+            "ar_EG": ["زقه صغيره", "قوه صغيره", "قوه اقل", "مجهود قليل", "مجهود صغير", "كبسه كبيره", "كبسه جامده", "قوه كبيره", "ضغطه كبيره", "بيضاعف", "بتضاعف", "2owa so3'ayara", "2owa kbira"],
+            "fr": ["petite poussée", "petite force", "moins de force", "grand serrage", "grande force", "force plus grande", "multipli", "démultipli", "pression énorme", "forte pression"]
+          }
+        },
+        {
+          "id": "prop",
+          "required": false,
+          "terms": {
+            "en_GB": ["press", "plate", "bar", "apprentice", "book", "bookbinder", "jack", "car", "chauffeur", "spring", "mechanic", "crossbeam", "mokattam"],
+            "ar_EG": ["المكبس", "اللوح", "الدراع", "الصبي", "الكتب", "المجلد", "العفريته", "العربيه", "السواق", "سوسته", "الميكانيكي", "الكمره", "المقطم"],
+            "fr": ["presse", "plateau", "barre", "apprenti", "livre", "relieur", "cric", "voiture", "chauffeur", "ressort", "mécanicien", "traverse", "moqattam"]
+          }
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "not-a-ramp",
+          "terms": {
+            "en_GB": ["nothing to do with a ramp", "nothing to do with ramps", "not related to a ramp", "unrelated to a ramp", "unlike a ramp", "different kind of machine", "isn't a ramp", "is not a ramp", "not a ramp"],
+            "ar_EG": ["ملهاش علاقه بالمنحدر", "مالهاش علاقه بالمنحدر", "مش منحدر", "مش زي المنحدر", "نوع تاني خالص"],
+            "fr": ["rien à voir avec une rampe", "n'est pas une rampe", "pas une rampe", "autre sorte de machine"]
+          }
+        },
+        {
+          "id": "creates-strength",
+          "terms": {
+            "en_GB": ["creates strength", "creates force", "creates work", "makes strength", "adds strength", "adds force", "extra strength", "out of nothing", "from nowhere", "from nothing", "iron is alive", "hidden spring", "spring adds"],
+            "ar_EG": ["بتعمل قوه", "بيعمل قوه", "بتزود قوه", "بيزود قوه", "بتزود القوه", "قوه زياده", "من العدم", "الحديد فيه روح", "سوسته مستخبيه"],
+            "fr": ["crée de la force", "crée la force", "ajoute de la force", "ajoute de force", "de nulle part", "à partir de rien", "le fer est vivant", "ressort caché"]
+          }
+        },
+        {
+          "id": "finer-harder",
+          "terms": {
+            "en_GB": ["finer thread+harder", "finer thread+more force", "finer thread+bigger push", "closer threads+harder", "smaller step+harder", "finer+harder push"],
+            "ar_EG": ["السن الانعم+اجمد", "سن انعم+اجمد", "السن الانعم+قوه اكبر", "سن انعم+قوه اكبر"],
+            "fr": ["filet plus fin+plus fort", "filet plus fin+plus de force", "pas plus fin+plus fort", "filet plus fin+plus dur"]
+          }
+        }
+      ],
+      "feedback": {
+        "correct": {
+          "en_GB": "A ramp wound round a post, a hand that travels far for every small step: the press pays its strength in turns. A new piece of evidence joins your board.",
+          "ar_EG": "منحدر ملفوف حوالين عمود، وإيد بتمشي كتير مع كل خطوة صغيرة: المكبس بيدفع قوته لفّات. ودليل جديد اتضاف للوحة الأدلة.",
+          "fr": "Une rampe enroulée autour d'une tige, une main qui parcourt beaucoup pour chaque petit pas : la presse paie sa force en tours. Une nouvelle pièce rejoint votre tableau des indices."
+        },
+        "partial": {
+          "en_GB": "You are close. Say what the thread really is, and how far the hand goes for how little the screw moves.",
+          "ar_EG": "إنت قريب. قول السنّ ده إيه بجد، والإيد بتمشي قد إيه قصاد البريمة بتتحرك قد إيه.",
+          "fr": "Vous y êtes presque. Dites ce qu'est vraiment le filet, et combien la main parcourt pour si peu d'avance de la vis."
+        },
+        "misconception": {
+          "en_GB": "There is no hidden strength in the iron. Unroll the thread in your mind: what shape does it make?",
+          "ar_EG": "مفيش قوة مستخبية في الحديد. افرد السنّ في دماغك: بيعمل شكل إيه؟",
+          "fr": "Il n'y a aucune force cachée dans le fer. Déroulez le filet en pensée : quelle forme fait-il ?"
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Imagine the thread cut and unrolled flat, like paper peeled off a pencil.",
+          "ar_EG": "تخيّل السنّ اتقص واتفرد على الأرض، زي الورق لما يتقشّر من على قلم رصاص.",
+          "fr": "Imaginez le filet coupé et déroulé à plat, comme un papier qu'on décolle d'un crayon."
+        },
+        {
+          "en_GB": "For one full turn, compare the distance the hand travels with the distance the screw moves. What must happen to the force?",
+          "ar_EG": "في لفة كاملة، قارن المسافة اللي الإيد بتمشيها بالمسافة اللي البريمة بتتحركها. القوة لازم يحصل لها إيه؟",
+          "fr": "Pour un tour complet, comparez la distance parcourue par la main à celle dont avance la vis. Que doit-il arriver à la force ?"
+        },
+        {
+          "en_GB": "A screw is a ramp wound round a post, and its handle is a wheel turning an axle. The hand goes a long way round while the screw advances one thread, so a small force over a long distance becomes a large force over a short one, paid for in many turns. Now explain it about this paper, in your own words.",
+          "ar_EG": "البريمة منحدر ملفوف حوالين عمود، والدراع بتاعها عجلة بتلف محور. الإيد بتمشي طريق طويل في اللفة والبريمة بتتقدّم سنّة واحدة، فقوة صغيرة على مسافة طويلة بتبقى قوة كبيرة على مسافة قصيرة، والتمن لفّات كتير. اشرحها بقى عن الورقة دي، بكلامك.",
+          "fr": "Une vis est une rampe enroulée autour d'une tige, et sa manivelle une roue qui fait tourner un axe. La main fait un long chemin pendant que la vis avance d'un filet, si bien qu'une petite force sur une longue distance devient une grande force sur une courte, payée en nombreux tours. Expliquez-le maintenant pour ce papier, avec vos mots."
+        }
+      ]
+    },
+    {
+      "ideaId": "friction",
+      "groups": [
+        {
+          "id": "loss",
+          "terms": {
+            "en_GB": ["friction", "rubbing", "=rub", "=rubs", "lost", "loss", "waste", "heat"],
+            "ar_EG": ["احتكاك", "بتحك", "بيحك", "بيضيع", "بتضيع", "بيضيّع", "خساره", "سخونيه", "حراره", "e7tekak", "ehtekak"],
+            "fr": ["frott", "perte", "perd", "gaspill", "chaleur"]
+          }
+        },
+        {
+          "id": "lubricate",
+          "terms": {
+            "en_GB": ["=oil", "oiled", "oiling", "greas", "lubric", "tallow", "slippery"],
+            "ar_EG": ["تزييت", "=زيت", "الزيت", "بيزيت", "زيتت", "تشحيم", "=شحم", "الشحم", "بيشحم", "شحمت", "=zet", "zeit", "sha7m", "tash7im"],
+            "fr": ["huil", "graiss", "lubrifi", "suif"]
+          }
+        },
+        {
+          "id": "reduce",
+          "terms": {
+            "en_GB": ["reduc", "less effort", "easier", "eases", "easing", "lowers", "less friction", "wastes less", "less wasted", "less loss", "freely"],
+            "ar_EG": ["بيقلل", "يقلل", "تقلل", "بتقلل", "اسهل", "بيسهل", "يسهل", "=اقل", "بخفه", "bey2alel", "as-hal", "as7al"],
+            "fr": ["rédui", "diminu", "plus facile", "facilit", "moins d'effort", "moins de frottement", "plus librement", "moins de perte"]
+          }
+        },
+        {
+          "id": "prop",
+          "required": false,
+          "terms": {
+            "en_GB": ["sledge", "statue", "colossus", "porter", "trolley", "axle", "=jar", "newberry", "djehutihotep", "bersha", "ceremony", "lift", "chauffeur", "=car", "kitchen boy", "runner"],
+            "ar_EG": ["الزحافه", "التمثال", "الشيال", "العربيه", "محاور", "الجره", "نيوبري", "جحوتي حتب", "البرشا", "طقس", "المصعد", "السواق", "صبي المطبخ", "المزالج"],
+            "fr": ["traîneau", "statue", "colosse", "porteur", "chariot", "essieu", "jarre", "newberry", "djehoutihotep", "bersha", "cérémonie", "monte-charge", "chauffeur", "voiture", "patins"]
+          }
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "adds-strength",
+          "terms": {
+            "en_GB": ["adds strength", "adds force", "gives strength", "gives it strength", "makes it stronger", "makes the machine stronger", "grease is strength"],
+            "ar_EG": ["بيزود القوه", "بيزود قوه", "بتزود قوه", "بيدي قوه", "بيقوي الاله", "بيقويها"],
+            "fr": ["ajoute de la force", "ajoute de force", "donne de la force", "rend plus fort", "rend la machine plus forte"]
+          }
+        },
+        {
+          "id": "no-friction",
+          "terms": {
+            "en_GB": ["no friction at all", "removes friction", "remove friction", "removes all friction", "removes the friction", "gets rid of friction", "get rid of friction", "eliminat", "friction disappears", "friction vanishes", "without any friction", "frictionless"],
+            "ar_EG": ["مفيش احتكاك خالص", "من غير احتكاك خالص", "بيشيل الاحتكاك", "يشيل الاحتكاك", "بيلغي الاحتكاك", "يلغي الاحتكاك", "الاحتكاك بيختفي"],
+            "fr": ["aucun frottement", "supprime le frottement", "supprimer le frottement", "élimine le frottement", "éliminer le frottement", "sans aucun frottement", "fait disparaître le frottement"]
+          }
+        },
+        {
+          "id": "nothing-reduces",
+          "terms": {
+            "en_GB": ["nothing can reduce friction", "nothing reduces friction", "cannot reduce friction", "can't reduce friction", "no man can reduce", "grease never makes", "grease never made", "oil never", "doesn't help", "does not help", "makes no difference"],
+            "ar_EG": ["مفيش حاجه تقلل", "ما فيش حاجه تقلل", "محدش يقدر يقلل", "ما يقدرش يقلل", "مش ممكن يقلل", "الشحم عمره ما", "الزيت عمره ما", "مالوش لازمه", "ملوش لازمه"],
+            "fr": ["rien ne peut réduire", "rien ne réduit", "nul ne peut réduire", "ne peut pas réduire le frottement", "on ne peut pas réduire", "la graisse n'a jamais", "la graisse ne rend jamais", "ne sert à rien"]
+          }
+        }
+      ],
+      "feedback": {
+        "correct": {
+          "en_GB": "Rubbing surfaces turn effort into heat, and grease or oil lets less of it go to waste. A new piece of evidence joins your board.",
+          "ar_EG": "الأسطح اللي بتحك بتحوّل المجهود لسخونية، والشحم أو الزيت بيخلّي اللي بيضيع منه أقل. ودليل جديد اتضاف للوحة الأدلة.",
+          "fr": "Les surfaces qui frottent changent l'effort en chaleur, et la graisse ou l'huile en laisse moins se perdre. Une nouvelle pièce rejoint votre tableau des indices."
+        },
+        "partial": {
+          "en_GB": "You have caught part of it. Say where the effort was going, and what the oil or grease did about it.",
+          "ar_EG": "إنت مسكت حتّة منها. قول المجهود كان رايح فين، والزيت أو الشحم عمل إيه في ده.",
+          "fr": "Vous en tenez une partie. Dites où partait l'effort, et ce que l'huile ou la graisse y a changé."
+        },
+        "misconception": {
+          "en_GB": "Grease adds no strength, and no machine is free of friction. But the page does show something that made the work easier.",
+          "ar_EG": "الشحم ما بيزوّدش قوة، ومفيش آلة من غير احتكاك. بس الورقة فعلًا بتورّي حاجة خلّت الشغل أسهل.",
+          "fr": "La graisse n'ajoute aucune force, et aucune machine n'est sans frottement. Mais la page montre bien quelque chose qui a rendu l'effort plus facile."
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Read the writer's claim, then read what happened when something was oiled or greased.",
+          "ar_EG": "اقرا كلام الكاتب، وبعدين اقرا إيه اللي حصل لما حاجة اتزيّتت أو اتشحّمت.",
+          "fr": "Lisez ce qu'affirme l'auteur, puis lisez ce qui s'est passé quand on a huilé ou graissé quelque chose."
+        },
+        {
+          "en_GB": "When a wheel squeals or a load drags, where is part of the effort going? What does a lubricant change about that?",
+          "ar_EG": "لما عجلة تزيّق أو حمل يجرجر، حتة من المجهود بتروح فين؟ والزيت بيغيّر إيه في ده؟",
+          "fr": "Quand une roue grince ou qu'une charge traîne, où part une partie de l'effort ? Que change un lubrifiant à cela ?"
+        },
+        {
+          "en_GB": "Where surfaces rub, friction turns part of the effort into heat, so less of it moves the load. Oiling or greasing the rubbing surfaces reduces that loss, though it never removes friction completely. Now show the writer's contradiction, in your own words.",
+          "ar_EG": "في الأماكن اللي الأسطح بتحك فيها، الاحتكاك بيحوّل حتة من المجهود لسخونية، فاللي بيحرّك الحمل منه بيقل. والتزييت أو التشحيم بيقلل الخسارة دي، بس عمره ما يشيل الاحتكاك خالص. ورّي بقى تناقض الكاتب، بكلامك.",
+          "fr": "Là où des surfaces frottent, le frottement change une partie de l'effort en chaleur, si bien qu'il en reste moins pour déplacer la charge. Huiler ou graisser les surfaces qui frottent réduit cette perte, sans jamais supprimer tout le frottement. Montrez maintenant la contradiction de l'auteur, avec vos mots."
+        }
+      ]
+    }
+  ],
+  "accusations": [
+    {
+      "killerId": "gamal",
+      "minGroups": 2,
+      "groups": [
+        {
+          "id": "tin",
+          "required": false,
+          "evidence": ["gamal-2"],
+          "terms": {
+            "en_GB": ["tin", "cyanide", "register", "fumigat", "key", "bookworm"],
+            "ar_EG": ["علبه", "العلبه", "سيانيد", "الدفتر", "دفتر", "تبخير", "بيبخر", "مفتاح", "=sianid", "=moftah"],
+            "fr": ["boîte", "cyanure", "registre", "fumig", "clé"]
+          }
+        },
+        {
+          "id": "blotter",
+          "required": false,
+          "evidence": ["gamal-3"],
+          "terms": {
+            "en_GB": ["blot", "mirror", "basket", "almond", "coupe"],
+            "ar_EG": ["نشاف", "مرايه", "المرايه", "السله", "لوز", "الكاسات", "=nashaf", "=maraya"],
+            "fr": ["buvard", "miroir", "corbeille", "amande", "coupes"]
+          }
+        },
+        {
+          "id": "tura",
+          "required": false,
+          "evidence": ["gamal-5"],
+          "terms": {
+            "en_GB": ["tura", "father", "hassan", "quarry", "widow", "twenty pounds", "revenge"],
+            "ar_EG": ["طره", "ابوه", "=حسن", "محجر", "المحجر", "ارمله", "انتقام", "=تار", "=tora", "=abooh"],
+            "fr": ["tura", "père", "hassan", "carrière", "veuve", "vengeance"]
+          }
+        },
+        {
+          "id": "slate",
+          "required": false,
+          "evidence": ["gamal-6"],
+          "terms": {
+            "en_GB": ["slate", "footman", "speech", "went up", "10:50", "ten to eleven"],
+            "ar_EG": ["اردواز", "اللوح", "الفراش", "خطبه", "=طلع", "طلع فوق", "=khotba"],
+            "fr": ["ardoise", "valet", "discours", "monté", "22 h 50"]
+          }
+        },
+        {
+          "id": "cheque",
+          "required": false,
+          "evidence": ["gamal-4"],
+          "terms": {
+            "en_GB": ["cheque", "check", "salver", "alive past midnight", "needed him alive", "wanted him alive"],
+            "ar_EG": ["شيك", "الشيك", "الصينيه", "عايش", "=shik", "=sheek"],
+            "fr": ["chèque", "plateau", "vivant"]
+          }
+        }
+      ],
+      "feedback": {
+        "solved": {
+          "en_GB": "The pieces lock together: a tin and its register, a blotted sheet in mirror image, a father priced at twenty pounds, and a speech that was never written. The house can breathe again.",
+          "ar_EG": "الحتت ركبت في بعض: علبة ودفترها، وورقة نشّاف مقلوبة زي المراية، وأب اتحسب تمنه عشرين جنيه، وخطبة عمرها ما اتكتبت. البيت يقدر ياخد نفسه تاني.",
+          "fr": "Les pièces s'emboîtent : une boîte et son registre, un buvard en miroir, un père estimé à vingt livres, et un discours jamais écrit. La maison peut respirer de nouveau."
+        },
+        "weakReasoning": {
+          "en_GB": "You have named the right person, but a name is not a case. A court would want the evidence joined link by link, and you left the links on the table.",
+          "ar_EG": "إنت سمّيت الشخص الصح، بس الاسم لوحده مش قضية. المحكمة عايزة الأدلة متوصّلة ببعض حلقة حلقة، وإنت سبت الحلقات على الترابيزة.",
+          "fr": "Vous avez nommé la bonne personne, mais un nom n'est pas une affaire. Un tribunal voudrait les preuves reliées maillon par maillon, et vous avez laissé les maillons sur la table."
+        },
+        "wrongSuspect": {
+          "en_GB": "The house goes quiet as the name is spoken. Somewhere in the hall, someone who has been holding their breath lets it out.",
+          "ar_EG": "البيت سكت لما الاسم اتقال. وفي حتة في الصالة، حد كان كاتم نفسه أخيرًا خرّجه.",
+          "fr": "La maison se tait quand le nom est prononcé. Quelque part dans le hall, quelqu'un qui retenait son souffle le relâche enfin."
+        }
+      }
+    },
+    {
+      "killerId": "samir",
+      "minGroups": 2,
+      "groups": [
+        {
+          "id": "case",
+          "required": false,
+          "evidence": ["samir-2"],
+          "terms": {
+            "en_GB": ["cigarette case", "pawn", "rings", "goldsmith", "gilding", "sagha", "twist", "crystals"],
+            "ar_EG": ["علبه السجاير", "علبه سجاير", "=رهن", "الرهن", "الخواتم", "خواتم", "الصايغ", "صايغ", "الصاغه", "=طلي", "البلورات", "=khawatem", "=sayegh"],
+            "fr": ["étui à cigarettes", "étui", "gage", "bagues", "orfèvre", "dorure", "dorer", "sagha", "cristaux"]
+          }
+        },
+        {
+          "id": "velvet",
+          "required": false,
+          "evidence": ["samir-3"],
+          "terms": {
+            "en_GB": ["velvet", "hinge", "thread", "green", "cabinet"],
+            "ar_EG": ["قطيفه", "القطيفه", "مفصله", "فتله", "=خيط", "خضرا", "اخضر", "الدولاب", "2atifa", "=khadra"],
+            "fr": ["velours", "charnière", "=fil", "vert", "vitrine"]
+          }
+        },
+        {
+          "id": "stair",
+          "required": false,
+          "evidence": ["samir-6"],
+          "terms": {
+            "en_GB": ["servants' stair", "servants stair", "back stair", "kitchen boy", "service lift", "humming", "hummed", "came down", "10:45", "quarter to eleven"],
+            "ar_EG": ["سلم الخدامين", "سلم الخدم", "صبي المطبخ", "مصعد الخدمه", "بيدندن", "دندن", "نازل", "=نزل", "sellem el khaddamin", "=beydandin"],
+            "fr": ["escalier de service", "garçon de cuisine", "monte-charge", "fredonn", "descendu", "22 h 45"]
+          }
+        },
+        {
+          "id": "ledger",
+          "required": false,
+          "evidence": ["samir-5"],
+          "terms": {
+            "en_GB": ["ledger", "silence", "blackmail", "hush", "not a piastre", "payments"],
+            "ar_EG": ["الدفتر", "دفتر", "السكوت", "سكوته", "ابتزاز", "ولا قرش", "مدفوعات", "=daftar"],
+            "fr": ["registre", "grand livre", "silence", "chantage", "pas une piastre", "paiements"]
+          }
+        },
+        {
+          "id": "alibi",
+          "required": false,
+          "evidence": ["samir-6"],
+          "terms": {
+            "en_GB": ["=lie", "=lied", "=lies", "lying", "alibi", "never left", "claimed", "pretended"],
+            "ar_EG": ["كدب", "كذب", "ادعى", "حجه غياب", "ما سابش الصاله", "عمره ما ساب"],
+            "fr": ["menti", "mensonge", "alibi", "jamais quitté", "prétend"]
+          }
+        },
+        {
+          "id": "telephone",
+          "required": false,
+          "evidence": ["samir-4"],
+          "terms": {
+            "en_GB": ["telephone", "phone", "on the line", "antiquities", "logged", "call"],
+            "ar_EG": ["تليفون", "التليفون", "مكالمه", "الاثار", "اتسجلت", "=telefon", "=mokalma"],
+            "fr": ["téléphone", "appel", "antiquités", "enregistré", "au bout du fil"]
+          }
+        }
+      ],
+      "feedback": {
+        "solved": {
+          "en_GB": "The pieces lock together: a pawn ticket and a twist of gilding salt, a thread on a hinge, four years of silence bought and stopped, and a stair he swore he never climbed. The house can breathe again.",
+          "ar_EG": "الحتت ركبت في بعض: وصل رهن وورقة ملح طلي دهب، وفتلة على مفصّلة، وأربع سنين سكوت اتشرى واتقطع، وسلم حلف إنه عمره ما طلعه. البيت يقدر ياخد نفسه تاني.",
+          "fr": "Les pièces s'emboîtent : une reconnaissance de gage et un papier de sel à dorer, un fil sur une charnière, quatre ans de silence achetés puis coupés, et un escalier qu'il jurait n'avoir jamais monté. La maison peut respirer de nouveau."
+        },
+        "weakReasoning": {
+          "en_GB": "You have named the right person, but a name is not a case. A court would want the evidence joined link by link, and you left the links on the table.",
+          "ar_EG": "إنت سمّيت الشخص الصح، بس الاسم لوحده مش قضية. المحكمة عايزة الأدلة متوصّلة ببعض حلقة حلقة، وإنت سبت الحلقات على الترابيزة.",
+          "fr": "Vous avez nommé la bonne personne, mais un nom n'est pas une affaire. Un tribunal voudrait les preuves reliées maillon par maillon, et vous avez laissé les maillons sur la table."
+        },
+        "wrongSuspect": {
+          "en_GB": "The house goes quiet as the name is spoken. Somewhere in the hall, someone who has been holding their breath lets it out.",
+          "ar_EG": "البيت سكت لما الاسم اتقال. وفي حتة في الصالة، حد كان كاتم نفسه أخيرًا خرّجه.",
+          "fr": "La maison se tait quand le nom est prononcé. Quelque part dans le hall, quelqu'un qui retenait son souffle le relâche enfin."
+        }
+      }
+    }
+  ]
+}

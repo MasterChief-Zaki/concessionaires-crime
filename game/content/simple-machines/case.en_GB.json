@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "topic": "Simple Machines",
+  "locale": "en_GB",
+  "killerId": "samir",
+  "investigatorName": "Nour",
+  "ideas": [
+    {
+      "id": "lever",
+      "title": "The lever",
+      "explanation": "A lever is a stiff bar that turns about a fixed point, the fulcrum. Push on the long arm, far from the fulcrum, and a small force lifts a heavy load close to it; but the end you push travels much further than the load rises. The work you put in, force times distance, roughly equals the work you get out: the lever trades force for distance and gives nothing for free.",
+      "rubric": "Names the fulcrum and explains that pushing further from it needs less force, but the pushed end moves a greater distance than the load, so the work in roughly equals the work out.",
+      "misconceptions": [
+        "A lever creates extra force or work out of nothing.",
+        "A lever reduces the work needed.",
+        "Both ends of the lever move the same distance."
+      ],
+      "difficulty": 1
+    },
+    {
+      "id": "pulley",
+      "title": "Pulleys and the block and tackle",
+      "explanation": "A single fixed pulley only changes the direction of the pull: you still pull with the load's whole weight, and haul a metre of rope for every metre it rises. In a block and tackle several lengths of rope hold the moving block and share the load between them. With four lengths you pull about a quarter as hard, but you haul four metres of rope for every metre the load rises, and friction in the wheels takes a little more.",
+      "rubric": "Explains that a single fixed pulley only changes the direction of the pull, not its size, and that each extra length of rope holding the moving block lowers the pull but means hauling more rope for the same lift.",
+      "misconceptions": [
+        "A single pulley halves the force.",
+        "More pulleys reduce the work.",
+        "More pulleys mean less rope to pull."
+      ],
+      "difficulty": 2
+    },
+    {
+      "id": "ramp",
+      "title": "The ramp, or inclined plane",
+      "explanation": "Lifting a load straight up means lifting its whole weight through the height. Push it up a ramp instead and you need less force, because it travels a longer way to gain the same height. The longer and gentler the ramp, the smaller the push and the further you push; a steeper ramp is shorter but needs a bigger push. Apart from friction, the work to raise the load to that height is about the same whichever way you take.",
+      "rubric": "Explains that a longer, gentler ramp needs less force over a greater distance, that a steeper ramp needs more force over a shorter distance, and that the work for the same height is about the same apart from friction.",
+      "misconceptions": [
+        "A steeper ramp is easier.",
+        "A ramp reduces the work needed to raise a load.",
+        "A heavier load has to be pushed further up the same ramp."
+      ],
+      "difficulty": 3
+    },
+    {
+      "id": "work-in-work-out",
+      "title": "No machine gives more than it takes",
+      "explanation": "Every simple machine obeys one rule: the work that comes out, force times distance, is never more than the work put in. A machine can give you a bigger force, but only by making you move further; it never creates work or energy. Some of what you put in is always lost to friction as heat, so a real machine gives out a little less work than it takes in.",
+      "rubric": "States that a machine cannot give out more work than is put in, that it only trades force for distance, and that friction makes the work out a little less than the work in.",
+      "misconceptions": [
+        "A machine can create energy or work.",
+        "A machine that multiplies the force multiplies the work too.",
+        "A well-made machine gives out more work than it takes in."
+      ],
+      "difficulty": 4
+    },
+    {
+      "id": "screw",
+      "title": "The wheel and axle, and the screw",
+      "explanation": "A wheel and axle is a lever that goes round: a long handle or a wide wheel turns a narrow axle, so a small force at the rim, travelling a long way round, becomes a large force at the axle, travelling a little. A screw is a ramp wound round a post: each full turn moves it on only by the small step between two threads, while the handle travels a long circle. That is how a press or a jack turns a modest push into an enormous squeeze, paid for in many turns.",
+      "rubric": "Explains that the screw's thread is a ramp wound round a post, and that the long path of the turning handle against the small advance of each turn trades a small force over a long distance for a large force over a short one.",
+      "misconceptions": [
+        "A screw has nothing to do with a ramp.",
+        "The long bar adds strength from nowhere.",
+        "A finer thread needs a harder push."
+      ],
+      "difficulty": 5
+    },
+    {
+      "id": "friction",
+      "title": "Friction, the loss, and lubrication",
+      "explanation": "In every real machine part of the work put in is lost where surfaces rub, and turns to heat; that is why a machine always gives out a little less than it takes. Oiling or greasing the rubbing surfaces lets them slide more easily and wastes less of the effort, though it never removes friction altogether. A squealing wheel or a dragging runner tells you where the work is going.",
+      "rubric": "Explains that friction turns part of the work put in into heat, so less comes out, and that lubricating the rubbing surfaces reduces that loss, though it never removes friction completely.",
+      "misconceptions": [
+        "Grease adds strength to a machine.",
+        "A good enough machine has no friction at all.",
+        "Nothing can reduce friction."
+      ],
+      "difficulty": 6
+    }
+  ],
+  "slots": [
+    {
+      "slotId": "slot1",
+      "ideaId": "lever",
+      "original": {
+        "propText": "A paper folded between the books:\nPage from the day-book of Usta Mahmoud, foreman of the porters who brought the Pasha's piano into the grand hall. Zamalek, 1938.\n\nThe corner of the piano sat too heavy for any one of us, and too low to get our fingers under. So I set a block of oak on the floor close beside it, and laid a long iron bar over the block with its short end under the piano. Young Saad hung on the far end, a good two metres out from the block, and the corner rose as sweetly as a lid. Saad laughed that he had become stronger than all of us together. I made him watch: for every finger's breadth the corner rose, his end of the bar sank a whole hand's span. Then I moved the block to the middle of the bar, and Saad, hanging on it with all his weight, could not stir the piano at all.",
+        "question": "Usta Mahmoud does not believe Saad grew stronger. Explain what the block and the long bar really did, and what Saad paid for lifting the corner alone.",
+        "referenceAnswer": "The block was the fulcrum: with Saad pushing far from it and the load close to it, a small force could lift the heavy corner, but his end had to move a much greater distance than the corner rose. The bar traded force for distance; it made no extra work, and with the block in the middle that advantage was gone.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "A paper folded between the books:\nFrom the notebook of a schoolmaster at a primary school in Shubra, 1949.\n\nToday the boys quarrelled over the seesaw in the yard. Stout Hamdi sat on one end, and thin Fikri could not raise him however hard he bounced. Then Amm Ragab the porter slid the plank along its trestle, until Hamdi's end was short and Fikri's end was long, and Fikri brought Hamdi up into the air. Fikri announced that he was now the strongest boy in Shubra. Hamdi complained that Fikri had swung down a long way while he himself had only bobbed up a little.",
+        "question": "Fikri thinks he has become the strongest boy in Shubra. What did sliding the plank along the trestle really change, and what did Hamdi's complaint notice?",
+        "referenceAnswer": "The trestle is the fulcrum. With Fikri's end long and Hamdi's short, Fikri needs less force to raise the heavier boy, but his end must move a greater distance than Hamdi rises; the seesaw trades force for distance and gives no extra work.",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot2",
+      "ideaId": "pulley",
+      "original": {
+        "propText": "A paper tucked under the gramophone's lid:\nLetter from Antoine Sabbagh, lift-maker, Clot Bey Street, to the Pasha's steward. February 1948.\n\nYou ask why your kitchen boy says the new rigging of the service lift is lighter to haul but 'never ends'. Below are the four ways I have rigged service lifts in my time, each one raising the same loaded cage by one floor. My clerk has copied them out of order. Put them back from the heaviest haul to the lightest and you will see that the boy is right on both counts.",
+        "question": "Put the four riggings in order from the heaviest haul to the lightest, then explain why the boy is right that the lightest is also the one that 'never ends'.",
+        "referenceAnswer": "The bare beam, then the single fixed wheel, then the two lengths of rope, then the four lengths. A single fixed wheel only changes the direction of the pull, so the boy still pulls the whole weight, and the bare beam is worse because of friction; each extra length of rope holding the cage shares the weight, so with four he pulls about a quarter as hard, but he must haul four times as much rope for every metre the cage rises.",
+        "items": [
+          "A wheel fixed at the top and a wheel on the cage: two lengths of rope hold the cage.",
+          "The rope thrown over the bare beam at the top, with no wheel at all.",
+          "Two wheels at the top and two on the cage: four lengths of rope hold the cage.",
+          "A single wheel fixed at the top, the rope running over it down to the cage."
+        ]
+      },
+      "remedial": {
+        "propText": "A paper tucked under the gramophone's lid:\nPage from the log of the bosun of a Nile steamer, at the Luxor landing. Winter 1947.\n\nThe new deck boy must learn the cargo tackle. Here are four ways we have hoisted the same crate aboard, which he wrote down in a muddle. He swears that the single block hung at the masthead 'halves the weight'. Let him put them in order and think again.",
+        "question": "Order the four hoists from the hardest pull to the easiest. Is the deck boy right about the single block at the masthead, and what does the easiest hoist cost him?",
+        "referenceAnswer": "The bare rail, the single block, the two lengths, the four lengths. He is wrong: a single fixed block only turns the pull downwards, so he still pulls the crate's whole weight; each length of rope holding the crate shares its weight, so with four he pulls about a quarter as hard, but he must haul four times as much rope for each metre the crate rises.",
+        "items": [
+          "A single block hung at the masthead, the rope running over it.",
+          "A double block above and a double block on the crate: four lengths of rope hold it.",
+          "A rope over the bare rail, with no block at all.",
+          "A block at the masthead and a block hooked to the crate: two lengths of rope hold it."
+        ]
+      }
+    },
+    {
+      "slotId": "slot3",
+      "ideaId": "ramp",
+      "original": {
+        "propText": "A paper packed in the little suitcase:\nNote from the head carter of a removals firm in Bulaq to the Pasha's steward, about the new safe for the office. March 1946.\n\nThe safe weighs four hundred kilos and the bed of the lorry stands one metre above the road. We set it on rollers, so that it scarcely rubbed, and tried three ways of getting it up. My men chose the longest plank and grumbled only at the walk. I copy the three ways and the push each one needed, as the steward asked, so that the house may know where its money went.",
+        "question": "Pair each way of loading with the push it needed, then explain why the men chose the longest plank, and why the work came to about the same every time.",
+        "referenceAnswer": "Lifting straight up: a push like lifting 400 kilos through one metre; the two-metre plank: 200 kilos for two metres; the four-metre plank: 100 kilos for four metres. The longer, gentler ramp needs the smallest push but over the longest distance; force times distance is about the same each time, so the ramp trades force for distance and saves no work.",
+        "items": [
+          "Lifting the safe straight up on to the lorry",
+          "Rolling it up the two-metre plank",
+          "Rolling it up the four-metre plank",
+          "A push like lifting 100 kilos, kept up for four metres",
+          "A push like lifting 400 kilos, through one metre",
+          "A push like lifting 200 kilos, kept up for two metres"
+        ]
+      },
+      "remedial": {
+        "propText": "A paper packed in the little suitcase:\nFrom the notebook of a site foreman building a block of flats in Garden City, 1951.\n\nThe bricks go up to the first-floor slab, three metres above the yard, on a trolley with good wheels: sixty kilos a load. We have tried three ways. The new boy begged for the short steep ramp, because 'steeper is quicker, so it must be easier'. I let him try all three, and wrote down how hard each one pulled.",
+        "question": "Pair each way with the pull it needed, then explain whether the boy is right that the steeper ramp is easier.",
+        "referenceAnswer": "Straight up on the rope: 60 kilos through three metres; the six-metre ramp: 30 kilos for six metres; the twelve-metre ramp: 15 kilos for twelve metres. The boy is wrong: the steeper ramp needs a bigger pull over a shorter distance, the longer gentler ramp a smaller pull over a longer distance, and the work to raise the bricks is about the same each way.",
+        "items": [
+          "Hauling the trolley straight up on a rope",
+          "Pulling it up the six-metre ramp",
+          "Pulling it up the twelve-metre ramp",
+          "A pull like lifting 15 kilos, kept up for twelve metres",
+          "A pull like lifting 60 kilos, through three metres",
+          "A pull like lifting 30 kilos, kept up for six metres"
+        ]
+      }
+    },
+    {
+      "slotId": "slot4",
+      "ideaId": "work-in-work-out",
+      "original": {
+        "propText": "A paper left under the telephone:\nLetter from Wahba Iskandar, inventor of a hand-hoist, to the Pasha. October 1949.\n\nExcellency, my hoist does what no machine before it has done: it gives out more work than it takes in, so that a boy may do a strong man's labour and have some to spare. I enclose the figures of my own trial in the courtyard, witnessed by my nephew. The boy hauled the handle-rope with a steady pull, as hard as lifting ten kilos, and drew out four metres of rope. In that time the sack of thirty-six kilos rose exactly one metre. I ask only two hundred pounds for the rights.",
+        "question": "The inventor's own figures go against his claim. Show where, and say what his hoist really does with the boy's effort.",
+        "referenceAnswer": "He claims the hoist gives out more work than it takes in, but by his figures the boy's pull of 10 kilos over 4 metres, work of 40, raised 36 kilos through 1 metre, work of only 36. The hoist only trades a small force over a long distance for a large force over a short one; the work out is a little less than the work in, the rest lost to friction.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "A paper left under the telephone:\nLetter to the editor of a Cairo science weekly, from a reader in Tanta. 1950.\n\nSir, your engineer writes that no machine gives out more than it takes in. I have proved him wrong with the windlass over my grandfather's well. I push on its crank as hard as lifting ten kilos, and my hand travels six metres round and round while the bucket of fifty kilos rises one metre. Fifty is five times ten! So the windlass gives out five times what I put in, and your engineer should come to Tanta and see it.",
+        "question": "Where does the reader's own report go against his claim, and what has he forgotten to count?",
+        "referenceAnswer": "He says the windlass gives out more than he puts in, but he counts only the forces: his push of 10 kilos travels 6 metres, work of 60, while the 50-kilo bucket rises only 1 metre, work of 50. The windlass trades a small force over a long distance for a large force over a short one, and gives out a little less work than he puts in, the rest lost to friction.",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot5",
+      "ideaId": "screw",
+      "original": {
+        "propText": "A paper folded between the books:\nFrom the notebook of Hagg Ibrahim, bookbinder near the Azhar, who rebound the Pasha's archive. 1950.\n\nIn my press the iron screw stands upright through the crossbeam, and its thread climbs round it the way the road winds up the Mokattam. The bar through its head is as long as my arm. One full turn of the bar carries my hand round a circle of more than two metres, and lowers the plate on to the books by no more than the gap between two threads, about a finger's width. My apprentice leans on the bar with one hand and squeezes the books harder than I could by standing on them with all my weight. He asks me where the strength comes from, and whether the iron is alive.",
+        "question": "The apprentice wants to know where the press's strength comes from. Explain what the thread of the screw really is, and what his hand pays for the squeeze.",
+        "referenceAnswer": "The thread is a ramp wound round the post: each turn the hand goes a long way round the circle while the plate moves down only one thread's width, so a small push over a long distance becomes a big squeeze over a short one. The strength is not created; he pays for it in many turns, and some of it is lost to friction in the thread.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "A paper folded between the books:\nFrom the notebook of a mechanic at a garage on Fouad Street, 1952.\n\nThe Pasha's chauffeur watched my boy raise the back of the motor car with the screw-jack. The boy's hand goes round a circle of nearly a metre at every turn of the handle, and the jack's screw climbs by one thread, less than a centimetre. He turns and turns, and the car goes up as gently as bread rising. The chauffeur says there must be a spring hidden in the jack that adds strength, since a boy cannot lift a car.",
+        "question": "The chauffeur thinks a hidden spring adds strength. Explain how the jack really lifts the car, and what the boy pays for it.",
+        "referenceAnswer": "The screw's thread is a ramp wound round a post, and the handle works like a wheel turning an axle: the boy's hand travels a long way round for each turn while the car rises only one thread's height, so a small force over a long distance becomes a large force over a short one. No spring adds strength; he pays with many turns, and friction takes some.",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot6",
+      "ideaId": "friction",
+      "original": {
+        "propText": "A paper left under the telephone:\nLetter from Dr Halim Rizk, lecturer in Egyptology, to the Pasha, who had asked about the painting in the tomb of Djehutihotep at Deir el-Bersha. 1948.\n\nYou ask about the great statue on its sledge, hauled by long files of men, with a man standing at the front pouring from a jar on to the ground before the runners. I am with Professor Newberry, who published the tomb: the pouring is a ceremony and nothing more. Friction is a thing no man can reduce, and no liquid ever made a load easier to drag. I may add that the trolley in my own storeroom had grown so stiff that two porters could hardly shift a crate on it, until my servant oiled its axles; now one porter pushes it with one hand. But we were speaking of statues.",
+        "question": "Dr Rizk contradicts himself. Show where, and explain what his own trolley teaches about friction and about easing a load.",
+        "referenceAnswer": "He says nothing can reduce friction, yet oiling the trolley's axles let one porter push what two could hardly shift. Friction wastes part of the effort put in, and lubricating the rubbing surfaces reduces that loss, so the man pouring before the sledge may have been easing its runners, not only performing a ceremony.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "A paper left under the telephone:\nNote from the Pasha's chauffeur to the steward. Winter 1949.\n\nThe service lift has begun to groan, and the kitchen boy says it has grown heavier: he needs both hands and his back for a load that went up with one hand in the summer. The cage weighs what it always did, and so do the plates. I say leave it be. Grease never made any load easier to move. Mind you, when I greased the axles of the Pasha's motor car last month, it rolled so freely that the boy could push it across the garage on his own.",
+        "question": "The chauffeur contradicts himself. Where, and what should be done for the kitchen boy, and why?",
+        "referenceAnswer": "He says grease never makes a load easier to move, yet greasing the car's axles let the boy push it alone. The lift's wheels have grown stiff, so more of the boy's effort is lost to friction and turned to heat; greasing their axles reduces that friction and wastes less effort, though the load itself weighs the same.",
+        "items": []
+      }
+    }
+  ],
+  "npcLines": [
+    {
+      "npcId": "nawal",
+      "ideaId": "ramp",
+      "question": "Madame, how did your father manage the steps of his house in his last years?",
+      "answer": "He didn't, darling; the steps were abolished. He had the front steps of our house in Garden City torn out and a long sloping walk laid in their place, for his bath chair. Three times as long as the steps, and it ran halfway round the garden. The footmen pushed him up it like a Khedive, and not one of them ever puffed. Mother said it ruined the roses."
+    },
+    {
+      "npcId": "fouad",
+      "ideaId": "friction",
+      "question": "Doctor, how did the old Egyptians drag a colossus?",
+      "answer": "On a sledge, Inspector, hauled by files of men. The tomb of Djehutihotep at Deir el-Bersha shows it, and there is a man at the front pouring from a jar before the runners. Some of my colleagues say it is a libation, a rite. When I told the old foremen at Saqqara so, they laughed, and said that anyone who has hauled a stone knows why one wets the way. I… do not know who is right. Forgive me."
+    },
+    {
+      "npcId": "yassin",
+      "ideaId": "work-in-work-out",
+      "question": "Maître, can a clever contract make something out of nothing?",
+      "answer": "Have you ever read one that did? Every clause that gives one party more takes it from somewhere: from time, from risk, from another man's pocket. Lawyers are rather like crowbars, Inspector: we shift great weights, but we are paid for every inch. Would you trust a man who promised you otherwise?"
+    }
+  ],
+  "createdAt": "2026-12-13T00:00:00+00:00"
+}

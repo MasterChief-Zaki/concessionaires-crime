@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "topic": "Les machines simples",
+  "locale": "fr",
+  "killerId": "samir",
+  "investigatorName": "Nour",
+  "ideas": [
+    {
+      "id": "lever",
+      "title": "Le levier",
+      "explanation": "Un levier est une barre rigide qui tourne autour d'un point fixe, le point d'appui. Poussez sur le grand bras, loin du point d'appui, et une petite force soulève une lourde charge placée près de lui ; mais l'extrémité que vous poussez parcourt bien plus de chemin que la charge ne monte. Le travail fourni, la force multipliée par la distance, vaut à peu près le travail obtenu : le levier échange de la force contre de la distance et ne donne rien gratuitement.",
+      "rubric": "Nomme le point d'appui et explique que pousser plus loin de lui demande moins de force, mais que l'extrémité poussée parcourt une plus grande distance que la charge, si bien que le travail fourni vaut à peu près le travail obtenu.",
+      "misconceptions": [
+        "Un levier crée de la force ou du travail à partir de rien.",
+        "Un levier réduit le travail nécessaire.",
+        "Les deux bouts du levier parcourent la même distance."
+      ],
+      "difficulty": 1
+    },
+    {
+      "id": "pulley",
+      "title": "Les poulies et le palan",
+      "explanation": "Une seule poulie fixe ne fait que changer la direction de la traction : on tire toujours avec tout le poids de la charge, et on hale un mètre de corde par mètre de montée. Dans un palan, plusieurs brins de corde tiennent la moufle mobile et se partagent la charge. Avec quatre brins on tire environ quatre fois moins fort, mais on hale quatre mètres de corde par mètre de montée, et le frottement des réas en prend encore un peu.",
+      "rubric": "Explique qu'une seule poulie fixe change seulement la direction de la traction, pas sa grandeur, et que chaque brin supplémentaire tenant la moufle mobile diminue la traction mais oblige à haler plus de corde pour la même montée.",
+      "misconceptions": [
+        "Une seule poulie divise la force par deux.",
+        "Plus de poulies réduisent le travail.",
+        "Plus de poulies, c'est moins de corde à tirer."
+      ],
+      "difficulty": 2
+    },
+    {
+      "id": "ramp",
+      "title": "La rampe, ou plan incliné",
+      "explanation": "Soulever une charge tout droit, c'est porter tout son poids sur toute la hauteur. Poussez-la plutôt sur une rampe et il faut moins de force, parce qu'elle fait un chemin plus long pour gagner la même hauteur. Plus la rampe est longue et douce, plus la poussée est faible et plus on pousse loin ; une rampe plus raide est plus courte mais demande une poussée plus forte. Hors frottement, le travail pour monter la charge à cette hauteur est à peu près le même quel que soit le chemin.",
+      "rubric": "Explique qu'une rampe plus longue et plus douce demande moins de force sur une plus grande distance, qu'une rampe plus raide demande plus de force sur une distance plus courte, et que le travail pour la même hauteur est à peu près le même, hors frottement.",
+      "misconceptions": [
+        "Une rampe plus raide est plus facile.",
+        "Une rampe réduit le travail nécessaire pour monter une charge.",
+        "Une charge plus lourde doit être poussée plus loin sur la même rampe."
+      ],
+      "difficulty": 3
+    },
+    {
+      "id": "work-in-work-out",
+      "title": "Aucune machine ne rend plus qu'elle ne reçoit",
+      "explanation": "Toute machine simple obéit à une seule règle : le travail qui en sort, la force multipliée par la distance, n'est jamais supérieur au travail qu'on y met. Une machine peut vous donner une force plus grande, mais seulement en vous faisant parcourir plus de chemin ; elle ne crée jamais de travail ni d'énergie. Une part de ce qu'on y met se perd toujours en frottement, en chaleur, si bien qu'une vraie machine rend un peu moins de travail qu'elle n'en reçoit.",
+      "rubric": "Affirme qu'une machine ne peut pas rendre plus de travail qu'on n'en fournit, qu'elle ne fait qu'échanger de la force contre de la distance, et que le frottement rend le travail obtenu un peu inférieur au travail fourni.",
+      "misconceptions": [
+        "Une machine peut créer de l'énergie ou du travail.",
+        "Une machine qui multiplie la force multiplie aussi le travail.",
+        "Une machine bien faite rend plus de travail qu'elle n'en reçoit."
+      ],
+      "difficulty": 4
+    },
+    {
+      "id": "screw",
+      "title": "Le treuil, et la vis",
+      "explanation": "Une roue et son axe, comme un treuil, sont un levier qui tourne : une longue manivelle ou une large roue fait tourner un axe étroit, si bien qu'une petite force à la jante, parcourant un long tour, devient une grande force à l'axe, qui parcourt peu. Une vis est une rampe enroulée autour d'une tige : chaque tour complet ne l'avance que du petit pas entre deux filets, tandis que la manivelle parcourt un long cercle. C'est ainsi qu'une presse ou un cric change une poussée modeste en une pression énorme, payée en nombreux tours.",
+      "rubric": "Explique que le filet de la vis est une rampe enroulée autour d'une tige, et que le long chemin de la manivelle face à la petite avance de chaque tour échange une petite force sur une longue distance contre une grande force sur une courte.",
+      "misconceptions": [
+        "Une vis n'a rien à voir avec une rampe.",
+        "La longue barre ajoute de la force venue de nulle part.",
+        "Un filet plus fin demande une poussée plus forte."
+      ],
+      "difficulty": 5
+    },
+    {
+      "id": "friction",
+      "title": "Le frottement, la perte, et le graissage",
+      "explanation": "Dans toute machine réelle, une part du travail fourni se perd là où des surfaces frottent, et devient chaleur ; c'est pourquoi une machine rend toujours un peu moins qu'elle ne reçoit. Huiler ou graisser les surfaces qui frottent les fait glisser plus facilement et gaspille moins d'effort, sans jamais supprimer tout à fait le frottement. Une roue qui grince ou un patin qui traîne vous dit où part le travail.",
+      "rubric": "Explique que le frottement change une part du travail fourni en chaleur, si bien qu'il en sort moins, et que lubrifier les surfaces qui frottent réduit cette perte, sans jamais supprimer complètement le frottement.",
+      "misconceptions": [
+        "La graisse ajoute de la force à une machine.",
+        "Une machine assez bonne n'a aucun frottement.",
+        "Rien ne peut réduire le frottement."
+      ],
+      "difficulty": 6
+    }
+  ],
+  "slots": [
+    {
+      "slotId": "slot1",
+      "ideaId": "lever",
+      "original": {
+        "propText": "Une feuille pliée entre les livres :\nPage du livre de bord d'Usta Mahmoud, chef des porteurs qui ont monté le piano du Pacha dans le grand hall. Zamalek, 1938.\n\nLe coin du piano était trop lourd pour l'un de nous, et trop bas pour y glisser les doigts. J'ai donc posé un billot de chêne par terre tout contre lui, et couché une longue barre de fer sur le billot, le petit bout sous le piano. Le jeune Saad s'est pendu à l'autre bout, à deux bons mètres du billot, et le coin s'est levé aussi doucement qu'un couvercle. Saad a ri qu'il était devenu plus fort que nous tous réunis. Je l'ai fait regarder : pour chaque largeur de doigt que montait le coin, son bout de barre descendait d'un empan entier. Puis j'ai déplacé le billot au milieu de la barre, et Saad, pendu de tout son poids, n'a plus fait bouger le piano du tout.",
+        "question": "Usta Mahmoud ne croit pas que Saad soit devenu plus fort. Expliquez ce qu'ont vraiment fait le billot et la longue barre, et ce que Saad a payé pour lever le coin seul.",
+        "referenceAnswer": "Le billot était le point d'appui : Saad poussant loin de lui et la charge près de lui, une petite force pouvait lever le lourd coin, mais son bout devait parcourir une distance bien plus grande que la montée du coin. La barre échangeait de la force contre de la distance ; elle ne créait aucun travail de plus, et avec le billot au milieu cet avantage avait disparu.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Une feuille pliée entre les livres :\nCarnet d'un instituteur d'une école primaire de Choubra, 1949.\n\nAujourd'hui les garçons se sont disputé la balançoire à bascule de la cour. Le gros Hamdi s'est assis à un bout, et le maigre Fikri ne pouvait pas le soulever, si fort qu'il rebondisse. Alors Amm Ragab, le portier, a fait glisser la planche sur son tréteau, jusqu'à ce que le bout de Hamdi soit court et celui de Fikri long, et Fikri a envoyé Hamdi en l'air. Fikri a annoncé qu'il était désormais le garçon le plus fort de Choubra. Hamdi s'est plaint que Fikri soit descendu de très bas, alors que lui-même n'était monté que d'un petit peu.",
+        "question": "Fikri se croit devenu le garçon le plus fort de Choubra. Qu'a vraiment changé le glissement de la planche sur le tréteau, et qu'a remarqué la plainte de Hamdi ?",
+        "referenceAnswer": "Le tréteau est le point d'appui. Avec le bout de Fikri long et celui de Hamdi court, Fikri a besoin de moins de force pour soulever le garçon plus lourd, mais son bout doit parcourir une plus grande distance que Hamdi ne monte ; la bascule échange de la force contre de la distance et ne donne aucun travail de plus.",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot2",
+      "ideaId": "pulley",
+      "original": {
+        "propText": "Une feuille glissée sous le couvercle du gramophone :\nLettre d'Antoine Sabbagh, constructeur d'ascenseurs, rue Clot-Bey, à l'intendant du Pacha. Février 1948.\n\nVous me demandez pourquoi votre garçon de cuisine dit que le nouveau gréement du monte-charge est plus léger à haler mais « ne finit jamais ». Voici les quatre façons dont j'ai gréé des monte-charges dans ma vie, chacune montant la même cabine chargée d'un étage. Mon commis les a recopiées dans le désordre. Remettez-les de la plus lourde à haler à la plus légère, et vous verrez que le garçon a raison sur les deux points.",
+        "question": "Rangez les quatre gréements du plus lourd à haler au plus léger, puis expliquez pourquoi le garçon a raison de dire que le plus léger est aussi celui qui « ne finit jamais ».",
+        "referenceAnswer": "La poutre nue, puis la seule roue fixe, puis les deux brins, puis les quatre brins. Une seule roue fixe change seulement la direction de la traction, donc le garçon tire encore tout le poids, et la poutre nue est pire à cause du frottement ; chaque brin de corde de plus qui tient la cabine partage le poids, si bien qu'avec quatre il tire environ quatre fois moins fort, mais il doit haler quatre fois plus de corde pour chaque mètre de montée de la cabine.",
+        "items": [
+          "Une roue fixée en haut et une roue sur la cabine : deux brins de corde tiennent la cabine.",
+          "La corde jetée sur la poutre nue en haut, sans aucune roue.",
+          "Deux roues en haut et deux sur la cabine : quatre brins de corde tiennent la cabine.",
+          "Une seule roue fixée en haut, la corde passant dessus jusqu'à la cabine."
+        ]
+      },
+      "remedial": {
+        "propText": "Une feuille glissée sous le couvercle du gramophone :\nPage du journal du maître d'équipage d'un vapeur du Nil, au débarcadère de Louxor. Hiver 1947.\n\nLe nouveau mousse doit apprendre le palan de chargement. Voici quatre façons dont nous avons hissé la même caisse à bord, qu'il a notées pêle-mêle. Il jure que la poulie simple pendue en tête de mât « divise le poids par deux ». Qu'il les remette en ordre et y réfléchisse encore.",
+        "question": "Rangez les quatre hissages de la traction la plus dure à la plus facile. Le mousse a-t-il raison au sujet de la poulie simple en tête de mât, et que lui coûte le hissage le plus facile ?",
+        "referenceAnswer": "Le bastingage nu, la poulie simple, les deux brins, les quatre brins. Il a tort : une seule poulie fixe ne fait que renvoyer la traction vers le bas, donc il tire encore tout le poids de la caisse ; chaque brin qui tient la caisse partage son poids, si bien qu'avec quatre il tire environ quatre fois moins fort, mais il doit haler quatre fois plus de corde pour chaque mètre de montée de la caisse.",
+        "items": [
+          "Une poulie simple pendue en tête de mât, la corde passant dessus.",
+          "Une poulie double en haut et une poulie double sur la caisse : quatre brins la tiennent.",
+          "Une corde sur le bastingage nu, sans aucune poulie.",
+          "Une poulie en tête de mât et une poulie accrochée à la caisse : deux brins la tiennent."
+        ]
+      }
+    },
+    {
+      "slotId": "slot3",
+      "ideaId": "ramp",
+      "original": {
+        "propText": "Une feuille rangée dans la petite valise :\nNote du chef charretier d'une maison de déménagement de Boulaq à l'intendant du Pacha, au sujet du nouveau coffre-fort du bureau. Mars 1946.\n\nLe coffre pèse quatre cents kilos et le plateau du camion est à un mètre au-dessus de la route. Nous l'avons posé sur des rouleaux, pour qu'il ne frotte presque pas, et avons essayé trois façons de le monter. Mes hommes ont choisi la plus longue planche et n'ont grogné que pour la marche. Je recopie les trois façons et la poussée que chacune a demandée, comme l'intendant l'a voulu, pour que la maison sache où est passé son argent.",
+        "question": "Associez chaque façon de charger à la poussée qu'elle a demandée, puis expliquez pourquoi les hommes ont choisi la plus longue planche, et pourquoi le travail est revenu à peu près au même chaque fois.",
+        "referenceAnswer": "Soulever tout droit : une poussée comme pour soulever 400 kilos sur un mètre ; la planche de deux mètres : 200 kilos sur deux mètres ; la planche de quatre mètres : 100 kilos sur quatre mètres. La rampe la plus longue et la plus douce demande la plus petite poussée mais sur la plus longue distance ; force fois distance reste à peu près la même chaque fois, donc la rampe échange de la force contre de la distance et n'épargne aucun travail.",
+        "items": [
+          "Soulever le coffre tout droit sur le camion",
+          "Le rouler sur la planche de deux mètres",
+          "Le rouler sur la planche de quatre mètres",
+          "Une poussée comme pour soulever 100 kilos, tenue sur quatre mètres",
+          "Une poussée comme pour soulever 400 kilos, sur un mètre",
+          "Une poussée comme pour soulever 200 kilos, tenue sur deux mètres"
+        ]
+      },
+      "remedial": {
+        "propText": "Une feuille rangée dans la petite valise :\nCarnet d'un contremaître de chantier qui bâtit un immeuble à Garden City, 1951.\n\nLes briques montent à la dalle du premier étage, à trois mètres au-dessus de la cour, sur un chariot aux bonnes roues : soixante kilos par charge. Nous avons essayé trois façons. Le nouveau garçon m'a supplié de prendre la rampe courte et raide, parce que « plus raide, c'est plus vite, donc sûrement plus facile ». Je l'ai laissé essayer les trois, et j'ai noté la force que chacune demandait.",
+        "question": "Associez chaque façon à la traction qu'elle demandait, puis dites si le garçon a raison de croire la rampe plus raide plus facile.",
+        "referenceAnswer": "Tout droit à la corde : 60 kilos sur trois mètres ; la rampe de six mètres : 30 kilos sur six mètres ; la rampe de douze mètres : 15 kilos sur douze mètres. Le garçon a tort : la rampe plus raide demande une plus grande traction sur une distance plus courte, la rampe plus longue et plus douce une traction plus petite sur une distance plus longue, et le travail pour monter les briques est à peu près le même de chaque façon.",
+        "items": [
+          "Hisser le chariot tout droit à la corde",
+          "Le tirer sur la rampe de six mètres",
+          "Le tirer sur la rampe de douze mètres",
+          "Une traction comme pour soulever 15 kilos, tenue sur douze mètres",
+          "Une traction comme pour soulever 60 kilos, sur trois mètres",
+          "Une traction comme pour soulever 30 kilos, tenue sur six mètres"
+        ]
+      }
+    },
+    {
+      "slotId": "slot4",
+      "ideaId": "work-in-work-out",
+      "original": {
+        "propText": "Une feuille laissée sous le téléphone :\nLettre de Wahba Iskandar, inventeur d'un palan à main, au Pacha. Octobre 1949.\n\nExcellence, mon palan fait ce qu'aucune machine n'a fait avant lui : il rend plus de travail qu'il n'en reçoit, si bien qu'un garçon peut abattre la besogne d'un homme fort et en avoir de reste. Je joins les chiffres de mon propre essai dans la cour, devant mon neveu pour témoin. Le garçon a halé la corde de manœuvre d'une traction régulière, aussi forte que pour soulever dix kilos, et a tiré quatre mètres de corde. Pendant ce temps, le sac de trente-six kilos est monté d'un mètre exactement. Je ne demande que deux cents livres pour les droits.",
+        "question": "Les propres chiffres de l'inventeur vont contre ce qu'il affirme. Montrez où, et dites ce que son palan fait vraiment de l'effort du garçon.",
+        "referenceAnswer": "Il affirme que le palan rend plus de travail qu'il n'en reçoit, mais d'après ses chiffres la traction du garçon, 10 kilos sur 4 mètres, un travail de 40, a monté 36 kilos sur 1 mètre, un travail de 36 seulement. Le palan ne fait qu'échanger une petite force sur une longue distance contre une grande force sur une courte ; le travail obtenu est un peu inférieur au travail fourni, le reste perdu en frottement.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Une feuille laissée sous le téléphone :\nLettre au rédacteur d'un hebdomadaire scientifique du Caire, d'un lecteur de Tantah. 1950.\n\nMonsieur, votre ingénieur écrit qu'aucune machine ne rend plus qu'elle ne reçoit. Je lui ai donné tort avec le treuil du puits de mon grand-père. Je pousse sur sa manivelle aussi fort que pour soulever dix kilos, et ma main parcourt six mètres en tournant pendant que le seau de cinquante kilos monte d'un mètre. Cinquante, c'est cinq fois dix ! Donc le treuil rend cinq fois ce que j'y mets, et votre ingénieur devrait venir à Tantah le voir.",
+        "question": "Où le propre récit du lecteur va-t-il contre ce qu'il affirme, et qu'a-t-il oublié de compter ?",
+        "referenceAnswer": "Il dit que le treuil rend plus qu'il n'y met, mais il ne compte que les forces : sa poussée de 10 kilos parcourt 6 mètres, un travail de 60, tandis que le seau de 50 kilos ne monte que d'1 mètre, un travail de 50. Le treuil échange une petite force sur une longue distance contre une grande force sur une courte, et rend un peu moins de travail qu'il n'en reçoit, le reste perdu en frottement.",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot5",
+      "ideaId": "screw",
+      "original": {
+        "propText": "Une feuille pliée entre les livres :\nCarnet du Hagg Ibrahim, relieur près d'Al-Azhar, qui a relié de nouveau les archives du Pacha. 1950.\n\nDans ma presse, la vis de fer se dresse à travers la traverse, et son filet monte autour d'elle comme la route s'enroule jusqu'au Moqattam. La barre passée dans sa tête est aussi longue que mon bras. Un tour complet de la barre fait faire à ma main un cercle de plus de deux mètres, et ne descend le plateau sur les livres que de l'écart entre deux filets, environ la largeur d'un doigt. Mon apprenti s'appuie d'une main sur la barre et serre les livres plus fort que je ne le pourrais en montant dessus de tout mon poids. Il me demande d'où vient la force, et si le fer est vivant.",
+        "question": "L'apprenti veut savoir d'où vient la force de la presse. Expliquez ce qu'est vraiment le filet de la vis, et ce que sa main paie pour le serrage.",
+        "referenceAnswer": "Le filet est une rampe enroulée autour de la tige : à chaque tour la main fait un long chemin autour du cercle tandis que le plateau ne descend que de la largeur d'un filet, si bien qu'une petite poussée sur une longue distance devient un grand serrage sur une courte. La force n'est pas créée ; il la paie en nombreux tours, et une part se perd en frottement dans le filet.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Une feuille pliée entre les livres :\nCarnet d'un mécanicien d'un garage de la rue Fouad, 1952.\n\nLe chauffeur du Pacha a regardé mon garçon lever l'arrière de l'automobile avec le cric à vis. La main du garçon fait un cercle de presque un mètre à chaque tour de manivelle, et la vis du cric monte d'un filet, moins d'un centimètre. Il tourne et tourne, et la voiture monte aussi doucement que la pâte qui lève. Le chauffeur dit qu'il doit y avoir un ressort caché dans le cric qui ajoute de la force, puisqu'un garçon ne peut pas soulever une voiture.",
+        "question": "Le chauffeur croit qu'un ressort caché ajoute de la force. Expliquez comment le cric lève vraiment la voiture, et ce que le garçon paie pour cela.",
+        "referenceAnswer": "Le filet de la vis est une rampe enroulée autour d'une tige, et la manivelle agit comme une roue qui fait tourner un axe : la main du garçon parcourt un long chemin à chaque tour tandis que la voiture ne monte que de la hauteur d'un filet, si bien qu'une petite force sur une longue distance devient une grande force sur une courte. Aucun ressort n'ajoute de force ; il paie en nombreux tours, et le frottement en prend une part.",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot6",
+      "ideaId": "friction",
+      "original": {
+        "propText": "Une feuille laissée sous le téléphone :\nLettre du Dr Halim Rizk, maître de conférences en égyptologie, au Pacha, qui l'avait interrogé sur la peinture du tombeau de Djehoutihotep à Deir el-Bersha. 1948.\n\nVous m'interrogez sur la grande statue sur son traîneau, halée par de longues files d'hommes, avec à l'avant un homme debout qui verse d'une jarre sur le sol devant les patins. Je suis de l'avis du professeur Newberry, qui a publié le tombeau : ce versement est une cérémonie, rien de plus. Le frottement est une chose que nul homme ne peut réduire, et jamais un liquide n'a rendu une charge plus facile à traîner. J'ajoute que le chariot de ma propre réserve était devenu si dur que deux porteurs pouvaient à peine y déplacer une caisse, jusqu'à ce que mon domestique en huile les essieux ; à présent un seul porteur le pousse d'une main. Mais nous parlions de statues.",
+        "question": "Le Dr Rizk se contredit. Montrez où, et expliquez ce que son propre chariot enseigne sur le frottement et sur la façon d'alléger l'effort.",
+        "referenceAnswer": "Il dit que rien ne peut réduire le frottement, et pourtant huiler les essieux du chariot a permis à un seul porteur de pousser ce que deux déplaçaient à peine. Le frottement gaspille une part de l'effort fourni, et lubrifier les surfaces qui frottent réduit cette perte, si bien que l'homme qui verse devant le traîneau facilitait peut-être le glissement des patins, et ne faisait pas seulement une cérémonie.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Une feuille laissée sous le téléphone :\nNote du chauffeur du Pacha à l'intendant. Hiver 1949.\n\nLe monte-charge s'est mis à geindre, et le garçon de cuisine dit qu'il est devenu plus lourd : il lui faut les deux mains et le dos pour une charge qui montait d'une main l'été dernier. La cabine pèse ce qu'elle a toujours pesé, et les assiettes aussi. Moi je dis qu'il faut le laisser. La graisse n'a jamais rendu aucune charge plus facile à déplacer. Remarquez, quand j'ai graissé les essieux de l'automobile du Pacha le mois dernier, elle roulait si librement que le garçon a pu la pousser seul à travers le garage.",
+        "question": "Le chauffeur se contredit. Où, que faut-il faire pour le garçon de cuisine, et pourquoi ?",
+        "referenceAnswer": "Il dit que la graisse ne rend jamais une charge plus facile à déplacer, et pourtant graisser les essieux de la voiture a permis au garçon de la pousser seul. Les roues du monte-charge sont devenues dures, si bien qu'une plus grande part de l'effort du garçon se perd en frottement et se change en chaleur ; graisser leurs axes réduit ce frottement et gaspille moins d'effort, même si la charge pèse toujours autant.",
+        "items": []
+      }
+    }
+  ],
+  "npcLines": [
+    {
+      "npcId": "nawal",
+      "ideaId": "ramp",
+      "question": "Madame, comment votre père s'arrangeait-il avec le perron de sa maison, dans ses dernières années ?",
+      "answer": "Il ne s'arrangeait pas, mon cher : le perron a été aboli. Il a fait arracher les marches de notre maison de Garden City et poser à leur place une longue allée en pente douce, pour son fauteuil roulant. Trois fois plus longue que les marches, elle faisait la moitié du tour du jardin. Les valets l'y poussaient comme un Khédive, et pas un n'a jamais soufflé. Maman disait que cela avait ruiné les roses."
+    },
+    {
+      "npcId": "fouad",
+      "ideaId": "friction",
+      "question": "Docteur, comment les anciens Égyptiens traînaient-ils un colosse ?",
+      "answer": "Sur un traîneau, Inspecteur, halé par des files d'hommes. Le tombeau de Djehoutihotep à Deir el-Bersha le montre, et il y a à l'avant un homme qui verse d'une jarre devant les patins. Certains de mes collègues disent que c'est une libation, un rite. Quand je l'ai dit aux vieux contremaîtres de Saqqara, ils ont ri, et m'ont dit que quiconque a halé une pierre sait pourquoi on mouille le chemin. Je… ne sais pas qui a raison. Pardonnez-moi."
+    },
+    {
+      "npcId": "yassin",
+      "ideaId": "work-in-work-out",
+      "question": "Maître, un contrat habile peut-il faire quelque chose à partir de rien ?",
+      "answer": "En avez-vous jamais lu un qui l'ait fait ? Chaque clause qui donne plus à une partie le prend quelque part : au temps, au risque, à la poche d'un autre homme. Les avocats ressemblent un peu aux pieds-de-biche, Inspecteur : nous déplaçons de lourdes charges, mais on nous paie chaque pouce. Feriez-vous confiance à un homme qui vous promettrait le contraire ?"
+    }
+  ],
+  "createdAt": "2026-12-13T00:00:00+00:00"
+}

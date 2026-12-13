@@ -54,21 +54,37 @@ public partial class InvestigationTestDriver : Node
     /// <summary>Seconds with no headway before a <c>--walk-route</c> walk fails.</summary>
     private const double WalkStuckSeconds = 6;
 
-    /// <summary>An offline case's accusation, by killer: each names pieces of that killer's own chain.</summary>
-    private static readonly Dictionary<string, Dictionary<string, string>> Explanations = new(StringComparer.Ordinal)
+    /// <summary>An offline case's accusation, by case and killer: each names pieces of that killer's own chain in that case.</summary>
+    private static readonly Dictionary<string, Dictionary<string, Dictionary<string, string>>> Explanations = new(StringComparer.Ordinal)
     {
-        ["samir"] = new(StringComparer.Ordinal)
+        ["game-development"] = new(StringComparer.Ordinal)
         {
-            ["en_GB"] = "Samir owed the moneylender, and the thread of his green velvet on the cabinet hinge shows he lied when he claimed he never left the hall.",
-            ["ar_EG"] = "سمير كان مديون للمرابي، وفتلة القطيفة الخضرا بتاعته على مفصّلة الدولاب بتقول إنه كدب لما ادعى إنه ماسابش الصالة.",
-            ["fr"] = "Samir devait de l’argent à l’usurier, et le fil de son velours vert sur la charnière de la vitrine prouve qu’il a menti en disant n’avoir jamais quitté le hall.",
+            ["samir"] = new(StringComparer.Ordinal)
+            {
+                ["en_GB"] = "Samir owed the moneylender, and the thread of his green velvet on the cabinet hinge shows he lied when he claimed he never left the hall.",
+                ["ar_EG"] = "سمير كان مديون للمرابي، وفتلة القطيفة الخضرا بتاعته على مفصّلة الدولاب بتقول إنه كدب لما ادعى إنه ماسابش الصالة.",
+                ["fr"] = "Samir devait de l’argent à l’usurier, et le fil de son velours vert sur la charnière de la vitrine prouve qu’il a menti en disant n’avoir jamais quitté le hall.",
+            },
+            ["gamal"] = GamalTinAndSlate,
         },
-        ["gamal"] = new(StringComparer.Ordinal)
+        ["simple-machines"] = new(StringComparer.Ordinal)
         {
-            ["en_GB"] = "Gamal took cyanide from the library tin whose register he keeps, and the footman's slate shows he went up for speech notes that never existed.",
-            ["ar_EG"] = "جمال خد سيانيد من علبة المكتبة اللي هو ماسك دفترها، ولوح الفرّاش بيقول إنه طلع عشان ورق خطبة عمره ما كان موجود.",
-            ["fr"] = "Gamal a pris du cyanure dans la boîte de la bibliothèque dont il tient le registre, et l’ardoise du valet montre qu’il est monté chercher un discours qui n’existait pas.",
+            ["samir"] = new(StringComparer.Ordinal)
+            {
+                ["en_GB"] = "Samir pawned his rings at a goldsmith in the Sagha and kept a twist of gilding salt, and the kitchen boy at the service lift saw him come down the servants' stair.",
+                ["ar_EG"] = "سمير رهن خواتمه عند صايغ في الصاغة وخبّى ورقة ملح طلي الدهب، وصبي المطبخ اللي عند مصعد الخدمة شافه نازل من سلم الخدامين.",
+                ["fr"] = "Samir a mis ses bagues en gage chez un orfèvre du Sagha et gardé un papier de sel à dorer, et le garçon de cuisine du monte-charge l’a vu descendre l’escalier de service.",
+            },
+            ["gamal"] = GamalTinAndSlate,
         },
+    };
+
+    /// <summary>Gamal's chain holds the same tin and slate in both offline cases.</summary>
+    private static Dictionary<string, string> GamalTinAndSlate => new(StringComparer.Ordinal)
+    {
+        ["en_GB"] = "Gamal took cyanide from the library tin whose register he keeps, and the footman's slate shows he went up for speech notes that never existed.",
+        ["ar_EG"] = "جمال خد سيانيد من علبة المكتبة اللي هو ماسك دفترها، ولوح الفرّاش بيقول إنه طلع عشان ورق خطبة عمره ما كان موجود.",
+        ["fr"] = "Gamal a pris du cyanure dans la boîte de la bibliothèque dont il tient le registre, et l’ardoise du valet montre qu’il est monté chercher un discours qui n’existait pas.",
     };
 
     private static readonly Dictionary<string, string> CaseExplanations = new(StringComparer.Ordinal)
@@ -89,6 +105,9 @@ public partial class InvestigationTestDriver : Node
     private readonly List<string> _heard = [];
     private InvestigationScene _scene = null!;
     private string _locale = "en_GB";
+
+    /// <summary>The offline case this drive plays (its save file and accusation), or null for a Campaign case.</summary>
+    private string? _offlineCase;
     private int _shotNumber;
 
     public InvestigationTestDriver(string shots)
@@ -147,6 +166,7 @@ public partial class InvestigationTestDriver : Node
     {
         var cases = CaseGenerationService.Instance;
         var tutorial = cases.Tutorial is not null;
+        _offlineCase = cases.Tutorial?.Info.Id;
         await WaitFor(() => InvestigationScene.Current is { Session: not null, Desk: not null } s && s.IsNodeReady(), 40, "the investigation did not open");
         _scene = InvestigationScene.Current!;
         var session = _scene.Session!;
@@ -493,7 +513,7 @@ public partial class InvestigationTestDriver : Node
         var mode = tutorial ? SaveMode.Tutorial : SaveMode.Campaign;
         var session = _scene.Session!;
         await Seconds(2.0);
-        Require(saves.LastReason == "start" && System.IO.File.Exists(saves.FilePath(mode)), "the case was not saved when it opened");
+        Require(saves.LastReason == "start" && System.IO.File.Exists(saves.FilePath(mode, _offlineCase)), "the case was not saved when it opened");
 
         var slots = _scene.Props.Keys.OrderBy(k => k, StringComparer.Ordinal).Take(2).ToList();
         var first = true;
@@ -545,7 +565,7 @@ public partial class InvestigationTestDriver : Node
         await KeyPresses.Send(this, "enter");
         await WaitFor(() => MainMenu.Current is not null, 20, "Save and return did not reach the menu");
         Require(saves.LastReason == "menu", $"Save and return saved for '{saves.LastReason}'");
-        Require(saves.Peek(mode) is { SlotsSolved: 2, SlotCount: 6 }, "the save does not hold two of six puzzles solved");
+        Require(saves.Peek(mode, _offlineCase) is { SlotsSolved: 2, SlotCount: 6 }, "the save does not hold two of six puzzles solved");
         await Seconds(2.5);
 
         await OpenChoice(tutorial);
@@ -647,7 +667,7 @@ public partial class InvestigationTestDriver : Node
             await Seconds(0.4);
         }
 
-        var path = saves.FilePath(mode);
+        var path = saves.FilePath(mode, _offlineCase);
         var good = System.IO.File.ReadAllText(path);
         System.IO.File.Delete(path + ".bak");
 
@@ -694,7 +714,7 @@ public partial class InvestigationTestDriver : Node
 
         await Seconds(1.5);
         await Shot("new_case");
-        saves.Delete(mode);
+        saves.Delete(mode, _offlineCase);
         GD.Print("[test-drive] damaged saves: each card said why, and New case went on");
     }
 
@@ -720,7 +740,7 @@ public partial class InvestigationTestDriver : Node
 
     /// <summary>
     /// Campaign (or Tutorial) on the menu, by input: focus to it, then Enter. Tutorial opens the list of offline cases,
-    /// where Enter chooses the first, the one this drive plays.
+    /// with the first case focused; Down moves to the case this drive plays, and Enter chooses it.
     /// </summary>
     private async Task OpenChoice(bool tutorial)
     {
@@ -733,9 +753,12 @@ public partial class InvestigationTestDriver : Node
             await WaitFor(() => menu.PickerOpen, 5, "Tutorial did not open the list of offline cases");
             await Seconds(0.8);
             var picker = menu.Picker;
-            var playing = CaseGenerationService.Instance.Tutorial?.Info.Id ?? Concessionaire.Core.Tutorial.OfflineCaseIndex.DefaultId;
-            Require(picker.CaseIds.Count > 0 && picker.CaseIds[0] == playing, $"the list of cases starts with {string.Join(",", picker.CaseIds)}, not {playing}");
+            var playing = _offlineCase ?? Concessionaire.Core.Tutorial.OfflineCaseIndex.DefaultId;
+            var at = picker.CaseIds.IndexOf(playing);
+            Require(at >= 0, $"the list of cases ({string.Join(",", picker.CaseIds)}) does not hold {playing}");
             Require(GetViewport().GuiGetFocusOwner() == picker.CaseButtons[0], $"the first case does not have focus on the list (focus: {FocusName()})");
+            await FocusUntil(() => GetViewport().GuiGetFocusOwner() == picker.CaseButtons[at], $"focus did not reach the {playing} case", "down");
+            GD.Print($"[test-drive] the list of cases holds {string.Join(", ", picker.CaseIds)}; choosing {playing}");
             await Shot("picker");
             await KeyPresses.Send(this, "enter");
         }
@@ -831,7 +854,7 @@ public partial class InvestigationTestDriver : Node
         await Seconds(0.3);
 
         await FocusUntil(() => GetViewport().GuiGetFocusOwner() is TextEdit, "focus did not reach the explanation box", advance, advance);
-        await KeyPresses.Type(this, (tutorial ? Explanations[killer] : CaseExplanations)[_locale]);
+        await KeyPresses.Type(this, (tutorial ? Explanations[_offlineCase ?? Concessionaire.Core.Tutorial.OfflineCaseIndex.DefaultId][killer] : CaseExplanations)[_locale]);
         await Shot("accuse_typed");
 
         // Tab and the arrows stay in the box: the pad's Start goes on (Ctrl+Enter does the same on a keyboard).

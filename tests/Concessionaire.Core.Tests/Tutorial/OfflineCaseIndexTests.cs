@@ -11,6 +11,8 @@ namespace Concessionaire.Core.Tests.Tutorial;
 
 public class OfflineCaseIndexTests
 {
+    public static readonly TheoryData<string, string, string> LocalesAndKillers = TutorialCaseTests.LocalesAndKillers;
+
     private const string OneCase = """
         {"cases": [{"id": "simple-machines", "titleKey": "ui.offline.case.simple_machines", "blurbKey": "ui.offline.case.simple_machines.blurb",
           "case": "machines/case.{locale}.json", "judge": "machines/judge.json", "text": "machines/text.json", "npcs": "machines/npcs/{npc}.json"}]}
@@ -24,6 +26,21 @@ public class OfflineCaseIndexTests
 
         Assert.Equal(OfflineCaseIndex.DefaultId, index.Cases[0].Id);
         Assert.Equal("ui.offline.case.game_development", info.TitleKey);
+        Assert.Equal(["gamal", "samir"], info.Killers.Order(StringComparer.Ordinal));
+        Assert.Equal(OfflineCaseInfo.DefaultTemplate, info.Template);
+    }
+
+    [Fact]
+    public void The_shipped_index_lists_simple_machines_second_with_either_suspect_as_killer()
+    {
+        var index = TutorialContent.Index;
+        var info = index.Find(TutorialContent.SimpleMachinesId)!;
+
+        Assert.Equal([OfflineCaseIndex.DefaultId, TutorialContent.SimpleMachinesId], index.Cases.Select(c => c.Id));
+        Assert.Equal("ui.offline.case.simple_machines", info.TitleKey);
+        Assert.Equal("ui.offline.case.simple_machines.blurb", info.BlurbKey);
+        Assert.Equal("simple-machines/case.ar_EG.json", info.CasePath("ar"));
+        Assert.Equal("simple-machines/npcs/fouad.json", info.DialoguePath("fouad"));
         Assert.Equal(["gamal", "samir"], info.Killers.Order(StringComparer.Ordinal));
         Assert.Equal(OfflineCaseInfo.DefaultTemplate, info.Template);
     }
@@ -74,11 +91,10 @@ public class OfflineCaseIndexTests
     }
 
     [Theory]
-    [InlineData("gamal")]
-    [InlineData("samir")]
-    public void Each_killer_plays_their_own_chain(string killer)
+    [MemberData(nameof(LocalesAndKillers))]
+    public void Each_killer_plays_their_own_chain(string caseId, string locale, string killer)
     {
-        var tutorial = TutorialContent.Load("en_GB", killer);
+        var tutorial = TutorialContent.LoadCase(caseId, locale, killer);
 
         Assert.Equal(killer, tutorial.Case.KillerId);
         var chain = tutorial.Template.Evidence[killer];
@@ -87,10 +103,12 @@ public class OfflineCaseIndexTests
         Assert.Contains(tutorial.Compiled.EvidenceBySlot.Values, id => id.StartsWith(killer + "-", StringComparison.Ordinal));
     }
 
-    [Fact]
-    public void A_killer_the_case_does_not_list_is_refused()
+    [Theory]
+    [InlineData("game-development")]
+    [InlineData("simple-machines")]
+    public void A_killer_the_case_does_not_list_is_refused(string caseId)
     {
-        Assert.Throws<ArgumentException>(() => TutorialContent.Load("en_GB", "nawal"));
+        Assert.Throws<ArgumentException>(() => TutorialContent.LoadCase(caseId, "en_GB", "nawal"));
     }
 
     [Fact]
