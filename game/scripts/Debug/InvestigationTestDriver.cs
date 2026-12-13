@@ -54,11 +54,21 @@ public partial class InvestigationTestDriver : Node
     /// <summary>Seconds with no headway before a <c>--walk-route</c> walk fails.</summary>
     private const double WalkStuckSeconds = 6;
 
-    private static readonly Dictionary<string, string> Explanations = new(StringComparer.Ordinal)
+    /// <summary>An offline case's accusation, by killer: each names pieces of that killer's own chain.</summary>
+    private static readonly Dictionary<string, Dictionary<string, string>> Explanations = new(StringComparer.Ordinal)
     {
-        ["en_GB"] = "Samir owed the moneylender, and the champagne on his cuff shows he lied when he claimed he never left the hall.",
-        ["ar_EG"] = "سمير كان مديون للمرابي، والشمبانيا اللي على الكم بتقول إنه كدب لما ادعى إنه ماسابش الصالة.",
-        ["fr"] = "Samir avait une dette envers l’usurier, et le champagne sur sa manchette prouve qu’il a menti en disant n’avoir jamais quitté le salon.",
+        ["samir"] = new(StringComparer.Ordinal)
+        {
+            ["en_GB"] = "Samir owed the moneylender, and the thread of his green velvet on the cabinet hinge shows he lied when he claimed he never left the hall.",
+            ["ar_EG"] = "سمير كان مديون للمرابي، وفتلة القطيفة الخضرا بتاعته على مفصّلة الدولاب بتقول إنه كدب لما ادعى إنه ماسابش الصالة.",
+            ["fr"] = "Samir devait de l’argent à l’usurier, et le fil de son velours vert sur la charnière de la vitrine prouve qu’il a menti en disant n’avoir jamais quitté le hall.",
+        },
+        ["gamal"] = new(StringComparer.Ordinal)
+        {
+            ["en_GB"] = "Gamal took cyanide from the library tin whose register he keeps, and the footman's slate shows he went up for speech notes that never existed.",
+            ["ar_EG"] = "جمال خد سيانيد من علبة المكتبة اللي هو ماسك دفترها، ولوح الفرّاش بيقول إنه طلع عشان ورق خطبة عمره ما كان موجود.",
+            ["fr"] = "Gamal a pris du cyanure dans la boîte de la bibliothèque dont il tient le registre, et l’ardoise du valet montre qu’il est monté chercher un discours qui n’existait pas.",
+        },
     };
 
     private static readonly Dictionary<string, string> CaseExplanations = new(StringComparer.Ordinal)
@@ -103,6 +113,9 @@ public partial class InvestigationTestDriver : Node
 
     private async void Start()
     {
+        // A solved puzzle stays up until the drive puts it down: a slow frame must not let it close by itself first.
+        PuzzlePanel.DebugHoldSolved = true;
+
         // Real time, whatever --timescale says: a run that hangs must still end.
         GetTree().CreateTimer(WatchdogSeconds, processAlways: true, processInPhysics: false, ignoreTimeScale: true).Timeout += () =>
         {
@@ -151,6 +164,14 @@ public partial class InvestigationTestDriver : Node
 
         await Seconds(2.0);
         await Shot("start");
+        if (tutorial)
+        {
+            // The first coach card comes up by itself, takes no input, and fades: the drive goes on under it.
+            await WaitFor(() => _scene.Coach?.Showing == OfflineCoach.Examine, 4, "the offline case did not coach Examine");
+            await Seconds(0.5);
+            await Shot("coach_examine");
+        }
+
         await PauseAndResume();
 
         if (OS.GetCmdlineUserArgs().Contains("--walk-route"))
@@ -163,6 +184,11 @@ public partial class InvestigationTestDriver : Node
             foreach (var slotId in _scene.Props.Keys.OrderBy(k => k, StringComparer.Ordinal))
             {
                 await SolveSlot(slotId, first);
+                if (first && tutorial)
+                {
+                    await AccuseTooEarly();
+                }
+
                 first = false;
             }
         }
@@ -170,6 +196,15 @@ public partial class InvestigationTestDriver : Node
         foreach (var npcId in _scene.Npcs.Keys.OrderByDescending(k => session.Agents.ContainsKey(k) || cases.Tutorial?.Template.Agents.Contains(k) == true).ThenBy(k => k, StringComparer.Ordinal))
         {
             await TalkTo(npcId);
+        }
+
+        if (tutorial)
+        {
+            var coached = _scene.Coach!.Offered.ToList();
+            GD.Print($"[test-drive] coach cards shown: {string.Join(", ", coached)}");
+            Require(
+                new[] { OfflineCoach.Examine, OfflineCoach.Board, OfflineCoach.Questions, OfflineCoach.Accuse }.All(coached.Contains),
+                $"the offline case coached only {string.Join(", ", coached)}");
         }
 
         await Accuse(killer, tutorial);
@@ -330,6 +365,12 @@ public partial class InvestigationTestDriver : Node
         GD.Print($"[test-drive] {slotId} prop alone: x {min.X / size.X:0.000}-{max.X / size.X:0.000}, y {min.Y / size.Y:0.000}-{max.Y / size.Y:0.000}, "
             + $"fills {share:0.00}, camera {camera.GlobalPosition.DistanceTo(centre):0.00} m away, "
             + $"{-Mathf.RadToDeg(Mathf.Asin(-camera.GlobalBasis.Z.Y)):0} degrees down, fov {camera.Fov:0}, {closeUp.HiddenCount} hidden");
+        if (Headless)
+        {
+            // The framing is checked where it is drawn: a headless run only logs it.
+            return;
+        }
+
         Require(
             min.X >= size.X * edge && max.X <= size.X * (1 - edge) && min.Y >= size.Y * edge && max.Y <= size.Y * (1 - edge),
             $"{slotId}: the prop reaches past the screen's margin");
@@ -397,6 +438,29 @@ public partial class InvestigationTestDriver : Node
         Require(handOver.Origin.DistanceTo(after.Origin) < 1e-4f, $"{slotId}: the close-up did not ease all the way back before handing over");
     }
 
+    /// <summary>
+    /// An offline case with one puzzle solved: Accuse on the board says it is too early, in crimson under the title,
+    /// and opens nothing; the accusation is not used up.
+    /// </summary>
+    private async Task AccuseTooEarly()
+    {
+        var board = _scene.Board;
+        Require(!_scene.Session!.CanAccuse, "one puzzle was already enough to accuse");
+        await KeyPresses.Send(this, "tab");
+        await WaitFor(() => board.IsOpen, 5, "Tab did not open the evidence board");
+        await Seconds(0.8);
+        Require(GetViewport().GuiGetFocusOwner()?.Name == "ui_board_accuse", $"the board's Accuse button does not have focus (focus: {GetViewport().GuiGetFocusOwner()?.Name})");
+        await KeyPresses.Send(this, "enter");
+        var early = TranslationServer.Translate("ui.board.accuse_early").ToString();
+        await WaitFor(() => board.Note == early, 3, "Accuse too early did not say so on the board");
+        Require(!_scene.AccusationPanel.IsOpen && board.IsOpen && !_scene.Session.AccusationMade, "Accuse too early opened the accusation");
+        await Seconds(0.4);
+        await Shot("accuse_too_early");
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => !_scene.PanelOpen, 5, "Esc did not put the board down");
+        GD.Print("[test-drive] Accuse too early said so and used nothing up");
+    }
+
     /// <summary>Esc with no panel open puts the pause card up; Esc puts it down, and so does Enter on Resume.</summary>
     private async Task PauseAndResume()
     {
@@ -410,7 +474,7 @@ public partial class InvestigationTestDriver : Node
         await KeyPresses.Send(this, "esc");
         await WaitFor(() => _scene.Pause is null && !GetTree().Paused, 5, "Esc did not put the pause card down");
         Require(_scene.Player.InputEnabled, "the investigator cannot walk after the pause card");
-        Require(Input.MouseMode == Input.MouseModeEnum.Captured, "the mouse was not taken back after the pause card");
+        Require(MouseCaptured, "the mouse was not taken back after the pause card");
 
         await KeyPresses.Send(this, "esc");
         await WaitFor(() => _scene.Pause is not null, 5, "Esc did not put the pause card up again");
@@ -508,7 +572,7 @@ public partial class InvestigationTestDriver : Node
         Require(now.DistanceTo(feet) < 0.05f, $"the investigator came back at {now}, not {feet}");
         Require(_scene.Rooms.Locate(now) == room, $"the investigator came back in {_scene.Rooms.Locate(now)}, not {room}");
         Require(!_scene.PanelOpen && _scene.Pause is null && !GetTree().Paused, "a panel or the pause card is up after Continue");
-        Require(Input.MouseMode == Input.MouseModeEnum.Captured && _scene.Player.InputEnabled, "the investigator cannot walk after Continue");
+        Require(MouseCaptured && _scene.Player.InputEnabled, "the investigator cannot walk after Continue");
         await Shot("resumed");
         GD.Print($"[test-drive] resumed: evidence, pins, slot progress and room ({room}) all came back");
 
@@ -642,16 +706,40 @@ public partial class InvestigationTestDriver : Node
         await Shot(shot);
         await KeyPresses.Send(this, "esc");
         await WaitFor(() => !MainMenu.Current!.ChoiceOpen, 3, "Esc did not put the card away");
+        if (tutorial)
+        {
+            // An offline case's card goes back to the list of cases; Esc again puts that away.
+            await WaitFor(() => MainMenu.Current!.PickerOpen, 3, "Esc on an offline case's card did not go back to the list of cases");
+            await Seconds(0.4);
+            await KeyPresses.Send(this, "esc");
+            await WaitFor(() => !MainMenu.Current!.PickerOpen, 3, "Esc did not put the list of cases away");
+        }
+
         await Seconds(0.4);
     }
 
-    /// <summary>Campaign (or Tutorial) on the menu, by input: focus to it, then Enter.</summary>
+    /// <summary>
+    /// Campaign (or Tutorial) on the menu, by input: focus to it, then Enter. Tutorial opens the list of offline cases,
+    /// where Enter chooses the first, the one this drive plays.
+    /// </summary>
     private async Task OpenChoice(bool tutorial)
     {
         var menu = MainMenu.Current ?? throw new DriveFailure("not at the menu");
         var want = tutorial ? "ui_menu_tutorial" : "ui_menu_campaign";
         await FocusUntil(() => FocusName() == want, $"focus did not reach {want}", "up", "down");
         await KeyPresses.Send(this, "enter");
+        if (tutorial)
+        {
+            await WaitFor(() => menu.PickerOpen, 5, "Tutorial did not open the list of offline cases");
+            await Seconds(0.8);
+            var picker = menu.Picker;
+            var playing = CaseGenerationService.Instance.Tutorial?.Info.Id ?? Concessionaire.Core.Tutorial.OfflineCaseIndex.DefaultId;
+            Require(picker.CaseIds.Count > 0 && picker.CaseIds[0] == playing, $"the list of cases starts with {string.Join(",", picker.CaseIds)}, not {playing}");
+            Require(GetViewport().GuiGetFocusOwner() == picker.CaseButtons[0], $"the first case does not have focus on the list (focus: {FocusName()})");
+            await Shot("picker");
+            await KeyPresses.Send(this, "enter");
+        }
+
         await WaitFor(() => menu.ChoiceOpen, 5, "the menu entry did not open the Continue / New case card");
         await Seconds(0.8);
     }
@@ -743,7 +831,7 @@ public partial class InvestigationTestDriver : Node
         await Seconds(0.3);
 
         await FocusUntil(() => GetViewport().GuiGetFocusOwner() is TextEdit, "focus did not reach the explanation box", advance, advance);
-        await KeyPresses.Type(this, (tutorial ? Explanations : CaseExplanations)[_locale]);
+        await KeyPresses.Type(this, (tutorial ? Explanations[killer] : CaseExplanations)[_locale]);
         await Shot("accuse_typed");
 
         // Tab and the arrows stay in the box: the pad's Start goes on (Ctrl+Enter does the same on a keyboard).
@@ -879,7 +967,7 @@ public partial class InvestigationTestDriver : Node
     {
         var player = _scene.Player;
         var eyes = player.Camera;
-        Require(Input.MouseMode == Input.MouseModeEnum.Captured && player.InputEnabled, "the mouse is not captured for walking");
+        Require(MouseCaptured && player.InputEnabled, "the mouse is not captured for walking");
         static InputEventMouseMotion Motion(float x, float y) => new() { Relative = new Vector2(x, y), ScreenRelative = new Vector2(x, y) };
         float Turned(Basis from) => (from.Inverse() * eyes.GlobalBasis).GetRotationQuaternion().GetAngle();
 
@@ -937,8 +1025,21 @@ public partial class InvestigationTestDriver : Node
 
     private async Task Seconds(double seconds) => await ToSignal(GetTree().CreateTimer(seconds, processAlways: true), SceneTreeTimer.SignalName.Timeout);
 
+    /// <summary>A headless run has no window: it draws nothing and cannot capture the mouse.</summary>
+    private static bool Headless => DisplayServer.GetName() == "headless";
+
+    /// <summary>The mouse is captured for walking (a headless run cannot capture it, so only the windowed run checks).</summary>
+    private static bool MouseCaptured => Headless || Input.MouseMode == Input.MouseModeEnum.Captured;
+
     private async Task Shot(string name)
     {
+        // A headless run draws no frames: it plays the drive through, without captures.
+        if (Headless)
+        {
+            GD.Print($"[test-drive] headless, no capture of {name}");
+            return;
+        }
+
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         var image = GetViewport().GetTexture().GetImage();
         _shotNumber++;
