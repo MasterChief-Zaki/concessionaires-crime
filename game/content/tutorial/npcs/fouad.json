@@ -9,7 +9,7 @@
     },
     {
       "id": "tut.q.fouad.asked",
-      "showIf": { "clue": "c.evidence.samir-5" },
+      "showIf": { "any": [ { "clue": "c.evidence.samir-5" }, { "clue": "c.evidence.private_ledger" } ] },
       "answers": [ { "answer": "tut.a.fouad.asked" } ]
     }
   ]

@@ -198,6 +198,13 @@ public partial class InvestigationTestDriver : Node
             await Shot("coach_examine");
         }
 
+        if (OS.GetCmdlineUserArgs().Contains("--inspect-only"))
+        {
+            await InspectObjects();
+            Require(AgentModels.NetworkRequests == 0, "inspecting the objects made a network request");
+            return;
+        }
+
         await PauseAndResume();
 
         if (OS.GetCmdlineUserArgs().Contains("--walk-route"))
@@ -232,6 +239,11 @@ public partial class InvestigationTestDriver : Node
             Require(
                 new[] { OfflineCoach.Examine, OfflineCoach.Board, OfflineCoach.Questions, OfflineCoach.Accuse }.All(coached.Contains),
                 $"the offline case coached only {string.Join(", ", coached)}");
+        }
+
+        if (OS.GetCmdlineUserArgs().Contains("--inspect-all"))
+        {
+            await InspectObjects();
         }
 
         await Accuse(killer, tutorial);
@@ -320,7 +332,7 @@ public partial class InvestigationTestDriver : Node
     {
         var session = _scene.Session!;
         Require(_scene.Inspectables.TryGetValue("earring", out var earring), "the earring is not lying in the house");
-        var question = tutorial ? "tut.q.nawal.found" : "q.nawal.t2";
+        var question = !tutorial ? "q.nawal.t2" : _offlineCase == "game-development" ? "tut.q.nawal.found" : "sm.q.nawal.found";
         Require(session.MenuFor("nawal").All(q => q.Id != question), $"Nawal's question {question} is open before the earring is found");
         if (walk is { } route)
         {
@@ -423,6 +435,72 @@ public partial class InvestigationTestDriver : Node
         await KeyPresses.Send(this, "esc");
         await WaitFor(() => !_scene.PanelOpen, 5, "Esc did not put the board down");
         GD.Print($"[test-drive] the earring: found by turning it, pinned under Other, and {question} is open");
+    }
+
+    /// <summary>Exercise the actual reach ray, pick-up, reveal, put-down and re-examination of every item in this run.</summary>
+    private async Task InspectObjects()
+    {
+        var session = _scene.Session!;
+        var objects = _scene.Inspectables;
+        Require(objects.Count == session.SceneEvidence.Count, $"only {objects.Count} of {session.SceneEvidence.Count} objects are present");
+        var view = _scene.Inspection;
+        foreach (var (id, prop) in objects)
+        {
+            var piece = prop.Definition.Evidence;
+            if (session.Evidence.Any(entry => entry.EvidenceId == piece))
+            {
+                continue;
+            }
+
+            await Stand(prop, id);
+            await Seconds(0.3);
+            var rest = prop.Model.GlobalTransform;
+            var closed = Interactable.Bounds(prop.Model);
+            var animation = prop.Model.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>()
+                .FirstOrDefault(player => player.HasAnimation("unfold"));
+            GD.Print($"[test-drive] {id} at {prop.GlobalPosition} from {_scene.Player.GlobalPosition}");
+            await Shot(id + "_prompt");
+            for (var pass = 0; pass < 2; pass++)
+            {
+                await KeyPresses.Send(this, "e");
+                await WaitFor(() => view.Started, 5, $"could not pick up {id}");
+                Require(view.Prop == prop, $"picked up {view.Prop?.Name} instead of {id}");
+                if (pass == 0)
+                {
+                    await Seconds(0.25);
+                    await Shot(id + "_start");
+                    if (view.Tracker?.Action == Concessionaire.Core.Investigation.InspectionAction.Unfold)
+                    {
+                        Require(animation is not null, $"{id} has no unfolding animation");
+                    }
+
+                    Input.ParseInputEvent(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.Q, Pressed = true });
+                    await WaitFor(() => view.Pinned, 10, $"revealing {id} did not pin it");
+                    Input.ParseInputEvent(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.Q, Pressed = false });
+                    await Seconds(0.35);
+                    await Shot(id + "_found");
+                    Require(view.RingAt is { } at && (Headless || GetViewport().GetVisibleRect().HasPoint(at)), $"{id} detail is off screen");
+                }
+
+                Require(view.Pinned && view.Tracker is { Found: true }, $"{id} was not remembered");
+                Require(session.Evidence.Count(entry => entry.EvidenceId == piece) == 1, $"{id} did not make a single board entry");
+                Require(prop.Definition.Details.All(detail => session.IsDetailFound(prop.Definition.DetailId(detail))), $"{id} lost its detail");
+                await KeyPresses.Send(this, "esc");
+                await WaitFor(() => !_scene.PanelOpen, 5, $"could not put down {id}");
+                Require(prop.Model.GlobalTransform.IsEqualApprox(rest), $"{id} moved after inspection");
+                Require(Interactable.Bounds(prop.Model).IsEqualApprox(closed), $"{id} stayed open after inspection");
+                await WaitFor(() => _scene.Player.Focus == prop, 3, $"{id} could not be reached again from the same spot");
+            }
+        }
+
+        await KeyPresses.Send(this, "tab");
+        await WaitFor(() => _scene.Board.IsOpen, 5, "the board did not open after inspection");
+        await Seconds(0.6);
+        await Shot("board_objects");
+        Require(_scene.Board.Pins.Count == session.Evidence.Count, "the board lost evidence");
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => !_scene.PanelOpen, 5, "the evidence board did not close");
+        GD.Print($"[test-drive] examined all {objects.Count} objects and put them back");
     }
 
     private async Task SolveSlot(string slotId, bool first, bool stand = true)
@@ -1028,8 +1106,7 @@ public partial class InvestigationTestDriver : Node
     private async Task Stand(Interactable target, string what)
     {
         var player = _scene.Player;
-        var bounds = Interactable.Bounds(target);
-        var aim = target.GlobalTransform * bounds.GetCenter();
+        var aim = InputWalker.ReachCentre(target);
         var noFloor = 0;
         var other = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var distance in new[] { 1.1f, 1.4f, 0.8f, 1.7f, 0.6f })
@@ -1037,10 +1114,11 @@ public partial class InvestigationTestDriver : Node
             for (var i = 0; i < 16; i++)
             {
                 var angle = Mathf.Tau * i / 16;
-                var flat = target.GlobalPosition + (new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * distance);
+                var flat = aim + (new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * distance);
                 await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
                 var space = player.GetWorld3D().DirectSpaceState;
-                var down = PhysicsRayQueryParameters3D.Create(new Vector3(flat.X, aim.Y + 0.5f, flat.Z), new Vector3(flat.X, aim.Y - 3f, flat.Z), Interactable.WorldLayer);
+                var above = target is InspectableProp ? 1.8f : 0.5f;
+                var down = PhysicsRayQueryParameters3D.Create(new Vector3(flat.X, aim.Y + above, flat.Z), new Vector3(flat.X, aim.Y - 3f, flat.Z), Interactable.WorldLayer);
                 var hit = space.IntersectRay(down);
                 if (hit.Count == 0)
                 {
@@ -1049,6 +1127,12 @@ public partial class InvestigationTestDriver : Node
                 }
 
                 var feet = hit["position"].AsVector3() + (Vector3.Up * 0.02f);
+                // Stand on a floor, never on the desk or case that holds the object.
+                if (target is InspectableProp && Mathf.Min(Mathf.Abs(feet.Y), Mathf.Abs(feet.Y - 5.4f)) > 0.16f)
+                {
+                    continue;
+                }
+
                 player.PlaceAt(feet, 0);
                 var eye = player.Camera.GlobalPosition;
                 var forward = (aim - eye).Normalized();
@@ -1056,6 +1140,15 @@ public partial class InvestigationTestDriver : Node
                 for (var frame = 0; frame < 3; frame++)
                 {
                     await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+                }
+
+                if (target is InspectableProp && ReferenceEquals(player.Focus, target))
+                {
+                    await Seconds(0.35);
+                    if (player.GlobalPosition.DistanceTo(feet) > 0.08f || !player.IsOnFloor())
+                    {
+                        continue;
+                    }
                 }
 
                 if (ReferenceEquals(player.Focus, target))

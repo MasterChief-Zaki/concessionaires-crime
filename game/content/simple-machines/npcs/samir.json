@@ -10,7 +10,7 @@
     },
     {
       "id": "sm.q.samir.case",
-      "showIf": { "clue": "c.evidence.samir-2" },
+      "showIf": { "any": [ { "clue": "c.evidence.samir-2" }, { "clue": "c.evidence.cigarette_case" } ] },
       "answers": [
         { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.samir-2" } ] }, "answer": "sm.a.samir.case.cracked" },
         { "answer": "sm.a.samir.case" }
@@ -18,12 +18,12 @@
     },
     {
       "id": "sm.q.samir.debt",
-      "showIf": { "clue": "c.evidence.gamal-1" },
+      "showIf": { "any": [ { "clue": "c.evidence.gamal-1" }, { "clue": "c.evidence.moneylender_letter" } ] },
       "answers": [ { "answer": "sm.a.samir.debt" } ]
     },
     {
       "id": "sm.q.samir.hinge",
-      "showIf": { "clue": "c.evidence.samir-3" },
+      "showIf": { "any": [ { "clue": "c.evidence.samir-3" }, { "clue": "c.evidence.velvet_thread" } ] },
       "answers": [
         { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.samir-3" } ] }, "answer": "sm.a.samir.hinge.cracked" },
         { "answer": "sm.a.samir.hinge" }
@@ -31,7 +31,7 @@
     },
     {
       "id": "sm.q.samir.ledger",
-      "showIf": { "clue": "c.evidence.samir-5" },
+      "showIf": { "any": [ { "clue": "c.evidence.samir-5" }, { "clue": "c.evidence.private_ledger" } ] },
       "answers": [
         { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.samir-5" } ] }, "answer": "sm.a.samir.ledger.cracked" },
         { "answer": "sm.a.samir.ledger" }
@@ -47,7 +47,7 @@
     },
     {
       "id": "sm.q.samir.cheque",
-      "showIf": { "clue": "c.evidence.gamal-4" },
+      "showIf": { "any": [ { "clue": "c.evidence.gamal-4" }, { "clue": "c.evidence.salver_note" } ] },
       "answers": [ { "answer": "sm.a.samir.cheque" } ]
     }
   ]

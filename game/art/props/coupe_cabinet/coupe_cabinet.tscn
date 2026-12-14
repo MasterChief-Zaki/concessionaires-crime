@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/props/coupe_cabinet/coupe_cabinet.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Shape_body"]
+size = Vector3(0.9100, 1.8600, 0.4300)
+
+[node name="CoupeCabinet" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 0.9300, 0.2100)
+shape = SubResource("Shape_body")

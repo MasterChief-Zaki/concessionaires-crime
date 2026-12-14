@@ -32,6 +32,7 @@ public partial class InspectionView : Control
 
     private Label _line = null!;
     private Label _assistNote = null!;
+    private Control _cue = null!;
     private Label _pinned = null!;
     private BrushTag? _name;
     private Control _nameHolder = null!;
@@ -45,6 +46,8 @@ public partial class InspectionView : Control
 
     private InvestigationSession? _session;
     private ExamineCloseUp? _closeUp;
+    private InspectionStudio? _studio;
+    private Transform3D _rest;
     private Transform3D _modelStart;
     private Vector3 _centreLocal;
     private float _radius;
@@ -122,8 +125,8 @@ public partial class InspectionView : Control
         foot.AnchorTop = foot.AnchorBottom = 1;
         foot.GrowHorizontal = GrowDirection.Both;
         foot.GrowVertical = GrowDirection.Begin;
-        foot.OffsetLeft = -380;
-        foot.OffsetRight = 380;
+        foot.OffsetLeft = -510;
+        foot.OffsetRight = 510;
         foot.OffsetBottom = -22;
         AddChild(foot);
 
@@ -143,6 +146,14 @@ public partial class InspectionView : Control
         PanelType.Reading(_line, 2);
         _line.HorizontalAlignment = HorizontalAlignment.Center;
         text.AddChild(_line);
+        _cue = new Control
+        {
+            CustomMinimumSize = new Vector2(240, 14),
+            SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        _cue.Draw += DrawCue;
+        text.AddChild(_cue);
         _assistNote = PanelKit.Text("ui.inspect.assist", translate: true);
         _assistNote.Name = "AssistNote";
         PanelType.Reading(_assistNote, -6);
@@ -182,7 +193,7 @@ public partial class InspectionView : Control
         _nameHolder.AddChild(_name);
         _pinned.Visible = false;
         _line.Text = string.Empty;
-        _assistNote.Visible = false;
+        _cue.Visible = _assistNote.Visible = false;
         _hints.Visible = false;
         QueueRedraw();
     }
@@ -197,7 +208,13 @@ public partial class InspectionView : Control
 
         if (_started && Prop is { } prop && IsInstanceValid(prop))
         {
-            prop.Model.GlobalTransform = _modelStart;
+            ResetFold();
+            if (prop.FixedPose)
+            {
+                _studio!.PutBack(prop);
+            }
+
+            prop.Model.GlobalTransform = _rest;
             foreach (var node in prop.DetailNodes.Values)
             {
                 Fade(node, 1f);
@@ -291,6 +308,11 @@ public partial class InspectionView : Control
             {
                 Found(prop, session, tracker);
             }
+            else
+            {
+                _assistNote.Text = tracker.OnTarget ? "ui.inspect.steady" : "ui.inspect.assist";
+                _cue.QueueRedraw();
+            }
         }
 
         if (_nextIn >= 0)
@@ -315,6 +337,35 @@ public partial class InspectionView : Control
         }
     }
 
+    private void DrawCue()
+    {
+        if (Tracker is not { Found: false } tracker)
+        {
+            return;
+        }
+
+        // Two ink strokes converge on the centre. The dot fills as the player holds the detail still.
+        var midpoint = _cue.Size * 0.5f;
+        var ink = UiTheme.Palette("ink") with { A = 0.4f };
+        var accent = UiTheme.Palette("accent");
+        var reach = midpoint.X - 6;
+        var amount = tracker.OnTarget ? 0 : reach * (1 - tracker.Nearness);
+        foreach (var direction in new[] { Vector2.Left, Vector2.Right })
+        {
+            var start = midpoint + (direction * reach);
+            var tip = midpoint + (direction * amount);
+            _cue.DrawLine(start, midpoint, ink, 2, true);
+            _cue.DrawLine(start, tip, accent, 4, true);
+            _cue.DrawCircle(tip, 4, accent);
+        }
+
+        _cue.DrawCircle(midpoint, 6, ink, false, 2, true);
+        if (tracker.OnTarget)
+        {
+            _cue.DrawArc(midpoint, 7, -Mathf.Pi / 2, (-Mathf.Pi / 2) + (Mathf.Tau * tracker.Held / tracker.Detail.Hold), 32, accent, 3, true);
+        }
+    }
+
     public override void _Draw()
     {
         if (_ring < 0 || RingAt is not { } at)
@@ -336,8 +387,19 @@ public partial class InspectionView : Control
     private void Begin(InspectableProp prop, InvestigationSession session)
     {
         _started = true;
-        _view = _closeUp!.Camera.GlobalBasis.Orthonormalized();
-        _modelStart = prop.Model.GlobalTransform;
+        _rest = _modelStart = prop.Model.GlobalTransform;
+        if (prop.FixedPose)
+        {
+            if (_studio is null)
+            {
+                _studio = new InspectionStudio();
+                AddChild(_studio);
+            }
+
+            _studio.Take(prop.Model);
+        }
+
+        _view = (prop.FixedPose ? _studio!.Camera : _closeUp!.Camera).GlobalBasis.Orthonormalized();
         var bounds = Interactable.Bounds(prop.Model);
         _centreLocal = bounds.GetCenter();
         _radius = Mathf.Max(bounds.Size.Length() * 0.5f * prop.Model.Scale.X, 0.01f);
@@ -351,6 +413,12 @@ public partial class InspectionView : Control
     private void StartDetail(InspectableProp prop, InvestigationSession session, bool alreadyFound)
     {
         var detail = prop.Definition.Details[_detailIndex];
+        SetUpAction(prop, detail);
+        if (prop.FixedPose)
+        {
+            HoldUp(prop, detail);
+        }
+
         var target = detail.Action switch
         {
             InspectionAction.Rotate => InView(detail.Facing),
@@ -358,11 +426,11 @@ public partial class InspectionView : Control
             _ => NVector3.Zero,
         };
         Tracker = new InspectionTracker(detail, target, alreadyFound);
-        SetUpAction(prop, detail);
         _steerVerb.Text = detail.Action == InspectionAction.Rotate ? "ui.hint.inspect.turn" : "ui.hint.inspect.move";
         _steerPair.Visible = !alreadyFound;
         _revealPair.Visible = !alreadyFound;
-        _assistNote.Visible = !alreadyFound;
+        _cue.Visible = _assistNote.Visible = !alreadyFound;
+        _assistNote.Text = "ui.inspect.assist";
         _line.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
         _line.Text = alreadyFound
             ? $"{Tr(detail.LineKey)}\n{Tr("ui.inspect.already")}"
@@ -374,6 +442,48 @@ public partial class InspectionView : Control
         }
     }
 
+    // These models share their furniture's origin. Hold the paper up square to the eye so that it can be
+    // read even if approached from the far side of the desk. Frame the full spread, including the opened flap.
+    private void HoldUp(InspectableProp prop, InspectionDetail detail)
+    {
+        var camera = _studio!.Camera;
+        var face = detail.Action == InspectionAction.Rotate ? -Mathf.Pi / 2f : Mathf.Pi / 2f;
+        var basis = _view * new Basis(Vector3.Right, face);
+        var box = Interactable.Bounds(prop.Model);
+        if (_unfold is { } fold)
+        {
+            fold.Seek(fold.GetAnimation(_unfoldAnimation).Length, update: true);
+            box = box.Merge(Interactable.Bounds(prop.Model));
+            fold.Seek(0, update: true);
+        }
+
+        // The fibre hanging from the cabinet is authored vertically.
+        if (box.Size.Y > box.Size.Z)
+        {
+            basis = _view;
+        }
+
+        _centreLocal = box.GetCenter();
+        var distance = camera.GlobalPosition.Z;
+        var height = 2f * Mathf.Tan(Mathf.DegToRad(camera.Fov) / 2f) * distance;
+        var size = box.Size;
+        var scale = Mathf.Min(height * 0.82f / Mathf.Max(size.Y, size.Z), height * 1.28f / size.X);
+        basis = basis.Scaled(Vector3.One * scale);
+        var centre = Vector3.Zero;
+        _modelStart = new Transform3D(basis, centre - (basis * _centreLocal));
+        _radius = size.Length() * scale * 0.5f;
+    }
+
+    private void ResetFold()
+    {
+        if (_unfold is { } fold)
+        {
+            fold.Seek(0, update: true);
+            fold.Stop();
+            _unfold = null;
+        }
+    }
+
     /// <summary>The lamp, the second item or the fold the action needs, set up round the object.</summary>
     private void SetUpAction(InspectableProp prop, InspectionDetail detail)
     {
@@ -381,7 +491,8 @@ public partial class InspectionView : Control
         _lamp = null;
         _overlay?.QueueFree();
         _overlay = null;
-        _unfold = null;
+        ResetFold();
+        var stage = prop.FixedPose ? _studio!.Stand : prop;
         switch (detail.Action)
         {
             case InspectionAction.Light:
@@ -389,19 +500,19 @@ public partial class InspectionView : Control
                 {
                     Name = "InspectLamp",
                     LightColor = new Color(1f, 0.86f, 0.64f),
-                    LightEnergy = 3f,
-                    SpotRange = _radius * 14f,
+                    LightEnergy = 2f,
+                    SpotRange = 2f,
                     SpotAngle = 30f,
                     ShadowEnabled = true,
                 };
-                prop.AddChild(_lamp);
+                stage.AddChild(_lamp);
                 break;
             case InspectionAction.Compare when detail.With is { } with:
                 _overlay = ResourceLoader.Load<PackedScene>(with)?.Instantiate<Node3D>();
                 if (_overlay is not null)
                 {
                     _overlay.Name = "CompareWith";
-                    prop.AddChild(_overlay);
+                    stage.AddChild(_overlay);
                 }
 
                 break;
@@ -435,6 +546,7 @@ public partial class InspectionView : Control
             case InspectionAction.Light when _lamp is { } lamp:
                 var from = tracker.Pose;
                 var direction = InspectionTracker.LampDirection(from.X, from.Y);
+                lamp.SpotRange = Mathf.Max(_radius * 14f, 0.5f);
                 lamp.GlobalPosition = centre + (_view * new Vector3(direction.X, direction.Y, direction.Z) * _radius * 6f);
                 lamp.LookAt(centre, Mathf.Abs(direction.Y) > 0.95f ? _view.Z : Vector3.Up);
                 break;
@@ -443,7 +555,7 @@ public partial class InspectionView : Control
                 var angle = tracker.Detail.Angle ?? 45f;
                 var t = tracker.Pose.X / Mathf.Max(angle, 1f);
                 var flip = Mathf.Cos(Mathf.Pi * Mathf.Clamp(t <= 1f ? t : 2f - t, 0f, 1f));
-                flip = Mathf.Sign(flip) * Mathf.Max(Mathf.Abs(flip), 0.03f);
+                flip = MathF.CopySign(Mathf.Max(Mathf.Abs(flip), 0.03f), flip);
                 basis = _view * Basis.FromScale(new Vector3(flip, 1, 1)) * inverse * start;
                 break;
             case InspectionAction.Unfold:
@@ -473,6 +585,7 @@ public partial class InspectionView : Control
 
     private void Found(InspectableProp prop, InvestigationSession session, InspectionTracker tracker)
     {
+        Show(prop, tracker);
         var id = prop.Definition.DetailId(tracker.Detail);
         session.RecordDetail(id);
         DetailFound?.Invoke(id);
@@ -481,7 +594,7 @@ public partial class InspectionView : Control
         _line.Text = Tr(tracker.Detail.LineKey);
         _steerPair.Visible = false;
         _revealPair.Visible = false;
-        _assistNote.Visible = false;
+        _cue.Visible = _assistNote.Visible = false;
         UiSounds.Stamp();
         GD.Print($"[investigation] found {id}{(tracker.Detail.Provisional ? " (provisional detail)" : string.Empty)}");
         if (_detailIndex < prop.Definition.Details.Count - 1)
@@ -521,6 +634,11 @@ public partial class InspectionView : Control
         }
 
         var point = prop.ModelPoint(detail.At);
+        if (prop.FixedPose)
+        {
+            return _studio!.Project(point);
+        }
+
         return camera.IsPositionBehind(point) ? null : camera.UnprojectPosition(point);
     }
 

@@ -158,8 +158,17 @@ public partial class ExamineCloseUp : Node3D
         _minDistance = minDistance;
         var viewport = GetViewport().GetVisibleRect().Size;
         var aspect = viewport.X / Mathf.Max(viewport.Y, 1f);
-        var (target, fov) = BestView(eyes.GlobalPosition, points, aspect, exclude);
-        HideInTheWay(target.Origin, prop);
+        // An object set into its furniture comes out into the investigator's hand. Approaching its
+        // origin instead could put the camera inside the cabinet or behind a coat.
+        var mounted = prop is InspectableProp { FixedPose: true };
+        var (target, fov) = mounted
+            ? (eyes.GlobalTransform, Mathf.Min(eyes.Fov, 60f))
+            : BestView(eyes.GlobalPosition, points, aspect, exclude);
+        if (!mounted)
+        {
+            HideInTheWay(target.Origin, prop);
+        }
+
         if (prop.GetNodeOrNull<Light3D>("Key") is { Visible: true } key)
         {
             _key = key;
@@ -169,7 +178,7 @@ public partial class ExamineCloseUp : Node3D
         var reach = target.Origin.DistanceTo(Centre(points));
         _fill.Position = FillDirection * Mathf.Max(reach * 0.8f, 0.6f);
         _fill.OmniRange = Mathf.Max(reach * 4f, 2.5f);
-        _fill.Visible = true;
+        _fill.Visible = !mounted;
 
         var start = eyes.GlobalTransform;
         var startFov = eyes.Fov;

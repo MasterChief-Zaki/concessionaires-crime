@@ -203,6 +203,13 @@ public static class CaseTemplateValidator
             problems.Add(new(CaseProblemCode.UnknownEvidence, $"{path}.clears", $"Scene evidence '{piece.Id}' clears unknown evidence '{piece.Clears}'."));
         }
 
+        if (piece.Corroborates is { } fact && template.Agents.Where(piece.InRun).Any(killer =>
+            !template.Evidence.TryGetValue(killer, out var chain) ||
+            !chain.Any(p => p.Id == fact && p.Implicates == piece.Implicates)))
+        {
+            problems.Add(new(CaseProblemCode.UnknownEvidence, $"{path}.corroborates", $"'{fact}' must point to the same person in every run with '{piece.Id}'."));
+        }
+
         foreach (var killer in piece.Killers ?? [])
         {
             if (!template.Agents.Contains(killer, StringComparer.Ordinal))

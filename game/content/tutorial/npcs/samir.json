@@ -9,16 +9,21 @@
       ]
     },
     {
-      "id": "tut.q.samir.debt",
-      "showIf": { "any": [ { "clue": "c.evidence.samir-2" }, { "clue": "c.evidence.gamal-1" } ] },
+      "id": "tut.q.samir.case",
+      "showIf": { "any": [ { "clue": "c.evidence.samir-2" }, { "clue": "c.evidence.cigarette_case" } ] },
       "answers": [
-        { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.samir-2" } ] }, "answer": "tut.a.samir.debt.cracked" },
-        { "answer": "tut.a.samir.debt" }
+        { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.samir-2" } ] }, "answer": "tut.a.samir.case.cracked" },
+        { "answer": "tut.a.samir.case" }
       ]
     },
     {
+      "id": "tut.q.samir.debt",
+      "showIf": { "any": [ { "clue": "c.evidence.gamal-1" }, { "clue": "c.evidence.moneylender_letter" } ] },
+      "answers": [ { "answer": "tut.a.samir.debt" } ]
+    },
+    {
       "id": "tut.q.samir.hinge",
-      "showIf": { "clue": "c.evidence.samir-3" },
+      "showIf": { "any": [ { "clue": "c.evidence.samir-3" }, { "clue": "c.evidence.velvet_thread" } ] },
       "answers": [
         { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.samir-3" } ] }, "answer": "tut.a.samir.hinge.cracked" },
         { "answer": "tut.a.samir.hinge" }
@@ -26,7 +31,7 @@
     },
     {
       "id": "tut.q.samir.card",
-      "showIf": { "clue": "c.evidence.samir-5" },
+      "showIf": { "any": [ { "clue": "c.evidence.samir-5" }, { "clue": "c.evidence.private_ledger" } ] },
       "answers": [
         { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.samir-5" } ] }, "answer": "tut.a.samir.card.cracked" },
         { "answer": "tut.a.samir.card" }
@@ -42,7 +47,7 @@
     },
     {
       "id": "tut.q.samir.cheque",
-      "showIf": { "clue": "c.evidence.gamal-4" },
+      "showIf": { "any": [ { "clue": "c.evidence.gamal-4" }, { "clue": "c.evidence.salver_note" } ] },
       "answers": [ { "answer": "tut.a.samir.cheque" } ]
     }
   ]

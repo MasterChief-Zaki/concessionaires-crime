@@ -28,6 +28,26 @@ public class InspectionTrackerTests
     }
 
     [Fact]
+    public void A_nearly_vertical_lamp_can_reach_its_target_and_reopen_in_the_same_pose()
+    {
+        var detail = new InspectionDetail("seal", InspectionAction.Light, "line") { Tolerance = 1f };
+        var tracker = new InspectionTracker(detail, Vector3.UnitY);
+        tracker.Assist(2f);
+        Assert.True(tracker.Update(1f));
+        Assert.Equal(InspectionRules.LampElevationMax, tracker.Pose.Y);
+        Assert.Equal(tracker.Pose, new InspectionTracker(detail, Vector3.UnitY, found: true).Pose);
+    }
+
+    [Fact]
+    public void A_page_within_tolerance_opens_completely_when_found()
+    {
+        var page = new InspectionTracker(new InspectionDetail("page", InspectionAction.Unfold, "line"), Vector3.Zero);
+        page.Move(0.96f, 0f);
+        Assert.True(page.Update(1f));
+        Assert.Equal(1f, page.Pose.X);
+    }
+
+    [Fact]
     public void Moving_off_target_starts_the_hold_again()
     {
         var tracker = new InspectionTracker(Rotate(), Vector3.UnitZ);

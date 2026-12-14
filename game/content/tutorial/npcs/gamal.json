@@ -6,18 +6,18 @@
       "id": "tut.q.gamal.quarrel",
       "showIf": { "clue": "c.evidence.samir-1" },
       "answers": [
-        { "when": { "clue": "c.evidence.samir-4" }, "answer": "tut.a.gamal.quarrel.cleared" },
+        { "when": { "any": [ { "clue": "c.evidence.samir-4" }, { "clue": "c.evidence.phone_message" } ] }, "answer": "tut.a.gamal.quarrel.cleared" },
         { "answer": "tut.a.gamal.quarrel" }
       ]
     },
     {
       "id": "tut.q.gamal.samir",
-      "showIf": { "any": [ { "clue": "c.evidence.samir-2" }, { "clue": "c.evidence.samir-3" }, { "clue": "c.evidence.gamal-1" } ] },
+      "showIf": { "any": [ { "clue": "c.evidence.samir-2" }, { "clue": "c.evidence.cigarette_case" }, { "clue": "c.evidence.samir-3" }, { "clue": "c.evidence.velvet_thread" }, { "clue": "c.evidence.gamal-1" }, { "clue": "c.evidence.moneylender_letter" } ] },
       "answers": [ { "answer": "tut.a.gamal.samir" } ]
     },
     {
       "id": "tut.q.gamal.tin",
-      "showIf": { "clue": "c.evidence.gamal-2" },
+      "showIf": { "any": [ { "clue": "c.evidence.gamal-2" }, { "clue": "c.evidence.fumigation_register" } ] },
       "answers": [
         { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.gamal-2" } ] }, "answer": "tut.a.gamal.tin.cracked" },
         { "answer": "tut.a.gamal.tin" }
@@ -25,7 +25,7 @@
     },
     {
       "id": "tut.q.gamal.blotter",
-      "showIf": { "clue": "c.evidence.gamal-3" },
+      "showIf": { "any": [ { "clue": "c.evidence.gamal-3" }, { "clue": "c.evidence.blotter" } ] },
       "answers": [
         { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.gamal-3" } ] }, "answer": "tut.a.gamal.blotter.cracked" },
         { "answer": "tut.a.gamal.blotter" }
@@ -33,7 +33,7 @@
     },
     {
       "id": "tut.q.gamal.tura",
-      "showIf": { "clue": "c.evidence.gamal-5" },
+      "showIf": { "any": [ { "clue": "c.evidence.gamal-5" }, { "clue": "c.evidence.tura_report" } ] },
       "answers": [
         { "when": { "all": [ { "flag": "f.case.chain_complete" }, { "clue": "c.evidence.gamal-5" } ] }, "answer": "tut.a.gamal.tura.cracked" },
         { "answer": "tut.a.gamal.tura" }

@@ -9,7 +9,7 @@
     },
     {
       "id": "sm.q.fouad.silence",
-      "showIf": { "clue": "c.evidence.samir-5" },
+      "showIf": { "any": [ { "clue": "c.evidence.samir-5" }, { "clue": "c.evidence.private_ledger" } ] },
       "answers": [ { "answer": "sm.a.fouad.silence" } ]
     }
   ]

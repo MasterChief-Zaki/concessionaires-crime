@@ -164,6 +164,87 @@
       "implicates": "nawal",
       "clears": null,
       "roomId": "office"
+    },
+    {
+      "id": "moneylender_letter",
+      "textKey": "case.evidence.moneylender_letter",
+      "corroborates": "gamal-1",
+      "implicates": "samir",
+      "clears": null,
+      "roomId": "grand_hall",
+      "killers": ["gamal"]
+    },
+    {
+      "id": "velvet_thread",
+      "textKey": "case.evidence.velvet_thread",
+      "corroborates": "samir-3",
+      "implicates": "samir",
+      "clears": null,
+      "roomId": "office",
+      "killers": ["samir"]
+    },
+    {
+      "id": "blotter",
+      "textKey": "case.evidence.blotter",
+      "corroborates": "gamal-3",
+      "implicates": "gamal",
+      "clears": null,
+      "roomId": "office",
+      "killers": ["gamal"]
+    },
+    {
+      "id": "salver_note",
+      "textKey": "case.evidence.salver_note",
+      "corroborates": "gamal-4",
+      "implicates": null,
+      "clears": null,
+      "roomId": "upper_landing",
+      "killers": ["gamal"]
+    },
+    {
+      "id": "tura_report",
+      "textKey": "case.evidence.tura_report",
+      "corroborates": "gamal-5",
+      "implicates": "gamal",
+      "clears": null,
+      "roomId": "office",
+      "killers": ["gamal"]
+    },
+    {
+      "id": "fumigation_register",
+      "textKey": "case.evidence.fumigation_register",
+      "corroborates": "gamal-2",
+      "implicates": "gamal",
+      "clears": null,
+      "roomId": "library",
+      "killers": ["gamal"]
+    },
+    {
+      "id": "phone_message",
+      "textKey": "case.evidence.phone_message",
+      "corroborates": "samir-4",
+      "implicates": null,
+      "clears": null,
+      "roomId": "upper_landing",
+      "killers": ["samir"]
+    },
+    {
+      "id": "cigarette_case",
+      "textKey": "case.evidence.cigarette_case",
+      "corroborates": "samir-2",
+      "implicates": "samir",
+      "clears": null,
+      "roomId": "library",
+      "killers": ["samir"]
+    },
+    {
+      "id": "private_ledger",
+      "textKey": "case.evidence.private_ledger",
+      "corroborates": "samir-5",
+      "implicates": "samir",
+      "clears": null,
+      "roomId": "office",
+      "killers": ["samir"]
     }
   ],
   "killerSecretKeys": {

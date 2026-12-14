@@ -369,7 +369,7 @@ public sealed class TutorialCaseTests : IDisposable
         if (killer == "samir")
         {
             var samirMenu = caseId == OfflineCaseIndex.DefaultId
-                ? new[] { "night", "debt", "hinge", "card", "stair" }
+                ? new[] { "night", "case", "hinge", "card", "stair" }
                 : ["night", "case", "hinge", "ledger", "stair"];
             Assert.Equal(samirMenu.Select(q => $"{p}q.samir.{q}"), session.MenuFor("samir").Select(q => q.Id));
             Assert.Equal($"{p}a.samir.stair.cracked", Ask(session, "samir", $"{p}q.samir.stair"));
@@ -531,6 +531,25 @@ public sealed class TutorialCaseTests : IDisposable
         }
 
         Assert.Equal([false, false, false, false, true], states);
+    }
+
+    [Theory]
+    [MemberData(nameof(CasesAndKillers))]
+    public async Task A_physical_clue_can_establish_a_fact_but_its_puzzle_cannot_score_it_again(string caseId, string killer)
+    {
+        var tutorial = TutorialContent.LoadCase(caseId, "en_GB", killer);
+        using var session = tutorial.StartSession(new ManualClock());
+        var first = killer == "samir" ? "cigarette_case" : "fumigation_register";
+        var second = killer == "samir" ? "velvet_thread" : "blotter";
+        Assert.True(session.DiscoverSceneEvidence(first));
+        await Solve(session, tutorial, "slot2");
+        await Solve(session, tutorial, "slot4");
+        Assert.False(session.CanAccuse);
+        Assert.True(session.DiscoverSceneEvidence(second));
+        Assert.True(session.CanAccuse);
+        var explanation = killer == "samir" ? "A pawn ticket and green velvet on the hinge." : "The register and the blotter.";
+        var result = await session.AccuseAsync(killer, explanation, CancellationToken.None);
+        Assert.True(result.Debrief!.Solved);
     }
 
     [Fact]

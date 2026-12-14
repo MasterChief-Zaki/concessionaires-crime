@@ -20,7 +20,9 @@ public class CaseTemplateTests
     [Fact]
     public void Shipped_template_leaves_the_earring_at_the_crime_scene_in_every_run()
     {
-        var earring = Assert.Single(Shipped().SceneEvidence);
+        var template = Shipped();
+        var earring = Assert.Single(template.SceneEvidence, p => p.Id == "earring");
+        Assert.All(template.Agents, killer => Assert.Contains(earring, template.SceneEvidenceFor(killer)));
 
         Assert.Equal(("earring", "case.evidence.earring", "nawal", (string?)null), (earring.Id, earring.TextKey, earring.Implicates, earring.Clears));
     }

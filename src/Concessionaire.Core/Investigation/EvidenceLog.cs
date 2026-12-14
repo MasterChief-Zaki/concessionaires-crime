@@ -18,6 +18,9 @@ public sealed record EvidenceEntry(string EvidenceId, string Text, string? Impli
     /// <summary>Scene evidence only: the room it was found in; null for a puzzle's evidence.</summary>
     public string? FoundIn { get; init; }
 
+    /// <summary>Two ways of discovering one fact still supply a single argument.</summary>
+    public string FactId { get; init; } = EvidenceId;
+
     /// <summary>Whether it was found at the scene rather than by solving a puzzle.</summary>
     public bool IsScene => SlotId.Length == 0;
 }
@@ -59,6 +62,7 @@ public sealed class EvidenceLog
             var entry = new EvidenceEntry(piece.Id, text.Resolve(piece.TextKey, locale), piece.Implicates, piece.Clears, string.Empty)
             {
                 FoundIn = piece.RoomId,
+                FactId = piece.Corroborates ?? piece.Id,
             };
             if (!_byClue.TryAdd(CaseCompiler.EvidenceClue(piece.Id), entry))
             {
@@ -82,9 +86,9 @@ public sealed class EvidenceLog
 
     public bool IsFound(string evidenceId) => _found.Any(e => e.EvidenceId == evidenceId);
 
-    /// <summary>Every piece implicating <paramref name="agentId"/>, found or not, in template order.</summary>
-    public IReadOnlyList<EvidenceEntry> Implicating(string agentId) =>
-        _all.Where(e => e.Implicates == agentId).ToList().AsReadOnly();
+    /// <summary>The authored proof for the debrief and the secret. Optional finds can corroborate it without extending it.</summary>
+    public IReadOnlyList<EvidenceEntry> ProofAgainst(string agentId) =>
+        _all.Where(e => !e.IsScene && e.Implicates == agentId).ToList().AsReadOnly();
 
     /// <summary>Marks saved evidence as found, in the saved order, without announcing it. Only an empty log can be restored.</summary>
     /// <exception cref="ArgumentException">An id is not this run's evidence, or appears twice.</exception>

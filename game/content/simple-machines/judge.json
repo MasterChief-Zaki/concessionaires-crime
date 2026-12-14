@@ -573,7 +573,7 @@
         {
           "id": "tin",
           "required": false,
-          "evidence": ["gamal-2"],
+          "evidence": ["gamal-2", "fumigation_register"],
           "terms": {
             "en_GB": ["tin", "cyanide", "register", "fumigat", "key", "bookworm"],
             "ar_EG": ["علبه", "العلبه", "سيانيد", "الدفتر", "دفتر", "تبخير", "بيبخر", "مفتاح", "=sianid", "=moftah"],
@@ -583,7 +583,7 @@
         {
           "id": "blotter",
           "required": false,
-          "evidence": ["gamal-3"],
+          "evidence": ["gamal-3", "blotter"],
           "terms": {
             "en_GB": ["blot", "mirror", "basket", "almond", "coupe"],
             "ar_EG": ["نشاف", "مرايه", "المرايه", "السله", "لوز", "الكاسات", "=nashaf", "=maraya"],
@@ -593,7 +593,7 @@
         {
           "id": "tura",
           "required": false,
-          "evidence": ["gamal-5"],
+          "evidence": ["gamal-5", "tura_report"],
           "terms": {
             "en_GB": ["tura", "father", "hassan", "quarry", "widow", "twenty pounds", "revenge"],
             "ar_EG": ["طره", "ابوه", "=حسن", "محجر", "المحجر", "ارمله", "انتقام", "=تار", "=tora", "=abooh"],
@@ -613,7 +613,7 @@
         {
           "id": "cheque",
           "required": false,
-          "evidence": ["gamal-4"],
+          "evidence": ["gamal-4", "salver_note"],
           "terms": {
             "en_GB": ["cheque", "check", "salver", "alive past midnight", "needed him alive", "wanted him alive"],
             "ar_EG": ["شيك", "الشيك", "الصينيه", "عايش", "=shik", "=sheek"],
@@ -646,17 +646,17 @@
         {
           "id": "case",
           "required": false,
-          "evidence": ["samir-2"],
+          "evidence": ["samir-2", "cigarette_case"],
           "terms": {
-            "en_GB": ["cigarette case", "pawn", "rings", "goldsmith", "gilding", "sagha", "twist", "crystals"],
-            "ar_EG": ["علبه السجاير", "علبه سجاير", "=رهن", "الرهن", "الخواتم", "خواتم", "الصايغ", "صايغ", "الصاغه", "=طلي", "البلورات", "=khawatem", "=sayegh"],
-            "fr": ["étui à cigarettes", "étui", "gage", "bagues", "orfèvre", "dorure", "dorer", "sagha", "cristaux"]
+            "en_GB": ["cigarette case", "debt", "owe", "pawn", "rings", "goldsmith", "gilding", "sagha", "twist", "crystals"],
+            "ar_EG": ["علبه السجاير", "علبه سجاير", "ديون", "مديون", "=دين", "=رهن", "الرهن", "الخواتم", "خواتم", "الصايغ", "صايغ", "الصاغه", "=طلي", "البلورات", "=khawatem", "=sayegh"],
+            "fr": ["étui à cigarettes", "étui", "dette", "gage", "bagues", "orfèvre", "dorure", "dorer", "sagha", "cristaux"]
           }
         },
         {
           "id": "velvet",
           "required": false,
-          "evidence": ["samir-3"],
+          "evidence": ["samir-3", "velvet_thread"],
           "terms": {
             "en_GB": ["velvet", "hinge", "thread", "green", "cabinet"],
             "ar_EG": ["قطيفه", "القطيفه", "مفصله", "فتله", "=خيط", "خضرا", "اخضر", "الدولاب", "2atifa", "=khadra"],
@@ -668,15 +668,15 @@
           "required": false,
           "evidence": ["samir-6"],
           "terms": {
-            "en_GB": ["servants' stair", "servants stair", "back stair", "kitchen boy", "service lift", "humming", "hummed", "came down", "10:45", "quarter to eleven"],
-            "ar_EG": ["سلم الخدامين", "سلم الخدم", "صبي المطبخ", "مصعد الخدمه", "بيدندن", "دندن", "نازل", "=نزل", "sellem el khaddamin", "=beydandin"],
-            "fr": ["escalier de service", "garçon de cuisine", "monte-charge", "fredonn", "descendu", "22 h 45"]
+            "en_GB": ["servants' stair", "servants stair", "back stair", "kitchen boy", "service lift", "humming", "hummed", "came down", "10:45", "quarter to eleven", "=lie", "=lied", "=lies", "lying", "alibi", "never left", "claimed", "pretended"],
+            "ar_EG": ["سلم الخدامين", "سلم الخدم", "صبي المطبخ", "مصعد الخدمه", "بيدندن", "دندن", "نازل", "=نزل", "sellem el khaddamin", "=beydandin", "كدب", "كذب", "ادعى", "حجه غياب", "ما سابش الصاله", "عمره ما ساب"],
+            "fr": ["escalier de service", "garçon de cuisine", "monte-charge", "fredonn", "descendu", "22 h 45", "menti", "mensonge", "alibi", "jamais quitté", "prétend"]
           }
         },
         {
           "id": "ledger",
           "required": false,
-          "evidence": ["samir-5"],
+          "evidence": ["samir-5", "private_ledger"],
           "terms": {
             "en_GB": ["ledger", "silence", "blackmail", "hush", "not a piastre", "payments"],
             "ar_EG": ["الدفتر", "دفتر", "السكوت", "سكوته", "ابتزاز", "ولا قرش", "مدفوعات", "=daftar"],
@@ -684,19 +684,9 @@
           }
         },
         {
-          "id": "alibi",
-          "required": false,
-          "evidence": ["samir-6"],
-          "terms": {
-            "en_GB": ["=lie", "=lied", "=lies", "lying", "alibi", "never left", "claimed", "pretended"],
-            "ar_EG": ["كدب", "كذب", "ادعى", "حجه غياب", "ما سابش الصاله", "عمره ما ساب"],
-            "fr": ["menti", "mensonge", "alibi", "jamais quitté", "prétend"]
-          }
-        },
-        {
           "id": "telephone",
           "required": false,
-          "evidence": ["samir-4"],
+          "evidence": ["samir-4", "phone_message"],
           "terms": {
             "en_GB": ["telephone", "phone", "on the line", "antiquities", "logged", "call"],
             "ar_EG": ["تليفون", "التليفون", "مكالمه", "الاثار", "اتسجلت", "=telefon", "=mokalma"],

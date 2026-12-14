@@ -20,6 +20,162 @@
           "provisional": true
         }
       ]
+    },
+    {
+      "id": "blotter",
+      "evidence": "blotter",
+      "model": "res://art/props/ev_blotter_sheet/ev_blotter_sheet.glb",
+      "marker": "marker_scene_blotter",
+      "nameKey": "ui.inspect.name.blotter",
+      "rest": [0, -20, 0],
+      "details": [
+        {
+          "id": "notes",
+          "action": "mirror",
+          "angle": 45,
+          "at": [0, 0.3, 0],
+          "lineKey": "case.inspect.blotter.notes",
+          "provisional": true
+        }
+      ]
+    },
+    {
+      "id": "salver_note",
+      "evidence": "salver_note",
+      "model": "res://art/props/ev_salver_note/ev_salver_note.glb",
+      "marker": "marker_scene_salver_note",
+      "nameKey": "ui.inspect.name.salver_note",
+      "rest": [0, 14, 0],
+      "details": [
+        {
+          "id": "cheque",
+          "action": "unfold",
+          "at": [0, 0.015, 0],
+          "lineKey": "case.inspect.salver_note.cheque",
+          "provisional": true
+        }
+      ]
+    },
+    {
+      "id": "tura_report",
+      "evidence": "tura_report",
+      "model": "res://art/props/ev_tura_report/ev_tura_report.glb",
+      "marker": "marker_scene_tura_report",
+      "nameKey": "ui.inspect.name.tura_report",
+      "rest": [0, 84, 0],
+      "details": [
+        {
+          "id": "receipt",
+          "action": "light",
+          "lightFrom": [0.9, 0.3, 0],
+          "at": [0.07, 0.005, -0.11],
+          "lineKey": "case.inspect.tura_report.receipt",
+          "provisional": true
+        }
+      ]
+    },
+    {
+      "id": "fumigation_register",
+      "evidence": "fumigation_register",
+      "model": "res://art/props/fumigation_register/fumigation_register.glb",
+      "marker": "marker_scene_fumigation_register",
+      "nameKey": "ui.inspect.name.fumigation_register",
+      "rest": [0, 8, 0],
+      "details": [
+        {
+          "id": "last_line",
+          "action": "unfold",
+          "at": [0, 0.03, 0],
+          "lineKey": "case.inspect.fumigation_register.last_line",
+          "provisional": true
+        }
+      ]
+    },
+    {
+      "id": "phone_message",
+      "evidence": "phone_message",
+      "model": "res://art/props/ev_phone_message/ev_phone_message.glb",
+      "marker": "marker_scene_phone_message",
+      "nameKey": "ui.inspect.name.phone_message",
+      "rest": [180, -70, 0],
+      "details": [
+        {
+          "id": "message",
+          "action": "rotate",
+          "facing": [0, 1, 0],
+          "at": [0, 0, 0],
+          "lineKey": "case.inspect.phone_message.message",
+          "provisional": true
+        }
+      ]
+    },
+    {
+      "id": "cigarette_case",
+      "evidence": "cigarette_case",
+      "model": "res://art/props/ev_cigarette_case/ev_cigarette_case.glb",
+      "marker": "marker_scene_cigarette_case",
+      "nameKey": "ui.inspect.name.cigarette_case",
+      "rest": [0, 70, 0],
+      "details": [
+        {
+          "id": "contents",
+          "action": "unfold",
+          "at": [0, 0.006, 0],
+          "lineKey": "case.inspect.cigarette_case.contents",
+          "provisional": true
+        }
+      ]
+    },
+    {
+      "id": "private_ledger",
+      "evidence": "private_ledger",
+      "model": "res://art/props/ev_private_ledger/ev_private_ledger.glb",
+      "marker": "marker_scene_private_ledger",
+      "nameKey": "ui.inspect.name.private_ledger",
+      "rest": [0, -6, 0],
+      "details": [
+        {
+          "id": "last_entry",
+          "action": "light",
+          "lightFrom": [-0.85, 0.3, 0.2],
+          "at": [0.05, 0.01, 0.02],
+          "lineKey": "case.inspect.private_ledger.last_entry",
+          "provisional": true
+        }
+      ]
+    },
+    {
+      "id": "moneylender_letter",
+      "evidence": "moneylender_letter",
+      "model": "res://art/props/ev_moneylender_letter/ev_moneylender_letter.glb",
+      "marker": "marker_scene_moneylender_letter",
+      "nameKey": "ui.inspect.name.moneylender_letter",
+      "rest": [90, 180, 0],
+      "details": [
+        {
+          "id": "debt",
+          "action": "unfold",
+          "at": [0, 0, 0],
+          "lineKey": "case.inspect.moneylender_letter.debt"
+        }
+      ]
+    },
+    {
+      "id": "velvet_thread",
+      "evidence": "velvet_thread",
+      "model": "res://art/props/ev_velvet_thread/ev_velvet_thread.glb",
+      "marker": "marker_scene_velvet_thread",
+      "nameKey": "ui.inspect.name.velvet_thread",
+      "rest": [0, -90, 0],
+      "details": [
+        {
+          "id": "fibre",
+          "action": "light",
+          "lightFrom": [0.9, 0.15, 0.4],
+          "at": [-0.385, 1.585, 0.395],
+          "lineKey": "case.inspect.velvet_thread.fibre"
+        }
+      ]
     }
   ]
 }
