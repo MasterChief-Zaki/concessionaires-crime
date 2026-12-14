@@ -9,6 +9,9 @@ public sealed record EvidencePiece(string Id, string TextKey, string? Implicates
     /// <summary>Scene evidence only: the room it lies in, shown on its board card; null when the template does not say.</summary>
     public string? RoomId { get; init; }
 
+    /// <summary>For a physical clue that also appears in a puzzle reward, the id of that reward.</summary>
+    public string? Corroborates { get; init; }
+
     /// <summary>
     /// Scene evidence only: the killers in whose runs it lies at the scene, such as a clue object that differs by killer;
     /// null or empty for every run.

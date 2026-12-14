@@ -21,9 +21,10 @@ public partial class InspectableProp : Interactable
     private readonly Dictionary<string, Node3D> _details = new(System.StringComparer.Ordinal);
     private int _waitFrames = 2;
 
-    public InspectableProp(Inspectable definition)
+    public InspectableProp(Inspectable definition, bool fixedPose = false)
     {
         Definition = definition;
+        FixedPose = fixedPose;
         Name = "Inspectable_" + definition.Id;
     }
 
@@ -33,6 +34,9 @@ public partial class InspectableProp : Interactable
     }
 
     public Inspectable Definition { get; }
+
+    /// <summary>Use the model’s authored origin for items on hooks, in pockets or on a particular page.</summary>
+    public bool FixedPose { get; }
 
     public override string VerbKey => "ui.interact.examine";
 
@@ -81,15 +85,22 @@ public partial class InspectableProp : Interactable
             }
         }
 
-        // Resting on its lowest point, wherever its model's origin is.
+        if (FixedPose)
+        {
+            SetPhysicsProcess(false);
+        }
+        else
+        {
+            Model.Position -= new Vector3(0, Bounds(this).Position.Y, 0);
+        }
+
         var bounds = Bounds(this);
-        Model.Position -= new Vector3(0, bounds.Position.Y, 0);
-        AddReach(Bounds(this), ReachMargin);
-        var top = Bounds(this).End.Y;
+        AddReach(bounds, ReachMargin);
+        var centre = bounds.GetCenter();
         AddChild(new OmniLight3D
         {
             Name = "Key",
-            Position = new Vector3(0.05f, top + 0.25f, 0.12f),
+            Position = new Vector3(centre.X + 0.05f, bounds.End.Y + 0.25f, centre.Z + 0.12f),
             LightColor = new Color(1f, 0.85f, 0.62f),
             LightEnergy = 0.35f,
             OmniRange = 0.6f,

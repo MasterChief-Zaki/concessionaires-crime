@@ -1,10 +1,12 @@
 """Textures for the villa rooms (grand hall, library, upper floor, office).
 
+    pip install numpy pillow uharfbuzz freetype-py
     python art/source/rooms/make_room_textures.py
 
 Writes into game/art/rooms/textures/ together with an .import file per texture
 (VRAM compressed, mipmaps, normal maps flagged). Hero surfaces are 2K, the rest 1K or less.
-Procedural art is original. The CC0 sources (Poly Haven and ambientCG) live in
+Procedural art is original. The lettering on the maps, the day-book and the safe is period French
+and Arabic, the same in every language (STORY-DRAFT C1 to C5), set with textkit. The CC0 sources (Poly Haven and ambientCG) live in
 art/source/rooms/textures/ (fetched by --fetch) and art/source/textures/ (the menu hall's dark wood).
 """
 
@@ -17,18 +19,17 @@ import sys
 import urllib.request
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "art", "source"))
 from make_textures import fbm, grid, normal_from_height, smooth, star8, value_noise  # noqa: E402
+from textkit import F, Hand, Ink, eastern  # noqa: E402
 
 PH = os.path.join(HERE, "textures")
 MENU_TEX = os.path.join(ROOT, "art", "source", "textures")
 OUT = os.path.join(ROOT, "game", "art", "rooms", "textures")
-FONTS = os.path.join(ROOT, "game", "fonts")
-TYPE = os.path.join(FONTS, "courier_prime", "CourierPrime-Regular.ttf")
 
 # Poly Haven asset: resolution of its (diff, nor_gl, rough) maps; None where the map is not used.
 POLYHAVEN = {
@@ -140,22 +141,6 @@ def fetch() -> None:
                 f.write(r.read())
             print("fetched", os.path.basename(path))
     fetch_ambientcg()
-
-
-def font(path: str, size: int, weight: int | None = None) -> ImageFont.FreeTypeFont:
-    f = ImageFont.truetype(path, size)
-    if weight is not None:
-        try:
-            f.set_variation_by_axes([weight])
-        except (OSError, ValueError):
-            pass
-    return f
-
-
-def placeholder(d: ImageDraw.ImageDraw, x: float, y: float, what: str, ink, size: int = 20) -> None:
-    """Visible placeholder lettering where real text will go."""
-    d.text((x, y - size * 0.7), "[PLACEHOLDER]", fill=(150, 30, 26), font=font(TYPE, size + 4), anchor="mm")
-    d.text((x, y + size * 0.7), what, fill=ink, font=font(TYPE, size), anchor="mm")
 
 
 def to_arr(img: Image.Image) -> np.ndarray:
@@ -560,63 +545,157 @@ def nile_course(t: np.ndarray, wobble: float = 1.0) -> np.ndarray:
     return 0.08 * np.sin(t * 7.1) * wobble + 0.05 * np.sin(t * 17.3 + 1.0) * wobble + 0.025 * np.sin(t * 41.0)
 
 
+def _ink_img(img: Image.Image, ink: Ink, colour, strength: float = 1.0) -> Image.Image:
+    """Lays shaped lettering (textkit) over a PIL drawing."""
+    arr = ink.over(to_arr(img), np.array(colour, np.float32) / 255.0, strength)
+    return Image.fromarray((np.clip(arr, 0, 1) * 255 + 0.5).astype(np.uint8))
+
+
+def _bilingual(ink: Ink, x: float, y: float, fr: str, ar: str, size: float, anchor: str = "m", italic: bool = False,
+               gap: float = 1.05) -> None:
+    """A French name over its Arabic name, centred (or left/right aligned) on x; y is the French baseline."""
+    latin = F.besley_italic(size) if italic else F.besley(size, 500)
+    ink.text((x, y), fr, latin, anchor)
+    ink.text((x, y + size * gap), ar, F.naskh(size * 0.95, 500), anchor)
+
+
+def _glyph(d: ImageDraw.ImageDraw, kind: str, x: float, y: float, s: float, ink) -> None:
+    """Map symbols for the legends: temple, necropolis, pyramid, ancient quarry, railway, landing stage."""
+    if kind == "temple":
+        d.rectangle([x - s, y - s * 0.55, x + s, y + s * 0.55], outline=ink, width=2)
+        for k in range(-1, 2):
+            d.line([(x + k * s * 0.55, y - s * 0.55), (x + k * s * 0.55, y + s * 0.55)], fill=ink, width=2)
+        d.line([(x - s * 1.2, y - s * 0.75), (x + s * 1.2, y - s * 0.75)], fill=ink, width=2)
+    elif kind == "necropole":
+        for k in (-1, 0, 1):
+            d.arc([x + k * s * 0.7 - s * 0.35, y - s * 0.6, x + k * s * 0.7 + s * 0.35, y + s * 0.1], 180, 360,
+                  fill=ink, width=2)
+            d.line([(x + k * s * 0.7 - s * 0.35, y - s * 0.25), (x + k * s * 0.7 - s * 0.35, y + s * 0.5)], fill=ink,
+                   width=2)
+            d.line([(x + k * s * 0.7 + s * 0.35, y - s * 0.25), (x + k * s * 0.7 + s * 0.35, y + s * 0.5)], fill=ink,
+                   width=2)
+    elif kind == "pyramide":
+        d.polygon([(x - s, y + s * 0.6), (x + s, y + s * 0.6), (x, y - s * 0.8)], outline=ink, fill=None)
+        d.polygon([(x, y - s * 0.8), (x + s, y + s * 0.6), (x + s * 0.25, y + s * 0.6)], fill=ink)
+    elif kind == "carriere":  # crossed hammers
+        for sgn in (-1, 1):
+            d.line([(x - sgn * s * 0.8, y + s * 0.8), (x + sgn * s * 0.6, y - s * 0.6)], fill=ink, width=3)
+            hx, hy = x + sgn * s * 0.6, y - s * 0.6
+            d.line([(hx - s * 0.35, hy - sgn * s * 0.35 * -1), (hx + s * 0.35, hy + sgn * s * 0.35 * -1)], fill=ink,
+                   width=5)
+    elif kind == "rail":
+        d.line([(x - s * 1.4, y), (x + s * 1.4, y)], fill=ink, width=5)
+        for k in range(4):
+            xx = x - s * 1.4 + (k + 0.5) * s * 0.7
+            d.line([(xx - s * 0.15, y), (xx + s * 0.15, y)], fill=(236, 226, 196), width=3)
+    elif kind == "debarcadere":  # an anchor
+        d.ellipse([x - s * 0.2, y - s * 0.95, x + s * 0.2, y - s * 0.55], outline=ink, width=2)
+        d.line([(x, y - s * 0.55), (x, y + s * 0.8)], fill=ink, width=3)
+        d.line([(x - s * 0.5, y - s * 0.3), (x + s * 0.5, y - s * 0.3)], fill=ink, width=2)
+        d.arc([x - s * 0.8, y - s * 0.2, x + s * 0.8, y + s * 0.85], 20, 160, fill=ink, width=3)
+
+
+LEGEND = [("temple", "Temple", "معبد"), ("necropole", "Nécropole", "جبانة"), ("pyramide", "Pyramide", "هرم"),
+          ("carriere", "Carrière antique", "محجر قديم"), ("rail", "Chemin de fer", "سكة حديد"),
+          ("debarcadere", "Débarcadère", "مرسى")]
+
+
 def map_nile() -> None:
-    """Decorative survey map of a river valley with tinted, unlabelled parcels either side.
-    The title, legend and any names are story data: a placeholder until supplied."""
+    """Metwally's own concession on the office's east wall: the Tura and Maasara quarry plan.
+    North up; the Nile on the west, the parcels on the east bank under the Muqattam cliffs,
+    numbered in Eastern Arabic digits; gallery 4 hatched and marked closed (STORY-DRAFT C2).
+    Drawn mirrored: the wall's face runs its UVs right to left as seen from the room."""
     w, h = 1024, 1280
     img = Image.fromarray((paper_ground(w, h, 101) * 255).astype(np.uint8))
     d = ImageDraw.Draw(img)
     ink = (52, 40, 30)
     sepia = (120, 84, 48)
     blue = (70, 104, 128)
-    # Graticule.
     for gx in range(80, w - 60, 108):
-        d.line([(gx, 120), (gx, h - 100)], fill=(150, 128, 96), width=1)
-    for gy in range(120, h - 100, 108):
-        d.line([(60, gy), (w - 60, gy)], fill=(150, 128, 96), width=1)
-    d.rectangle([50, 110, w - 50, h - 90], outline=ink, width=4)
-    d.rectangle([58, 118, w - 58, h - 98], outline=ink, width=1)
-    # River with desert edges.
-    ts = np.linspace(0, 1, 400)
-    xs = 0.5 + nile_course(ts)
-    pts = [(float(w * x), float(120 + (h - 220) * (1 - t))) for x, t in zip(xs, ts)]
+        d.line([(gx, 300), (gx, h - 100)], fill=(168, 146, 112), width=1)
+    for gy in range(300, h - 100, 108):
+        d.line([(60, gy), (w - 60, gy)], fill=(168, 146, 112), width=1)
+    d.rectangle([50, 40, w - 50, h - 60], outline=ink, width=4)
+    d.rectangle([58, 48, w - 58, h - 68], outline=ink, width=1)
+    # The river down the west side, the cultivation strip, then the parcels and the cliff.
+    ys = np.linspace(300, h - 110, 300)
+    river = [(float(250 + 40 * math.sin(y / 170.0) + 14 * math.sin(y / 53.0)), float(y)) for y in ys]
+    d.polygon([(60, 300)] + river + [(60, h - 110)], fill=(196, 206, 196))
+    d.line(river, fill=(40, 64, 84), width=6)
+    d.line([(x - 26, y) for x, y in river], fill=blue, width=2)
+    rail = [(x + 95, y) for x, y in river]
+    d.line(rail, fill=ink, width=5)
+    for k in range(0, len(rail) - 1, 6):
+        d.line([rail[k], rail[k + 3]], fill=(236, 226, 196), width=3)
+    cliff = [(float(820 + 40 * math.sin(y / 120.0 + 1.0) + 18 * math.sin(y / 37.0)), float(y)) for y in ys]
+    for x, y in cliff[::2]:
+        d.line([(x, y), (x + 24, y + 7)], fill=(130, 100, 70), width=2)
+        d.line([(x + 8, y + 3), (x + 30, y + 9)], fill=(150, 118, 84), width=1)
     rng = np.random.default_rng(5)
-    colours = [(196, 160, 110), (170, 150, 108), (186, 128, 96), (150, 160, 120)]
-    for k in range(14):
-        t0 = 0.03 + k * 0.068
-        i0, i1 = int(t0 * 399), int((t0 + 0.06) * 399)
-        side = -1 if k % 2 else 1
-        width = 0.06 + 0.06 * rng.random()
-        poly = [(pts[i][0] + side * 14, pts[i][1]) for i in range(i0, i1)]
-        poly += [(pts[i][0] + side * w * width, pts[i][1]) for i in range(i1 - 1, i0 - 1, -1)]
-        d.polygon(poly, fill=colours[k % 4], outline=sepia)
-        mx = (poly[0][0] + poly[len(poly) // 2][0]) / 2
-        my = (poly[0][1] + poly[len(poly) // 2 - 1][1]) / 2
-        del mx, my
-    for off, wdt in ((0, 9), (0, 5)):
-        d.line([(x + off, y) for x, y in pts], fill=blue if wdt == 5 else (40, 64, 84), width=wdt)
-    # Hatched cliffs (desert edge).
-    for side in (-1, 1):
-        for i in range(0, 400, 3):
-            x, y = pts[i]
-            x0 = x + side * w * 0.2
-            d.line([(x0, y), (x0 + side * 14, y + 3)], fill=(140, 110, 80), width=1)
-    # Cartouche.
-    cx0, cy0 = 90, 140
-    d.rectangle([cx0, cy0, cx0 + 360, cy0 + 170], fill=(220, 200, 160), outline=ink, width=3)
-    placeholder(d, cx0 + 180, cy0 + 85, "map title and legend", ink)
-    # Scale bar and north arrow.
+    tints = [(206, 176, 128), (190, 168, 120), (204, 150, 112), (176, 170, 128)]
+    parcels = []
+    bands = np.linspace(410, h - 200, 7)
+    for i in range(6):
+        y0, y1 = bands[i], bands[i + 1]
+        xa = rail[int((y0 - 300) / (h - 410) * 299)][0] + 30
+        xb = cliff[int((y0 - 300) / (h - 410) * 299)][0] - 12
+        xm = (xa + xb) / 2 + rng.uniform(-30, 30)
+        for j, (p0, p1) in enumerate(((xa, xm), (xm, xb))):
+            parcels.append((p0, y0 + 4, p1, y1 - 4, len(parcels) + 1))
+    for x0, y0, x1, y1, n in parcels:
+        d.rectangle([x0, y0, x1, y1], fill=tints[n % 4], outline=sepia, width=2)
+        if n == 4:  # gallery 4: cross-hatched, closed
+            hatch = Image.new("L", img.size, 0)
+            hd = ImageDraw.Draw(hatch)
+            for k in range(-400, 400, 14):
+                hd.line([(x0 + k, y0), (x0 + k + (y1 - y0), y1)], fill=255, width=2)
+                hd.line([(x0 + k + (y1 - y0), y0), (x0 + k, y1)], fill=160, width=1)
+            clip = Image.new("L", img.size, 0)
+            ImageDraw.Draw(clip).rectangle([x0, y0, x1, y1], fill=255)
+            hatch = Image.fromarray(np.minimum(np.asarray(hatch), np.asarray(clip)))
+            img.paste(Image.new("RGB", img.size, (120, 40, 30)), (0, 0), hatch)
+            d = ImageDraw.Draw(img)
+            d.rectangle([x0, y0, x1, y1], outline=(120, 40, 30), width=4)
+    # Gallery mouths in the cliff: little arches.
+    for k in range(7):
+        y = 380 + k * 120
+        x = cliff[int((y - 300) / (h - 410) * 299)][0] + 6
+        d.arc([x - 10, y - 10, x + 10, y + 10], 90, 270, fill=ink, width=3)
+    lab = Ink(w, h)
+    for x0, y0, x1, y1, n in parcels:
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        d.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], fill=(236, 226, 196), outline=ink, width=2)
+        lab.text((cx, cy + 12), eastern(str(n)), F.naskh(30, 700), "m")
+    g4 = next(p for p in parcels if p[4] == 4)
+    gx, gy = (g4[0] + g4[2]) / 2, g4[3] + 8
+    d.rectangle([gx - 180, gy, gx + 180, gy + 92], fill=(236, 226, 196), outline=(120, 40, 30), width=2)
+    lab.text((gx, gy + 36), "Galerie n° 4 : fermée", F.besley_italic(30, 600), "m")
+    lab.text((gx, gy + 80), "السرداب رقم ٤: مغلق", F.naskh(30, 600), "m")
+    # Names along the map.
+    lab.text((165, 720), "Nil", F.besley_italic(40), "m")
+    lab.text((165, 772), "النيل", F.naskh(38), "m")
+    _bilingual(lab, 560, 352, "Tourah", "طرة", 34)
+    _bilingual(lab, 560, h - 150, "Maasara", "المعصرة", 34)
+    lab.text((930, 650), "Moqattam", F.besley_italic(28), "m", angle=90)
+    # Title cartouche across the top.
+    d.rectangle([78, 70, w - 78, 270], fill=(226, 208, 168), outline=ink, width=3)
+    d.rectangle([86, 78, w - 86, 262], outline=ink, width=1)
+    lab.text((w / 2, 132), "Concession des carrières de Tourah", F.besley(42, 600), "m", fit=w - 200)
+    lab.text((w / 2, 180), "et de Maasara : plan parcellaire", F.besley(36, 500), "m", fit=w - 200)
+    lab.text((w / 2, 240), "امتياز محاجر طرة والمعصرة: خريطة القطع", F.naskh(38, 600), "m", fit=w - 200)
+    # Scale and north.
     for k in range(5):
-        d.rectangle([w - 380 + k * 60, h - 150, w - 320 + k * 60, h - 140], fill=ink if k % 2 == 0 else (220, 200, 160),
+        d.rectangle([w - 420 + k * 60, h - 140, w - 360 + k * 60, h - 130], fill=ink if k % 2 == 0 else (220, 200, 160),
                     outline=ink)
-    d.polygon([(w - 110, 260), (w - 96, 310), (w - 110, 300), (w - 124, 310)], fill=ink)
-    d.text((w - 110, 240), "N", fill=ink, font=font(TYPE, 26), anchor="mm")
-    img = img.filter(ImageFilter.GaussianBlur(0.5))
+    d.polygon([(w - 120, 330), (w - 104, 386), (w - 120, 374), (w - 136, 386)], fill=ink)
+    lab.text((w - 120, 320), "N", F.besley(30, 600), "m")
+    img = _ink_img(img, lab, ink)
+    img = img.filter(ImageFilter.GaussianBlur(0.45)).transpose(Image.FLIP_LEFT_RIGHT)
     save(to_arr(img), "map_nile_diff.jpg")
 
 
 def map_canal() -> None:
-    """Decorative hydrographic chart of a canal between two seas, unlabelled. Title is a placeholder."""
+    """Hydrographic chart of the Suez Canal, soundings and lights (STORY-DRAFT C2). Mirrored, as map_nile."""
     w, h = 1280, 1024
     base = paper_ground(w, h, 202, (0.84, 0.8, 0.68))
     img = Image.fromarray((base * 255).astype(np.uint8))
@@ -625,29 +704,22 @@ def map_canal() -> None:
     sea = (176, 196, 196)
     rng = np.random.default_rng(9)
     d.rectangle([40, 40, w - 40, h - 40], outline=ink, width=4)
-    # Seas at the ends.
     d.rectangle([44, 44, w - 44, 180], fill=sea)
     d.rectangle([44, h - 200, w - 44, h - 44], fill=sea)
-    # Lakes.
-    d.ellipse([480, 420, 820, 560], fill=sea, outline=ink)
-    d.ellipse([560, 640, 700, 700], fill=sea, outline=ink)
-    # Canal channel, slightly kinked.
+    d.ellipse([480, 420, 820, 560], fill=sea, outline=ink)  # Great Bitter Lake
+    d.ellipse([560, 300, 700, 350], fill=sea, outline=ink)  # Lake Timsah
     xs = [640, 650, 620, 660, 640, 645, 650]
     ys = [180, 300, 420, 560, 700, 820, h - 200]
     d.line(list(zip(xs, ys)), fill=(70, 100, 120), width=14)
     d.line(list(zip(xs, ys)), fill=(150, 180, 190), width=6)
-    # Concession strips either side.
-    for side in (-1, 1):
-        d.line([(x + side * 130, y) for x, y in zip(xs, ys)], fill=(150, 40, 30), width=3)
-        for k in range(0, len(xs) - 1):
-            x, y = xs[k] + side * 130, ys[k]
-            d.line([(x, y), (x + side * 30, y)], fill=(150, 40, 30), width=3)
-    # Sounding dots (no figures).
     for _ in range(320):
         x, y = rng.integers(60, w - 60), rng.integers(60, h - 60)
         if y < 180 or y > h - 200:
             d.ellipse([int(x) - 2, int(y) - 2, int(x) + 2, int(y) + 2], fill=(60, 70, 90))
-    # Rhumb lines from a compass rose.
+    lights = [(640, 170), (652, 330), (624, 470), (660, 600), (645, 840), (650, h - 210)]
+    for x, y in lights:  # lights along the channel: a star with a flare
+        d.ellipse([x - 7, y - 7, x + 7, y + 7], fill=(150, 40, 30))
+        d.line([(x + 8, y - 8), (x + 30, y - 26)], fill=(150, 40, 30), width=2)
     rx, ry = 1060, 300
     for k in range(16):
         a = k * math.pi / 8
@@ -656,14 +728,26 @@ def map_canal() -> None:
         d.ellipse([rx - r, ry - r, rx + r, ry + r], outline=ink, width=2)
     d.polygon([(rx, ry - 70), (rx + 10, ry), (rx, ry + 70), (rx - 10, ry)], fill=ink)
     d.polygon([(rx - 70, ry), (rx, ry - 10), (rx + 70, ry), (rx, ry + 10)], fill=(120, 40, 30))
-    d.rectangle([80, 230, 470, 380], fill=(228, 218, 190), outline=ink, width=3)
-    placeholder(d, 275, 305, "chart title and legend", ink)
-    img = img.filter(ImageFilter.GaussianBlur(0.5))
+    lab = Ink(w, h)
+    _bilingual(lab, 760, 230, "Port-Saïd", "بورسعيد", 30, "l")
+    _bilingual(lab, 720, 320, "Ismaïlia", "الإسماعيلية", 30, "l")
+    _bilingual(lab, 550, 318, "Lac Timsah", "بحيرة التمساح", 28, "r", italic=True)
+    _bilingual(lab, 836, 478, "Grand Lac Amer", "البحيرة المرة الكبرى", 30, "l", italic=True)
+    _bilingual(lab, 680, h - 230, "Suez", "السويس", 30, "l")
+    cy = 600
+    d.rectangle([70, cy, 520, cy + 180], fill=(228, 218, 190), outline=ink, width=3)
+    d.rectangle([78, cy + 8, 512, cy + 172], outline=ink, width=1)
+    lab.text((295, cy + 48), "Canal maritime de Suez", F.besley(34, 600), "m", fit=410)
+    lab.text((295, cy + 86), "sondages et feux, de Port-Saïd à Suez", F.besley_italic(24), "m", fit=410)
+    lab.text((295, cy + 128), "قناة السويس البحرية", F.naskh(30, 600), "m", fit=410)
+    lab.text((295, cy + 166), "الأعماق والفنارات من بورسعيد إلى السويس", F.naskh(22), "m", fit=410)
+    img = _ink_img(img, lab, ink)
+    img = img.filter(ImageFilter.GaussianBlur(0.45)).transpose(Image.FLIP_LEFT_RIGHT)
     save(to_arr(img), "map_canal_diff.jpg")
 
 
 def map_delta() -> None:
-    """Decorative delta survey sheet, unlabelled. Title is a placeholder."""
+    """Survey sheet of Lower Egypt: the Delta, its branches, canals and drains (STORY-DRAFT C2). Mirrored, as map_nile."""
     n = 1024
     img = Image.fromarray((paper_ground(n, n, 303, (0.8, 0.75, 0.62)) * 255).astype(np.uint8))
     d = ImageDraw.Draw(img)
@@ -671,6 +755,7 @@ def map_delta() -> None:
     green = (120, 138, 96)
     d.rectangle([36, 36, n - 36, n - 36], outline=ink, width=3)
     apex = (n * 0.5, n * 0.86)
+    branches = {}
     for ang in (-0.62, -0.25, 0.05, 0.38, 0.7):
         pts = []
         for k in range(60):
@@ -678,66 +763,176 @@ def map_delta() -> None:
             r = t * n * 0.8
             a = math.pi / 2 + ang + 0.1 * math.sin(t * 9 + ang * 5)
             pts.append((apex[0] - r * math.cos(a), apex[1] - r * math.sin(a)))
-        d.line(pts, fill=(70, 100, 120), width=6 if abs(ang) < 0.3 else 4)
-    for k in range(18):  # ruled canals
-        y = 160 + k * 38
+        branches[ang] = pts
+        d.line(pts, fill=(70, 100, 120), width=6 if ang in (-0.25, 0.38) else 3)
+    for k in range(18):
+        y = 220 + k * 34
         d.line([(80, y), (n - 80, y + 20)], fill=(110, 130, 140), width=1)
     rng = np.random.default_rng(3)
-    for _ in range(60):  # basins
-        x, y = rng.integers(90, n - 150), rng.integers(140, n - 200)
+    for _ in range(50):
+        x, y = rng.integers(90, n - 150), rng.integers(220, n - 220)
         d.rectangle([int(x), int(y), int(x + rng.integers(30, 70)), int(y + rng.integers(20, 50))], outline=green,
                     width=2)
-    d.rectangle([60, 60, 420, 170], fill=(226, 212, 178), outline=ink, width=2)
-    placeholder(d, 240, 115, "survey sheet title", ink)
-    img = img.filter(ImageFilter.GaussianBlur(0.5))
+    # The Mahmoudieh canal off the Rosetta branch, west to Alexandria.
+    ros = branches[-0.25]
+    cpt = ros[34]
+    d.line([cpt, (cpt[0] - 120, cpt[1] - 30), (70, cpt[1] - 60)], fill=(60, 92, 116), width=4)
+    lab = Ink(n, n)
+    for name, ar, (x, y) in (("Tantah", "طنطا", (n * 0.5 + 20, n * 0.52)), ("Mansourah", "المنصورة", (n * 0.66, n * 0.4))):
+        d.ellipse([x - 7, y - 7, x + 7, y + 7], fill=ink)
+        _bilingual(lab, x + 14, y - 8, name, ar, 26, "l")
+    rx, ry = ros[48]
+    _bilingual(lab, rx + 16, ry, "Branche de Rosette", "فرع رشيد", 24, "l", italic=True)
+    dx, dy = branches[0.38][44]
+    _bilingual(lab, dx - 16, dy, "Branche de Damiette", "فرع دمياط", 24, "r", italic=True)
+    _bilingual(lab, 190, cpt[1] - 14, "Canal Mahmoudieh", "ترعة المحمودية", 22, "m", italic=True)
+    d.rectangle([60, 56, n - 60, 196], fill=(226, 212, 178), outline=ink, width=2)
+    lab.text((n / 2, 104), "Basse-Égypte : le Delta, ses branches,", F.besley(32, 600), "m", fit=n - 160)
+    lab.text((n / 2, 140), "canaux et drains", F.besley(30, 500), "m", fit=n - 160)
+    lab.text((n / 2, 182), "الوجه البحري: الدلتا وفروعها وترعها ومصارفها", F.naskh(30, 600), "m", fit=n - 160)
+    img = _ink_img(img, lab, ink)
+    img = img.filter(ImageFilter.GaussianBlur(0.45)).transpose(Image.FLIP_LEFT_RIGHT)
     save(to_arr(img), "map_delta_diff.jpg")
 
 
+# The map table's sites, north to south (STORY-DRAFT C1): name, Arabic, symbol, side of the river.
+SITES = [("Gizeh", "الجيزة", "pyramide", -1), ("Saqqarah", "سقارة", "pyramide", -1), ("Tourah", "طرة", "carriere", 1),
+         ("Dahchour", "دهشور", "pyramide", -1), ("Meïdoum", "ميدوم", "pyramide", -1),
+         ("Béni Hassan", "بني حسن", "necropole", 1), ("Tell el-Amarna", "تل العمارنة", "necropole", 1),
+         ("Abydos", "العرابة المدفونة", "temple", -1), ("Dendérah", "دندرة", "temple", -1),
+         ("Louqsor", "الأقصر", "temple", 1), ("Esna", "إسنا", "temple", -1), ("Edfou", "إدفو", "temple", -1),
+         ("Kom Ombo", "كوم أمبو", "temple", 1), ("Assouan", "أسوان", "debarcadere", 1)]
+
+
 def map_table() -> None:
-    """The large map on the library's map table: a river on two joined sheets with small temple
-    glyphs. Title and site names are placeholders."""
+    """The library map table: the Nile valley from Cairo (west, left) to Aswan (right) on two joined
+    sheets, with the legend and sites of STORY-DRAFT C1; Tura, the ancient quarry, marked in red.
+    Read from the table's south side: north points left, so the east bank is up."""
     w, h = 2048, 1024
     img = Image.fromarray((paper_ground(w, h, 404, (0.84, 0.77, 0.6)) * 255).astype(np.uint8))
     d = ImageDraw.Draw(img)
     ink = (50, 38, 28)
+    red = (150, 36, 28)
+    d.rectangle([24, 24, w - 24, h - 24], outline=ink, width=4)
+    d.rectangle([32, 32, w - 32, h - 32], outline=ink, width=1)
     d.line([(w // 2, 0), (w // 2, h)], fill=(170, 150, 118), width=3)  # sheet join
     ts = np.linspace(0, 1, 500)
-    ys = 0.52 + nile_course(ts, 1.0) * 1.1
-    pts = [(float(80 + (w - 160) * t), float(h * y)) for t, y in zip(ts, ys)]
-    for band, colour in ((150, (196, 176, 128)), (70, (150, 160, 112))):  # desert edge, cultivation
+    ys = 0.56 + nile_course(ts, 1.0) * 0.9
+    x0, x1 = 120, w - 120
+    pts = [(float(x0 + (x1 - x0) * t), float(h * y)) for t, y in zip(ts, ys)]
+    for band, colour in ((120, (200, 180, 132)), (52, (150, 162, 112))):  # desert edge, cultivation
         d.polygon([(x, y - band) for x, y in pts] + [(x, y + band) for x, y in reversed(pts)], fill=colour)
     for x, y in pts[::3]:
-        d.line([(x, y - 150), (x + 5, y - 160)], fill=(150, 118, 80), width=2)
-        d.line([(x, y + 150), (x + 5, y + 160)], fill=(150, 118, 80), width=2)
+        d.line([(x, y - 120), (x + 5, y - 130)], fill=(150, 118, 80), width=2)
+        d.line([(x, y + 120), (x + 5, y + 130)], fill=(150, 118, 80), width=2)
+    rail = [(x, y + 70) for x, y in pts]
+    d.line(rail, fill=ink, width=5)
+    for k in range(0, len(rail) - 1, 4):
+        d.line([rail[k], rail[k + 2]], fill=(236, 226, 196), width=3)
     d.line(pts, fill=(60, 92, 116), width=12)
-    for k, t in enumerate(np.linspace(0.05, 0.93, 10)):
+    lab = Ink(w, h)
+    # Cairo at the head of the valley.
+    cx, cy = pts[6]
+    d.rectangle([cx - 10, cy - 34, cx + 10, cy - 14], fill=ink)
+    _bilingual(lab, cx + 6, cy - 230, "Le Caire", "القاهرة", 34, "m")
+    for k, (name, ar, kind, side) in enumerate(SITES):
+        t = 0.03 + 0.94 * k / (len(SITES) - 1)
         i = int(t * 499)
         x, y = pts[i]
-        yy = y + (95 if k % 2 else -95)
-        d.rectangle([x - 12, yy - 8, x + 12, yy + 8], outline=ink, width=2)
-        d.polygon([(x - 16, yy - 8), (x, yy - 20), (x + 16, yy - 8)], outline=ink)
-        for q in range(3):
-            d.line([(x - 8 + q * 8, yy - 8), (x - 8 + q * 8, yy + 8)], fill=ink, width=1)
-    d.rectangle([w - 520, 60, w - 80, 220], fill=(228, 214, 180), outline=ink, width=3)
-    placeholder(d, w - 300, 140, "map title and site names", ink, size=30)
-    img = img.filter(ImageFilter.GaussianBlur(0.6))
+        gy = y - side * 92  # north is to the left, so the east bank is up
+        _glyph(d, kind, x, gy, 15, red if name == "Tourah" else ink)
+        ly = gy - 80 if side > 0 else gy + 52
+        if name == "Tourah":
+            d.ellipse([x - 34, gy - 34, x + 34, gy + 34], outline=red, width=4)
+            lab.text((x, ly), name, F.besley(34, 700), "m")
+            lab.text((x, ly + 38), ar, F.naskh(32, 700), "m")
+        else:
+            _bilingual(lab, x, ly, name, ar, 28, "m")
+    nx, ny = pts[int(0.28 * 499)]
+    lab.text((nx - 40, ny - 22), "Nil", F.besley_italic(36), "m")
+    lab.text((nx + 40, ny - 22), "النيل", F.naskh(32), "m")
+    # Title cartouche, top left (north-west), and the legend at the bottom right.
+    d.rectangle([60, 56, 940, 210], fill=(230, 216, 182), outline=ink, width=3)
+    d.rectangle([68, 64, 932, 202], outline=ink, width=1)
+    lab.text((500, 112), "Carte archéologique de la Vallée du Nil", F.besley(44, 600), "m", fit=840)
+    lab.text((500, 150), "du Caire à Assouan", F.besley_italic(30), "m")
+    lab.text((500, 192), "خريطة آثار وادي النيل من القاهرة إلى أسوان", F.naskh(34, 600), "m", fit=840)
+    lx0, ly0, lx1 = 860, h - 300, 1440
+    d.rectangle([lx0, ly0, lx1, h - 56], fill=(230, 216, 182), outline=ink, width=3)
+    lab.text(((lx0 + lx1) / 2 - 12, ly0 + 40), "Légende", F.besley(28, 600), "r")
+    lab.text(((lx0 + lx1) / 2 + 12, ly0 + 40), "دليل", F.naskh(28, 600), "l")
+    for k, (kind, fr, ar) in enumerate(LEGEND):
+        col, row = k % 2, k // 2
+        gx, gy = lx0 + 50 + col * 290, ly0 + 90 + row * 58
+        _glyph(d, kind, gx, gy, 13, red if kind == "carriere" else ink)
+        lab.text((gx + 32, gy + 6), fr, F.besley(22, 500), "l")
+        lab.text((gx + 32, gy + 30), ar, F.naskh(20, 500), "l")
+    d.polygon([(130, h - 150), (180, h - 136), (130, h - 122), (142, h - 136)], fill=ink)  # north points left
+    lab.text((108, h - 126), "N", F.besley(30, 600), "m")
+    img = _ink_img(img, lab, ink)
+    img = img.filter(ImageFilter.GaussianBlur(0.5))
     save(to_arr(img), "map_table_diff.jpg")
 
 
+# The quarry day-book's late-December rows: day, stone shipped (m3), wages, lime, transport (STORY-DRAFT C5).
+DAYBOOK = [(22, 184, 61, 12, 18), (23, 176, 61, 11, 17), (24, 192, 62, 12, 19), (26, 168, 60, 10, 16),
+           (27, 181, 61, 12, 18), (28, 177, 61, 11, 18), (29, 158, 58, 9, 15), (30, 121, 47, 7, 12)]
+
+
 def ledger() -> None:
-    """Open ledger pages for the desk: ruled columns only. Entries are story data and stay blank."""
-    w, h = 1024, 512
+    """The quarry day-book open on the office desk (STORY-DRAFT C5): its six bilingual column heads
+    across the opening, late-December rows in a clerk's hand with Eastern Arabic figures and no
+    year, and the last line in Metwally's hand. No "S.D." entries: that is the private ledger.
+    Read from the visitors' side of the desk (the image top is the desk's far edge)."""
+    w, h = 2048, 1024
     img = Image.fromarray((paper_ground(w, h, 505, (0.86, 0.82, 0.7)) * 255).astype(np.uint8))
     d = ImageDraw.Draw(img)
-    d.line([(w // 2, 0), (w // 2, h)], fill=(120, 100, 80), width=4)
-    for page in (0, 1):
-        x0 = page * w // 2
-        for col in (60, 120, 360, 430):
-            d.line([(x0 + col, 30), (x0 + col, h - 30)], fill=(170, 60, 50), width=1)
-        for k in range(22):
-            y = 50 + k * 20
-            d.line([(x0 + 20, y), (x0 + w // 2 - 20, y)], fill=(150, 170, 190), width=1)
-    save(to_arr(img.filter(ImageFilter.GaussianBlur(0.4))), "ledger_diff.jpg")
+    d.line([(w // 2, 0), (w // 2, h)], fill=(120, 100, 80), width=6)
+    gutter = np.zeros((h, w), np.float32)
+    xs = np.arange(w)
+    gutter[:] = np.exp(-((xs - w / 2) / 40.0) ** 2)[None, :] * 0.35
+    # Columns: date, stone, wages | lime, transport, observations.
+    cols = [(60, 250), (250, 640), (640, 980), (1068, 1340), (1340, 1620), (1620, 1990)]
+    heads = [("Date", "التاريخ"), ("Pierre expédiée (m³)", "الحجر المشحون (م٣)"), ("Salaires", "الأجور"),
+             ("Chaux", "الجير"), ("Transport", "النقل"), ("Observations", "ملاحظات")]
+    top, row_h = 190, 64
+    for a, b in cols:
+        d.line([(b, 120), (b, h - 40)], fill=(170, 60, 50), width=2)
+    d.line([(60, 120), (60, h - 40)], fill=(170, 60, 50), width=2)
+    d.line([(1068, 120), (1068, h - 40)], fill=(170, 60, 50), width=2)
+    for k in range(13):
+        y = top + k * row_h
+        d.line([(40, y), (w - 40, y)], fill=(150, 170, 190), width=2 if k == 0 else 1)
+    d.line([(40, 124), (w - 40, 124)], fill=(170, 60, 50), width=2)
+    lab = Ink(w, h)
+    for (a, b), (fr, ar) in zip(cols, heads):
+        lab.text(((a + b) / 2, 150), fr, F.besley(26, 600), "m", fit=b - a - 16)
+        lab.text(((a + b) / 2, 182), ar, F.naskh(24, 600), "m", fit=b - a - 16)
+    hand = Ink(w, h)
+    for r, (day, stone, wages, lime, trans) in enumerate(DAYBOOK):
+        y = top + (r + 1) * row_h - 16
+        hd = Hand(seed=300 + r, wander=0.03, jitter=0.02, pressure=0.25)
+        hand.text(((cols[0][0] + cols[0][1]) / 2, y), eastern(f"{day} / 12"), F.ruqaa(34), "m", hand=hd)
+        for (a, b), v in zip((cols[1], cols[2], cols[3], cols[4]), (stone, wages, lime, trans)):
+            hand.text((b - 24, y), eastern(str(v)), F.ruqaa(36), "r", hand=hd)
+    # Totals line, then the year closed in Metwally's heavier hand.
+    yt = top + 9 * row_h - 16
+    d.line([(cols[1][0] + 30, yt - 46), (cols[4][1] - 10, yt - 46)], fill=(60, 50, 40), width=2)
+    ht = Hand(seed=399, wander=0.03, jitter=0.02, pressure=0.25)
+    hand.text(((cols[0][0] + cols[0][1]) / 2, yt), "المجموع", F.ruqaa(34), "m", hand=ht)
+    for (a, b), k in zip((cols[1], cols[2], cols[3], cols[4]), range(1, 5)):
+        hand.text((b - 24, yt), eastern(str(sum(r[k] for r in DAYBOOK))), F.ruqaa(36), "r", hand=ht)
+    met = Ink(w, h)
+    mh = Hand(seed=91, wander=0.05, jitter=0.03, slant=0.18, weight=0.8, pressure=0.2)
+    met.text((300, top + 11 * row_h - 10), "Clôture de l'exercice", F.besley_italic(54, 600), "l", hand=mh)
+    met.text((w - 160, top + 11 * row_h - 4), "إقفال السنة المالية", F.ruqaa(58, bold=True), "r", hand=mh)
+    d.line([(280, top + 11 * row_h + 18), (900, top + 11 * row_h + 26)], fill=(40, 30, 50), width=3)
+    arr = to_arr(img) * (1 - gutter[..., None])
+    arr = lab.over(arr, np.array([0.18, 0.14, 0.12]))
+    arr = hand.over(arr, np.array([0.2, 0.16, 0.22]), 0.92)  # violet-black copying ink
+    arr = met.over(arr, np.array([0.1, 0.1, 0.2]), 0.95)  # blue-black fountain pen
+    img = Image.fromarray((np.clip(arr, 0, 1) * 255 + 0.5).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.4))
+    save(to_arr(img), "ledger_diff.jpg")
 
 
 # ---------------------------------------------------------------- views out of the windows
@@ -933,21 +1128,53 @@ def scagliola() -> None:
 
 # ---------------------------------------------------------------- the safe
 def safe_door() -> None:
-    """Front of the safe: green-black enamel, gilt pinstripe panel, a blank cartouche and a
-    brass plate. Monogram and maker are story data: placeholders until supplied."""
-    n = 512
+    """Front of the safe: green-black enamel, a gilt pinstripe panel, Metwally's monogram (a Latin M
+    interlaced with an Arabic م) in the oval cartouche, and the maker's brass plate of STORY-DRAFT C3:
+    Khalil & Bichara Frères, an invented Cairo firm (to be checked against real marks before release)."""
+    n = 1024
     img = Image.new("RGB", (n, n), (22, 34, 28))
     d = ImageDraw.Draw(img)
-    gold = (170, 132, 64)
-    d.rectangle([24, 24, n - 24, n - 24], outline=gold, width=4)
-    d.rectangle([40, 40, n - 40, n - 40], outline=gold, width=1)
-    for cx, cy in ((40, 40), (n - 40, 40), (40, n - 40), (n - 40, n - 40)):
-        d.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], outline=gold, width=2)
-    d.ellipse([n / 2 - 150, 70, n / 2 + 150, 230], outline=gold, width=3)
-    d.text((n / 2, 150), "[PLACEHOLDER monogram]", fill=gold, font=font(TYPE, 20), anchor="mm")
-    d.rectangle([n / 2 - 110, n - 120, n / 2 + 110, n - 80], fill=(150, 116, 56), outline=(90, 66, 30), width=2)
-    d.text((n / 2, n - 100), "[PLACEHOLDER maker]", fill=(60, 44, 20), font=font(TYPE, 15), anchor="mm")
-    arr = to_arr(img.filter(ImageFilter.GaussianBlur(0.5)))
+    gold = (176, 138, 66)
+    d.rectangle([48, 48, n - 48, n - 48], outline=gold, width=7)
+    d.rectangle([80, 80, n - 80, n - 80], outline=gold, width=2)
+    for cx, cy in ((80, 80), (n - 80, 80), (80, n - 80), (n - 80, n - 80)):
+        d.ellipse([cx - 26, cy - 26, cx + 26, cy + 26], outline=gold, width=3)
+        d.ellipse([cx - 8, cy - 8, cx + 8, cy + 8], fill=gold)
+    d.ellipse([n / 2 - 300, 140, n / 2 + 300, 460], outline=gold, width=6)
+    d.ellipse([n / 2 - 284, 156, n / 2 + 284, 444], outline=gold, width=2)
+    mono = Ink(n, n)
+    mono.text((n / 2 - 18, 395), "M", F.almendra(250), "m")
+    arabic = Ink(n, n)
+    arabic.text((n / 2 + 40, 350), "م", F.ruqaa(300, bold=True), "m")
+    # Interlace: the Arabic stroke passes under the M's left leg and over its right.
+    arr = to_arr(img)
+    under = np.zeros((n, n), np.float32)
+    under[:, : n // 2] = 1.0
+    halo = Image.fromarray((mono.a * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9))
+    halo = np.asarray(halo, np.float32) / 255.0
+    ar_a = arabic.a * (1 - halo * under)  # cut where it passes under
+    m_a = mono.a * (1 - (np.asarray(Image.fromarray((arabic.a * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)),
+                                     np.float32) / 255.0) * (1 - under))
+    gold_f = np.array(gold, np.float32) / 255.0
+    shade = (0.8 + 0.35 * fbm(n, n, 62))[..., None]
+    for a in (ar_a, m_a):
+        arr = arr * (1 - a[..., None]) + gold_f * shade * a[..., None]
+    img = Image.fromarray((np.clip(arr, 0, 1) * 255 + 0.5).astype(np.uint8))
+    d = ImageDraw.Draw(img)
+    # The maker's plate: engraved brass with filled black letters and four screws.
+    px0, py0, px1, py1 = n / 2 - 300, n - 270, n / 2 + 300, n - 130
+    d.rounded_rectangle([px0, py0, px1, py1], radius=18, fill=(168, 128, 60), outline=(90, 66, 30), width=4)
+    d.rounded_rectangle([px0 + 12, py0 + 12, px1 - 12, py1 - 12], radius=12, outline=(110, 80, 36), width=2)
+    for sx, sy in ((px0 + 26, py0 + 26), (px1 - 26, py0 + 26), (px0 + 26, py1 - 26), (px1 - 26, py1 - 26)):
+        d.ellipse([sx - 8, sy - 8, sx + 8, sy + 8], fill=(120, 90, 44))
+        d.line([(sx - 6, sy), (sx + 6, sy)], fill=(70, 50, 24), width=2)
+    plate = Ink(n, n)
+    plate.text((n / 2, py0 + 50), "KHALIL & BICHARA FRÈRES", F.besley(34, 700, tracking=1), "m", fit=520)
+    plate.text((n / 2, py0 + 82), "Coffres-forts  ·  Le Caire", F.besley_italic(24, 500), "m")
+    plate.text((n / 2, py0 + 122), "خليل وبشارة إخوان، خزائن حديد، مصر", F.naskh(28, 700), "m", fit=520)
+    arr = plate.over(to_arr(img), np.array([0.09, 0.06, 0.03]))
+    img = Image.fromarray((np.clip(arr, 0, 1) * 255 + 0.5).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.5))
+    arr = to_arr(img)
     arr *= (0.85 + 0.25 * fbm(n, n, 61))[..., None]
     save(arr, "safe_door_diff.jpg")
 

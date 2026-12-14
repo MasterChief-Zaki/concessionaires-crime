@@ -30,6 +30,13 @@ regraded and recoloured; the book spine atlas, linen and gilt are drawn by that 
 | Black Walnut Veneer 01 | Jenelle van Heerden | CC0 1.0 | https://polyhaven.com/a/black_walnut_veneer_01 | Walnut and mahogany of all furniture and casework |
 | Leather Red 02 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/leather_red_02 | Oxblood, tan and green hide: club chair, side chair, desk chair, desk and table tops |
 
+## Story evidence props (`game/art/props/`, `art/source/props/story_props.py`)
+
+The evidence, its paper and the display-case antiquities are drawn and modelled in-house by
+`art/source/props/make_story_textures.py` and `story_props.py`, with no third-party input apart from
+the fonts (below) and the walnut and leather maps credited above, which their cases and covers reuse.
+The lettering on the villa's maps, safe and day-book (`art/source/rooms/make_room_textures.py`) is the same.
+
 ## Villa rooms (`game/art/rooms/`)
 
 Textures built by `art/source/rooms/make_room_textures.py` from these sources; everything else in

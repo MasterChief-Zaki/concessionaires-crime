@@ -4,7 +4,7 @@
     { "id": "sm.q.yassin.stair", "answers": [ { "answer": "sm.a.yassin.stair" } ] },
     {
       "id": "sm.q.yassin.money",
-      "showIf": { "any": [ { "clue": "c.evidence.samir-2" }, { "clue": "c.evidence.gamal-1" } ] },
+      "showIf": { "any": [ { "clue": "c.evidence.samir-2" }, { "clue": "c.evidence.cigarette_case" }, { "clue": "c.evidence.gamal-1" }, { "clue": "c.evidence.moneylender_letter" } ] },
       "answers": [ { "answer": "sm.a.yassin.money" } ]
     },
     {

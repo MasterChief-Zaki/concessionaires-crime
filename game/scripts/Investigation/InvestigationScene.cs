@@ -619,7 +619,7 @@ public partial class InvestigationScene : Node3D
                 continue;
             }
 
-            var prop = new InspectableProp(definition);
+            var prop = new InspectableProp(definition, marker.GetMeta("fixed_pose", false).AsBool());
             parent.AddChild(prop);
             prop.GlobalPosition = marker.GlobalPosition;
             prop.Rotation = new Vector3(0, Heading(marker), 0);

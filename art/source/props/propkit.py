@@ -602,5 +602,7 @@ def export_glb(path: str, objs) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     for o in bpy.context.scene.objects:
         o.select_set(o in objs)
+    animated = any(o.animation_data and o.animation_data.nla_tracks for o in objs)
+    extra = {"export_animation_mode": "NLA_TRACKS", "export_frame_range": False} if animated else {}
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_apply=True,
-                              export_yup=True, export_cameras=False, export_lights=False)
+                              export_yup=True, export_cameras=False, export_lights=False, **extra)

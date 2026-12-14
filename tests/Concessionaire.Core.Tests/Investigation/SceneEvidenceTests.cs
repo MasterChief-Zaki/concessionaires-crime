@@ -48,7 +48,7 @@ public sealed class SceneEvidenceTests : IDisposable
     }
 
     [Fact]
-    public void A_scene_piece_is_found_once_and_never_counts_towards_the_accusation()
+    public void The_earring_is_found_once_and_does_not_unlock_an_accusation()
     {
         var tutorial = TutorialContent.Load("en_GB");
         using var session = tutorial.StartSession(new ManualClock());
@@ -190,7 +190,11 @@ public sealed class SceneEvidenceTests : IDisposable
     {
         var template = SaveSamples.Template with
         {
-            SceneEvidence = [.. SaveSamples.Template.SceneEvidence, new EvidencePiece("cufflink", "case.evidence.cufflink", "samir", null) { Killers = ["samir"] }],
+            SceneEvidence =
+            [
+                SaveSamples.Template.SceneEvidence.Single(p => p.Id == "earring"),
+                new EvidencePiece("cufflink", "case.evidence.cufflink", "samir", null) { Killers = ["samir"] },
+            ],
         };
         var c = CaseSamples.ValidCase(template);
         Assert.Equal("gamal", c.KillerId);
@@ -213,7 +217,7 @@ public sealed class SceneEvidenceTests : IDisposable
                 new EvidencePiece("a", "k.a", "nobody", null),
                 new EvidencePiece("b", "k.b", null, "gamal-99"),
                 new EvidencePiece("c", "k.c", "fouad", "gamal-1") { Killers = ["fouad"] },
-                new EvidencePiece("c", "k.c", null, null),
+                new EvidencePiece("c", "k.c", null, null) { Corroborates = "gamal-1" },
             ],
         };
 
@@ -222,6 +226,7 @@ public sealed class SceneEvidenceTests : IDisposable
         Assert.Contains("sceneEvidence[0].implicates", problems);
         Assert.Contains("sceneEvidence[1].clears", problems);
         Assert.Contains("sceneEvidence[2].killers", problems);
+        Assert.Contains("sceneEvidence[3].corroborates", problems);
         Assert.Contains("sceneEvidence", problems);
         Assert.DoesNotContain("sceneEvidence[2].implicates", problems);
         Assert.DoesNotContain("sceneEvidence[2].clears", problems);

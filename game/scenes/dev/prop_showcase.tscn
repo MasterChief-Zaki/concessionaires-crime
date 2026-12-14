@@ -27,6 +27,30 @@
 [ext_resource type="PackedScene" path="res://art/props/tobacco_pouch/tobacco_pouch.tscn" id="25_tobacco_pouch"]
 [ext_resource type="PackedScene" path="res://art/props/tripod_table/tripod_table.tscn" id="26_tripod_table"]
 [ext_resource type="PackedScene" path="res://art/props/walking_cane/walking_cane.tscn" id="27_walking_cane"]
+[ext_resource type="PackedScene" path="res://art/props/coupe_cabinet/coupe_cabinet.tscn" id="28_coupe_cabinet"]
+[ext_resource type="PackedScene" path="res://art/props/ev_velvet_thread/ev_velvet_thread.tscn" id="29_ev_velvet_thread"]
+[ext_resource type="PackedScene" path="res://art/props/empty_nail/empty_nail.tscn" id="30_empty_nail"]
+[ext_resource type="PackedScene" path="res://art/props/cloak_rail/cloak_rail.tscn" id="31_cloak_rail"]
+[ext_resource type="PackedScene" path="res://art/props/ev_moneylender_letter/ev_moneylender_letter.tscn" id="32_ev_moneylender_letter"]
+[ext_resource type="PackedScene" path="res://art/props/wall_telephone/wall_telephone.tscn" id="33_wall_telephone"]
+[ext_resource type="PackedScene" path="res://art/props/ev_phone_message/ev_phone_message.tscn" id="34_ev_phone_message"]
+[ext_resource type="PackedScene" path="res://art/props/cyanide_cupboard/cyanide_cupboard.tscn" id="35_cyanide_cupboard"]
+[ext_resource type="PackedScene" path="res://art/props/fumigation_register/fumigation_register.tscn" id="36_fumigation_register"]
+[ext_resource type="PackedScene" path="res://art/props/office_drawer_labels/office_drawer_labels.tscn" id="37_office_drawer_labels"]
+[ext_resource type="PackedScene" path="res://art/props/wallcase_antiquities/wallcase_antiquities.tscn" id="38_wallcase_antiquities"]
+[ext_resource type="PackedScene" path="res://art/props/waste_basket/waste_basket.tscn" id="39_waste_basket"]
+[ext_resource type="PackedScene" path="res://art/props/ev_blotter_sheet/ev_blotter_sheet.tscn" id="40_ev_blotter_sheet"]
+[ext_resource type="PackedScene" path="res://art/props/landing_salver/landing_salver.tscn" id="41_landing_salver"]
+[ext_resource type="PackedScene" path="res://art/props/ev_salver_note/ev_salver_note.tscn" id="42_ev_salver_note"]
+[ext_resource type="PackedScene" path="res://art/props/ev_tura_report/ev_tura_report.tscn" id="43_ev_tura_report"]
+[ext_resource type="PackedScene" path="res://art/props/ev_cigarette_case/ev_cigarette_case.tscn" id="44_ev_cigarette_case"]
+[ext_resource type="PackedScene" path="res://art/props/ev_private_ledger/ev_private_ledger.tscn" id="45_ev_private_ledger"]
+[ext_resource type="PackedScene" path="res://art/props/telegrams/telegrams.tscn" id="46_telegrams"]
+[ext_resource type="PackedScene" path="res://art/props/nadia_coursework/nadia_coursework.tscn" id="47_nadia_coursework"]
+[ext_resource type="PackedScene" path="res://art/props/vitrine_scarabs/vitrine_scarabs.tscn" id="48_vitrine_scarabs"]
+[ext_resource type="PackedScene" path="res://art/props/vitrine_papyrus/vitrine_papyrus.tscn" id="49_vitrine_papyrus"]
+[ext_resource type="PackedScene" path="res://art/props/footman_slate/footman_slate.tscn" id="50_footman_slate"]
+[ext_resource type="PackedScene" path="res://art/props/footman_slate_gamal/footman_slate_gamal.tscn" id="51_footman_slate_gamal"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.5, 0.48, 0.45, 1)
@@ -82,6 +106,18 @@ size = Vector3(3.2, 0.1, 0.12)
 material = SubResource("Dark")
 size = Vector3(2.1, 0.6, 0.5)
 
+[sub_resource type="PlaneMesh" id="StoryFloorMesh"]
+material = SubResource("Neutral")
+size = Vector2(9, 7)
+
+[sub_resource type="BoxMesh" id="StoryWallMesh"]
+material = SubResource("Wall")
+size = Vector3(9, 3.4, 0.1)
+
+[sub_resource type="BoxMesh" id="StoryTableMesh"]
+material = SubResource("Dark")
+size = Vector3(4.2, 0.75, 0.7)
+
 [node name="PropShowcase" type="Node3D"]
 script = ExtResource("1_showcase")
 
@@ -115,6 +151,18 @@ mesh = SubResource("BeamMesh")
 [node name="Plinth" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0.3, 0.72)
 mesh = SubResource("PlinthMesh")
+
+[node name="StoryFloor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, 0)
+mesh = SubResource("StoryFloorMesh")
+
+[node name="StoryWall" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 1.7, -1.65)
+mesh = SubResource("StoryWallMesh")
+
+[node name="StoryTable" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.9, 0.375, 1.0)
+mesh = SubResource("StoryTableMesh")
 
 [node name="Camera" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.9806, 0.1961, 0, -0.1961, 0.9806, 0, 2.0, 7.4)
@@ -206,3 +254,76 @@ transform = Transform3D(0.8660, 0, -0.5000, 0, 1, 0, 0.5000, 0, 0.8660, 3.25, 0.
 
 [node name="TobaccoPouch" parent="Props" instance=ExtResource("25_tobacco_pouch")]
 transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 3.55, 0.6, 0.72)
+
+[node name="CoupeCabinet" parent="Props" instance=ExtResource("28_coupe_cabinet")]
+position = Vector3(8.600, 0.000, -1.600)
+
+[node name="EvVelvetThread" parent="Props" instance=ExtResource("29_ev_velvet_thread")]
+position = Vector3(8.600, 0.000, -1.600)
+
+[node name="EmptyNail" parent="Props" instance=ExtResource("30_empty_nail")]
+position = Vector3(9.750, 1.850, -1.600)
+
+[node name="CloakRail" parent="Props" instance=ExtResource("31_cloak_rail")]
+position = Vector3(10.950, 0.000, -1.600)
+
+[node name="EvMoneylenderLetter" parent="Props" instance=ExtResource("32_ev_moneylender_letter")]
+position = Vector3(12.850, 0.750, 1.000)
+
+[node name="WallTelephone" parent="Props" instance=ExtResource("33_wall_telephone")]
+position = Vector3(12.300, 0.000, -1.600)
+
+[node name="EvPhoneMessage" parent="Props" instance=ExtResource("34_ev_phone_message")]
+position = Vector3(12.300, 0.000, -1.600)
+
+[node name="CyanideCupboard" parent="Props" instance=ExtResource("35_cyanide_cupboard")]
+position = Vector3(13.450, 0.000, -1.600)
+
+[node name="FumigationRegister" parent="Props" instance=ExtResource("36_fumigation_register")]
+position = Vector3(13.420, 1.120, -1.430)
+
+[node name="OfficeDrawerLabels" parent="Props" instance=ExtResource("37_office_drawer_labels")]
+position = Vector3(16.600, 0.000, -1.595)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="WallcaseAntiquities" parent="Props" instance=ExtResource("38_wallcase_antiquities")]
+position = Vector3(7.550, 0.000, -1.600)
+
+[node name="WasteBasket" parent="Props" instance=ExtResource("39_waste_basket")]
+position = Vector3(8.200, 0.000, 1.000)
+
+[node name="EvBlotterSheet" parent="Props" instance=ExtResource("40_ev_blotter_sheet")]
+position = Vector3(8.200, 0.000, 1.000)
+
+[node name="LandingSalver" parent="Props" instance=ExtResource("41_landing_salver")]
+position = Vector3(10.050, 0.750, 1.000)
+
+[node name="EvSalverNote" parent="Props" instance=ExtResource("42_ev_salver_note")]
+position = Vector3(10.050, 0.750, 1.000)
+
+[node name="EvTuraReport" parent="Props" instance=ExtResource("43_ev_tura_report")]
+position = Vector3(10.600, 0.750, 1.000)
+
+[node name="EvCigaretteCase" parent="Props" instance=ExtResource("44_ev_cigarette_case")]
+position = Vector3(11.050, 0.750, 1.000)
+
+[node name="EvPrivateLedger" parent="Props" instance=ExtResource("45_ev_private_ledger")]
+position = Vector3(11.450, 0.750, 1.000)
+
+[node name="Telegrams" parent="Props" instance=ExtResource("46_telegrams")]
+position = Vector3(11.950, 0.750, 0.950)
+
+[node name="NadiaCoursework" parent="Props" instance=ExtResource("47_nadia_coursework")]
+position = Vector3(12.500, 0.750, 1.000)
+
+[node name="VitrineScarabs" parent="Props" instance=ExtResource("48_vitrine_scarabs")]
+position = Vector3(9.300, 0.000, 3.000)
+
+[node name="VitrinePapyrus" parent="Props" instance=ExtResource("49_vitrine_papyrus")]
+position = Vector3(10.300, 0.000, 3.000)
+
+[node name="FootmanSlate" parent="Props" instance=ExtResource("50_footman_slate")]
+position = Vector3(11.750, 0.000, -1.600)
+
+[node name="FootmanSlateGamal" parent="Props" instance=ExtResource("51_footman_slate_gamal")]
+position = Vector3(14.200, 0.000, -1.600)

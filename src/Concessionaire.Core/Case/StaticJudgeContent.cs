@@ -195,6 +195,7 @@ public sealed record StaticJudgeContent(IReadOnlyList<SlotJudge> Slots, IReadOnl
             var chain = template.Evidence.TryGetValue(a.KillerId, out var pieces)
                 ? pieces.Select(p => p.Id).ToHashSet(StringComparer.Ordinal)
                 : [];
+            chain.UnionWith(template.SceneEvidenceFor(a.KillerId).Select(p => p.Id));
             foreach (var group in a.Groups.Where(g => g is not null))
             {
                 if (group.Evidence.Count == 0)

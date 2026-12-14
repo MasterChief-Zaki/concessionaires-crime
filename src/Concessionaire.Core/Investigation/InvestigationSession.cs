@@ -25,7 +25,7 @@ namespace Concessionaire.Core.Investigation;
 /// gather a group; the conversation is rebuilt with the new member, and <see cref="LeaveConversation"/> ends it.</item>
 /// <item>Conversations check the floor and the static menus, and static NPCs accept only menu asks.</item>
 /// <item>A correct answer sets the slot's solved flag and reveals its evidence globally; so does examining a piece of
-/// scene evidence in the house (<see cref="DiscoverSceneEvidence"/>), which needs no puzzle. When every piece implicating
+/// scene evidence in the house (<see cref="DiscoverSceneEvidence"/>), which needs no puzzle. When every puzzle clue implicating
 /// the killer is found, the chain-complete flag is set and the killer's secret is unlocked for the leak guard; its
 /// policy stays <see cref="SecretPolicy.Lie"/>, so the killer still denies it during play.</item>
 /// </list>
@@ -161,7 +161,7 @@ public sealed class InvestigationSession : IDisposable
 
         _scene = template.SceneEvidenceFor(c.KillerId);
         _evidence = new EvidenceLog(pieces, compiled.EvidenceBySlot, compiled.Text, c.Locale, _scene);
-        if (_evidence.Implicating(c.KillerId).Count == 0)
+        if (_evidence.ProofAgainst(c.KillerId).Count == 0)
         {
             throw new ArgumentException($"No evidence implicates the killer '{c.KillerId}'.", nameof(template));
         }
@@ -335,7 +335,8 @@ public sealed class InvestigationSession : IDisposable
     public bool CanAccuse =>
         !IsOffline
         || (_evidence.All.Where(e => e.Clears is not null).All(e => _evidence.IsFound(e.EvidenceId))
-            && _evidence.Found.Count(e => e.Implicates == _case.KillerId) >= MinImplicatingToAccuse);
+            && _evidence.Found.Where(e => e.Implicates == _case.KillerId)
+                .Select(e => e.FactId).Distinct(StringComparer.Ordinal).Count() >= MinImplicatingToAccuse);
 
     /// <summary>
     /// The player's current language: the agents speak it, and the evaluator writes its feedback in it. Generated case
@@ -923,7 +924,7 @@ public sealed class InvestigationSession : IDisposable
             return;
         }
 
-        if (_evidence.Implicating(_case.KillerId).All(e => _evidence.IsFound(e.EvidenceId)))
+        if (!entry.IsScene && _evidence.ProofAgainst(_case.KillerId).All(e => _evidence.IsFound(e.EvidenceId)))
         {
             World.Apply(new SetFlag(CaseCompiler.KillerChainComplete));
             AgentWorld.Unlock(CaseCompiler.KillerSecretId);
@@ -948,7 +949,7 @@ public sealed class InvestigationSession : IDisposable
             _case.KillerId,
             accusedId,
             verdict.Feedback,
-            _evidence.Implicating(_case.KillerId),
+            _evidence.ProofAgainst(_case.KillerId),
             found.AsReadOnly(),
             unsolved.Select(i => i.Id).ToList().AsReadOnly())
         {

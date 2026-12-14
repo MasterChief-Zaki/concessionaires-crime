@@ -76,6 +76,7 @@ public static class InspectionRules
 public sealed class InspectionTracker
 {
     private readonly Vector3 _target;
+    private readonly Vector2 _lampAim;
     private float _held;
 
     /// <param name="detail">The detail looked for.</param>
@@ -90,6 +91,15 @@ public sealed class InspectionTracker
         Detail = detail;
         Tolerance = detail.Tolerance ?? InspectionRules.DefaultTolerance(detail.Action);
         _target = targetInView.LengthSquared() > 1e-9f ? Vector3.Normalize(targetInView) : Vector3.UnitZ;
+        if (detail.Action == InspectionAction.Light)
+        {
+            // An almost vertical authored angle should still be reachable with a narrow tolerance.
+            _lampAim = Clamp(new Vector2(
+                MathF.Atan2(_target.X, _target.Z) * 180f / MathF.PI,
+                MathF.Asin(Math.Clamp(_target.Y, -1f, 1f)) * 180f / MathF.PI));
+            _target = LampDirection(_lampAim.X, _lampAim.Y);
+        }
+
         Pose = detail.Start ?? detail.Action switch
         {
             InspectionAction.Light => new Vector2(0, InspectionRules.LampStartElevation),
@@ -227,11 +237,7 @@ public sealed class InspectionTracker
 
                 break;
             case InspectionAction.Light:
-                var aim = new Vector2(
-                    MathF.Atan2(_target.X, _target.Z) * 180f / MathF.PI,
-                    MathF.Asin(Math.Clamp(_target.Y, -1f, 1f)) * 180f / MathF.PI);
-                aim = Clamp(aim);
-                var gap = new Vector2(Wrap(aim.X - Pose.X), aim.Y - Pose.Y);
+                var gap = new Vector2(Wrap(_lampAim.X - Pose.X), _lampAim.Y - Pose.Y);
                 Pose = Clamp(Pose + Toward(gap, degrees));
                 break;
             case InspectionAction.Mirror:
@@ -261,6 +267,7 @@ public sealed class InspectionTracker
         }
 
         Found = true;
+        SnapToTarget();
         return true;
     }
 
@@ -269,22 +276,19 @@ public sealed class InspectionTracker
 
     private void SnapToTarget()
     {
-        switch (Action)
+        if (Action == InspectionAction.Rotate)
         {
-            case InspectionAction.Rotate:
-                Orientation = FromTo(_target, Vector3.UnitZ);
-                break;
-            default:
-                for (var i = 0; i < 1000 && Error > 1e-4f; i++)
-                {
-                    var wasFound = Found;
-                    Found = false;
-                    Assist(10f);
-                    Found = wasFound;
-                }
-
-                break;
+            Orientation = FromTo(_target, Vector3.UnitZ);
+            return;
         }
+
+        Pose = Clamp(Action switch
+        {
+            InspectionAction.Light => _lampAim,
+            InspectionAction.Mirror => new Vector2(Detail.Angle ?? 45f, 0),
+            InspectionAction.Unfold => new Vector2(Detail.Progress ?? 1f, 0),
+            _ => Detail.Offset ?? Vector2.Zero,
+        });
     }
 
     private Vector2 Clamp(Vector2 pose) => Action switch
