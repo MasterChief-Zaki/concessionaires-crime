@@ -230,9 +230,15 @@ public partial class DemoReelDriver : Node
         await Seconds(1.0);
         await Press(Godot.Key.Enter);
 
-        // Tutorial lists the offline cases; the first, Game Development, has focus.
+        // Tutorial lists the offline cases; the first, Game Development, has focus. Show the other, then come back to it.
         await WaitFor(() => MainMenu.Current is { PickerOpen: true }, 5, "Tutorial did not open the list of offline cases");
-        await Seconds(1.6);
+        GD.Print("[demo] MARK picker");
+        await Seconds(2.4);
+        await Press(Godot.Key.Down);
+        await Seconds(1.8);
+        await Press(Godot.Key.Up);
+        await Seconds(1.4);
+        Require(GetViewport().GuiGetFocusOwner() == MainMenu.Current!.Picker.CaseButtons[0], $"focus is not back on the first case ({FocusName()})");
         await Press(Godot.Key.Enter);
         await WaitFor(() => PrologueScene.Current is { } p && p.IsNodeReady(), 20, "choosing the case did not open the prologue");
         var cases = CaseGenerationService.Instance;
