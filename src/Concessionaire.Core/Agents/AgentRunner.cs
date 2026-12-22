@@ -42,6 +42,9 @@ public sealed record ThoughtReport(string AgentId, ThoughtOutcome Outcome, int S
 /// </summary>
 public sealed class AgentRunner : IDisposable
 {
+    private const string UnspokenReminder =
+        "[game] Nobody heard that: words count only through a tool. To speak that line, call say with it. To stay silent, call pass.";
+
     private readonly IChatModel _model;
     private readonly IAgentWorldView _world;
     private readonly ISeamSender _seam;
@@ -216,6 +219,8 @@ public sealed class AgentRunner : IDisposable
             var turn = new AgentTurnContext(
                 agentId, scene.Locale, scene.ConversationId, addressedBy, scene.Beats, state.ThoughtCount);
 
+            var reminded = false;
+            string? requiredTool = null;
             while (steps < _options.MaxStepsPerThought)
             {
                 steps++;
@@ -224,7 +229,8 @@ public sealed class AgentRunner : IDisposable
                     messages.Add(ChatMessage.User("[game] " + error));
                 }
 
-                var result = await _model.CompleteAsync(new ChatRequest(messages.ToArray(), AgentTools.All, turn), cancellation.Token);
+                var result = await _model.CompleteAsync(new ChatRequest(messages.ToArray(), AgentTools.All, turn, requiredTool), cancellation.Token);
+                requiredTool = null;
                 usage = Add(usage, result.Usage);
                 if (IsStale())
                 {
@@ -234,7 +240,18 @@ public sealed class AgentRunner : IDisposable
 
                 if (result.ToolCalls.Count == 0)
                 {
-                    break;
+                    // Some models write their line as plain text. Hand it back once, so it is heard and still
+                    // passes the leak guard, rather than losing it to silence. Someone who was spoken to must say it.
+                    if (reminded || conversationAtStart is null || string.IsNullOrWhiteSpace(result.Message.Content))
+                    {
+                        break;
+                    }
+
+                    reminded = true;
+                    requiredTool = addressedBy is null ? null : AgentTools.Say;
+                    messages.Add(result.Message);
+                    messages.Add(ChatMessage.User(UnspokenReminder));
+                    continue;
                 }
 
                 messages.Add(result.Message);
