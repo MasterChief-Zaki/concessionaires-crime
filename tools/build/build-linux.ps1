@@ -16,7 +16,7 @@
     Exits 0 on success. On failure it prints one line starting "BUILD FAILED:" and exits 1.
 
 .PARAMETER Godot
-    Path to Godot_v4.7.2-stable_mono_linux.x86_64. Defaults to $env:GODOT.
+    Path to Godot_v4.8-stable_mono_linux.x86_64. Defaults to $env:GODOT.
 
 .PARAMETER Version
     Release version. Must match application/product_version in game/export_presets.cfg.
@@ -30,7 +30,7 @@
     container). Skip: do not run it.
 
 .EXAMPLE
-    pwsh tools/build/build-linux.ps1 -Godot ~/godot/Godot_v4.7.2-stable_mono_linux.x86_64 -Version 0.4.0
+    pwsh tools/build/build-linux.ps1 -Godot ~/godot/Godot_v4.8-stable_mono_linux.x86_64 -Version 0.4.0
 #>
 #Requires -Version 7
 [CmdletBinding()]
@@ -94,7 +94,7 @@ function Invoke-Smoke([string]$What, [string[]]$Arguments, [switch]$Optional) {
 
 # Godot.
 if ([string]::IsNullOrWhiteSpace($Godot)) {
-    Stop-Build 'Godot not given. Pass -Godot <path to Godot_v4.7.2-stable_mono_linux.x86_64> or set $env:GODOT.'
+    Stop-Build 'Godot not given. Pass -Godot <path to Godot_v4.8-stable_mono_linux.x86_64> or set $env:GODOT.'
 }
 if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
     Stop-Build "Godot not found at $Godot."
@@ -113,7 +113,7 @@ try {
     $templates = Join-Path $dataHome "godot/export_templates/$GodotVersion"
     if (-not (Test-Path -LiteralPath (Join-Path $templates 'linux_release.x86_64'))) {
         Stop-Build ("Godot $GodotVersion export templates are missing from $templates. Download " +
-            "Godot_v4.7.2-stable_mono_export_templates.tpz (free) from $TemplateUrl, check it against " +
+            "Godot_v4.8-stable_mono_export_templates.tpz (free) from $TemplateUrl, check it against " +
             'SHA512-SUMS.txt there, then install it with Editor > Manage Export Templates > Install From File ' +
             "(or unzip its templates/ folder to $templates).")
     }

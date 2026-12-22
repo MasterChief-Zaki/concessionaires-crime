@@ -5,8 +5,8 @@
 # Find-KeyLeak: refuses any OpenRouter key marker in the packed files or the build.
 . (Join-Path $PSScriptRoot 'KeyGuard.ps1')
 
-$GodotVersion = '4.7.2.stable.mono'
-$TemplateUrl = 'https://github.com/godotengine/godot/releases/tag/4.7.2-stable'
+$GodotVersion = '4.8.stable.mono'
+$TemplateUrl = 'https://github.com/godotengine/godot/releases/tag/4.8-stable'
 $Forbidden = @('llm.json', 'speech.json', '*.key', '.env', '*.local.json', '*secret*', 'openrouter_key.bin')
 $LlmTemplates = @('llm.example.json', 'llm.openrouter.example.json', 'llm.openrouter-free.example.json')
 $TextExtensions = @('.json', '.cs', '.cfg', '.csv', '.tscn', '.tres', '.gd', '.md', '.txt', '.import')

@@ -14,7 +14,7 @@
     Exits 0 on success. On failure it prints one line starting "BUILD FAILED:" and exits 1.
 
 .PARAMETER Godot
-    Path to Godot_v4.7.2-stable_mono_win64.exe (or its _console.exe). Defaults to $env:GODOT.
+    Path to Godot_v4.8-stable_mono_win64.exe (or its _console.exe). Defaults to $env:GODOT.
 
 .PARAMETER Version
     Release version. Must match application/product_version in game/export_presets.cfg.
@@ -23,7 +23,7 @@
     Skip dotnet format, build and test.
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File tools/build/build-windows.ps1 -Godot C:\Godot\Godot_v4.7.2-stable_mono_win64.exe
+    powershell -ExecutionPolicy Bypass -File tools/build/build-windows.ps1 -Godot C:\Godot\Godot_v4.8-stable_mono_win64.exe
 #>
 [CmdletBinding()]
 param(
@@ -35,8 +35,8 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$GodotVersion = '4.7.2.stable.mono'
-$TemplateUrl = 'https://github.com/godotengine/godot/releases/tag/4.7.2-stable'
+$GodotVersion = '4.8.stable.mono'
+$TemplateUrl = 'https://github.com/godotengine/godot/releases/tag/4.8-stable'
 $ExeName = 'ConcessionairesCrime'
 $Forbidden = @('llm.json', 'speech.json', '*.key', '.env', '*.local.json', '*secret*', 'openrouter_key.bin')
 $LlmTemplates = @('llm.example.json', 'llm.openrouter.example.json', 'llm.openrouter-free.example.json')
@@ -110,7 +110,7 @@ $HashPath = "$ZipPath.sha256"
 
 # Godot: prefer the _console.exe beside the given exe, so its output reaches this terminal.
 if ([string]::IsNullOrWhiteSpace($Godot)) {
-    Stop-Build 'Godot not given. Pass -Godot <path to Godot_v4.7.2-stable_mono_win64.exe> or set $env:GODOT.'
+    Stop-Build 'Godot not given. Pass -Godot <path to Godot_v4.8-stable_mono_win64.exe> or set $env:GODOT.'
 }
 if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
     Stop-Build "Godot not found at $Godot."
@@ -148,7 +148,7 @@ try {
     $templates = Join-Path $env:APPDATA "Godot\export_templates\$GodotVersion"
     if (-not (Test-Path -LiteralPath (Join-Path $templates 'windows_release_x86_64.exe'))) {
         Stop-Build ("Godot $GodotVersion export templates are missing from $templates. Download " +
-            "Godot_v4.7.2-stable_mono_export_templates.tpz (free) from $TemplateUrl, check it against " +
+            "Godot_v4.8-stable_mono_export_templates.tpz (free) from $TemplateUrl, check it against " +
             'SHA512-SUMS.txt there, then install it with Editor > Manage Export Templates > Install From File.')
     }
 
