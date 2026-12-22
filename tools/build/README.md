@@ -4,16 +4,16 @@
 
 ## Requirements
 
-- Godot 4.7.2 .NET (`Godot_v4.7.2-stable_mono_win64.exe`).
+- Godot 4.8 .NET (`Godot_v4.8-stable_mono_win64.exe`).
 - The .NET SDK (for the gate and the C# build).
-- The free, official Godot 4.7.2 .NET export templates. Download `Godot_v4.7.2-stable_mono_export_templates.tpz` from the [4.7.2-stable release](https://github.com/godotengine/godot/releases/tag/4.7.2-stable), check it against `SHA512-SUMS.txt` on the same page, then install it in the editor with Editor > Manage Export Templates > Install From File. They end up in `%APPDATA%\Godot\export_templates\4.7.2.stable.mono\`.
+- The free, official Godot 4.8 .NET export templates. Download `Godot_v4.8-stable_mono_export_templates.tpz` from the [4.8-stable release](https://github.com/godotengine/godot/releases/tag/4.8-stable), check it against `SHA512-SUMS.txt` on the same page, then install it in the editor with Editor > Manage Export Templates > Install From File. They end up in `%APPDATA%\Godot\export_templates\4.8.stable.mono\`.
 
 ## Run
 
 From the repository root, in Windows PowerShell or PowerShell 7:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/build/build-windows.ps1 -Godot C:\path\to\Godot_v4.7.2-stable_mono_win64.exe -Version 0.1.0
+powershell -ExecutionPolicy Bypass -File tools/build/build-windows.ps1 -Godot C:\path\to\Godot_v4.8-stable_mono_win64.exe -Version 0.1.0
 ```
 
 `-Godot` defaults to `$env:GODOT`. `-Version` must match `application/product_version` in `game/export_presets.cfg` (change both together). `-SkipGate` skips the format, build and test gate.
@@ -49,7 +49,7 @@ After `--smoke-frames=N` frames (default 60) it prints `SMOKE OK` or `SMOKE FAIL
 `tools/docs/capture-media.ps1` records gameplay for the [README](../../README.md) and the [player guide](../../docs/how-to-play.md). It uses the prologue and the offline Game Development Tutorial. You need the Godot .NET editor and `ffmpeg` on `PATH`. The game needs no model or API key for these captures.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/docs/capture-media.ps1 -Godot C:\path\to\Godot_v4.7.2-stable_mono_win64_console.exe
+powershell -ExecutionPolicy Bypass -File tools/docs/capture-media.ps1 -Godot C:\path\to\Godot_v4.8-stable_mono_win64_console.exe
 ```
 
 Use `-Only` with a comma-separated list to refresh part of the set. For example, `-Only prologue,investigation,clip,conversation` refreshes all three videos and their matching images.
@@ -72,9 +72,9 @@ The cast strip is a separate studio render. For `cast.jpg`, arrange the five God
 
 ## Requirements
 
-- Godot 4.7.2 .NET for Linux (`Godot_v4.7.2-stable_mono_linux.x86_64`, from `Godot_v4.7.2-stable_mono_linux_x86_64.zip`).
+- Godot 4.8 .NET for Linux (`Godot_v4.8-stable_mono_linux.x86_64`, from `Godot_v4.8-stable_mono_linux_x86_64.zip`).
 - The .NET SDK (for the gate and the C# build) and PowerShell 7.
-- The Godot 4.7.2 .NET export templates, from the same `.tpz` as for Windows (check it against `SHA512-SUMS.txt`). Install them with Editor > Manage Export Templates > Install From File, or unzip at least `templates/linux_release.x86_64`, `templates/linux_debug.x86_64` and `templates/version.txt` to `~/.local/share/godot/export_templates/4.7.2.stable.mono/`.
+- The Godot 4.8 .NET export templates, from the same `.tpz` as for Windows (check it against `SHA512-SUMS.txt`). Install them with Editor > Manage Export Templates > Install From File, or unzip at least `templates/linux_release.x86_64`, `templates/linux_debug.x86_64` and `templates/version.txt` to `~/.local/share/godot/export_templates/4.8.stable.mono/`.
 - GNU `tar` and `gzip`.
 
 ## Run
@@ -82,7 +82,7 @@ The cast strip is a separate studio render. For `cast.jpg`, arrange the five God
 From the repository root:
 
 ```sh
-pwsh tools/build/build-linux.ps1 -Godot ~/godot/Godot_v4.7.2-stable_mono_linux.x86_64 -Version 0.4.0
+pwsh tools/build/build-linux.ps1 -Godot ~/godot/Godot_v4.8-stable_mono_linux.x86_64 -Version 0.4.0
 ```
 
 `-Godot` defaults to `$GODOT`; `-Version` must match `application/product_version` in `game/export_presets.cfg`; `-SkipGate` skips the gate. `-WindowedSmoke Auto` (the default) runs the windowed smoke check when `DISPLAY` or `WAYLAND_DISPLAY` is set and fails the build if it fails; `Optional` only warns (for software rendering); `Skip` leaves it out.
@@ -109,10 +109,10 @@ It exits 0 on success; on failure it prints one line starting `BUILD FAILED:` an
 `tools/linux/run-in-docker.ps1` runs the whole Linux build and its tests in an Ubuntu 24.04 container, from Windows (Docker Desktop) or Linux:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/linux/run-in-docker.ps1 -Downloads C:\path\to\godot-4.7.2 -Version 0.4.0
+powershell -ExecutionPolicy Bypass -File tools/linux/run-in-docker.ps1 -Downloads C:\path\to\godot-4.8 -Version 0.4.0
 ```
 
-`-Downloads` is a folder with the official `Godot_v4.7.2-stable_mono_linux_x86_64.zip`, `Godot_v4.7.2-stable_mono_export_templates.tpz` and `SHA512-SUMS.txt` from the [4.7.2-stable release](https://github.com/godotengine/godot/releases/tag/4.7.2-stable). The script checks both files against the sums, builds the image from `tools/linux/Dockerfile` (Ubuntu 24.04, the .NET SDKs, PowerShell 7, Godot, Xvfb with Mesa's lavapipe, D-Bus and gnome-keyring), and runs `tools/linux/container-run.sh` on the committed tree of `-Ref` (default `HEAD`):
+`-Downloads` is a folder with the official `Godot_v4.8-stable_mono_linux_x86_64.zip`, `Godot_v4.8-stable_mono_export_templates.tpz` and `SHA512-SUMS.txt` from the [4.8-stable release](https://github.com/godotengine/godot/releases/tag/4.8-stable). The script checks both files against the sums, builds the image from `tools/linux/Dockerfile` (Ubuntu 24.04, the .NET SDKs, PowerShell 7, Godot, Xvfb with Mesa's lavapipe, D-Bus and gnome-keyring), and runs `tools/linux/container-run.sh` on the committed tree of `-Ref` (default `HEAD`):
 
 1. **gate**: format, build and test on Linux.
 2. **package**: `build-linux.ps1` under Xvfb, with the headless smoke check (blocking) and a windowed one on lavapipe (non-blocking).

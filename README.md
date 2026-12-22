@@ -65,8 +65,8 @@ Not built yet:
 
 Requirements:
 
-- Godot 4.7.2 .NET (the "Mono" build, not the standard build). The project is set to `Godot.NET.Sdk/4.7.2`.
-- The .NET SDK. The projects target `net8.0`; a newer SDK builds them too.
+- Godot 4.8 .NET (the "Mono" build, not the standard build). The project is set to `Godot.NET.Sdk/4.8.0`.
+- The .NET SDK. The projects target `net10.0`, which Godot 4.8 requires; a newer SDK builds them too.
 - A model is needed for Campaign only (an OpenRouter key is the quickest way). The menu, options and the whole Tutorial work without one. See [docs/setup.md](docs/setup.md).
 
 ```sh

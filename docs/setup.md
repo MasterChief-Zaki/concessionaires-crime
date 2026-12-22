@@ -73,8 +73,8 @@ or, on a systemd desktop, put `OPENROUTER_API_KEY=paste-your-key-here` in a file
 
 ## 1. Install the tools
 
-1. Godot 4.7.2 .NET (the "Mono" build). Download it from the Godot website. The project file names `Godot.NET.Sdk/4.7.2`, so use that version.
-2. The .NET SDK. The projects target `net8.0`; any SDK from 8 upward builds them.
+1. Godot 4.8 .NET (the "Mono" build). Download it from the Godot website. The project file names `Godot.NET.Sdk/4.8.0`, so use that version.
+2. The .NET SDK. The projects target `net10.0`, which Godot 4.8 requires; any SDK from 10 upward builds them.
 
 Check the SDK:
 

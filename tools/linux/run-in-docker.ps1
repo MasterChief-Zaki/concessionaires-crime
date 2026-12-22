@@ -3,7 +3,7 @@
     Builds and tests the Linux release in a Docker container (Ubuntu 24.04), from Windows or Linux.
 
 .DESCRIPTION
-    1. Checks the official Godot 4.7.2 .NET files you downloaded against SHA512-SUMS.txt, and stages the
+    1. Checks the official Godot 4.8 .NET files you downloaded against SHA512-SUMS.txt, and stages the
        Linux editor and the x86_64 Linux export templates as the image's "godot" build context.
     2. Builds the image from tools/linux/Dockerfile (Ubuntu 24.04, .NET SDKs, PowerShell 7, Godot, Xvfb
        with lavapipe, D-Bus and gnome-keyring). Docker caches it after the first build.
@@ -17,8 +17,8 @@
     the logs and summary.txt land in -Out. Exits with the container's exit code.
 
 .PARAMETER Downloads
-    Folder holding Godot_v4.7.2-stable_mono_linux_x86_64.zip, Godot_v4.7.2-stable_mono_export_templates.tpz
-    and SHA512-SUMS.txt from https://github.com/godotengine/godot/releases/tag/4.7.2-stable (subfolders are
+    Folder holding Godot_v4.8-stable_mono_linux_x86_64.zip, Godot_v4.8-stable_mono_export_templates.tpz
+    and SHA512-SUMS.txt from https://github.com/godotengine/godot/releases/tag/4.8-stable (subfolders are
     searched too).
 
 .PARAMETER Version
@@ -37,7 +37,7 @@
     Memory limit for the container. Defaults to 6g.
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File tools/linux/run-in-docker.ps1 -Downloads D:\godot-4.7.2 -Version 0.4.0
+    powershell -ExecutionPolicy Bypass -File tools/linux/run-in-docker.ps1 -Downloads D:\godot-4.8 -Version 0.4.0
 #>
 [CmdletBinding()]
 param(
@@ -47,14 +47,14 @@ param(
     [string]$Steps = 'gate,package,fallback,keyring',
     [string]$Out,
     [string]$Memory = '6g',
-    [string]$Image = 'concessionaire-linux:4.7.2'
+    [string]$Image = 'concessionaire-linux:4.8'
 )
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$EditorZip = 'Godot_v4.7.2-stable_mono_linux_x86_64.zip'
-$TemplatesTpz = 'Godot_v4.7.2-stable_mono_export_templates.tpz'
+$EditorZip = 'Godot_v4.8-stable_mono_linux_x86_64.zip'
+$TemplatesTpz = 'Godot_v4.8-stable_mono_export_templates.tpz'
 $TemplateFiles = @('templates/linux_release.x86_64', 'templates/linux_debug.x86_64', 'templates/version.txt')
 
 function Stop-Run([string]$Reason) {
@@ -65,7 +65,7 @@ function Stop-Run([string]$Reason) {
 function Find-Download([string]$Name) {
     $found = @(Get-ChildItem -LiteralPath $Downloads -Recurse -File -Filter $Name -ErrorAction SilentlyContinue)
     if ($found.Count -eq 0) {
-        Stop-Run "$Name is not under $Downloads. Download it from https://github.com/godotengine/godot/releases/tag/4.7.2-stable."
+        Stop-Run "$Name is not under $Downloads. Download it from https://github.com/godotengine/godot/releases/tag/4.8-stable."
     }
     $found[0].FullName
 }

@@ -32,7 +32,7 @@
     Needs a debug run of the game (the Godot .NET editor binary, as below) and ffmpeg on PATH.
 
 .PARAMETER Godot
-    Path to Godot_v4.7.2-stable_mono_win64.exe (or its _console.exe). Defaults to $env:GODOT.
+    Path to Godot_v4.8-stable_mono_win64.exe (or its _console.exe). Defaults to $env:GODOT.
 
 .PARAMETER Only
     Capture only these, as a comma list: menu, picker, loading, prologue, investigation, conversation, board, clip. Default: all of them.
@@ -58,7 +58,7 @@
     (MP4), and the walk, close-up and cards (GIF).
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File tools/docs/capture-media.ps1 -Godot C:\Godot\Godot_v4.7.2-stable_mono_win64_console.exe
+    powershell -ExecutionPolicy Bypass -File tools/docs/capture-media.ps1 -Godot C:\Godot\Godot_v4.8-stable_mono_win64_console.exe
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File tools/docs/capture-media.ps1 -Only menu,loading
@@ -193,7 +193,7 @@ function Publish-Clip([string]$Source, [string]$Name, [double]$Start, [double]$L
     Write-Host ("    {0}.mp4  {1:N1} MB" -f $Name, ((Get-Item -LiteralPath $mp4).Length / 1MB))
 }
 
-if (-not $Godot -or -not (Test-Path -LiteralPath $Godot)) { Stop-Capture 'pass -Godot or set $env:GODOT to the Godot 4.7.2 .NET executable.' }
+if (-not $Godot -or -not (Test-Path -LiteralPath $Godot)) { Stop-Capture 'pass -Godot or set $env:GODOT to the Godot 4.8 .NET executable.' }
 if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { Stop-Capture 'ffmpeg is not on PATH.' }
 
 New-Item -ItemType Directory -Force -Path $Scratch, $Media | Out-Null
