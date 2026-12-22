@@ -511,6 +511,21 @@ public sealed class InvestigationSessionTests : IDisposable
         Assert.All(_session.Agents.Values, a => Assert.Contains("A line Gamal said at the reception.", a.Profile.Knows));
     }
 
+    [Fact]
+    public void Agent_model_request_carries_known_facts_and_the_prologue()
+    {
+        _model.Calls(FakeChatModel.Tool("pass", new { }));
+
+        _session.Say("gamal", "What did you hear tonight?");
+        _session.Update(0.1);
+
+        var system = SystemPrompt(Assert.Single(_model.Requests));
+        Assert.All(_session.Agents["gamal"].Profile.Knows, fact => Assert.Contains($"- {fact}\n", system, StringComparison.Ordinal));
+        Assert.Contains("- A line Gamal said at the reception.\n", system, StringComparison.Ordinal);
+        Assert.Contains("[PLACEHOLDER case.evidence.gamal-2]", system, StringComparison.Ordinal);
+        Assert.DoesNotContain("[PLACEHOLDER case.evidence.gamal-1]", system, StringComparison.Ordinal);
+    }
+
     private static string Content(params string[] parts) =>
         Path.Combine([RepoPaths.Root, "game", "content", "investigation", .. parts]);
 
