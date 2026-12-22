@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Concessionaire's Crime"
 run/main_scene="res://scenes/main_menu.tscn"
-config/features=PackedStringArray("4.7", "C#", "Forward Plus")
+config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 boot_splash/bg_color=Color(0.027, 0.02, 0.016, 1)
 boot_splash/show_image=false
 
