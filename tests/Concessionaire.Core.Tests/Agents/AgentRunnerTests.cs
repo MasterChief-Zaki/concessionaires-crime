@@ -97,16 +97,94 @@ public sealed class AgentRunnerTests : IDisposable
     }
 
     [Fact]
-    public void PlainTextWithoutToolsBecomesAPass()
+    public void PlainTextIsHandedBackOnceSoTheLineIsHeard()
     {
         Start();
+        _model.Text("test line").Calls(FakeChatModel.Tool(AgentTools.Say, new { text = "test line" }));
+
+        PlayerSays("test", to: "agent-a");
+        RunThoughts();
+
+        var retry = _model.Requests[1].Messages;
+        Assert.Equal(ChatRole.Assistant, retry[^2].Role);
+        Assert.Equal("test line", retry[^2].Content);
+        Assert.Equal(ChatRole.User, retry[^1].Role);
+        Assert.Contains("call say", retry[^1].Content);
+        Assert.Null(_model.Requests[0].RequiredTool);
+        Assert.Equal(AgentTools.Say, _model.Requests[1].RequiredTool);
+        Assert.Equal(new MessagePayload.Say("test line", "en_GB"), LastFrom("agent-a").Payload);
+        var report = Assert.Single(_reports);
+        Assert.Equal(ThoughtOutcome.Acted, report.Outcome);
+        Assert.Equal(2, report.Steps);
+    }
+
+    [Fact]
+    public void PlainTextFromAnAgentNobodyAddressedMayStillBecomeAPass()
+    {
+        Start();
+        _model.Text("test line");
+
+        PlayerSays("test", to: null);
+        RunThoughts();
+
+        Assert.Equal(2, _model.Requests.Count);
+        Assert.Null(_model.Requests[1].RequiredTool);
+        Assert.IsType<MessagePayload.Pass>(LastFrom("agent-a").Payload);
+    }
+
+    [Fact]
+    public void PlainTextHandedBackStillMeetsTheLeakGuard()
+    {
+        Start();
+        _model.Text("it was phrase one")
+            .Calls(FakeChatModel.Tool(AgentTools.Say, new { text = "it was phrase one" }))
+            .Calls(FakeChatModel.Tool(AgentTools.Say, new { text = "test safe line" }));
+
+        PlayerSays("test", to: "agent-a");
+        RunThoughts();
+
+        Assert.Equal(new MessagePayload.Say("test safe line", "en_GB"), LastFrom("agent-a").Payload);
+        Assert.Single(_seam.Ledger, m => m.Command.SenderId == "agent-a");
+    }
+
+    [Fact]
+    public void PlainTextTwiceBecomesAPass()
+    {
+        Start();
+        _model.Text("test text only").Text("test text again");
+
+        PlayerSays("test", to: "agent-a");
+        RunThoughts();
+
+        Assert.Equal(2, _model.Requests.Count);
+        Assert.IsType<MessagePayload.Pass>(LastFrom("agent-a").Payload);
+        Assert.Equal(ThoughtOutcome.AutoPassed, Assert.Single(_reports).Outcome);
+    }
+
+    [Fact]
+    public void PlainTextOnTheLastStepBecomesAPass()
+    {
+        Start(new AgentRunnerOptions { MaxStepsPerThought = 1 });
         _model.Text("test text only");
 
         PlayerSays("test", to: "agent-a");
         RunThoughts();
 
+        Assert.Single(_model.Requests);
         Assert.IsType<MessagePayload.Pass>(LastFrom("agent-a").Payload);
-        Assert.Equal(ThoughtOutcome.AutoPassed, Assert.Single(_reports).Outcome);
+    }
+
+    [Fact]
+    public void EmptyReplyBecomesAPassWithoutAnotherCall()
+    {
+        Start();
+        _model.Text(" ");
+
+        PlayerSays("test", to: "agent-a");
+        RunThoughts();
+
+        Assert.Single(_model.Requests);
+        Assert.IsType<MessagePayload.Pass>(LastFrom("agent-a").Payload);
     }
 
     [Fact]
