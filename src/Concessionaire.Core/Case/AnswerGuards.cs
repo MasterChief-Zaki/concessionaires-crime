@@ -11,8 +11,9 @@ namespace Concessionaire.Core.Case;
 /// <see cref="AnswerText.Normalise"/>.
 /// <para>
 /// The English, French and Arabic words apply before a term of any language. The Spanish, Russian and Chinese ones
-/// apply only before a term authored in that language, because some are ordinary words elsewhere (Spanish "sin" and
-/// "dice" in English, "ni" and "insiste" in French).
+/// apply only around a term authored in that language, because some are ordinary words elsewhere (Spanish "sin" and
+/// "dice" in English, "ni" and "insiste" in French). Those three also know a denial that follows the claim in its own
+/// clause ("trabajo gratis no hay", "работы меньше не становится", "省功是不可能的").
 /// </para>
 /// </summary>
 internal static partial class AnswerGuards
@@ -26,6 +27,9 @@ internal static partial class AnswerGuards
     /// <summary>How many Chinese characters before a match are searched for a denial, and for a report.</summary>
     private const int HanNear = 6;
     private const int HanFar = 12;
+
+    /// <summary>How much text before a match is looked at at all: enough for the windows above and the clause before.</summary>
+    private const int HanReach = 48;
 
     /// <summary>Already folded: whole words, in English, Arabic (with Arabizi) and French.</summary>
     private static readonly HashSet<string> Common = new(StringComparer.Ordinal)
@@ -65,7 +69,11 @@ internal static partial class AnswerGuards
 
         // "Out of nothing", "that is" and "it means" neither deny nor report.
         innocent: ["la nada", "es decir", "quiere decir"],
-        turns: ["pero", "sino", "embargo"]);
+        turns: ["pero", "sino", "embargo"],
+        clauseDenials: ["no es que", "no puede", "no pueden", "no se puede", "es imposible"],
+        links: ["porque", "y"],
+        SpanishRejected(),
+        SpanishInPart());
 
     private static readonly WordGuards Russian = new(
         that: "что",
@@ -96,21 +104,26 @@ internal static partial class AnswerGuards
 
         // "In short", "in other words", "strictly speaking".
         innocent: ["короче говоря", "иначе говоря", "проще говоря", "собственно говоря", "вообще говоря", "строго говоря"],
-        turns: ["но", "а", "зато", "однако"]);
+        turns: ["но", "а", "зато", "однако"],
+        clauseDenials: ["не может", "не могут", "не мог", "не могла", "нельзя", "невозможно", "никогда не"],
+        links: ["потому", "и"],
+        RussianRejected(),
+        RussianInPart());
 
     /// <summary>
-    /// Whether the phrase at [<paramref name="start"/>, <paramref name="end"/>) of the folded text, a term written in
-    /// <paramref name="locale"/>, is denied or reported.
+    /// Whether the phrase at [<paramref name="start"/>, <paramref name="end"/>) of the folded answer, a term written in
+    /// <paramref name="termLocale"/>, is denied or reported.
     /// </summary>
-    public static bool Cover(string text, int start, int end, string locale)
+    public static bool Cover(FoldedAnswer answer, int start, int end, string termLocale)
     {
-        switch (locale)
+        var text = answer.Text;
+        switch (termLocale)
         {
             case "es":
-                return Spanish.Cover(text[..start]);
+                return Spanish.Cover(answer, start, end);
             case "ru":
-                return Russian.Cover(text[..start]);
-            case "zh_CN" when CoverHan(text[..start], text[end..]):
+                return Russian.Cover(answer, start, end);
+            case "zh_CN" when CoverHan(text[Math.Max(0, start - HanReach)..start], text[end..]):
                 return true;
             default:
                 return Words(text[..start]).TakeLast(Near).Any(Common.Contains);
@@ -157,7 +170,7 @@ internal static partial class AnswerGuards
     /// (不用燃料就能), which denies the means and not the claim.
     /// </summary>
     [GeneratedRegex(
-        "不得不|不错|不同|不过|不但|不仅|不管|不论|不断|不停|不光|不只|不少|不久|不禁|不愧|差不多|非常|非洲|除非|无非|没错|没准|"
+        "不得不|不错|不同(?!意)|不过|不但|不仅|不管|不论|不断|不停|不光|不只|不少|不久|不禁|不愧|差不多|非常|非洲|除非|无非|没错|没准|"
         + "无论|无限|无穷|无数|无比|无疑|无尽|无所谓|未来|特别|区别|分别|个别|级别|类别|性别|差别|别人|别的|别处|"
         + "说明|说服|说不定|小说|说到|说白|说真|说实|说起|来说|就是说|可以说|应该说|换句话说|老实说|比如说|例如说|比方说|按理说|一般说|这么说|这样说|那么说|"
         + "[可所足难]以为|"
@@ -177,15 +190,16 @@ internal static partial class AnswerGuards
     [GeneratedRegex("[不没沒非无未别否]", RegexOptions.CultureInvariant)]
     private static partial Regex HanDenial();
 
-    /// <summary>"No … at all" governs its whole clause: 没有任何一台机器能….</summary>
-    [GeneratedRegex("没有(?:任何|哪|一|什么)", RegexOptions.CultureInvariant)]
+    /// <summary>"No … at all" and "cannot possibly" govern their whole clause: 没有任何一台机器能…, 不可能既省力又省功.</summary>
+    [GeneratedRegex("没有(?:任何|哪|一|什么)|任何.*[都也][不没无]|不可能|无法|没法|没办法", RegexOptions.CultureInvariant)]
     private static partial Regex HanWideDenial();
 
-    [GeneratedRegex("^.*(?:而是|反而|但|却|所以|因此)", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("^.*(?:而是|反而|但|却|所以|因此|(?<!不是)因为)", RegexOptions.CultureInvariant)]
     private static partial Regex HanTurn();
 
     private const string Flatly =
-        "(?:都|也|并|完全|根本|显然|明显|其实|当然)*(?<![对不没])(?:不对|不正确|不成立|不是真的|是错的|是错误的|是不对的|是不正确的|是假的";
+        "(?:都|也|并|完全|根本|显然|明显|其实|当然)*(?<![对不没])(?:不对|不正确|不成立|不是真的|是错的|是错误的|是不对的|是不正确的|是假的|"
+        + "是?不可能的?|是?做不到的?|是?办不到的?|是?不存在的?|是不行的|是?没有的事";
 
     /// <summary>
     /// A flat rejection straight after the claim, in its clause: "…是错的", "…的说法不对". It must end the clause, so
@@ -202,6 +216,37 @@ internal static partial class AnswerGuards
 
     // ---------------------------------------------------------------- languages written with spaces
 
+    // Up to two words of the same clause may stand between the claim and its denial ("выигрыш в работе здесь
+    // невозможен"), but not one that starts another thought ("и", "y"). A bare "no hay" or "не будет" must also end the
+    // clause or go on to a place or time, or it may be denying something else; and "не может" counts only when the
+    // claim is its own verb ("трение исчезнуть не может").
+    [GeneratedRegex(
+        "\\G\\w*(?: (?!(?:y|e|o|u|que|pero|porque|si|cuando|para|pues|asi) )\\w+){0,2} (?:"
+        + "no (?:hay|existen?|ocurren?|pasa|se (?:consigue|obtiene|logra|crea))(?= ?$| (?:nunca|jamas|en|aqui|tampoco) )"
+        + "|(?:es|son) (?:imposibles?|falso|mentira)\\b|no (?:es (?:posible|verdad|cierto|asi)|puede ser)\\b)",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex SpanishRejected();
+
+    [GeneratedRegex(
+        "(?:desaparec|elimin|quita|suprim|acaba).*? (?:(?:solo |solamente )?(?:en parte|parcialmente)|(?:no|nunca) (?:del todo|por completo|completamente))\\b",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex SpanishInPart();
+
+    [GeneratedRegex(
+        "\\G(?:\\w*(?: (?!(?:и|а|но|или|что|чтобы|если|когда|потому|поэтому|значит) )\\w+){0,2} (?:"
+        + "(?:не (?:становится|стало|станет|бывает|будет|получается|получится|появляется|появится|выходит|выидет|существует|происходит"
+        + "|бер[уе]тся|созда[ею]тся|возника[ею]т)|отсутству[ею]т|нет)"
+        + "(?= ?$| (?:от|при|из|в|на|за|никогда|нигде|тут|здесь) )"
+        + "|невозмож(?:ен|на|но|ны)\\b|неправда\\b|неверно\\b|не может быть\\b|рав(?:ен|на|но|ны) нулю\\b)"
+        + "|\\w*(?:(?<=т[ьи]|чь)|(?<=ться))(?: (?:совсем|полностью|целиком|никак|просто|вообще|никогда)){0,2} не мо(?:жет|гут)(?= ?$))",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex RussianRejected();
+
+    [GeneratedRegex(
+        "(?:исчез|устран|убира|уничтож|пропада).*? (?:не (?:полностью|целиком|совсем|до конца)|(?:только |лишь )?(?:частично|отчасти))\\b",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex RussianInPart();
+
     /// <summary>One language's guards. Entries may be phrases, and are folded here, so they are written as spelt.</summary>
     private sealed class WordGuards
     {
@@ -210,9 +255,28 @@ internal static partial class AnswerGuards
         private readonly string? _adjacent;
         private readonly string[] _innocent;
         private readonly HashSet<string> _turns;
+        private readonly string[] _clauseDenials;
+        private readonly HashSet<string> _links;
+        private readonly Regex _rejected;
+        private readonly Regex _inPart;
 
-        public WordGuards(string that, string[] denials, string[] reports, string[] quoted, string? adjacent, string[] innocent, string[] turns)
+        public WordGuards(
+            string that,
+            string[] denials,
+            string[] reports,
+            string[] quoted,
+            string? adjacent,
+            string[] innocent,
+            string[] turns,
+            string[] clauseDenials,
+            string[] links,
+            Regex rejected,
+            Regex inPart)
         {
+            _clauseDenials = [.. clauseDenials.Select(AnswerText.Normalise)];
+            _links = [.. links];
+            _rejected = rejected;
+            _inPart = inPart;
             _near = [.. denials.Concat(reports).Select(AnswerText.Normalise)];
             _far = [.. reports.Select(r => $"{r} {that}").Concat(quoted).Select(AnswerText.Normalise)];
             _adjacent = adjacent;
@@ -220,7 +284,21 @@ internal static partial class AnswerGuards
             _turns = [.. turns];
         }
 
-        public bool Cover(string before)
+        public bool Cover(FoldedAnswer answer, int start, int end)
+        {
+            // "It disappears only in part" says that it does not disappear.
+            var stop = answer.ClauseEnd(end);
+            if (_rejected.IsMatch(answer.Text[..stop], answer.AfterWord(end)) || _inPart.IsMatch(answer.Text[start..stop]))
+            {
+                return true;
+            }
+
+            var clause = Words(answer.ClauseBefore(start));
+            clause = clause[(Array.FindLastIndex(clause, w => _turns.Contains(w) || _links.Contains(w)) + 1)..];
+            return Holds(clause.TakeLast(Far), _clauseDenials) || CoverBefore(answer.Text[..start]);
+        }
+
+        private bool CoverBefore(string before)
         {
             foreach (var phrase in _innocent)
             {
