@@ -37,6 +37,23 @@ public class NumberFormatTests
         Assert.Equal(expected, NumberFormat.Integer(value, Locales.Resolve(code)));
     }
 
+    [Theory]
+    [InlineData("es", "80\u202F%", "1,50", "-3000", "12\u202F500", "1\u202F234\u202F567")]
+    [InlineData("ru", "80\u202F%", "1,50", "-3000", "12\u202F500", "1\u202F234\u202F567")]
+    [InlineData("zh_CN", "80%", "1.50", "-3,000", "12,500", "1,234,567")]
+    public void SpanishRussianAndChineseFollowTheirOwnRules(
+        string code, string percent, string number, string four, string five, string seven)
+    {
+        var locale = Locales.Resolve(code, [Locales.EnglishGb, Locales.Spanish, Locales.Russian, Locales.ChineseSimplified]);
+
+        Assert.Equal(percent, NumberFormat.Percent(80, locale));
+        Assert.Equal(number, NumberFormat.Fixed(1.5, 2, locale));
+        Assert.Equal(four, NumberFormat.Integer(-3000, locale));
+        Assert.Equal(five, NumberFormat.Integer(12500, locale));
+        Assert.Equal(seven, NumberFormat.Integer(1234567, locale));
+        Assert.False(NumberFormat.UsesEasternArabicDigits(locale));
+    }
+
     [Fact]
     public void EasternArabicMapsEveryDigitAndSeparator()
     {
