@@ -70,6 +70,9 @@ public partial class InvestigationTestDriver : Node
                 ["en_GB"] = "Samir owed the moneylender, and the thread of his green velvet on the cabinet hinge shows he lied when he claimed he never left the hall.",
                 ["ar_EG"] = "سمير كان مديون للمرابي، وفتلة القطيفة الخضرا بتاعته على مفصّلة الدولاب بتقول إنه كدب لما ادعى إنه ماسابش الصالة.",
                 ["fr"] = "Samir devait de l’argent à l’usurier, et le fil de son velours vert sur la charnière de la vitrine prouve qu’il a menti en disant n’avoir jamais quitté le hall.",
+                ["es"] = "Samir debía dinero al prestamista, y el hilo de su terciopelo verde en la bisagra de la vitrina demuestra que mintió al decir que nunca salió del salón.",
+                ["ru"] = "Самир задолжал ростовщику, а нитка его зелёного бархата на петле шкафчика доказывает, что он солгал, будто не покидал зала.",
+                ["zh_CN"] = "萨米尔欠了钱，柜子合页上钩着他绿天鹅绒的丝线，说明他撒了谎，他离开过大厅。",
             },
             ["gamal"] = GamalTinAndSlate,
         },
@@ -80,6 +83,9 @@ public partial class InvestigationTestDriver : Node
                 ["en_GB"] = "Samir pawned his rings at a goldsmith in the Sagha and kept a twist of gilding salt, and the kitchen boy at the service lift saw him come down the servants' stair.",
                 ["ar_EG"] = "سمير رهن خواتمه عند صايغ في الصاغة وخبّى ورقة ملح طلي الدهب، وصبي المطبخ اللي عند مصعد الخدمة شافه نازل من سلم الخدامين.",
                 ["fr"] = "Samir a mis ses bagues en gage chez un orfèvre du Sagha et gardé un papier de sel à dorer, et le garçon de cuisine du monte-charge l’a vu descendre l’escalier de service.",
+                ["es"] = "Samir empeñó sus anillos a un orfebre de la Sagha y guardó un papelillo de sal de dorar, y el pinche que estaba junto al montacargas lo vio bajar por la escalera de servicio.",
+                ["ru"] = "Самир заложил кольца ювелиру в эс-Саге и припрятал кулёчек соли для золочения, а поварёнок у кухонного подъёмника видел, как он спускался по чёрной лестнице.",
+                ["zh_CN"] = "萨米尔把戒指当给了萨加街的金匠，还藏了一小包镀金用的盐；升降机旁的厨房小厮看见他从仆人楼梯下来。",
             },
             ["gamal"] = GamalTinAndSlate,
         },
@@ -91,6 +97,9 @@ public partial class InvestigationTestDriver : Node
         ["en_GB"] = "Gamal took cyanide from the library tin whose register he keeps, and the footman's slate shows he went up for speech notes that never existed.",
         ["ar_EG"] = "جمال خد سيانيد من علبة المكتبة اللي هو ماسك دفترها، ولوح الفرّاش بيقول إنه طلع عشان ورق خطبة عمره ما كان موجود.",
         ["fr"] = "Gamal a pris du cyanure dans la boîte de la bibliothèque dont il tient le registre, et l’ardoise du valet montre qu’il est monté chercher un discours qui n’existait pas.",
+        ["es"] = "Gamal sacó cianuro de la lata de la biblioteca, cuyo registro lleva él, y la pizarra del lacayo muestra que subió a buscar las notas de un discurso que nunca existió.",
+        ["ru"] = "Гамаль взял цианид из библиотечной жестянки, журнал которой ведёт сам, а грифельная доска лакея показывает, что он поднялся за набросками речи, которой никогда не было.",
+        ["zh_CN"] = "贾迈勒从藏书室的铁罐里取了氰化物，登记簿就归他管；男仆的石板上写着，他上楼去拿一份根本不存在的讲稿。",
     };
 
     private static readonly Dictionary<string, string> CaseExplanations = new(StringComparer.Ordinal)
@@ -98,6 +107,9 @@ public partial class InvestigationTestDriver : Node
         ["en_GB"] = "The evidence on the board points to him: he had the means and the chance, and his story does not hold.",
         ["ar_EG"] = "الأدلة اللي على اللوحة بتشاور عليه: كان معاه الوسيلة والفرصة، وحكايته مش مظبوطة.",
         ["fr"] = "Les preuves du tableau mènent à lui : il avait le moyen et l’occasion, et son récit ne tient pas.",
+        ["es"] = "Las pruebas del tablero lo señalan: tuvo el medio y la ocasión, y su relato no se sostiene.",
+        ["ru"] = "Улики на доске указывают на него: у него были и средство, и возможность, а его рассказ не сходится.",
+        ["zh_CN"] = "板上的证据都指向他：他有手段，也有机会，他的说法站不住脚。",
     };
 
     private static readonly Dictionary<string, string> Lines = new(StringComparer.Ordinal)
@@ -105,6 +117,9 @@ public partial class InvestigationTestDriver : Node
         ["en_GB"] = "Where were you when the glasses were filled?",
         ["ar_EG"] = "كنت فين لما الكاسات اتملت؟",
         ["fr"] = "Où étiez-vous quand on a rempli les coupes ?",
+        ["es"] = "¿Dónde estaba usted cuando llenaron las copas?",
+        ["ru"] = "Где вы были, когда наполняли бокалы?",
+        ["zh_CN"] = "斟酒的时候，您在哪里？",
     };
 
     private readonly string _shots;

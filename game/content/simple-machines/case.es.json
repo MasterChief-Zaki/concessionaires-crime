@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "topic": "Máquinas simples",
+  "locale": "es",
+  "killerId": "samir",
+  "investigatorName": "Nour",
+  "ideas": [
+    {
+      "id": "lever",
+      "title": "La palanca",
+      "explanation": "Una palanca es una barra rígida que gira sobre un punto fijo, el punto de apoyo o fulcro. Si se empuja el brazo largo, lejos del punto de apoyo, una fuerza pequeña levanta una carga pesada situada cerca de él; pero el extremo que se empuja recorre mucho más camino del que sube la carga. El trabajo que se aporta, fuerza por distancia, viene a ser igual al que se obtiene: la palanca cambia fuerza por distancia y no regala nada.",
+      "rubric": "Nombra el punto de apoyo y explica que empujar más lejos de él exige menos fuerza, pero que el extremo empujado recorre más distancia que la carga, de modo que el trabajo aportado viene a ser igual al obtenido.",
+      "misconceptions": [
+        "Una palanca crea fuerza o trabajo de la nada.",
+        "Una palanca reduce el trabajo necesario.",
+        "Los dos extremos de la palanca recorren la misma distancia."
+      ],
+      "difficulty": 1
+    },
+    {
+      "id": "pulley",
+      "title": "Las poleas y el polipasto",
+      "explanation": "Una sola polea fija solo cambia la dirección del tirón: se sigue tirando con todo el peso de la carga, y hay que recoger un metro de cuerda por cada metro que sube. En un polipasto, varios tramos de cuerda sostienen la polea móvil y se reparten la carga. Con cuatro tramos se tira con una cuarta parte de la fuerza, más o menos, pero se recogen cuatro metros de cuerda por cada metro que sube la carga, y el rozamiento de las ruedas se lleva un poco más.",
+      "rubric": "Explica que una sola polea fija solo cambia la dirección del tirón, no su magnitud, y que cada tramo de cuerda adicional que sostiene la polea móvil reduce el tirón, pero obliga a recoger más cuerda para subir lo mismo.",
+      "misconceptions": [
+        "Una sola polea reduce la fuerza a la mitad.",
+        "Con más poleas hay menos trabajo.",
+        "Con más poleas hay que tirar de menos cuerda."
+      ],
+      "difficulty": 2
+    },
+    {
+      "id": "ramp",
+      "title": "La rampa, o plano inclinado",
+      "explanation": "Levantar una carga en vertical es cargar con todo su peso a lo largo de toda la altura. Si se empuja por una rampa hace falta menos fuerza, porque recorre un camino más largo para ganar la misma altura. Cuanto más larga y suave es la rampa, menor es el empuje y más lejos hay que empujar; una rampa más empinada es más corta, pero exige un empuje mayor. Rozamiento aparte, el trabajo de subir la carga a esa altura es más o menos el mismo por cualquier camino.",
+      "rubric": "Explica que una rampa más larga y suave exige menos fuerza en una distancia mayor, que una más empinada exige más fuerza en una distancia menor, y que el trabajo para la misma altura es más o menos el mismo, rozamiento aparte.",
+      "misconceptions": [
+        "Una rampa más empinada es más fácil.",
+        "Una rampa reduce el trabajo necesario para subir una carga.",
+        "Una carga más pesada hay que empujarla más lejos por la misma rampa."
+      ],
+      "difficulty": 3
+    },
+    {
+      "id": "work-in-work-out",
+      "title": "Ninguna máquina da más de lo que recibe",
+      "explanation": "Toda máquina simple obedece una regla: el trabajo que sale, fuerza por distancia, nunca supera al trabajo que entra. Una máquina puede dar una fuerza mayor, pero solo a cambio de recorrer más distancia; nunca crea trabajo ni energía. Parte de lo que se aporta se pierde siempre por rozamiento, en forma de calor, así que una máquina real da un poco menos de trabajo del que recibe.",
+      "rubric": "Afirma que una máquina no puede dar más trabajo del que recibe, que solo cambia fuerza por distancia y que, por el rozamiento, el trabajo que sale es un poco menor que el que entra.",
+      "misconceptions": [
+        "Una máquina puede crear energía o trabajo.",
+        "Una máquina que multiplica la fuerza multiplica también el trabajo.",
+        "Una máquina bien hecha da más trabajo del que recibe."
+      ],
+      "difficulty": 4
+    },
+    {
+      "id": "screw",
+      "title": "La rueda y el eje, y el tornillo",
+      "explanation": "Una rueda con su eje es una palanca que da vueltas: una manivela larga o una rueda ancha hace girar un eje estrecho, de modo que una fuerza pequeña en el borde, que recorre un camino largo, se convierte en una fuerza grande en el eje, que recorre poco. Un tornillo es una rampa enrollada en un poste: cada vuelta completa solo lo hace avanzar el pequeño paso que hay entre dos filetes de la rosca, mientras la manivela recorre un círculo largo. Así es como una prensa o un gato convierten un empujón modesto en una presión enorme, pagada con muchas vueltas.",
+      "rubric": "Explica que la rosca del tornillo es una rampa enrollada en un poste, y que el largo camino de la manivela frente al pequeño avance de cada vuelta cambia una fuerza pequeña en una distancia larga por una fuerza grande en una corta.",
+      "misconceptions": [
+        "Un tornillo no tiene nada que ver con una rampa.",
+        "La barra larga añade fuerza salida de la nada.",
+        "Una rosca más fina exige un empujón más fuerte."
+      ],
+      "difficulty": 5
+    },
+    {
+      "id": "friction",
+      "title": "El rozamiento, la pérdida y la lubricación",
+      "explanation": "En toda máquina real, parte del trabajo aportado se pierde donde las superficies rozan y se convierte en calor; por eso una máquina siempre da un poco menos de lo que recibe. Poner aceite o grasa en las superficies que rozan hace que se deslicen con más facilidad y desperdicia menos esfuerzo, aunque nunca suprime del todo el rozamiento. Una rueda que chirría o un patín que se arrastra indican por dónde se va el trabajo.",
+      "rubric": "Explica que el rozamiento convierte en calor parte del trabajo aportado, de modo que sale menos, y que lubricar las superficies que rozan reduce esa pérdida, aunque nunca suprime por completo el rozamiento.",
+      "misconceptions": [
+        "La grasa añade fuerza a una máquina.",
+        "Una máquina lo bastante buena no tiene ningún rozamiento.",
+        "Nada puede reducir el rozamiento."
+      ],
+      "difficulty": 6
+    }
+  ],
+  "slots": [
+    {
+      "slotId": "slot1",
+      "ideaId": "lever",
+      "original": {
+        "propText": "Un papel doblado entre los libros:\nPágina del diario de usta Mahmoud, capataz de los mozos que metieron el piano del pachá en el gran salón. Zamalek, 1938.\n\nLa esquina del piano pesaba demasiado para cualquiera de nosotros, y estaba demasiado baja para meter los dedos debajo. Así que puse un taco de roble en el suelo, muy cerca de ella, y tendí una larga barra de hierro sobre el taco, con el extremo corto bajo el piano. El joven Saad se colgó del otro extremo, a dos metros largos del taco, y la esquina subió con la suavidad de una tapa. Saad se rio y dijo que se había vuelto más fuerte que todos nosotros juntos. Le hice mirar: por cada dedo que subía la esquina, su extremo de la barra bajaba un palmo entero. Luego corrí el taco al centro de la barra, y Saad, colgado de ella con todo su peso, no pudo mover el piano ni un pelo.",
+        "question": "Usta Mahmoud no cree que Saad se volviera más fuerte. Explique qué hicieron en realidad el taco y la barra larga, y qué pagó Saad por levantar él solo la esquina.",
+        "referenceAnswer": "El taco era el punto de apoyo: con Saad empujando lejos de él y la carga cerca, una fuerza pequeña podía levantar la pesada esquina, pero su extremo tenía que recorrer una distancia mucho mayor que la que subía la esquina. La barra cambiaba fuerza por distancia; no creaba trabajo, y con el taco en el centro esa ventaja desaparecía.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Un papel doblado entre los libros:\nDel cuaderno de un maestro de una escuela primaria de Shubra, 1949.\n\nHoy los niños se han peleado por el balancín del patio. El gordo Hamdi se sentó en un extremo, y el flaco Fikri no podía levantarlo por más que rebotara. Entonces amm Ragab, el conserje, deslizó el tablón sobre su caballete hasta que el lado de Hamdi quedó corto y el de Fikri, largo, y Fikri subió a Hamdi por los aires. Fikri anunció que ahora era el niño más fuerte de Shubra. Hamdi se quejó de que Fikri había bajado un buen trecho, mientras que él apenas se había elevado un poquito.",
+        "question": "Fikri cree que se ha convertido en el niño más fuerte de Shubra. ¿Qué cambió en realidad al deslizar el tablón sobre el caballete, y de qué se había dado cuenta Hamdi al quejarse?",
+        "referenceAnswer": "El caballete es el punto de apoyo. Con el lado de Fikri largo y el de Hamdi corto, Fikri necesita menos fuerza para levantar al niño más pesado, pero su extremo tiene que recorrer más distancia de la que sube Hamdi; el balancín cambia fuerza por distancia y no regala trabajo.",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot2",
+      "ideaId": "pulley",
+      "original": {
+        "propText": "Un papel metido bajo la tapa del gramófono:\nCarta de Antoine Sabbagh, constructor de ascensores, calle Clot Bey, al administrador del pachá. Febrero de 1948.\n\nMe pregunta usted por qué su pinche de cocina dice que el nuevo montaje del montacargas es más ligero de subir, pero que «no se acaba nunca». Abajo van las cuatro maneras en que he montado montacargas en mi vida; en todas ellas la misma cabina cargada sube un piso. Mi escribiente las ha copiado desordenadas. Póngalas de la más pesada de subir a la más ligera y verá que el chico tiene razón en las dos cosas.",
+        "question": "Ordene los cuatro montajes del más pesado de subir al más ligero y explique por qué el chico tiene razón en que el más ligero es también el que «no se acaba nunca».",
+        "referenceAnswer": "La viga desnuda, luego la única rueda fija, luego los dos tramos de cuerda y luego los cuatro tramos. Una sola rueda fija solo cambia la dirección del tirón, así que el chico sigue tirando de todo el peso, y la viga desnuda es peor por el rozamiento; cada tramo adicional de cuerda que sostiene la cabina soporta una parte del peso, de modo que con cuatro tira con una cuarta parte de la fuerza, más o menos, pero tiene que recoger cuatro veces más cuerda por cada metro que sube la cabina.",
+        "items": [
+          "Una rueda fija arriba y otra en la cabina: dos tramos de cuerda sostienen la cabina.",
+          "La cuerda echada sobre la viga desnuda de arriba, sin rueda alguna.",
+          "Dos ruedas arriba y dos en la cabina: cuatro tramos de cuerda sostienen la cabina.",
+          "Una única rueda fija arriba, con la cuerda pasando por ella hasta la cabina."
+        ]
+      },
+      "remedial": {
+        "propText": "Un papel metido bajo la tapa del gramófono:\nPágina del diario del contramaestre de un vapor del Nilo, en el embarcadero de Luxor. Invierno de 1947.\n\nEl nuevo grumete tiene que aprender el aparejo de carga. Aquí van cuatro maneras en que hemos izado a bordo el mismo cajón, que él anotó revueltas. Jura que la polea sencilla colgada en lo alto del mástil «reduce el peso a la mitad». Que las ponga en orden y se lo vuelva a pensar.",
+        "question": "Ordene las cuatro maneras de izar, del tirón más duro al más fácil. ¿Tiene razón el grumete sobre la polea sencilla en lo alto del mástil, y qué le cuesta la manera más fácil?",
+        "referenceAnswer": "La borda desnuda, la polea sencilla, los dos tramos, los cuatro tramos. Se equivoca: una sola polea fija solo desvía el tirón hacia abajo, así que sigue tirando de todo el peso del cajón; cada tramo de cuerda que sostiene el cajón soporta una parte de su peso, de modo que con cuatro tira con una cuarta parte de la fuerza, más o menos, pero tiene que recoger cuatro veces más cuerda por cada metro que sube el cajón.",
+        "items": [
+          "Una polea sencilla colgada en lo alto del mástil, con la cuerda pasando por ella.",
+          "Una polea doble arriba y otra doble en el cajón: cuatro tramos de cuerda lo sostienen.",
+          "Una cuerda por encima de la borda desnuda, sin polea alguna.",
+          "Una polea en lo alto del mástil y otra enganchada al cajón: dos tramos de cuerda lo sostienen."
+        ]
+      }
+    },
+    {
+      "slotId": "slot3",
+      "ideaId": "ramp",
+      "original": {
+        "propText": "Un papel guardado en la maletita:\nNota del jefe de carreteros de una empresa de mudanzas de Bulaq al administrador del pachá, sobre la nueva caja fuerte del despacho. Marzo de 1946.\n\nLa caja fuerte pesa cuatrocientos kilos y la plataforma del camión queda a un metro de la calzada. La pusimos sobre rodillos, para que apenas rozara, y probamos tres maneras de subirla. Mis hombres escogieron el tablón más largo y solo refunfuñaron por la caminata. Copio las tres maneras y el empuje que pidió cada una, como solicitó el administrador, para que la casa sepa en qué se ha ido su dinero.",
+        "question": "Empareje cada manera de cargar con el empuje que pidió y explique por qué los hombres escogieron el tablón más largo, y por qué el trabajo salió más o menos igual todas las veces.",
+        "referenceAnswer": "Levantarla en vertical: un empuje como para levantar 400 kilos durante un metro; el tablón de dos metros: 200 kilos durante dos metros; el tablón de cuatro metros: 100 kilos durante cuatro metros. La rampa más larga y suave pide el menor empuje, pero en la distancia más larga; fuerza por distancia da más o menos lo mismo cada vez, así que la rampa cambia fuerza por distancia y no ahorra trabajo.",
+        "items": [
+          "Levantar la caja fuerte en vertical hasta el camión",
+          "Subirla rodando por el tablón de dos metros",
+          "Subirla rodando por el tablón de cuatro metros",
+          "Un empuje como para levantar 100 kilos, mantenido durante cuatro metros",
+          "Un empuje como para levantar 400 kilos, durante un metro",
+          "Un empuje como para levantar 200 kilos, mantenido durante dos metros"
+        ]
+      },
+      "remedial": {
+        "propText": "Un papel guardado en la maletita:\nDel cuaderno de un capataz que construye un bloque de pisos en Garden City, 1951.\n\nLos ladrillos suben a la losa del primer piso, tres metros por encima del patio, en una carretilla de buenas ruedas: sesenta kilos por carga. Hemos probado tres maneras. El chico nuevo me suplicó la rampa corta y empinada, porque «cuanto más empinada, más rápido, así que será más fácil». Le dejé probar las tres y anoté con cuánta fuerza había que tirar en cada una.",
+        "question": "Empareje cada manera con el tirón que pedía y explique si el chico acierta al decir que la rampa más empinada es más fácil.",
+        "referenceAnswer": "En vertical, con la cuerda: 60 kilos durante tres metros; la rampa de seis metros: 30 kilos durante seis metros; la rampa de doce metros: 15 kilos durante doce metros. El chico se equivoca: la rampa más empinada pide un tirón mayor en una distancia más corta; la más larga y suave, un tirón menor en una distancia más larga; y el trabajo de subir los ladrillos es más o menos el mismo de cualquier manera.",
+        "items": [
+          "Izar la carretilla en vertical con una cuerda",
+          "Subirla tirando por la rampa de seis metros",
+          "Subirla tirando por la rampa de doce metros",
+          "Un tirón como para levantar 15 kilos, mantenido durante doce metros",
+          "Un tirón como para levantar 60 kilos, durante tres metros",
+          "Un tirón como para levantar 30 kilos, mantenido durante seis metros"
+        ]
+      }
+    },
+    {
+      "slotId": "slot4",
+      "ideaId": "work-in-work-out",
+      "original": {
+        "propText": "Un papel dejado bajo el teléfono:\nCarta de Wahba Iskandar, inventor de un aparejo de mano, al pachá. Octubre de 1949.\n\nExcelencia: mi aparejo hace lo que ninguna máquina ha hecho antes: da más trabajo del que recibe, de modo que un muchacho puede hacer la faena de un hombre fuerte y le sobra. Adjunto las cifras de mi propio ensayo en el patio, con mi sobrino por testigo. El muchacho tiró de la cuerda con fuerza constante, como para levantar diez kilos, y sacó cuatro metros de cuerda. En ese tiempo, el saco de treinta y seis kilos subió exactamente un metro. Solo pido doscientas libras por los derechos.",
+        "question": "Las propias cifras del inventor contradicen lo que afirma. Muestre dónde y diga qué hace en realidad su aparejo con el esfuerzo del muchacho.",
+        "referenceAnswer": "Afirma que el aparejo da más trabajo del que recibe, pero según sus cifras el tirón del muchacho, 10 kilos durante 4 metros, un trabajo de 40, subió 36 kilos 1 metro, un trabajo de solo 36. El aparejo solo cambia una fuerza pequeña en una distancia larga por una fuerza grande en una corta; el trabajo que sale es un poco menor que el que entra, y el resto se pierde por rozamiento.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Un papel dejado bajo el teléfono:\nCarta al director de un semanario científico de El Cairo, de un lector de Tanta. 1950.\n\nSeñor: su ingeniero escribe que ninguna máquina da más de lo que recibe. Yo le he demostrado que se equivoca con el torno del pozo de mi abuelo. Empujo la manivela con la fuerza de levantar diez kilos, y mi mano recorre seis metros dando vueltas mientras el cubo de cincuenta kilos sube un metro. ¡Cincuenta es cinco veces diez! Así que el torno da cinco veces lo que yo pongo, y su ingeniero debería venir a Tanta a verlo.",
+        "question": "¿En qué contradice el propio relato del lector lo que afirma, y qué ha olvidado contar?",
+        "referenceAnswer": "Dice que el torno da más de lo que él pone, pero solo cuenta las fuerzas: su empuje de 10 kilos recorre 6 metros, un trabajo de 60, mientras que el cubo de 50 kilos sube solo 1 metro, un trabajo de 50. El torno cambia una fuerza pequeña en una distancia larga por una fuerza grande en una corta, y da un poco menos de trabajo del que él pone; el resto se pierde por rozamiento.",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot5",
+      "ideaId": "screw",
+      "original": {
+        "propText": "Un papel doblado entre los libros:\nDel cuaderno de hagg Ibrahim, encuadernador junto a Al-Azhar, que reencuadernó el archivo del pachá. 1950.\n\nEn mi prensa, el tornillo de hierro se alza a través del travesaño, y su rosca sube dando vueltas en torno a él como la carretera que trepa al Mokattam. La barra que le atraviesa la cabeza es tan larga como mi brazo. Una vuelta completa de la barra lleva mi mano por un círculo de más de dos metros, y baja la plancha sobre los libros solo lo que separa dos filetes de la rosca, más o menos el ancho de un dedo. Mi aprendiz se apoya en la barra con una mano y aprieta los libros más de lo que yo podría subiéndome encima con todo mi peso. Me pregunta de dónde sale la fuerza, y si el hierro está vivo.",
+        "question": "El aprendiz quiere saber de dónde sale la fuerza de la prensa. Explique qué es en realidad la rosca del tornillo y qué paga su mano a cambio del apretón.",
+        "referenceAnswer": "La rosca es una rampa enrollada en el poste: en cada vuelta la mano recorre un camino largo por el círculo mientras la plancha baja solo el ancho de un filete, de modo que un pequeño empujón en una distancia larga se convierte en una gran presión en una corta. La fuerza no se crea; la paga con muchas vueltas, y una parte se pierde por el rozamiento de la rosca.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Un papel doblado entre los libros:\nDel cuaderno de un mecánico de un garaje de la calle Fouad, 1952.\n\nEl chófer del pachá estuvo mirando cómo mi chico levantaba la trasera del automóvil con el gato de tornillo. La mano del chico recorre un círculo de casi un metro en cada vuelta de la manivela, y el tornillo del gato sube un filete, menos de un centímetro. Gira y gira, y el coche sube con la suavidad con que sube la masa del pan. El chófer dice que tiene que haber un muelle escondido en el gato que añade fuerza, porque un chico no puede levantar un coche.",
+        "question": "El chófer cree que un muelle escondido añade fuerza. Explique cómo levanta en realidad el coche el gato, y qué paga el chico por ello.",
+        "referenceAnswer": "La rosca del tornillo es una rampa enrollada en un poste, y la manivela actúa como una rueda que hace girar un eje: la mano del chico recorre un camino largo en cada vuelta mientras el coche sube solo la altura de un filete, de modo que una fuerza pequeña en una distancia larga se convierte en una fuerza grande en una corta. No hay muelle que valga; lo paga con muchas vueltas, y el rozamiento se lleva una parte.",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot6",
+      "ideaId": "friction",
+      "original": {
+        "propText": "Un papel dejado bajo el teléfono:\nCarta del Dr. Halim Rizk, profesor de Egiptología, al pachá, que le había preguntado por la pintura de la tumba de Djehutihotep en Deir el-Bersha. 1948.\n\nMe pregunta usted por la gran estatua sobre su trineo, arrastrada por largas filas de hombres, con un hombre de pie en la parte delantera que vierte algo de una jarra en el suelo, ante los patines. Estoy con el profesor Newberry, que publicó la tumba: ese vertido es una ceremonia y nada más. El rozamiento es algo que ningún hombre puede reducir, y jamás un líquido hizo más fácil arrastrar una carga. Añadiré que la carretilla de mi propio almacén se había puesto tan dura que dos mozos apenas podían mover un cajón con ella, hasta que mi criado le puso aceite en los ejes; ahora la empuja un solo mozo con una mano. Pero hablábamos de estatuas.",
+        "question": "El Dr. Rizk se contradice. Muestre dónde y explique qué enseña su propia carretilla sobre el rozamiento y sobre cómo aliviar una carga.",
+        "referenceAnswer": "Dice que nada puede reducir el rozamiento, pero poner aceite en los ejes de la carretilla permitió que un solo mozo empujara lo que dos apenas podían mover. El rozamiento desperdicia parte del esfuerzo aportado, y lubricar las superficies que rozan reduce esa pérdida, así que el hombre que vierte ante el trineo quizá estaba facilitando el paso de los patines, y no solo celebrando una ceremonia.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Un papel dejado bajo el teléfono:\nNota del chófer del pachá al administrador. Invierno de 1949.\n\nEl montacargas ha empezado a gemir, y el pinche de cocina dice que se ha vuelto más pesado: necesita las dos manos y la espalda para una carga que en verano subía con una mano. La cabina pesa lo de siempre, y los platos también. Yo digo que lo dejen estar. La grasa nunca hizo más fácil mover una carga. Eso sí, cuando engrasé los ejes del automóvil del pachá el mes pasado, rodaba tan suelto que el chico pudo empujarlo él solo de un lado a otro del garaje.",
+        "question": "El chófer se contradice. ¿Dónde, qué habría que hacer por el pinche de cocina, y por qué?",
+        "referenceAnswer": "Dice que la grasa nunca hace más fácil mover una carga, pero engrasar los ejes del coche permitió que el chico lo empujara él solo. Las ruedas del montacargas se han puesto duras, así que una parte mayor del esfuerzo del chico se pierde por rozamiento y se convierte en calor; engrasar sus ejes reduce ese rozamiento y desperdicia menos esfuerzo, aunque la carga pese lo mismo.",
+        "items": []
+      }
+    }
+  ],
+  "npcLines": [
+    {
+      "npcId": "nawal",
+      "ideaId": "ramp",
+      "question": "Madame, ¿cómo se las arreglaba su padre con los escalones de su casa en sus últimos años?",
+      "answer": "No se las arreglaba, tesoro; abolió los escalones. Mandó arrancar los de la entrada de nuestra casa de Garden City y poner en su lugar un largo paseo en pendiente para su silla de ruedas. Tres veces más largo que los escalones, daba media vuelta al jardín. Los lacayos lo subían empujando como a un jedive, y ni uno resopló jamás. Mamá decía que había arruinado las rosas."
+    },
+    {
+      "npcId": "fouad",
+      "ideaId": "friction",
+      "question": "Doctor, ¿cómo arrastraban un coloso los antiguos egipcios?",
+      "answer": "Sobre un trineo, inspector, tirado por filas de hombres. La tumba de Djehutihotep, en Deir el-Bersha, lo muestra, y en la parte delantera hay un hombre que vierte algo de una jarra ante los patines. Algunos de mis colegas dicen que es una libación, un rito. Cuando se lo conté a los viejos capataces de Saqqara, se rieron y dijeron que cualquiera que haya arrastrado una piedra sabe por qué se moja el camino. Yo… no sé quién tiene razón. Perdóneme."
+    },
+    {
+      "npcId": "yassin",
+      "ideaId": "work-in-work-out",
+      "question": "Letrado, ¿puede un contrato ingenioso sacar algo de la nada?",
+      "answer": "¿Ha leído usted alguno que lo hiciera? Toda cláusula que da más a una parte lo saca de algún sitio: del tiempo, del riesgo, del bolsillo de otro. Los abogados nos parecemos bastante a las palanquetas, inspector: movemos grandes pesos, pero cobramos cada centímetro. ¿Se fiaría usted de un hombre que le prometiera lo contrario?"
+    }
+  ],
+  "createdAt": "2026-12-13T00:00:00+00:00"
+}

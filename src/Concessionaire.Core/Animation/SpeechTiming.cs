@@ -13,9 +13,15 @@ public static class SpeechTiming
     public const double MinSeconds = 1.0;
     public const double MaxSeconds = 24.0;
 
-    /// <summary>Syllables a second: Egyptian Arabic is spoken a little faster than English or French.</summary>
+    /// <summary>
+    /// Syllables a second. Egyptian Arabic and Russian are spoken a little faster than English or French, and Spanish,
+    /// with its light syllables, faster still; Chinese puts more into each syllable and says fewer.
+    /// </summary>
     public const double LatinRate = 4.6;
     public const double ArabicRate = 5.0;
+    public const double SpanishRate = 5.4;
+    public const double RussianRate = 5.0;
+    public const double ChineseRate = 4.2;
 
     /// <summary>How long the line is shown and acted: its natural length, at most <see cref="MaxSeconds"/>.</summary>
     public static double EstimateSeconds(string text, string locale) => Math.Min(NaturalSeconds(text, locale), MaxSeconds);
@@ -25,7 +31,14 @@ public static class SpeechTiming
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(locale);
-        var rate = locale.StartsWith("ar", StringComparison.Ordinal) ? ArabicRate : LatinRate;
+        var rate = locale.Split('_')[0] switch
+        {
+            "ar" => ArabicRate,
+            "es" => SpanishRate,
+            "ru" => RussianRate,
+            "zh" => ChineseRate,
+            _ => LatinRate,
+        };
         var syllables = VisemeTrack.Syllables(text, locale);
         var seconds = (syllables + VisemeTrack.PauseWeight(text, locale)) / rate;
         return Math.Max(seconds, MinSeconds);

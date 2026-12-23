@@ -8,7 +8,10 @@
           "terms": {
             "en_GB": ["fulcrum", "pivot", "turning point", "turns about", "turns on", "turns around", "balance point", "point of support", "=support point"],
             "ar_EG": ["ارتكاز", "نقطه الدوران", "محور الدوران", "بيلف حوالين", "بتلف حوالين", "=المحور", "=محور", "irtikaz", "ertekaz", "erteka2z", "irtika2z"],
-            "fr": ["point d'appui", "=appui", "pivot", "axe de rotation", "tourne autour"]
+            "fr": ["point d'appui", "=appui", "pivot", "axe de rotation", "tourne autour"],
+            "es": ["punto de apoyo", "fulcro", "=apoyo", "pivote", "=eje", "gira sobre", "gira en torno", "gira alrededor", "punto de giro", "punto fijo", "se apoya", "=apoya", "=apoyada", "=apoyaba", "pivot"],
+            "ru": ["опор", "=упор", "=ось", "=оси", "=осью", "шарнир", "вращается вокруг", "поворачивается вокруг", "крутится вокруг", "поворачивается на", "центр вращен", "точка вращен", "точки вращен", "точка равновес", "опира", "точка поворот", "точкой поворот", "точкой вращен", "центром вращен"],
+            "zh_CN": ["支点", "支撑点", "支承点", "转动点", "转轴", "轴心", "平衡点", "绕着它转", "绕着垫木转", "绕着支架转"]
           }
         },
         {
@@ -16,7 +19,10 @@
           "terms": {
             "en_GB": ["less force", "small force", "smaller force", "little force", "less effort", "less strength", "smaller push", "small push", "less push", "less pull", "lighter push", "less hard", "multipl", "magnif", "mechanical advantage", "small effort", "easier to lift", "force for distance", "trades force"],
             "ar_EG": ["قوه اقل", "قوه صغيره", "قوه اصغر", "مجهود اقل", "مجهود صغير", "زقه اصغر", "زقه صغيره", "شد اقل", "شده اقل", "=اخف", "الاخف", "بيضاعف القوه", "بتضاعف القوه", "يضاعف القوه", "القوه بالمسافه", "2owa a2al", "2owa so3'ayara", "2owa soghayara"],
-            "fr": ["moins de force", "petite force", "force plus petite", "moins d'effort", "multipli", "démultipli", "moindre force", "peu de force", "effort plus petit", "plus facile à soulever", "force contre de la distance"]
+            "fr": ["moins de force", "petite force", "force plus petite", "moins d'effort", "multipli", "démultipli", "moindre force", "peu de force", "effort plus petit", "plus facile à soulever", "force contre de la distance"],
+            "es": ["menos fuerza", "poca fuerza", "fuerza pequeña", "pequeña fuerza", "fuerza menor", "menor fuerza", "menos esfuerzo", "poco esfuerzo", "pequeño esfuerzo", "multiplic", "menos empuje", "tan poca fuerza", "más fácil de levantar", "fuerza por distancia", "ventaja mecánica", "apenas fuerza", "apenas esfuerzo", "casi sin fuerza", "casi sin esfuerzo", "más fácil levantar", "fuerza mínima"],
+            "ru": ["меньше сил", "меньше усил", "меньшая сил", "меньшей сил", "меньшую сил", "меньшее усил", "меньшим усил", "меньшего усил", "сил нужно меньше", "силы нужно меньше", "усилий нужно меньше", "малая сил", "малой сил", "малую сил", "малое усил", "малым усил", "малого усил", "мало сил", "мало усил", "небольшая сил", "небольшой сил", "небольшую сил", "небольшое усил", "небольшим усил", "небольшого усил", "слабое усил", "слабым усил", "слабее дав", "слабого толч", "маленькая сил", "маленькой сил", "маленькую сил", "маленькое усил", "маленьким усил", "легче поднять", "легче подним", "проще поднять", "выигр+сил", "выигрыш", "умножа", "усилива", "обменива+сил", "обменял+сил", "сил+на расстояние", "меньш+=сила", "меньш+=силы", "меньш+=силу", "меньш+=силой", "меньш+усили", "легко подн", "небольш+нажат", "слаб+нажат", "легк+нажат"],
+            "zh_CN": ["小的力", "较小的力", "更小的力", "很小的力", "小小的力", "最小的力", "小的推力", "小的拉力", "小力", "力更小", "力就更小", "力较小", "力很小", "力小", "力气更小", "力气小", "力更少", "力就少", "更少的力", "少用力", "少用些力", "省力", "省劲", "省了力", "不费力", "轻松", "放大", "距离换力", "距离换取力", "距离换来", "换取力", "换来力", "一点力", "一点点力", "一点劲", "较少的力", "更少力", "少费力", "用不了多大", "不用多大", "不需要多大", "不需要很大"]
           }
         },
         {
@@ -24,7 +30,10 @@
           "terms": {
             "en_GB": ["distance", "further", "farther", "long way", "longer way", "moves more", "travels more", "goes down more", "sinks more"],
             "ar_EG": ["مسافه", "ابعد", "طريق اطول", "طريق طويل", "بينزل اكتر", "بيمشي اكتر", "masafa", "ab3ad"],
-            "fr": ["distance", "plus loin", "plus de chemin", "chemin plus long", "parcour", "long chemin"]
+            "fr": ["distance", "plus loin", "plus de chemin", "chemin plus long", "parcour", "long chemin"],
+            "es": ["distancia", "recorr", "más lejos", "más camino", "mucho camino", "más recorrido", "largo recorrido", "baja mucho más", "bajar mucho más", "bajaba mucho más", "se mueve mucho más", "moverse mucho más", "baja más", "bajaba más", "bajar más", "bajó más", "bajó mucho más", "se mueve más", "moverse más", "se movió más", "se movió mucho más", "baja mucho", "bajar mucho", "bajaba mucho", "bajó mucho", "un palmo por cada dedo"],
+            "ru": ["расстояни", "=дальше", "больший путь", "больше путь", "длинный путь", "длиннее путь", "путь длиннее", "путь больше", "большой путь", "больший ход", "проигр", "опускается больше", "опускается ниже", "опускается намного", "опускается гораздо", "опускался гораздо", "опускался намного", "двигается больше", "движется больше", "проходит больше", "прошел больше", "пройти больше", "намного больше чем", "гораздо больше чем", "сильнее опуска", "больш+путь", "длинн+путь", "опустился больше", "опустился ниже", "опустился сильнее", "больше опустил"],
+            "zh_CN": ["距离", "更远", "远得多", "走得多", "移动得多", "移动得更多", "下降得多", "下降得更多", "下沉得多", "沉得更多", "行程", "更长的路", "路更长", "更多的路", "走得远", "走得更远", "移动更多", "一大截", "一大段", "老长"]
           }
         },
         {
@@ -33,7 +42,10 @@
           "terms": {
             "en_GB": ["block", "bar", "piano", "saad", "corner", "oak", "iron", "seesaw", "plank", "trestle", "fikri", "hamdi", "porter"],
             "ar_EG": ["القرمه", "قرمه", "القضيب", "البيانو", "سعد", "الركن", "بلوط", "حديد", "المرجيحه", "اللوح", "الحماله", "فكري", "حمدي"],
-            "fr": ["billot", "barre", "piano", "saad", "=coin", "chêne", "=fer", "bascule", "planche", "tréteau", "fikri", "hamdi"]
+            "fr": ["billot", "barre", "piano", "saad", "=coin", "chêne", "=fer", "bascule", "planche", "tréteau", "fikri", "hamdi"],
+            "es": ["=taco", "=barra", "piano", "=saad", "esquina", "=roble", "hierro", "balancín", "tablón", "caballete", "fikri", "hamdi", "conserje"],
+            "ru": ["чурбак", "=лом", "=лома", "=ломом", "=ломе", "пианино", "саад", "=угол", "=угла", "=углом", "дуб", "желез", "качел", "доск", "козл", "фикри", "хамди", "грузчик", "сторож", "=рояль", "=рояля"],
+            "zh_CN": ["垫木", "橡木", "木块", "铁棍", "钢琴", "琴角", "萨阿德", "跷跷板", "木板", "支架", "菲克里", "哈姆迪", "搬运工"]
           }
         }
       ],
@@ -43,7 +55,10 @@
           "terms": {
             "en_GB": ["creates force", "creates work", "creates extra", "creates energy", "makes extra force", "makes extra work", "extra work", "extra force", "more work out", "made him stronger", "makes him stronger", "became stronger", "become stronger", "grew stronger", "free work", "out of nothing", "from nothing", "something for nothing", "adds strength"],
             "ar_EG": ["بيعمل قوه", "بتعمل قوه", "بيعمل شغل", "بتعمل شغل", "شغل زياده", "قوه زياده", "من العدم", "بقى اقوى", "بقي اقوى", "صار اقوى", "ببلاش", "sho3'l zyada", "shoghl zeyada"],
-            "fr": ["crée de la force", "crée du travail", "crée de l'énergie", "créer de la force", "créer du travail", "travail en plus", "travail de plus", "force en plus", "devenu plus fort", "à partir de rien", "gratuit"]
+            "fr": ["crée de la force", "crée du travail", "crée de l'énergie", "créer de la force", "créer du travail", "travail en plus", "travail de plus", "force en plus", "devenu plus fort", "à partir de rien", "gratuit"],
+            "es": ["crea fuerza", "crea trabajo", "crea energía", "crea más fuerza", "genera fuerza", "genera energía", "genera trabajo", "añade fuerza", "produce fuerza", "=da fuerza extra", "=da trabajo extra", "le dio más fuerza", "se volvió más fuerte", "se hizo más fuerte", "se ha vuelto más fuerte", "se ha hecho más fuerte", "lo hizo más fuerte", "lo hace más fuerte", "fuerza gratis", "trabajo gratis", "energía gratis", "fuerza sale de la nada", "fuerza salió de la nada", "saca fuerza de la nada", "sacó fuerza de la nada", "fuerza salida de la nada"],
+            "ru": ["создает сил", "создает работ", "создает энерг", "создает лишн", "создает дополн", "создал сил", "лишнюю силу", "лишнюю работу", "лишняя сила", "дополнительную сил", "дополнительная сил", "дополнительную работ", "дополнительная работ", "стал сильнее", "становится сильнее", "сделал его сильнее", "сделали его сильнее", "делает сильнее", "делает его сильнее", "из ничего", "из ниоткуда", "бесплатн", "=даром", "прибавляет сил", "прибавил сил", "прибавило сил", "добавляет сил", "добавил сил"],
+            "zh_CN": ["凭空产生", "凭空变出", "凭空多出", "凭空创造", "凭空增加", "无中生有", "创造了力", "创造力量", "创造了功", "产生额外", "产生了额外", "额外的力", "额外的功", "多出来的力", "多出来的功", "变强了", "变得更强", "变得更有力", "力气变大了", "力气真的变大", "白得的力", "白得了力"]
           }
         },
         {
@@ -51,7 +66,10 @@
           "terms": {
             "en_GB": ["less work", "reduces the work", "reduce the work", "reduces work", "saves work", "save work", "saving work", "saves the work", "less energy"],
             "ar_EG": ["شغل اقل", "بتقلل الشغل", "بيقلل الشغل", "يقلل الشغل", "بيوفر شغل", "بيوفر الشغل", "بتوفر شغل", "بتوفر الشغل", "يوفر شغل", "sho3'l a2al", "shoghl a2al"],
-            "fr": ["moins de travail", "réduit le travail", "réduire le travail", "économise du travail", "économise le travail", "épargne du travail", "épargne le travail"]
+            "fr": ["moins de travail", "réduit le travail", "réduire le travail", "économise du travail", "économise le travail", "épargne du travail", "épargne le travail"],
+            "es": ["menos trabajo", "reduce el trabajo", "redujo el trabajo", "se ahorra el trabajo", "menos energía", "la rampa ahorra trabajo", "una palanca ahorra trabajo", "la palanca ahorra trabajo", "la barra ahorra trabajo", "las poleas ahorran trabajo", "el polipasto ahorra trabajo", "el tablón largo ahorra trabajo", "así ahorra trabajo", "se ahorra trabajo"],
+            "ru": ["меньше работы", "работы меньше", "уменьшает работу", "уменьшает необходимую работ", "уменьшить работу", "сокращает работу", "снижает работу", "экономит работу", "экономит работы", "сэкономить работу", "экономия работы", "выигрыш в работе", "выигрывает в работе", "выигрываем в работе", "меньше энергии", "экономит энерги"],
+            "zh_CN": ["省功", "减少了功", "减少功", "减少做功", "减少所需的功", "减少需要的功", "省了功", "能省功", "可以省功", "就省功", "更省功", "节省了功", "节省功", "做的功更少", "做的功就更少", "做的功少了", "做功更少", "功变少", "功就少", "功减少", "更少的功"]
           }
         },
         {
@@ -59,7 +77,10 @@
           "terms": {
             "en_GB": ["same distance", "equal distance", "move the same", "moves the same", "as far as the load", "as far as the corner"],
             "ar_EG": ["نفس المسافه", "المسافه نفسها", "قد بعض"],
-            "fr": ["même distance", "distance égale", "autant que la charge"]
+            "fr": ["même distance", "distance égale", "autant que la charge"],
+            "es": ["misma distancia", "igual distancia", "una distancia igual", "distancias iguales", "distancia es igual", "recorren lo mismo", "se mueven lo mismo", "se mueven igual", "lo mismo que la carga", "lo mismo que la esquina", "tanto como la carga", "tanto como la esquina"],
+            "ru": ["одинаковое расстояние", "одинаковые расстояния", "то же расстояние", "то же самое расстояние", "равное расстояние", "равные расстояния", "одинаковый путь", "двигаются одинаково", "движутся одинаково", "на столько же на сколько", "на столько же сколько"],
+            "zh_CN": ["两端移动的距离一样", "两端移动的距离相同", "两端移动的距离相等", "两头移动的距离一样", "两头移动的距离相同", "两端走的距离一样", "两头走的距离一样", "两端移动距离相同", "两头移动距离一样", "移动得一样远", "移动一样远", "走得一样远", "移动得一样多"]
           }
         }
       ],
@@ -67,34 +88,52 @@
         "correct": {
           "en_GB": "A small push far out, a long swing, a heavy load lifted a little: the lever trades force for distance. A new piece of evidence joins your board.",
           "ar_EG": "زقة صغيرة بعيد، ومرجحة طويلة، وحمل تقيل يطلع حبة: العتلة بتبدّل القوة بالمسافة. ودليل جديد اتضاف للوحة الأدلة.",
-          "fr": "Une petite poussée loin du point d'appui, une longue course, une lourde charge levée d'un peu : le levier échange de la force contre de la distance. Une nouvelle pièce rejoint votre tableau des indices."
+          "fr": "Une petite poussée loin du point d'appui, une longue course, une lourde charge levée d'un peu : le levier échange de la force contre de la distance. Une nouvelle pièce rejoint votre tableau des indices.",
+          "es": "Un pequeño empujón lejos del punto de apoyo, un largo recorrido, una carga pesada que sube un poco: la palanca cambia fuerza por distancia. Una nueva prueba se suma a su tablero.",
+          "ru": "Лёгкий нажим на дальнем конце, длинный мах, и тяжёлый груз чуть приподнят: рычаг обменивает силу на расстояние. На вашей доске появляется новая улика.",
+          "zh_CN": "远远地轻轻一压，长长地沉下一截，沉重的东西就抬高一点点：杠杆用距离换取力。又一件新证据钉上了你的证据板。"
         },
         "partial": {
           "en_GB": "You have part of it. Something about where the bar turns, or about what the pushing end pays, is still missing.",
           "ar_EG": "إنت مسكت حتّة منها. لسه ناقص حاجة عن المكان اللي القضيب بيلف عليه، أو عن الطرف اللي بيتزق بيدفع إيه.",
-          "fr": "Vous en tenez une partie. Il manque encore quelque chose sur l'endroit où la barre tourne, ou sur ce que paie le bout qu'on pousse."
+          "fr": "Vous en tenez une partie. Il manque encore quelque chose sur l'endroit où la barre tourne, ou sur ce que paie le bout qu'on pousse.",
+          "es": "Tiene una parte. Todavía falta algo sobre dónde gira la barra, o sobre lo que paga el extremo que se empuja.",
+          "ru": "Отчасти верно. Чего-то ещё не хватает: вокруг чего поворачивается лом или доска либо чем платит тот конец, на который давят.",
+          "zh_CN": "你说对了一部分。铁棍或木板绕着什么转，用力的那一头又付出了什么，还有一样没讲到。"
         },
         "misconception": {
           "en_GB": "Nobody on that page grew stronger, and nothing was made from nothing. Look at how far each end of the bar moved.",
           "ar_EG": "محدش في الورقة دي بقى أقوى، ومفيش حاجة اتعملت من العدم. بص كل طرف من القضيب مشي قد إيه.",
-          "fr": "Personne sur cette page n'est devenu plus fort, et rien n'a été créé de rien. Regardez de combien chaque bout de la barre a bougé."
+          "fr": "Personne sur cette page n'est devenu plus fort, et rien n'a été créé de rien. Regardez de combien chaque bout de la barre a bougé.",
+          "es": "En esa página nadie se volvió más fuerte, y nada salió de la nada. Fíjese en cuánto se movió cada extremo de la barra.",
+          "ru": "Никто в этой бумаге не стал сильнее, и ничто не взялось из ничего. Посмотрите, насколько сдвинулся каждый конец.",
+          "zh_CN": "那页纸上没有谁的力气变大，也没有什么是凭空得来的。看看两头各移动了多远。"
         }
       },
       "hints": [
         {
           "en_GB": "Find the one point that does not move while the bar turns.",
           "ar_EG": "دوّر على النقطة الوحيدة اللي ما بتتحركش والقضيب بيلف.",
-          "fr": "Cherchez le seul point qui ne bouge pas quand la barre tourne."
+          "fr": "Cherchez le seul point qui ne bouge pas quand la barre tourne.",
+          "es": "Busque el único punto que no se mueve mientras gira la barra.",
+          "ru": "Найдите ту единственную точку, которая не движется, пока всё остальное поворачивается.",
+          "zh_CN": "找一找，转动的时候，哪一个点是不动的。"
         },
         {
           "en_GB": "Compare how far the end that is pushed moves with how far the load rises. Why does the boy at the far end need so little strength?",
           "ar_EG": "قارن الطرف اللي بيتزق بيمشي قد إيه بالحمل بيطلع قد إيه. ليه الولد اللي في الطرف البعيد محتاج قوة قليلة كده؟",
-          "fr": "Comparez la course du bout qu'on pousse à la montée de la charge. Pourquoi le garçon au bout le plus loin a-t-il besoin de si peu de force ?"
+          "fr": "Comparez la course du bout qu'on pousse à la montée de la charge. Pourquoi le garçon au bout le plus loin a-t-il besoin de si peu de force ?",
+          "es": "Compare cuánto se mueve el extremo que se empuja con cuánto sube la carga. ¿Por qué el chico del extremo más alejado necesita tan poca fuerza?",
+          "ru": "Сравните, насколько сдвигается тот конец, на который давят, и насколько поднимается груз. Почему мальчику на дальнем конце нужно так мало силы?",
+          "zh_CN": "比一比：用力的那一头移动了多远，重物又升高了多少。为什么远端的孩子只需要那么一点力气？"
         },
         {
           "en_GB": "A lever turns about its fulcrum. Push far from it and a small force lifts a heavy load near it, but your end travels much further than the load rises: force is traded for distance, and no work is made. Now say it about this page, in your own words.",
           "ar_EG": "العتلة بتلف حوالين نقطة الارتكاز. لو زقّيت بعيد عنها، قوة صغيرة ترفع حمل تقيل قريب منها، بس طرفك بيمشي مسافة أكبر بكتير من اللي الحمل بيطلعها: القوة بتتبدّل بالمسافة، ومفيش شغل بيتعمل من عندها. قولها بقى عن الورقة دي بكلامك.",
-          "fr": "Un levier tourne autour de son point d'appui. Poussez loin de lui et une petite force lève une lourde charge placée près de lui, mais votre bout parcourt bien plus de chemin que la charge ne monte : la force s'échange contre la distance, et aucun travail n'est créé. Dites-le maintenant pour cette page, avec vos mots."
+          "fr": "Un levier tourne autour de son point d'appui. Poussez loin de lui et une petite force lève une lourde charge placée près de lui, mais votre bout parcourt bien plus de chemin que la charge ne monte : la force s'échange contre la distance, et aucun travail n'est créé. Dites-le maintenant pour cette page, avec vos mots.",
+          "es": "Una palanca gira sobre su punto de apoyo. Si se empuja lejos de él, una fuerza pequeña levanta una carga pesada que esté cerca, pero ese extremo recorre mucho más camino del que sube la carga: se cambia fuerza por distancia, y no se crea trabajo. Dígalo ahora sobre esta página, con sus propias palabras.",
+          "ru": "Рычаг поворачивается вокруг точки опоры. Давите далеко от неё — и малая сила поднимет тяжёлый груз рядом с ней, но ваш конец пройдёт гораздо больший путь, чем груз: сила обменивается на расстояние, а работы не прибавляется. Теперь скажите это об этой бумаге своими словами.",
+          "zh_CN": "杠杆绕着支点转动。在离支点远的地方用力，很小的力就能抬起靠近支点的重物，但你那一头走的路，要比重物升起的长得多：这是用距离换取力，并没有多出功来。现在结合这页纸，用你自己的话说一遍。"
         }
       ]
     },
@@ -106,7 +145,10 @@
           "terms": {
             "en_GB": ["direction", "whole weight", "full weight", "all the weight", "entire weight", "same force", "same pull", "turns the pull", "redirect", "doesn't reduce", "does not reduce", "no easier", "no lighter", "pull down instead"],
             "ar_EG": ["اتجاه", "الوزن كله", "وزنه كله", "وزن الصندوق كله", "وزن القفص كله", "كل الوزن", "نفس القوه", "نفس الشد", "بتقلب الشد", "بيقلب الشد", "ما بتقللش", "itigah", "etegah", "el wazn kollo"],
-            "fr": ["direction", "tout le poids", "poids entier", "même force", "même traction", "renvoie", "renvoyer", "ne réduit pas", "pas moins lourd"]
+            "fr": ["direction", "tout le poids", "poids entier", "même force", "même traction", "renvoie", "renvoyer", "ne réduit pas", "pas moins lourd"],
+            "es": ["dirección", "cambia el sentido", "todo el peso", "peso entero", "peso completo", "peso total", "la misma fuerza", "el mismo esfuerzo", "el mismo tirón", "no reduce", "no aligera", "no alivia", "no quita peso", "no hace más ligera", "igual de pesad", "tirar hacia abajo", "tira hacia abajo", "hacia dónde", "el sentido del", "pesa lo mismo", "pesa igual", "cuesta lo mismo", "misma fuerza"],
+            "ru": ["направлени", "=весь вес", "полный вес", "всего веса", "полного веса", "всем весом", "вся тяжесть", "всю тяжесть", "ту же силу", "той же силой", "та же сила", "то же усилие", "с тем же усилием", "так же тяжел", "не облегча", "не легче", "не уменьша", "не дает выигр", "не убавля", "тянуть вниз", "тянет вниз", "вниз а не вверх", "вниз вместо", "сила та же", "вес тот же", "силу не меняет", "силы не меняет", "сила не меняется", "не помогает"],
+            "zh_CN": ["方向", "全部重量", "全部的重量", "整个重量", "全重", "所有重量", "往下拉", "向下拉", "不省力", "没省力", "没有省力", "并不省力", "一点也不轻", "没有变轻", "没变轻", "同样的力", "一样的力", "重量不变", "重量没变", "重量没有变", "没有减轻", "没减轻", "一样重", "往下拽"]
           }
         },
         {
@@ -114,7 +156,10 @@
           "terms": {
             "en_GB": ["share", "divid", "split", "quarter", "fraction", "less force", "less pull", "lighter pull", "pulls less", "less hard", "each length", "each rope", "each strand", "mechanical advantage"],
             "ar_EG": ["يقسم", "تقسم", "بيتقسم", "=ربع", "الربع", "شد اقل", "شده اقل", "قوه اقل", "=اخف", "الاخف", "كل طول", "كل حبل", "=rob3", "2asem", "2assem"],
-            "fr": ["partag", "divis", "quart", "quatre fois moins", "moins fort", "moins de force", "fraction", "chaque brin"]
+            "fr": ["partag", "divis", "quart", "quatre fois moins", "moins fort", "moins de force", "fraction", "chaque brin"],
+            "es": ["repart", "compart", "divid", "cuarta parte", "un cuarto", "cuatro veces menos", "menos fuerza", "menos esfuerzo", "menos peso", "fracción", "cada tramo", "cada cuerda", "entre cuatro", "la cuarta", "una parte del peso", "una parte de la carga", "un trozo del peso"],
+            "ru": ["=делят", "=делит", "=делится", "поделен", "разделя", "разделен", "распредел", "вчетверо слабее", "вчетверо легче", "вчетверо мен", "в четыре раза мен", "в четыре раза легч", "в четыре раза слаб", "в 4 раза мен", "в 4 раза легч", "в 4 раза слаб", "меньше сил", "меньше усил", "меньшее усил", "силы меньше", "слабее", "часть веса", "часть груза", "доля веса", "долю веса", "на каждую ветв", "каждая ветв", "каждая верев", "каждый отрезок", "выигр+сил", "выигрыш", "меньш+=сила", "меньш+=силы", "меньш+=силу", "меньш+=силой", "меньш+усили", "=четверть", "=четверти", "=четвертью", "четвертая часть", "четвертую часть", "четвертой част", "вес+на четыр", "груз+на четыр"],
+            "zh_CN": ["分担", "分摊", "平分", "均分", "分给", "分散", "四分之一", "更小的力", "较小的力", "力更小", "力就更小", "力小", "更省力", "每段绳子都", "每一段绳子都"]
           }
         },
         {
@@ -122,7 +167,10 @@
           "terms": {
             "en_GB": ["more rope", "much rope", "times the rope", "times as much", "longer rope", "haul more", "pull more rope", "further", "farther", "more distance", "longer distance", "metres of rope"],
             "ar_EG": ["حبل اكتر", "اضعاف الحبل", "حبل اطول", "يسحب اكتر", "بيسحب اكتر", "مسافه اكبر", "مسافه اطول", "ابعد", "habl aktar", "7abl aktar"],
-            "fr": ["plus de corde", "fois plus de corde", "corde plus longue", "haler plus", "plus loin", "plus de distance", "plus de chemin"]
+            "fr": ["plus de corde", "fois plus de corde", "corde plus longue", "haler plus", "plus loin", "plus de distance", "plus de chemin"],
+            "es": ["más cuerda", "mucha cuerda", "tanta cuerda", "cuatro veces más", "cuatro veces la cuerda", "cuerda más larga", "más metros", "metros de cuerda", "cuatro metros", "más distancia", "más recorrido", "tirar de más", "cuatro veces tanta", "muchos metros", "montón de metros", "montón de cuerda", "el cuádruple"],
+            "ru": ["больше верев", "больше канат", "больше трос", "верев+больше", "верев+длиннее", "длиннее верев", "лишн+верев", "много верев", "четыре метра", "четырех метров", "4 метра", "четыре раза больше", "4 раза больше", "вчетверо больше", "вчетверо длин", "=дальше", "расстояни", "проигр", "дольше тян", "тянуть дольше", "больше метров", "=дольше", "больше тянуть", "больше выбира"],
+            "zh_CN": ["更多的绳", "更多绳", "更长的绳", "更长绳", "多拉绳", "四倍", "4倍", "四米绳", "四米的绳", "4米绳", "绳子更长", "绳子就更长", "绳子越长", "绳+更长", "绳+更多", "绳+长得多", "绳+多得多", "绳+四米", "绳+4米", "绳+多拉", "绳+拉得长", "绳+拉得多"]
           }
         },
         {
@@ -131,7 +179,10 @@
           "terms": {
             "en_GB": ["cage", "beam", "lift", "kitchen boy", "wheel", "crate", "mast", "bosun", "deck boy", "rail", "sabbagh"],
             "ar_EG": ["القفص", "الكمره", "المصعد", "صبي المطبخ", "عجله", "الصندوق", "الصاري", "الدرابزين", "صباغ", "صبي السطح"],
-            "fr": ["cabine", "poutre", "monte-charge", "garçon de cuisine", "roue", "caisse", "=mât", "mousse", "bastingage", "sabbagh"]
+            "fr": ["cabine", "poutre", "monte-charge", "garçon de cuisine", "roue", "caisse", "=mât", "mousse", "bastingage", "sabbagh"],
+            "es": ["cabina", "=viga", "montacargas", "pinche", "=rueda", "=ruedas", "=cajón", "mástil", "contramaestre", "grumete", "=borda", "sabbagh"],
+            "ru": ["клет", "балк", "подъемник", "поваренок", "поваренк", "колес", "ящик", "мачт", "боцман", "=юнга", "=юнге", "=юнгу", "=юнги", "поруч", "саббаг", "ветв", "оснаст"],
+            "zh_CN": ["吊厢", "横梁", "送菜升降机", "升降机", "厨房小厮", "小厮", "轮子", "货箱", "桅顶", "水手", "栏杆", "萨巴格"]
           }
         }
       ],
@@ -141,7 +192,10 @@
           "terms": {
             "en_GB": ["single pulley halves", "one pulley halves", "fixed pulley halves", "single wheel halves", "one wheel halves", "fixed wheel halves", "single block halves", "one block halves", "fixed block halves", "single pulley half", "single pulley cuts"],
             "ar_EG": ["البكره الواحده بتقسم", "بكره واحده بتقسم", "العجله الواحده بتقسم", "عجله واحده بتقسم", "البكره الثابته بتقسم", "بتقسم الوزن نصين", "بتقسم القوه نصين", "بتقسم الشد نصين", "bt2sem el wazn nossein"],
-            "fr": ["une seule poulie divise", "poulie simple divise", "poulie fixe divise", "une poulie divise", "une seule roue divise", "divise le poids par deux", "divise la force par deux"]
+            "fr": ["une seule poulie divise", "poulie simple divise", "poulie fixe divise", "une poulie divise", "une seule roue divise", "divise le poids par deux", "divise la force par deux"],
+            "es": ["una sola polea reduce el peso a la mitad", "una sola polea reduce la fuerza a la mitad", "una sola polea reduce a la mitad", "una sola polea divide", "una sola polea quita la mitad", "una polea reduce el peso a la mitad", "una polea reduce la fuerza a la mitad", "una polea divide", "polea fija reduce el peso", "polea fija reduce la fuerza", "polea fija divide", "polea sencilla reduce el peso", "polea sencilla reduce la fuerza", "polea sencilla divide", "polea simple reduce", "polea simple divide", "una sola rueda reduce", "una sola rueda divide", "rueda fija reduce", "rueda fija divide", "polea sola reduce", "polea sola divide"],
+            "ru": ["один блок уменьшает", "один блок вдвое", "один блок дает выигр", "один блок облегча", "один блок убавля", "один блок делит", "единственный блок уменьшает", "единственный блок убавля", "единственный блок вдвое", "одиночный блок уменьшает", "одиночный блок вдвое", "неподвижный блок уменьшает", "неподвижный блок вдвое", "неподвижный блок дает выигр", "неподвижный блок облегча", "одно колесо уменьшает", "одно колесо вдвое", "одно колесо облегча", "одно колесо делит", "неподвижное колесо уменьшает", "неподвижное колесо вдвое", "неподвижное колесо облегча", "блок на мачте уменьшает", "блок на мачте убавля", "блок на мачте вдвое"],
+            "zh_CN": ["一个滑轮减半", "一个滑轮能减半", "一个滑轮就能减半", "一个滑轮可以减半", "一个滑轮能减去一半", "一个滑轮能减少一半", "一个滑轮就能减少一半", "一个滑轮能减轻一半", "一个滑轮就能减轻一半", "一个滑轮能省一半", "一个滑轮就能省一半", "一个滑轮可以省一半", "一个滑轮省一半", "一个轮子减半", "一个轮子能减半", "一个轮子就能减半", "一个轮子可以减半", "一个轮子能减去一半", "一个轮子能减少一半", "一个轮子就能减少一半", "一个轮子能减轻一半", "一个轮子就能减轻一半", "一个轮子能省一半", "一个轮子就能省一半", "一个轮子可以省一半", "一个轮子省一半", "单个滑轮减半", "单个滑轮能减半", "单个滑轮就能减半", "单个滑轮可以减半", "单个滑轮能减去一半", "单个滑轮能减少一半", "单个滑轮就能减少一半", "单个滑轮能减轻一半", "单个滑轮就能减轻一半", "单个滑轮能省一半", "单个滑轮就能省一半", "单个滑轮可以省一半", "单个滑轮省一半", "单个轮子减半", "单个轮子能减半", "单个轮子就能减半", "单个轮子可以减半", "单个轮子能减去一半", "单个轮子能减少一半", "单个轮子就能减少一半", "单个轮子能减轻一半", "单个轮子就能减轻一半", "单个轮子能省一半", "单个轮子就能省一半", "单个轮子可以省一半", "单个轮子省一半", "单个定滑轮减半", "单个定滑轮能减半", "单个定滑轮就能减半", "单个定滑轮可以减半", "单个定滑轮能减去一半", "单个定滑轮能减少一半", "单个定滑轮就能减少一半", "单个定滑轮能减轻一半", "单个定滑轮就能减轻一半", "单个定滑轮能省一半", "单个定滑轮就能省一半", "单个定滑轮可以省一半", "单个定滑轮省一半", "一个定滑轮减半", "一个定滑轮能减半", "一个定滑轮就能减半", "一个定滑轮可以减半", "一个定滑轮能减去一半", "一个定滑轮能减少一半", "一个定滑轮就能减少一半", "一个定滑轮能减轻一半", "一个定滑轮就能减轻一半", "一个定滑轮能省一半", "一个定滑轮就能省一半", "一个定滑轮可以省一半", "一个定滑轮省一半"]
           }
         },
         {
@@ -149,7 +203,10 @@
           "terms": {
             "en_GB": ["less work", "reduces the work", "reduce the work", "reduces work", "saves work", "save work", "saving work", "saves the work", "less energy"],
             "ar_EG": ["شغل اقل", "بتقلل الشغل", "بيقلل الشغل", "يقلل الشغل", "بيوفر شغل", "بيوفر الشغل", "بتوفر شغل", "بتوفر الشغل", "يوفر شغل", "sho3'l a2al", "shoghl a2al"],
-            "fr": ["moins de travail", "réduit le travail", "réduire le travail", "économise du travail", "économise le travail", "épargne du travail", "épargne le travail"]
+            "fr": ["moins de travail", "réduit le travail", "réduire le travail", "économise du travail", "économise le travail", "épargne du travail", "épargne le travail"],
+            "es": ["menos trabajo", "reduce el trabajo", "reducen el trabajo", "menos energía", "la rampa ahorra trabajo", "una palanca ahorra trabajo", "la palanca ahorra trabajo", "la barra ahorra trabajo", "las poleas ahorran trabajo", "el polipasto ahorra trabajo", "el tablón largo ahorra trabajo", "así ahorra trabajo", "se ahorra trabajo"],
+            "ru": ["меньше работы", "работы меньше", "уменьшает работу", "уменьшает необходимую работ", "уменьшить работу", "сокращает работу", "снижает работу", "экономит работу", "экономит работы", "сэкономить работу", "экономия работы", "выигрыш в работе", "выигрывает в работе", "выигрываем в работе", "меньше энергии", "экономит энерги"],
+            "zh_CN": ["省功", "减少了功", "减少功", "减少做功", "减少所需的功", "减少需要的功", "省了功", "能省功", "可以省功", "就省功", "更省功", "节省了功", "节省功", "做的功更少", "做的功就更少", "做的功少了", "做功更少", "功变少", "功就少", "功减少", "更少的功"]
           }
         },
         {
@@ -157,7 +214,10 @@
           "terms": {
             "en_GB": ["less rope", "shorter rope", "less to haul", "fewer metres"],
             "ar_EG": ["حبل اقل", "حبل اقصر"],
-            "fr": ["moins de corde", "corde plus courte"]
+            "fr": ["moins de corde", "corde plus courte"],
+            "es": ["menos cuerda", "cuerda más corta", "menos metros"],
+            "ru": ["меньше верев", "веревки меньше", "веревка короче", "короче верев", "меньше канат", "меньше метров", "меньше тянуть"],
+            "zh_CN": ["更少的绳子", "更短的绳子", "绳子更短", "绳子就更短", "绳子越短", "绳子更少", "绳子就更少", "绳子越少", "少拉绳子", "少拉些绳子"]
           }
         }
       ],
@@ -165,34 +225,52 @@
         "correct": {
           "en_GB": "One wheel turns the pull; more lengths of rope share the load, and the rope pays for it. A new piece of evidence joins your board.",
           "ar_EG": "العجلة الواحدة بتقلب الشد؛ والأطوال الزيادة من الحبل بتقسم الحمل، والحبل هو اللي بيدفع التمن. ودليل جديد اتضاف للوحة الأدلة.",
-          "fr": "Une roue renvoie la traction ; plus de brins se partagent la charge, et la corde paie la différence. Une nouvelle pièce rejoint votre tableau des indices."
+          "fr": "Une roue renvoie la traction ; plus de brins se partagent la charge, et la corde paie la différence. Une nouvelle pièce rejoint votre tableau des indices.",
+          "es": "Una rueda desvía el tirón; más tramos de cuerda se reparten la carga, y la cuerda lo paga. Una nueva prueba se suma a su tablero.",
+          "ru": "Одно колесо поворачивает тягу; новые ветви делят груз, а расплачивается за это верёвка. На вашей доске появляется новая улика.",
+          "zh_CN": "一个轮子改变拉的方向；绳子段数多了，重量就分担开来，代价由绳子来付。又一件新证据钉上了你的证据板。"
         },
         "partial": {
           "en_GB": "You have some of the rigging right. Look again at what the single wheel does, and at what the lightest haul costs.",
           "ar_EG": "إنت ظبطت حتّة من الحبال. بص تاني العجلة الواحدة بتعمل إيه، وأخف شدة بتكلّف إيه.",
-          "fr": "Une partie du gréement est juste. Regardez encore ce que fait la roue seule, et ce que coûte la traction la plus légère."
+          "fr": "Une partie du gréement est juste. Regardez encore ce que fait la roue seule, et ce que coûte la traction la plus légère.",
+          "es": "Parte del montaje es correcta. Mire otra vez qué hace la rueda sola, y qué cuesta el tirón más ligero.",
+          "ru": "Часть оснастки вы поняли верно. Посмотрите ещё раз, что делает одно-единственное колесо и чего стоит самая лёгкая тяга.",
+          "zh_CN": "有几种穿绳法你说对了。再看看那单独一个轮子到底起什么作用，最轻的那种又要付出什么。"
         },
         "misconception": {
           "en_GB": "A wheel at the top alone does not lighten anything, and nothing is saved in the end. Count the lengths of rope that actually hold the load.",
           "ar_EG": "العجلة اللي فوق لوحدها ما بتخففش حاجة، وفي الآخر مفيش حاجة بتتوفّر. عِدّ أطوال الحبل اللي شايلة الحمل بجد.",
-          "fr": "Une roue seule en haut n'allège rien, et rien n'est économisé au bout du compte. Comptez les brins qui tiennent vraiment la charge."
+          "fr": "Une roue seule en haut n'allège rien, et rien n'est économisé au bout du compte. Comptez les brins qui tiennent vraiment la charge.",
+          "es": "Una rueda sola arriba no aligera nada, y al final no se ahorra nada. Cuente los tramos de cuerda que sostienen de verdad la carga.",
+          "ru": "Одно колесо наверху само ничего не облегчает, и в итоге ничто не экономится. Сосчитайте ветви верёвки, которые действительно держат груз.",
+          "zh_CN": "光在顶上装一个轮子，什么也不会变轻，到头来也没有省下什么。数一数，真正吊着重物的绳子有几段。"
         }
       },
       "hints": [
         {
           "en_GB": "For each rigging, count how many lengths of rope hold up the load itself.",
           "ar_EG": "في كل طريقة، عِدّ كام طول حبل شايلين الحمل نفسه.",
-          "fr": "Pour chaque gréement, comptez combien de brins tiennent la charge elle-même."
+          "fr": "Pour chaque gréement, comptez combien de brins tiennent la charge elle-même.",
+          "es": "En cada montaje, cuente cuántos tramos de cuerda sostienen la carga misma.",
+          "ru": "Для каждой оснастки сосчитайте, сколько ветвей верёвки держат сам груз.",
+          "zh_CN": "每一种穿绳法，都数一数吊着重物的绳子有几段。"
         },
         {
           "en_GB": "With one wheel fixed at the top, the boy pulls down instead of up; is the pull any lighter? And when four lengths hold the cage, how much rope comes through his hands for one floor?",
           "ar_EG": "بعجلة واحدة ثابتة فوق، الولد بيشد لتحت بدل لفوق؛ هل الشدة بقت أخف؟ ولما أربع أطوال يشيلوا القفص، كام حبل بيعدّي في إيده علشان دور واحد؟",
-          "fr": "Avec une roue fixée en haut, le garçon tire vers le bas au lieu du haut ; la traction est-elle plus légère ? Et quand quatre brins tiennent la cabine, combien de corde lui passe entre les mains pour un étage ?"
+          "fr": "Avec une roue fixée en haut, le garçon tire vers le bas au lieu du haut ; la traction est-elle plus légère ? Et quand quatre brins tiennent la cabine, combien de corde lui passe entre les mains pour un étage ?",
+          "es": "Con una rueda fija arriba, el chico tira hacia abajo en vez de hacia arriba; ¿pesa menos el tirón? Y cuando cuatro tramos sostienen la cabina, ¿cuánta cuerda le pasa por las manos para subir un piso?",
+          "ru": "С одним колесом, закреплённым наверху, мальчик тянет вниз, а не вверх; стало ли ему хоть немного легче? А когда клеть держат четыре ветви, сколько верёвки проходит через его руки за один этаж?",
+          "zh_CN": "顶上固定一个轮子，就从往上拉变成了往下拉；可拉起来轻了吗？再说，四段绳子吊着的时候，升高一层楼，要有多少绳子从手里经过？"
         },
         {
           "en_GB": "A single fixed pulley only changes the direction of the pull, so the whole weight is still pulled. Each length of rope holding the moving block shares the load, so four lengths need about a quarter of the pull, but four times as much rope must be hauled. Now order them and say why, in your own words.",
           "ar_EG": "البكرة الواحدة الثابتة بتغيّر اتجاه الشد بس، فالوزن كله لسه بيتشد. وكل طول حبل شايل البكرة المتحركة بيقسم الحمل، فأربع أطوال محتاجين تقريبًا ربع الشدة، بس لازم يتسحب أربع أضعاف الحبل. رتّبهم بقى وقول ليه، بكلامك.",
-          "fr": "Une seule poulie fixe ne change que la direction de la traction : on tire toujours tout le poids. Chaque brin qui tient la moufle mobile partage la charge, si bien que quatre brins demandent environ un quart de la traction, mais il faut haler quatre fois plus de corde. Rangez-les maintenant et dites pourquoi, avec vos mots."
+          "fr": "Une seule poulie fixe ne change que la direction de la traction : on tire toujours tout le poids. Chaque brin qui tient la moufle mobile partage la charge, si bien que quatre brins demandent environ un quart de la traction, mais il faut haler quatre fois plus de corde. Rangez-les maintenant et dites pourquoi, avec vos mots.",
+          "es": "Una sola polea fija solo cambia la dirección del tirón, así que se sigue tirando de todo el peso. Cada tramo de cuerda que sostiene la polea móvil soporta una parte de la carga, de modo que cuatro tramos piden una cuarta parte del tirón, más o menos, pero hay que recoger cuatro veces más cuerda. Ordénelos ahora y diga por qué, con sus propias palabras.",
+          "ru": "Один неподвижный блок меняет только направление тяги, так что тянуть приходится весь вес. Ветви верёвки, которые держат подвижный блок, делят груз, поэтому с четырьмя нужна примерно четверть усилия, но верёвки надо выбрать вчетверо больше. Теперь расставьте их по порядку и объясните почему, своими словами.",
+          "zh_CN": "单个定滑轮只改变拉力的方向，所以拉的仍是全部重量。吊着动滑轮的每段绳子都分担重量，所以四段绳子只需要大约四分之一的拉力，但要拉的绳子是四倍。现在排好次序，用你自己的话说明原因。"
         }
       ]
     },
@@ -204,7 +282,10 @@
           "terms": {
             "en_GB": ["smallest push", "smaller push", "small push", "smallest pull", "smaller pull", "small pull", "less force", "least force", "less push", "less pull", "less effort", "smaller force", "lighter push", "lighter pull", "less hard"],
             "ar_EG": ["اصغر زقه", "زقه اصغر", "زقه صغيره", "شده اصغر", "اصغر شده", "شده صغيره", "شده اقل", "قوه اقل", "قوه اصغر", "مجهود اقل", "=اخف", "الاخف", "as3'ar za2a", "2owa a2al"],
-            "fr": ["plus petite poussée", "poussée plus petite", "petite poussée", "traction plus petite", "plus petite traction", "petite traction", "moins de force", "moins fort", "moins d'effort", "poussée plus faible", "traction plus faible", "force plus petite"]
+            "fr": ["plus petite poussée", "poussée plus petite", "petite poussée", "traction plus petite", "plus petite traction", "petite traction", "moins de force", "moins fort", "moins d'effort", "poussée plus faible", "traction plus faible", "force plus petite"],
+            "es": ["menor empuje", "empuje menor", "menos empuje", "empuje más pequeño", "empuje más suave", "empuje más débil", "empuje pequeño", "menor tirón", "tirón menor", "tirón más pequeño", "tirón más suave", "menos fuerza", "menor fuerza", "fuerza menor", "fuerza más pequeña", "poca fuerza", "menos esfuerzo", "empujar menos", "empujaban menos", "se empuja menos", "menor el empuje", "con menos", "empuje es menor", "cuesta menos empujar"],
+            "ru": ["наименьш+усил", "наименьш+сил", "меньш+усил", "меньше+сил", "меньш+тяг", "меньшая сил", "меньшей сил", "меньшую сил", "небольш+усил", "малое усил", "малого усил", "малым усил", "малой сил", "слабее", "легче толк", "легче тян", "легче кат", "легче вкат", "толкать легче", "тянуть легче", "катить легче", "выигр+сил", "самое легкое усил", "меньш+=сила", "меньш+=силы", "меньш+=силу", "меньш+=силой", "меньш+усили"],
+            "zh_CN": ["小的力", "较小的力", "更小的力", "很小的力", "小小的力", "最小的力", "小的推力", "小的拉力", "小力", "力更小", "力就更小", "力较小", "力很小", "力小", "力气更小", "力气小", "力更少", "力就少", "更少的力", "少用力", "少用些力", "省力", "省劲", "省了力", "不费力", "轻松", "放大", "推力小", "推力更小", "推力越小", "推力最小", "推力就小", "推力较小", "拉力小", "拉力更小", "拉力越小", "拉力最小", "拉力就小", "拉力较小", "用力最小", "用力更小", "力最小", "力越小", "推起来更轻", "推起来轻", "一点力", "一点点力", "一点劲", "较少的力", "更少力", "少费力", "用不了多大", "不用多大", "不需要多大", "不需要很大"]
           }
         },
         {
@@ -212,7 +293,10 @@
           "terms": {
             "en_GB": ["longest distance", "longer distance", "greater distance", "more distance", "further", "farther", "longer way", "long way", "longer path", "over a longer", "more metres", "longer push", "push for longer"],
             "ar_EG": ["اطول مسافه", "مسافه اطول", "مسافه اكبر", "ابعد", "طريق اطول", "masafa atwal", "masafa akbar"],
-            "fr": ["plus longue distance", "distance plus longue", "plus grande distance", "plus loin", "plus de chemin", "chemin plus long"]
+            "fr": ["plus longue distance", "distance plus longue", "plus grande distance", "plus loin", "plus de chemin", "chemin plus long"],
+            "es": ["mayor distancia", "distancia mayor", "distancia más larga", "distancia larga", "más distancia", "larga distancia", "más camino", "camino más largo", "más metros", "más lejos", "más recorrido", "recorrido más largo", "trayecto más largo", "más trecho", "más rato", "durante más", "caminar más", "andar más", "se camina más", "se anda más"],
+            "ru": ["больш+расстояни", "длинн+расстояни", "длинн+путь", "длинн+пути", "больш+путь", "более длинн", "путь длиннее", "долг+путь", "=дальше", "=дольше", "больше метров", "проигр", "длиннее дорог", "дорога длиннее", "длинную дорог"],
+            "zh_CN": ["更长的距离", "较长的距离", "最长的距离", "长距离", "距离更长", "距离就更长", "距离越长", "距离也越长", "距离也更长", "距离最长", "距离较长", "距离长", "距离更远", "更远", "走得远", "走得越远", "更长的路", "路更长", "路也更长", "路越长", "路程更长", "路程越长", "路程长", "多走", "走得久", "走更多路"]
           }
         },
         {
@@ -220,7 +304,10 @@
           "terms": {
             "en_GB": ["same work", "work+same", "work+equal", "saves no work", "no work saved", "save no work", "force times distance", "force by distance", "force multiplied by distance", "doesn't save work", "does not save work"],
             "ar_EG": ["هي هي", "هو هو", "نفس الشغل", "الشغل+نفسه", "الشغل+هو هو", "ما بيوفرش شغل", "ما بيوفرش الشغل", "مش بيوفر شغل", "القوه في المسافه", "nafs el sho3'l", "nafs el shoghl"],
-            "fr": ["même travail", "la même", "le même", "aucun travail", "force fois distance", "force multipliée par la distance", "n'épargne pas de travail", "ne fait pas économiser"]
+            "fr": ["même travail", "la même", "le même", "aucun travail", "force fois distance", "force multipliée par la distance", "n'épargne pas de travail", "ne fait pas économiser"],
+            "es": ["mismo trabajo", "trabajo+mismo", "trabajo+=igual", "trabajo+no cambia", "no ahorra trabajo", "no ahorra ningún trabajo", "no se ahorra trabajo", "ningún trabajo", "fuerza por distancia", "fuerza por la distancia", "fuerza multiplicada", "empuje por distancia", "empuje por la distancia", "multiplic+mismo", "multiplic+igual", "multiplic+=400", "multiplic+=180", "=trabajo+siempre"],
+            "ru": ["работ+одинаков", "работ+одна и та же", "работ+та же", "ту же работу", "той же работ", "работ+равн", "работ+не меня", "работ+не измен", "работ+столько же", "работ+не эконом", "работ+не меньше", "не выигр+работ", "нет выигр+работ", "сила на расстояние", "силу на расстояние", "силы на расстояние", "усилие на расстояние", "усилия на расстояние", "сила умноженная на расстояние", "сила умножить на", "умножить силу", "умножить усилие", "произведение"],
+            "zh_CN": ["功+一样", "功+相同", "功+相等", "功+差不多", "功+不变", "功+同样多", "不省功", "没省功", "没有省功", "省不了功", "力乘距离", "力乘以距离", "力和距离的乘积", "力与距离的乘积", "乘积", "都是400", "都是四百", "都等于400", "都等于四百", "都是180", "都是一百八", "都等于180", "都等于一百八"]
           }
         },
         {
@@ -229,7 +316,10 @@
           "terms": {
             "en_GB": ["safe", "lorry", "plank", "roller", "carter", "trolley", "brick", "rope", "kilo"],
             "ar_EG": ["الخزنه", "اللوري", "اللوح", "درافيل", "العربجي", "عربيه", "الطوب", "الحبل", "كيلو"],
-            "fr": ["coffre", "camion", "planche", "rouleau", "charretier", "chariot", "brique", "corde", "kilo"]
+            "fr": ["coffre", "camion", "planche", "rouleau", "charretier", "chariot", "brique", "corde", "kilo"],
+            "es": ["caja fuerte", "camión", "tablón", "rodillo", "carretero", "carretilla", "ladrillo", "cuerda", "kilo"],
+            "ru": ["сейф", "грузовик", "доск", "катк", "возчик", "тележк", "кирпич", "верев", "килограмм", "=кг", "настил", "кузов", "метров", "мальчишк"],
+            "zh_CN": ["保险柜", "卡车", "木板", "滚杠", "搬运", "小推车", "砖", "绳子", "公斤"]
           }
         }
       ],
@@ -239,7 +329,10 @@
           "terms": {
             "en_GB": ["steeper is easier", "steeper one is easier", "steeper ramp is easier", "steep ramp is easier", "steeper plank is easier", "shorter plank is easier", "short plank is easier", "short ramp is easier", "shorter ramp is easier", "steep is easier", "steeper is better", "steeper needs less"],
             "ar_EG": ["الاوقف اسهل", "الواقف اسهل", "الاوقف احسن", "القصير اسهل", "القصير الواقف اسهل", "الاوقف محتاج قوه اقل", "el aw2af as-hal", "el aw2af as7al"],
-            "fr": ["plus raide est plus facile", "rampe raide est plus facile", "raide est plus facile", "raide, c'est plus facile", "courte est plus facile", "raide plus facile", "plus raide demande moins"]
+            "fr": ["plus raide est plus facile", "rampe raide est plus facile", "raide est plus facile", "raide, c'est plus facile", "courte est plus facile", "raide plus facile", "plus raide demande moins"],
+            "es": ["la rampa más empinada es más fácil", "la rampa más empinada es la más fácil", "la rampa más empinada es mejor", "la rampa más empinada cuesta menos", "la rampa más empinada necesita menos", "la rampa más empinada pide menos", "la más empinada es más fácil", "la más empinada es la más fácil", "la más empinada es mejor", "la más empinada cuesta menos", "la más empinada necesita menos", "la más empinada pide menos", "=una rampa más empinada es más fácil", "=una rampa más empinada es la más fácil", "=una rampa más empinada es mejor", "=una rampa más empinada cuesta menos", "=una rampa más empinada necesita menos", "=una rampa más empinada pide menos", "la rampa empinada es más fácil", "la rampa empinada es la más fácil", "la rampa empinada es mejor", "la rampa empinada cuesta menos", "la rampa empinada necesita menos", "la rampa empinada pide menos", "la rampa corta es más fácil", "la rampa corta es la más fácil", "la rampa corta es mejor", "la rampa corta cuesta menos", "la rampa corta necesita menos", "la rampa corta pide menos", "la más corta es más fácil", "la más corta es la más fácil", "la más corta es mejor", "la más corta cuesta menos", "la más corta necesita menos", "la más corta pide menos", "el tablón más corto es más fácil", "el más corto es más fácil", "el más corto cuesta menos", "cuanto más empinada más fácil", "cuanto más corta más fácil", "cuanto más corto más fácil"],
+            "ru": ["круче тем легче", "круче легче", "круче значит легче", "круче проще", "крутой легче", "крутая легче", "крутому легче", "крутому настилу легче", "крутому проще", "крутой настил легче", "крутой доске легче", "крутая доска легче", "короткой легче", "короткая легче", "короткой доске легче", "короткая доска легче", "короткому легче", "короткому настилу легче", "короткий настил легче", "крутой требует меньше", "крутой настил требует меньше"],
+            "zh_CN": ["越陡越省力", "越陡越轻松", "越陡越容易", "越陡越省劲", "陡坡更省力", "陡坡更轻松", "陡坡更容易", "陡坡更省劲", "陡坡最省力", "陡坡最轻松", "陡坡最容易", "陡坡最省劲", "陡的更省力", "陡的更轻松", "陡的更容易", "陡的更省劲", "更陡的坡更省力", "更陡的坡更轻松", "更陡的坡更容易", "更陡的坡更省劲", "陡的坡更省力", "陡的坡更轻松", "陡的坡更容易", "陡的坡更省劲", "短木板更省力", "短木板更轻松", "短木板更容易", "短木板更省劲", "短坡更省力", "短坡更轻松", "短坡更容易", "短坡更省劲", "短的木板更省力", "短的木板更轻松", "短的木板更容易", "短的木板更省劲"]
           }
         },
         {
@@ -247,7 +340,10 @@
           "terms": {
             "en_GB": ["less work", "reduces the work", "reduce the work", "reduces work", "saves work", "save work", "saving work", "saves the work", "less energy"],
             "ar_EG": ["شغل اقل", "بتقلل الشغل", "بيقلل الشغل", "يقلل الشغل", "بيوفر شغل", "بيوفر الشغل", "بتوفر شغل", "بتوفر الشغل", "يوفر شغل", "sho3'l a2al", "shoghl a2al"],
-            "fr": ["moins de travail", "réduit le travail", "réduire le travail", "économise du travail", "économise le travail", "épargne du travail", "épargne le travail"]
+            "fr": ["moins de travail", "réduit le travail", "réduire le travail", "économise du travail", "économise le travail", "épargne du travail", "épargne le travail"],
+            "es": ["menos trabajo", "reduce el trabajo", "redujo el trabajo", "menos energía", "la rampa ahorra trabajo", "una palanca ahorra trabajo", "la palanca ahorra trabajo", "la barra ahorra trabajo", "las poleas ahorran trabajo", "el polipasto ahorra trabajo", "el tablón largo ahorra trabajo", "así ahorra trabajo", "se ahorra trabajo"],
+            "ru": ["меньше работы", "работы меньше", "уменьшает работу", "уменьшает необходимую работ", "уменьшить работу", "сокращает работу", "снижает работу", "экономит работу", "экономит работы", "сэкономить работу", "экономия работы", "выигрыш в работе", "выигрывает в работе", "выигрываем в работе", "меньше энергии", "экономит энерги"],
+            "zh_CN": ["省功", "减少了功", "减少功", "减少做功", "减少所需的功", "减少需要的功", "省了功", "能省功", "可以省功", "就省功", "更省功", "节省了功", "节省功", "做的功更少", "做的功就更少", "做的功少了", "做功更少", "功变少", "功就少", "功减少", "更少的功"]
           }
         }
       ],
@@ -255,34 +351,52 @@
         "correct": {
           "en_GB": "A gentle slope asks for a small push and a long walk; a steep one for a big push and a short walk. The work is the same. A new piece of evidence joins your board.",
           "ar_EG": "المنحدر الهادي عايز زقة صغيرة ومشوار طويل؛ والواقف عايز زقة كبيرة ومشوار قصير. والشغل هو هو. ودليل جديد اتضاف للوحة الأدلة.",
-          "fr": "Une pente douce demande une petite poussée et une longue marche ; une pente raide, une grande poussée et une courte marche. Le travail est le même. Une nouvelle pièce rejoint votre tableau des indices."
+          "fr": "Une pente douce demande une petite poussée et une longue marche ; une pente raide, une grande poussée et une courte marche. Le travail est le même. Une nouvelle pièce rejoint votre tableau des indices.",
+          "es": "Una pendiente suave pide un empuje pequeño y una caminata larga; una empinada, un empuje grande y una caminata corta. El trabajo es el mismo. Una nueva prueba se suma a su tablero.",
+          "ru": "Пологий подъём просит лёгкого усилия и долгой дороги, крутой — большого усилия и короткой. Работа та же. На вашей доске появляется новая улика.",
+          "zh_CN": "缓坡要的是小小的推力和长长的路；陡坡要的是大大的推力和短短的路。功是一样的。又一件新证据钉上了你的证据板。"
         },
         "partial": {
           "en_GB": "Your pairs may be right, but something is missing from the why: the push, the distance, or what stays the same.",
           "ar_EG": "يمكن التوفيق بتاعك صح، بس لسه فيه حاجة ناقصة في الليه: الزقة، أو المسافة، أو الحاجة اللي بتفضل هي هي.",
-          "fr": "Vos paires sont peut-être justes, mais il manque quelque chose au pourquoi : la poussée, la distance, ou ce qui reste pareil."
+          "fr": "Vos paires sont peut-être justes, mais il manque quelque chose au pourquoi : la poussée, la distance, ou ce qui reste pareil.",
+          "es": "Puede que las parejas sean correctas, pero al porqué le falta algo: el empuje, la distancia, o lo que se mantiene igual.",
+          "ru": "Пары, возможно, верны, но в объяснении чего-то не хватает: усилия, расстояния или того, что остаётся неизменным.",
+          "zh_CN": "配对也许没错，但道理还缺一块：推力，距离，或者是那样始终不变的东西。"
         },
         "misconception": {
           "en_GB": "A steeper slope is not kinder to the men, and no plank saves them any work. Multiply each push by how far it was kept up.",
           "ar_EG": "المنحدر الأوقف مش أرحم بالرجالة، ومفيش لوح بيوفّر عليهم شغل. اضرب كل زقة في المسافة اللي استمرت فيها.",
-          "fr": "Une pente plus raide n'épargne pas les hommes, et aucune planche ne leur économise du travail. Multipliez chaque poussée par la distance sur laquelle elle a été tenue."
+          "fr": "Une pente plus raide n'épargne pas les hommes, et aucune planche ne leur économise du travail. Multipliez chaque poussée par la distance sur laquelle elle a été tenue.",
+          "es": "Una pendiente más empinada no es más amable con los hombres, y ningún tablón les ahorra trabajo. Multiplique cada empuje por la distancia en la que se mantuvo.",
+          "ru": "Крутой подъём людей не щадит, и никакая доска не избавит их от работы. Умножьте каждое усилие на расстояние, на котором его прилагали.",
+          "zh_CN": "坡陡了，对干活的人并不更客气，也没有哪块木板能替他们省下功。把每次的推力乘以推的距离看看。"
         }
       },
       "hints": [
         {
           "en_GB": "Every way ends at the same height. What changes from one way to the next?",
           "ar_EG": "كل الطرق بتوصل لنفس الارتفاع. إيه اللي بيتغيّر من طريقة للتانية؟",
-          "fr": "Toutes les façons finissent à la même hauteur. Qu'est-ce qui change de l'une à l'autre ?"
+          "fr": "Toutes les façons finissent à la même hauteur. Qu'est-ce qui change de l'une à l'autre ?",
+          "es": "Todas las maneras acaban a la misma altura. ¿Qué cambia de una a otra?",
+          "ru": "Все способы приводят на одну и ту же высоту. Что меняется от одного к другому?",
+          "zh_CN": "每种办法最后都到了同样的高度。从一种换到另一种，变的是什么？"
         },
         {
           "en_GB": "The longer the plank, the smaller the push, and the further it is kept up. Multiply each push by its distance: what do you notice?",
           "ar_EG": "كل ما اللوح يطول، الزقة تصغر، وتستمر مسافة أطول. اضرب كل زقة في مسافتها: لاحظت إيه؟",
-          "fr": "Plus la planche est longue, plus la poussée est petite, et plus elle est tenue longtemps. Multipliez chaque poussée par sa distance : que remarquez-vous ?"
+          "fr": "Plus la planche est longue, plus la poussée est petite, et plus elle est tenue longtemps. Multipliez chaque poussée par sa distance : que remarquez-vous ?",
+          "es": "Cuanto más largo es el tablón, menor es el empuje, y más lejos hay que mantenerlo. Multiplique cada empuje por su distancia: ¿qué observa?",
+          "ru": "Чем длиннее дорога, тем меньше усилие и тем дольше его прилагают. Умножьте каждое усилие на его расстояние: что вы замечаете?",
+          "zh_CN": "木板越长，推力越小，推的路也越长。把每次的推力乘以距离：你发现了什么？"
         },
         {
           "en_GB": "A ramp trades force for distance: a longer, gentler slope needs a smaller push over a longer way, a steeper one a bigger push over a shorter way, and force times distance comes to about the same, so no work is saved. Pair them and explain it in your own words.",
           "ar_EG": "المنحدر بيبدّل القوة بالمسافة: المنحدر الأطول والأهدى محتاج زقة أصغر على طريق أطول، والأوقف زقة أكبر على طريق أقصر، والقوة في المسافة بتطلع تقريبًا هي هي، فمفيش شغل بيتوفّر. وفّقهم واشرحها بكلامك.",
-          "fr": "Une rampe échange de la force contre de la distance : une pente plus longue et plus douce demande une poussée plus petite sur un chemin plus long, une plus raide une poussée plus grande sur un chemin plus court, et force fois distance revient à peu près au même, donc aucun travail n'est épargné. Associez-les et expliquez-le avec vos mots."
+          "fr": "Une rampe échange de la force contre de la distance : une pente plus longue et plus douce demande une poussée plus petite sur un chemin plus long, une plus raide une poussée plus grande sur un chemin plus court, et force fois distance revient à peu près au même, donc aucun travail n'est épargné. Associez-les et expliquez-le avec vos mots.",
+          "es": "Una rampa cambia fuerza por distancia: una pendiente más larga y suave pide un empuje menor en un camino más largo; una más empinada, un empuje mayor en un camino más corto; y fuerza por distancia da más o menos lo mismo, así que no se ahorra trabajo. Empareje las maneras y explíquelo con sus propias palabras.",
+          "ru": "Наклонная плоскость обменивает силу на расстояние: длинная и пологая требует меньшего усилия на более длинном пути, крутая — большего усилия на более коротком, а сила, умноженная на расстояние, выходит примерно одинаковой, так что работа не экономится. Составьте пары и объясните это своими словами.",
+          "zh_CN": "斜坡用距离换取力：长而缓的坡，推力小，路长；陡的坡，推力大，路短；而力乘以距离，结果都差不多，所以并不省功。先配对，再用你自己的话解释。"
         }
       ]
     },
@@ -294,7 +408,10 @@
           "terms": {
             "en_GB": ["small force", "smaller force", "large force", "bigger force", "big force", "force for distance", "force+distance", "trades", "trading", "=trade", "exchang", "long distance", "further", "farther"],
             "ar_EG": ["قوه صغيره", "قوه كبيره", "قوه اكبر", "قوه اقل", "القوه بالمسافه", "قوه+مسافه", "بيبدل", "بتبدل", "بيبادل", "ابعد", "2owa+masafa", "byebaddel"],
-            "fr": ["petite force", "grande force", "force plus grande", "moins de force", "force contre de la distance", "force+distance", "échang", "plus loin", "longue distance"]
+            "fr": ["petite force", "grande force", "force plus grande", "moins de force", "force contre de la distance", "force+distance", "échang", "plus loin", "longue distance"],
+            "es": ["fuerza pequeña", "pequeña fuerza", "poca fuerza", "menos fuerza", "fuerza grande", "gran fuerza", "fuerza mayor", "más fuerza", "fuerza por distancia", "fuerza+distancia", "cambia", "intercambi", "distancia larga", "larga distancia", "más distancia", "más camino", "mucho camino"],
+            "ru": ["малая сил", "малую сил", "малой сил", "малое усил", "небольш+сил", "небольш+усил", "маленьк+сил", "больш+сил", "больше силы", "меньш+сил", "обмен", "разменив", "выигр+сил", "выигрыш в силе", "сил+расстояни", "усили+расстояни", "силы на путь", "силу на путь", "длинн+путь", "длинн+пути", "больш+расстояни", "=дальше", "меньш+=сила", "меньш+=силы", "меньш+=силу", "меньш+=силой", "меньш+усили"],
+            "zh_CN": ["小的力", "大的力", "小力", "较小的力", "更小的力", "很小的力", "更大的力", "较大的力", "很大的力", "换取", "换来", "换成", "换到", "换力", "换距离", "交换", "长距离", "更长的距离", "较长的距离", "更远", "力+距离", "费距离"]
           }
         },
         {
@@ -302,7 +419,10 @@
           "terms": {
             "en_GB": ["a little less", "less work", "less than the work", "less than he puts", "less than it takes", "less than what", "work out is less", "never more", "no more work", "not more work", "cannot give more", "can't give more", "lost", "friction", "heat", "waste"],
             "ar_EG": ["اقل حبه", "شغل اقل", "اقل من اللي", "اقل من الداخل", "عمره ما يبقى اكتر", "ما يقدرش يطلع اكتر", "ضاع", "بيضيع", "احتكاك", "سخونيه", "a2al shwaya", "e7tekak"],
-            "fr": ["un peu moins", "moins de travail", "moins que", "jamais plus", "pas plus de travail", "ne peut pas rendre plus", "perd", "perte", "frottement", "chaleur", "gaspill"]
+            "fr": ["un peu moins", "moins de travail", "moins que", "jamais plus", "pas plus de travail", "ne peut pas rendre plus", "perd", "perte", "frottement", "chaleur", "gaspill"],
+            "es": ["un poco menos", "algo menos", "menos trabajo", "menos de lo que", "menos del que", "menor que el que", "nunca más", "no da más", "no puede dar más", "nunca da más", "no sale más", "no devuelve más", "se pierd", "se perdi", "se pierde", "perdido", "rozamiento", "fricción", "=roce", "calor", "desperdici", "=36+=40", "treinta y seis+cuarenta", "=50+=60", "cincuenta+sesenta"],
+            "ru": ["чуть меньше", "немного меньше", "чуточку меньше", "меньше работы", "работы меньше", "работа меньше", "меньше чем", "меньше затрачен", "меньше вложен", "не больше", "не может отдать больше", "не может дать больше", "не может выдать больше", "не отдает больше", "не дает больше", "теря", "потер", "трени", "тепл", "впустую", "всего 36", "только 36", "всего 50", "только 50"],
+            "zh_CN": ["少一点", "少一些", "略少", "稍少", "略小", "稍小", "更少的功", "少于输入", "小于输入", "少于投入", "小于投入", "比输入的少", "比输入的小", "比投入的少", "比投入的小", "不会多于", "不可能多于", "不会超过", "不可能超过", "不超过", "损失", "损耗", "耗掉", "耗去", "摩擦", "热", "浪费", "36+40", "三十六+四十", "50+60", "五十+六十", "比投入少", "比输入少", "反而少", "反而更少", "没有变多"]
           }
         },
         {
@@ -311,7 +431,10 @@
           "terms": {
             "en_GB": ["hoist", "sack", "boy", "nephew", "iskandar", "windlass", "bucket", "crank", "well", "tanta", "courtyard"],
             "ar_EG": ["الونش", "الشوال", "الصبي", "اسكندر", "الدولاب", "الجردل", "البير", "طنطا", "الحوش"],
-            "fr": ["palan", "=sac", "garçon", "neveu", "iskandar", "treuil", "seau", "manivelle", "puits", "tantah"]
+            "fr": ["palan", "=sac", "garçon", "neveu", "iskandar", "treuil", "seau", "manivelle", "puits", "tantah"],
+            "es": ["aparejo", "=saco", "muchacho", "sobrino", "iskandar", "=torno", "=cubo", "manivela", "=pozo", "patio"],
+            "ru": ["подъемник", "меш", "мальчик", "племянник", "искандар", "=ворот", "=ворота", "=воротом", "ведр", "рукоят", "колод", "=танта", "=танты", "=танте", "=двор", "=дворе", "верев", "изобретател", "читател"],
+            "zh_CN": ["起重器", "麻袋", "男孩", "侄子", "伊斯坎达尔", "辘轳", "水桶", "摇柄", "井", "坦塔", "院子"]
           }
         }
       ],
@@ -321,7 +444,10 @@
           "terms": {
             "en_GB": ["creates energy", "creates work", "create energy", "create work", "makes energy", "makes work", "gives out more", "gives more work", "more work out", "extra work", "free energy", "free work", "multiplies the work", "multiplies work", "out of nothing", "from nothing", "five times what"],
             "ar_EG": ["بيعمل طاقه", "بتعمل طاقه", "بيعمل شغل", "بتعمل شغل", "يعمل شغل", "من العدم", "بيطلع شغل اكتر", "بيطلع اكتر", "شغل زياده", "بيضاعف الشغل", "خمس اضعاف اللي", "sho3'l aktar", "shoghl aktar"],
-            "fr": ["crée de l'énergie", "crée du travail", "créer de l'énergie", "créer du travail", "rend plus de travail", "travail en plus", "énergie gratuite", "à partir de rien", "multiplie le travail", "rend plus qu", "cinq fois ce que"]
+            "fr": ["crée de l'énergie", "crée du travail", "créer de l'énergie", "créer du travail", "rend plus de travail", "travail en plus", "énergie gratuite", "à partir de rien", "multiplie le travail", "rend plus qu", "cinq fois ce que"],
+            "es": ["la máquina crea energía", "la máquina crea trabajo", "la máquina genera energía", "la máquina genera trabajo", "la máquina da más trabajo", "la máquina da más de lo que", "la máquina devuelve más", "la máquina multiplica el trabajo", "=una máquina crea energía", "=una máquina crea trabajo", "=una máquina genera energía", "=una máquina genera trabajo", "=una máquina da más trabajo", "=una máquina da más de lo que", "=una máquina devuelve más", "=una máquina multiplica el trabajo", "aparejo crea energía", "aparejo crea trabajo", "aparejo genera energía", "aparejo genera trabajo", "aparejo da más trabajo", "aparejo da más de lo que", "aparejo devuelve más", "aparejo multiplica el trabajo", "torno crea energía", "torno crea trabajo", "torno genera energía", "torno genera trabajo", "torno da más trabajo", "torno da más de lo que", "torno devuelve más", "torno multiplica el trabajo", "aparato crea energía", "aparato crea trabajo", "aparato genera energía", "aparato genera trabajo", "aparato da más trabajo", "aparato da más de lo que", "aparato devuelve más", "aparato multiplica el trabajo", "=una máquina puede crear", "la máquina puede crear", "sí crea energía", "sí crea trabajo", "se crea energía", "se crea trabajo", "trabajo gratis", "energía gratis", "=da cinco veces lo que", "sacar trabajo de la nada", "saca trabajo de la nada"],
+            "ru": ["создает энерг", "создает работ", "создавать энерг", "создавать работ", "создает лишн", "производит лишн", "отдает больше работы", "дает больше работы", "выдает больше работы", "выполняет больше работы", "отдает больше чем", "выдает больше чем", "дает больше чем", "больше работы чем получ", "лишнюю работ", "лишняя работ", "лишнюю энерг", "бесплатн+энерг", "бесплатн+работ", "даровая энерг", "даровую энерг", "умножает работу", "из ничего", "из ниоткуда", "впятеро больше чем", "в пять раз больше чем"],
+            "zh_CN": ["能创造能量", "可以创造能量", "创造了能量", "能创造功", "可以创造功", "创造了功", "能产生能量", "产生了能量", "产生额外的功", "额外的功", "多出来的功", "免费的功", "免费的能量", "凭空", "无中生有", "五倍的功", "确实输出了更多", "确实能输出更多", "真的能输出更多", "真的输出了更多", "输出的功确实更多", "输出的功确实比"]
           }
         },
         {
@@ -329,7 +455,10 @@
           "terms": {
             "en_GB": ["multiplies the work too", "work is multiplied", "more force means more work"],
             "ar_EG": ["الشغل بيتضاعف", "بيضاعف الشغل كمان"],
-            "fr": ["multiplie aussi le travail", "le travail est multiplié"]
+            "fr": ["multiplie aussi le travail", "le travail est multiplié"],
+            "es": ["multiplica también el trabajo", "el trabajo se multiplica", "también multiplica el trabajo", "más fuerza significa más trabajo", "más fuerza es más trabajo"],
+            "ru": ["умножает и работу", "умножает также работу", "работа тоже умножается", "работа умножается", "работа тоже увеличивается", "больше сила значит больше работ", "больше силы значит больше работ"],
+            "zh_CN": ["功也放大", "功也跟着放大", "功也变大", "功也跟着变大", "功也增大", "功也增加", "功也翻", "功也成倍", "功也变成五倍", "力越大功越大", "力越大功就越大"]
           }
         }
       ],
@@ -337,34 +466,52 @@
         "correct": {
           "en_GB": "Force times distance in, a little less out: no machine has ever beaten that. A new piece of evidence joins your board.",
           "ar_EG": "القوة في المسافة داخلة، وأقل حبة خارجة: عمر ما آلة غلبت القاعدة دي. ودليل جديد اتضاف للوحة الأدلة.",
-          "fr": "Force fois distance à l'entrée, un peu moins à la sortie : aucune machine n'a jamais vaincu cette règle. Une nouvelle pièce rejoint votre tableau des indices."
+          "fr": "Force fois distance à l'entrée, un peu moins à la sortie : aucune machine n'a jamais vaincu cette règle. Une nouvelle pièce rejoint votre tableau des indices.",
+          "es": "Entra fuerza por distancia y sale un poco menos: ninguna máquina ha vencido jamás esa regla. Una nueva prueba se suma a su tablero.",
+          "ru": "Вложили силу, умноженную на расстояние, — получили чуть меньше: ни один механизм ещё этого не обошёл. На вашей доске появляется новая улика.",
+          "zh_CN": "投进去的是力乘以距离，出来的总要少一点：从来没有哪台机械赢过这条规矩。又一件新证据钉上了你的证据板。"
         },
         "partial": {
           "en_GB": "You see part of it. Count what goes in and what comes out the same way, force times distance, and say which is larger.",
           "ar_EG": "إنت شايف حتّة منها. احسب الداخل والخارج بنفس الطريقة، القوة في المسافة، وقول مين الأكبر.",
-          "fr": "Vous en voyez une partie. Comptez ce qui entre et ce qui sort de la même façon, force fois distance, et dites lequel est le plus grand."
+          "fr": "Vous en voyez une partie. Comptez ce qui entre et ce qui sort de la même façon, force fois distance, et dites lequel est le plus grand.",
+          "es": "Ve usted una parte. Cuente lo que entra y lo que sale de la misma manera, fuerza por distancia, y diga cuál es mayor.",
+          "ru": "Часть вы увидели. Посчитайте одинаково и то, что вложено, и то, что получено, — силу, умноженную на расстояние, — и скажите, что больше.",
+          "zh_CN": "你看出了一部分。投进去的和拿出来的，要用同一个办法算，都是力乘以距离，再说说哪个更大。"
         },
         "misconception": {
           "en_GB": "Comparing the forces alone is the trap the writer fell into. A machine never gives back more than it is given.",
           "ar_EG": "المقارنة بالقوى بس هي الفخ اللي الكاتب وقع فيه. الآلة عمرها ما بترجّع أكتر من اللي اتدّى لها.",
-          "fr": "Comparer seulement les forces, c'est le piège où l'auteur est tombé. Une machine ne rend jamais plus qu'on ne lui donne."
+          "fr": "Comparer seulement les forces, c'est le piège où l'auteur est tombé. Une machine ne rend jamais plus qu'on ne lui donne.",
+          "es": "Comparar solo las fuerzas es la trampa en la que cayó quien escribió la carta. Una máquina nunca devuelve más de lo que se le da.",
+          "ru": "Сравнивать одни только силы — та самая ловушка, в которую попал автор письма. Механизм никогда не возвращает больше, чем ему дали.",
+          "zh_CN": "只拿力来比，正是写信人掉进去的陷阱。机械还给你的，从来不会比你给它的多。"
         }
       },
       "hints": [
         {
           "en_GB": "The writer compares two numbers. Which two numbers has he left out?",
           "ar_EG": "الكاتب بيقارن رقمين. أنهي رقمين نسيهم؟",
-          "fr": "L'auteur compare deux nombres. Lesquels a-t-il laissés de côté ?"
+          "fr": "L'auteur compare deux nombres. Lesquels a-t-il laissés de côté ?",
+          "es": "Quien escribe compara dos números. ¿Qué otros dos ha dejado fuera?",
+          "ru": "Автор сравнивает два числа. Какие два числа он упустил?",
+          "zh_CN": "写信人比较了两个数。他漏掉的是哪两个数？"
         },
         {
           "en_GB": "Multiply the pull by how far it travelled, and the load by how far it rose. Which product is larger, and where did the difference go?",
           "ar_EG": "اضرب الشدة في المسافة اللي مشيتها، والحمل في المسافة اللي طلعها. أنهي ناتج أكبر، والفرق راح فين؟",
-          "fr": "Multipliez la traction par la distance parcourue, et la charge par sa montée. Quel produit est le plus grand, et où est passée la différence ?"
+          "fr": "Multipliez la traction par la distance parcourue, et la charge par sa montée. Quel produit est le plus grand, et où est passée la différence ?",
+          "es": "Multiplique el tirón por la distancia que recorrió, y la carga por lo que subió. ¿Qué producto es mayor, y adónde fue a parar la diferencia?",
+          "ru": "Умножьте усилие на путь, который оно прошло, а груз — на высоту подъёма. Какое произведение больше и куда делась разница?",
+          "zh_CN": "用拉力乘以它走过的距离，再用重物的重量乘以升起的高度。哪个乘积更大？差掉的那部分去哪儿了？"
         },
         {
           "en_GB": "Work is force times distance. A machine can turn a small force over a long distance into a large force over a short one, but the work that comes out is never more than the work put in; with friction it is a little less. Now show it with the writer's own figures, in your own words.",
           "ar_EG": "الشغل هو القوة في المسافة. الآلة ممكن تحوّل قوة صغيرة على مسافة طويلة لقوة كبيرة على مسافة قصيرة، بس الشغل اللي بيطلع عمره ما يبقى أكتر من اللي اتحط؛ ومع الاحتكاك بيبقى أقل حبة. ورّيها بقى بأرقام الكاتب نفسه، بكلامك.",
-          "fr": "Le travail, c'est la force fois la distance. Une machine peut changer une petite force sur une longue distance en une grande force sur une courte, mais le travail qui sort n'est jamais supérieur au travail fourni ; avec le frottement, il est un peu moindre. Montrez-le maintenant avec les chiffres de l'auteur, avec vos mots."
+          "fr": "Le travail, c'est la force fois la distance. Une machine peut changer une petite force sur une longue distance en une grande force sur une courte, mais le travail qui sort n'est jamais supérieur au travail fourni ; avec le frottement, il est un peu moindre. Montrez-le maintenant avec les chiffres de l'auteur, avec vos mots.",
+          "es": "El trabajo es fuerza por distancia. Una máquina puede convertir una fuerza pequeña en una distancia larga en una fuerza grande en una corta, pero el trabajo que sale nunca supera al que entra; con el rozamiento, es un poco menor. Demuéstrelo ahora con las cifras de la propia carta, con sus propias palabras.",
+          "ru": "Работа — это сила, умноженная на расстояние. Механизм может превратить малую силу на большом расстоянии в большую силу на малом, но полученная работа никогда не больше затраченной, а из-за трения чуть меньше. Теперь покажите это на цифрах самого автора, своими словами.",
+          "zh_CN": "功就是力乘以距离。机械能把长距离上的小力变成短距离上的大力，但输出的功绝不会多于输入的功；有了摩擦，还会略少一点。现在用写信人自己的数据来证明，用你自己的话说。"
         }
       ]
     },
@@ -376,7 +523,10 @@
           "terms": {
             "en_GB": ["ramp", "inclined plane", "incline", "slope", "wound", "wrapped", "spiral", "coiled", "sloping"],
             "ar_EG": ["منحدر", "ملفوف", "سطح مايل", "حلزون", "لولب", "=مايل", "man7adar", "manhadar"],
-            "fr": ["rampe", "plan incliné", "enroulé", "pente", "spirale", "hélice"]
+            "fr": ["rampe", "plan incliné", "enroulé", "pente", "spirale", "hélice"],
+            "es": ["=rampa", "plano inclinado", "inclinad", "pendiente", "enrollad", "espiral", "hélice", "helicoid", "una cuesta"],
+            "ru": ["наклонн", "пандус", "=скат", "=ската", "=скатом", "=горка", "=горку", "=горкой", "=уклон", "навит", "намота", "обернут", "обвит", "закручен", "спирал", "подъем вокруг", "серпантин"],
+            "zh_CN": ["斜面", "斜坡", "坡道", "缓坡", "坡", "绕在柱", "盘在柱", "缠在柱", "卷在柱", "卷起来的", "倾斜"]
           }
         },
         {
@@ -384,7 +534,10 @@
           "terms": {
             "en_GB": ["long way", "longer way", "long distance", "longer distance", "further", "farther", "many turns", "more turns", "lots of turns", "round and round", "long path", "big circle", "long circle", "great distance"],
             "ar_EG": ["طريق طويل", "طريق اطول", "مسافه طويله", "مسافه اطول", "مسافه اكبر", "لفات كتير", "لفات كتيره", "لفات اكتر", "ابعد", "دايره كبيره", "laffat kteer", "laffat ketir", "masafa 6awila", "masafa tawila", "masafa 6aweela"],
-            "fr": ["long chemin", "longue distance", "plus loin", "nombreux tours", "beaucoup de tours", "plus de tours", "plus de chemin", "grand cercle", "long cercle"]
+            "fr": ["long chemin", "longue distance", "plus loin", "nombreux tours", "beaucoup de tours", "plus de tours", "plus de chemin", "grand cercle", "long cercle"],
+            "es": ["camino largo", "largo camino", "mucho camino", "más camino", "distancia larga", "larga distancia", "gran distancia", "mucha distancia", "más distancia", "recorrido largo", "largo recorrido", "mucho recorrido", "recorre mucho", "muchas vueltas", "más vueltas", "vueltas y vueltas", "un montón de vueltas", "círculo largo", "gran círculo", "círculo grande", "camino muy largo", "recorrido muy largo", "distancia muy larga", "=da muchas", "mucho más camino", "=da muchísimas", "camino larguísimo", "mucha más distancia", "mucho más recorrido"],
+            "ru": ["длинн+путь", "длинн+пути", "больш+путь", "долг+путь", "больш+расстояни", "длинн+расстояни", "=дальше", "много оборот", "множеств+оборот", "многих оборот", "многими оборот", "кучу оборот", "больше оборот", "больш+круг", "длинн+круг", "длинн+окружн", "больш+окружн", "длинную дорог", "долго крут", "проигр"],
+            "zh_CN": ["长距离", "更长的距离", "较长的距离", "很长的距离", "距离很长", "距离长", "距离更长", "很长的路", "更长的路", "路很长", "路更长", "很远", "更远", "远路", "很长的一圈", "长长的一圈", "一大圈", "大圈", "许多圈", "很多圈", "好多圈", "好几圈", "多圈", "一圈又一圈", "一圈一圈", "一圈圈", "走很长", "走了很长", "绕很长", "很长一圈", "很长一段", "更多圈"]
           }
         },
         {
@@ -392,7 +545,10 @@
           "terms": {
             "en_GB": ["small push", "small force", "little force", "less force", "smaller force", "big squeeze", "large force", "great force", "huge force", "bigger force", "multipl", "magnif", "mechanical advantage", "small effort"],
             "ar_EG": ["زقه صغيره", "قوه صغيره", "قوه اقل", "مجهود قليل", "مجهود صغير", "كبسه كبيره", "كبسه جامده", "قوه كبيره", "ضغطه كبيره", "بيضاعف", "بتضاعف", "2owa so3'ayara", "2owa kbira"],
-            "fr": ["petite poussée", "petite force", "moins de force", "grand serrage", "grande force", "force plus grande", "multipli", "démultipli", "pression énorme", "forte pression"]
+            "fr": ["petite poussée", "petite force", "moins de force", "grand serrage", "grande force", "force plus grande", "multipli", "démultipli", "pression énorme", "forte pression"],
+            "es": ["pequeño empujón", "empujón pequeño", "empuje pequeño", "pequeño empuje", "fuerza pequeña", "pequeña fuerza", "poca fuerza", "menos fuerza", "fuerza grande", "gran fuerza", "fuerza enorme", "enorme fuerza", "mucha fuerza", "fuerza mayor", "gran presión", "presión enorme", "presión grande", "enorme presión", "poco esfuerzo", "multiplic", "ventaja mecánica", "mucha presión", "aprieta mucho", "aprieta más", "aprieta muchísimo", "aprietas mucho", "fuerza aumenta", "aumenta la fuerza", "muchísima fuerza"],
+            "ru": ["малая сил", "малой сил", "малую сил", "малое усил", "малым усил", "небольш+сил", "небольш+усил", "маленьк+сил", "маленьк+усил", "слабое усил", "слабым усил", "меньше сил", "меньш+усил", "большая сил", "большую сил", "большой сил", "огромн+сил", "огромн+давлен", "больш+давлен", "сильное давлен", "сильно сжим", "выигр+сил", "выигрыш", "умножа", "усилива", "меньш+=сила", "меньш+=силы", "меньш+=силу", "меньш+=силой", "меньш+усили", "сила большая", "сила огромн", "сила получается больш", "сила становится больш"],
+            "zh_CN": ["小的力", "较小的力", "更小的力", "很小的力", "小小的力", "最小的力", "小的推力", "小的拉力", "小力", "力更小", "力就更小", "力较小", "力很小", "力小", "力气更小", "力气小", "力更少", "力就少", "更少的力", "少用力", "少用些力", "省力", "省劲", "省了力", "不费力", "轻松", "放大", "大的力", "大力", "更大的力", "很大的力", "巨大的力", "巨大的压力", "更大的压力", "很大的压力", "强大的压力", "小小的推力", "轻轻一推", "一点力", "一点点力", "一点劲", "较少的力", "更少力", "少费力", "用不了多大", "不用多大", "不需要多大", "不需要很大", "压力很大", "压力更大", "压力就大", "力更大", "力变大", "力气更大"]
           }
         },
         {
@@ -401,7 +557,10 @@
           "terms": {
             "en_GB": ["press", "plate", "bar", "apprentice", "book", "bookbinder", "jack", "car", "chauffeur", "spring", "mechanic", "crossbeam", "mokattam"],
             "ar_EG": ["المكبس", "اللوح", "الدراع", "الصبي", "الكتب", "المجلد", "العفريته", "العربيه", "السواق", "سوسته", "الميكانيكي", "الكمره", "المقطم"],
-            "fr": ["presse", "plateau", "barre", "apprenti", "livre", "relieur", "cric", "voiture", "chauffeur", "ressort", "mécanicien", "traverse", "moqattam"]
+            "fr": ["presse", "plateau", "barre", "apprenti", "livre", "relieur", "cric", "voiture", "chauffeur", "ressort", "mécanicien", "traverse", "moqattam"],
+            "es": ["prensa", "plancha", "=barra", "aprendiz", "=libros", "encuadernador", "=gato", "=coche", "chófer", "=muelle", "mecánico", "travesaño", "mokattam", "=resorte"],
+            "ru": ["пресс", "плит", "рукоят", "подмастерь", "книг", "переплет", "домкрат", "автомобил", "машин", "шофер", "пружин", "механик", "поперечин", "мокаттам", "мальчик"],
+            "zh_CN": ["压书机", "压板", "横杆", "学徒", "装订", "书", "横梁", "千斤顶", "汽车", "车子", "司机", "弹簧", "技工", "山路"]
           }
         }
       ],
@@ -411,7 +570,10 @@
           "terms": {
             "en_GB": ["nothing to do with a ramp", "nothing to do with ramps", "not related to a ramp", "unrelated to a ramp", "unlike a ramp", "different kind of machine", "isn't a ramp", "is not a ramp", "not a ramp"],
             "ar_EG": ["ملهاش علاقه بالمنحدر", "مالهاش علاقه بالمنحدر", "مش منحدر", "مش زي المنحدر", "نوع تاني خالص"],
-            "fr": ["rien à voir avec une rampe", "n'est pas une rampe", "pas une rampe", "autre sorte de machine"]
+            "fr": ["rien à voir avec une rampe", "n'est pas une rampe", "pas une rampe", "autre sorte de machine"],
+            "es": ["nada que ver con una rampa", "no tiene nada que ver con una rampa", "no tiene nada que ver con las rampas", "no tiene que ver con una rampa", "no es una rampa", "no es ninguna rampa", "otro tipo de máquina", "otra clase de máquina"],
+            "ru": ["ничего общего с наклон", "ничего общего с плоск", "не связан с наклон", "не связана с наклон", "не имеет отношения к наклон", "это не наклонная", "не наклонная плоск", "не похож на наклон", "не похожа на наклон", "другой механизм", "совсем другой вид", "другая машина"],
+            "zh_CN": ["和斜面没有关系", "和斜面没关系", "和斜面无关", "和斜面毫无关系", "和斜面不相干", "与斜面没有关系", "与斜面没关系", "与斜面无关", "与斜面毫无关系", "与斜面不相干", "跟斜面没有关系", "跟斜面没关系", "跟斜面无关", "跟斜面毫无关系", "跟斜面不相干", "同斜面没有关系", "同斜面没关系", "同斜面无关", "同斜面毫无关系", "同斜面不相干", "不是斜面", "不是斜坡", "并非斜面", "不同的机械"]
           }
         },
         {
@@ -419,7 +581,10 @@
           "terms": {
             "en_GB": ["creates strength", "creates force", "creates work", "makes strength", "adds strength", "adds force", "extra strength", "out of nothing", "from nowhere", "from nothing", "iron is alive", "hidden spring", "spring adds"],
             "ar_EG": ["بتعمل قوه", "بيعمل قوه", "بتزود قوه", "بيزود قوه", "بتزود القوه", "قوه زياده", "من العدم", "الحديد فيه روح", "سوسته مستخبيه"],
-            "fr": ["crée de la force", "crée la force", "ajoute de la force", "ajoute de force", "de nulle part", "à partir de rien", "le fer est vivant", "ressort caché"]
+            "fr": ["crée de la force", "crée la force", "ajoute de la force", "ajoute de force", "de nulle part", "à partir de rien", "le fer est vivant", "ressort caché"],
+            "es": ["crea fuerza", "crea la fuerza", "crea trabajo", "genera fuerza", "añade fuerza", "aporta fuerza", "=da fuerza extra", "fuerza extra", "el hierro está vivo", "fuerza sale de la nada", "fuerza salida de la nada", "fuerza sale de ninguna parte", "un muelle añade", "el muelle añade", "el muelle da fuerza", "el muelle escondido añade", "el muelle escondido da", "sí hay un muelle"],
+            "ru": ["создает сил", "рождает сил", "прибавляет сил", "прибавляет ему сил", "добавляет сил", "добавляет ему сил", "лишняя сила", "лишнюю силу", "дополнительную сил", "дополнительная сил", "из ничего", "из ниоткуда", "железо живое", "живое железо", "внутри пружина", "спрятана пружина", "спрятанная пружина", "скрытая пружина", "пружина прибавл", "пружина добавл", "пружина помога"],
+            "zh_CN": ["凭空产生", "凭空增加", "凭空变出", "凭空多出", "无中生有", "增加了力气", "增加力气", "创造了力", "创造力气", "额外的力气", "额外的力量", "铁是活的", "藏着弹簧", "藏着一根弹簧", "藏了弹簧", "藏了根弹簧", "藏了一根弹簧", "弹簧在帮", "弹簧在出力", "弹簧增加"]
           }
         },
         {
@@ -427,7 +592,10 @@
           "terms": {
             "en_GB": ["finer thread+harder", "finer thread+more force", "finer thread+bigger push", "closer threads+harder", "smaller step+harder", "finer+harder push"],
             "ar_EG": ["السن الانعم+اجمد", "سن انعم+اجمد", "السن الانعم+قوه اكبر", "سن انعم+قوه اكبر"],
-            "fr": ["filet plus fin+plus fort", "filet plus fin+plus de force", "pas plus fin+plus fort", "filet plus fin+plus dur"]
+            "fr": ["filet plus fin+plus fort", "filet plus fin+plus de force", "pas plus fin+plus fort", "filet plus fin+plus dur"],
+            "es": ["rosca más fina+más fuerza", "rosca más fina+más fuerte", "rosca fina+más fuerza", "rosca fina+más fuerte", "filetes más juntos+más fuerza"],
+            "ru": ["чем мельче+труднее", "чем мельче+тяжелее", "чем мельче+сильнее", "чем мельче+больше сил", "мелкая резьба+труднее", "мелкая резьба+тяжелее", "мелкой резьб+труднее", "мелкой резьб+тяжелее", "мелкой резьб+больше сил", "мелкой резьб+сильнее", "мелкая резьба+больше сил", "мелкая резьба+больше усил", "меньше шаг+труднее", "меньше шаг+тяжелее"],
+            "zh_CN": ["螺纹越细越费力", "螺纹越细越费劲", "螺纹越细越难转", "螺纹越细越用力", "螺纹越细越要用力", "螺纹越密越费力", "螺纹越密越费劲", "螺纹越密越难转", "螺纹越密越用力", "螺纹越密越要用力", "越细越费力", "越细越费劲", "越细越难转", "越细越用力", "越细越要用力", "越密越费力", "越密越费劲", "越密越难转", "越密越用力", "越密越要用力"]
           }
         }
       ],
@@ -435,34 +603,52 @@
         "correct": {
           "en_GB": "A ramp wound round a post, a hand that travels far for every small step: the press pays its strength in turns. A new piece of evidence joins your board.",
           "ar_EG": "منحدر ملفوف حوالين عمود، وإيد بتمشي كتير مع كل خطوة صغيرة: المكبس بيدفع قوته لفّات. ودليل جديد اتضاف للوحة الأدلة.",
-          "fr": "Une rampe enroulée autour d'une tige, une main qui parcourt beaucoup pour chaque petit pas : la presse paie sa force en tours. Une nouvelle pièce rejoint votre tableau des indices."
+          "fr": "Une rampe enroulée autour d'une tige, une main qui parcourt beaucoup pour chaque petit pas : la presse paie sa force en tours. Une nouvelle pièce rejoint votre tableau des indices.",
+          "es": "Una rampa enrollada en un poste, una mano que recorre mucho por cada pequeño paso: la prensa paga su fuerza en vueltas. Una nueva prueba se suma a su tablero.",
+          "ru": "Наклонная плоскость, навитая на стержень, и рука, которая далеко ходит ради каждого малого шага: пресс платит за свою силу оборотами. На вашей доске появляется новая улика.",
+          "zh_CN": "一条绕在柱子上的斜面，一只每走一小步都要绕远路的手：这股力气，是用一圈一圈的转动换来的。又一件新证据钉上了你的证据板。"
         },
         "partial": {
           "en_GB": "You are close. Say what the thread really is, and how far the hand goes for how little the screw moves.",
           "ar_EG": "إنت قريب. قول السنّ ده إيه بجد، والإيد بتمشي قد إيه قصاد البريمة بتتحرك قد إيه.",
-          "fr": "Vous y êtes presque. Dites ce qu'est vraiment le filet, et combien la main parcourt pour si peu d'avance de la vis."
+          "fr": "Vous y êtes presque. Dites ce qu'est vraiment le filet, et combien la main parcourt pour si peu d'avance de la vis.",
+          "es": "Está cerca. Diga qué es en realidad la rosca, y cuánto camina la mano para lo poco que avanza el tornillo.",
+          "ru": "Вы близко. Скажите, что такое резьба на самом деле и какой путь проходит рука ради того, чтобы винт сдвинулся на самую малость.",
+          "zh_CN": "很接近了。说说螺纹究竟是什么，以及手走了多远，螺杆才挪动那么一点。"
         },
         "misconception": {
           "en_GB": "There is no hidden strength in the iron. Unroll the thread in your mind: what shape does it make?",
           "ar_EG": "مفيش قوة مستخبية في الحديد. افرد السنّ في دماغك: بيعمل شكل إيه؟",
-          "fr": "Il n'y a aucune force cachée dans le fer. Déroulez le filet en pensée : quelle forme fait-il ?"
+          "fr": "Il n'y a aucune force cachée dans le fer. Déroulez le filet en pensée : quelle forme fait-il ?",
+          "es": "No hay ninguna fuerza oculta en el hierro. Desenrolle la rosca con la imaginación: ¿qué forma tiene?",
+          "ru": "Никакой тайной силы в железе нет. Мысленно разверните резьбу: какая фигура получится?",
+          "zh_CN": "铁里没有藏着什么力气。在脑子里把螺纹展开：它是什么形状？"
         }
       },
       "hints": [
         {
           "en_GB": "Imagine the thread cut and unrolled flat, like paper peeled off a pencil.",
           "ar_EG": "تخيّل السنّ اتقص واتفرد على الأرض، زي الورق لما يتقشّر من على قلم رصاص.",
-          "fr": "Imaginez le filet coupé et déroulé à plat, comme un papier qu'on décolle d'un crayon."
+          "fr": "Imaginez le filet coupé et déroulé à plat, comme un papier qu'on décolle d'un crayon.",
+          "es": "Imagine la rosca cortada y extendida en plano, como el papel que se despega de un lápiz.",
+          "ru": "Представьте, что резьбу срезали и развернули на плоскости, как бумагу, снятую с карандаша.",
+          "zh_CN": "想象把螺纹剪下来，展开摊平，就像从铅笔上剥下来的一层纸。"
         },
         {
           "en_GB": "For one full turn, compare the distance the hand travels with the distance the screw moves. What must happen to the force?",
           "ar_EG": "في لفة كاملة، قارن المسافة اللي الإيد بتمشيها بالمسافة اللي البريمة بتتحركها. القوة لازم يحصل لها إيه؟",
-          "fr": "Pour un tour complet, comparez la distance parcourue par la main à celle dont avance la vis. Que doit-il arriver à la force ?"
+          "fr": "Pour un tour complet, comparez la distance parcourue par la main à celle dont avance la vis. Que doit-il arriver à la force ?",
+          "es": "En una vuelta completa, compare la distancia que recorre la mano con la que avanza el tornillo. ¿Qué tiene que pasarle a la fuerza?",
+          "ru": "Для одного полного оборота сравните путь руки с тем, насколько сдвигается винт. Что при этом должно произойти с силой?",
+          "zh_CN": "转一整圈，比一比手走过的距离和螺杆移动的距离。那么，力会怎么样？"
         },
         {
           "en_GB": "A screw is a ramp wound round a post, and its handle is a wheel turning an axle. The hand goes a long way round while the screw advances one thread, so a small force over a long distance becomes a large force over a short one, paid for in many turns. Now explain it about this paper, in your own words.",
           "ar_EG": "البريمة منحدر ملفوف حوالين عمود، والدراع بتاعها عجلة بتلف محور. الإيد بتمشي طريق طويل في اللفة والبريمة بتتقدّم سنّة واحدة، فقوة صغيرة على مسافة طويلة بتبقى قوة كبيرة على مسافة قصيرة، والتمن لفّات كتير. اشرحها بقى عن الورقة دي، بكلامك.",
-          "fr": "Une vis est une rampe enroulée autour d'une tige, et sa manivelle une roue qui fait tourner un axe. La main fait un long chemin pendant que la vis avance d'un filet, si bien qu'une petite force sur une longue distance devient une grande force sur une courte, payée en nombreux tours. Expliquez-le maintenant pour ce papier, avec vos mots."
+          "fr": "Une vis est une rampe enroulée autour d'une tige, et sa manivelle une roue qui fait tourner un axe. La main fait un long chemin pendant que la vis avance d'un filet, si bien qu'une petite force sur une longue distance devient une grande force sur une courte, payée en nombreux tours. Expliquez-le maintenant pour ce papier, avec vos mots.",
+          "es": "Un tornillo es una rampa enrollada en un poste, y su manivela es una rueda que hace girar un eje. La mano da un largo rodeo mientras el tornillo avanza un filete, de modo que una fuerza pequeña en una distancia larga se convierte en una fuerza grande en una corta, pagada con muchas vueltas. Explíquelo ahora sobre este papel, con sus propias palabras.",
+          "ru": "Винт — это наклонная плоскость, навитая на стержень, а его рукоятка — колесо, вращающее ось. Рука проходит длинный путь по кругу, пока винт сдвигается на один виток, поэтому малая сила на большом расстоянии превращается в большую силу на малом, а платят за неё множеством оборотов. Теперь объясните это на примере этой бумаги, своими словами.",
+          "zh_CN": "螺旋就是绕在柱子上的斜面，它的手柄就是带动轴的轮子。手绕了很长的一圈，螺杆只前进一道螺纹，于是长距离上的小力变成了短距离上的大力，代价是要转许多圈。现在结合这页纸，用你自己的话解释。"
         }
       ]
     },
@@ -474,7 +660,10 @@
           "terms": {
             "en_GB": ["friction", "rubbing", "=rub", "=rubs", "lost", "loss", "waste", "heat"],
             "ar_EG": ["احتكاك", "بتحك", "بيحك", "بيضيع", "بتضيع", "بيضيّع", "خساره", "سخونيه", "حراره", "e7tekak", "ehtekak"],
-            "fr": ["frott", "perte", "perd", "gaspill", "chaleur"]
+            "fr": ["frott", "perte", "perd", "gaspill", "chaleur"],
+            "es": ["rozamiento", "fricción", "=roce", "=rozan", "=rozar", "=roza", "se pierd", "se perdí", "pérdida", "desperdici", "malgast", "calor"],
+            "ru": ["трени", "=трет", "=трется", "=трутся", "трущ", "теря", "потер", "тепл", "впустую", "зря уход", "=греется", "нагрев"],
+            "zh_CN": ["摩擦", "损失", "损耗", "浪费", "白费", "消耗", "耗掉", "发热", "热量", "变成热", "变成了热", "生热"]
           }
         },
         {
@@ -482,7 +671,10 @@
           "terms": {
             "en_GB": ["=oil", "oiled", "oiling", "greas", "lubric", "tallow", "slippery"],
             "ar_EG": ["تزييت", "=زيت", "الزيت", "بيزيت", "زيتت", "تشحيم", "=شحم", "الشحم", "بيشحم", "شحمت", "=zet", "zeit", "sha7m", "tash7im"],
-            "fr": ["huil", "graiss", "lubrifi", "suif"]
+            "fr": ["huil", "graiss", "lubrifi", "suif"],
+            "es": ["aceit", "engras", "lubric", "=grasa", "resbaladiz", "=untar"],
+            "ru": ["смаз", "=масло", "=масла", "=маслом", "=маслу", "маслян", "=жир", "=жиром", "=жира", "=сало", "=салом", "солидол", "скольз"],
+            "zh_CN": ["上油", "上了油", "上点油", "上些油", "加油", "加了油", "加点油", "涂油", "涂了油", "抹油", "抹了油", "抹点油", "打油", "油脂", "润滑", "滑油", "油"]
           }
         },
         {
@@ -490,7 +682,10 @@
           "terms": {
             "en_GB": ["reduc", "less effort", "easier", "eases", "easing", "lowers", "less friction", "wastes less", "less wasted", "less loss", "freely"],
             "ar_EG": ["بيقلل", "يقلل", "تقلل", "بتقلل", "اسهل", "بيسهل", "يسهل", "=اقل", "بخفه", "bey2alel", "as-hal", "as7al"],
-            "fr": ["rédui", "diminu", "plus facile", "facilit", "moins d'effort", "moins de frottement", "plus librement", "moins de perte"]
+            "fr": ["rédui", "diminu", "plus facile", "facilit", "moins d'effort", "moins de frottement", "plus librement", "moins de perte"],
+            "es": ["reduc", "reduj", "disminu", "menos esfuerzo", "menos fuerza", "más fácil", "más fácilmente", "con más facilidad", "facilit", "alivi", "aliger", "suaviz", "menos rozamiento", "menos fricción", "menos roce", "se pierde menos", "desperdicia menos", "menos pérdida"],
+            "ru": ["уменьш", "сниж", "сниз", "=меньше", "легче", "облегч", "ослаб", "свободн", "сокращ", "сократ", "убавл", "проще толк", "проще тян"],
+            "zh_CN": ["减少", "减小", "减轻", "降低", "变小", "省力", "省劲", "更轻松", "轻松", "更容易", "顺畅", "更顺", "好推", "好拉", "少浪费", "变轻", "轻多了", "不费力", "不费劲", "更滑", "容易多", "容易推", "容易拉", "容易搬", "变得容易", "起来容易", "起来也容易", "起来很容易"]
           }
         },
         {
@@ -499,7 +694,10 @@
           "terms": {
             "en_GB": ["sledge", "statue", "colossus", "porter", "trolley", "axle", "=jar", "newberry", "djehutihotep", "bersha", "ceremony", "lift", "chauffeur", "=car", "kitchen boy", "runner"],
             "ar_EG": ["الزحافه", "التمثال", "الشيال", "العربيه", "محاور", "الجره", "نيوبري", "جحوتي حتب", "البرشا", "طقس", "المصعد", "السواق", "صبي المطبخ", "المزالج"],
-            "fr": ["traîneau", "statue", "colosse", "porteur", "chariot", "essieu", "jarre", "newberry", "djehoutihotep", "bersha", "cérémonie", "monte-charge", "chauffeur", "voiture", "patins"]
+            "fr": ["traîneau", "statue", "colosse", "porteur", "chariot", "essieu", "jarre", "newberry", "djehoutihotep", "bersha", "cérémonie", "monte-charge", "chauffeur", "voiture", "patins"],
+            "es": ["trineo", "estatua", "coloso", "=mozo", "=mozos", "carretilla", "=ejes", "=jarra", "newberry", "djehutihotep", "bersha", "ceremonia", "montacargas", "chófer", "=coche", "automóvil", "pinche", "patines"],
+            "ru": ["салазк", "стату", "колосс", "носильщик", "тележк", "=оси", "=осей", "=ось", "кувшин", "ньюберри", "джехутихотеп", "берш", "обряд", "возлияни", "подъемник", "шофер", "автомобил", "машин", "поваренок", "поваренк", "полозь"],
+            "zh_CN": ["滑橇", "雕像", "巨像", "搬运工", "小推车", "轮轴", "罐子", "倒水", "纽伯里", "仪式", "升降机", "司机", "汽车", "小厮", "库房"]
           }
         }
       ],
@@ -509,7 +707,10 @@
           "terms": {
             "en_GB": ["adds strength", "adds force", "gives strength", "gives it strength", "makes it stronger", "makes the machine stronger", "grease is strength"],
             "ar_EG": ["بيزود القوه", "بيزود قوه", "بتزود قوه", "بيدي قوه", "بيقوي الاله", "بيقويها"],
-            "fr": ["ajoute de la force", "ajoute de force", "donne de la force", "rend plus fort", "rend la machine plus forte"]
+            "fr": ["ajoute de la force", "ajoute de force", "donne de la force", "rend plus fort", "rend la machine plus forte"],
+            "es": ["añade fuerza", "aporta fuerza", "=da fuerza", "=da más fuerza", "hace más fuerte", "hacen más fuerte", "la grasa es fuerza"],
+            "ru": ["прибавляет сил", "прибавляет механизму сил", "прибавляет машине сил", "добавляет сил", "добавляет механизму сил", "добавляет машине сил", "придает сил", "придает механизму сил", "придает машине сил", "дает силу", "дает дополнительную сил", "делает механизм сильнее", "делает машину сильнее", "делает сильнее"],
+            "zh_CN": ["增加力量", "增加了力量", "增加力气", "增加了力气", "增添力量", "增添力气", "带来力量", "给了机器力量", "给机器力量", "给机械力量", "让机器更有力", "让机器变强", "让机器更强"]
           }
         },
         {
@@ -517,7 +718,10 @@
           "terms": {
             "en_GB": ["no friction at all", "removes friction", "remove friction", "removes all friction", "removes the friction", "gets rid of friction", "get rid of friction", "eliminat", "friction disappears", "friction vanishes", "without any friction", "frictionless"],
             "ar_EG": ["مفيش احتكاك خالص", "من غير احتكاك خالص", "بيشيل الاحتكاك", "يشيل الاحتكاك", "بيلغي الاحتكاك", "يلغي الاحتكاك", "الاحتكاك بيختفي"],
-            "fr": ["aucun frottement", "supprime le frottement", "supprimer le frottement", "élimine le frottement", "éliminer le frottement", "sans aucun frottement", "fait disparaître le frottement"]
+            "fr": ["aucun frottement", "supprime le frottement", "supprimer le frottement", "élimine le frottement", "éliminer le frottement", "sans aucun frottement", "fait disparaître le frottement"],
+            "es": ["elimina el rozamiento", "elimina la fricción", "elimina todo el rozamiento", "elimina por completo", "elimina del todo", "suprime el rozamiento", "quita el rozamiento", "quita todo el rozamiento", "quita la fricción", "acaba con el rozamiento", "acaba con la fricción", "desaparece el rozamiento", "desaparece la fricción", "el rozamiento desaparece", "la fricción desaparece", "ningún rozamiento", "ninguna fricción", "sin ningún rozamiento", "sin ninguna fricción", "cero rozamiento", "rozamiento desaparezca", "fricción desaparezca"],
+            "ru": ["трения нет совсем", "совсем нет трени", "трения совсем нет", "трения больше нет", "вообще нет трени", "трение исчез", "трение пропада", "трение полностью исчез", "трение совсем исчез", "убирает трени", "убирает все трени", "полностью убирает", "устраняет трени", "устраняет все трени", "полностью устраняет", "избавляет от трени", "уничтожает трени", "без всякого трени", "совсем без трени", "вообще без трени"],
+            "zh_CN": ["完全没有摩擦", "就没有摩擦", "没有任何摩擦", "毫无摩擦", "零摩擦", "消除摩擦", "消除了摩擦", "消除所有摩擦", "消除掉摩擦", "完全消除", "彻底消除", "摩擦就消失", "摩擦消失", "摩擦完全消失", "摩擦就没了", "摩擦全没了"]
           }
         },
         {
@@ -525,7 +729,10 @@
           "terms": {
             "en_GB": ["nothing can reduce friction", "nothing reduces friction", "cannot reduce friction", "can't reduce friction", "no man can reduce", "grease never makes", "grease never made", "oil never", "doesn't help", "does not help", "makes no difference"],
             "ar_EG": ["مفيش حاجه تقلل", "ما فيش حاجه تقلل", "محدش يقدر يقلل", "ما يقدرش يقلل", "مش ممكن يقلل", "الشحم عمره ما", "الزيت عمره ما", "مالوش لازمه", "ملوش لازمه"],
-            "fr": ["rien ne peut réduire", "rien ne réduit", "nul ne peut réduire", "ne peut pas réduire le frottement", "on ne peut pas réduire", "la graisse n'a jamais", "la graisse ne rend jamais", "ne sert à rien"]
+            "fr": ["rien ne peut réduire", "rien ne réduit", "nul ne peut réduire", "ne peut pas réduire le frottement", "on ne peut pas réduire", "la graisse n'a jamais", "la graisse ne rend jamais", "ne sert à rien"],
+            "es": ["nada puede reducir el rozamiento", "nada puede reducir la fricción", "nada reduce el rozamiento", "nada reduce la fricción", "nadie puede reducir el rozamiento", "nadie puede reducir la fricción", "no se puede reducir el rozamiento", "no se puede reducir la fricción", "la grasa nunca hace", "la grasa nunca hizo", "la grasa nunca ayuda", "la grasa no ayuda", "el aceite nunca ayuda", "el aceite no ayuda", "no sirve de nada", "no sirve para nada", "=da igual engrasar"],
+            "ru": ["ничто не уменьшает трени", "ничто не может уменьшить", "ничем нельзя уменьшить", "трение нельзя уменьшить", "нельзя уменьшить трени", "трение уменьшить нельзя", "невозможно уменьшить", "трение не уменьшить", "никто не может уменьшить", "смазка никогда", "смазка не помога", "масло никогда", "масло не помога", "смазывать бесполезн", "смазка бесполезн", "бесполезно смазыв"],
+            "zh_CN": ["没有什么能减少摩擦", "上油也没用", "上油也没有用", "上油根本没用", "上油毫无用处", "上油毫无帮助", "油脂毫无用处", "油根本没用", "摩擦是无法减少的", "摩擦根本无法减少", "摩擦根本减少不了", "确实没有什么能减少摩擦", "的确没有什么能减少摩擦"]
           }
         }
       ],
@@ -533,34 +740,52 @@
         "correct": {
           "en_GB": "Rubbing surfaces turn effort into heat, and grease or oil lets less of it go to waste. A new piece of evidence joins your board.",
           "ar_EG": "الأسطح اللي بتحك بتحوّل المجهود لسخونية، والشحم أو الزيت بيخلّي اللي بيضيع منه أقل. ودليل جديد اتضاف للوحة الأدلة.",
-          "fr": "Les surfaces qui frottent changent l'effort en chaleur, et la graisse ou l'huile en laisse moins se perdre. Une nouvelle pièce rejoint votre tableau des indices."
+          "fr": "Les surfaces qui frottent changent l'effort en chaleur, et la graisse ou l'huile en laisse moins se perdre. Une nouvelle pièce rejoint votre tableau des indices.",
+          "es": "Las superficies que rozan convierten el esfuerzo en calor, y la grasa o el aceite hacen que se desperdicie menos. Una nueva prueba se suma a su tablero.",
+          "ru": "Трущиеся поверхности превращают усилие в тепло, а со смазкой его пропадает меньше. На вашей доске появляется новая улика.",
+          "zh_CN": "表面相互摩擦，力气就变成了热；有了油或油脂，白白浪费的就少了。又一件新证据钉上了你的证据板。"
         },
         "partial": {
           "en_GB": "You have caught part of it. Say where the effort was going, and what the oil or grease did about it.",
           "ar_EG": "إنت مسكت حتّة منها. قول المجهود كان رايح فين، والزيت أو الشحم عمل إيه في ده.",
-          "fr": "Vous en tenez une partie. Dites où partait l'effort, et ce que l'huile ou la graisse y a changé."
+          "fr": "Vous en tenez une partie. Dites où partait l'effort, et ce que l'huile ou la graisse y a changé.",
+          "es": "Ha captado una parte. Diga adónde se iba el esfuerzo, y qué cambió el aceite o la grasa.",
+          "ru": "Отчасти вы уловили. Скажите, куда уходило усилие и что с этим сделали масло или смазка.",
+          "zh_CN": "你抓住了一部分。说说力气跑到哪里去了，油或油脂又起了什么作用。"
         },
         "misconception": {
           "en_GB": "Grease adds no strength, and no machine is free of friction. But the page does show something that made the work easier.",
           "ar_EG": "الشحم ما بيزوّدش قوة، ومفيش آلة من غير احتكاك. بس الورقة فعلًا بتورّي حاجة خلّت الشغل أسهل.",
-          "fr": "La graisse n'ajoute aucune force, et aucune machine n'est sans frottement. Mais la page montre bien quelque chose qui a rendu l'effort plus facile."
+          "fr": "La graisse n'ajoute aucune force, et aucune machine n'est sans frottement. Mais la page montre bien quelque chose qui a rendu l'effort plus facile.",
+          "es": "La grasa no añade fuerza, y ninguna máquina está libre de rozamiento. Pero la página sí muestra algo que alivió el trabajo.",
+          "ru": "Смазка не прибавляет силы, и ни один механизм не свободен от трения. Но в бумаге всё же есть то, от чего работать стало легче.",
+          "zh_CN": "油脂不会增加力量，也没有哪台机械能摆脱摩擦。可纸上确实写到了一样让活儿变轻的东西。"
         }
       },
       "hints": [
         {
           "en_GB": "Read the writer's claim, then read what happened when something was oiled or greased.",
           "ar_EG": "اقرا كلام الكاتب، وبعدين اقرا إيه اللي حصل لما حاجة اتزيّتت أو اتشحّمت.",
-          "fr": "Lisez ce qu'affirme l'auteur, puis lisez ce qui s'est passé quand on a huilé ou graissé quelque chose."
+          "fr": "Lisez ce qu'affirme l'auteur, puis lisez ce qui s'est passé quand on a huilé ou graissé quelque chose.",
+          "es": "Lea lo que afirma quien escribe, y lea luego qué pasó cuando algo recibió aceite o grasa.",
+          "ru": "Прочтите утверждение автора, а затем — что произошло, когда что-то смазали.",
+          "zh_CN": "读一读写信人的说法，再读一读有东西上了油之后，发生了什么。"
         },
         {
           "en_GB": "When a wheel squeals or a load drags, where is part of the effort going? What does a lubricant change about that?",
           "ar_EG": "لما عجلة تزيّق أو حمل يجرجر، حتة من المجهود بتروح فين؟ والزيت بيغيّر إيه في ده؟",
-          "fr": "Quand une roue grince ou qu'une charge traîne, où part une partie de l'effort ? Que change un lubrifiant à cela ?"
+          "fr": "Quand une roue grince ou qu'une charge traîne, où part une partie de l'effort ? Que change un lubrifiant à cela ?",
+          "es": "Cuando una rueda chirría o una carga se arrastra, ¿adónde va parte del esfuerzo? ¿Qué cambia en eso un lubricante?",
+          "ru": "Когда колесо визжит или груз еле тащится, куда уходит часть усилия? Что меняет смазка?",
+          "zh_CN": "轮子吱吱叫、重物拖不动的时候，有一部分力气跑到哪里去了？润滑又改变了什么？"
         },
         {
           "en_GB": "Where surfaces rub, friction turns part of the effort into heat, so less of it moves the load. Oiling or greasing the rubbing surfaces reduces that loss, though it never removes friction completely. Now show the writer's contradiction, in your own words.",
           "ar_EG": "في الأماكن اللي الأسطح بتحك فيها، الاحتكاك بيحوّل حتة من المجهود لسخونية، فاللي بيحرّك الحمل منه بيقل. والتزييت أو التشحيم بيقلل الخسارة دي، بس عمره ما يشيل الاحتكاك خالص. ورّي بقى تناقض الكاتب، بكلامك.",
-          "fr": "Là où des surfaces frottent, le frottement change une partie de l'effort en chaleur, si bien qu'il en reste moins pour déplacer la charge. Huiler ou graisser les surfaces qui frottent réduit cette perte, sans jamais supprimer tout le frottement. Montrez maintenant la contradiction de l'auteur, avec vos mots."
+          "fr": "Là où des surfaces frottent, le frottement change une partie de l'effort en chaleur, si bien qu'il en reste moins pour déplacer la charge. Huiler ou graisser les surfaces qui frottent réduit cette perte, sans jamais supprimer tout le frottement. Montrez maintenant la contradiction de l'auteur, avec vos mots.",
+          "es": "Donde las superficies rozan, el rozamiento convierte en calor parte del esfuerzo, así que queda menos para mover la carga. Poner aceite o grasa en esas superficies reduce la pérdida, aunque nunca suprime del todo el rozamiento. Muestre ahora la contradicción de quien escribe, con sus propias palabras.",
+          "ru": "Там, где поверхности трутся, трение превращает часть усилия в тепло, и на движение груза его остаётся меньше. Если смазать трущиеся поверхности, эти потери уменьшаются, хотя полностью трение не исчезает никогда. Теперь покажите, где автор себе противоречит, своими словами.",
+          "zh_CN": "表面相互摩擦的地方，会把一部分力气变成热，真正用来移动重物的就少了。给摩擦的表面上油或抹油脂，能减少这种损失，但永远不能完全消除摩擦。现在指出写信人的矛盾，用你自己的话说。"
         }
       ]
     }
@@ -577,7 +802,10 @@
           "terms": {
             "en_GB": ["tin", "cyanide", "register", "fumigat", "key", "bookworm"],
             "ar_EG": ["علبه", "العلبه", "سيانيد", "الدفتر", "دفتر", "تبخير", "بيبخر", "مفتاح", "=sianid", "=moftah"],
-            "fr": ["boîte", "cyanure", "registre", "fumig", "clé"]
+            "fr": ["boîte", "cyanure", "registre", "fumig", "clé"],
+            "es": ["=lata", "cianuro", "registro", "fumig", "=llave", "polilla", "carcoma", "veneno de la biblioteca"],
+            "ru": ["жестян", "цианид", "цианист", "журнал", "фумига", "окурив", "ключ", "жучк", "жучок"],
+            "zh_CN": ["铁罐", "氰化物", "罐子", "登记簿", "登记", "熏蒸", "钥匙", "蛀书虫", "蛀虫"]
           }
         },
         {
@@ -587,7 +815,10 @@
           "terms": {
             "en_GB": ["blot", "mirror", "basket", "almond", "coupe"],
             "ar_EG": ["نشاف", "مرايه", "المرايه", "السله", "لوز", "الكاسات", "=nashaf", "=maraya"],
-            "fr": ["buvard", "miroir", "corbeille", "amande", "coupes"]
+            "fr": ["buvard", "miroir", "corbeille", "amande", "coupes"],
+            "es": ["secante", "espejo", "papelera", "almendra", "=copas"],
+            "ru": ["промокат", "промокаш", "зеркал", "корзин", "миндал", "бокал", "бювар"],
+            "zh_CN": ["吸墨纸", "镜像", "镜子", "反字", "字是反的", "废纸篓", "苦杏仁", "杏仁", "香槟杯", "水晶杯"]
           }
         },
         {
@@ -595,9 +826,12 @@
           "required": false,
           "evidence": ["gamal-5", "tura_report"],
           "terms": {
-            "en_GB": ["tura", "father", "hassan", "quarry", "widow", "twenty pounds", "revenge"],
+            "en_GB": ["=tura", "father", "hassan", "quarry", "widow", "twenty pounds", "revenge"],
             "ar_EG": ["طره", "ابوه", "=حسن", "محجر", "المحجر", "ارمله", "انتقام", "=تار", "=tora", "=abooh"],
-            "fr": ["tura", "père", "hassan", "carrière", "veuve", "vengeance"]
+            "fr": ["=tura", "père", "hassan", "carrière", "veuve", "vengeance"],
+            "es": ["=tura", "=padre", "hassan", "cantera", "viuda", "venganza", "vengar", "veinte libras"],
+            "ru": ["=тура", "=туры", "=туре", "=туру", "=турой", "=отец", "=отца", "=отцу", "=отцом", "хасан", "каменолом", "карьер", "штольн", "вдов", "двадцать фунт", "20 фунт", "=месть", "=мести", "=местью", "=мстил", "отомст", "каменотес"],
+            "zh_CN": ["图拉", "父亲", "爸爸", "哈桑", "采石", "坑道", "遗孀", "寡妇", "二十镑", "20镑", "报仇", "复仇"]
           }
         },
         {
@@ -607,7 +841,10 @@
           "terms": {
             "en_GB": ["slate", "footman", "speech", "went up", "10:50", "ten to eleven"],
             "ar_EG": ["اردواز", "اللوح", "الفراش", "خطبه", "=طلع", "طلع فوق", "=khotba"],
-            "fr": ["ardoise", "valet", "discours", "monté", "22 h 50"]
+            "fr": ["ardoise", "valet", "discours", "monté", "22 h 50"],
+            "es": ["pizarra", "lacayo", "discurso", "=subió", "22:50", "once menos diez", "diez para las once", "11 menos 10", "=subía"],
+            "ru": ["грифел", "лакей", "лаке", "=речь", "=речи", "=речью", "наброс", "поднялся", "поднимал", "ходил наверх", "10:50", "без десяти одиннадцать"],
+            "zh_CN": ["石板", "男仆", "讲稿", "演讲", "致辞", "上楼", "上了楼", "10:50", "10点50", "十点五十", "十一点差十分", "差十分十一点"]
           }
         },
         {
@@ -617,7 +854,10 @@
           "terms": {
             "en_GB": ["cheque", "check", "salver", "alive past midnight", "needed him alive", "wanted him alive"],
             "ar_EG": ["شيك", "الشيك", "الصينيه", "عايش", "=shik", "=sheek"],
-            "fr": ["chèque", "plateau", "vivant"]
+            "fr": ["chèque", "plateau", "vivant"],
+            "es": ["cheque", "bandeja", "vivo pasada la medianoche", "vivo después de medianoche", "lo necesitaba vivo", "lo quería vivo", "necesitaba al pachá vivo", "necesitaba a metwally vivo", "necesitaba vivo", "quería vivo", "convenía vivo"],
+            "ru": ["=чек", "=чека", "=чеком", "=чеке", "=чеку", "поднос", "нужен живым", "нужен был живым", "был нужен живой", "пережил полноч", "жив после полуночи", "живым после полуночи"],
+            "zh_CN": ["支票", "银托盘", "活过午夜", "需要他活", "希望他活", "盼他活", "需要帕夏活", "需要梅特瓦利活"]
           }
         }
       ],
@@ -625,17 +865,26 @@
         "solved": {
           "en_GB": "The pieces lock together: a tin and its register, a blotted sheet in mirror image, a father priced at twenty pounds, and a speech that was never written. The house can breathe again.",
           "ar_EG": "الحتت ركبت في بعض: علبة ودفترها، وورقة نشّاف مقلوبة زي المراية، وأب اتحسب تمنه عشرين جنيه، وخطبة عمرها ما اتكتبت. البيت يقدر ياخد نفسه تاني.",
-          "fr": "Les pièces s'emboîtent : une boîte et son registre, un buvard en miroir, un père estimé à vingt livres, et un discours jamais écrit. La maison peut respirer de nouveau."
+          "fr": "Les pièces s'emboîtent : une boîte et son registre, un buvard en miroir, un père estimé à vingt livres, et un discours jamais écrit. La maison peut respirer de nouveau.",
+          "es": "Las piezas encajan: una lata y su registro, un papel secante leído en el espejo, un padre tasado en veinte libras y un discurso que nunca se escribió. La casa puede volver a respirar.",
+          "ru": "Всё сходится: жестянка и её журнал, промокательная бумага с зеркальными строками, отец, оценённый в двадцать фунтов, и речь, которой никто не писал. Дом снова может дышать.",
+          "zh_CN": "线索严丝合缝地扣上了：一只铁罐和它的登记簿，一张印着反字的吸墨纸，一个只值二十镑的父亲，还有一篇从未写过的讲稿。这宅子，又能喘过气来了。"
         },
         "weakReasoning": {
           "en_GB": "You have named the right person, but a name is not a case. A court would want the evidence joined link by link, and you left the links on the table.",
           "ar_EG": "إنت سمّيت الشخص الصح، بس الاسم لوحده مش قضية. المحكمة عايزة الأدلة متوصّلة ببعض حلقة حلقة، وإنت سبت الحلقات على الترابيزة.",
-          "fr": "Vous avez nommé la bonne personne, mais un nom n'est pas une affaire. Un tribunal voudrait les preuves reliées maillon par maillon, et vous avez laissé les maillons sur la table."
+          "fr": "Vous avez nommé la bonne personne, mais un nom n'est pas une affaire. Un tribunal voudrait les preuves reliées maillon par maillon, et vous avez laissé les maillons sur la table.",
+          "es": "Ha nombrado a la persona correcta, pero un nombre no es un caso. Un tribunal querría las pruebas unidas eslabón a eslabón, y usted ha dejado los eslabones sobre la mesa.",
+          "ru": "Вы назвали верное имя, но имя — ещё не доказательство. Суду нужны улики, соединённые звено за звеном, а вы оставили звенья лежать на столе.",
+          "zh_CN": "人你说对了，可光有名字，定不了案。法庭要的是把证据一环一环扣起来，而你把这些环节都丢在桌上了。"
         },
         "wrongSuspect": {
           "en_GB": "The house goes quiet as the name is spoken. Somewhere in the hall, someone who has been holding their breath lets it out.",
           "ar_EG": "البيت سكت لما الاسم اتقال. وفي حتة في الصالة، حد كان كاتم نفسه أخيرًا خرّجه.",
-          "fr": "La maison se tait quand le nom est prononcé. Quelque part dans le hall, quelqu'un qui retenait son souffle le relâche enfin."
+          "fr": "La maison se tait quand le nom est prononcé. Quelque part dans le hall, quelqu'un qui retenait son souffle le relâche enfin.",
+          "es": "La casa enmudece al pronunciarse el nombre. En algún rincón del salón, alguien que contenía el aliento lo suelta.",
+          "ru": "Когда звучит имя, дом затихает. Где-то в зале кто-то, всё это время не смевший дышать, наконец выдыхает.",
+          "zh_CN": "名字一出口，满屋寂静。大厅里不知什么地方，有个一直屏着气的人，悄悄把那口气松了出来。"
         }
       }
     },
@@ -650,7 +899,10 @@
           "terms": {
             "en_GB": ["cigarette case", "debt", "owe", "pawn", "rings", "goldsmith", "gilding", "sagha", "twist", "crystals"],
             "ar_EG": ["علبه السجاير", "علبه سجاير", "ديون", "مديون", "=دين", "=رهن", "الرهن", "الخواتم", "خواتم", "الصايغ", "صايغ", "الصاغه", "=طلي", "البلورات", "=khawatem", "=sayegh"],
-            "fr": ["étui à cigarettes", "étui", "dette", "gage", "bagues", "orfèvre", "dorure", "dorer", "sagha", "cristaux"]
+            "fr": ["étui à cigarettes", "étui", "dette", "gage", "bagues", "orfèvre", "dorure", "dorer", "sagha", "cristaux"],
+            "es": ["pitillera", "=deuda", "=deudas", "debe dinero", "debía dinero", "prestamista", "empeñ", "anillos", "orfebre", "=dorar", "sagha", "papelillo", "cristales blancos", "=debía", "le debe", "sales de cianuro"],
+            "ru": ["портсигар", "=долг", "=долги", "=долгов", "=долга", "=долгами", "=долгах", "задолжа", "должен денег", "должен деньги", "ростовщик", "залог", "заклад", "закладыв", "заложил", "кольц", "колец", "ювелир", "золочен", "позолот", "=сага", "=саге", "=саги", "=сагу", "кулек", "кульк", "кулеч", "кристалл"],
+            "zh_CN": ["烟盒", "债", "欠钱", "欠了钱", "当票", "典当", "当铺", "戒指", "金匠", "镀金", "萨加", "蜡纸", "晶体"]
           }
         },
         {
@@ -660,7 +912,10 @@
           "terms": {
             "en_GB": ["velvet", "hinge", "thread", "green", "cabinet"],
             "ar_EG": ["قطيفه", "القطيفه", "مفصله", "فتله", "=خيط", "خضرا", "اخضر", "الدولاب", "2atifa", "=khadra"],
-            "fr": ["velours", "charnière", "=fil", "vert", "vitrine"]
+            "fr": ["velours", "charnière", "=fil", "vert", "vitrine"],
+            "es": ["terciopelo", "bisagra", "=hilo", "=verde", "vitrina"],
+            "ru": ["бархат", "=петля", "=петле", "=петлю", "=петли", "=петлей", "=нитка", "=нитку", "=нитки", "=ниткой", "=нить", "зелен", "шкаф"],
+            "zh_CN": ["天鹅绒", "合页", "丝线", "墨绿", "绿色", "玻璃柜"]
           }
         },
         {
@@ -670,7 +925,10 @@
           "terms": {
             "en_GB": ["servants' stair", "servants stair", "back stair", "kitchen boy", "service lift", "humming", "hummed", "came down", "10:45", "quarter to eleven", "=lie", "=lied", "=lies", "lying", "alibi", "never left", "claimed", "pretended"],
             "ar_EG": ["سلم الخدامين", "سلم الخدم", "صبي المطبخ", "مصعد الخدمه", "بيدندن", "دندن", "نازل", "=نزل", "sellem el khaddamin", "=beydandin", "كدب", "كذب", "ادعى", "حجه غياب", "ما سابش الصاله", "عمره ما ساب"],
-            "fr": ["escalier de service", "garçon de cuisine", "monte-charge", "fredonn", "descendu", "22 h 45", "menti", "mensonge", "alibi", "jamais quitté", "prétend"]
+            "fr": ["escalier de service", "garçon de cuisine", "monte-charge", "fredonn", "descendu", "22 h 45", "menti", "mensonge", "alibi", "jamais quitté", "prétend"],
+            "es": ["escalera de servicio", "pinche", "montacargas", "tarare", "bajó por la escalera", "bajar por la escalera", "bajando por la escalera", "22:45", "once menos cuarto", "=mintió", "=miente", "=mentía", "mentira", "mentido", "coartada", "no salió del salón", "no había salido del salón", "nunca salió", "=juró", "=jura", "fingi", "cuarto para las once", "11 menos cuarto", "chico de la cocina", "ayudante de cocina", "muchacho de la cocina"],
+            "ru": ["черной лестниц", "черная лестниц", "черную лестниц", "служебн", "поварен", "поварят", "напева", "мурлы", "спускал", "спусти", "10:45", "без четверти одиннадцать", "=лжет", "=лгал", "солгал", "=ложь", "=врет", "=врал", "соврал", "алиби", "не покидал", "не выходил", "утверждал", "притвор", "подъемник"],
+            "zh_CN": ["仆人楼梯", "后楼梯", "厨房小厮", "小厮", "哼着", "哼歌", "下楼", "下了楼", "10:45", "10点45", "十点四十五", "十点三刻", "撒谎", "撒了谎", "说谎", "说了谎", "谎言", "谎话", "不在场证明", "没离开", "没有离开", "从未离开", "送菜升降机", "升降机", "仆人的楼梯", "佣人楼梯", "佣人的楼梯"]
           }
         },
         {
@@ -680,7 +938,10 @@
           "terms": {
             "en_GB": ["ledger", "silence", "blackmail", "hush", "not a piastre", "payments"],
             "ar_EG": ["الدفتر", "دفتر", "السكوت", "سكوته", "ابتزاز", "ولا قرش", "مدفوعات", "=daftar"],
-            "fr": ["registre", "grand livre", "silence", "chantage", "pas une piastre", "paiements"]
+            "fr": ["registre", "grand livre", "silence", "chantage", "pas une piastre", "paiements"],
+            "es": ["libro de cuentas", "silencio", "chantaj", "ni una piastra", "=pagos", "=s d", "dejó de pagar", "dejar de pagar", "pagarle más", "=pagaba"],
+            "ru": ["расходн", "=книга", "=книге", "=книгу", "=книги", "молчани", "шантаж", "ни пиастр", "пиастр", "выплат", "платеж"],
+            "zh_CN": ["账本", "封口", "敲诈", "勒索", "皮阿斯特", "付款", "账簿", "账册"]
           }
         },
         {
@@ -690,7 +951,10 @@
           "terms": {
             "en_GB": ["telephone", "phone", "on the line", "antiquities", "logged", "call"],
             "ar_EG": ["تليفون", "التليفون", "مكالمه", "الاثار", "اتسجلت", "=telefon", "=mokalma"],
-            "fr": ["téléphone", "appel", "antiquités", "enregistré", "au bout du fil"]
+            "fr": ["téléphone", "appel", "antiquités", "enregistré", "au bout du fil"],
+            "es": ["teléfono", "telefón", "llamada", "antigüedades", "al aparato"],
+            "ru": ["телефон", "звонок", "звонил", "звонк", "позвонил", "на линии", "древност", "зарегистр"],
+            "zh_CN": ["电话", "通话", "文物局", "留言", "记录在案"]
           }
         }
       ],
@@ -698,17 +962,26 @@
         "solved": {
           "en_GB": "The pieces lock together: a pawn ticket and a twist of gilding salt, a thread on a hinge, four years of silence bought and stopped, and a stair he swore he never climbed. The house can breathe again.",
           "ar_EG": "الحتت ركبت في بعض: وصل رهن وورقة ملح طلي دهب، وفتلة على مفصّلة، وأربع سنين سكوت اتشرى واتقطع، وسلم حلف إنه عمره ما طلعه. البيت يقدر ياخد نفسه تاني.",
-          "fr": "Les pièces s'emboîtent : une reconnaissance de gage et un papier de sel à dorer, un fil sur une charnière, quatre ans de silence achetés puis coupés, et un escalier qu'il jurait n'avoir jamais monté. La maison peut respirer de nouveau."
+          "fr": "Les pièces s'emboîtent : une reconnaissance de gage et un papier de sel à dorer, un fil sur une charnière, quatre ans de silence achetés puis coupés, et un escalier qu'il jurait n'avoir jamais monté. La maison peut respirer de nouveau.",
+          "es": "Las piezas encajan: una papeleta de empeño y un papelillo de sal de dorar, un hilo en una bisagra, cuatro años de silencio comprado y cortado de golpe, y una escalera que juró no haber subido. La casa puede volver a respirar.",
+          "ru": "Всё сходится: залоговая квитанция и кулёчек соли для золочения, нитка на петле, четыре года молчания, которое покупали и вдруг перестали покупать, и лестница, по которой он, по его клятвам, не поднимался. Дом снова может дышать.",
+          "zh_CN": "线索严丝合缝地扣上了：一张当票和一小包镀金盐，合页上的一根丝线，四年里买来又断掉的沉默，还有一道他发誓从没走过的楼梯。这宅子，又能喘过气来了。"
         },
         "weakReasoning": {
           "en_GB": "You have named the right person, but a name is not a case. A court would want the evidence joined link by link, and you left the links on the table.",
           "ar_EG": "إنت سمّيت الشخص الصح، بس الاسم لوحده مش قضية. المحكمة عايزة الأدلة متوصّلة ببعض حلقة حلقة، وإنت سبت الحلقات على الترابيزة.",
-          "fr": "Vous avez nommé la bonne personne, mais un nom n'est pas une affaire. Un tribunal voudrait les preuves reliées maillon par maillon, et vous avez laissé les maillons sur la table."
+          "fr": "Vous avez nommé la bonne personne, mais un nom n'est pas une affaire. Un tribunal voudrait les preuves reliées maillon par maillon, et vous avez laissé les maillons sur la table.",
+          "es": "Ha nombrado a la persona correcta, pero un nombre no es un caso. Un tribunal querría las pruebas unidas eslabón a eslabón, y usted ha dejado los eslabones sobre la mesa.",
+          "ru": "Вы назвали верное имя, но имя — ещё не доказательство. Суду нужны улики, соединённые звено за звеном, а вы оставили звенья лежать на столе.",
+          "zh_CN": "人你说对了，可光有名字，定不了案。法庭要的是把证据一环一环扣起来，而你把这些环节都丢在桌上了。"
         },
         "wrongSuspect": {
           "en_GB": "The house goes quiet as the name is spoken. Somewhere in the hall, someone who has been holding their breath lets it out.",
           "ar_EG": "البيت سكت لما الاسم اتقال. وفي حتة في الصالة، حد كان كاتم نفسه أخيرًا خرّجه.",
-          "fr": "La maison se tait quand le nom est prononcé. Quelque part dans le hall, quelqu'un qui retenait son souffle le relâche enfin."
+          "fr": "La maison se tait quand le nom est prononcé. Quelque part dans le hall, quelqu'un qui retenait son souffle le relâche enfin.",
+          "es": "La casa enmudece al pronunciarse el nombre. En algún rincón del salón, alguien que contenía el aliento lo suelta.",
+          "ru": "Когда звучит имя, дом затихает. Где-то в зале кто-то, всё это время не смевший дышать, наконец выдыхает.",
+          "zh_CN": "名字一出口，满屋寂静。大厅里不知什么地方，有个一直屏着气的人，悄悄把那口气松了出来。"
         }
       }
     }

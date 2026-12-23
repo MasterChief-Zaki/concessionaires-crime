@@ -40,6 +40,18 @@ public class PromptBuilderTests
         Approve("dynamic_suffix", suffix);
     }
 
+    [Theory]
+    [InlineData("es", "Output locale: es (Spanish)")]
+    [InlineData("ru", "Output locale: ru (Russian)")]
+    [InlineData("zh_CN", "Output locale: zh_CN (Simplified Chinese)")]
+    public void DynamicSuffixNamesTheOutputLanguage(string locale, string expected)
+    {
+        var suffix = new PromptBuilder().BuildDynamicSuffix(
+            _profile, new AgentMemory(), Fixtures.Scene(locale: locale), _world, StimulusKind.Idle, null);
+
+        Assert.Contains(expected, suffix, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void StablePrefixIgnoresSceneAndMemory()
     {

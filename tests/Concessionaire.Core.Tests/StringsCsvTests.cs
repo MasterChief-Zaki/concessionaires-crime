@@ -10,7 +10,7 @@ namespace Concessionaire.Core.Tests;
 
 public class StringsCsvTests
 {
-    private static readonly string[] ExpectedHeader = ["keys", "en_GB", "ar_EG", "fr"];
+    private static readonly string[] ExpectedHeader = ["keys", "en_GB", "ar_EG", "fr", "es", "ru", "zh_CN"];
 
     private static IReadOnlyList<IReadOnlyList<string>> Rows { get; } =
         CsvTable.Parse(File.ReadAllText(RepoPaths.StringsCsv, Encoding.UTF8));

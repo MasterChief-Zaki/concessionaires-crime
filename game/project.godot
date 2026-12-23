@@ -104,8 +104,9 @@ interact={
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://content/strings.en_GB.translation", "res://content/strings.ar_EG.translation", "res://content/strings.fr.translation")
+locale/translations=PackedStringArray("res://content/strings.en_GB.translation", "res://content/strings.ar_EG.translation", "res://content/strings.fr.translation", "res://content/strings.es.translation", "res://content/strings.ru.translation", "res://content/strings.zh_CN.translation")
 locale/fallback="en_GB"
+locale/include_text_server_data=true
 
 [rendering]
 

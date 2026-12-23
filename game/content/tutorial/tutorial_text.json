@@ -3,378 +3,600 @@
     "tut.name.gamal": {
       "en_GB": "Gamal",
       "ar_EG": "جمال",
-      "fr": "Gamal"
+      "fr": "Gamal",
+      "es": "Gamal",
+      "ru": "Гамаль",
+      "zh_CN": "贾迈勒"
     },
     "tut.name.samir": {
       "en_GB": "Samir Dawoud",
       "ar_EG": "سمير داود",
-      "fr": "Samir Dawoud"
+      "fr": "Samir Dawoud",
+      "es": "Samir Dawoud",
+      "ru": "Самир Дауд",
+      "zh_CN": "萨米尔·达乌德"
     },
     "tut.name.nawal": {
       "en_GB": "Madame Nawal El-Kholy",
       "ar_EG": "مدام نوال الخولي",
-      "fr": "Madame Nawal El-Kholy"
+      "fr": "Madame Nawal El-Kholy",
+      "es": "Madame Nawal El-Kholy",
+      "ru": "Мадам Наваль эль-Холи",
+      "zh_CN": "纳瓦勒·胡利夫人"
     },
     "tut.name.fouad": {
       "en_GB": "Dr Fouad Mansour",
       "ar_EG": "الدكتور فؤاد منصور",
-      "fr": "le docteur Fouad Mansour"
+      "fr": "le docteur Fouad Mansour",
+      "es": "Dr. Fouad Mansour",
+      "ru": "Доктор Фуад Мансур",
+      "zh_CN": "福阿德·曼苏尔博士"
     },
     "tut.name.yassin": {
       "en_GB": "Yassin El-Khatib",
       "ar_EG": "الأستاذ ياسين الخطيب",
-      "fr": "Maître Yassin El-Khatib"
+      "fr": "Maître Yassin El-Khatib",
+      "es": "Yassin El-Khatib",
+      "ru": "Ясин эль-Хатиб",
+      "zh_CN": "亚辛·哈提卜"
     },
 
     "case.evidence.samir-1": {
       "en_GB": "At ten o'clock, at the foot of the stair, several guests heard Gamal tell the Pasha, cold and low: 'You will sell what isn't yours to sell. Not while I live.' Gamal then left the hall and was not seen in it again until eleven.",
       "ar_EG": "الساعة عشرة، عند رجل السلم، كذا ضيف سمعوا جمال بيقول للباشا بصوت واطي وبارد: «هتبيع اللي مش من حقك تبيعه. مش وأنا عايش.» وبعدها جمال ساب الصالة، ومحدش شافه فيها تاني لحد الساعة حداشر.",
-      "fr": "À dix heures, au pied de l'escalier, plusieurs invités ont entendu Gamal dire au Pacha, d'une voix basse et froide : « Vous vendrez ce qui n'est pas à vous de vendre. Pas tant que je vivrai. » Gamal a ensuite quitté le hall et n'y a plus été vu avant onze heures."
+      "fr": "À dix heures, au pied de l'escalier, plusieurs invités ont entendu Gamal dire au Pacha, d'une voix basse et froide : « Vous vendrez ce qui n'est pas à vous de vendre. Pas tant que je vivrai. » Gamal a ensuite quitté le hall et n'y a plus été vu avant onze heures.",
+      "es": "A las diez, al pie de la escalera, varios invitados oyeron a Gamal decirle al pachá, en voz baja y fría: «Va a vender lo que no le pertenece. Mientras yo viva, no». Gamal salió entonces del salón, y no se lo volvió a ver allí hasta las once.",
+      "ru": "В десять часов у подножия лестницы несколько гостей слышали, как Гамаль холодно и тихо сказал паше: «Вы продадите то, что вам не принадлежит? Пока я жив, этому не бывать». Затем Гамаль вышел из зала, и до одиннадцати его там больше не видели.",
+      "zh_CN": "十点钟，几位客人在楼梯口听见贾迈勒对帕夏说话，声音又冷又低：“不是你的东西，你也要卖。只要我活着，你就休想。”随后贾迈勒离开大厅，直到十一点才再次露面。"
     },
     "case.evidence.samir-2": {
       "en_GB": "Samir's cigarette case, left on a library table, holds no cigarettes. Inside are a goldsmith's pawn ticket from the Sagha, dated today, for eleven rings, and a waxed twist of paper with a few white crystals still in its folds. Goldsmiths gild with cyanide salts.",
       "ar_EG": "علبة سجاير سمير، اللي اتنسيت على ترابيزة في المكتبة، ما فيهاش ولا سيجارة. جوّاها وصل رهن من صايغ في الصاغة، بتاريخ النهارده، على حداشر خاتم، وورقة مشمّعة ملفوفة لسه في طياتها شوية بلورات بيضا. والصيّاغ بيطلّوا الدهب بأملاح السيانيد.",
-      "fr": "L'étui à cigarettes de Samir, oublié sur une table de la bibliothèque, ne contient aucune cigarette. Dedans, une reconnaissance de gage d'un orfèvre du Sagha, datée d'aujourd'hui, pour onze bagues, et un papier ciré roulé où restent quelques cristaux blancs dans les plis. Les orfèvres dorent aux sels de cyanure."
+      "fr": "L'étui à cigarettes de Samir, oublié sur une table de la bibliothèque, ne contient aucune cigarette. Dedans, une reconnaissance de gage d'un orfèvre du Sagha, datée d'aujourd'hui, pour onze bagues, et un papier ciré roulé où restent quelques cristaux blancs dans les plis. Les orfèvres dorent aux sels de cyanure.",
+      "es": "La pitillera de Samir, olvidada en una mesa de la biblioteca, no contiene cigarrillos. Dentro hay una papeleta de empeño de un orfebre de la Sagha, con fecha de hoy, por once anillos, y un papelillo encerado con unos pocos cristales blancos aún en los pliegues. Los orfebres doran con sales de cianuro.",
+      "ru": "В портсигаре Самира, оставленном на столе в библиотеке, нет сигарет. Внутри — залоговая квитанция ювелира из эс-Саги на одиннадцать колец, выписанная сегодня, и кулёчек вощёной бумаги, в складках которого осталось несколько белых кристаллов. Ювелиры золотят с помощью цианистых солей.",
+      "zh_CN": "萨米尔的烟盒落在藏书室的一张桌上，里面没有烟，只有一张萨加街金匠开的当票，日期是今天，当的是十一枚戒指；还有一个蜡纸小包，折缝里仍残留着几粒白色晶体。金匠镀金，用的正是氰化物盐。"
     },
     "case.evidence.samir-3": {
       "en_GB": "In the office cabinet, the three unused coupes smell faintly of bitter almonds; the opened bottle does not. The poison was wiped into the glasses between 10:40, when the housekeeper set them out, and 11:00, when the ice came up. A thread of bottle-green velvet is caught on the cabinet's brass hinge. Only Samir wore green velvet tonight.",
       "ar_EG": "في دولاب المكتب، الكاسات التلاتة اللي محدش شرب فيها ريحتها خفيفة زي اللوز المر، والإزازة اللي اتفتحت ريحتها عادية. السم اتمسح جوّه الكاسات ما بين الساعة عشرة وأربعين، لما مدبّرة البيت رصّتهم، والساعة حداشر، لما التلج طلع. وفيه فتلة قطيفة خضرا غامقة متعلقة في مفصّلة الدولاب النحاس. ومحدش لابس قطيفة خضرا الليلة دي غير سمير.",
-      "fr": "Dans la vitrine du bureau, les trois coupes inutilisées sentent légèrement l'amande amère ; la bouteille ouverte, non. Le poison a été passé dans les verres entre 22 h 40, quand la gouvernante les a sortis, et 23 h, quand la glace est montée. Un fil de velours vert bouteille est accroché à la charnière de laiton de la vitrine. Seul Samir portait du velours vert ce soir."
+      "fr": "Dans la vitrine du bureau, les trois coupes inutilisées sentent légèrement l'amande amère ; la bouteille ouverte, non. Le poison a été passé dans les verres entre 22 h 40, quand la gouvernante les a sortis, et 23 h, quand la glace est montée. Un fil de velours vert bouteille est accroché à la charnière de laiton de la vitrine. Seul Samir portait du velours vert ce soir.",
+      "es": "En la vitrina del despacho, las tres copas sin usar huelen levemente a almendras amargas; la botella abierta, no. Untaron el veneno en las copas entre las 22:40, cuando el ama de llaves las dejó preparadas, y las 23:00, cuando subieron el hielo. Un hilo de terciopelo verde botella ha quedado enganchado en la bisagra de latón de la vitrina. Solo Samir vestía terciopelo verde esta noche.",
+      "ru": "Три нетронутых бокала в шкафчике кабинета слабо пахнут горьким миндалём, а открытая бутылка — нет. Яд нанесли на стенки бокалов между 10:40, когда их расставила экономка, и 11:00, когда принесли лёд. На латунной петле шкафчика повисла нитка бутылочно-зелёного бархата. Сегодня в зелёном бархате был только Самир.",
+      "zh_CN": "办公室玻璃柜里，三只没用过的香槟杯隐隐有苦杏仁味，开了的那瓶酒却没有。10:40女管家摆好杯子，11:00冰块送上楼，毒就是在这之间抹进杯子里的。柜子的黄铜合页上钩着一根墨绿色天鹅绒丝线。今晚只有萨米尔穿绿天鹅绒。"
     },
     "case.evidence.samir-4": {
       "en_GB": "A telephone message taken at the landing extension at 11:05: 'For Ustaz Gamal. Your call of 10:41 to 10:58 is logged; an inspector will come in the morning.' Gamal was on the library line to the Antiquities Service through the whole of the window.",
       "ar_EG": "رسالة تليفون اتكتبت عند التليفون اللي على البسطة الساعة حداشر وخمسة: «للأستاذ جمال. مكالمتك من عشرة وواحد وأربعين لعشرة وتمانية وخمسين اتسجلت؛ مفتش هييجي الصبح.» يعني جمال كان على خط المكتبة مع مصلحة الآثار طول الوقت اللي اتحط فيه السم.",
-      "fr": "Un message téléphonique pris au poste du palier à 23 h 05 : « Pour Ustaz Gamal. Votre appel de 22 h 41 à 22 h 58 est enregistré ; un inspecteur passera demain matin. » Gamal était au téléphone de la bibliothèque, avec le Service des Antiquités, pendant toute la fenêtre."
+      "fr": "Un message téléphonique pris au poste du palier à 23 h 05 : « Pour Ustaz Gamal. Votre appel de 22 h 41 à 22 h 58 est enregistré ; un inspecteur passera demain matin. » Gamal était au téléphone de la bibliothèque, avec le Service des Antiquités, pendant toute la fenêtre.",
+      "es": "Un mensaje telefónico tomado en el aparato del rellano a las 23:05: «Para ustaz Gamal. Queda registrada su llamada de 22:41 a 22:58; un inspector acudirá por la mañana». Durante todo ese intervalo, Gamal estuvo al teléfono de la biblioteca con el Servicio de Antigüedades.",
+      "ru": "Телефонограмма, принятая в 11:05 по аппарату на лестничной площадке: «Устазу Гамалю. Ваш звонок с 10:41 до 10:58 зарегистрирован; утром прибудет инспектор». Всё то время, когда могли отравить бокалы, Гамаль говорил из библиотеки со Службой древностей.",
+      "zh_CN": "二楼平台的电话分机旁，有一张11:05记下的电话留言：“致贾迈勒先生。您10:41至10:58的通话已记录在案；明早将有督察前来。”在整段作案时间里，贾迈勒一直在藏书室与文物局通话。"
     },
     "case.evidence.samir-5": {
       "en_GB": "The Pasha's private ledger, open on his desk, records four years of payments marked 'S.D., for silence'. Tonight's entry, in fresh ink: 'S.D. told: not a piastre more. Let him explain himself to the Alexandrian.'",
       "ar_EG": "دفتر الباشا الخاص، المفتوح على مكتبه: أربع سنين مدفوعات مكتوب جنبها «س. د.، علشان السكوت». وقيد الليلة، بحبر لسه طري: «س. د. اتقال له: ولا قرش تاني. خليه يفهّم نفسه للإسكندراني.»",
-      "fr": "Le registre privé du Pacha, ouvert sur son bureau : quatre ans de paiements marqués « S.D., pour son silence ». L'entrée de ce soir, d'une encre fraîche : « S.D. prévenu : pas une piastre de plus. Qu'il s'explique avec l'Alexandrin. »"
+      "fr": "Le registre privé du Pacha, ouvert sur son bureau : quatre ans de paiements marqués « S.D., pour son silence ». L'entrée de ce soir, d'une encre fraîche : « S.D. prévenu : pas une piastre de plus. Qu'il s'explique avec l'Alexandrin. »",
+      "es": "El libro de cuentas privado del pachá, abierto en su escritorio, recoge cuatro años de pagos anotados como «S. D., por su silencio». El apunte de esta noche, con tinta fresca: «Dicho a S. D.: ni una piastra más. Que se explique con el alejandrino».",
+      "ru": "В личной расходной книге паши, раскрытой у него на столе, — четыре года выплат с пометкой «С. Д., за молчание». Сегодняшняя запись, свежими чернилами: «С. Д. предупреждён: ни пиастра больше. Пусть объясняется с александрийцем».",
+      "zh_CN": "帕夏的私人账本摊开在书桌上，记着四年来的一笔笔付款，都注明“S.D.，封口费”。今晚的一条墨迹犹新：“已告知S.D.：一个皮阿斯特也不再给。让他自己去跟亚历山大那位交代。”"
     },
     "case.evidence.samir-6": {
       "en_GB": "The kitchen boy saw a gentleman in green velvet come down the servants' stair at 10:45, humming an old party song. Samir has told everyone he never left the hall.",
       "ar_EG": "صبي المطبخ شاف راجل بيه لابس قطيفة خضرا نازل من سلم الخدامين الساعة عشرة وخمسة وأربعين، بيدندن أغنية قديمة من أغاني الحفلات. وسمير قال للكل إنه ما سابش الصالة خالص.",
-      "fr": "Le garçon de cuisine a vu un monsieur en velours vert descendre l'escalier de service à 22 h 45, en fredonnant une vieille chanson de fête. Samir a affirmé à tous qu'il n'avait jamais quitté le hall."
+      "fr": "Le garçon de cuisine a vu un monsieur en velours vert descendre l'escalier de service à 22 h 45, en fredonnant une vieille chanson de fête. Samir a affirmé à tous qu'il n'avait jamais quitté le hall.",
+      "es": "El pinche de cocina vio a un caballero de terciopelo verde bajar por la escalera de servicio a las 22:45, tarareando una vieja canción de fiesta. Samir ha dicho a todo el mundo que no salió del salón.",
+      "ru": "Поварёнок видел, как в 10:45 по чёрной лестнице спустился господин в зелёном бархате, напевая старую песенку с праздников. Самир всем говорит, что не покидал зала.",
+      "zh_CN": "10:45，厨房小厮看见一位穿绿天鹅绒的先生从仆人楼梯下来，嘴里哼着一支旧日宴会上的歌。萨米尔却对所有人说，他没离开过大厅。"
     },
     "case.evidence.gamal-1": {
       "en_GB": "A moneylender's letter in the pocket of Samir's overcoat: 3,000 pounds by New Year's Day, or he forfeits his club. Samir is desperate for money.",
       "ar_EG": "جواب من مرابي في جيب بالطو سمير: تلات تلاف جنيه قبل أول السنة، وإلا يخسر النادي بتاعه. سمير محتاج فلوس بأي شكل.",
-      "fr": "Une lettre d'usurier dans la poche du pardessus de Samir : trois mille livres pour le jour de l'An, ou il perd son club. Samir a désespérément besoin d'argent."
+      "fr": "Une lettre d'usurier dans la poche du pardessus de Samir : trois mille livres pour le jour de l'An, ou il perd son club. Samir a désespérément besoin d'argent.",
+      "es": "Una carta de un prestamista en el bolsillo del abrigo de Samir: 3000 libras para Año Nuevo, o pierde su club. Samir necesita dinero desesperadamente.",
+      "ru": "Письмо ростовщика в кармане пальто Самира: 3000 фунтов к Новому году, иначе он лишится клуба. Самиру отчаянно нужны деньги.",
+      "zh_CN": "萨米尔的大衣口袋里有一封放债人的信：元旦之前还清3000镑，否则俱乐部归债主所有。萨米尔急需用钱。"
     },
     "case.evidence.gamal-2": {
       "en_GB": "The cyanide tin used to fumigate the library's book cupboards is a third lighter than its register says. The register is in Gamal's hand, and he holds the only key besides the Pasha's.",
       "ar_EG": "علبة السيانيد اللي بيبخّروا بيها دواليب الكتب في المكتبة أخف بالتلت من اللي مكتوب في دفترها. والدفتر بخط جمال، ومعاه المفتاح الوحيد غير مفتاح الباشا.",
-      "fr": "La boîte de cyanure qui sert à fumiger les placards de la bibliothèque est plus légère d'un tiers que ne l'indique son registre. Le registre est de la main de Gamal, et il détient la seule clé en dehors de celle du Pacha."
+      "fr": "La boîte de cyanure qui sert à fumiger les placards de la bibliothèque est plus légère d'un tiers que ne l'indique son registre. Le registre est de la main de Gamal, et il détient la seule clé en dehors de celle du Pacha.",
+      "es": "La lata de cianuro con la que se fumigan los armarios de la biblioteca pesa un tercio menos de lo que dice su registro. El registro es de puño y letra de Gamal, y él tiene la única llave aparte de la del pachá.",
+      "ru": "Жестянка с цианидом, которым окуривают книжные шкафы в библиотеке, на треть легче, чем значится в журнале. Журнал заполнен рукой Гамаля, и, кроме паши, ключ есть только у него.",
+      "zh_CN": "藏书室有一只熏蒸书柜用的氰化物铁罐，罐中的分量比登记簿上所记的少了三分之一。登记簿是贾迈勒的笔迹；除了帕夏，只有他有钥匙。"
     },
     "case.evidence.gamal-3": {
       "en_GB": "In the office cabinet, the three unused coupes smell faintly of bitter almonds; the opened bottle does not. The poison went into the glasses between 10:40, when the housekeeper set them out, and 11:00. In the office basket, a torn sheet of blotting paper smells of almonds and carries French notes in Gamal's hand, in mirror image.",
       "ar_EG": "في دولاب المكتب، الكاسات التلاتة اللي محدش شرب فيها ريحتها خفيفة زي اللوز المر، والإزازة اللي اتفتحت ريحتها عادية. السم اتحط في الكاسات ما بين الساعة عشرة وأربعين، لما مدبّرة البيت رصّتهم، والساعة حداشر. وفي سلة المكتب، ورقة نشّاف متقطّعة ريحتها لوز، وعليها ملاحظات بالفرنساوي بخط جمال، مقلوبة زي المراية.",
-      "fr": "Dans la vitrine du bureau, les trois coupes inutilisées sentent légèrement l'amande amère ; la bouteille ouverte, non. Le poison a été mis dans les verres entre 22 h 40, quand la gouvernante les a sortis, et 23 h. Dans la corbeille du bureau, une feuille de buvard déchirée sent l'amande et porte des notes en français de la main de Gamal, en miroir."
+      "fr": "Dans la vitrine du bureau, les trois coupes inutilisées sentent légèrement l'amande amère ; la bouteille ouverte, non. Le poison a été mis dans les verres entre 22 h 40, quand la gouvernante les a sortis, et 23 h. Dans la corbeille du bureau, une feuille de buvard déchirée sent l'amande et porte des notes en français de la main de Gamal, en miroir.",
+      "es": "En la vitrina del despacho, las tres copas sin usar huelen levemente a almendras amargas; la botella abierta, no. El veneno se puso en las copas entre las 22:40, cuando el ama de llaves las dejó preparadas, y las 23:00. En la papelera del despacho, una hoja rota de papel secante huele a almendras y lleva unas notas en francés con la letra de Gamal, invertidas como en un espejo.",
+      "ru": "Три нетронутых бокала в шкафчике кабинета слабо пахнут горьким миндалём, а открытая бутылка — нет. Яд попал в бокалы между 10:40, когда их расставила экономка, и 11:00. В корзине кабинета — оторванный лист промокательной бумаги: он пахнет миндалём, а на нём в зеркальном отражении видны французские записи рукой Гамаля.",
+      "zh_CN": "办公室玻璃柜里，三只没用过的香槟杯隐隐有苦杏仁味，开了的那瓶酒却没有。毒是在10:40女管家摆好杯子之后、11:00之前下在杯子里的。办公室的废纸篓里有一张撕下来的吸墨纸，带着杏仁味，上面印着贾迈勒手写的法文笔记，字是反的。"
     },
     "case.evidence.gamal-4": {
       "en_GB": "On the landing salver, a note the Pasha never sent down: 'Samir, come up after midnight. Your cheque is drawn.' Folded inside is a signed cheque for 3,000 pounds. Samir needed the Pasha alive past midnight.",
       "ar_EG": "على الصينية اللي على البسطة، ورقة الباشا ما بعتهاش تحت: «يا سمير، اطلع بعد نص الليل. الشيك بتاعك جاهز.» ومطبّق جواها شيك ممضي بتلات تلاف جنيه. يعني سمير كان محتاج الباشا يفضل عايش لبعد نص الليل.",
-      "fr": "Sur le plateau du palier, un mot que le Pacha n'a jamais fait descendre : « Samir, monte après minuit. Ton chèque est tiré. » Plié à l'intérieur, un chèque signé de trois mille livres. Samir avait besoin que le Pacha soit vivant après minuit."
+      "fr": "Sur le plateau du palier, un mot que le Pacha n'a jamais fait descendre : « Samir, monte après minuit. Ton chèque est tiré. » Plié à l'intérieur, un chèque signé de trois mille livres. Samir avait besoin que le Pacha soit vivant après minuit.",
+      "es": "En la bandeja del rellano, una nota que el pachá nunca llegó a enviar abajo: «Samir, suba después de medianoche. Su cheque está extendido». Dentro, doblado, un cheque firmado por 3000 libras. Samir necesitaba al pachá vivo pasada la medianoche.",
+      "ru": "На подносе на лестничной площадке — записка, которую паша так и не отослал вниз: «Самир, поднимитесь ко мне после полуночи. Ваш чек выписан». Внутри — подписанный чек на 3000 фунтов. Самиру было нужно, чтобы паша пережил полночь.",
+      "zh_CN": "二楼平台的银托盘里，有一张帕夏没来得及送下楼的便条：“萨米尔，午夜过后上来。你的支票开好了。”里面夹着一张签了字的3000镑支票。萨米尔需要帕夏活过午夜。"
     },
     "case.evidence.gamal-5": {
       "en_GB": "A report from the Pasha's archive on his Tura quarry: four quarrymen died in a gallery dug 'on the owner's orders'. The compensation slip reads: 'To the widow of Hassan, for herself and her son Gamal, aged eleven: twenty pounds.'",
       "ar_EG": "تقرير من أرشيف الباشا عن محجر طرة بتاعه: أربع عمال محاجر ماتوا في سرداب اتحفر «بأمر صاحب المحجر». ووصل التعويض مكتوب فيه: «لأرملة حسن، ليها ولابنها جمال، عنده حداشر سنة: عشرين جنيه.»",
-      "fr": "Un rapport des archives du Pacha sur sa carrière de Tura : quatre carriers sont morts dans une galerie creusée « sur ordre du propriétaire ». Le reçu d'indemnité porte : « À la veuve de Hassan, pour elle et son fils Gamal, onze ans : vingt livres. »"
+      "fr": "Un rapport des archives du Pacha sur sa carrière de Tura : quatre carriers sont morts dans une galerie creusée « sur ordre du propriétaire ». Le reçu d'indemnité porte : « À la veuve de Hassan, pour elle et son fils Gamal, onze ans : vingt livres. »",
+      "es": "Un informe del archivo del pachá sobre su cantera de Tura: cuatro canteros murieron en una galería excavada «por orden del propietario». El recibo de la indemnización dice: «A la viuda de Hassan, para ella y su hijo Gamal, de once años: veinte libras».",
+      "ru": "Отчёт из архива паши о его каменоломне в Туре: четверо каменотёсов погибли в штольне, пробитой «по распоряжению владельца». В расписке о возмещении сказано: «Вдове Хасана, на неё и сына Гамаля одиннадцати лет: двадцать фунтов».",
+      "zh_CN": "帕夏的档案里，有一份关于他图拉采石场的报告：在一条“奉业主之命”开挖的坑道里，四名采石工丧生。抚恤金收据上写着：“付哈桑遗孀，供其本人及其子贾迈勒（十一岁）：二十镑。”"
     },
     "case.evidence.gamal-6": {
       "en_GB": "The stair footman's slate: '10:50, Ustaz Gamal up, for the Pasha's speech notes. 11:00, down.' The Pasha gave no speech tonight and wrote none.",
       "ar_EG": "لوح الأردواز بتاع الفرّاش اللي على السلم: «عشرة وخمسين، الأستاذ جمال طلع، عشان ورق خطبة الباشا. حداشر، نزل.» والباشا ما ألقاش خطبة الليلة دي، ولا كتب واحدة.",
-      "fr": "L'ardoise du valet de l'escalier : « 22 h 50, Ustaz Gamal monté, pour les notes du discours du Pacha. 23 h, descendu. » Le Pacha n'a fait aucun discours ce soir, et n'en a écrit aucun."
+      "fr": "L'ardoise du valet de l'escalier : « 22 h 50, Ustaz Gamal monté, pour les notes du discours du Pacha. 23 h, descendu. » Le Pacha n'a fait aucun discours ce soir, et n'en a écrit aucun.",
+      "es": "La pizarra del lacayo de la escalera: «22:50, sube ustaz Gamal, por las notas del discurso del pachá. 23:00, baja». El pachá no dio ningún discurso esta noche ni escribió ninguno.",
+      "ru": "Грифельная доска лакея у лестницы: «10:50, устаз Гамаль — наверх, за набросками речи паши. 11:00 — вниз». Паша сегодня не произносил речи и не писал её.",
+      "zh_CN": "守楼梯的男仆在石板上记着：“10:50，贾迈勒先生上楼，取帕夏的讲稿。11:00，下楼。”帕夏今晚没有致辞，也没有写过讲稿。"
     },
 
     "tut.q.nawal.earring": {
       "en_GB": "What did you lose tonight, Madame?",
       "ar_EG": "ضاع منك إيه الليلة يا مدام؟",
-      "fr": "Qu'avez-vous perdu ce soir, Madame ?"
+      "fr": "Qu'avez-vous perdu ce soir, Madame ?",
+      "es": "¿Qué ha perdido esta noche, madame?",
+      "ru": "Что вы сегодня потеряли, мадам?",
+      "zh_CN": "夫人，您今晚丢了什么？"
     },
     "tut.a.nawal.earring": {
       "en_GB": "An earring, Inspector. One of a pair my mother wore to the King's ball. It slipped off in the hall, near the foot of the stair, early in the evening, and when I looked down the floor was bare. Somebody has it. I should like to know who.",
       "ar_EG": "حلق يا حضرة المفتش. فردة من جوز كانت أمي لابساه في حفلة الملك. وقع مني في الصالة، جنب أول السلم، بدري في السهرة، ولما بصّيت في الأرض ما لقيتش حاجة. حد خده. ونفسي أعرف مين.",
-      "fr": "Une boucle d'oreille, Inspecteur. L'une de la paire que ma mère portait au bal du Roi. Elle a glissé dans le hall, au pied de l'escalier, en début de soirée, et quand j'ai baissé les yeux, le sol était nu. Quelqu'un l'a. J'aimerais savoir qui."
+      "fr": "Une boucle d'oreille, Inspecteur. L'une de la paire que ma mère portait au bal du Roi. Elle a glissé dans le hall, au pied de l'escalier, en début de soirée, et quand j'ai baissé les yeux, le sol était nu. Quelqu'un l'a. J'aimerais savoir qui.",
+      "es": "Un pendiente, inspector. De un par que mi madre llevó al baile del rey. Se me soltó en el salón, cerca del pie de la escalera, a primera hora de la noche, y cuando miré, en el suelo no había nada. Alguien lo tiene. Me gustaría saber quién.",
+      "ru": "Серьгу, инспектор. Одну из пары, которую моя мать надевала на бал у короля. Она соскользнула в зале, у подножия лестницы, ещё в начале вечера, а когда я посмотрела вниз, на полу было пусто. Она у кого-то есть. И я хотела бы знать у кого.",
+      "zh_CN": "一只耳环，探长。是一对里的一只，我母亲戴着它们参加过国王的舞会。今晚早些时候，它在大厅里滑掉了，就在楼梯口附近；等我低头去看，地上已经空空如也。总有人拿了它。我倒很想知道是谁。"
     },
     "tut.q.nawal.crash": {
       "en_GB": "Who was in the hall when the crash came from upstairs?",
       "ar_EG": "مين كان في الصالة لما الخبطة جت من فوق؟",
-      "fr": "Qui était dans le hall quand le fracas est venu de l'étage ?"
+      "fr": "Qui était dans le hall quand le fracas est venu de l'étage ?",
+      "es": "¿Quién estaba en el salón cuando se oyó el estrépito arriba?",
+      "ru": "Кто был в зале, когда наверху раздался грохот?",
+      "zh_CN": "楼上传来碎裂声的时候，大厅里有谁？"
     },
     "tut.a.nawal.crash": {
       "en_GB": "Everyone looked up at once, darling; it was the only interesting moment of the night. Gamal came in from the terrace and ran for the stairs. The rest of us simply stood there holding our glasses, which I suppose is what we are for.",
       "ar_EG": "الكل بص لفوق في نفس اللحظة يا حبيبي؛ دي كانت اللحظة الوحيدة اللي تستاهل في الليلة كلها. جمال دخل من التراس وجري على السلم. والباقيين وقفنا ماسكين كاساتنا، وأظن ده اللي إحنا موجودين عشانه.",
-      "fr": "Tout le monde a levé les yeux en même temps, mon cher ; ce fut le seul moment intéressant de la soirée. Gamal est rentré de la terrasse et a couru vers l'escalier. Nous autres sommes restés plantés là, nos verres à la main, ce qui est sans doute notre raison d'être."
+      "fr": "Tout le monde a levé les yeux en même temps, mon cher ; ce fut le seul moment intéressant de la soirée. Gamal est rentré de la terrasse et a couru vers l'escalier. Nous autres sommes restés plantés là, nos verres à la main, ce qui est sans doute notre raison d'être.",
+      "es": "Todos levantamos la vista a la vez, tesoro; fue el único momento interesante de la noche. Gamal entró de la terraza y corrió hacia la escalera. Los demás nos quedamos allí plantados con la copa en la mano, que supongo que es para lo que servimos.",
+      "ru": "Все разом подняли головы, душа моя; это была единственная интересная минута за весь вечер. Гамаль вошёл с террасы и бросился к лестнице. А мы, остальные, просто стояли с бокалами в руках. Полагаю, для того мы и нужны.",
+      "zh_CN": "大家一下子都抬起了头，亲爱的；整个晚上，就数那一刻有点意思。贾迈勒从露台进来，直奔楼梯。我们其余的人就端着酒杯站在那儿，想来我们这些人，也就这点用处。"
     },
     "tut.q.nawal.found": {
       "en_GB": "Your earring was found beside the bodies, Madame.",
       "ar_EG": "الحلق بتاعك اتلقى جنب الجثث يا مدام.",
-      "fr": "Votre boucle d'oreille a été retrouvée à côté des corps, Madame."
+      "fr": "Votre boucle d'oreille a été retrouvée à côté des corps, Madame.",
+      "es": "Su pendiente apareció junto a los cadáveres, madame.",
+      "ru": "Вашу серьгу нашли возле тел, мадам.",
+      "zh_CN": "夫人，您的耳环是在尸体旁边找到的。"
     },
     "tut.a.nawal.found": {
       "en_GB": "Upstairs? I never set foot on those stairs tonight; my knees and my standards forbid it. I lost it in the hall. Someone picked it up and it went up without me. That little maid was always stooping for things; perhaps she meant to give it back.",
       "ar_EG": "فوق؟ أنا ما حطّيتش رجلي على السلم ده الليلة دي؛ ركبي وذوقي الاتنين ما يسمحوش. أنا وقّعته في الصالة. حد شاله وطلع من غيري. البنت الخدّامة الصغيرة دي كانت على طول بتوطّي تلم حاجات من الأرض؛ يمكن كانت ناوية ترجّعهولي.",
-      "fr": "À l'étage ? Je n'ai pas mis le pied dans cet escalier ce soir ; mes genoux et mes principes me l'interdisent. Je l'ai perdue dans le hall. Quelqu'un l'a ramassée, et elle est montée sans moi. Cette petite bonne passait son temps à se baisser pour ramasser des choses ; peut-être voulait-elle me la rendre."
+      "fr": "À l'étage ? Je n'ai pas mis le pied dans cet escalier ce soir ; mes genoux et mes principes me l'interdisent. Je l'ai perdue dans le hall. Quelqu'un l'a ramassée, et elle est montée sans moi. Cette petite bonne passait son temps à se baisser pour ramasser des choses ; peut-être voulait-elle me la rendre.",
+      "es": "¿Arriba? Esta noche no he puesto un pie en esa escalera; me lo prohíben las rodillas y la dignidad. Lo perdí en el salón. Alguien lo recogió, y subió sin mí. Esa criadita siempre andaba agachándose a recoger cosas; quizá pensaba devolvérmelo.",
+      "ru": "Наверху? Я сегодня и шагу не ступила на эту лестницу: не позволяют колени и принципы. Я потеряла её в зале. Кто-то её подобрал, и наверх она отправилась без меня. Та молоденькая горничная вечно за чем-нибудь нагибалась; может быть, хотела вернуть.",
+      "zh_CN": "楼上？我今晚压根儿没踏上过那道楼梯；我的膝盖不答应，我的身份也不答应。我是在大厅里丢的。有人捡了去，它就自个儿上了楼。那个小女仆老爱弯腰捡东西；没准儿，她是打算还给我的。"
     },
 
     "tut.q.fouad.invited": {
       "en_GB": "Why did the Pasha invite you tonight, Doctor?",
       "ar_EG": "الباشا عزمك الليلة ليه يا دكتور؟",
-      "fr": "Pourquoi le Pacha vous a-t-il invité ce soir, Docteur ?"
+      "fr": "Pourquoi le Pacha vous a-t-il invité ce soir, Docteur ?",
+      "es": "¿Por qué lo invitó el pachá esta noche, doctor?",
+      "ru": "Зачем паша пригласил вас сегодня, доктор?",
+      "zh_CN": "博士，帕夏今晚为什么请您来？"
     },
     "tut.a.fouad.invited": {
       "en_GB": "I… the Pasha asked me to look at some objects. Old ones. That is all. I am an inspector; people ask me to look at things. Please, I would rather not say more in this house tonight. Not with them still upstairs.",
       "ar_EG": "أنا… الباشا طلب مني أبصّ على شوية حاجات. حاجات قديمة. بس كده. أنا مفتش؛ الناس بتطلب مني أبصّ على حاجات. أرجوك، مش عايز أقول أكتر من كده في البيت ده الليلة. مش وهم لسه فوق.",
-      "fr": "Je… le Pacha m'a demandé d'examiner quelques objets. Anciens. C'est tout. Je suis inspecteur ; on me demande d'examiner des choses. Je vous en prie, je préfère ne rien dire de plus dans cette maison ce soir. Pas avec eux encore là-haut."
+      "fr": "Je… le Pacha m'a demandé d'examiner quelques objets. Anciens. C'est tout. Je suis inspecteur ; on me demande d'examiner des choses. Je vous en prie, je préfère ne rien dire de plus dans cette maison ce soir. Pas avec eux encore là-haut.",
+      "es": "Yo… el pachá me pidió que examinara unos objetos. Antiguos. Eso es todo. Soy inspector; la gente me pide que examine cosas. Por favor, preferiría no decir nada más en esta casa esta noche. No mientras ellos sigan arriba.",
+      "ru": "Я… паша попросил меня взглянуть на кое-какие предметы. Старинные. Вот и всё. Я инспектор; люди просят меня взглянуть на вещи. Прошу вас, сегодня в этом доме я предпочёл бы больше ничего не говорить. Пока они ещё лежат там, наверху.",
+      "zh_CN": "我……帕夏请我来看几件东西。旧东西。就这些。我是文物督察，总有人请我看东西。求您了，今晚在这宅子里，我不想再多说了。他们还躺在楼上呢。"
     },
     "tut.q.fouad.asked": {
       "en_GB": "The Pasha's ledger pays 'S.D.' for silence. Silence about what, Doctor?",
       "ar_EG": "دفتر الباشا بيدفع لـ«س. د.» علشان السكوت. سكوت عن إيه يا دكتور؟",
-      "fr": "Le registre du Pacha paie « S.D. » pour son silence. Le silence sur quoi, Docteur ?"
+      "fr": "Le registre du Pacha paie « S.D. » pour son silence. Le silence sur quoi, Docteur ?",
+      "es": "El libro de cuentas del pachá paga a «S. D.» por su silencio. ¿Silencio sobre qué, doctor?",
+      "ru": "В расходной книге паши — выплаты «С. Д.» за молчание. О чём молчание, доктор?",
+      "zh_CN": "帕夏的账本里，有付给“S.D.”的封口费。要封住的是什么事，博士？"
     },
     "tut.a.fouad.asked": {
       "en_GB": "About me, I am afraid. Four years ago, in a private room at a club on Emad el-Din Street, the Pasha passed a gilded amulet across the table to me, and we spoke of 'the Tura pieces'. Monsieur Samir owned the club. He came in with the cards and went out again, smiling. I have been waiting four years for that smile to cost me something. God forgive me.",
       "ar_EG": "عنّي أنا، للأسف. من أربع سنين، في أوضة خاصة في نادي في شارع عماد الدين، الباشا عدّى لي تميمة مدهّبة على الترابيزة، واتكلمنا عن «قطع طرة». ومسيو سمير كان صاحب النادي. دخل بالكوتشينة وخرج تاني وهو بيبتسم. وأنا بقالي أربع سنين مستني الابتسامة دي تكلّفني حاجة. ربنا يسامحني.",
-      "fr": "Sur moi, j'en ai peur. Il y a quatre ans, dans un salon privé d'un club de la rue Emad el-Din, le Pacha m'a passé une amulette dorée par-dessus la table, et nous avons parlé des « pièces de Tura ». Monsieur Samir était le propriétaire du club. Il est entré avec les cartes et ressorti, souriant. J'attends depuis quatre ans que ce sourire me coûte quelque chose. Que Dieu me pardonne."
+      "fr": "Sur moi, j'en ai peur. Il y a quatre ans, dans un salon privé d'un club de la rue Emad el-Din, le Pacha m'a passé une amulette dorée par-dessus la table, et nous avons parlé des « pièces de Tura ». Monsieur Samir était le propriétaire du club. Il est entré avec les cartes et ressorti, souriant. J'attends depuis quatre ans que ce sourire me coûte quelque chose. Que Dieu me pardonne.",
+      "es": "Sobre mí, me temo. Hace cuatro años, en un reservado de un club de la calle Emad El-Din, el pachá me pasó un amuleto dorado por encima de la mesa y hablamos de «las piezas de Tura». El club era de monsieur Samir. Entró con las cartas y volvió a salir, sonriendo. Llevo cuatro años esperando a que esa sonrisa me cueste algo. Que Dios me perdone.",
+      "ru": "Боюсь, обо мне. Четыре года назад, в отдельном кабинете одного клуба на улице Эмад эд-Дин, паша передал мне через стол золочёный амулет, и мы говорили о «вещах из Туры». Клуб принадлежал месье Самиру. Он вошёл с картами и вышел с улыбкой. Четыре года я жду, когда эта улыбка мне дорого обойдётся. Да простит меня Бог.",
+      "zh_CN": "恐怕，是我的事。四年前，在伊马德丁街一家俱乐部的包间里，帕夏隔着桌子递给我一枚鎏金护身符，我们谈起了“图拉的那批东西”。俱乐部就是萨米尔先生开的。他送牌进来，又走了出去，脸上带着笑。四年了，我一直在等着为那个笑付出代价。老天宽恕我。"
     },
     "tut.q.fouad.almonds": {
       "en_GB": "The unused coupes smell of bitter almonds, Doctor. What does that tell you?",
       "ar_EG": "الكاسات اللي محدش شرب فيها ريحتها لوز مر يا دكتور. ده يقولك إيه؟",
-      "fr": "Les coupes inutilisées sentent l'amande amère, Docteur. Qu'est-ce que cela vous dit ?"
+      "fr": "Les coupes inutilisées sentent l'amande amère, Docteur. Qu'est-ce que cela vous dit ?",
+      "es": "Las copas sin usar huelen a almendras amargas, doctor. ¿Qué le dice eso?",
+      "ru": "Нетронутые бокалы пахнут горьким миндалём, доктор. О чём это вам говорит?",
+      "zh_CN": "博士，那几只没用过的香槟杯有苦杏仁味。这说明什么？"
     },
     "tut.a.fouad.almonds": {
       "en_GB": "Cyanide. Bitter almonds is what it leaves behind, for those who can smell it. It is not hard to come by, God help us. Goldsmiths gild with cyanide salts; any shop in the Sagha keeps some. And libraries fumigate their book cupboards with the crystals; this house has a tin of them downstairs. I cannot tell you which it was. I can only tell you it was no accident.",
       "ar_EG": "سيانيد. ريحة اللوز المر دي هي اللي بيسيبها وراه، للي يقدر يشمّها. ومش صعب يتلاقي، ربنا يستر. الجواهرجية بيطلّوا الدهب بأملاح السيانيد؛ أي محل في الصاغة عنده منه. والمكتبات بيبخّروا دواليب الكتب ببلوراته؛ والبيت ده فيه علبة منه تحت. ما أقدرش أقولك أنهي واحدة فيهم. اللي أقدر أقوله إنها ما كانتش صدفة.",
-      "fr": "Du cyanure. L'amande amère, c'est ce qu'il laisse derrière lui, pour qui sait la sentir. Il n'est pas difficile à trouver, Dieu nous garde. Les orfèvres dorent aux sels de cyanure ; n'importe quelle boutique du Sagha en garde. Et les bibliothèques fumigent leurs placards à livres avec ses cristaux ; cette maison en a une boîte en bas. Je ne peux pas vous dire lequel des deux. Je peux seulement vous dire que ce n'était pas un accident."
+      "fr": "Du cyanure. L'amande amère, c'est ce qu'il laisse derrière lui, pour qui sait la sentir. Il n'est pas difficile à trouver, Dieu nous garde. Les orfèvres dorent aux sels de cyanure ; n'importe quelle boutique du Sagha en garde. Et les bibliothèques fumigent leurs placards à livres avec ses cristaux ; cette maison en a une boîte en bas. Je ne peux pas vous dire lequel des deux. Je peux seulement vous dire que ce n'était pas un accident.",
+      "es": "Cianuro. Almendras amargas es el rastro que deja, para quien puede olerlo. No es difícil de conseguir, Dios nos asista. Los orfebres doran con sales de cianuro; cualquier taller de la Sagha tiene. Y las bibliotecas fumigan los armarios de los libros con los cristales; en esta casa hay una lata abajo. No puedo decirle de cuál de los dos salió. Solo puedo decirle que no fue un accidente.",
+      "ru": "Цианид. Горький миндаль — его след, для тех, кто способен учуять. Достать его, помоги нам Бог, нетрудно. Ювелиры золотят с помощью цианистых солей: в эс-Саге они есть в любой лавке. А в библиотеках его кристаллами окуривают книжные шкафы: внизу, в этом доме, стоит целая жестянка. Не могу сказать, откуда яд взяли на этот раз. Могу сказать только, что это не несчастный случай.",
+      "zh_CN": "氰化物。它留下的就是苦杏仁味，不过有的人闻得出，有的人闻不出。老天可怜，这东西并不难弄到。金匠用氰化物盐镀金，萨加街上哪家铺子都备着一些。藏书室也用这种晶体熏蒸书柜，这宅子楼下就有一罐。我没法告诉您是哪一种。我只能告诉您，这绝不是意外。"
     },
 
     "tut.q.yassin.money": {
       "en_GB": "You knew the Pasha's affairs, Maître. Who here needed money?",
       "ar_EG": "إنت كنت عارف شغل الباشا يا أستاذ. مين هنا كان محتاج فلوس؟",
-      "fr": "Vous connaissiez les affaires du Pacha, Maître. Qui, ici, avait besoin d'argent ?"
+      "fr": "Vous connaissiez les affaires du Pacha, Maître. Qui, ici, avait besoin d'argent ?",
+      "es": "Usted conocía los asuntos del pachá, letrado. ¿Quién necesitaba dinero aquí?",
+      "ru": "Вы знали дела паши, мэтр. Кому здесь были нужны деньги?",
+      "zh_CN": "大律师，您熟悉帕夏的事务。这里谁缺钱？"
     },
     "tut.a.yassin.money": {
       "en_GB": "I would advise you to be careful with that question; half this hall would raise a hand. But since you ask a lawyer: I drew up no papers for Gamal. I did, last month, decline to act for a certain moneylender in a matter concerning a certain club. Draw your own conclusions; I am not paid to draw them for you.",
       "ar_EG": "أنصحك تاخد بالك من السؤال ده؛ نص الصالة هيرفع إيده. بس طالما بتسأل محامي: أنا ما عملتش ولا ورقة لجمال. لكن الشهر اللي فات، رفضت أمسك قضية لمرابي معيّن في مسألة تخص كلوب معيّن. استنتج إنت؛ أنا مش واخد أتعاب علشان أستنتج لك.",
-      "fr": "Je vous conseille de manier cette question avec prudence ; la moitié de ce hall lèverait la main. Mais puisque vous interrogez un avocat : je n'ai rédigé aucun acte pour Gamal. J'ai, le mois dernier, refusé de défendre un certain usurier dans une affaire concernant un certain cabaret. Tirez vos conclusions ; on ne me paie pas pour les tirer à votre place."
+      "fr": "Je vous conseille de manier cette question avec prudence ; la moitié de ce hall lèverait la main. Mais puisque vous interrogez un avocat : je n'ai rédigé aucun acte pour Gamal. J'ai, le mois dernier, refusé de défendre un certain usurier dans une affaire concernant un certain cabaret. Tirez vos conclusions ; on ne me paie pas pour les tirer à votre place.",
+      "es": "Le aconsejaría prudencia con esa pregunta; medio salón levantaría la mano. Pero ya que se lo pregunta a un abogado: para Gamal no redacté ningún documento. En cambio, el mes pasado decliné representar a cierto prestamista en un asunto relativo a cierto club. Saque sus propias conclusiones; a mí no me pagan por sacárselas.",
+      "ru": "Советую вам осторожнее с этим вопросом: руку поднимет ползала. Но раз вы спрашиваете адвоката: для Гамаля я никаких бумаг не составлял. Зато в прошлом месяце отказался представлять некоего ростовщика в деле о некоем клубе. Выводы делайте сами; мне не платят за то, чтобы я делал их за вас.",
+      "zh_CN": "我奉劝您，这个问题要问得小心些；这大厅里，有一半人都该举手。不过，既然您问的是律师：我没有替贾迈勒拟过任何文件。倒是上个月，有位放债人为了某家俱乐部的事想聘我，我回绝了。结论请您自己下；没人付钱请我替您下结论。"
     },
     "tut.q.yassin.quarrel": {
       "en_GB": "Guests heard Gamal tell the Pasha, 'Not while I live.'",
       "ar_EG": "الضيوف سمعوا جمال بيقول للباشا: «مش وأنا عايش.»",
-      "fr": "Des invités ont entendu Gamal dire au Pacha : « Pas tant que je vivrai. »"
+      "fr": "Des invités ont entendu Gamal dire au Pacha : « Pas tant que je vivrai. »",
+      "es": "Unos invitados oyeron a Gamal decirle al pachá: «Mientras yo viva, no».",
+      "ru": "Гости слышали, как Гамаль сказал паше: «Пока я жив, этому не бывать».",
+      "zh_CN": "有客人听见贾迈勒对帕夏说：“只要我活着，你就休想。”"
     },
     "tut.a.yassin.quarrel": {
       "en_GB": "They did quarrel. I heard the word 'painting' twice. Gamal was angry that something had been taken down from the office wall, and the Pasha laughed at him. A man who argues about a missing picture, Inspector, is not usually the man who took it.",
       "ar_EG": "اتخانقوا فعلًا. سمعت كلمة «اللوحة» مرتين. جمال كان متضايق إن حاجة اتشالت من على حيطة المكتب، والباشا ضحك عليه. والراجل اللي بيتخانق على صورة ضايعة يا حضرة المفتش، عادةً ما بيكونش هو اللي خدها.",
-      "fr": "Ils se sont bien disputés. J'ai entendu deux fois le mot « tableau ». Gamal était furieux qu'on ait décroché quelque chose du mur du bureau, et le Pacha s'est moqué de lui. Un homme qui se dispute pour un tableau disparu, Inspecteur, n'est généralement pas celui qui l'a pris."
+      "fr": "Ils se sont bien disputés. J'ai entendu deux fois le mot « tableau ». Gamal était furieux qu'on ait décroché quelque chose du mur du bureau, et le Pacha s'est moqué de lui. Un homme qui se dispute pour un tableau disparu, Inspecteur, n'est généralement pas celui qui l'a pris.",
+      "es": "Discutieron, sí. Oí dos veces la palabra «cuadro». Gamal estaba furioso porque habían descolgado algo de la pared del despacho, y el pachá se rio de él. Un hombre que discute por un cuadro desaparecido, inspector, no suele ser quien se lo llevó.",
+      "ru": "Они действительно ссорились. Я дважды слышал слово «картина». Гамаль злился, что со стены кабинета что-то сняли, а паша смеялся над ним. Тот, кто спорит о пропавшей картине, инспектор, — обычно не тот, кто её взял.",
+      "zh_CN": "他们确实吵过。我两次听到“画”这个字。办公室墙上少了一样东西，贾迈勒很恼火，帕夏却只是笑他。探长，一个人为了一幅不见的画跟人争吵，那画通常就不是他拿的。"
     },
     "tut.q.yassin.stair": {
       "en_GB": "Did you see anyone by the foot of the stair early in the evening?",
       "ar_EG": "شفت حد جنب أول السلم بدري في السهرة؟",
-      "fr": "Avez-vous vu quelqu'un au pied de l'escalier en début de soirée ?"
+      "fr": "Avez-vous vu quelqu'un au pied de l'escalier en début de soirée ?",
+      "es": "¿Vio a alguien al pie de la escalera a primera hora de la noche?",
+      "ru": "Вы видели кого-нибудь у подножия лестницы в начале вечера?",
+      "zh_CN": "今晚早些时候，您在楼梯口见过什么人吗？"
     },
     "tut.a.yassin.stair": {
       "en_GB": "At about ten to nine: the little maid, the one who died. She stooped by the bottom step and put something in her apron pocket; it caught the light as she did. I thought nothing of it. A lawyer notices everything, Inspector, and is paid to think about very little of it.",
       "ar_EG": "حوالي تسعة إلا عشرة: الخدّامة الصغيرة، اللي ماتت. وطّت جنب أول درجة وحطّت حاجة في جيب المريلة؛ الحاجة دي لمعت وهي بتاخدها. ما فكّرتش فيها. المحامي بياخد باله من كل حاجة يا حضرة المفتش، وبياخد أتعابه عشان يفكّر في حاجات قليلة قوي منها.",
-      "fr": "Vers neuf heures moins dix : la petite bonne, celle qui est morte. Elle s'est baissée près de la première marche et a glissé quelque chose dans la poche de son tablier ; cela a brillé un instant. Je n'y ai pas prêté attention. Un avocat remarque tout, Inspecteur, et n'est payé que pour réfléchir à très peu de choses."
+      "fr": "Vers neuf heures moins dix : la petite bonne, celle qui est morte. Elle s'est baissée près de la première marche et a glissé quelque chose dans la poche de son tablier ; cela a brillé un instant. Je n'y ai pas prêté attention. Un avocat remarque tout, Inspecteur, et n'est payé que pour réfléchir à très peu de choses.",
+      "es": "A eso de las nueve menos diez: la criadita, la que ha muerto. Se agachó junto al primer peldaño y se guardó algo en el bolsillo del delantal; al hacerlo, brilló con la luz. No le di importancia. Un abogado se fija en todo, inspector, y le pagan por pensar en muy poco de ello.",
+      "ru": "Примерно без десяти девять — молоденькую горничную, ту, что погибла. Она нагнулась у нижней ступеньки и что-то положила в карман передника; вещица при этом блеснула. Я не придал этому значения. Адвокат замечает всё, инспектор, а платят ему за то, чтобы он почти ни о чём из этого не задумывался.",
+      "zh_CN": "大约差十分九点，见过那个小女仆，就是死了的那个。她在最下面一级台阶旁弯下腰，把什么东西放进了围裙口袋，那东西还闪了一下光。我当时没往心里去。探长，律师什么都看在眼里，可人家付钱，并不是要他什么都往心里去。"
     },
 
     "tut.q.gamal.night": {
       "en_GB": "Where were you this evening?",
       "ar_EG": "كنت فين السهرة دي؟",
-      "fr": "Où étiez-vous ce soir ?"
+      "fr": "Où étiez-vous ce soir ?",
+      "es": "¿Dónde ha estado esta noche?",
+      "ru": "Где вы были сегодня вечером?",
+      "zh_CN": "您今晚都在哪儿？"
     },
     "tut.a.gamal.night": {
       "en_GB": "In the library for a while, then on the terrace with the rain and my cigarettes. It is easier to think where the music is quieter. When the glass broke upstairs I was coming in. I ran. I was not quick enough. I seem to make a habit of that.",
       "ar_EG": "في المكتبة شوية، وبعدين في التراس مع المطر والسجاير. التفكير أسهل في الحتة اللي المزيكا فيها أوطى. لما الإزاز اتكسر فوق كنت داخل. جريت. وما لحقتش. شكلي اتعودت على كده.",
-      "fr": "Dans la bibliothèque un moment, puis sur la terrasse, avec la pluie et mes cigarettes. On pense mieux là où la musique est plus douce. Quand le verre s'est brisé là-haut, je rentrais. J'ai couru. Je n'ai pas été assez rapide. J'en prends l'habitude, semble-t-il."
+      "fr": "Dans la bibliothèque un moment, puis sur la terrasse, avec la pluie et mes cigarettes. On pense mieux là où la musique est plus douce. Quand le verre s'est brisé là-haut, je rentrais. J'ai couru. Je n'ai pas été assez rapide. J'en prends l'habitude, semble-t-il.",
+      "es": "Un rato en la biblioteca, y luego en la terraza, con la lluvia y mis cigarrillos. Se piensa mejor donde la música suena más lejos. Cuando se rompió el cristal arriba, yo estaba entrando. Corrí. No llegué a tiempo. Parece que lo tengo por costumbre.",
+      "ru": "Сначала в библиотеке, потом на террасе — с дождём и сигаретами. Там, где музыка тише, легче думается. Когда наверху разбилось стекло, я как раз входил. Я побежал. И не успел. Похоже, это входит у меня в привычку.",
+      "zh_CN": "先在藏书室待了一阵，后来在露台上，陪着我的只有雨和香烟。音乐远一些的地方，人比较容易想事情。楼上玻璃碎的时候，我正往里走。我跑了上去。还是不够快。我这个人，似乎总是慢一步。"
     },
     "tut.q.gamal.quarrel": {
       "en_GB": "Guests heard you tell the Pasha, 'Not while I live.'",
       "ar_EG": "الضيوف سمعوك بتقول للباشا: «مش وأنا عايش.»",
-      "fr": "Des invités vous ont entendu dire au Pacha : « Pas tant que je vivrai. »"
+      "fr": "Des invités vous ont entendu dire au Pacha : « Pas tant que je vivrai. »",
+      "es": "Unos invitados lo oyeron decirle al pachá: «Mientras yo viva, no».",
+      "ru": "Гости слышали, как вы сказали паше: «Пока я жив, этому не бывать».",
+      "zh_CN": "有客人听见您对帕夏说：“只要我活着，你就休想。”"
     },
     "tut.a.gamal.quarrel": {
       "en_GB": "Yes. A painting left his office wall tonight, and in this house that means something is about to change hands. I told him he would sell what isn't his to sell. He laughed. A man says many things at the foot of a stair, Inspector. Bring me more than a sentence overheard.",
       "ar_EG": "أيوه. لوحة اتشالت من على حيطة مكتبه الليلة، وفي البيت ده معنى كده إن حاجة هتتباع. قلت له إنه هيبيع اللي مش من حقه يبيعه. ضحك. الواحد بيقول حاجات كتير عند رجل السلم يا حضرة المفتش. هات لي أكتر من جملة اتسمعت من بعيد.",
-      "fr": "Oui. Un tableau a quitté le mur de son bureau ce soir, et dans cette maison cela veut dire que quelque chose va changer de mains. Je lui ai dit qu'il vendrait ce qui n'est pas à lui de vendre. Il a ri. On dit bien des choses au pied d'un escalier, Inspecteur. Apportez-moi plus qu'une phrase surprise."
+      "fr": "Oui. Un tableau a quitté le mur de son bureau ce soir, et dans cette maison cela veut dire que quelque chose va changer de mains. Je lui ai dit qu'il vendrait ce qui n'est pas à lui de vendre. Il a ri. On dit bien des choses au pied d'un escalier, Inspecteur. Apportez-moi plus qu'une phrase surprise.",
+      "es": "Sí. Esta noche desapareció un cuadro de la pared de su despacho, y en esta casa eso significa que algo está a punto de cambiar de manos. Le dije que iba a vender lo que no le pertenece. Se rio. Al pie de una escalera se dicen muchas cosas, inspector. Tráigame algo más que una frase oída al pasar.",
+      "ru": "Да. Сегодня со стены его кабинета исчезла картина, а в этом доме это значит, что что-то вот-вот сменит хозяина. Я сказал ему, что он продаёт то, что ему не принадлежит. Он рассмеялся. У подножия лестницы человек много чего может наговорить, инспектор. Принесите мне что-нибудь весомее одной подслушанной фразы.",
+      "zh_CN": "是的。今晚，他办公室墙上少了一幅画；在这座宅子里，这就意味着有什么东西要易手了。我对他说，不是他的东西，他也要卖。他笑了。探长，一个人站在楼梯口，什么话都说得出来。光凭一句偷听来的话，还不够。"
     },
     "tut.a.gamal.quarrel.cleared": {
       "en_GB": "Then you have read the message from the landing. From 10:41 to 10:58 I was on the library telephone to the Antiquities Service, telling them what he meant to sell. 'Not while I live' meant a court, Inspector. I wanted him in the dock, not in the grave. Ask instead who could not wait for one.",
       "ar_EG": "يبقى قريت الرسالة اللي على البسطة. من عشرة وواحد وأربعين لعشرة وتمانية وخمسين كنت على تليفون المكتبة مع مصلحة الآثار، بقولهم هو ناوي يبيع إيه. «مش وأنا عايش» كان قصدها محكمة يا حضرة المفتش. كنت عايزه في قفص الاتهام، مش في القبر. اسأل بدل كده مين اللي ما قدرش يستنى محكمة.",
-      "fr": "Alors vous avez lu le message du palier. De 22 h 41 à 22 h 58, j'étais au téléphone de la bibliothèque avec le Service des Antiquités, à leur dire ce qu'il comptait vendre. « Pas tant que je vivrai », cela voulait dire un tribunal, Inspecteur. Je le voulais au banc des accusés, pas dans la tombe. Demandez plutôt qui ne pouvait pas attendre un tribunal."
+      "fr": "Alors vous avez lu le message du palier. De 22 h 41 à 22 h 58, j'étais au téléphone de la bibliothèque avec le Service des Antiquités, à leur dire ce qu'il comptait vendre. « Pas tant que je vivrai », cela voulait dire un tribunal, Inspecteur. Je le voulais au banc des accusés, pas dans la tombe. Demandez plutôt qui ne pouvait pas attendre un tribunal.",
+      "es": "Entonces ha leído el mensaje del rellano. De 22:41 a 22:58 estuve hablando por el teléfono de la biblioteca con el Servicio de Antigüedades, contándoles lo que él pensaba vender. «Mientras yo viva, no» quería decir un tribunal, inspector. Lo quería en el banquillo, no en la tumba. Pregúntese más bien quién no podía esperar a un juicio.",
+      "ru": "Значит, вы прочли телефонограмму с площадки. С 10:41 до 10:58 я говорил по телефону из библиотеки со Службой древностей и рассказывал, что он собирается продать. «Пока я жив» означало суд, инспектор. Я хотел видеть его на скамье подсудимых, а не в могиле. Спросите лучше, кто не мог дождаться суда.",
+      "zh_CN": "这么说，您看过二楼平台那张留言了。从10:41到10:58，我一直在藏书室给文物局打电话，告诉他们他打算卖什么。“只要我活着，你就休想”，说的是法庭，探长。我要他站上被告席，不是躺进坟墓。您该去问问，是谁等不及开庭。"
     },
     "tut.q.gamal.samir": {
       "en_GB": "What do you make of Samir Dawoud?",
       "ar_EG": "إيه رأيك في سمير داود؟",
-      "fr": "Que pensez-vous de Samir Dawoud ?"
+      "fr": "Que pensez-vous de Samir Dawoud ?",
+      "es": "¿Qué opina de Samir Dawoud?",
+      "ru": "Что вы думаете о Самире Дауде?",
+      "zh_CN": "您怎么看萨米尔·达乌德？"
     },
     "tut.a.gamal.samir": {
       "en_GB": "Samir watches people the way I watch doors. He laughs before anyone else, so that no one notices when he stops. He owes money to half of Cairo and charm to the other half.",
       "ar_EG": "سمير بيراقب الناس زي ما أنا براقب الأبواب. بيضحك قبل أي حد، علشان محدش ياخد باله لما يبطّل. مديون بفلوس لنص القاهرة، وبالدلع للنص التاني.",
-      "fr": "Samir observe les gens comme j'observe les portes. Il rit avant tout le monde, pour que personne ne remarque quand il s'arrête. Il doit de l'argent à la moitié du Caire, et du charme à l'autre moitié."
+      "fr": "Samir observe les gens comme j'observe les portes. Il rit avant tout le monde, pour que personne ne remarque quand il s'arrête. Il doit de l'argent à la moitié du Caire, et du charme à l'autre moitié.",
+      "es": "Samir vigila a la gente como yo vigilo las puertas. Se ríe antes que nadie, para que nadie note cuándo deja de hacerlo. A medio Cairo le debe dinero, y al otro medio, encanto.",
+      "ru": "Самир следит за людьми так, как я слежу за дверьми. Он начинает смеяться раньше всех, чтобы никто не заметил, когда он перестаёт. Половине Каира он должен деньги, а другой половине — своё обаяние.",
+      "zh_CN": "萨米尔看人，就像我看门一样留神。他总比别人先笑，这样就没人注意到他什么时候不笑了。半个开罗他欠着钱，另外半个，他欠着殷勤。"
     },
     "tut.q.gamal.tin": {
       "en_GB": "The cyanide tin in the library is a third lighter than your register says.",
       "ar_EG": "علبة السيانيد اللي في المكتبة أخف بالتلت من اللي مكتوب في دفترك.",
-      "fr": "La boîte de cyanure de la bibliothèque est plus légère d'un tiers que ne l'indique votre registre."
+      "fr": "La boîte de cyanure de la bibliothèque est plus légère d'un tiers que ne l'indique votre registre.",
+      "es": "La lata de cianuro de la biblioteca pesa un tercio menos de lo que dice su registro.",
+      "ru": "Жестянка с цианидом в библиотеке на треть легче, чем записано в вашем журнале.",
+      "zh_CN": "藏书室那只氰化物铁罐，比您登记簿上记的少了三分之一。"
     },
     "tut.a.gamal.tin": {
       "en_GB": "The tin is for the bookworm, Inspector, and the worm is hungry this winter. I keep the register; I do not weigh every pinch. The Pasha has a key as well. Ask him. Ah. Forgive me.",
       "ar_EG": "العلبة دي للسوس يا حضرة المفتش، والسوس جعان الشتا ده. أنا بمسك الدفتر؛ ما بوزنش كل رشّة. والباشا معاه مفتاح هو كمان. اسأله. آه. لا مؤاخذة.",
-      "fr": "La boîte est pour les vers du livre, Inspecteur, et ils ont faim cet hiver. Je tiens le registre ; je ne pèse pas chaque pincée. Le Pacha a une clé, lui aussi. Demandez-lui. Ah. Pardonnez-moi."
+      "fr": "La boîte est pour les vers du livre, Inspecteur, et ils ont faim cet hiver. Je tiens le registre ; je ne pèse pas chaque pincée. Le Pacha a une clé, lui aussi. Demandez-lui. Ah. Pardonnez-moi.",
+      "es": "La lata es para la polilla de los libros, inspector, y este invierno la polilla tiene hambre. Yo llevo el registro; no peso cada pizca. El pachá también tiene llave. Pregúntele. Ah. Perdóneme.",
+      "ru": "Она от книжного жучка, инспектор, а жучок этой зимой прожорлив. Я веду журнал, но не взвешиваю каждую щепотку. У паши тоже есть ключ. Спросите его. Ах да. Простите.",
+      "zh_CN": "那罐东西是对付蛀书虫的，探长，今年冬天虫子胃口好。我管登记，可没有把每一撮都拿去称。帕夏也有一把钥匙。您去问他吧。啊。请原谅。"
     },
     "tut.a.gamal.tin.cracked": {
       "en_GB": "I took it at twenty to eleven, with my own key. Afterwards I nearly wrote the weight in the register, out of habit. Years of keeping his records, and I could not stop keeping them even then.",
       "ar_EG": "خدتها الساعة عشرة وأربعين، بمفتاحي أنا. وبعدها كنت هكتب الوزن في الدفتر، من العادة. سنين وأنا ماسك دفاتره، وحتى ساعتها ما عرفتش أبطّل.",
-      "fr": "Je l'ai prise à onze heures moins vingt, avec ma propre clé. Ensuite, j'ai failli noter le poids dans le registre, par habitude. Des années à tenir ses registres, et même à ce moment-là je n'ai pas su m'arrêter."
+      "fr": "Je l'ai prise à onze heures moins vingt, avec ma propre clé. Ensuite, j'ai failli noter le poids dans le registre, par habitude. Des années à tenir ses registres, et même à ce moment-là je n'ai pas su m'arrêter.",
+      "es": "Lo saqué a las once menos veinte, con mi propia llave. Después estuve a punto de anotar el peso en el registro, por costumbre. Tantos años llevando sus registros, y ni siquiera entonces podía dejar de llevarlos.",
+      "ru": "Я взял его без двадцати одиннадцать, открыв шкаф своим ключом. А потом чуть не записал вес в журнал — по привычке. Столько лет я вёл его записи и даже тогда не мог остановиться.",
+      "zh_CN": "是我取的，十点四十分，用我自己的钥匙。事后我险些照着老习惯，把分量记进登记簿。替他记了这么多年的账，到了那个时候，我还是停不下来。"
     },
     "tut.q.gamal.blotter": {
       "en_GB": "Blotting paper in the office basket smells of almonds, with your French on it in mirror image.",
       "ar_EG": "ورقة نشّاف في سلة المكتب ريحتها لوز، وعليها كلامك بالفرنساوي مقلوب زي المراية.",
-      "fr": "Une feuille de buvard dans la corbeille du bureau sent l'amande, et porte votre français en miroir."
+      "fr": "Une feuille de buvard dans la corbeille du bureau sent l'amande, et porte votre français en miroir.",
+      "es": "Un papel secante de la papelera del despacho huele a almendras y lleva su letra en francés, invertida como en un espejo.",
+      "ru": "Промокательная бумага из корзины в кабинете пахнет миндалём, а на ней в зеркальном отражении — ваши французские записи.",
+      "zh_CN": "办公室废纸篓里有张吸墨纸，带着杏仁味，上面印着您写的法文，字是反的。"
     },
     "tut.a.gamal.blotter": {
       "en_GB": "I write the Pasha's French letters at that desk every day; the basket is full of my blotting paper. You have found my handwriting in an office where I work. Congratulations.",
       "ar_EG": "أنا بكتب جوابات الباشا الفرنساوي على المكتب ده كل يوم؛ السلة مليانة ورق نشّاف بتاعي. إنت لقيت خطي في مكتب أنا بشتغل فيه. مبروك.",
-      "fr": "J'écris les lettres françaises du Pacha à ce bureau tous les jours ; la corbeille est pleine de mon buvard. Vous avez trouvé mon écriture dans un bureau où je travaille. Félicitations."
+      "fr": "J'écris les lettres françaises du Pacha à ce bureau tous les jours ; la corbeille est pleine de mon buvard. Vous avez trouvé mon écriture dans un bureau où je travaille. Félicitations.",
+      "es": "Escribo las cartas en francés del pachá en ese escritorio todos los días; la papelera está llena de mi papel secante. Ha encontrado usted mi letra en un despacho donde trabajo. Enhorabuena.",
+      "ru": "Я каждый день пишу за тем столом французские письма паши; корзина полна моей промокательной бумаги. Вы нашли мой почерк в кабинете, где я работаю. Поздравляю.",
+      "zh_CN": "我每天都在那张桌子上替帕夏写法文信，废纸篓里全是我用过的吸墨纸。您在我工作的办公室里，找到了我的笔迹。恭喜您。"
     },
     "tut.a.gamal.blotter.cracked": {
       "en_GB": "My fingers were wet. I tore a sheet from my own blotter without thinking, and threw it where I always throw them. A careful man is careful about the wrong things, Inspector.",
       "ar_EG": "صوابعي كانت مبلولة. قطعت ورقة من النشّاف بتاعي من غير ما أفكّر، ورميتها في المكان اللي دايمًا برميهم فيه. الراجل الحريص بيحرص على الحاجات الغلط يا حضرة المفتش.",
-      "fr": "J'avais les doigts mouillés. J'ai arraché une feuille de mon propre buvard sans réfléchir, et je l'ai jetée là où je les jette toujours. Un homme prudent est prudent pour les mauvaises choses, Inspecteur."
+      "fr": "J'avais les doigts mouillés. J'ai arraché une feuille de mon propre buvard sans réfléchir, et je l'ai jetée là où je les jette toujours. Un homme prudent est prudent pour les mauvaises choses, Inspecteur.",
+      "es": "Tenía los dedos mojados. Arranqué una hoja de mi propio secante sin pensar y la tiré donde las tiro siempre. Un hombre cuidadoso es cuidadoso con lo que no debe, inspector.",
+      "ru": "Пальцы были мокрые. Я не задумываясь оторвал лист от собственного бювара и бросил туда, куда бросаю всегда. Осторожный человек осторожен не в том, в чём следует, инспектор.",
+      "zh_CN": "我的手指是湿的。我想也没想，就从自己的吸墨纸上撕下一张，又随手扔在我一向扔纸的地方。谨慎的人，总是在不该谨慎的地方谨慎，探长。"
     },
     "tut.q.gamal.tura": {
       "en_GB": "The Pasha's Tura report names the widow of Hassan, and her son Gamal, aged eleven.",
       "ar_EG": "تقرير طرة بتاع الباشا فيه اسم أرملة حسن، وابنها جمال، عنده حداشر سنة.",
-      "fr": "Le rapport de Tura du Pacha nomme la veuve de Hassan, et son fils Gamal, onze ans."
+      "fr": "Le rapport de Tura du Pacha nomme la veuve de Hassan, et son fils Gamal, onze ans.",
+      "es": "El informe de Tura del pachá nombra a la viuda de Hassan y a su hijo Gamal, de once años.",
+      "ru": "В отчёте паши о Туре названы вдова Хасана и её сын Гамаль, одиннадцати лет.",
+      "zh_CN": "帕夏的图拉报告里，提到了哈桑的遗孀，还有她十一岁的儿子贾迈勒。"
     },
     "tut.a.gamal.tura": {
       "en_GB": "Many boys are called Gamal. Many quarrymen were called Hassan. I file the Pasha's archive, Inspector; I do not ask it to tell me stories.",
       "ar_EG": "ولاد كتير اسمهم جمال. وعمال محاجر كتير كان اسمهم حسن. أنا برتّب أرشيف الباشا يا حضرة المفتش؛ مش بطلب منه يحكيلي حواديت.",
-      "fr": "Beaucoup de garçons s'appellent Gamal. Beaucoup de carriers s'appelaient Hassan. Je classe les archives du Pacha, Inspecteur ; je ne leur demande pas de me raconter des histoires."
+      "fr": "Beaucoup de garçons s'appellent Gamal. Beaucoup de carriers s'appelaient Hassan. Je classe les archives du Pacha, Inspecteur ; je ne leur demande pas de me raconter des histoires.",
+      "es": "Muchos niños se llaman Gamal. Muchos canteros se llamaban Hassan. Yo ordeno el archivo del pachá, inspector; no le pido que me cuente historias.",
+      "ru": "Мальчиков по имени Гамаль много. Каменотёсов по имени Хасан было много. Я раскладываю архив паши по папкам, инспектор; я не прошу его рассказывать мне истории.",
+      "zh_CN": "叫贾迈勒的男孩多得是，叫哈桑的采石工也多得是。我只管给帕夏的档案归档，探长；我不要求档案给我讲故事。"
     },
     "tut.a.gamal.tura.cracked": {
       "en_GB": "Twenty pounds. That was my father, written down as a receipt. I found the slip myself, filing his papers, and he never knew I had read it. Tonight he meant to sell what he took out of Tura, and drink to it at midnight.",
       "ar_EG": "عشرين جنيه. ده كان أبويا، متكتب على هيئة وصل. أنا اللي لقيت الوصل بإيدي وأنا برتّب ورقه، وهو عمره ما عرف إني قريته. والليلة كان ناوي يبيع اللي طلّعه من طرة، ويشرب نخبه نص الليل.",
-      "fr": "Vingt livres. C'était mon père, écrit sous forme de reçu. J'ai trouvé ce papier moi-même, en classant ses dossiers, et il n'a jamais su que je l'avais lu. Ce soir, il comptait vendre ce qu'il avait sorti de Tura, et boire à cela à minuit."
+      "fr": "Vingt livres. C'était mon père, écrit sous forme de reçu. J'ai trouvé ce papier moi-même, en classant ses dossiers, et il n'a jamais su que je l'avais lu. Ce soir, il comptait vendre ce qu'il avait sorti de Tura, et boire à cela à minuit.",
+      "es": "Veinte libras. Eso era mi padre, anotado en un recibo. Encontré el papel yo mismo, archivando sus documentos, y él nunca supo que lo había leído. Esta noche pensaba vender lo que sacó de Tura, y brindar por ello a medianoche.",
+      "ru": "Двадцать фунтов. Это был мой отец, записанный в виде расписки. Я сам нашёл её, разбирая его бумаги, и он так и не узнал, что я её прочёл. Сегодня он собирался продать то, что вынес из Туры, и выпить за это в полночь.",
+      "zh_CN": "二十镑。那就是我父亲，写成了一张收据。是我整理他的文件时，自己翻到的；他始终不知道我读过。今晚，他要把从图拉挖出来的东西卖掉，还要在午夜为此干杯。"
     },
     "tut.q.gamal.slate": {
       "en_GB": "The footman's slate has you going up at ten to eleven, for the Pasha's speech notes.",
       "ar_EG": "لوح الفرّاش مكتوب فيه إنك طلعت الساعة عشرة وخمسين، عشان ورق خطبة الباشا.",
-      "fr": "L'ardoise du valet vous fait monter à 22 h 50, pour les notes du discours du Pacha."
+      "fr": "L'ardoise du valet vous fait monter à 22 h 50, pour les notes du discours du Pacha.",
+      "es": "Según la pizarra del lacayo, usted subió a las once menos diez por las notas del discurso del pachá.",
+      "ru": "На грифельной доске лакея записано, что без десяти одиннадцать вы поднялись за набросками речи паши.",
+      "zh_CN": "男仆的石板上记着，十点五十分您上了楼，说是去取帕夏的讲稿。"
     },
     "tut.a.gamal.slate": {
       "en_GB": "He liked to have notes in his pocket at midnight, in case he felt moved. I went up, I found nothing, I came down. The slate says so, I believe.",
       "ar_EG": "كان بيحب يبقى في جيبه ورق نص الليل، لو حس إنه عايز يتكلم. طلعت، ما لقيتش حاجة، نزلت. واللوح بيقول كده، على ما أظن.",
-      "fr": "Il aimait avoir des notes en poche à minuit, au cas où l'émotion le prendrait. Je suis monté, je n'ai rien trouvé, je suis descendu. L'ardoise le dit, je crois."
+      "fr": "Il aimait avoir des notes en poche à minuit, au cas où l'émotion le prendrait. Je suis monté, je n'ai rien trouvé, je suis descendu. L'ardoise le dit, je crois.",
+      "es": "Le gustaba tener unas notas en el bolsillo a medianoche, por si le venía la inspiración. Subí, no encontré nada, bajé. Eso dice la pizarra, creo.",
+      "ru": "Он любил, чтобы в полночь наброски были у него в кармане — на случай, если нахлынут чувства. Я поднялся, ничего не нашёл и спустился. Кажется, на доске так и сказано.",
+      "zh_CN": "到了午夜，他喜欢在口袋里揣份稿子，万一来了兴致呢。我上去了，什么也没找到，又下来了。我想，石板上就是这么写的。"
     },
     "tut.a.gamal.slate.cracked": {
       "en_GB": "There was no speech. There were never any notes. There were six glasses in a cabinet, and he only ever drank from them with one guest, at midnight. I never once thought of the girl. Nadia did not deserve to die, whatever brought her into this house.",
       "ar_EG": "ما كانش فيه خطبة. عمره ما كان فيه ورق. كان فيه ست كاسات في دولاب، وعمره ما شرب فيهم غير مع ضيف واحد، نص الليل. ولا مرة فكّرت في البنت. نادية ما كانتش تستاهل تموت، مهما كان اللي جابها البيت ده.",
-      "fr": "Il n'y avait pas de discours. Il n'y a jamais eu de notes. Il y avait six coupes dans une vitrine, et il n'y buvait jamais qu'avec un seul invité, à minuit. Pas une fois je n'ai pensé à la petite. Nadia ne méritait pas de mourir, quoi qu'il l'ait amenée dans cette maison."
+      "fr": "Il n'y avait pas de discours. Il n'y a jamais eu de notes. Il y avait six coupes dans une vitrine, et il n'y buvait jamais qu'avec un seul invité, à minuit. Pas une fois je n'ai pensé à la petite. Nadia ne méritait pas de mourir, quoi qu'il l'ait amenée dans cette maison.",
+      "es": "No había discurso. Nunca hubo notas. Había seis copas en una vitrina, y él solo bebía en ellas con un invitado, a medianoche. Ni una sola vez pensé en la chica. Nadia no merecía morir, fuera lo que fuera lo que la trajo a esta casa.",
+      "ru": "Речи не было. И набросков никогда не было. Было шесть бокалов в шкафчике, и пил он из них только в полночь, с одним-единственным гостем. О девушке я ни разу не подумал. Надия не заслуживала смерти, что бы ни привело её в этот дом.",
+      "zh_CN": "没有什么致辞，也从来没有什么讲稿。有的只是柜子里的六只杯子，而他用它们喝酒，向来只在午夜，只同一位客人。我一刻也没有想到过那个姑娘。不管纳迪娅为什么来到这宅子，她都不该死。"
     },
 
     "tut.q.samir.night": {
       "en_GB": "Where were you when the crash came from upstairs?",
       "ar_EG": "كنت فين لما الخبطة جت من فوق؟",
-      "fr": "Où étiez-vous quand le fracas est venu de l'étage ?"
+      "fr": "Où étiez-vous quand le fracas est venu de l'étage ?",
+      "es": "¿Dónde estaba cuando se oyó el estrépito arriba?",
+      "ru": "Где вы были, когда наверху раздался грохот?",
+      "zh_CN": "楼上传来碎裂声的时候，您在哪儿？"
     },
     "tut.a.samir.night": {
       "en_GB": "Darling Inspector, where I always am: in the middle of the hall, doing my Pasha for Madame Nawal's table. 'Champagne for my friends, and the bill for my enemies!' They roared. Ask anyone. Well, ask anyone sober.",
       "ar_EG": "يا حبيبي يا حضرة المفتش، في المكان اللي أنا دايمًا فيه: في نص الصالة، بقلّد الباشا لترابيزة مدام نوال. «الشمبانيا لأصحابي، والحساب على أعدائي!» ماتوا من الضحك. اسأل أي حد. قصدي، اسأل أي حد لسه صاحي.",
-      "fr": "Mon cher Inspecteur, là où je suis toujours : au milieu du hall, à faire mon Pacha pour la table de Madame Nawal. « Le champagne pour mes amis, et l'addition pour mes ennemis ! » Ils se sont tordus de rire. Demandez à n'importe qui. Enfin, à n'importe qui de sobre."
+      "fr": "Mon cher Inspecteur, là où je suis toujours : au milieu du hall, à faire mon Pacha pour la table de Madame Nawal. « Le champagne pour mes amis, et l'addition pour mes ennemis ! » Ils se sont tordus de rire. Demandez à n'importe qui. Enfin, à n'importe qui de sobre.",
+      "es": "Inspector, encanto, donde estoy siempre: en medio del salón, haciendo mi imitación del pachá para la mesa de madame Nawal. «¡Champán para mis amigos, y la cuenta para mis enemigos!» Se morían de risa. Pregunte a cualquiera. Bueno, a cualquiera que esté sobrio.",
+      "ru": "Инспектор, радость моя, там же, где и всегда: посреди зала, изображал пашу для столика мадам Наваль. «Шампанского моим друзьям, а счёт — моим врагам!» Они покатывались со смеху. Спросите кого угодно. То есть кого угодно из трезвых.",
+      "zh_CN": "亲爱的探长，老地方嘛：大厅正中央，给纳瓦勒夫人那一桌学帕夏说话呢。“香槟敬朋友，账单给仇人！”他们笑得前仰后合。随便您问谁。哦，得问个没喝醉的。"
     },
     "tut.a.samir.night.cracked": {
       "en_GB": "In the hall. I said in the hall. … You have found the kitchen boy, haven't you. Then you know where I was before the glass broke. Write it down yourself, Inspector; my hand is not steady enough tonight.",
       "ar_EG": "في الصالة. قلتلك في الصالة. … إنت لقيت صبي المطبخ، مش كده؟ يبقى إنت عارف أنا كنت فين قبل ما الإزاز يتكسر. اكتبها إنت يا حضرة المفتش؛ إيدي مش ثابتة كفاية الليلة.",
-      "fr": "Dans le hall. J'ai dit dans le hall. … Vous avez trouvé le garçon de cuisine, n'est-ce pas. Alors vous savez où j'étais avant que le verre se brise. Écrivez-le vous-même, Inspecteur ; ma main ne tient pas assez ce soir."
+      "fr": "Dans le hall. J'ai dit dans le hall. … Vous avez trouvé le garçon de cuisine, n'est-ce pas. Alors vous savez où j'étais avant que le verre se brise. Écrivez-le vous-même, Inspecteur ; ma main ne tient pas assez ce soir.",
+      "es": "En el salón. Dije que en el salón. … Ha encontrado al pinche de cocina, ¿verdad? Entonces ya sabe dónde estaba yo antes de que se rompiera el cristal. Escríbalo usted, inspector; esta noche no tengo la mano firme.",
+      "ru": "В зале. Я же сказал — в зале. … Вы нашли поварёнка, да? Тогда вы знаете, где я был до того, как разбилось стекло. Запишите это сами, инспектор: у меня сегодня рука недостаточно тверда.",
+      "zh_CN": "在大厅。我说过了，在大厅。……您找到那个厨房小厮了，是不是。那您就知道，杯子碎之前我在哪儿了。您自己记吧，探长；今晚我的手抖得厉害。"
     },
     "tut.q.samir.case": {
       "en_GB": "Your cigarette case holds a pawn ticket for eleven rings and a twist of white crystals.",
       "ar_EG": "علبة سجايرك فيها وصل رهن على حداشر خاتم، وورقة ملفوفة فيها بلورات بيضا.",
-      "fr": "Votre étui à cigarettes contient une reconnaissance de gage pour onze bagues et un papier roulé de cristaux blancs."
+      "fr": "Votre étui à cigarettes contient une reconnaissance de gage pour onze bagues et un papier roulé de cristaux blancs.",
+      "es": "Su pitillera guarda una papeleta de empeño por once anillos y un papelillo con cristales blancos.",
+      "ru": "В вашем портсигаре — залоговая квитанция на одиннадцать колец и кулёчек с белыми кристаллами.",
+      "zh_CN": "您的烟盒里有一张当了十一枚戒指的当票，还有一小包白色晶体。"
     },
     "tut.a.samir.case": {
       "en_GB": "My rings are my own affair, darling, and so is my pawnbroker. The crystals? Headache powder. Half this hall has a twist of something in its pocket at New Year, and the other half is looking for one.",
       "ar_EG": "خواتمي دي حاجة تخصني يا حبيبي، والرهنجي بتاعي كمان. البلورات؟ بودرة للصداع. نص الصالة دي في جيبه ورقة ملفوفة فيها حاجة في رأس السنة، والنص التاني بيدوّر على واحدة.",
-      "fr": "Mes bagues ne regardent que moi, mon cher, et mon prêteur sur gages aussi. Les cristaux ? De la poudre contre la migraine. La moitié de ce hall a un papier de quelque chose en poche au Nouvel An, et l'autre moitié en cherche un."
+      "fr": "Mes bagues ne regardent que moi, mon cher, et mon prêteur sur gages aussi. Les cristaux ? De la poudre contre la migraine. La moitié de ce hall a un papier de quelque chose en poche au Nouvel An, et l'autre moitié en cherche un.",
+      "es": "Mis anillos son asunto mío, encanto, y mi prestamista también. ¿Los cristales? Polvos para el dolor de cabeza. En Nochevieja, medio salón lleva un papelillo de algo en el bolsillo, y el otro medio lo anda buscando.",
+      "ru": "Мои кольца — моё личное дело, радость моя, и мой закладчик тоже. Кристаллы? Порошок от головной боли. Под Новый год у ползала в кармане найдётся какой-нибудь кулёчек, а другая половина его ищет.",
+      "zh_CN": "戒指是我的私事，亲爱的，上哪家当铺也是。那些晶体？头痛粉罢了。到了新年，这大厅里有一半人口袋里都揣着一小包什么，另一半人正在到处找呢。"
     },
     "tut.a.samir.case.cracked": {
       "en_GB": "I took it from the goldsmith's tray while he weighed my rings. I told myself it was only in case the old man said no. Then he said no.",
       "ar_EG": "خدتها من صينية الصايغ وهو بيوزن خواتمي. قلت لنفسي دي بس احتياطي لو الراجل العجوز قال لأ. وبعدين قال لأ.",
-      "fr": "Je l'ai prise sur le plateau de l'orfèvre pendant qu'il pesait mes bagues. Je me suis dit que ce n'était qu'au cas où le vieil homme dirait non. Puis il a dit non."
+      "fr": "Je l'ai prise sur le plateau de l'orfèvre pendant qu'il pesait mes bagues. Je me suis dit que ce n'était qu'au cas où le vieil homme dirait non. Puis il a dit non.",
+      "es": "Los tomé de la bandeja del orfebre mientras él pesaba mis anillos. Me dije que era solo por si el viejo se negaba. Y el viejo se negó.",
+      "ru": "Я взял их с лотка у ювелира, пока он взвешивал мои кольца. Говорил себе: это только на случай, если старик скажет «нет». А потом он сказал «нет».",
+      "zh_CN": "金匠称我戒指的时候，我从他的盘子里拿的。我对自己说，只是防备着老头子不答应。后来，他果然没答应。"
     },
     "tut.q.samir.debt": {
       "en_GB": "A moneylender wants 3,000 pounds from you by New Year's Day.",
       "ar_EG": "فيه مرابي عايز منك تلات تلاف جنيه قبل أول السنة.",
-      "fr": "Un usurier vous réclame trois mille livres pour le jour de l'An."
+      "fr": "Un usurier vous réclame trois mille livres pour le jour de l'An.",
+      "es": "Un prestamista le exige 3000 libras para Año Nuevo.",
+      "ru": "Ростовщик требует с вас 3000 фунтов к Новому году.",
+      "zh_CN": "有个放债人要您在元旦之前还3000镑。"
     },
     "tut.a.samir.debt": {
       "en_GB": "Debts are a gentleman's ornament, my dear. Every man in this hall owes someone; I am merely more honest about my creditors. Besides, a dead Pasha pays nobody's debts. Think about that, and then think about something else.",
       "ar_EG": "الديون زينة الرجالة يا عزيزي. كل راجل في الصالة دي مديون لحد؛ أنا بس أصرح من غيري مع الداينين بتوعي. وبعدين، الباشا الميت ما بيسدّدش ديون حد. فكّر في دي، وبعدين فكّر في حاجة تانية.",
-      "fr": "Les dettes sont la parure d'un gentilhomme, mon cher. Chaque homme de ce hall doit quelque chose à quelqu'un ; je suis simplement plus franc avec mes créanciers. D'ailleurs, un Pacha mort ne paie les dettes de personne. Réfléchissez à cela, puis réfléchissez à autre chose."
+      "fr": "Les dettes sont la parure d'un gentilhomme, mon cher. Chaque homme de ce hall doit quelque chose à quelqu'un ; je suis simplement plus franc avec mes créanciers. D'ailleurs, un Pacha mort ne paie les dettes de personne. Réfléchissez à cela, puis réfléchissez à autre chose.",
+      "es": "Las deudas son el adorno de un caballero, encanto. En este salón todos deben algo a alguien; yo solo soy más sincero con mis acreedores. Además, un pachá muerto no paga las deudas de nadie. Piense en eso, y luego piense en otra cosa.",
+      "ru": "Долги украшают джентльмена, радость моя. В этом зале каждый кому-нибудь должен; просто я честнее говорю о своих кредиторах. К тому же мёртвый паша ничьих долгов не заплатит. Подумайте об этом, а потом подумайте о чём-нибудь другом.",
+      "zh_CN": "债务是绅士的装饰品，亲爱的。这大厅里谁不欠着谁的？我不过是对自己的债主更坦白些。再说，死了的帕夏可不会替任何人还债。您想想这个，然后再去想点别的。"
     },
     "tut.a.samir.debt.cracked": {
       "en_GB": "He gave me until the new year to find what my father spent forty years failing to earn. You would have listened at doors too. Don't look at me like that. I said listened.",
       "ar_EG": "إداني لحد السنة الجديدة علشان ألاقي اللي أبويا فضل أربعين سنة ومعرفش يكسبه. وإنت كمان كنت هتتصنّت على الأبواب. ما تبصليش كده. قلت اتصنّت.",
-      "fr": "Il m'avait donné jusqu'à la nouvelle année pour trouver ce que mon père a passé quarante ans à ne pas gagner. Vous aussi, vous auriez écouté aux portes. Ne me regardez pas comme ça. J'ai dit écouté."
+      "fr": "Il m'avait donné jusqu'à la nouvelle année pour trouver ce que mon père a passé quarante ans à ne pas gagner. Vous aussi, vous auriez écouté aux portes. Ne me regardez pas comme ça. J'ai dit écouté.",
+      "es": "Me dio de plazo hasta Año Nuevo para reunir lo que mi padre no logró ganar en cuarenta años. Usted también habría escuchado detrás de las puertas. No me mire así. He dicho escuchado.",
+      "ru": "Он дал мне срок до Нового года, чтобы найти столько, сколько мой отец не сумел заработать за сорок лет. Вы бы тоже стали подслушивать у дверей. Не смотрите на меня так. Я сказал «подслушивать».",
+      "zh_CN": "我父亲挣了四十年都没挣到的钱，他要我在新年之前拿出来。换了您，您也会趴在门上偷听的。别那样看着我。我说的是偷听。"
     },
     "tut.q.samir.card": {
       "en_GB": "The Pasha's ledger shows four years of payments to 'S.D., for silence'.",
       "ar_EG": "دفتر الباشا فيه أربع سنين مدفوعات لـ«س. د.، علشان السكوت».",
-      "fr": "Le registre du Pacha montre quatre ans de paiements à « S.D., pour son silence »."
+      "fr": "Le registre du Pacha montre quatre ans de paiements à « S.D., pour son silence ».",
+      "es": "El libro de cuentas del pachá muestra cuatro años de pagos a «S. D., por su silencio».",
+      "ru": "В расходной книге паши — четыре года выплат «С. Д., за молчание».",
+      "zh_CN": "帕夏的账本里，有四年来付给“S.D.”的封口费。"
     },
     "tut.a.samir.card": {
       "en_GB": "He enjoyed my company, Inspector, and he paid for his pleasures like any rich man. 'Silence' is merely what a vulgar man calls tact.",
       "ar_EG": "كان بينبسط من صحبتي يا حضرة المفتش، وكان بيدفع تمن مزاجه زي أي راجل غني. «السكوت» دي بس الكلمة اللي الراجل القليل الذوق بيسمّي بيها اللباقة.",
-      "fr": "Il appréciait ma compagnie, Inspecteur, et il payait ses plaisirs comme tout homme riche. « Silence », c'est seulement le mot qu'un homme vulgaire emploie pour le tact."
+      "fr": "Il appréciait ma compagnie, Inspecteur, et il payait ses plaisirs comme tout homme riche. « Silence », c'est seulement le mot qu'un homme vulgaire emploie pour le tact.",
+      "es": "Le agradaba mi compañía, inspector, y pagaba sus placeres como cualquier rico. «Silencio» no es más que el nombre que un hombre vulgar le da al tacto.",
+      "ru": "Он наслаждался моим обществом, инспектор, и платил за свои удовольствия, как всякий богач. «Молчание» — просто слово, которым вульгарный человек называет такт.",
+      "zh_CN": "他喜欢有我作伴，探长；有钱人嘛，寻开心总是要付钱的。“封口”？那不过是粗人的说法，体面人管这叫“识趣”。"
     },
     "tut.a.samir.card.cracked": {
       "en_GB": "Four years ago I saw him pass a gilded amulet across a table in my own club. He paid me to forget it. Tonight he told me the paying was over, and that if I talked I could talk to the Alexandrian's men. He took away the last thing I had to sell.",
       "ar_EG": "من أربع سنين شفته بيعدّي تميمة مدهّبة على ترابيزة في النادي بتاعي أنا. دفع لي علشان أنسى. والليلة قال لي إن الدفع خلص، وإني لو اتكلمت أبقى أتكلم مع رجالة الإسكندراني. خد مني آخر حاجة كان عندي أبيعها.",
-      "fr": "Il y a quatre ans, je l'ai vu passer une amulette dorée par-dessus une table de mon propre club. Il m'a payé pour l'oublier. Ce soir, il m'a dit que c'était fini de payer, et que si je parlais, je parlerais aux hommes de l'Alexandrin. Il m'a pris la dernière chose que j'avais à vendre."
+      "fr": "Il y a quatre ans, je l'ai vu passer une amulette dorée par-dessus une table de mon propre club. Il m'a payé pour l'oublier. Ce soir, il m'a dit que c'était fini de payer, et que si je parlais, je parlerais aux hommes de l'Alexandrin. Il m'a pris la dernière chose que j'avais à vendre.",
+      "es": "Hace cuatro años lo vi pasar un amuleto dorado por encima de una mesa, en mi propio club. Me pagó para que lo olvidara. Esta noche me dijo que se acabaron los pagos y que, si hablaba, podía hablar con los hombres del alejandrino. Me quitó lo último que me quedaba por vender.",
+      "ru": "Четыре года назад, в моём собственном клубе, я видел, как он передал через стол золочёный амулет. Он платил мне, чтобы я об этом забыл. Сегодня он сказал, что выплаты кончились, а если я заговорю, говорить мне придётся с людьми александрийца. Он отнял последнее, что я мог продать.",
+      "zh_CN": "四年前，我亲眼看见他隔着桌子递出一枚鎏金护身符，就在我自己的俱乐部里。他付钱让我忘掉。今晚他告诉我，钱到此为止；我要是敢说出去，就去跟亚历山大那边的人说吧。我能卖的只剩这一样，也被他夺走了。"
     },
     "tut.q.samir.hinge": {
       "en_GB": "A thread of bottle-green velvet is caught on the office cabinet's hinge.",
       "ar_EG": "فيه فتلة قطيفة خضرا غامقة متعلقة في مفصّلة دولاب المكتب.",
-      "fr": "Un fil de velours vert bouteille est accroché à la charnière de la vitrine du bureau."
+      "fr": "Un fil de velours vert bouteille est accroché à la charnière de la vitrine du bureau.",
+      "es": "Hay un hilo de terciopelo verde botella enganchado en la bisagra de la vitrina del despacho.",
+      "ru": "На петле шкафчика в кабинете повисла нитка бутылочно-зелёного бархата.",
+      "zh_CN": "办公室玻璃柜的合页上，钩着一根墨绿色天鹅绒丝线。"
     },
     "tut.a.samir.hinge": {
       "en_GB": "Green velvet! Half of Cairo wears velvet at New Year, darling; the other half wishes it did. Perhaps the cabinet has admirers. I never went up those stairs. Stairs are for people with somewhere to be.",
       "ar_EG": "قطيفة خضرا! نص القاهرة بيلبس قطيفة في راس السنة يا حبيبي؛ والنص التاني نفسه يلبس. يمكن الدولاب ليه معجبين. أنا ما طلعتش السلم ده. السلالم دي للناس اللي وراها مشوار.",
-      "fr": "Du velours vert ! La moitié du Caire porte du velours au Nouvel An, mon cher ; l'autre moitié en rêve. La vitrine a peut-être des admirateurs. Je ne suis jamais monté par cet escalier. Les escaliers, c'est pour les gens qui ont quelque part où aller."
+      "fr": "Du velours vert ! La moitié du Caire porte du velours au Nouvel An, mon cher ; l'autre moitié en rêve. La vitrine a peut-être des admirateurs. Je ne suis jamais monté par cet escalier. Les escaliers, c'est pour les gens qui ont quelque part où aller.",
+      "es": "¡Terciopelo verde! En Nochevieja medio Cairo viste terciopelo, encanto; el otro medio ya quisiera. Quizá la vitrina tenga admiradores. Yo no subí por esa escalera. Las escaleras son para la gente que tiene adónde ir.",
+      "ru": "Зелёный бархат! Под Новый год пол-Каира ходит в бархате, радость моя, а другая половина об этом мечтает. Может, у шкафчика есть поклонники. По той лестнице я не поднимался. Лестницы — для тех, кому есть куда идти.",
+      "zh_CN": "绿天鹅绒！过新年，半个开罗都穿天鹅绒，亲爱的，另外半个巴不得也有得穿。说不定那柜子有不少仰慕者呢。我可没上过那道楼梯。楼梯是给有去处的人走的。"
     },
     "tut.a.samir.hinge.cracked": {
       "en_GB": "I caught my sleeve on it while I wiped the glasses. I heard it tear, and I thought: there, Samir, that is your whole life. A good jacket on a borrowed hinge.",
       "ar_EG": "كمّي اتشبك فيها وأنا بمسح الكاسات. سمعته وهو بيتقطع، وقلت لنفسي: أهو يا سمير، دي حياتك كلها. جاكتة حلوة على مفصّلة مش بتاعتك.",
-      "fr": "Ma manche s'y est prise pendant que j'essuyais les coupes. Je l'ai entendue se déchirer, et je me suis dit : voilà, Samir, toute ta vie. Une belle veste sur une charnière empruntée."
+      "fr": "Ma manche s'y est prise pendant que j'essuyais les coupes. Je l'ai entendue se déchirer, et je me suis dit : voilà, Samir, toute ta vie. Une belle veste sur une charnière empruntée.",
+      "es": "Me enganché la manga mientras untaba las copas. Oí cómo se rasgaba y pensé: ahí la tienes, Samir, esa es tu vida entera. Una buena chaqueta en una bisagra prestada.",
+      "ru": "Я зацепился рукавом, когда протирал бокалы. Услышал, как рвётся ткань, и подумал: вот, Самир, и вся твоя жизнь. Хороший смокинг на чужой петле.",
+      "zh_CN": "我抹杯子的时候，袖子钩在上头了。我听见它撕开的声音，心想：瞧，萨米尔，这就是你的一辈子。一件好衣裳，挂在借来的合页上。"
     },
     "tut.q.samir.stair": {
       "en_GB": "The kitchen boy saw a gentleman in green velvet come down the servants' stair at a quarter to eleven, humming.",
       "ar_EG": "صبي المطبخ شاف راجل بيه لابس قطيفة خضرا نازل من سلم الخدامين الساعة حداشر إلا ربع، بيدندن.",
-      "fr": "Le garçon de cuisine a vu un monsieur en velours vert descendre l'escalier de service à onze heures moins le quart, en fredonnant."
+      "fr": "Le garçon de cuisine a vu un monsieur en velours vert descendre l'escalier de service à onze heures moins le quart, en fredonnant.",
+      "es": "El pinche de cocina vio a un caballero de terciopelo verde bajar por la escalera de servicio a las once menos cuarto, tarareando.",
+      "ru": "Поварёнок видел, как без четверти одиннадцать по чёрной лестнице спустился господин в зелёном бархате, что-то напевая.",
+      "zh_CN": "十点三刻，厨房小厮看见一位穿绿天鹅绒的先生哼着歌，从仆人楼梯下来。"
     },
     "tut.a.samir.stair": {
       "en_GB": "A gentleman on the servants' stair? Then it was not me, Inspector. I have been many things in my life, but never lost. And everybody hums at New Year.",
       "ar_EG": "راجل بيه على سلم الخدامين؟ يبقى ما كانش أنا يا حضرة المفتش. أنا كنت حاجات كتير في حياتي، بس عمري ما توهت. وبعدين الكل بيدندن في راس السنة.",
-      "fr": "Un monsieur dans l'escalier de service ? Alors ce n'était pas moi, Inspecteur. J'ai été bien des choses dans ma vie, mais jamais égaré. Et tout le monde fredonne au Nouvel An."
+      "fr": "Un monsieur dans l'escalier de service ? Alors ce n'était pas moi, Inspecteur. J'ai été bien des choses dans ma vie, mais jamais égaré. Et tout le monde fredonne au Nouvel An.",
+      "es": "¿Un caballero en la escalera de servicio? Entonces no era yo, inspector. He sido muchas cosas en la vida, pero nunca he andado perdido. Y en Nochevieja tararea todo el mundo.",
+      "ru": "Господин на чёрной лестнице? Значит, это был не я, инспектор. Кем я только не был в жизни, но заблудившимся — никогда. А под Новый год напевают все.",
+      "zh_CN": "一位先生，走仆人楼梯？那就不是我了，探长。我这辈子什么都当过，就是没走错过路。再说，过新年谁不哼两句呢。"
     },
     "tut.a.samir.stair.cracked": {
       "en_GB": "My mother sang at this house's parties. I was sent to wait on that stair while she did. I knew every step of it in the dark. Tonight I went up it one more time, and I came down humming her song. Write that down.",
       "ar_EG": "أمي كانت بتغني في حفلات البيت ده. وكانوا بيبعتوني أستنى على السلم ده وهي بتغني. كنت حافظ كل درجة فيه في الضلمة. الليلة طلعته مرة كمان، ونزلت بدندن أغنيتها. اكتب دي.",
-      "fr": "Ma mère chantait aux fêtes de cette maison. On m'envoyait attendre dans cet escalier pendant qu'elle chantait. J'en connaissais chaque marche dans le noir. Ce soir, je l'ai monté une fois de plus, et je suis redescendu en fredonnant sa chanson. Écrivez cela."
+      "fr": "Ma mère chantait aux fêtes de cette maison. On m'envoyait attendre dans cet escalier pendant qu'elle chantait. J'en connaissais chaque marche dans le noir. Ce soir, je l'ai monté une fois de plus, et je suis redescendu en fredonnant sa chanson. Écrivez cela.",
+      "es": "Mi madre cantaba en las fiestas de esta casa. A mí me mandaban a esperar en esa escalera mientras tanto. Conocía cada peldaño a oscuras. Esta noche la subí una vez más, y bajé tarareando su canción. Apunte eso.",
+      "ru": "Моя мать пела на вечерах в этом доме. Пока она пела, меня отправляли ждать на той лестнице. Я знал в темноте каждую её ступеньку. Сегодня я поднялся по ней ещё раз и спустился, напевая мамину песню. Вот это и запишите.",
+      "zh_CN": "我母亲在这宅子的宴会上唱过歌。她唱的时候，他们就打发我到那道楼梯上去等着。摸着黑，我也认得每一级台阶。今晚我又走了一遍，下来的时候，哼的是她的歌。把这个记下来。"
     },
     "tut.q.samir.cheque": {
       "en_GB": "The Pasha had drawn you a cheque for 3,000 pounds, to collect after midnight.",
       "ar_EG": "الباشا كان كاتبلك شيك بتلات تلاف جنيه، تاخده بعد نص الليل.",
-      "fr": "Le Pacha vous avait tiré un chèque de trois mille livres, à prendre après minuit."
+      "fr": "Le Pacha vous avait tiré un chèque de trois mille livres, à prendre après minuit.",
+      "es": "El pachá le había extendido un cheque por 3000 libras, para que lo recogiera después de medianoche.",
+      "ru": "Паша выписал вам чек на 3000 фунтов: вы должны были получить его после полуночи.",
+      "zh_CN": "帕夏给您开了一张3000镑的支票，让您午夜之后去取。"
     },
     "tut.a.samir.cheque": {
       "en_GB": "Had he? Then the old man kept his word once in his life, and died before he could prove it. You see why I wanted him alive, Inspector. I was rather counting on midnight.",
       "ar_EG": "بجد؟ يبقى الراجل العجوز وفى بكلمته مرة في حياته، ومات قبل ما يثبتها. فهمت دلوقتي ليه كنت عايزه عايش يا حضرة المفتش. أنا كنت مستني نص الليل بفارغ الصبر.",
-      "fr": "Vraiment ? Alors le vieil homme a tenu parole une fois dans sa vie, et il est mort avant de pouvoir le prouver. Vous voyez pourquoi je le voulais vivant, Inspecteur. Je comptais plutôt sur minuit."
+      "fr": "Vraiment ? Alors le vieil homme a tenu parole une fois dans sa vie, et il est mort avant de pouvoir le prouver. Vous voyez pourquoi je le voulais vivant, Inspecteur. Je comptais plutôt sur minuit.",
+      "es": "¿Ah, sí? Entonces el viejo cumplió su palabra una vez en la vida, y se murió antes de poder demostrarlo. Ya ve por qué lo quería vivo, inspector. Yo contaba bastante con esa medianoche.",
+      "ru": "Правда? Значит, старик раз в жизни сдержал слово и умер, не успев это доказать. Теперь вы понимаете, почему он был нужен мне живым, инспектор. Я, знаете ли, очень рассчитывал на полночь.",
+      "zh_CN": "真的？那老头子这辈子总算守了一回信用，还没来得及证明，人就死了。您瞧，探长，我为什么盼他活着。我可是一心指望着午夜呢。"
     }
   }
 }

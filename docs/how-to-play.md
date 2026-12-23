@@ -116,11 +116,11 @@ The Tutorial entry opens a list of offline cases. Today it holds two: "Game Deve
 - **The accusation waits for the evidence.** Accuse opens only once you have explained away the false lead and found at least two pieces that point at the same suspect. Before that, the board says what is missing, and nothing is used up. In the accusation, only evidence you have found counts toward your explanation.
 - **Coaching.** The first time each comes up, a small card explains it: examining a prop, looking at the prop under the puzzle cards, the evidence board, the witness questions that new evidence opens, and the accusation. The cards fade by themselves and never stop play.
 
-The Egyptian Arabic and French text of the Tutorial's cases and of these cards is provisional, pending review by a translator.
+The Egyptian Arabic, French, Spanish, Russian and Simplified Chinese text of the Tutorial's cases and of these cards is provisional, pending review by human translators.
 
 ## Language
 
-Open Options and change Language to cycle between English, Egyptian Arabic and French. The text, the interface layout (mirrored for Arabic) and the numerals change with it (Arabic uses Eastern Arabic digits). Choose the language before you start a case: changing it in the middle of a scene has not been tested. Fixed dialogue is translated; in free conversation the suspects answer in your language, and you should write your puzzle answers in it too.
+Open Options and change Language to cycle between English, Egyptian Arabic, French, Spanish, Russian and Simplified Chinese. All of the Spanish, Russian and Simplified Chinese text is provisional, pending review by human translators. The text, the interface layout (mirrored for Arabic) and the numerals change with it (Arabic uses Eastern Arabic digits). Choose the language before you start a case: changing it in the middle of a scene has not been tested. Fixed dialogue is translated; in free conversation the suspects answer in your language, and you should write your puzzle answers in it too.
 
 ## Tips
 

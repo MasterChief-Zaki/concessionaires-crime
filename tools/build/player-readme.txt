@@ -84,7 +84,7 @@ always used, so it replaces the built-in OpenRouter model):
   Development" case, with prepared answers and scripted suspects.
 - Campaign needs a model. The topic screen checks for one before the case
   starts, and says so if it finds none.
-- Options, Credits and the three languages all work.
+- Options, Credits and the six languages all work.
 
 With a model, a call that fails in a way that can clear by itself (a server
 error, a dropped connection or a slow reply) is tried again on its own. If

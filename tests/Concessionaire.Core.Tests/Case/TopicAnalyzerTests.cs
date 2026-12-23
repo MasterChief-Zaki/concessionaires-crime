@@ -63,15 +63,19 @@ public class TopicAnalyzerTests
         Assert.Equal(2, model.Requests.Count);
     }
 
-    [Fact]
-    public async Task Analyzer_requests_case_locale()
+    [Theory]
+    [InlineData("ar_EG", "Egyptian Arabic")]
+    [InlineData("es", "Spanish")]
+    [InlineData("ru", "Russian")]
+    [InlineData("zh_CN", "Simplified Chinese")]
+    public async Task Analyzer_requests_case_locale(string locale, string language)
     {
         var model = new FakeChatModel().EnqueueToolCall("submit_ideas", Ideas(2));
 
-        await new TopicAnalyzer(model).AnalyzeAsync("Tides", "ar_EG", 2, CancellationToken.None);
+        await new TopicAnalyzer(model).AnalyzeAsync("Tides", locale, 2, CancellationToken.None);
 
         var text = string.Join("\n", model.Requests[0].Messages.Select(m => m.Content));
-        Assert.Contains("Egyptian Arabic", text);
+        Assert.Contains(language, text);
     }
 
     [Fact]

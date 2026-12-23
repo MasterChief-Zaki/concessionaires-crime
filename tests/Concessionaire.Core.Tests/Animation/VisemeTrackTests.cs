@@ -157,6 +157,80 @@ public class VisemeTrackTests
         }
     }
 
+    [Theory]
+    [InlineData("es", "Día", 2)]
+    [InlineData("es", "leer", 2)]
+    [InlineData("es", "tiene", 2)]
+    [InlineData("es", "guerra", 2)]
+    [InlineData("es", "¿Quién? ¡Aquí!", 3)]
+    [InlineData("es", "PINGÜINO", 3)]
+    [InlineData("ru", "моя", 2)]
+    [InlineData("ru", "поэтому", 4)]
+    [InlineData("ru", "Здравствуйте", 3)]
+    [InlineData("ru", "замо\u0301к", 2)]
+    [InlineData("ru", "в доме", 2)]
+    [InlineData("ru", "дверь", 1)]
+    [InlineData("zh_CN", "晚上好，先生。", 5)]
+    [InlineData("zh_CN", "看AI机器", 4)]
+    public void Visemes_count_Spanish_Russian_and_Chinese_syllables(string locale, string text, int expected) =>
+        Assert.Equal(expected, VisemeTrack.Syllables(text, locale));
+
+    [Fact]
+    public void Visemes_shape_Cyrillic_and_accented_vowels()
+    {
+        Assert.True(Peak(VisemeTrack.FromText("ую", "ru", 0.6)).Round > 0.5f);
+        Assert.True(Peak(VisemeTrack.FromText("ии", "ru", 0.6)).Wide > 0.5f);
+        Assert.True(Peak(VisemeTrack.FromText("ú", "es", 0.6)).Round > 0.5f);
+    }
+
+    [Fact]
+    public void Visemes_shut_on_Cyrillic_labials_and_open_once_a_syllable()
+    {
+        Assert.Equal(3, Openings(VisemeTrack.FromText("бабама", "ru", 1.2)));
+
+        // The lips meet for the м of мама's second syllable, but not for the н of нана's.
+        Assert.True(Lowest("мама", 'м') < Lowest("нана", 'н'));
+
+        static float Lowest(string word, char consonant)
+        {
+            var track = VisemeTrack.FromText(word, "ru", 1.2);
+            var (start, end) = VisemeTrack.CharSpan(word, "ru", word.LastIndexOf(consonant), 1.2);
+            var low = 1f;
+            for (var t = start; t <= end; t += 0.005)
+            {
+                low = Math.Min(low, track.At(t).Open);
+            }
+
+            return low;
+        }
+    }
+
+    [Fact]
+    public void Visemes_open_once_per_Chinese_character_and_pause_at_full_width_marks()
+    {
+        const string Text = "晚上好，先生。请进！是谁？";
+        const double Seconds = 5.0;
+        var track = VisemeTrack.FromText(Text, "zh_CN", Seconds);
+
+        foreach (var mark in new[] { '，', '。', '！' })
+        {
+            var (start, end) = VisemeTrack.CharSpan(Text, "zh_CN", Text.IndexOf(mark, StringComparison.Ordinal), Seconds);
+            Assert.True(track.At(end - 0.02).Open < 0.15f, $"mouth open at {mark}");
+            Assert.True(end - start > 0.2);
+        }
+
+        Assert.Equal(3, Openings(VisemeTrack.FromText("请进来", "zh_CN", 1.2)));
+    }
+
+    [Fact]
+    public void Doubled_marks_are_one_pause_and_opening_marks_none()
+    {
+        Assert.Equal(VisemeTrack.PauseWeight("好…", "zh_CN"), VisemeTrack.PauseWeight("好……", "zh_CN"), 6);
+        Assert.Equal(VisemeTrack.PauseWeight("好—好", "zh_CN"), VisemeTrack.PauseWeight("好——好", "zh_CN"), 6);
+        Assert.Equal(VisemeTrack.PauseWeight("Quién?", "es"), VisemeTrack.PauseWeight("¿Quién?", "es"), 6);
+        Assert.True(VisemeTrack.FromText("¿Quién?", "es", 1).At(0.3).Open > 0f);
+    }
+
     [Fact]
     public void Visemes_add_up_across_mixed_script()
     {

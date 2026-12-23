@@ -26,13 +26,16 @@ public static class Ssml
             + Escape(Lang(request.Locale)) + "\"><voice name=\"" + Escape(voice.VoiceName) + "\">" + inner + "</voice></speak>";
     }
 
-    /// <summary>The BCP 47 tag for a game locale: en_GB to en-GB, ar_EG to ar-EG, fr to fr-FR.</summary>
+    /// <summary>The BCP 47 tag for a game locale: en_GB to en-GB, ar_EG to ar-EG, fr to fr-FR, es to es-ES.</summary>
     public static string Lang(string locale)
     {
         ArgumentNullException.ThrowIfNull(locale);
         return locale switch
         {
             "fr" => "fr-FR",
+            "es" => "es-ES",
+            "ru" => "ru-RU",
+            "zh" => "zh-CN",
             "en" => "en-GB",
             "ar" => "ar-EG",
             _ => locale.Replace('_', '-'),

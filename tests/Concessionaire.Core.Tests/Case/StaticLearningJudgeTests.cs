@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Concessionaire.Core.Case;
+using Concessionaire.Core.Localization;
 using Xunit;
 
 namespace Concessionaire.Core.Tests.Case;
@@ -26,6 +28,9 @@ public sealed class StaticLearningJudgeTests
     [InlineData("إجابة أولى آخر", " اجابه اولي اخر ")]
     [InlineData("٣ مرات", " 3 مرات ")]
     [InlineData("l'état—final", " l etat final ")]
+    [InlineData("¿Ningún señor?", " ningun senor ")]
+    [InlineData("Чужой ёж", " чужои еж ")]
+    [InlineData("他说：“省力”，不省功。３米", " 他说省力 不省功 3米 ")]
     public void Normalise_folds_case_accents_and_arabic_variants(string text, string expected) =>
         Assert.Equal(expected, AnswerText.Normalise(text));
 
@@ -34,6 +39,10 @@ public sealed class StaticLearningJudgeTests
     [InlineData("the moonlight", "=moon", false)]
     [InlineData("the moon pulls", "pull+moon", true)]
     [InlineData("the moon", "pull+moon", false)]
+    [InlineData("三次的功都一样", "功+一样", true)]
+    [InlineData("成功的人都一样", "功+一样", false)]
+    [InlineData("滑轮省功", "省功", true)]
+    [InlineData("滑轮省功夫", "省功", false)]
     public void Contains_supports_stems_whole_words_and_all_parts(string text, string term, bool expected) =>
         Assert.Equal(expected, AnswerText.Contains(AnswerText.Normalise(text), term));
 
@@ -49,7 +58,122 @@ public sealed class StaticLearningJudgeTests
     public void Asserts_skips_denied_and_reported_phrases(string text, string term, bool expected)
     {
         Assert.True(AnswerText.Contains(AnswerText.Normalise(text), term));
-        Assert.Equal(expected, AnswerText.Asserts(AnswerText.Normalise(text), term));
+        Assert.Equal(expected, AnswerText.Asserts(FoldedAnswer.Of(text, "en_GB"), term, "en_GB"));
+    }
+
+    [Theory]
+    // Spanish: the denials and reports, and the ordinary words that hold them.
+    [InlineData("es", "Ninguna máquina crea energía", "crea energía", false)]
+    [InlineData("es", "Nada ni nadie crea energía", "crea energía", false)]
+    [InlineData("es", "En vez de menos trabajo, hay más distancia", "menos trabajo", false)]
+    [InlineData("es", "Cada vez que tira, crea energía", "crea energía", true)]
+    [InlineData("es", "En primer lugar, crea energía", "crea energía", true)]
+    [InlineData("es", "Gira sin que la máquina crea energía", "crea energía", false)]
+    [InlineData("es", "Sin motor crea energía", "crea energía", true)]
+    [InlineData("es", "De la nada crea energía", "crea energía", true)]
+    [InlineData("es", "Es decir, crea energía", "crea energía", true)]
+    [InlineData("es", "Es falso que la polea crea energía", "crea energía", false)]
+    [InlineData("es", "No sube sola, sino que crea energía", "crea energía", true)]
+    [InlineData("es", "Dice que va bien, pero la máquina crea energía", "crea energía", true)]
+    [InlineData("es", "El doctor se equivoca, la grasa añade fuerza", "añade fuerza", true)]
+    [InlineData("es", "Según el doctor, nada puede reducir el rozamiento, pero el aceite lo baja", "nada puede reducir el rozamiento", false)]
+    [InlineData("es", "El chico se equivoca al decir que la rampa más empinada es más fácil", "empinada es más fácil", false)]
+    [InlineData("es", "La polea pide menos trabajo", "menos trabajo", true)]
+    [InlineData("es", "El inventor asegura que su maravillosa máquina crea energía", "crea energía", false)]
+    // Spanish: a denial after the claim, in its clause, or far before it.
+    [InlineData("es", "Trabajo gratis no hay", "trabajo gratis", false)]
+    [InlineData("es", "Energía gratis no existe", "energía gratis", false)]
+    [InlineData("es", "La fricción desaparece solo en parte", "la fricción desaparece", false)]
+    [InlineData("es", "La fricción desaparece, solo en parte", "la fricción desaparece", true)]
+    [InlineData("es", "La polea crea energía, no hay truco", "crea energía", true)]
+    [InlineData("es", "La polea crea energía y no hay truco", "crea energía", true)]
+    [InlineData("es", "La polea crea energía en parte", "crea energía", true)]
+    [InlineData("es", "No es que haya que hacer mucho menos trabajo", "menos trabajo", false)]
+    [InlineData("es", "No puede subir y la polea crea energía", "crea energía", true)]
+    [InlineData("es", "Él solo no puede levantarlo, la barra crea fuerza", "crea fuerza", true)]
+    // Russian, with й and ё typed either way.
+    [InlineData("ru", "Никакой механизм не создаёт энергию", "создает энергию", false)]
+    [InlineData("ru", "Изобретатель уверяет, что эта новая большая машина создаёт энергию", "создаёт энергию", false)]
+    [InlineData("ru", "Мальчик считал, будто машина создаёт энергию", "создаёт энергию", false)]
+    [InlineData("ru", "По словам доктора, смазка добавляет силы", "добавляет силы", false)]
+    [InlineData("ru", "Не экономит, а создаёт энергию", "создаёт энергию", true)]
+    [InlineData("ru", "Проще говоря, машина создаёт энергию", "создаёт энергию", true)]
+    [InlineData("ru", "Доктор ошибается: смазка добавляет силы", "добавляет силы", true)]
+    [InlineData("ru", "Машина создает энергию", "создаёт энергию", true)]
+    [InlineData("ru", "Нельзя сказать, что смазка добавляет силы", "добавляет силы", false)]
+    [InlineData("ru", "Дети решили, что лом добавляет силы, но это не так", "добавляет силы", false)]
+    [InlineData("ru", "Инженер решил задачу: лом добавляет силы", "добавляет силы", true)]
+    [InlineData("ru", "Мол, лом добавляет силы", "добавляет силы", false)]
+    [InlineData("ru", "Доктор хвастается, но смазка добавляет силы", "добавляет силы", true)]
+    [InlineData("ru", "Подъёмник требует меньше работы", "меньше работы", true)]
+    [InlineData("ru", "Работы меньше не становится", "работы меньше", false)]
+    [InlineData("ru", "Выигрыш в работе невозможен", "выигрыш в работе", false)]
+    [InlineData("ru", "Выигрыш в работе равен нулю", "выигрыш в работе", false)]
+    [InlineData("ru", "Трение исчезает не полностью", "трение исчезает", false)]
+    [InlineData("ru", "Трение исчезает, не надо толкать", "трение исчезает", true)]
+    [InlineData("ru", "Работы меньше, не будет тяжело", "работы меньше", true)]
+    [InlineData("ru", "Работы меньше и не будет тяжело", "работы меньше", true)]
+    [InlineData("ru", "Сила не может появиться просто так из ничего", "из ничего", false)]
+    [InlineData("ru", "Он не может поднять сам, а лом добавляет силы", "добавляет силы", true)]
+    // Chinese: denials.
+    [InlineData("zh_CN", "任何机械都不可能既省力又省功", "省功", false)]
+    [InlineData("zh_CN", "我不同意机器能创造能量", "能创造能量", false)]
+    [InlineData("zh_CN", "不同的机器能创造能量", "能创造能量", true)]
+    [InlineData("zh_CN", "省功是不可能的", "省功", false)]
+    [InlineData("zh_CN", "省功是做不到的", "省功", false)]
+    [InlineData("zh_CN", "省功是不行的", "省功", false)]
+    [InlineData("zh_CN", "省功是没有的事", "省功", false)]
+    [InlineData("zh_CN", "推着不累因为斜坡省功", "省功", true)]
+    [InlineData("zh_CN", "不是因为斜坡省功", "省功", false)]
+    [InlineData("zh_CN", "不是因为省力而是因为斜坡省功", "省功", true)]
+    [InlineData("zh_CN", "并不因为省功", "省功", false)]
+    [InlineData("zh_CN", "没有因为省力而省功", "省功", false)]
+    [InlineData("zh_CN", "没因为斜坡省功", "省功", false)]
+    [InlineData("zh_CN", "完全没有摩擦是不可能的", "完全没有摩擦", false)]
+    [InlineData("zh_CN", "滑轮省功，不可能费力", "省功", true)]
+    [InlineData("zh_CN", "机器不能创造能量", "创造能量", false)]
+    [InlineData("zh_CN", "没有任何一台这样的机器能创造能量", "能创造能量", false)]
+    [InlineData("zh_CN", "机器不错，能创造能量", "能创造能量", true)]
+    [InlineData("zh_CN", "机器不断创造能量", "创造能量", true)]
+    [InlineData("zh_CN", "机器非常能创造能量", "能创造能量", true)]
+    [InlineData("zh_CN", "机器不省力，而是能创造能量", "能创造能量", true)]
+    [InlineData("zh_CN", "机器不用燃料就能创造能量", "能创造能量", true)]
+    [InlineData("zh_CN", "机器不会坏，它能创造能量", "能创造能量", true)]
+    // Chinese: reports by any speaker, and 说 inside other words.
+    [InlineData("zh_CN", "发明者说机器能创造能量", "能创造能量", false)]
+    [InlineData("zh_CN", "博士说：“机器能创造能量”", "能创造能量", false)]
+    [InlineData("zh_CN", "司机说，机器能创造能量", "能创造能量", false)]
+    [InlineData("zh_CN", "小伙子说陡坡更轻松，他错了", "陡坡更轻松", false)]
+    [InlineData("zh_CN", "小水手说一个滑轮能减少一半，不对", "一个滑轮能减少一半", false)]
+    [InlineData("zh_CN", "这说明机器能创造能量", "能创造能量", true)]
+    [InlineData("zh_CN", "小说里机器能创造能量", "能创造能量", true)]
+    [InlineData("zh_CN", "也就是说机器能创造能量", "能创造能量", true)]
+    [InlineData("zh_CN", "我认为机器能创造能量", "能创造能量", true)]
+    [InlineData("zh_CN", "博士坚持没有什么能减少摩擦，可是油可以", "没有什么能减少摩擦", false)]
+    [InlineData("zh_CN", "想要省功就用滑轮", "省功", true)]
+    [InlineData("zh_CN", "机器可以为我们创造能量", "创造能量", true)]
+    // Chinese: a flat rejection right after the claim.
+    [InlineData("zh_CN", "陡坡更轻松是错的", "陡坡更轻松", false)]
+    [InlineData("zh_CN", "陡坡更轻松的说法不对", "陡坡更轻松", false)]
+    [InlineData("zh_CN", "陡坡更轻松，这话不对。", "陡坡更轻松", false)]
+    [InlineData("zh_CN", "陡坡更轻松，不对吗", "陡坡更轻松", true)]
+    [InlineData("zh_CN", "陡坡更轻松对不对", "陡坡更轻松", true)]
+    [InlineData("zh_CN", "陡坡更轻松，博士错了", "陡坡更轻松", true)]
+    [InlineData("zh_CN", "陡坡更轻松，缓坡更轻松是错的", "陡坡更轻松", true)]
+    public void Asserts_knows_each_languages_denials_and_reports(string locale, string text, string term, bool expected)
+    {
+        Assert.True(AnswerText.Contains(AnswerText.Normalise(text), term));
+        Assert.Equal(expected, AnswerText.Asserts(FoldedAnswer.Of(text, locale), term, locale));
+    }
+
+    [Theory]
+    [InlineData("en_GB", "A sin wheel makes free work", "free work")]
+    [InlineData("en_GB", "The dice show it is recorded", "recorded")]
+    [InlineData("fr", "Il insiste, c'est leur faute", "leur faute")]
+    [InlineData("fr", "Ni plus ni moins, c'est leur faute", "leur faute")]
+    public void The_new_languages_guards_leave_English_and_French_terms_alone(string locale, string text, string term)
+    {
+        Assert.True(AnswerText.Asserts(FoldedAnswer.Of(text, locale), term, locale));
     }
 
     [Fact]
@@ -263,14 +387,19 @@ public sealed class StaticLearningJudgeTests
         1, "Tides", "en_GB", killer, "Hana", [Idea], [new SlotContent("slot1", "tides", Puzzle, Puzzle)], [], DateTimeOffset.UnixEpoch);
 
     private static Dictionary<string, string> Text(string stem) =>
-        new() { ["en_GB"] = $"en-{stem}", ["ar_EG"] = $"ar-{stem}", ["fr"] = $"fr-{stem}" };
+        Locales.All.ToDictionary(l => l.Code, l => $"{l.Code[..2]}-{stem}");
 
     private static ConceptGroup Group(string id, string[] en, string[]? ar = null, string[]? fr = null, bool required = true, bool frTerms = true)
     {
-        var terms = new Dictionary<string, IReadOnlyList<string>> { ["en_GB"] = en, ["ar_EG"] = ar ?? en };
+        var terms = Locales.All.ToDictionary(l => l.Code, IReadOnlyList<string> (_) => en);
+        terms["ar_EG"] = ar ?? en;
         if (frTerms)
         {
             terms["fr"] = fr ?? en;
+        }
+        else
+        {
+            terms.Remove("fr");
         }
 
         return new ConceptGroup(id, terms, required);

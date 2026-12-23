@@ -119,6 +119,89 @@ public sealed class TutorialCaseTests : IDisposable
     // Arabizi.
     [InlineData("ar_EG", "core-mechanic", "el fe3l howa elly el la3eb by3mlo, el hadaf howa el wosool, w el 2wa3ed bt7ded, w kollohom ma3 ba3d by3mlo ta7addi", VerdictKind.Correct)]
     [InlineData("ar_EG", "teaching-level", "el nour w el 3alamat bywaga el la3eb men gher kalam", VerdictKind.Correct)]
+
+    // Spanish, Russian and Chinese.
+    [InlineData("es", "game-loop", "Primero mira qué están tocando los que juegan, o sea, lee las palancas; luego calcula cuánto se mueve cada caballo y al final lo enseña en el cristal. Y otra vez, sin parar, porque si se detuviera un momento dejaría de hacernos caso.", VerdictKind.Correct)]
+    [InlineData("es", "game-loop", "El encargado le da a la manivela, los caballos de hojalata se adelantan y la lámpara los proyecta en el cristal.", VerdictKind.Partial)]
+    [InlineData("es", "game-loop", "La máquina funciona como una película: los caballos ya tienen la carrera hecha y solo se mira la palanca al principio.", VerdictKind.Misconception)]
+    [InlineData("es", "feedback", "Orden: B, D, A, C. Si no suena nada ni se enciende ninguna luz justo al golpear, uno no se entera de si ha valido el golpe, le da otra vez más fuerte, duda y se va.", VerdictKind.Correct)]
+    [InlineData("es", "feedback", "La campanilla estaba suelta del martillo y los cables de las lamparillas iban al revés.", VerdictKind.Partial)]
+    [InlineData("es", "feedback", "Las campanillas son un adorno; la mesa contaba bien los puntos y lo importante es la puntuación final.", VerdictKind.Misconception)]
+    [InlineData("es", "core-mechanic", "Lo que haces todo el rato es girar la carta (la mecánica), la meta es Asuán y las normas impiden saltarse el agua. Sin meta los niños no sabían para qué jugaban, y sin normas ganar era facilísimo. Hacen falta las tres para que haya un desafío.", VerdictKind.Correct)]
+    [InlineData("es", "core-mechanic", "Los sobrinos empujaron los barquitos un rato y se fueron, y después los levantaron para acabar en el puerto.", VerdictKind.Partial)]
+    [InlineData("es", "core-mechanic", "La mecánica central es la historia de las falucas en el Nilo, y las reglas solo hacen el juego menos divertido.", VerdictKind.Misconception)]
+    [InlineData("es", "teaching-level", "Asegura que hay que explicarles el camino, pero los invitados llegaron solos siguiendo los faroles. La claridad y un hito bien visible, como el león, te llevan la vista hacia donde toca, sin que nadie tenga que explicarte nada.", VerdictKind.Correct)]
+    [InlineData("es", "teaching-level", "El jardinero colgó faroles hasta la fuente y puso un león de mármol en el primer recodo.", VerdictKind.Partial)]
+    [InlineData("es", "teaching-level", "Los faroles son pura decoración; para no perderse en el laberinto hacen falta más letreros.", VerdictKind.Misconception)]
+    [InlineData("es", "difficulty-curve", "Con el primero la gente se desanimó porque era imposible de entrada, y con el segundo se aburría. El tercero va de menos a más: cada página pide un pelín más justo cuando el lector ya ha aprendido lo anterior.", VerdictKind.Correct)]
+    [InlineData("es", "difficulty-curve", "En el primer cuadernillo puso sus tres acertijos más ingeniosos y casi todos se rindieron en la primera página.", VerdictKind.Partial)]
+    [InlineData("es", "difficulty-curve", "Lo más difícil debe ir al principio para enseñar de qué va el juego, aunque algunos se rindan.", VerdictKind.Misconception)]
+    [InlineData("es", "playtesting", "Dice que no le hace falta ensayarlo, pero vio con sus propios ojos que las señoras se liaban con los puntos. Tendría que haber corregido esas reglas y habérselo dado a otros jugadores de nuevo, las veces que hiciera falta, antes de mandarlo a la imprenta.", VerdictKind.Correct)]
+    [InlineData("es", "playtesting", "El inventor vio la partida en Navidad: dos caballeros discutieron y los niños se inventaron otro juego.", VerdictKind.Partial)]
+    [InlineData("es", "playtesting", "El diseñador sabe lo que hace; si los invitados no entendieron las cartas es culpa suya y no hay nada que cambiar.", VerdictKind.Misconception)]
+    [InlineData("es", "feedback", "El jugador golpea el tope, suena la campanilla, sonríe y apunta. Cuando no hay respuesta cree que la mesa está rota y se marcha.", VerdictKind.Correct)]
+    [InlineData("es", "difficulty-curve", "El primero era muy difícil y la gente lo dejó; el segundo, muy fácil, y se aburrieron; el tercero iba subiendo la dificultad según aprendían los lectores.", VerdictKind.Correct)]
+    [InlineData("es", "game-loop", "Percibe qué palancas bajan los jugadores, decide cuánto avanza cada caballo y lo muestra en el cristal; repite eso muchas veces por segundo porque, a diferencia de una película, el resultado depende de lo que hagan.", VerdictKind.Correct)]
+    [InlineData("es", "teaching-level", "El laberinto tiene callejones sin salida, y los faroles llevaban a la fuente.", VerdictKind.Partial)]
+    [InlineData("es", "teaching-level", "Primero dice que hay que contarles el camino, pero la luz de los faroles los guio hasta la fuente sin letreros.", VerdictKind.Correct)]
+    [InlineData("es", "playtesting", "El inventor dice que su juego es perfecto y no necesita ensayos, pero vio que los invitados se perdían. Así el diseñador sabe qué falla: hay que cambiar la regla y volver a probar.", VerdictKind.Correct)]
+    [InlineData("ru", "game-loop", "Сначала автомат смотрит, какие рычаги нажаты, потом сдвигает лошадей по правилам, потом зритель видит их новые места на экране. И так по кругу без остановки, иначе всё замрёт и на нажатия никто не отреагирует.", VerdictKind.Correct)]
+    [InlineData("ru", "game-loop", "Смотритель вертит рукоятку, лошадки едут, лампа светит на стекло.", VerdictKind.Partial)]
+    [InlineData("ru", "game-loop", "Всё идёт только один раз от старта до финиша, как фильм в кинотеатре.", VerdictKind.Misconception)]
+    [InlineData("ru", "feedback", "Сначала бросок в отбойник, потом звук и вспышка, потом радость, потом новый прицел. Если стол никак не реагирует, человек не знает, попал ли он, начинает сомневаться и уходит.", VerdictKind.Correct)]
+    [InlineData("ru", "feedback", "Звонок соскочил с молоточка, а лампочки подключили наоборот, и гость тряс стол.", VerdictKind.Partial)]
+    [InlineData("ru", "feedback", "Лампочки — просто украшение, достаточно показать итоговый счёт.", VerdictKind.Misconception)]
+    [InlineData("ru", "core-mechanic", "Действие: открываем карту паруса. Цель: доплыть до Асуана. Правило: лодку нельзя вынимать из воды. Сначала плыть было некуда и дети скучали, это было бесцельно, потом всё стало слишком просто. Только вместе эти три вещи дают интересную игру.", VerdictKind.Correct)]
+    [InlineData("ru", "core-mechanic", "Племянники потолкали лодочки и разошлись, а потом перенесли их по воздуху прямо в гавань Асуана.", VerdictKind.Partial)]
+    [InlineData("ru", "core-mechanic", "Главная механика — это сюжет про фелюги, а правила только мешают.", VerdictKind.Misconception)]
+    [InlineData("ru", "teaching-level", "Садовник пишет, что без объяснений лабиринт не пройти, а сам развесил фонари, и гости дошли. Освещённая тропинка и заметная статуя сами подсказывают, куда идти, без всяких надписей: людям никто ничего не говорил.", VerdictKind.Correct)]
+    [InlineData("ru", "teaching-level", "Садовник повесил фонари у фонтана и поставил мраморного льва на повороте.", VerdictKind.Partial)]
+    [InlineData("ru", "teaching-level", "Надо поставить больше табличек, а фонари — это украшение сада.", VerdictKind.Misconception)]
+    [InlineData("ru", "difficulty-curve", "В первом сразу дали самые заковыристые загадки, и люди сдались. Второй был скучным. В третьем трудность повышалась понемногу, вместе с навыками читателя.", VerdictKind.Correct)]
+    [InlineData("ru", "difficulty-curve", "Письма приходили мешками, большинство читателей сдалось на первой странице, потом журнал перестали покупать, потому что слишком просто.", VerdictKind.Partial)]
+    [InlineData("ru", "difficulty-curve", "Чем сложнее, тем лучше: надо начинать с самых трудных загадок, а слабые пусть бросают.", VerdictKind.Misconception)]
+    [InlineData("ru", "playtesting", "Он хвастается, что игра идеальна, хотя сам видел, как гости запутались. Надо было упростить подсчёт очков, переписать спорное правило и дать поиграть ещё раз другим людям, и так до тех пор, пока не станет понятно.", VerdictKind.Correct)]
+    [InlineData("ru", "playtesting", "Он смотрел, как гости паши играли на Рождество: дамы отложили карты, а господа спорили целый час.", VerdictKind.Partial)]
+    [InlineData("ru", "playtesting", "Гости сами виноваты, автор лучше знает свою игру, проверять незачем.", VerdictKind.Misconception)]
+    [InlineData("ru", "game-loop", "Машина постоянно узнаёт, что нажали игроки, пересчитывает положение лошадей и выводит его на стекло. Если сделать это один раз, она перестанет реагировать.", VerdictKind.Correct)]
+    [InlineData("ru", "game-loop", "Чтение ввода, обновление мира, отрисовка — и всё сначала, много раз в секунду, в отличие от фильма.", VerdictKind.Correct)]
+    [InlineData("ru", "game-loop", "Лошади бегут, потому что крутят ручку.", VerdictKind.Partial)]
+    [InlineData("ru", "feedback", "2, 4, 1, 3. Без звонка и лампочки непонятно, засчитался ли удар, вот люди и бьют снова.", VerdictKind.Correct)]
+    [InlineData("ru", "feedback", "Б, Г, А, В. Когда нет обратной связи, игрок думает, что стол сломан, и уходит.", VerdictKind.Correct)]
+    [InlineData("ru", "feedback", "Б, Г, А, В", VerdictKind.Misconception)]
+    [InlineData("ru", "core-mechanic", "Действие — карта паруса, цель — гавань, правило — не поднимать лодку, нельзя. Без цели незачем ходить, без правил слишком просто.", VerdictKind.Correct)]
+    [InlineData("ru", "core-mechanic", "1-Б, 2-В, 3-А", VerdictKind.Misconception)]
+    [InlineData("ru", "teaching-level", "Он говорит, что без подсказок лабиринт не выучить, но гости шли на свет фонарей и нашли дорогу сами, никого не спрашивая и без табличек.", VerdictKind.Correct)]
+    [InlineData("ru", "difficulty-curve", "В первом сначала самые трудные загадки, люди сдались. Второй всё время одинаково лёгкий, стало скучно. В третьем сложность росла вместе с умением читателя.", VerdictKind.Correct)]
+    [InlineData("ru", "difficulty-curve", "Сложность должна оставаться одинаковой, чтобы было честно.", VerdictKind.Misconception)]
+    [InlineData("ru", "difficulty-curve", "Лучше сначала самые трудные загадки, у читателей не хватило сил.", VerdictKind.Misconception)]
+    [InlineData("ru", "playtesting", "Говорит, что проверять не нужно, но на вечере гости запутались. Надо было исправить правила и снова посмотреть, как играют.", VerdictKind.Correct)]
+    [InlineData("zh_CN", "game-loop", "机器先看玩家按了什么，也就是接收输入，然后算出每匹马该往前多少，再把结果画面给大家看。这一套每秒要来好多遍，一停下来，游戏就不理人了。所以得一直转。", VerdictKind.Correct)]
+    [InlineData("zh_CN", "game-loop", "铜指头摸操纵杆，铁皮马靠齿轮往前走，把手不停地摇，最后快门打开，灯照在玻璃上。", VerdictKind.Partial)]
+    [InlineData("zh_CN", "game-loop", "游戏像电影，开场的时候读一下就行，一次就够了。", VerdictKind.Misconception)]
+    [InlineData("zh_CN", "feedback", "先打球，再响铃亮灯，然后玩家高兴，最后瞄准高分的地方。要是打中了却没有任何反应，人家搞不清刚才那下有没有打中，就会一遍遍地试，最后不玩了。", VerdictKind.Correct)]
+    [InlineData("zh_CN", "feedback", "铃跟小锤脱开了，小灯的线也接反了，客人打中弹柱，摇了摇台子就走了。", VerdictKind.Misconception)]
+    [InlineData("zh_CN", "feedback", "反馈只是装饰，等游戏做完了最后再加也不迟。", VerdictKind.Misconception)]
+    [InlineData("zh_CN", "core-mechanic", "动作是翻帆牌走船，目标是进港，规则是船不能离开水。第一版没目标，推来推去没意思；第二版没规矩，一下就到了，太容易。三样缺一不可。", VerdictKind.Correct)]
+    [InlineData("zh_CN", "core-mechanic", "侄儿们推着小木船玩了一会儿就走开了，后来把船拎起来，一下就到了阿斯旺的港口。", VerdictKind.Partial)]
+    [InlineData("zh_CN", "core-mechanic", "核心机制就是故事，规则只会让人扫兴。", VerdictKind.Misconception)]
+    [InlineData("zh_CN", "teaching-level", "他嘴上说不告诉路就没人学得会，可客人们跟着灯笼和狮子就找到了喷泉。可见亮的地方会吸引人走过去，做关卡时用光和显眼的东西带路就行，不用写一大堆文字。", VerdictKind.Correct)]
+    [InlineData("zh_CN", "teaching-level", "他沿着小路挂了灯笼，死胡同黑着，还在拐弯处摆了一头石狮子。", VerdictKind.Partial)]
+    [InlineData("zh_CN", "teaching-level", "客人老走丢，园丁应该多立几块牌子，玩家只能靠文字学会。", VerdictKind.Misconception)]
+    [InlineData("zh_CN", "difficulty-curve", "第一册上来就太难，把人吓跑了；第二册从头简单到尾，读者觉得没劲。第三册由浅入深，读者学会一招才来下一招，所以越读越想读。", VerdictKind.Correct)]
+    [InlineData("zh_CN", "difficulty-curve", "第一册开头是三道最巧妙的谜语，第二册太简单，大家不买了，第三册连教授也要犯愁。", VerdictKind.Partial)]
+    [InlineData("zh_CN", "difficulty-curve", "难度应该始终一样，这样对谁都公平，而且游戏越难越好。", VerdictKind.Misconception)]
+    [InlineData("zh_CN", "playtesting", "他说不用试，可圣诞节那次大家明明看不懂计分。他应该把这当成设计的问题，把计分改简单，也就是调整规则，然后找另一批人再玩一次，看看还卡不卡，没问题了再印。", VerdictKind.Correct)]
+    [InlineData("zh_CN", "playtesting", "圣诞节那天他看客人玩过一回，女士们把牌放下了，两位先生争了一个钟头，孩子们拿筹码自己编游戏。", VerdictKind.Partial)]
+    [InlineData("zh_CN", "playtesting", "作者最懂自己的游戏，没必要测试，玩不明白是客人的错。", VerdictKind.Misconception)]
+    [InlineData("zh_CN", "game-loop", "先感应玩家按了哪根杆，再按规则处理，最后把新画面显示出来。每秒重复很多次，不能像电影那样从头放到尾，因为玩家随时会动。", VerdictKind.Correct)]
+    [InlineData("zh_CN", "feedback", "顺序是打球、铃响灯闪、笑、再瞄准。没有响声，客人以为台子坏了，就走了。", VerdictKind.Correct)]
+    [InlineData("zh_CN", "core-mechanic", "核心动作是翻帆牌，目标是到港口，规则是船不能离开水面。", VerdictKind.Partial)]
+    [InlineData("zh_CN", "teaching-level", "他说没人告诉就学不会，可灯笼一挂，客人都朝着亮处走，没有人告诉他们。", VerdictKind.Correct)]
+    [InlineData("zh_CN", "difficulty-curve", "第一册太难，第二册太无聊。难度应该始终跟着玩家的水平走，一点点提高。", VerdictKind.Correct)]
+    [InlineData("zh_CN", "difficulty-curve", "应该把最难的放在最后，前面从简单的开始慢慢加，等读者水平上来再加，不然会放弃。", VerdictKind.Correct)]
+    [InlineData("zh_CN", "difficulty-curve", "应该把最难的放在最前面，让读者见识一下。", VerdictKind.Misconception)]
+    [InlineData("zh_CN", "playtesting", "他却都怪客人。他应该观察他们哪里看不懂，把计分改了，再测试一次。", VerdictKind.Correct)]
     public async Task Judge_gives_authored_verdicts_in_every_locale(string locale, string ideaId, string answer, VerdictKind expected)
     {
         var tutorial = Load(locale);
@@ -227,6 +310,89 @@ public sealed class TutorialCaseTests : IDisposable
     [InlineData("fr", "friction", "L'huile ajoute de la force au chariot.", VerdictKind.Partial, VerdictKind.Misconception)]
     [InlineData("fr", "friction", "Avec assez d'huile il n'y a aucun frottement.", VerdictKind.Partial, VerdictKind.Misconception)]
     [InlineData("fr", "friction", "Rien ne peut réduire le frottement.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("es", "lever", "El taco hacía de apoyo y la barra giraba sobre él. Como Saad estaba muy lejos y el piano pegado al taco, le bastaba con poca fuerza, pero a cambio su lado tuvo que bajar mucho más de lo que subió la esquina.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("es", "lever", "Pusieron un taco de roble en el suelo y una barra de hierro encima, y Saad se colgó de la punta.", VerdictKind.Partial, VerdictKind.Partial)]
+    [InlineData("es", "lever", "La barra crea fuerza de la nada, por eso Saad pudo con el piano.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("es", "pulley", "B, D, A, C. Con una rueda arriba solo cambias hacia dónde tiras y sigues cargando con todo el peso. Con cuatro tramos cada uno aguanta un trozo y te toca un cuarto, pero tienes que ir recogiendo un montón de metros de cuerda, por eso no se acaba nunca.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("es", "pulley", "El pinche dice que el montacargas nuevo no se acaba nunca, y Sabbagh ha puesto ruedas arriba y en la cabina.", VerdictKind.Partial, VerdictKind.Partial)]
+    [InlineData("es", "pulley", "Una sola polea reduce el peso a la mitad, y con más ruedas en la cabina hay que tirar de menos cuerda.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("es", "ramp", "A con E, B con F, C con D. Escogieron el largo porque así empujas con menos fuerza, aunque andas más metros. Si multiplicas los kilos por los metros siempre salen 400, o sea que el trabajo es el mismo.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("es", "ramp", "Pusieron la caja fuerte sobre rodillos y la subieron al camión por un tablón de cuatro metros.", VerdictKind.Partial, VerdictKind.Partial)]
+    [InlineData("es", "ramp", "La rampa más empinada es más fácil porque acabas antes con la caja fuerte.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("es", "work-in-work-out", "Diez por cuatro son cuarenta y treinta y seis por uno son treinta y seis: sale algo menos de lo que entra, y la diferencia se la come el roce. El aparato solo te deja usar poca fuerza a cambio de tirar durante más camino.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("es", "work-in-work-out", "El muchacho tiró de cuatro metros de cuerda en el patio y el saco subió un metro delante del sobrino.", VerdictKind.Partial, VerdictKind.Partial)]
+    [InlineData("es", "work-in-work-out", "El aparejo multiplica el trabajo del muchacho: la máquina crea energía.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("es", "screw", "La rosca viene a ser una cuesta en espiral. La mano da un montón de vueltas para que la plancha baje casi nada, y por eso empujando con poca fuerza aprietas muchísimo.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("es", "screw", "El aprendiz se apoya en la barra de la prensa y la plancha baja el ancho de un dedo sobre los libros.", VerdictKind.Partial, VerdictKind.Partial)]
+    [InlineData("es", "screw", "El tornillo de la prensa no tiene nada que ver con una rampa; la barra larga añade fuerza.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("es", "friction", "Jura que contra la fricción no hay remedio, pero en su almacén bastó un poco de aceite para que un hombre moviera lo que antes no podían dos. Los ejes secos se comían el esfuerzo; lubricados, la carretilla va con mucha más facilidad.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("es", "friction", "El criado puso aceite en los ejes de la carretilla y ahora la empuja un mozo con una mano.", VerdictKind.Partial, VerdictKind.Partial)]
+    [InlineData("es", "friction", "La grasa añade fuerza a la carretilla, y con bastante aceite el rozamiento desaparece.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("es", "screw", "La rosca es una rampa enrollada. La mano recorre un camino muy largo y la plancha baja poco, así que la fuerza se multiplica.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("es", "work-in-work-out", "Ninguna máquina da más de lo que recibe: entran 40 y salen 36, el resto se pierde por la fricción. Solo cambia fuerza por distancia.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("es", "work-in-work-out", "El inventor dice que el aparejo le regala trabajo. Pero 10 por 4 son 40 y 36 por 1 son 36. Se tira con poca fuerza a cambio de más cuerda.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("es", "lever", "Nada sale de la nada: el taco es el punto de apoyo, y Saad empuja con poca fuerza pero su extremo recorre más.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("es", "ramp", "El chico cree que la rampa más empinada es más fácil, pero es al revés: la larga pide menos fuerza durante más metros y el trabajo es el mismo.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("es", "ramp", "La más corta es más fácil porque se camina menos.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("ru", "lever", "Чурбак сработал как точка опоры. Саад давил на длинное плечо, поэтому ему хватило небольшого усилия, зато его конец опустился намного больше, чем поднялось пианино. Выиграл в силе — проиграл в расстоянии.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("ru", "lever", "Они подложили дубовый чурбак и железный лом под пианино, и Саад повис на конце.", VerdictKind.Partial, VerdictKind.Partial)]
+    [InlineData("ru", "lever", "Лом добавляет силы, Саад с ним стал сильнее всех.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("ru", "pulley", "Балка, одно колесо, две ветви, четыре ветви. Колесо наверху просто даёт тянуть вниз, груз от этого не легче. А когда клеть висит на четырёх верёвках, вес распределяется между ними, тянуть вчетверо легче, но и верёвки надо вытащить в четыре раза больше.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("ru", "pulley", "Поварёнок поднимает клеть, верёвка перекинута через балку или через колёса.", VerdictKind.Partial, VerdictKind.Partial)]
+    [InlineData("ru", "pulley", "Одно колесо уменьшает вес вдвое, и с четырьмя колёсами нужно меньше верёвки.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("ru", "ramp", "Отвесно — 400 кг на метр, по двухметровой доске — 200, по четырёхметровой — 100. По длинной доске толкать легче, зато идти дольше. Если умножить силу на путь, работа всякий раз одинаковая.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("ru", "ramp", "Сейф поставили на катки и закатили по доске на грузовик, люди ворчали.", VerdictKind.Partial, VerdictKind.Partial)]
+    [InlineData("ru", "ramp", "По короткой доске легче, потому что меньше работы.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("ru", "work-in-work-out", "Мальчик затратил 10 на 4, то есть 40, а мешок получил 36 на 1, то есть 36. Выходит, работы на выходе чуть меньше, остаток съело трение. Подъёмник просто даёт выигрыш в силе ценой пути.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("ru", "work-in-work-out", "Мальчик вытянул четыре метра верёвки во дворе, и мешок поднялся на метр при племяннике.", VerdictKind.Partial, VerdictKind.Partial)]
+    [InlineData("ru", "work-in-work-out", "Этот подъёмник создаёт энергию и отдаёт больше работы, чем в него вложили.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("ru", "screw", "Если размотать резьбу, получится горка, намотанная на стержень. Рука делает много оборотов по большому кругу, а плита опускается чуть-чуть, зато небольшим усилием книги сжимает очень крепко.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("ru", "screw", "Подмастерье налегает на рукоять пресса, плита опускается на книги.", VerdictKind.Partial, VerdictKind.Partial)]
+    [InlineData("ru", "screw", "В прессе спрятана пружина, она добавляет силы из ниоткуда.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("ru", "friction", "Пишет, что трение не победить, а у самого тележка после смазки поехала от одной руки. Пока оси были сухие, силы уходили на трение, а масло эти потери снизило.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("ru", "friction", "Перед салазками стоит человек с кувшином, а статую тянут вереницы людей.", VerdictKind.Partial, VerdictKind.Partial)]
+    [InlineData("ru", "friction", "Смазка прибавляет машине силы, и трение исчезает.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("ru", "lever", "Чурбак — опора. Чем длиннее плечо, тем меньше силы нужно, но конец лома проходит больший путь.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("ru", "lever", "Лом опирался на чурбак, Саад не стал сильнее: с длинным концом нужно меньше усилий, зато путь длиннее.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("ru", "lever", "Лом уменьшает работу.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("ru", "pulley", "Одно колесо только меняет направление. С четырьмя ветвями вес делится на четыре части, но верёвки нужно вытянуть в четыре раза больше.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("ru", "pulley", "В, другое потом. Одно колесо силу не меняет, четыре верёвки делят груз, поэтому тянуть надо дольше.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("ru", "pulley", "Первый способ, второй, третий, четвёртый. Верёвки много, направление вниз.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("ru", "ramp", "Чем длиннее доска, тем меньше усилие, но тем длиннее путь. Работа одинаковая: 400 в каждом случае.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("ru", "ramp", "Крутой настил легче, он короче.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("ru", "work-in-work-out", "10×4=40, 36×1=36: на выходе меньше, чем вложено, часть ушла на трение. Он меняет силу на расстояние.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("ru", "work-in-work-out", "Подъёмник отдаёт больше, чем получает.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("ru", "screw", "Резьба — это наклонная плоскость вокруг стержня. Рука проходит большой круг, плита сдвигается чуть-чуть, поэтому сила большая.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("ru", "screw", "Железо живое.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("ru", "friction", "Он говорит, что трение не уменьшить, но после смазки осей тележку толкает один. Смазка снижает трение.", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("ru", "friction", "Трение ничем нельзя уменьшить.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("zh_CN", "lever", "垫木当了支点。萨阿德离支点远，所以用不了多大劲，很小的力就把琴角撬起来了；可是他那头得往下走老长一段，比琴角升起的距离长得多。省了力，费了路，没占到便宜。", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("zh_CN", "lever", "垫木放在钢琴旁边，铁棍搁在上面，萨阿德吊在远的那一头，琴角就抬起来了。", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("zh_CN", "lever", "铁棍给了萨阿德额外的力气，他真的变强了，还省了功。", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("zh_CN", "pulley", "顺序是光横梁、一个定滑轮、两段绳、四段绳。只有一个轮子的时候，不过是改成往下拉，分量一点没少；四段绳子一起分担，拉起来轻多了，可是要拉的绳子也长得多，是原来的四倍，所以小厮觉得拉不完。", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("zh_CN", "pulley", "顶上两个轮子，吊厢上两个轮子，小厮把装满东西的吊厢拉高了一层楼，他往下拉绳子。", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("zh_CN", "pulley", "一个滑轮就能减少一半的力，滑轮越多做的功更少。", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("zh_CN", "ramp", "直接抬是400公斤一米，两米板是200公斤两米，四米板是100公斤四米。板子越长，推起来越省力，可是要多走路。推力乘上路程，三次的功都一样，所以谁也没占便宜。", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("zh_CN", "ramp", "保险柜搁在滚杠上，伙计们用最长的木板把它推上了卡车，只抱怨走得久。", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("zh_CN", "ramp", "陡坡更省力，用木板可以省功。", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("zh_CN", "work-in-work-out", "男孩那边十乘四是四十，麻袋那边三十六乘一是三十六，出来的反而少一些。他的机器只是用更长的距离换来更大的力，剩下那四份被摩擦吃掉了。", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("zh_CN", "work-in-work-out", "男孩拉出四米绳子，三十六公斤的麻袋在院子里升高了一米，侄子可以作证。", VerdictKind.Partial, VerdictKind.Partial)]
+    [InlineData("zh_CN", "work-in-work-out", "起重器能创造能量，男孩使一点劲就得到了额外的功。", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("zh_CN", "screw", "把螺纹展开，其实就是一条坡，一圈圈卷在铁杆上。学徒的手要绕很多圈，压板才下去一点点，所以他轻轻使劲就能换来很大的压力。力气是拿路程换的。", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("zh_CN", "screw", "学徒一只手按在横杆上，压板往书上落了一指宽，他问铁是不是活的。", VerdictKind.Partial, VerdictKind.Partial)]
+    [InlineData("zh_CN", "screw", "螺纹和斜面没有关系，是长杆凭空增加了力气。", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("zh_CN", "friction", "博士说摩擦没法对付，可他的小推车上了油，一个人单手就推走了，这不是打自己嘴巴吗？摩擦会把力气白白变成热，涂了油，浪费就减少，推起来也容易。往滑橇前面倒水大概也是这个道理。", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("zh_CN", "friction", "有个人站在滑橇前面往地上倒水，博士说那是仪式，他的仆人给小推车的轮轴上了油。", VerdictKind.Partial, VerdictKind.Partial)]
+    [InlineData("zh_CN", "friction", "给轮轴上油就能完全消除摩擦，还能给机器力量。", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("zh_CN", "work-in-work-out", "投入是10乘4等于40，输出是36乘1等于36，反而少了。起重器只是拿距离来换力气。", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("zh_CN", "ramp", "垂直是400公斤一米，两米板200公斤，四米板100公斤。板越长越省力，但要多走，乘起来都是400。", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("zh_CN", "friction", "他说摩擦没法减少，可是车轴抹点油以后就好推了，摩擦小了。", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("zh_CN", "lever", "垫木是支点，他在远处用力，一点力就够了，但是他那头要往下走一大截。力气没有变大，也不省功。", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("zh_CN", "screw", "螺纹其实就是一条绕起来的坡，手要转很多圈，压板才下去一点，所以压力更大。", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("zh_CN", "pulley", "光横梁、单个轮子、两段绳、四段绳。单个轮子重量没变，四段绳子一起分担，但是绳子要拉四米才升一米。", VerdictKind.Correct, VerdictKind.Correct)]
+    [InlineData("es", "friction", "Con bastante aceite la máquina trabaja sin ningún rozamiento.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("es", "friction", "Bien engrasado, el carro rueda sin ninguna fricción.", VerdictKind.Partial, VerdictKind.Misconception)]
+    [InlineData("zh_CN", "friction", "没有什么能减少摩擦。", VerdictKind.Misconception, VerdictKind.Misconception)]
     public async Task Simple_machines_judge_teaches_the_trade_of_force_for_distance(string locale, string ideaId, string answer, VerdictKind a, VerdictKind b)
     {
         var machines = TutorialContent.LoadCase(TutorialContent.SimpleMachinesId, locale);
@@ -247,8 +413,8 @@ public sealed class TutorialCaseTests : IDisposable
         foreach (var slot in tutorial.Case.Slots)
         {
             var judge = tutorial.JudgeContent.Slots.Single(s => s.IdeaId == slot.IdeaId);
-            Assert.Equal(VerdictKind.Correct, StaticLearningJudge.Classify(judge, slot.Original, slot.Original.ReferenceAnswer));
-            Assert.Equal(VerdictKind.Correct, StaticLearningJudge.Classify(judge, slot.Remedial, slot.Remedial.ReferenceAnswer));
+            Assert.Equal(VerdictKind.Correct, StaticLearningJudge.Classify(judge, slot.Original, slot.Original.ReferenceAnswer, locale));
+            Assert.Equal(VerdictKind.Correct, StaticLearningJudge.Classify(judge, slot.Remedial, slot.Remedial.ReferenceAnswer, locale));
         }
     }
 
@@ -264,14 +430,93 @@ public sealed class TutorialCaseTests : IDisposable
             {
                 if (puzzle.Items.Count > 0)
                 {
-                    Assert.NotEqual(VerdictKind.Correct, StaticLearningJudge.Classify(judge, puzzle, string.Join(" ", puzzle.Items)));
+                    Assert.NotEqual(VerdictKind.Correct, StaticLearningJudge.Classify(judge, puzzle, string.Join(" ", puzzle.Items), locale));
                 }
 
-                Assert.NotEqual(VerdictKind.Correct, StaticLearningJudge.Classify(judge, puzzle, puzzle.PropText));
-                Assert.Equal(VerdictKind.Misconception, StaticLearningJudge.Classify(judge, puzzle, puzzle.Question));
-                Assert.Equal(VerdictKind.Misconception, StaticLearningJudge.Classify(judge, puzzle, "I have no idea."));
+                Assert.NotEqual(VerdictKind.Correct, StaticLearningJudge.Classify(judge, puzzle, puzzle.PropText, locale));
+                Assert.Equal(VerdictKind.Misconception, StaticLearningJudge.Classify(judge, puzzle, puzzle.Question, locale));
+                Assert.Equal(VerdictKind.Misconception, StaticLearningJudge.Classify(judge, puzzle, "I have no idea.", locale));
             }
         }
+    }
+
+    // Spanish stems lie inside English and French words, and the other way round, so the two never judge one answer.
+    [Theory]
+    [InlineData("en_GB", "fr", "game-development", "feedback", "Le joueur a entendu la sonnette.", VerdictKind.Partial)]
+    [InlineData("en_GB", "en_GB", "game-development", "game-loop", "They've pressed the levers, the rules decide, and again every turn.", VerdictKind.Partial)]
+    [InlineData("en_GB", "en_GB", "game-development", "feedback", "The bell and the lamps make it a contest of frustration.", VerdictKind.Partial)]
+    [InlineData("en_GB", "en_GB", "game-development", "difficulty-curve", "It was gradual and practically nobody was bored.", VerdictKind.Partial)]
+    [InlineData("en_GB", "en_GB", "simple-machines", "lever", "The problem is that I do not know.", VerdictKind.Misconception)]
+    [InlineData("fr", "fr", "simple-machines", "lever", "Le problème est difficile.", VerdictKind.Misconception)]
+    [InlineData("es", "es", "simple-machines", "lever", "El problema es difícil.", VerdictKind.Misconception)]
+    [InlineData("es", "es", "game-development", "feedback", "El diseñador sabe lo que hace; si los invitados no entendieron las cartas es culpa suya y no hay nada que cambiar.", VerdictKind.Partial)]
+    [InlineData("es", "es", "simple-machines", "screw", "La carta del barco dice que nadie se va.", VerdictKind.Misconception)]
+    [InlineData("es", "en_GB", "simple-machines", "lever", "The problem is that I do not know.", VerdictKind.Misconception)]
+    [InlineData("es", "es", "simple-machines", "friction", "El aceite reduce el rozamiento, así que cada fuerza cunde más.", VerdictKind.Correct)]
+    [InlineData("zh_CN", "zh_CN", "simple-machines", "friction", "上油减少摩擦，完全没有摩擦是不可能的。", VerdictKind.Correct)]
+    public void Terms_of_one_language_do_not_judge_another(
+        string gameLocale, string answerLocale, string caseId, string ideaId, string answer, VerdictKind expected)
+    {
+        var tutorial = TutorialContent.LoadCase(caseId, answerLocale);
+        var judge = tutorial.JudgeContent.Slots.Single(s => s.IdeaId == ideaId);
+        var puzzle = tutorial.Case.Slots.Single(s => s.IdeaId == ideaId).Original;
+
+        Assert.Equal(expected, StaticLearningJudge.Classify(judge, puzzle, answer, gameLocale));
+    }
+
+    [Theory]
+    [MemberData(nameof(CasesAndLocales))]
+    public void Reference_answers_count_whatever_the_game_language_except_Spanish_outside_a_Spanish_game(string caseId, string answerLocale)
+    {
+        var tutorial = TutorialContent.LoadCase(caseId, answerLocale);
+        foreach (var gameLocale in Locales.All.Select(l => l.Code).Where(l => answerLocale != "es" || l == "es"))
+        {
+            foreach (var slot in tutorial.Case.Slots)
+            {
+                var judge = tutorial.JudgeContent.Slots.Single(s => s.IdeaId == slot.IdeaId);
+                Assert.Equal(VerdictKind.Correct, StaticLearningJudge.Classify(judge, slot.Original, slot.Original.ReferenceAnswer, gameLocale));
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("ru", "simple-machines", "lever", "Лом на опоре, меньше силы, больше расстояние. Энергия из ничего не берётся.", VerdictKind.Correct)]
+    [InlineData("ru", "simple-machines", "lever", "Лом на опоре, меньше силы, больше расстояние. Энергия из ничего не создаётся.", VerdictKind.Correct)]
+    [InlineData("ru", "simple-machines", "lever", "Лом на опоре, меньше силы, больше расстояние. Сила из ничего не возникает.", VerdictKind.Correct)]
+    [InlineData("ru", "simple-machines", "lever", "Лом на опоре, меньше силы, больше расстояние. Лишняя сила ниоткуда не берётся.", VerdictKind.Correct)]
+    [InlineData("ru", "simple-machines", "lever", "Лом на опоре, меньше силы, больше расстояние, но выигрыш в работе отсутствует.", VerdictKind.Correct)]
+    [InlineData("ru", "simple-machines", "friction", "Масло уменьшает трение, силы теряются меньше, но трение исчезнуть совсем не может.", VerdictKind.Correct)]
+    [InlineData("ru", "simple-machines", "friction", "Масло уменьшает трение, но трение исчезает и мешать не может.", VerdictKind.Partial)]
+    [InlineData("ru", "simple-machines", "lever", "Лом на опоре, меньше силы, больше расстояние. Лом добавляет силы которых человек не может дать.", VerdictKind.Partial)]
+    [InlineData("ru", "simple-machines", "lever", "Лом на опоре, меньше силы, больше расстояние. Лом добавляет силы, человек так не может.", VerdictKind.Partial)]
+    [InlineData("es", "simple-machines", "lever", "La palanca gira sobre su apoyo: menos fuerza y más distancia, como dice the lever law.", VerdictKind.Correct)]
+    [InlineData("es", "simple-machines", "lever", "Gira sobre su apoyo, menos fuerza, más distancia, igual que dans le livre.", VerdictKind.Correct)]
+    [InlineData("es", "simple-machines", "lever", "Gira sobre su apoyo, menos fuerza, más distancia. El trabajo gratis no se consigue.", VerdictKind.Correct)]
+    [InlineData("es", "simple-machines", "lever", "The bar turns on its pivot: less force, but a longer distance.", VerdictKind.Correct)]
+    [InlineData("es", "simple-machines", "lever", "La barre pivote : moins de force, mais plus de distance.", VerdictKind.Correct)]
+    [InlineData("es", "game-development", "playtesting", "Hay que observar jugadores reales, corregir y repetir, of course.", VerdictKind.Correct)]
+    [InlineData("zh_CN", "simple-machines", "lever", "铁棍绕支点转，用小的力走更长的距离，并不因为省功。", VerdictKind.Correct)]
+    [InlineData("zh_CN", "simple-machines", "lever", "铁棍绕支点转，用小的力走更长的距离，没有因为省力而省功。", VerdictKind.Correct)]
+    [InlineData("zh_CN", "simple-machines", "lever", "铁棍绕支点转，用小的力走更长的距离，不累因为省功。", VerdictKind.Partial)]
+    public void Denials_after_the_claim_and_borrowed_words_keep_the_verdict(
+        string locale, string caseId, string ideaId, string answer, VerdictKind expected)
+    {
+        var tutorial = TutorialContent.LoadCase(caseId, locale);
+        var judge = tutorial.JudgeContent.Slots.Single(s => s.IdeaId == ideaId);
+        var puzzle = tutorial.Case.Slots.Single(s => s.IdeaId == ideaId).Original;
+
+        Assert.Equal(expected, StaticLearningJudge.Classify(judge, puzzle, answer, locale));
+    }
+
+    // Some Russian and Chinese terms are only digits ("10:50"), so it is the answer's script that lets them in.
+    [Fact]
+    public void Russian_and_Chinese_terms_need_their_own_script_in_the_answer()
+    {
+        var latin = FoldedAnswer.Of("10:50 36 40 the work قوة", "zh_CN");
+
+        Assert.All(["ru", "zh_CN", "es"], locale => Assert.False(latin.Takes(locale)));
+        Assert.True(FoldedAnswer.Of("в 10:50", "en_GB").Takes("ru"));
+        Assert.True(FoldedAnswer.Of("10:50的时候", "en_GB").Takes("zh_CN"));
     }
 
     [Fact]
@@ -437,6 +682,26 @@ public sealed class TutorialCaseTests : IDisposable
         Assert.True(accusation.Debrief!.Solved);
     }
 
+    // Tura counts only as a word of its own: Spanish "escritura" and "lectura" end in it.
+    [Theory]
+    [InlineData("en_GB", "It all goes back to Tura, and the cyanide came from the library tin.", true)]
+    [InlineData("fr", "Tout remonte à Tura, et le cyanure vient de la boîte de la bibliothèque.", true)]
+    [InlineData("ar_EG", "الحكاية كلها من طرة، والسيانيد من علبة المكتبة.", true)]
+    [InlineData("en_GB", "The cyanide came from the library tin, going by the escritura and the lectura.", false)]
+    public async Task Tura_is_a_reason_only_as_a_whole_word(string locale, string explanation, bool solved)
+    {
+        foreach (var caseId in TutorialContent.CaseIds)
+        {
+            var tutorial = TutorialContent.LoadCase(caseId, locale, "gamal");
+            using var session = tutorial.StartSession(new ManualClock());
+            await Solve(session, tutorial, "slot1", "slot2", "slot3", "slot4", "slot5", "slot6");
+
+            var accusation = await session.AccuseAsync("gamal", explanation, CancellationToken.None);
+
+            Assert.True(accusation.Debrief!.Solved == solved, caseId);
+        }
+    }
+
     [Fact]
     public async Task Reasons_for_the_other_run_do_not_solve_this_one()
     {
@@ -511,7 +776,8 @@ public sealed class TutorialCaseTests : IDisposable
                 StaticLearningJudge.Classify(
                     tutorial.JudgeContent.Slots.Single(s => s.IdeaId == line.IdeaId),
                     tutorial.Case.Slots.Single(s => s.IdeaId == line.IdeaId).Original,
-                    line.Answer)));
+                    line.Answer,
+                    locale.Code)));
         }
     }
 

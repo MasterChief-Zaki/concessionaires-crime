@@ -9,7 +9,7 @@ namespace Concessionaire.Core.Case;
 
 /// <summary>
 /// Judges answers with no model, against authored <see cref="StaticJudgeContent"/>. An answer in any shipped language
-/// is folded by <see cref="AnswerText"/> and matched against each idea's concept groups:
+/// (Spanish only when the game is in Spanish: see <see cref="FoldedAnswer"/>) is folded by <see cref="AnswerText"/> and matched against each idea's concept groups:
 /// <list type="bullet">
 /// <item>correct when every required group is hit and no misconception is (an answer copied from the prop text is at
 /// most partial);</item>
@@ -48,7 +48,7 @@ public sealed class StaticLearningJudge : ILearningJudge
         var judge = _content.For(idea.Id)
             ?? throw new ArgumentException($"There is no authored judge for idea '{idea.Id}'.", nameof(idea));
 
-        var kind = Classify(judge, puzzle, answer);
+        var kind = Classify(judge, puzzle, answer, locale);
         var level = SlotProgress.NextHintLevel(version, currentHintLevel, kind);
         var feedback = kind switch
         {
@@ -88,8 +88,8 @@ public sealed class StaticLearningJudge : ILearningJudge
 
         // Only what the player has found may carry the case: a group about a clue still hidden earns nothing.
         var killerCorrect = string.Equals(accusedId, c.KillerId, StringComparison.Ordinal);
-        var normalised = AnswerText.Normalise(explanation);
-        var hits = accusation.Counting(revealedEvidenceIds).Count(g => g.IsHitBy(normalised));
+        var folded = FoldedAnswer.Of(explanation, locale);
+        var hits = accusation.Counting(revealedEvidenceIds).Count(g => g.IsHitBy(folded));
         var sound = killerCorrect && hits >= accusation.MinGroups;
         var feedback = !killerCorrect ? accusation.Feedback.WrongSuspect
             : sound ? accusation.Feedback.Solved
@@ -97,19 +97,25 @@ public sealed class StaticLearningJudge : ILearningJudge
         return Task.FromResult(new AccusationVerdict(killerCorrect, sound, In(feedback, locale)));
     }
 
-    /// <summary>The verdict kind of <paramref name="answer"/> to <paramref name="puzzle"/> under <paramref name="judge"/>.</summary>
-    public static VerdictKind Classify(SlotJudge judge, PuzzleContent puzzle, string answer)
+    /// <summary>
+    /// The verdict kind of <paramref name="answer"/> to <paramref name="puzzle"/> under <paramref name="judge"/>, in a
+    /// game played in <paramref name="locale"/>.
+    /// </summary>
+    public static VerdictKind Classify(SlotJudge judge, PuzzleContent puzzle, string answer, string locale)
     {
-        var normalised = AnswerText.Normalise(answer);
+        ArgumentNullException.ThrowIfNull(judge);
+        ArgumentNullException.ThrowIfNull(puzzle);
+        var folded = FoldedAnswer.Of(answer, locale);
+        var normalised = folded.Text;
         var core = normalised.Trim();
         if (core.Length == 0 || AnswerText.Normalise(puzzle.Question).Contains(normalised, StringComparison.Ordinal))
         {
             return VerdictKind.Misconception;
         }
 
-        var hit = judge.Groups.Where(g => g.IsHitBy(normalised)).ToList();
+        var hit = judge.Groups.Where(g => g.IsHitBy(folded)).ToList();
         var allRequired = judge.Groups.Where(g => g.Required).All(hit.Contains);
-        var mistaken = judge.Misconceptions.Any(m => m.IsAssertedBy(normalised));
+        var mistaken = judge.Misconceptions.Any(m => m.IsAssertedBy(folded));
         if (allRequired)
         {
             // Every part named, but alongside a listed mistake (or only copied from the prop): not yet understanding.

@@ -37,6 +37,9 @@ public sealed class PromptBuilder
         ["en_GB"] = "British English",
         ["ar_EG"] = "Egyptian Arabic",
         ["fr"] = "French",
+        ["es"] = "Spanish",
+        ["ru"] = "Russian",
+        ["zh_CN"] = "Simplified Chinese",
     };
 
     /// <param name="setting">The setting brief every agent reads.</param>

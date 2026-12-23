@@ -57,7 +57,7 @@ public sealed record CaseTemplate(
         (SceneEvidence ?? []).Where(p => p is not null && p.InRun(killerId)).ToList().AsReadOnly();
 
     /// <summary>
-    /// Maps an agent id to short phrases of their confession, by locale (en_GB, ar_EG, fr). The leak guard blocks
+    /// Maps an agent id to short phrases of their confession, by locale (<see cref="Localization.Locales.All"/>). The leak guard blocks
     /// every one of them, in every locale, while the killer's secret is locked.
     /// </summary>
     public IReadOnlyDictionary<string, IReadOnlyDictionary<string, IReadOnlyList<string>>> KillerSecretPhrases { get; init; } =

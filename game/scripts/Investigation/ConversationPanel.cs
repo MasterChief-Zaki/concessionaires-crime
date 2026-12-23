@@ -39,6 +39,9 @@ public partial class ConversationPanel : Control
     private const float ScrimReach = 0.42f;
     private const float CardHeight = 900f;
 
+    /// <summary>The tallest the questions stand before they scroll, so the answers above always keep room to be read.</summary>
+    private const float MenuHeight = 500f;
+
     private readonly Dictionary<string, ConversationTranscript> _transcripts = new(StringComparer.Ordinal);
     private readonly Dictionary<string, double> _idle = new(StringComparer.Ordinal);
     private InvestigationSession _session = null!;
@@ -51,7 +54,7 @@ public partial class ConversationPanel : Control
     private Scrim _scrim = null!;
     private PaperCard _card = null!;
     private Control? _title;
-    private ScrollContainer _scroll = null!;
+    private KeyScroll _scroll = null!;
     private VBoxContainer _lines = null!;
     private Control? _thinking;
     private VBoxContainer _speak = null!;
@@ -250,25 +253,35 @@ public partial class ConversationPanel : Control
         return transcript;
     }
 
-    private void BuildCard()
+    /// <summary>A scroll column whose bar is a thin ink rule.</summary>
+    private static ScrollContainer InkScroll(string name)
     {
-        var body = _card.Body;
-        _scroll = new ScrollContainer
+        var scroll = new ScrollContainer
         {
-            Name = "Transcript",
+            Name = name,
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
-            SizeFlagsVertical = SizeFlags.ExpandFill,
-            FollowFocus = false,
         };
-        var bar = _scroll.GetVScrollBar();
+        var bar = scroll.GetVScrollBar();
         var ink = UiTheme.Palette("ink");
         bar.AddThemeStyleboxOverride("scroll", new StyleBoxFlat { BgColor = ink with { A = 0.1f }, ContentMarginLeft = 3, ContentMarginRight = 3 });
         bar.AddThemeStyleboxOverride("grabber", new StyleBoxFlat { BgColor = ink with { A = 0.45f }, ContentMarginLeft = 3, ContentMarginRight = 3 });
         bar.AddThemeStyleboxOverride("grabber_highlight", new StyleBoxFlat { BgColor = UiTheme.Palette("accent"), ContentMarginLeft = 3, ContentMarginRight = 3 });
         bar.AddThemeStyleboxOverride("grabber_pressed", new StyleBoxFlat { BgColor = UiTheme.Palette("accent"), ContentMarginLeft = 3, ContentMarginRight = 3 });
-        var scrollBox = Indent(_scroll);
-        scrollBox.SizeFlagsVertical = SizeFlags.ExpandFill;
+        return scroll;
+    }
+
+    private void BuildCard()
+    {
+        var body = _card.Body;
+        _scroll = PanelKit.InkScroll();
+        _scroll.Name = "Transcript";
+        var scrollBox = new MarginContainer { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
+        scrollBox.AddChild(Indent(_scroll));
+        scrollBox.AddChild(Indent(PanelKit.Overlay(_scroll, null, 0, 0), 8));
         body.AddChild(scrollBox);
+        // An answer can run longer than the room left for it: keys and pads reach the transcript then, up from the questions.
+        _scroll.FocusMode = FocusModeEnum.None;
+        _scroll.GetVScrollBar().Changed += () => _scroll.FocusMode = _scroll.CanScroll ? FocusModeEnum.All : FocusModeEnum.None;
         _lines = new VBoxContainer { Name = "Lines", SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         _lines.AddThemeConstantOverride("separation", 18);
         _scroll.AddChild(_lines);
@@ -276,7 +289,7 @@ public partial class ConversationPanel : Control
         _lines.Resized += () => Callable.From(() => _scroll.ScrollVertical = (int)_scroll.GetVScrollBar().MaxValue).CallDeferred();
 
         body.AddChild(Spacer(14));
-        body.AddChild(Indent(new ColorRect { Color = ink with { A = 0.3f }, CustomMinimumSize = new Vector2(0, 2), MouseFilter = MouseFilterEnum.Ignore }));
+        body.AddChild(Indent(new ColorRect { Color = UiTheme.Palette("ink") with { A = 0.3f }, CustomMinimumSize = new Vector2(0, 2), MouseFilter = MouseFilterEnum.Ignore }));
         body.AddChild(Spacer(14));
 
         _error = new Label
@@ -452,7 +465,23 @@ public partial class ConversationPanel : Control
 
         var list = new VBoxContainer { Name = "Menu", MouseFilter = MouseFilterEnum.Ignore };
         list.AddThemeConstantOverride("separation", 6);
-        _speak.AddChild(Indent(list, 10));
+        var box = Indent(list, 10);
+        box.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        // Focus moving through the questions brings each one into view.
+        var scroll = InkScroll("MenuScroll");
+        scroll.FollowFocus = true;
+        scroll.AddChild(box);
+        _speak.AddChild(scroll);
+        void Fit()
+        {
+            var height = box.GetCombinedMinimumSize().Y;
+            scroll.CustomMinimumSize = new Vector2(0, Mathf.Min(height, MenuHeight));
+            // The brush overhangs its question, so it is cut only where there is more to scroll to.
+            scroll.ClipContents = height > MenuHeight;
+        }
+
+        box.MinimumSizeChanged += Fit;
+        Fit();
         foreach (var question in menu)
         {
             var button = new QuestionButton(question.Id, _session.Line(question.Id));

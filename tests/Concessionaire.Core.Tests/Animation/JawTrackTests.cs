@@ -110,10 +110,22 @@ public class JawTrackTests
     }
 
     [Fact]
-    public void Jaw_from_text_closes_on_spaces_and_punctuation_for_Arabic_and_Latin()
+    public void Jaw_from_text_closes_on_spaces_and_punctuation_in_every_script()
     {
         AssertClosesAtGaps("Hello, world. Again", "en_GB");
         AssertClosesAtGaps("كل حاجة، يا شيري؟ تاني", "ar_EG");
+        AssertClosesAtGaps("Está aquí. ¿Quién, usted?", "es");
+        AssertClosesAtGaps("Добрый вечер, доктор. Входите", "ru");
+        AssertClosesAtGaps("晚上好，先生。请进来", "zh_CN");
+    }
+
+    [Theory]
+    [InlineData("í", "t")]
+    [InlineData("ы", "т")]
+    [InlineData("好", "т")]
+    public void Jaw_from_text_opens_wider_on_vowels_in_every_script(string vowel, string consonant)
+    {
+        Assert.True(JawTrack.FromText(vowel, "es", 0.5).At(0.25) > JawTrack.FromText(consonant, "es", 0.5).At(0.25));
     }
 
     private static void AssertClosesAtGaps(string text, string locale)

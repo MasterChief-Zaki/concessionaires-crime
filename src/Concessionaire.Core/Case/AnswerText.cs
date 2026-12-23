@@ -1,41 +1,30 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using System.Text;
+using Concessionaire.Core.Localization;
 
 namespace Concessionaire.Core.Case;
 
 /// <summary>
 /// Folds free text for matching authored phrasings: lower case, accents and Arabic diacritics stripped, Arabic letter
 /// variants unified (alef forms to bare alef, taa marbuta to haa, alef maqsura to yaa, tatweel removed), Eastern Arabic
-/// digits to ASCII, and every run of punctuation or space to one space. The result starts and ends with a space.
+/// digits to ASCII, and every run of punctuation or space to one space. Cyrillic й and ё fold to и and е with the other
+/// marks, as they are often typed. Quotes, colons and list commas after a Chinese character are dropped, so a Chinese
+/// clause stays in one piece. The result starts and ends with a space.
 /// </summary>
 public static class AnswerText
 {
-    /// <summary>How many words before a match are searched for a word that denies or reports it.</summary>
-    private const int GuardWindow = 4;
+    /// <summary>Marks inside a Chinese clause: quotes, colons, the list comma and the middle dot.</summary>
+    private const string HanJoiners = "“”‘’\"'「」『』《》〈〉：:、·";
 
-    /// <summary>
-    /// Words that, just before a phrase, deny it or report it as someone else's claim ("not like a film", "he says it
-    /// needs no testing", "مش زي الفيلم", "il prétend que"), in every shipped language and Arabizi, already folded.
-    /// </summary>
-    private static readonly HashSet<string> Guards = new(StringComparer.Ordinal)
-    {
-        // Denying.
-        "not", "no", "never", "t", "unlike", "instead", "rather", "nor",
-        "مش", "ما", "مو", "لا", "ليس", "مافيش", "بدل", "mesh", "msh", "mish",
-        "pas", "ne", "n", "jamais", "non", "contrairement", "plutot", "lieu",
+    /// <summary>Marks that end a clause.</summary>
+    private const string ClauseMarks = ".,;:!?…—–()\n。，；！？（）";
 
-        // Reporting someone else's claim.
-        "says", "said", "say", "claims", "claimed", "claim", "thinks", "thought", "believes", "believed", "writes", "wrote",
-        "insists", "insisted", "argues", "argued", "asks", "asked", "wants", "wanted", "requests", "requested",
-        "بيقول", "يقول", "قال", "بيدعي", "يدعي", "ادعي", "بيزعم", "زعم", "فاكر", "كاتب", "كتب", "بيطلب", "يطلب", "طلب", "عايز",
-        "bey2ol", "bi2ol", "2al",
-        "dit", "pretend", "affirme", "croit", "pense", "ecrit", "declare", "assure", "demande", "reclame", "veut",
-    };
+    public static string Normalise(string text) => Fold(text, null);
 
-    public static string Normalise(string text)
+    /// <summary>As <see cref="Normalise"/>, adding to <paramref name="stops"/> the index of each space that stands for the end of a clause.</summary>
+    internal static string Fold(string text, ISet<int>? stops)
     {
         ArgumentNullException.ThrowIfNull(text);
         var builder = new StringBuilder(text.Length + 2);
@@ -88,9 +77,17 @@ public static class AnswerText
             {
                 builder.Append(char.ToLowerInvariant(c));
             }
-            else if (builder[^1] != ' ')
+            else
             {
-                builder.Append(' ');
+                if (builder[^1] != ' ' && !(Han.Is(builder[^1]) && HanJoiners.Contains(c)))
+                {
+                    builder.Append(' ');
+                }
+
+                if (builder[^1] == ' ' && ClauseMarks.Contains(c))
+                {
+                    stops?.Add(builder.Length - 1);
+                }
             }
         }
 
@@ -121,7 +118,7 @@ public static class AnswerText
                 return false;
             }
 
-            if (!normalisedText.Contains(whole ? $" {body} " : body, StringComparison.Ordinal))
+            if (Find(normalisedText, whole ? $" {body} " : body, 0) < 0)
             {
                 return false;
             }
@@ -133,18 +130,20 @@ public static class AnswerText
     /// <summary>
     /// Like <see cref="Contains"/>, but a part counts only where it is asserted: an occurrence with a denying or
     /// reporting word in the few words before it ("unlike", "not", "he says", "مش", "il prétend") does not. For
-    /// misconceptions, so an answer that cites a claim to refute it is not taken as holding it.
+    /// misconceptions, so an answer that cites a claim to refute it is not taken as holding it. <paramref name="termLocale"/>
+    /// is the language the term is written in, which adds that language's own ways of denying and reporting.
     /// </summary>
-    public static bool Asserts(string normalisedText, string term)
+    public static bool Asserts(FoldedAnswer answer, string term, string termLocale)
     {
-        ArgumentNullException.ThrowIfNull(normalisedText);
+        ArgumentNullException.ThrowIfNull(answer);
         ArgumentNullException.ThrowIfNull(term);
+        ArgumentNullException.ThrowIfNull(termLocale);
         foreach (var raw in term.Split('+'))
         {
             var part = raw.Trim();
             var whole = part.StartsWith('=');
             var body = Normalise(whole ? part[1..] : part).Trim();
-            if (body.Length == 0 || !AssertedOnce(normalisedText, whole ? $" {body} " : body))
+            if (body.Length == 0 || !AssertedOnce(answer, whole ? $" {body} " : body, termLocale))
             {
                 return false;
             }
@@ -153,12 +152,11 @@ public static class AnswerText
         return true;
     }
 
-    private static bool AssertedOnce(string text, string needle)
+    private static bool AssertedOnce(FoldedAnswer answer, string needle, string termLocale)
     {
-        for (var at = text.IndexOf(needle, StringComparison.Ordinal); at >= 0; at = text.IndexOf(needle, at + 1, StringComparison.Ordinal))
+        for (var at = Find(answer.Text, needle, 0); at >= 0; at = Find(answer.Text, needle, at + 1))
         {
-            var before = text[..at].Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (!before.Skip(Math.Max(0, before.Length - GuardWindow)).Any(Guards.Contains))
+            if (!AnswerGuards.Cover(answer, at, at + needle.Length, termLocale))
             {
                 return true;
             }
@@ -166,4 +164,21 @@ public static class AnswerText
 
         return false;
     }
+
+    /// <summary>The next occurrence of the needle that is not a piece of another Chinese word, or -1.</summary>
+    private static int Find(string text, string needle, int from)
+    {
+        var at = text.IndexOf(needle, from, StringComparison.Ordinal);
+        while (at >= 0 && CutsHanWord(text, at, at + needle.Length))
+        {
+            at = text.IndexOf(needle, at + 1, StringComparison.Ordinal);
+        }
+
+        return at;
+    }
+
+    /// <summary>功 (work) is also a piece of 成功 (success), 功夫 (effort), 功能 (function) and 功劳 (credit).</summary>
+    private static bool CutsHanWord(string text, int start, int end) =>
+        (text[start] == '功' && start > 0 && text[start - 1] == '成')
+        || (text[end - 1] == '功' && end < text.Length && text[end] is '夫' or '能' or '劳');
 }

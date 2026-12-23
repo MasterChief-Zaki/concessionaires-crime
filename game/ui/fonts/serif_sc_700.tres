@@ -1,0 +1,25 @@
+[gd_resource type="FontVariation" load_steps=6 format=3]
+
+[ext_resource type="FontFile" path="res://fonts/noto_serif_sc/CC-SerifSC.ttf" id="1_serif_sc"]
+[ext_resource type="FontFile" path="res://fonts/golos_text/CC-GolosUI.ttf" id="2_golos_ui"]
+[ext_resource type="FontFile" path="res://fonts/noto_naskh_arabic/CC-NaskhUI.ttf" id="3_naskh_ui"]
+
+[sub_resource type="FontVariation" id="fallback_golos_ui"]
+base_font = ExtResource("2_golos_ui")
+variation_opentype = {
+2003265652: 700
+}
+
+[sub_resource type="FontVariation" id="fallback_naskh_ui"]
+base_font = ExtResource("3_naskh_ui")
+variation_opentype = {
+2003265652: 700
+}
+
+[resource]
+resource_name = "Noto Serif SC 700 + Golos, Naskh 1.12x"
+base_font = ExtResource("1_serif_sc")
+fallbacks = Array[Font]([SubResource("fallback_golos_ui"), SubResource("fallback_naskh_ui")])
+variation_opentype = {
+2003265652: 700
+}

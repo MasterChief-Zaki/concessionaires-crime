@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "topic": "Desarrollo de videojuegos",
+  "locale": "es",
+  "killerId": "samir",
+  "investigatorName": "Nour",
+  "ideas": [
+    {
+      "id": "game-loop",
+      "title": "El bucle de juego",
+      "explanation": "Un juego funciona en bucle. Muchas veces por segundo lee lo que hace el jugador, actualiza el estado de su mundo según sus reglas y muestra el resultado; luego vuelve a empezar. Ese ciclo constante es lo que permite que el juego responda al jugador en lugar de transcurrir como una película.",
+      "rubric": "Nombra las tres partes de cada ciclo (leer lo que hace el jugador, actualizar el estado del juego, mostrar el resultado) y explica que el ciclo se repite sin parar, muchas veces por segundo, para que el juego siga respondiendo.",
+      "misconceptions": [
+        "Un juego transcurre una sola vez de principio a fin, como una película.",
+        "La imagen solo se dibuja cuando algo cambia.",
+        "Lo que hace el jugador solo se lee al principio."
+      ],
+      "difficulty": 1
+    },
+    {
+      "id": "feedback",
+      "title": "La respuesta al jugador",
+      "explanation": "Cada acción del jugador necesita una respuesta clara e inmediata que pueda ver u oír. Esa respuesta, el «feedback», le dice que su acción ha contado y qué ha provocado; así entiende el juego y puede decidir qué hacer después.",
+      "rubric": "Explica que cada acción debe recibir una respuesta inmediata y perceptible (un sonido, una luz, un movimiento) y por qué: sin ella, el jugador no puede saber si su acción ha contado, y se confunde o abandona.",
+      "misconceptions": [
+        "La respuesta al jugador es un adorno que se puede añadir al final.",
+        "Si el juego funciona bien por dentro, no hace falta decírselo al jugador.",
+        "La respuesta al jugador es la puntuación que aparece cuando termina la partida."
+      ],
+      "difficulty": 2
+    },
+    {
+      "id": "core-mechanic",
+      "title": "Mecánica central, objetivo y reglas",
+      "explanation": "La mecánica central es la acción principal que el jugador repite. Un objetivo da sentido a esa acción, y las reglas limitan cómo puede usarse. Juntos crean el reto: sin objetivo, la acción no va a ninguna parte; sin reglas, el objetivo es demasiado fácil.",
+      "rubric": "Distingue la acción central, el objetivo y las reglas, y explica cómo dependen unos de otros para crear un reto.",
+      "misconceptions": [
+        "La mecánica central es la historia o la ambientación del juego.",
+        "Las reglas solo hacen que el juego sea menos divertido.",
+        "El objetivo y las reglas son lo mismo."
+      ],
+      "difficulty": 3
+    },
+    {
+      "id": "teaching-level",
+      "title": "Niveles que enseñan sin palabras",
+      "explanation": "Un nivel bien hecho guía y enseña con su disposición. La luz, los caminos despejados, los puntos de referencia y los primeros encuentros sin peligro atraen la mirada y muestran qué hacer, de modo que el jugador aprende jugando y no leyendo instrucciones.",
+      "rubric": "Explica que la luz, la disposición y la colocación pueden dirigir la atención del jugador y enseñarle adónde ir o qué hacer sin instrucciones escritas, con un ejemplo de cómo.",
+      "misconceptions": [
+        "Solo se puede aprender un juego con instrucciones escritas o una pantalla de tutorial.",
+        "Un buen nivel esconde el camino para que el jugador se pierda.",
+        "La luz y la disposición son mera decoración."
+      ],
+      "difficulty": 4
+    },
+    {
+      "id": "difficulty-curve",
+      "title": "La curva de dificultad y el flujo",
+      "explanation": "El reto debe aumentar poco a poco, a medida que crece la habilidad del jugador, con una sola novedad cada vez. Demasiado difícil demasiado pronto genera frustración; demasiado fácil demasiado tiempo genera aburrimiento. Un reto ajustado a la habilidad del jugador lo mantiene absorto, un estado que se llama flujo («flow»).",
+      "rubric": "Explica que la dificultad debe subir paso a paso, al ritmo de la habilidad creciente del jugador, y por qué: lo demasiado difícil lleva a la frustración y al abandono; lo demasiado fácil, al aburrimiento.",
+      "misconceptions": [
+        "Los retos más difíciles deben ir primero, para mostrar cómo es el juego.",
+        "La dificultad debe ser la misma de principio a fin, para que sea justa.",
+        "Cuanto más difícil es un juego, mejor es."
+      ],
+      "difficulty": 5
+    },
+    {
+      "id": "playtesting",
+      "title": "Pruebas con jugadores e iteración",
+      "explanation": "Quien diseña un juego no puede juzgarlo desde dentro. Probarlo significa observar a jugadores reales sin ayudarlos, anotar dónde se atascan, cambiar el diseño y volver a probar: un ciclo que se repite y que se llama iteración.",
+      "rubric": "Explica que quien diseña debe observar a jugadores reales, tomar sus dificultades como información sobre el diseño y no como culpa de ellos, cambiar el juego y probarlo de nuevo, repitiendo el ciclo.",
+      "misconceptions": [
+        "El diseñador sabe más que nadie, así que no hace falta probar.",
+        "Si los jugadores se atascan, es culpa suya.",
+        "Se prueba una sola vez, al final del todo."
+      ],
+      "difficulty": 6
+    }
+  ],
+  "slots": [
+    {
+      "slotId": "slot1",
+      "ideaId": "game-loop",
+      "original": {
+        "propText": "Un papel doblado entre los libros:\nTarjeta de instrucciones, antes pegada al interior de la tapa de la máquina de carreras «Derby de Gezira». Talleres de Atracciones de Puerto Saíd, 1947.\n\nAL ENCARGADO. No deje de girar la manivela mientras dure la carrera; la máquina no debe descansar jamás. A cada cuarto de vuelta, los dedos de latón palpan cuáles de las seis palancas mantienen bajadas los jugadores. Ese mismo cuarto de vuelta adelanta cada caballo de hojalata con su propia rueda dentada, más lejos si la palanca se aprieta con fuerza, y comprueba si algún caballo ha cruzado la línea. Al final del cuarto de vuelta se abre el obturador y la lámpara proyecta sobre el cristal las nuevas posiciones de los caballos. Si la manivela se detiene, los caballos se quedan clavados, las palancas no hacen nada y los jugadores dirán que la máquina está muerta.",
+        "question": "La tarjeta describe algo que la máquina hace una y otra vez mientras dura la carrera. Con sus propias palabras, ¿cuáles son las partes de ese ciclo, y por qué tiene que repetirse en lugar de ocurrir una sola vez?",
+        "referenceAnswer": "En cada vuelta la máquina lee lo que hacen los jugadores, calcula qué cambia en la carrera según sus reglas y muestra las nuevas posiciones; tiene que repetirlo continuamente para que el juego siga respondiendo a los jugadores.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Un papel doblado entre los libros:\nDel cuaderno del jefe de proyección de un cine de la calle Emad El-Din, El Cairo, 1949.\n\nUna película son veinticuatro imágenes fijas por segundo, todas impresas en un laboratorio mucho antes de que el público se siente. Ya puede el patio de butacas gritar y patalear cuanto quiera: el fotograma siguiente será el mismo. La semana pasada el pachá me enseñó el juguete de su hijo, traído de París: un automóvil de hojalata sobre una carretera pintada, con una ruedecilla para dirigirlo. Dentro, una pequeña leva de relojería da vueltas muchas veces por segundo, y a cada vuelta palpa la ruedecilla y empuja el coche, paso a paso, como los fotogramas de mi película. Pero ni uno solo de sus pasos está impreso de antemano. Cada uno depende de hasta dónde ha girado la ruedecilla la mano del niño.",
+        "question": "El proyeccionista compara su película con el juguete del niño. ¿Qué tiene que hacer el juguete en cada uno de sus instantes que la película nunca tiene que hacer, y por qué deben volver esos instantes tantas veces por segundo?",
+        "referenceAnswer": "En cada instante el juguete tiene que comprobar el control del jugador, calcular dónde está ahora el coche y mostrar el resultado; lo repite muchas veces por segundo para que lo que ve el niño siga el ritmo de su mano.",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot2",
+      "ideaId": "feedback",
+      "original": {
+        "propText": "Un papel metido bajo la tapa del gramófono:\nCarta de Hagop Kalfayan, fabricante de billares romanos, Shubra, al pachá. 3 de marzo de 1951.\n\nExcelencia: me escribe usted que los invitados de su club dejan la mesa nueva tras una sola bola. La he abierto. La campanilla que hay tras los topes se había soltado de su martillo, y las lamparillas estaban conectadas al revés. Así que un invitado golpeaba un tope, no oía nada, no veía nada, y volvía a golpearlo, más fuerte; luego sacudía la mesa; luego se marchaba, convencido de que estaba rota, cuando la mesa llevaba todo el rato contando cada punto. He reparado la campanilla y las lámparas. Abajo van los cuatro momentos de una mesa bien hecha, que mi aprendiz ha copiado desordenados.",
+        "question": "Ponga los cuatro momentos en el orden que sigue una mesa bien hecha y explique qué le pasa al jugador cuando la mesa se queda muda, como la del pachá.",
+        "referenceAnswer": "El jugador lanza la bola contra un tope; suena la campanilla y parpadea la lámpara del tope; el jugador sonríe y toma la bola siguiente; el jugador apunta el siguiente tiro a los topes que más puntos dan. Sin esa campanilla y esa luz inmediatas, el jugador no puede saber si el golpe ha contado, así que se confunde, repite y acaba por rendirse.",
+        "items": [
+          "El jugador sonríe y toma la bola siguiente.",
+          "El jugador lanza la bola contra un tope.",
+          "El jugador apunta el siguiente tiro a los topes que más puntos dan.",
+          "Suena la campanilla y parpadea la lámpara del tope."
+        ]
+      },
+      "remedial": {
+        "propText": "Un papel metido bajo la tapa del gramófono:\nHoja de avisos del regidor, Ópera Jedivial, El Cairo. Temporada de 1948.\n\nNota para el chico nuevo de los efectos. Cuando el señor Shukri da el portazo en el segundo acto, la plancha del trueno debe retumbar con el portazo, no después. Anoche llegó dos segundos tarde. La sala se quedó en silencio, luego se rio donde no debía, y el señor Shukri, creyendo que su portazo había pasado inadvertido, dio un segundo portazo y casi arranca la puerta de los goznes. Abajo están anotados los cuatro momentos; el chico los ha mezclado.",
+        "question": "Ordene los cuatro momentos como los quiere el regidor y explique qué puede aprender de ese trueno tardío quien diseña juegos sobre cómo responder a las acciones del jugador.",
+        "referenceAnswer": "El actor da un portazo; retumba la plancha del trueno; el público da un respingo; el actor continúa la escena. Un juego debe responder a cada acción en el acto, con un sonido o un cambio visible, para que el jugador sepa que su acción ha contado y no la repita, confundido.",
+        "items": [
+          "Retumba la plancha del trueno.",
+          "El actor continúa la escena.",
+          "El público da un respingo.",
+          "El actor da un portazo."
+        ]
+      }
+    },
+    {
+      "slotId": "slot3",
+      "ideaId": "core-mechanic",
+      "original": {
+        "propText": "Un papel guardado en la maletita:\nCarta de madame Odette Farag, inventora de juegos de salón, Heliópolis, al pachá, con su nuevo juego, «La carrera de falucas». 4 de enero de 1950.\n\nMi primera versión solo tenía los barquitos de madera; mis sobrinos los empujaron por el tablero un minuto y se fueron a otra cosa: no había nada hacia lo que empujarlos. En la segunda pinté el puerto de Asuán en el extremo opuesto, y llegaron en un momento levantando los barcos por encima de todo lo que estorbaba. No fue mejor. En la tercera, que le envío, un barco solo se mueve cuando se da la vuelta a su carta de vela, la carta de viento dice cuánto, y ningún barco puede salir jamás del agua. Ahora juegan hasta que se enfría la cena.",
+        "question": "Empareje cada parte de un juego con su ejemplo en La carrera de falucas y explique por qué fracasaron las dos primeras versiones de madame Farag y qué hacen las tres partes unas por otras.",
+        "referenceAnswer": "La acción central es dar la vuelta a la carta de vela para mover un barco; el objetivo es llevar el barco al puerto de Asuán; una regla es que ningún barco puede levantarse del agua. La acción por sí sola no tenía sentido hasta que hubo un objetivo, y el objetivo era demasiado fácil hasta que las reglas limitaron la acción; juntos forman un reto que vale la pena jugar.",
+        "items": [
+          "La acción central",
+          "El objetivo",
+          "Una regla",
+          "Ningún barco puede levantarse del agua",
+          "Dar la vuelta a la carta de vela para mover un barco",
+          "Llevar el barco al puerto de Asuán"
+        ]
+      },
+      "remedial": {
+        "propText": "Un papel guardado en la maletita:\nDel cuaderno de amm Hassan, que enseña tawla en un café de Bab el-Louq. 1952.\n\nLos colegiales quieren jugar sin los dados y mover como les plazca. Se lo permito. La partida se acaba en dos minutos y nadie ha ganado nada que valga la pena ganar. Entonces tacho con tiza la casa, para que no haya por dónde sacar las fichas. Mueven y mueven, y me preguntan para qué. Solo cuando les devuelvo las tres cosas, los movimientos, la casa y los dados, golpean la mesa y piden otra partida a gritos.",
+        "question": "Empareje la acción central, el objetivo y una regla del tawla con los ejemplos de amm Hassan y explique qué falló cada vez que los chicos quitaron uno de ellos.",
+        "referenceAnswer": "La acción central es mover las fichas por el tablero; el objetivo es sacar las quince fichas antes que el rival; una regla es mover solo lo que marcan los dados. Sin los dados el objetivo es demasiado fácil para significar algo, y sin el objetivo los movimientos no tienen sentido; el reto solo existe cuando los tres funcionan juntos.",
+        "items": [
+          "La acción central",
+          "El objetivo",
+          "Una regla",
+          "Mover solo lo que marcan los dados",
+          "Sacar las quince fichas antes que el rival",
+          "Mover las fichas por el tablero"
+        ]
+      }
+    },
+    {
+      "slotId": "slot4",
+      "ideaId": "teaching-level",
+      "original": {
+        "propText": "Un papel dejado bajo el teléfono:\nCarta de Ibrahim Wassef, jardinero de la casa de verano del pachá en Alejandría. Mayo de 1946.\n\nSu excelencia se queja de que los invitados se pierden en el nuevo laberinto de setos y me pide que ponga letreros pintados. Con todo respeto, los letreros no sirven: la gente no los lee, y nadie puede aprenderse un laberinto si no le dicen el camino. Sin embargo, la noche de su fiesta en el jardín, cuando colgué faroles a lo largo de la senda de la fuente y dejé a oscuras los callejones sin salida, todos los invitados llegaron a la fuente en pocos minutos, y ni uno solo me preguntó el camino. En el primer recodo puse el viejo león de mármol, que se ve desde la verja, y todos caminaron hacia él.",
+        "question": "El jardinero se contradice. Muestre dónde y explique qué enseñan sus propios faroles sobre cómo guiar a alguien por un lugar sin decirle nada.",
+        "referenceAnswer": "Dice que nadie puede aprenderse el laberinto si no le dicen el camino, pero sus faroles y el león llevaron a todos los invitados a la fuente sin una palabra. La luz, los puntos de referencia y la forma del camino atraen la mirada del jugador y le muestran adónde ir, así que un nivel puede enseñar sin instrucciones escritas.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Un papel dejado bajo el teléfono:\nMemorando del conservador de las galerías superiores, Museo Egipcio, El Cairo, al director. 1950.\n\nLos visitantes siguen pasando de largo ante la sala de la máscara de oro, y solicito cuarenta letreros impresos más para encaminarlos. Observo, no obstante, que desde que el electricista trasladó la lámpara más potente al fondo del largo pasillo, la multitud va derecha a la puerta de la sala de la máscara, y que los letreros que ya hay en las paredes de ese pasillo siguen sin leerse, como demuestra el polvo que los cubre.",
+        "question": "El conservador pide una cosa y relata otra. ¿Dónde está la contradicción, y qué le dice a quien diseña juegos sobre cómo llevar a un jugador por un nivel?",
+        "referenceAnswer": "Pide más letreros impresos, pero cuenta que la lámpara potente basta para atraer a la multitud a la puerta correcta mientras nadie lee los letreros. Quien diseña puede guiar al jugador con la luz y la forma del espacio en lugar de con instrucciones escritas.",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot5",
+      "ideaId": "difficulty-curve",
+      "original": {
+        "propText": "Un papel doblado entre los libros:\nCuaderno de Zaki Boutros, autor de la página de acertijos de un semanario de El Cairo. 1953.\n\nPrimer cuadernillo: abrí con mis tres acertijos más ingeniosos, para enseñar a los lectores de lo que era capaz. Llegaron cartas a sacos; la mayoría se había rendido en la primera página. Segundo cuadernillo: hice fáciles todos los acertijos, para que nadie se rindiera. Menos cartas, y todas decían lo mismo: «demasiado simple; hemos dejado de comprarlo». Tercer cuadernillo: los primeros acertijos los resuelve un niño; cada página siguiente añade un truco nuevo, nunca dos a la vez; las últimas pondrían en apuros a un catedrático. Los niños que llegaron al final me escriben ahora para pedir el próximo.",
+        "question": "¿Por qué fracasaron los dos primeros cuadernillos, y en qué acertó el tercero sobre lo difícil que debe ser cada acertijo?",
+        "referenceAnswer": "El primero era demasiado difícil demasiado pronto, así que los lectores se frustraron y se rindieron; el segundo siguió siendo demasiado fácil, así que se aburrieron. El tercero aumentó la dificultad poco a poco, un truco nuevo cada vez, de modo que el reto creció con la habilidad de los lectores y los mantuvo jugando.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Un papel doblado entre los libros:\nRegistro del maestro de esgrima de un club deportivo de la isla de Gezira. 1951.\n\nAlumno A, primera semana: lo enfrenté a mi mejor alumno para mostrarle la esgrima en todo su esplendor. Se fue llorando y no ha vuelto. Alumno B: lo tuve dos meses con el mismo ejercicio fácil, para que nunca se desanimara. Se pasó el segundo mes bostezando y luego dejó de venir. El alumno C empieza el lunes, y no quiero perder a un tercero.",
+        "question": "¿Qué debe hacer el maestro de esgrima con su próximo alumno, y por qué perdió a los dos primeros?",
+        "referenceAnswer": "Debe empezar con asaltos fáciles y aumentar el reto poco a poco, a medida que crezca la habilidad del alumno; el primero se vio superado y abandonó, y el segundo se aburrió porque el reto nunca subió hasta su nivel.",
+        "items": []
+      }
+    },
+    {
+      "slotId": "slot6",
+      "ideaId": "playtesting",
+      "original": {
+        "propText": "Un papel dejado bajo el teléfono:\nCarta del inventor de «El tesoro del faraón», juego de cartas para fiestas de Año Nuevo, a su impresor de Faggala. Diciembre de 1951.\n\nImprima quinientas cajas exactamente como antes. Mi juego no necesita ensayos: lo diseñé yo, y sé que es perfecto. Es verdad que vi jugar a los invitados del pachá una vez, en Navidad. Las señoras no conseguían seguir la puntuación y dejaron las cartas; dos caballeros discutieron una hora por la regla del tesoro; y los niños se inventaron un juego propio con las fichas. Pero la culpa fue de ellos, no del juego. No cambie nada.",
+        "question": "¿Dónde se contradice el inventor, y qué debería haber hecho con lo que vio en la fiesta?",
+        "referenceAnswer": "Afirma que el juego no necesita ensayos, pero la única vez que lo puso a prueba vio a los jugadores perdidos con la puntuación y discutiendo por una regla. Debería haber tomado sus dificultades como un fallo del diseño, cambiado la puntuación y la regla, y observado a jugadores nuevos probarlo otra vez antes de imprimir.",
+        "items": []
+      },
+      "remedial": {
+        "propText": "Un papel dejado bajo el teléfono:\nDel cuaderno de cocina de osta Bayoumi, cocinero del pachá. Otoño de 1952.\n\nNunca dejo que nadie pruebe un plato antes de una fiesta; yo conozco mi kunafa. El jueves dos invitados la dejaron en el plato, otro pidió una jarra de agua, y el bey le susurró a su esposa que estaba demasiado dulce. No tienen paladar, ninguno de ellos. La haré exactamente igual en la próxima fiesta.",
+        "question": "¿Dónde se contradice el cocinero, y cómo aprovecharía quien diseña juegos lo que le están diciendo los platos de los invitados?",
+        "referenceAnswer": "Dice que no necesita que nadie pruebe su kunafa, pero los platos llenos le dicen que está demasiado dulce. Quien diseña observaría a los jugadores, tomaría sus dificultades como información, cambiaría la receta y la serviría de nuevo para ver si ha mejorado.",
+        "items": []
+      }
+    }
+  ],
+  "npcLines": [
+    {
+      "npcId": "nawal",
+      "ideaId": "feedback",
+      "question": "Madame, lleva toda la noche llamando a los criados. ¿Importa lo que tarden en responder?",
+      "answer": "Tesoro, una campanilla que no trae a nadie es peor que no tener campanilla. Una llama, y vuelve a llamar, y a la tercera ya ha decidido que la casa está vacía y se sirve una misma el champán. En casa de mi padre aparecía un lacayo antes de que la campanilla dejara de sonar. Para eso, tesoro, sirve una campanilla."
+    },
+    {
+      "npcId": "fouad",
+      "ideaId": "playtesting",
+      "question": "Doctor, ¿cómo sabe un inspector que ha datado bien un hallazgo?",
+      "answer": "Ay, perdóneme, no se sabe nunca, no al principio. Uno propone una fecha y luego ve qué dice la zanja siguiente, y la siguiente. Si la cerámica no está de acuerdo, no se le echa la culpa a la cerámica. Uno reescribe sus notas y vuelve a excavar. Mi viejo profesor solía decir que un informe nunca se termina, solo… se envía."
+    },
+    {
+      "npcId": "yassin",
+      "ideaId": "core-mechanic",
+      "question": "Letrado, ¿qué hace que valga la pena entrar en una contienda?",
+      "answer": "Imagine un tribunal sin veredicto que alcanzar, o un veredicto sin procedimiento. En el primero, los abogados hablan eternamente; en el segundo, el más rico se limita a anunciar que ha ganado. Una contienda necesita algo por lo que luchar y algo que prohíba el atajo. ¿Entraría usted en alguna otra?"
+    }
+  ],
+  "createdAt": "2026-12-10T00:00:00+00:00"
+}

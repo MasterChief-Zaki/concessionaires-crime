@@ -7,12 +7,13 @@ namespace Concessionaire.Core.Localization;
 /// <summary>
 /// Formats numbers shown in the UI for a shipped locale. Arabic uses Eastern Arabic digits
 /// (٠-٩) with the Arabic decimal and thousands separators (٫ ٬) and percent sign (٪);
-/// French uses a decimal comma and a narrow no-break space before %. Digits drawn in the
-/// world (puzzles, clock faces) never go through here.
+/// French, Spanish and Russian use a decimal comma and a narrow no-break space before % and
+/// between thousands (Spanish and Russian only from five digits: 3000, 12 500); Chinese is
+/// written as English. Digits drawn in the world (puzzles, clock faces) never go through here.
 /// </summary>
 public static class NumberFormat
 {
-    /// <summary>U+202F NARROW NO-BREAK SPACE, used by French before % : ; ? !.</summary>
+    /// <summary>U+202F NARROW NO-BREAK SPACE, used by French before % : ; ? !, and by Spanish and Russian before %.</summary>
     public const char NarrowNoBreakSpace = ' ';
 
     public const char ArabicDecimalSeparator = '٫';
@@ -30,7 +31,7 @@ public static class NumberFormat
         return locale.Code.StartsWith("ar", StringComparison.Ordinal);
     }
 
-    /// <summary>A whole percentage, e.g. 80% (en), 80 % (fr), ٨٠٪ (ar).</summary>
+    /// <summary>A whole percentage, e.g. 80% (en, zh), 80 % (fr, es, ru), ٨٠٪ (ar).</summary>
     public static string Percent(int value, Locale locale)
     {
         ArgumentNullException.ThrowIfNull(locale);
@@ -40,10 +41,10 @@ public static class NumberFormat
             return ToEasternArabic(digits) + ArabicPercentSign;
         }
 
-        return IsFrench(locale) ? digits + NarrowNoBreakSpace + "%" : digits + "%";
+        return UsesDecimalComma(locale) ? digits + NarrowNoBreakSpace + "%" : digits + "%";
     }
 
-    /// <summary>A number with a fixed count of decimals, e.g. 1.00 (en), 1,00 (fr), ١٫٠٠ (ar).</summary>
+    /// <summary>A number with a fixed count of decimals, e.g. 1.00 (en, zh), 1,00 (fr, es, ru), ١٫٠٠ (ar).</summary>
     public static string Fixed(double value, int decimals, Locale locale)
     {
         ArgumentNullException.ThrowIfNull(locale);
@@ -54,10 +55,10 @@ public static class NumberFormat
             return ToEasternArabic(text);
         }
 
-        return IsFrench(locale) ? text.Replace('.', ',') : text;
+        return UsesDecimalComma(locale) ? text.Replace('.', ',') : text;
     }
 
-    /// <summary>A whole number with thousands grouping, e.g. 12,500 (en), 12 500 (fr), ١٢٬٥٠٠ (ar).</summary>
+    /// <summary>A whole number with thousands grouping, e.g. 12,500 (en, zh), 12 500 (fr, es, ru), ١٢٬٥٠٠ (ar).</summary>
     public static string Integer(long value, Locale locale)
     {
         ArgumentNullException.ThrowIfNull(locale);
@@ -67,7 +68,14 @@ public static class NumberFormat
             return ToEasternArabic(text);
         }
 
-        return IsFrench(locale) ? text.Replace(',', NarrowNoBreakSpace) : text;
+        if (!UsesDecimalComma(locale))
+        {
+            return text;
+        }
+
+        // Spanish and Russian leave four digits together.
+        var separator = !IsFrench(locale) && value is > -10_000 and < 10_000 ? string.Empty : NarrowNoBreakSpace.ToString();
+        return text.Replace(",", separator, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -92,6 +100,11 @@ public static class NumberFormat
 
         return sb.ToString();
     }
+
+    private static bool UsesDecimalComma(Locale locale) =>
+        IsFrench(locale)
+        || locale.Code.StartsWith("es", StringComparison.Ordinal)
+        || locale.Code.StartsWith("ru", StringComparison.Ordinal);
 
     private static bool IsFrench(Locale locale) => locale.Code.StartsWith("fr", StringComparison.Ordinal);
 }

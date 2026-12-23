@@ -179,6 +179,8 @@ public partial class OfflineCoach : CanvasLayer
         Shown.Add(key);
         GD.Print($"[coach] {key}");
         var rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
+        // The puzzle's card is wide, so its text stays on two lines and clear of the document above it.
+        var width = key == Look ? 780 : 600;
         var card = _card = new PanelContainer
         {
             Name = "CoachCard",
@@ -186,16 +188,16 @@ public partial class OfflineCoach : CanvasLayer
             MouseFilter = Control.MouseFilterEnum.Ignore,
             FocusMode = Control.FocusModeEnum.None,
             LayoutDirection = rtl ? Control.LayoutDirectionEnum.Rtl : Control.LayoutDirectionEnum.Ltr,
-            CustomMinimumSize = new Vector2(640, 0),
+            CustomMinimumSize = new Vector2(width + 40, 0),
         };
         if (key == Look)
         {
-            // Over the puzzle: low in the corner across from the hint bar (the left, or the right in Arabic).
-            card.AnchorLeft = card.AnchorRight = rtl ? 1f : 0f;
+            // Over the puzzle: low in the corner across from the hint bar. Godot mirrors it for Arabic.
+            card.AnchorLeft = card.AnchorRight = 0f;
             card.AnchorTop = card.AnchorBottom = 1f;
-            card.GrowHorizontal = rtl ? Control.GrowDirection.Begin : Control.GrowDirection.End;
+            card.GrowHorizontal = Control.GrowDirection.End;
             card.GrowVertical = Control.GrowDirection.Begin;
-            card.OffsetLeft = card.OffsetRight = rtl ? -24f : 24f;
+            card.OffsetLeft = card.OffsetRight = 24f;
             card.OffsetTop = card.OffsetBottom = -8f;
         }
         else
@@ -218,10 +220,14 @@ public partial class OfflineCoach : CanvasLayer
         }
 
         var text = PanelKit.Text(key, translate: true);
-        text.CustomMinimumSize = new Vector2(600, 0);
+        text.CustomMinimumSize = new Vector2(width, 0);
         PanelType.Reading(text);
         body.AddChild(PanelKit.Indent(text));
-        body.AddChild(PanelKit.Spacer(key == Look ? 2 : 8));
+        if (key != Look)
+        {
+            body.AddChild(PanelKit.Spacer(8));
+        }
+
         AddChild(card);
 
         _tween?.Kill();

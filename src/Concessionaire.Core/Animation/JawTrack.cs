@@ -1,11 +1,12 @@
 using System;
+using Concessionaire.Core.Localization;
 
 namespace Concessionaire.Core.Animation;
 
 /// <summary>
 /// How far the jaw is open (0 shut, 1 fully open) over a line, precomputed per frame so <see cref="At"/> never allocates.
 /// From audio it follows loudness; from text (when there is no audio) it follows letters and closes on spaces and
-/// punctuation, in Arabic as in Latin script. The jaw opens faster than it closes.
+/// punctuation, in every script. The jaw opens faster than it closes.
 /// </summary>
 public sealed class JawTrack : IMouthTrack
 {
@@ -177,13 +178,17 @@ public sealed class JawTrack : IMouthTrack
         return IsVowel(c) ? OpenVowel : OpenConsonant;
     }
 
-    /// <summary>Latin vowels (with accents), and Arabic long vowels (alef forms, waw, yeh, alef maksura) and short-vowel marks.</summary>
+    /// <summary>
+    /// Latin vowels (with accents), Cyrillic vowels, and Arabic long vowels (alef forms, waw, yeh, alef maksura) and
+    /// short-vowel marks. A Chinese character, a whole syllable, counts as one.
+    /// </summary>
     private static bool IsVowel(char c) =>
         char.ToLowerInvariant(c) switch
         {
-            'a' or 'e' or 'i' or 'o' or 'u' or 'y' or 'à' or 'â' or 'é' or 'è' or 'ê' or 'ë' or 'î' or 'ï' or 'ô' or 'ù' or 'û' or 'ü' => true,
+            'a' or 'e' or 'i' or 'o' or 'u' or 'y' or 'à' or 'â' or 'é' or 'è' or 'ê' or 'ë' or 'î' or 'ï' or 'ô' or 'ù' or 'û' or 'ü' or 'á' or 'í' or 'ó' or 'ú' or 'ä' or 'ö' => true,
+            'а' or 'е' or 'ё' or 'и' or 'о' or 'у' or 'ы' or 'э' or 'ю' or 'я' => true,
             'ا' or 'آ' or 'أ' or 'إ' or 'و' or 'ي' or 'ى' => true,
             >= 'ً' and <= 'ِ' => true,
-            _ => false,
+            _ => Han.Is(c),
         };
 }

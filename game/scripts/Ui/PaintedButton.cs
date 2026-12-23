@@ -55,6 +55,8 @@ public abstract partial class PaintedButton : Button
         };
         Pressed += PlayPress;
         Resized += LayoutBrush;
+        // The button may already be at its final size, and then no Resized follows to place the brush.
+        LayoutBrush();
         UiTheme.Changed += OnUiThemeChanged;
     }
 

@@ -27,7 +27,7 @@ public sealed class LoopbackCallback : IAsyncDisposable
 
     private static readonly TimeSpan ConnectionTimeout = TimeSpan.FromSeconds(10);
 
-    // The same three lines whatever happened: the game itself explains a failure in the player's language.
+    // The same lines whatever happened: the game itself explains a failure in the player's language.
     private static readonly byte[] Page = Encoding.UTF8.GetBytes("""
         <!DOCTYPE html>
         <html lang="en-GB">
@@ -36,6 +36,9 @@ public sealed class LoopbackCallback : IAsyncDisposable
         <p>You can return to the game.</p>
         <p lang="ar-EG" dir="rtl">يمكنك الرجوع للعبة دلوقتي.</p>
         <p lang="fr">Vous pouvez revenir au jeu.</p>
+        <p lang="es">Ya puede volver al juego.</p>
+        <p lang="ru">Можете вернуться в игру.</p>
+        <p lang="zh-CN">现在可以返回游戏了。</p>
         </body>
         </html>
         """);

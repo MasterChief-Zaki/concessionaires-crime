@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Concessionaire.Core.Localization;
 using Concessionaire.Game.Characters;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Investigation;
@@ -180,23 +181,21 @@ public partial class DemoReelDriver : Node
         await Seconds(1.6);
     }
 
-    /// <summary>Steps the focused language row until it shows <paramref name="code"/>, finding the row's direction first.</summary>
+    /// <summary>Steps the focused language row the shorter way round until it shows <paramref name="code"/>; the row mirrors while Arabic is shown.</summary>
     private async Task StepLanguageTo(string code)
     {
         var settings = SettingsService.Instance;
-        var key = Godot.Key.Right;
-        for (var i = 0; i < 4 && settings.CurrentLocale.Code != code; i++)
+        var codes = Locales.All.Select(l => l.Code).ToList();
+        for (var i = 0; i < codes.Count && settings.CurrentLocale.Code != code; i++)
         {
             var before = settings.CurrentLocale.Code;
-            await Press(key);
+            var ahead = (codes.IndexOf(code) - codes.IndexOf(before) + codes.Count) % codes.Count;
+            var forward = ahead * 2 <= codes.Count;
+            await Press(forward == settings.CurrentLocale.IsRightToLeft ? Godot.Key.Left : Godot.Key.Right);
             await Seconds(0.7);
             if (settings.CurrentLocale.Code == before)
             {
                 GD.Print($"[demo] the language row did not move (focus {FocusName()})");
-            }
-            else if (settings.CurrentLocale.Code != code)
-            {
-                key = key == Godot.Key.Right ? Godot.Key.Left : Godot.Key.Right;
             }
         }
 

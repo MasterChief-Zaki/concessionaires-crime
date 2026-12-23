@@ -26,6 +26,9 @@ public partial class NpcPreview : Node3D
         ["en_GB"] = "Good evening. I was in the library all night, and I heard nothing at all until the shout.",
         ["ar_EG"] = "مساء الخير. كنت في المكتبة طول الليل، وما سمعتش حاجة خالص لحد الصرخة.",
         ["fr"] = "Bonsoir. J'étais à la bibliothèque toute la nuit, et je n'ai rien entendu avant le cri.",
+        ["es"] = "Buenas noches. Estuve toda la noche en la biblioteca y no oí nada en absoluto hasta el grito.",
+        ["ru"] = "Добрый вечер. Я всю ночь пробыл в библиотеке и до самого крика ничего не слышал.",
+        ["zh_CN"] = "晚上好。我整晚都在藏书室，直到那声喊叫之前，什么也没听见。",
     };
 
     private readonly List<CharacterActor> _actors = [];

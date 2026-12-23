@@ -8,7 +8,8 @@ namespace Concessionaire.Core.Case;
 
 /// <summary>
 /// A set of accepted phrasings for one point of understanding. <see cref="Terms"/> maps a locale code to its terms; an
-/// answer in any language hits the group when it holds any term of any locale (see <see cref="AnswerText.Contains"/>).
+/// answer hits the group when it holds any term of any locale that applies to it (see <see cref="FoldedAnswer"/> and
+/// <see cref="AnswerText.Contains"/>).
 /// </summary>
 public sealed record ConceptGroup(string Id, IReadOnlyDictionary<string, IReadOnlyList<string>> Terms, bool Required = true)
 {
@@ -18,12 +19,18 @@ public sealed record ConceptGroup(string Id, IReadOnlyDictionary<string, IReadOn
     /// </summary>
     public IReadOnlyList<string> Evidence { get; init; } = [];
 
-    public bool IsHitBy(string normalisedAnswer) =>
-        Terms.Values.Any(terms => terms.Any(term => AnswerText.Contains(normalisedAnswer, term)));
+    public bool IsHitBy(FoldedAnswer answer)
+    {
+        ArgumentNullException.ThrowIfNull(answer);
+        return Terms.Any(terms => answer.Takes(terms.Key) && terms.Value.Any(term => AnswerText.Contains(answer.Text, term)));
+    }
 
     /// <summary>Whether the answer asserts a term, rather than denying it or citing it as a claim (<see cref="AnswerText.Asserts"/>).</summary>
-    public bool IsAssertedBy(string normalisedAnswer) =>
-        Terms.Values.Any(terms => terms.Any(term => AnswerText.Asserts(normalisedAnswer, term)));
+    public bool IsAssertedBy(FoldedAnswer answer)
+    {
+        ArgumentNullException.ThrowIfNull(answer);
+        return Terms.Any(terms => answer.Takes(terms.Key) && terms.Value.Any(term => AnswerText.Asserts(answer, term, terms.Key)));
+    }
 }
 
 /// <summary>Feedback for each verdict kind, each a map from locale code to text.</summary>
@@ -232,7 +239,7 @@ public sealed record StaticJudgeContent(IReadOnlyList<SlotJudge> Slots, IReadOnl
             foreach (var (name, puzzle) in new[] { ("original", slot.Original), ("remedial", slot.Remedial) })
             {
                 var answer = AnswerText.Normalise(puzzle.ReferenceAnswer);
-                if (StaticLearningJudge.Classify(judge, puzzle, puzzle.ReferenceAnswer) != VerdictKind.Correct)
+                if (StaticLearningJudge.Classify(judge, puzzle, puzzle.ReferenceAnswer, c.Locale) != VerdictKind.Correct)
                 {
                     problems.Add($"{c.Locale} {slot.SlotId} {name}: the reference answer is not judged correct; widen the groups.");
                 }

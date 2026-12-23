@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Concessionaire.Core.Localization;
 
 namespace Concessionaire.Core.Seam;
 
@@ -185,8 +186,8 @@ public sealed class ConversationSeam
         {
             MessagePayload.Say say when string.IsNullOrWhiteSpace(say.Text) =>
                 new MessageRejection(RejectionCode.EmptyText, "Supply non-empty speech."),
-            MessagePayload.Say say when say.Locale is not ("en_GB" or "ar_EG" or "fr") =>
-                new MessageRejection(RejectionCode.InvalidCommand, "Use en_GB, ar_EG or fr for speech."),
+            MessagePayload.Say say when !Locales.All.Any(l => l.Code == say.Locale) =>
+                new MessageRejection(RejectionCode.InvalidCommand, $"Use one of these locales for speech: {string.Join(", ", Locales.All.Select(l => l.Code))}."),
             MessagePayload.Ask ask when string.IsNullOrWhiteSpace(ask.QuestionId) =>
                 new MessageRejection(RejectionCode.InvalidCommand, "Supply a question ID."),
             MessagePayload.Answer answer when string.IsNullOrWhiteSpace(answer.QuestionId) ||

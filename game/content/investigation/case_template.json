@@ -269,6 +269,34 @@
         "j'ai pris le cyanure dans la boîte de la bibliothèque",
         "j'ai enduit l'intérieur des coupes de cristal",
         "Nadia ne devait jamais boire"
+      ],
+      "es": [
+        "saqué cianuro de la lata de la biblioteca",
+        "tomé cianuro de la lata de la biblioteca",
+        "unté el interior de las copas",
+        "unté las copas con",
+        "Nadia nunca debió beber"
+      ],
+      "ru": [
+        "я взял цианид из библиотечной жестянки",
+        "я взял цианид из жестянки",
+        "протёр ядом изнутри хрустальные бокалы",
+        "я протёр ядом бокалы",
+        "я протёр бокалы ядом",
+        "Надия не должна была пить"
+      ],
+      "zh_CN": [
+        "从藏书室的铁罐里取了氰化物",
+        "从藏书室的铁罐里拿了氰化物",
+        "我拿了藏书室的氰化物",
+        "我取了藏书室的氰化物",
+        "把毒抹在他亡妻那几只水晶香槟杯的内壁",
+        "我把毒抹在",
+        "我把毒药抹在",
+        "我在杯子里抹了毒",
+        "我在杯子里下了毒",
+        "从没想过要让纳迪娅喝",
+        "从没想让纳迪娅喝"
       ]
     },
     "samir": {
@@ -288,6 +316,33 @@
         "j'ai enduit les coupes de cristal de sa défunte épouse avec le sel à dorer",
         "avec le sel à dorer pris chez l'orfèvre",
         "Nadia n'a jamais fait partie du plan"
+      ],
+      "es": [
+        "unté las copas de cristal de su difunta esposa con la sal de dorar",
+        "unté las copas con",
+        "la sal de dorar que le quité al orfebre",
+        "tomé la sal de dorar",
+        "Nadia nunca formó parte de esto"
+      ],
+      "ru": [
+        "протёр хрустальные бокалы его покойной жены солью для золочения",
+        "я протёр бокалы солью",
+        "я протёр бокалы ядом",
+        "я взял соль для золочения",
+        "солью для золочения — её я взял сегодня днём у ювелира",
+        "Надия была здесь ни при чём"
+      ],
+      "zh_CN": [
+        "从萨加街金匠那儿拿来的镀金盐",
+        "我拿了金匠的镀金盐",
+        "我从金匠那儿拿了镀金盐",
+        "我用镀金盐抹了",
+        "抹了他亡妻那几只水晶香槟杯",
+        "我把毒抹在",
+        "我把毒药抹在",
+        "我在杯子里抹了毒",
+        "我在杯子里下了毒",
+        "纳迪娅根本不在我的打算里"
       ]
     }
   },
