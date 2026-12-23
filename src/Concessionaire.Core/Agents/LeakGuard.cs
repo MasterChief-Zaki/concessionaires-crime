@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using Concessionaire.Core.Localization;
 
 namespace Concessionaire.Core.Agents;
 
@@ -27,13 +28,30 @@ public sealed class PhraseLeakGuard : ILeakGuard
         foreach (var secret in lockedSecrets)
         {
             var phrases = (secret.KeyPhrases ?? Array.Empty<string>()).Append(secret.Text);
-            if (phrases.Select(Normalise).Any(phrase => phrase.Length > 0 && spoken.Contains(phrase, StringComparison.Ordinal)))
+            if (phrases.Select(Needle).Any(phrase => phrase.Length > 0 && spoken.Contains(phrase, StringComparison.Ordinal)))
             {
                 return secret;
             }
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// A normalised phrase to look for: whole words, except that an end written in Chinese, which puts no spaces
+    /// between words, may touch the text around it.
+    /// </summary>
+    private static string Needle(string phrase)
+    {
+        var words = Normalise(phrase);
+        if (words.Length < 3)
+        {
+            return words;
+        }
+
+        var from = Han.Is(words[1]) ? 1 : 0;
+        var to = Han.Is(words[^2]) ? words.Length - 1 : words.Length;
+        return words[from..to];
     }
 
     /// <summary>Lower-cases, strips diacritics and collapses everything but letters and digits to single spaces.</summary>
