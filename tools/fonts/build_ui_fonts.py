@@ -42,6 +42,7 @@ import csv
 import json
 import os
 import re
+import sys
 import unicodedata
 
 from fontTools import subset
@@ -251,6 +252,11 @@ ROLES = {
     "ru": ("ru", "cyrillic", {"Typed": "pt_mono_400", "Note": "podkova_500", "Headline": "podkova_800"}),
     "zh_CN": ("zh", "han", {"Typed": "serif_sc_500", "Note": "serif_sc_600", "Headline": "serif_sc_900"}),
 }
+# Gaps that never show. Aref Ruqaa has no Arabic decimal separator; it stands only in numbers, which are set in Naskh.
+KNOWN_GAPS = {
+    ("ar_EG", "ui/fonts/ruqaa_700.tres"): {"\u066B"},
+    ("ar_EG", RUQAA): {"\u066B"},
+}
 ENDONYMS = "English (UK) العربية (مصر) Français Español Русский 中文 简体中文"
 
 
@@ -277,6 +283,7 @@ def check(directories: list[str]) -> bool:
         text = locale_text(directories, locale)
         if not text:
             print(f"{locale}: no text found")
+            passed = False
             continue
         fonts: dict[str, str] = {}
         for theme in (f"locale_{layer}", f"maze_{script}"):
@@ -303,6 +310,7 @@ def check(directories: list[str]) -> bool:
             elif name.startswith("Option"):
                 needed += ENDONYMS
             lacking = visible(needed) - {chr(c) for c in characters(os.path.join(GAME, path))}
+            lacking -= KNOWN_GAPS.get((locale, path), set())
             if lacking:
                 missing += 1
                 print(f"{locale}: {role} ({path}) lacks {''.join(sorted(lacking))}")
@@ -319,6 +327,8 @@ def main() -> None:
     parser.add_argument("--text", metavar="DIR", action="append", default=[],
                         help="more text to cover, besides game/content")
     args = parser.parse_args()
+    # A Windows console may default to a code page without Arabic or Chinese.
+    sys.stdout.reconfigure(encoding="utf-8")
     directories = [CONTENT, *(os.path.abspath(text) for text in args.text)]
     if args.check:
         raise SystemExit(0 if check(directories) else 1)
