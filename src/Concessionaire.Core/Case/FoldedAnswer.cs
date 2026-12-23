@@ -74,14 +74,15 @@ public sealed class FoldedAnswer
         return Text[(stop.Count == 0 ? 0 : stop.Max)..start];
     }
 
-    /// <summary>The text from <paramref name="end"/> to the end of the clause.</summary>
-    internal string ClauseAfter(int end)
+    /// <summary>Where the clause that holds the character before <paramref name="end"/> ends.</summary>
+    internal int ClauseEnd(int end)
     {
-        // A whole-word match takes in the space after it, which may itself close the clause.
-        var from = Text[end - 1] == ' ' ? end - 1 : end;
-        var stop = _stops.GetViewBetween(from, Text.Length);
-        return Text[from..(stop.Count == 0 ? Text.Length : stop.Min)];
+        var stop = _stops.GetViewBetween(AfterWord(end), Text.Length);
+        return stop.Count == 0 ? Text.Length : stop.Min;
     }
+
+    /// <summary>A whole-word match takes in the space after it, which may itself close the clause: step back over it.</summary>
+    internal int AfterWord(int end) => Text[end - 1] == ' ' ? end - 1 : end;
 
     private static bool ReadsAsSpanish(string text)
     {

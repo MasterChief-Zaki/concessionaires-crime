@@ -194,12 +194,12 @@ internal static partial class AnswerGuards
     [GeneratedRegex("没有(?:任何|哪|一|什么)|任何.*[都也][不没无]|不可能|无法|没法|没办法", RegexOptions.CultureInvariant)]
     private static partial Regex HanWideDenial();
 
-    [GeneratedRegex("^.*(?:而是|反而|但|却|所以|因此)", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("^.*(?:而是|反而|但|却|所以|因此|(?<!不是)因为)", RegexOptions.CultureInvariant)]
     private static partial Regex HanTurn();
 
     private const string Flatly =
         "(?:都|也|并|完全|根本|显然|明显|其实|当然)*(?<![对不没])(?:不对|不正确|不成立|不是真的|是错的|是错误的|是不对的|是不正确的|是假的|"
-        + "是?不可能的?|是?做不到的?|是?办不到的?|是?不存在的?";
+        + "是?不可能的?|是?做不到的?|是?办不到的?|是?不存在的?|是不行的|是?没有的事";
 
     /// <summary>
     /// A flat rejection straight after the claim, in its clause: "…是错的", "…的说法不对". It must end the clause, so
@@ -218,10 +218,11 @@ internal static partial class AnswerGuards
 
     // Up to two words of the same clause may stand between the claim and its denial ("выигрыш в работе здесь
     // невозможен"), but not one that starts another thought ("и", "y"). A bare "no hay" or "не будет" must also end the
-    // clause or go on to a place or time, or it may be denying something else.
+    // clause or go on to a place or time, or it may be denying something else; and "не может" counts only when the
+    // claim is its own verb ("трение исчезнуть не может").
     [GeneratedRegex(
-        "^\\w*(?: (?!(?:y|e|o|u|que|pero|porque|si|cuando|para|pues|asi) )\\w+){0,2} (?:"
-        + "no (?:hay|existen?|ocurren?|pasa)(?= ?$| (?:nunca|jamas|en|aqui|tampoco) )"
+        "\\G\\w*(?: (?!(?:y|e|o|u|que|pero|porque|si|cuando|para|pues|asi) )\\w+){0,2} (?:"
+        + "no (?:hay|existen?|ocurren?|pasa|se (?:consigue|obtiene|logra|crea))(?= ?$| (?:nunca|jamas|en|aqui|tampoco) )"
         + "|(?:es|son) (?:imposibles?|falso|mentira)\\b|no (?:es (?:posible|verdad|cierto|asi)|puede ser)\\b)",
         RegexOptions.CultureInvariant)]
     private static partial Regex SpanishRejected();
@@ -232,10 +233,12 @@ internal static partial class AnswerGuards
     private static partial Regex SpanishInPart();
 
     [GeneratedRegex(
-        "^\\w*(?: (?!(?:и|а|но|или|что|чтобы|если|когда|потому|поэтому|значит) )\\w+){0,2} (?:"
-        + "(?:не (?:становится|стало|станет|бывает|будет|получается|получится|появляется|появится|выходит|выидет|существует|происходит)|нет)"
+        "\\G(?:\\w*(?: (?!(?:и|а|но|или|что|чтобы|если|когда|потому|поэтому|значит) )\\w+){0,2} (?:"
+        + "(?:не (?:становится|стало|станет|бывает|будет|получается|получится|появляется|появится|выходит|выидет|существует|происходит"
+        + "|бер[уе]тся|созда[ею]тся|возника[ею]т)|отсутству[ею]т|нет)"
         + "(?= ?$| (?:от|при|из|в|на|за|никогда|нигде|тут|здесь) )"
-        + "|невозмож(?:ен|на|но|ны)\\b|неправда\\b|неверно\\b|не может быть\\b|рав(?:ен|на|но|ны) нулю\\b)",
+        + "|невозмож(?:ен|на|но|ны)\\b|неправда\\b|неверно\\b|не может быть\\b|рав(?:ен|на|но|ны) нулю\\b)"
+        + "|\\w*(?:(?<=т[ьи]|чь)|(?<=ться))(?: (?:совсем|полностью|целиком|никак|просто|вообще|никогда)){0,2} не мо(?:жет|гут)(?= ?$))",
         RegexOptions.CultureInvariant)]
     private static partial Regex RussianRejected();
 
@@ -284,8 +287,8 @@ internal static partial class AnswerGuards
         public bool Cover(FoldedAnswer answer, int start, int end)
         {
             // "It disappears only in part" says that it does not disappear.
-            var after = answer.ClauseAfter(end);
-            if (_rejected.IsMatch(after) || _inPart.IsMatch(answer.Text[start..end] + after))
+            var stop = answer.ClauseEnd(end);
+            if (_rejected.IsMatch(answer.Text[..stop], answer.AfterWord(end)) || _inPart.IsMatch(answer.Text[start..stop]))
             {
                 return true;
             }

@@ -479,6 +479,27 @@ public sealed class TutorialCaseTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData("ru", "simple-machines", "lever", "Лом на опоре, меньше силы, больше расстояние. Энергия из ничего не берётся.", VerdictKind.Correct)]
+    [InlineData("ru", "simple-machines", "lever", "Лом на опоре, меньше силы, больше расстояние. Энергия из ничего не создаётся.", VerdictKind.Correct)]
+    [InlineData("ru", "simple-machines", "lever", "Лом на опоре, меньше силы, больше расстояние. Сила из ничего не возникает.", VerdictKind.Correct)]
+    [InlineData("ru", "simple-machines", "lever", "Лом на опоре, меньше силы, больше расстояние. Лишняя сила ниоткуда не берётся.", VerdictKind.Correct)]
+    [InlineData("ru", "simple-machines", "lever", "Лом на опоре, меньше силы, больше расстояние, но выигрыш в работе отсутствует.", VerdictKind.Correct)]
+    [InlineData("ru", "simple-machines", "friction", "Масло уменьшает трение, силы теряются меньше, но трение исчезнуть совсем не может.", VerdictKind.Correct)]
+    [InlineData("ru", "simple-machines", "friction", "Масло уменьшает трение, но трение исчезает и мешать не может.", VerdictKind.Partial)]
+    [InlineData("ru", "simple-machines", "lever", "Лом на опоре, меньше силы, больше расстояние. Лом добавляет силы которых человек не может дать.", VerdictKind.Partial)]
+    [InlineData("ru", "simple-machines", "lever", "Лом на опоре, меньше силы, больше расстояние. Лом добавляет силы, человек так не может.", VerdictKind.Partial)]
+    [InlineData("es", "simple-machines", "lever", "Gira sobre su apoyo, menos fuerza, más distancia. El trabajo gratis no se consigue.", VerdictKind.Correct)]
+    public void Denials_after_the_claim_keep_the_verdict(
+        string locale, string caseId, string ideaId, string answer, VerdictKind expected)
+    {
+        var tutorial = TutorialContent.LoadCase(caseId, locale);
+        var judge = tutorial.JudgeContent.Slots.Single(s => s.IdeaId == ideaId);
+        var puzzle = tutorial.Case.Slots.Single(s => s.IdeaId == ideaId).Original;
+
+        Assert.Equal(expected, StaticLearningJudge.Classify(judge, puzzle, answer, locale));
+    }
+
     // Some Russian and Chinese terms are only digits ("10:50"), so it is the answer's script that lets them in.
     [Fact]
     public void Russian_and_Chinese_terms_need_their_own_script_in_the_answer()
