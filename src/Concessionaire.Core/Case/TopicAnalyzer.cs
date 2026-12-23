@@ -60,6 +60,9 @@ public sealed partial class TopicAnalyzer(IChatModel model)
         "en_GB" => "British English",
         "ar_EG" => "Egyptian Arabic",
         "fr" => "French",
+        "es" => "Spanish",
+        "ru" => "Russian",
+        "zh_CN" => "Simplified Chinese",
         _ => throw new ArgumentException($"Unknown locale '{locale}'.", nameof(locale)),
     };
 
