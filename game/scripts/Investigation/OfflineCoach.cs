@@ -192,12 +192,12 @@ public partial class OfflineCoach : CanvasLayer
         };
         if (key == Look)
         {
-            // Over the puzzle: low in the corner across from the hint bar (the left, or the right in Arabic).
-            card.AnchorLeft = card.AnchorRight = rtl ? 1f : 0f;
+            // Over the puzzle: low in the corner across from the hint bar. Godot mirrors it for Arabic.
+            card.AnchorLeft = card.AnchorRight = 0f;
             card.AnchorTop = card.AnchorBottom = 1f;
-            card.GrowHorizontal = rtl ? Control.GrowDirection.Begin : Control.GrowDirection.End;
+            card.GrowHorizontal = Control.GrowDirection.End;
             card.GrowVertical = Control.GrowDirection.Begin;
-            card.OffsetLeft = card.OffsetRight = rtl ? -24f : 24f;
+            card.OffsetLeft = card.OffsetRight = 24f;
             card.OffsetTop = card.OffsetBottom = -8f;
         }
         else
@@ -223,7 +223,11 @@ public partial class OfflineCoach : CanvasLayer
         text.CustomMinimumSize = new Vector2(width, 0);
         PanelType.Reading(text);
         body.AddChild(PanelKit.Indent(text));
-        body.AddChild(PanelKit.Spacer(key == Look ? 2 : 8));
+        if (key != Look)
+        {
+            body.AddChild(PanelKit.Spacer(8));
+        }
+
         AddChild(card);
 
         _tween?.Kill();
