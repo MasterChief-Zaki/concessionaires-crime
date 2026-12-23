@@ -23,7 +23,7 @@ This is a prototype. The game plays from the main menu to the debrief on the cur
 
 | Part | State |
 | --- | --- |
-| Main menu, options (five volume sliders), credits, three languages | Built |
+| Main menu, options (five volume sliders), credits, six languages | Built |
 | Topic and name screen, with a model check before the case starts | Built |
 | Case generation, in the background during the prologue, with a waiting card | Built |
 | Prologue as Nadia (the overheard conversations, the stumble, the discovery, the sealed house) | Built |
@@ -56,7 +56,7 @@ Not built yet:
 - Two LLM-driven suspects who talk freely, and three scripted witnesses with a shared question menu.
 - One accusation with a typed explanation, then a debrief that recaps the topic.
 - Connect with OpenRouter, or paste a key, and Campaign starts with a built-in budget model (about $0.13 a case, an estimate). Any other OpenAI-compatible endpoint, hosted or local (Ollama), works through `llm.json`. Campaign needs a model; the Tutorial does not.
-- English (`en_GB`), Egyptian Arabic (`ar_EG`, right to left, Eastern Arabic numerals) and French (`fr`), switchable in game.
+- English (`en_GB`), Egyptian Arabic (`ar_EG`, right to left, Eastern Arabic numerals), French (`fr`), Spanish (`es`), Russian (`ru`) and Simplified Chinese (`zh_CN`), switchable in game.
 - Offline Tutorial cases on "Game Development" and "Simple Machines" that need no model, no API key and no network.
 - Keyboard and mouse, or a gamepad.
 - Windows x64 and Linux x86_64 (experimental), packaged as v0.4.0.
@@ -91,7 +91,7 @@ Choose Campaign from the main menu, or Tutorial for the offline case. Walk with 
 
 ## Languages
 
-English, Egyptian Arabic and French. Change the language under Options in the main menu. The Arabic title is shown only in Egyptian Arabic. The French strapline and the Egyptian Arabic text are provisional, pending review by a translator.
+English, Egyptian Arabic, French, Spanish, Russian and Simplified Chinese. Change the language under Options in the main menu. The Arabic title is shown only in Egyptian Arabic. The French strapline, the Egyptian Arabic text and all of the Spanish, Russian and Simplified Chinese text are provisional, pending review by human translators. The packaged v0.4.0 has only the first three languages.
 
 | English | Egyptian Arabic |
 | --- | --- |

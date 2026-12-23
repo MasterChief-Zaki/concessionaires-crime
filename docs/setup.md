@@ -23,7 +23,7 @@ The key always comes from the environment variable named in `apiKeyEnv`, never f
 
 **Without a model** (no `llm.json` and no OpenRouter key, or an `llm.json` that names no model or cannot be read) the game still starts. Some of it plays offline and some needs a model:
 
-- **Works offline:** the main menu, **Options**, **Credits**, the three languages, the prologue and the whole **Tutorial** (the offline "Game Development" and "Simple Machines" cases, with their prepared evaluators and scripted suspects). The Tutorial needs no model, no key and no network.
+- **Works offline:** the main menu, **Options**, **Credits**, the six languages, the prologue and the whole **Tutorial** (the offline "Game Development" and "Simple Machines" cases, with their prepared evaluators and scripted suspects). The Tutorial needs no model, no key and no network.
 - **Needs a model:** **Campaign**. Generating the case from your topic, free talk with Gamal and Samir, and the evaluator that judges your answers and your accusation all use it. The topic screen checks the model before the case starts. If the check fails, it shows an error and suggests trying again.
 
 ## Playing on Linux (experimental)
@@ -287,7 +287,7 @@ Arguments after `--` are passed to the game. They are for developers and are rea
 | Flag | Effect |
 | --- | --- |
 | `--shot=PATH` | Save one screenshot of the starting scene to PATH, then quit. Settings apply for that run only. |
-| `--locale=ar_EG` | Language for the run (`en_GB`, `ar_EG` or `fr`). |
+| `--locale=ar_EG` | Language for the run (`en_GB`, `ar_EG`, `fr`, `es`, `ru` or `zh_CN`). |
 | `--size=1920x1080` | Window size for the capture. |
 | `--panel=options` | Open a menu panel (`options` or `credits`) before capturing. |
 | `--stage=2` | Show the interface as it looks in a later act (1 to 3). |
