@@ -1,0 +1,25 @@
+[gd_resource type="Theme" load_steps=5 format=3]
+
+[ext_resource type="FontVariation" path="res://ui/fonts/sans_sc_700.tres" id="1_sans_sc_700"]
+[ext_resource type="FontVariation" path="res://ui/fonts/sans_sc_800.tres" id="2_sans_sc_800"]
+[ext_resource type="FontVariation" path="res://ui/fonts/sans_sc_600.tres" id="3_sans_sc_600"]
+[ext_resource type="FontVariation" path="res://ui/fonts/archivo_800.tres" id="4_archivo_800"]
+
+[resource]
+resource_name = "Act III Chinese: Noto Serif SC is gone; Noto Sans SC only; the title in Archivo"
+Button/constants/ascent_adjust = 0
+Button/constants/descent_adjust = 0
+Button/fonts/font = ExtResource("1_sans_sc_700")
+MenuItem/constants/ascent_adjust = 0
+MenuItem/constants/descent_adjust = 0
+MenuItem/fonts/font = ExtResource("1_sans_sc_700")
+PanelButton/constants/ascent_adjust = 0
+PanelButton/constants/descent_adjust = 0
+PanelButton/fonts/font = ExtResource("1_sans_sc_700")
+PanelHeader/constants/ascent_adjust = 0
+PanelHeader/constants/descent_adjust = 0
+PanelHeader/fonts/font = ExtResource("2_sans_sc_800")
+SectionLabel/fonts/font = ExtResource("1_sans_sc_700")
+Tag/fonts/font = ExtResource("3_sans_sc_600")
+TitleLarge/fonts/font = ExtResource("4_archivo_800")
+TitleSmall/fonts/font = ExtResource("4_archivo_800")

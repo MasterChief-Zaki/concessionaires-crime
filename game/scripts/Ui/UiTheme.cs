@@ -11,8 +11,8 @@ namespace Concessionaire.Game.Ui;
 /// <item><c>ui/theme.tres</c>: type variations and structure.</item>
 /// <item><c>ui/textures/brush_set.tres</c>: every brush and card texture.</item>
 /// <item><c>ui/themes/stage_act{1,2,3}.tres</c>: colours, styles and motion timings per act.</item>
-/// <item><c>ui/themes/locale_{en,fr,ar}.tres</c>: fonts, sizes and line metrics per language.</item>
-/// <item><c>ui/themes/maze_{latin,arabic}.tres</c>: Act III only, drops Besley and Ruq'ah.</item>
+/// <item><c>ui/themes/locale_{en,fr,ar,ru,zh}.tres</c>: fonts, sizes and line metrics per language (Spanish uses English's).</item>
+/// <item><c>ui/themes/maze_{latin,arabic,cyrillic,han}.tres</c>: Act III only, drops the painted faces.</item>
 /// <item><c>ui/themes/compact_{latin,arabic}.tres</c>: windows 800 px tall or less.</item>
 /// </list>
 /// Later layers override earlier ones. Anything that reads the theme should listen to
@@ -45,12 +45,23 @@ public static class UiTheme
 
     public static Theme Shared => ThemeDB.GetProjectTheme();
 
+    /// <summary>The writing system of the current language.</summary>
+    public static UiScript Script => ScriptOf(Locale);
+
     public static bool IsArabic => UsesArabicScript(Locale);
 
-    public static bool UsesArabicScript(Locale locale)
+    public static bool UsesArabicScript(Locale locale) => ScriptOf(locale) == UiScript.Arabic;
+
+    public static UiScript ScriptOf(Locale locale)
     {
         ArgumentNullException.ThrowIfNull(locale);
-        return locale.Code.StartsWith("ar", StringComparison.Ordinal);
+        return LocaleLayer(locale) switch
+        {
+            "ar" => UiScript.Arabic,
+            "ru" => UiScript.Cyrillic,
+            "zh" => UiScript.Han,
+            _ => UiScript.Latin,
+        };
     }
 
     public static void Apply(Locale locale)
@@ -119,8 +130,7 @@ public static class UiTheme
     {
         var shared = Shared;
         _pristine ??= (Theme)shared.Duplicate();
-        var arabic = UsesArabicScript(Locale);
-        var script = arabic ? "arabic" : "latin";
+        var script = Script;
 
         var theme = (Theme)_pristine.Duplicate();
         theme.MergeWith(Layer(BrushSetPath));
@@ -128,12 +138,12 @@ public static class UiTheme
         theme.MergeWith(Layer($"res://ui/themes/locale_{LocaleLayer(Locale)}.tres"));
         if (Stage == UiStage.Act3)
         {
-            theme.MergeWith(Layer($"res://ui/themes/maze_{script}.tres"));
+            theme.MergeWith(Layer($"res://ui/themes/maze_{MazeLayer(script)}.tres"));
         }
 
         if (Compact)
         {
-            theme.MergeWith(Layer($"res://ui/themes/compact_{script}.tres"));
+            theme.MergeWith(Layer($"res://ui/themes/compact_{(script == UiScript.Arabic ? "arabic" : "latin")}.tres"));
         }
 
         AddDerivedItems(theme);
@@ -147,8 +157,18 @@ public static class UiTheme
         var code = locale.Code;
         return code.StartsWith("ar", StringComparison.Ordinal) ? "ar"
             : code.StartsWith("fr", StringComparison.Ordinal) ? "fr"
+            : code.StartsWith("ru", StringComparison.Ordinal) ? "ru"
+            : code.StartsWith("zh", StringComparison.Ordinal) ? "zh"
             : "en";
     }
+
+    private static string MazeLayer(UiScript script) => script switch
+    {
+        UiScript.Arabic => "arabic",
+        UiScript.Cyrillic => "cyrillic",
+        UiScript.Han => "han",
+        _ => "latin",
+    };
 
     private static Theme Layer(string path)
     {
