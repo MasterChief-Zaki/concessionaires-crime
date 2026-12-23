@@ -182,11 +182,18 @@ def set_line_box(font: TTFont, asc: int, desc: int) -> None:
     os2.fsSelection |= 1 << 7  # USE_TYPO_METRICS
 
 
+# The family, unique ID, full, PostScript, typographic family, compatible full and variations PostScript
+# names. The copyright, trademark and licence entries stay as upstream wrote them: the OFL requires it.
+NAMING_IDS = {1, 3, 4, 6, 16, 18, 25}
+
+
 def rename(font: TTFont, family: str, change: str) -> None:
     old_family = font["name"].getDebugName(16) or font["name"].getDebugName(1)
     old_ps = (font["name"].getDebugName(25) or font["name"].getDebugName(6) or "").split("-")[0]
     new_ps = family.replace(" ", "")
     for record in font["name"].names:
+        if record.nameID not in NAMING_IDS:
+            continue
         text = record.toUnicode()
         text = text.replace(old_family, family).replace(old_ps, new_ps)
         record.string = text
