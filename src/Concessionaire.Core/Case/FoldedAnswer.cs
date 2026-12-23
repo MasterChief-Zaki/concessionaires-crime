@@ -18,16 +18,22 @@ namespace Concessionaire.Core.Case;
 /// </summary>
 public sealed class FoldedAnswer
 {
-    /// <summary>Common words that Spanish does not have, and common Spanish words that English and French do not.</summary>
+    /// <summary>Common English and French words that Spanish does not have ("la", "un", "que" and "son" are left out).</summary>
     private static readonly HashSet<string> NotSpanish = new(StringComparer.Ordinal)
     {
-        "the", "of", "and", "is", "it", "they", "with", "because", "was",
-        "et", "est", "qui", "dans", "pour", "avec", "il", "ils", "elle", "du", "au", "des", "sont",
+        "the", "of", "and", "is", "it", "they", "with", "because", "was", "to", "in", "that", "this", "you", "for", "not",
+        "less", "more", "but", "he", "his", "its", "on", "are", "have", "has",
+        "an", "one", "or", "be", "can", "too", "so", "if", "every", "there", "what", "how", "by", "from",
+        "et", "est", "qui", "dans", "pour", "avec", "il", "ils", "elle", "du", "au", "des", "sont", "une", "ce", "cette",
+        "plus", "moins", "mais", "sur", "par", "ne", "pas", "leur", "l", "d", "qu",
+        "aux", "cela", "nous", "vous", "sans", "comme", "tout", "je", "deux", "chaque", "ces", "quand",
     };
 
+    /// <summary>Common Spanish words, folded, that English and French hardly use.</summary>
     private static readonly HashSet<string> OnlySpanish = new(StringComparer.Ordinal)
     {
-        "el", "los", "las", "del", "una", "por", "para", "con", "es", "al",
+        "el", "los", "las", "del", "una", "por", "para", "con", "es", "al", "y", "mas", "su", "sus", "lo", "hay", "como",
+        "pero", "cuando", "muy", "menos", "donde", "porque", "esta", "este", "cada", "asi", "todo", "igual", "poco",
     };
 
     private readonly SortedSet<int> _stops;
@@ -84,9 +90,10 @@ public sealed class FoldedAnswer
     /// <summary>A whole-word match takes in the space after it, which may itself close the clause: step back over it.</summary>
     internal int AfterWord(int end) => Text[end - 1] == ' ' ? end - 1 : end;
 
+    /// <summary>Weighs the two languages' common words, so that one borrowed word does not decide; a tie is Spanish.</summary>
     private static bool ReadsAsSpanish(string text)
     {
         var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        return !words.Any(NotSpanish.Contains) || words.Any(OnlySpanish.Contains);
+        return words.Count(OnlySpanish.Contains) >= words.Count(NotSpanish.Contains);
     }
 }

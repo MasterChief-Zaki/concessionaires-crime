@@ -78,7 +78,7 @@
             "en_GB": ["same distance", "equal distance", "move the same", "moves the same", "as far as the load", "as far as the corner"],
             "ar_EG": ["نفس المسافه", "المسافه نفسها", "قد بعض"],
             "fr": ["même distance", "distance égale", "autant que la charge"],
-            "es": ["misma distancia", "igual distancia", "distancia igual", "recorren lo mismo", "se mueven lo mismo", "se mueven igual", "lo mismo que la carga", "lo mismo que la esquina", "tanto como la carga", "tanto como la esquina"],
+            "es": ["misma distancia", "igual distancia", "una distancia igual", "distancias iguales", "distancia es igual", "recorren lo mismo", "se mueven lo mismo", "se mueven igual", "lo mismo que la carga", "lo mismo que la esquina", "tanto como la carga", "tanto como la esquina"],
             "ru": ["одинаковое расстояние", "одинаковые расстояния", "то же расстояние", "то же самое расстояние", "равное расстояние", "равные расстояния", "одинаковый путь", "двигаются одинаково", "движутся одинаково", "на столько же на сколько", "на столько же сколько"],
             "zh_CN": ["两端移动的距离一样", "两端移动的距离相同", "两端移动的距离相等", "两头移动的距离一样", "两头移动的距离相同", "两端走的距离一样", "两头走的距离一样", "两端移动距离相同", "两头移动距离一样", "移动得一样远", "移动一样远", "走得一样远", "移动得一样多"]
           }

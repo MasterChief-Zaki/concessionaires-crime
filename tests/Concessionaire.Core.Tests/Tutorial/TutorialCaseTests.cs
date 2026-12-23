@@ -489,8 +489,13 @@ public sealed class TutorialCaseTests : IDisposable
     [InlineData("ru", "simple-machines", "friction", "Масло уменьшает трение, но трение исчезает и мешать не может.", VerdictKind.Partial)]
     [InlineData("ru", "simple-machines", "lever", "Лом на опоре, меньше силы, больше расстояние. Лом добавляет силы которых человек не может дать.", VerdictKind.Partial)]
     [InlineData("ru", "simple-machines", "lever", "Лом на опоре, меньше силы, больше расстояние. Лом добавляет силы, человек так не может.", VerdictKind.Partial)]
+    [InlineData("es", "simple-machines", "lever", "La palanca gira sobre su apoyo: menos fuerza y más distancia, como dice the lever law.", VerdictKind.Correct)]
+    [InlineData("es", "simple-machines", "lever", "Gira sobre su apoyo, menos fuerza, más distancia, igual que dans le livre.", VerdictKind.Correct)]
     [InlineData("es", "simple-machines", "lever", "Gira sobre su apoyo, menos fuerza, más distancia. El trabajo gratis no se consigue.", VerdictKind.Correct)]
-    public void Denials_after_the_claim_keep_the_verdict(
+    [InlineData("es", "simple-machines", "lever", "The bar turns on its pivot: less force, but a longer distance.", VerdictKind.Correct)]
+    [InlineData("es", "simple-machines", "lever", "La barre pivote : moins de force, mais plus de distance.", VerdictKind.Correct)]
+    [InlineData("es", "game-development", "playtesting", "Hay que observar jugadores reales, corregir y repetir, of course.", VerdictKind.Correct)]
+    public void Denials_after_the_claim_and_borrowed_words_keep_the_verdict(
         string locale, string caseId, string ideaId, string answer, VerdictKind expected)
     {
         var tutorial = TutorialContent.LoadCase(caseId, locale);
