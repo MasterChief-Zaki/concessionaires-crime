@@ -14,7 +14,7 @@ public static class PrologueLineLimit
 
     public const int MaxSentences = 2;
 
-    private static readonly char[] Ends = ['.', '!', '?', '؟', '…'];
+    private static readonly char[] Ends = ['.', '!', '?', '؟', '…', '。', '！', '？'];
 
     /// <summary>Null when the line fits, else a rejection that tells the agent what to change.</summary>
     public static MessageRejection? Check(string text)
@@ -33,7 +33,7 @@ public static class PrologueLineLimit
             $"yours had {sentences} sentences and {trimmed.Length} characters.");
     }
 
-    /// <summary>Counts sentences: runs of text closed by . ! ? ؟ or …, a final unclosed run counting as one.</summary>
+    /// <summary>Counts sentences: runs of text closed by . ! ? ؟ … or the full-width 。！？, a final unclosed run counting as one.</summary>
     public static int Sentences(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
