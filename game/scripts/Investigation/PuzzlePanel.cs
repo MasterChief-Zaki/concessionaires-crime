@@ -384,12 +384,11 @@ public partial class PuzzlePanel : Control
 
     private void ApplyTyped()
     {
-        var arabic = UiTheme.IsArabic;
         for (var i = 0; i < _typed.Count; i++)
         {
             if (IsInstanceValid(_typed[i]))
             {
-                PanelType.Typed(_typed[i], arabic, i == 0 ? _typedSize : _typedSize - 1);
+                PanelType.Typed(_typed[i], i == 0 ? _typedSize : _typedSize - 1);
             }
         }
     }
@@ -532,11 +531,11 @@ public partial class PuzzlePanel : Control
         _typed.Add(_documentText);
         _typedSize = MaxTypedSize;
         _answerHeight = MaxAnswerHeight;
-        PanelType.Typed(_documentText, arabic, _typedSize);
+        PanelType.Typed(_documentText, _typedSize);
         _documentText.AddThemeColorOverride("font_color", UiTheme.Palette("ink"));
         _documentText.AddThemeConstantOverride("line_spacing", arabic ? 2 : 7);
         _documentText.Text = puzzle.PropText;
-        FillItems(puzzle.Items, arabic);
+        FillItems(puzzle.Items);
 
         _question.Text = puzzle.Question;
         StyleAnswer(arabic);
@@ -567,7 +566,7 @@ public partial class PuzzlePanel : Control
     /// The prop's items under a rule: lettered, to be put in order (Sequence); or the first half
     /// numbered and the second half lettered, to be paired (Match).
     /// </summary>
-    private void FillItems(IReadOnlyList<string> items, bool arabic)
+    private void FillItems(IReadOnlyList<string> items)
     {
         foreach (var child in _items.GetChildren())
         {
@@ -592,13 +591,13 @@ public partial class PuzzlePanel : Control
             var columns = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
             columns.AddThemeConstantOverride("separation", 28);
             _items.AddChild(columns);
-            columns.AddChild(ItemColumn(items.Take(half).ToList(), Number, arabic));
-            columns.AddChild(ItemColumn(items.Skip(half).ToList(), Letter, arabic));
+            columns.AddChild(ItemColumn(items.Take(half).ToList(), Number));
+            columns.AddChild(ItemColumn(items.Skip(half).ToList(), Letter));
             return;
         }
 
         _items.AddChild(Caption(_type == PuzzleType.Sequence ? "ui.puzzle.items_sequence" : "ui.puzzle.items"));
-        _items.AddChild(ItemColumn(items, Letter, arabic));
+        _items.AddChild(ItemColumn(items, Letter));
     }
 
     private static Label Caption(string key) => new()
@@ -608,7 +607,7 @@ public partial class PuzzlePanel : Control
         MouseFilter = MouseFilterEnum.Ignore,
     };
 
-    private VBoxContainer ItemColumn(IReadOnlyList<string> items, Func<int, string> mark, bool arabic)
+    private VBoxContainer ItemColumn(IReadOnlyList<string> items, Func<int, string> mark)
     {
         var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         column.AddThemeConstantOverride("separation", 10);
@@ -627,7 +626,7 @@ public partial class PuzzlePanel : Control
             };
             row.AddChild(markLabel);
             var text = Text(items[i]);
-            PanelType.Typed(text, arabic, _typedSize - 1);
+            PanelType.Typed(text, _typedSize - 1);
             _typed.Add(text);
             text.AddThemeColorOverride("font_color", UiTheme.Palette("ink"));
             row.AddChild(text);
@@ -803,7 +802,7 @@ public partial class PuzzlePanel : Control
         if (!string.IsNullOrWhiteSpace(verdict.Hint))
         {
             _status.AddChild(Spacer(4));
-            _status.AddChild(new HintNote(verdict.Hint, UiTheme.IsArabic) { Name = "Hint" });
+            _status.AddChild(new HintNote(verdict.Hint) { Name = "Hint" });
         }
     }
 
@@ -822,7 +821,7 @@ public partial class PuzzlePanel : Control
         var evidence = _session.Evidence.FirstOrDefault(e => e.SlotId == _slotId)?.Text ?? string.Empty;
         var text = Text(evidence);
         text.Name = "Evidence";
-        PanelType.Typed(text, UiTheme.IsArabic, 23);
+        PanelType.Typed(text, 23);
         text.AddThemeColorOverride("font_color", UiTheme.Palette("ink"));
         _status.AddChild(text);
         Callable.From(() => _putDown.GrabFocus()).CallDeferred();
@@ -854,16 +853,14 @@ public partial class PuzzlePanel : Control
     private sealed partial class HintNote : PanelContainer
     {
         private readonly string _hint;
-        private readonly bool _arabic;
 
-        public HintNote(string hint, bool arabic)
+        public HintNote(string hint)
         {
             _hint = hint;
-            _arabic = arabic;
         }
 
         public HintNote()
-            : this(string.Empty, false)
+            : this(string.Empty)
         {
         }
 
@@ -903,7 +900,7 @@ public partial class PuzzlePanel : Control
                 TextDirection = TextDirection.Auto,
                 MouseFilter = MouseFilterEnum.Ignore,
             };
-            PanelType.Note(text, _arabic);
+            PanelType.Note(text);
             text.AddThemeColorOverride("font_color", UiTheme.Palette("ink") with { A = 0.92f });
             AddChild(text);
             Resized += () =>

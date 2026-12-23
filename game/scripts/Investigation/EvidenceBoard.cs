@@ -444,7 +444,7 @@ public partial class EvidenceBoard : Control
                 SizeFlagsHorizontal = SizeFlags.ExpandFill,
                 MouseFilter = MouseFilterEnum.Ignore,
             };
-            PanelType.Typed(text, arabic, 18);
+            PanelType.Typed(text, 18);
             text.AddThemeConstantOverride("line_spacing", arabic ? 0 : 3);
             text.AddThemeColorOverride("font_color", _card.Cleared ? ink with { A = 0.6f } : ink);
             column.AddChild(text);

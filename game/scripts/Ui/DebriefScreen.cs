@@ -42,10 +42,13 @@ public partial class DebriefScreen : Control
 
     private const string HeadlineLatin = "res://ui/fonts/besley_900_title.tres";
     private const string HeadlineArabic = "res://ui/fonts/ruqaa_700.tres";
+    private const string HeadlineCyrillic = "res://ui/fonts/podkova_800.tres";
+    private const string HeadlineHan = "res://ui/fonts/serif_sc_900.tres";
 
-    /// <summary>The headline's size, in Latin pixels; Ruq'ah sits smaller on its body, so Arabic is set a step larger.</summary>
+    /// <summary>The headline's size, in Latin pixels; Ruq'ah and Podkova sit smaller on their bodies, so they are set a step larger.</summary>
     private const int HeadlineSize = 118;
     private const float ArabicHeadlineScale = 1.22f;
+    private const float CyrillicHeadlineScale = 1.08f;
 
     private const float Side = 116f;
     private const float FadeHeight = 56f;
@@ -171,7 +174,14 @@ public partial class DebriefScreen : Control
         page.AddChild(new BrushTag("ui.debrief.tag", "PanelHeader") { Name = "Tag", SizeFlagsHorizontal = SizeFlags.ShrinkBegin });
         page.AddChild(PanelKit.Spacer(arabic ? 2 : 10));
 
-        var size = arabic ? Mathf.RoundToInt(HeadlineSize * ArabicHeadlineScale) : HeadlineSize;
+        var (fontPath, scale) = UiTheme.Script switch
+        {
+            UiScript.Arabic => (HeadlineArabic, ArabicHeadlineScale),
+            UiScript.Cyrillic => (HeadlineCyrillic, CyrillicHeadlineScale),
+            UiScript.Han => (HeadlineHan, 1f),
+            _ => (HeadlineLatin, 1f),
+        };
+        var size = Mathf.RoundToInt(HeadlineSize * scale);
         var headline = new Label
         {
             Name = "Headline",
@@ -179,7 +189,7 @@ public partial class DebriefScreen : Control
             SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
             MouseFilter = MouseFilterEnum.Ignore,
         };
-        var font = GD.Load<Font>(arabic ? HeadlineArabic : HeadlineLatin);
+        var font = GD.Load<Font>(fontPath);
         if (arabic)
         {
             // Ruq'ah's tall ascent and deep descent would push the line apart: trim the box to the letters.
@@ -307,7 +317,7 @@ public partial class DebriefScreen : Control
             column.AddChild(PanelKit.Spacer(2));
             var text = PanelKit.Text(piece.Text);
             text.Name = "Piece_" + piece.EvidenceId;
-            PanelType.Typed(text, arabic, 19);
+            PanelType.Typed(text, 19);
             text.AddThemeConstantOverride("line_spacing", arabic ? 0 : 3);
             text.AddThemeColorOverride("font_color", found ? ink : ink with { A = 0.72f });
             column.AddChild(text);
