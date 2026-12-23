@@ -26,6 +26,9 @@ public sealed class StaticLearningJudgeTests
     [InlineData("إجابة أولى آخر", " اجابه اولي اخر ")]
     [InlineData("٣ مرات", " 3 مرات ")]
     [InlineData("l'état—final", " l etat final ")]
+    [InlineData("¿Ningún señor?", " ningun senor ")]
+    [InlineData("Чужой ёж", " чужои еж ")]
+    [InlineData("他说：“省力”，不省功。３米", " 他说省力 不省功 3米 ")]
     public void Normalise_folds_case_accents_and_arabic_variants(string text, string expected) =>
         Assert.Equal(expected, AnswerText.Normalise(text));
 
@@ -50,6 +53,87 @@ public sealed class StaticLearningJudgeTests
     {
         Assert.True(AnswerText.Contains(AnswerText.Normalise(text), term));
         Assert.Equal(expected, AnswerText.Asserts(AnswerText.Normalise(text), term));
+    }
+
+    [Theory]
+    // Spanish: the denials and reports, and the ordinary words that hold them.
+    [InlineData("es", "Ninguna máquina crea energía", "crea energía", false)]
+    [InlineData("es", "Nada ni nadie crea energía", "crea energía", false)]
+    [InlineData("es", "En vez de menos trabajo, hay más distancia", "menos trabajo", false)]
+    [InlineData("es", "Cada vez que tira, crea energía", "crea energía", true)]
+    [InlineData("es", "En primer lugar, crea energía", "crea energía", true)]
+    [InlineData("es", "Gira sin que la máquina crea energía", "crea energía", false)]
+    [InlineData("es", "Sin motor crea energía", "crea energía", true)]
+    [InlineData("es", "De la nada crea energía", "crea energía", true)]
+    [InlineData("es", "Es decir, crea energía", "crea energía", true)]
+    [InlineData("es", "Es falso que la polea crea energía", "crea energía", false)]
+    [InlineData("es", "No sube sola, sino que crea energía", "crea energía", true)]
+    [InlineData("es", "Dice que va bien, pero la máquina crea energía", "crea energía", true)]
+    [InlineData("es", "El doctor se equivoca, la grasa añade fuerza", "añade fuerza", true)]
+    [InlineData("es", "Según el doctor, nada puede reducir el rozamiento, pero el aceite lo baja", "nada puede reducir el rozamiento", false)]
+    [InlineData("es", "El chico se equivoca al decir que la rampa más empinada es más fácil", "empinada es más fácil", false)]
+    [InlineData("es", "La polea pide menos trabajo", "menos trabajo", true)]
+    [InlineData("es", "El inventor asegura que su maravillosa máquina crea energía", "crea energía", false)]
+    // Russian, with й and ё typed either way.
+    [InlineData("ru", "Никакой механизм не создаёт энергию", "создает энергию", false)]
+    [InlineData("ru", "Изобретатель уверяет, что эта новая большая машина создаёт энергию", "создаёт энергию", false)]
+    [InlineData("ru", "Мальчик считал, будто машина создаёт энергию", "создаёт энергию", false)]
+    [InlineData("ru", "По словам доктора, смазка добавляет силы", "добавляет силы", false)]
+    [InlineData("ru", "Не экономит, а создаёт энергию", "создаёт энергию", true)]
+    [InlineData("ru", "Проще говоря, машина создаёт энергию", "создаёт энергию", true)]
+    [InlineData("ru", "Доктор ошибается: смазка добавляет силы", "добавляет силы", true)]
+    [InlineData("ru", "Машина создает энергию", "создаёт энергию", true)]
+    [InlineData("ru", "Нельзя сказать, что смазка добавляет силы", "добавляет силы", false)]
+    [InlineData("ru", "Дети решили, что лом добавляет силы, но это не так", "добавляет силы", false)]
+    [InlineData("ru", "Инженер решил задачу: лом добавляет силы", "добавляет силы", true)]
+    [InlineData("ru", "Мол, лом добавляет силы", "добавляет силы", false)]
+    [InlineData("ru", "Доктор хвастается, но смазка добавляет силы", "добавляет силы", true)]
+    [InlineData("ru", "Подъёмник требует меньше работы", "меньше работы", true)]
+    // Chinese: denials.
+    [InlineData("zh_CN", "机器不能创造能量", "创造能量", false)]
+    [InlineData("zh_CN", "没有任何一台这样的机器能创造能量", "能创造能量", false)]
+    [InlineData("zh_CN", "机器不错，能创造能量", "能创造能量", true)]
+    [InlineData("zh_CN", "机器不断创造能量", "创造能量", true)]
+    [InlineData("zh_CN", "机器非常能创造能量", "能创造能量", true)]
+    [InlineData("zh_CN", "机器不省力，而是能创造能量", "能创造能量", true)]
+    [InlineData("zh_CN", "机器不用燃料就能创造能量", "能创造能量", true)]
+    [InlineData("zh_CN", "机器不会坏，它能创造能量", "能创造能量", true)]
+    // Chinese: reports by any speaker, and 说 inside other words.
+    [InlineData("zh_CN", "发明者说机器能创造能量", "能创造能量", false)]
+    [InlineData("zh_CN", "博士说：“机器能创造能量”", "能创造能量", false)]
+    [InlineData("zh_CN", "司机说，机器能创造能量", "能创造能量", false)]
+    [InlineData("zh_CN", "小伙子说陡坡更轻松，他错了", "陡坡更轻松", false)]
+    [InlineData("zh_CN", "小水手说一个滑轮能减少一半，不对", "一个滑轮能减少一半", false)]
+    [InlineData("zh_CN", "这说明机器能创造能量", "能创造能量", true)]
+    [InlineData("zh_CN", "小说里机器能创造能量", "能创造能量", true)]
+    [InlineData("zh_CN", "也就是说机器能创造能量", "能创造能量", true)]
+    [InlineData("zh_CN", "我认为机器能创造能量", "能创造能量", true)]
+    [InlineData("zh_CN", "博士坚持没有什么能减少摩擦，可是油可以", "没有什么能减少摩擦", false)]
+    [InlineData("zh_CN", "想要省功就用滑轮", "省功", true)]
+    [InlineData("zh_CN", "机器可以为我们创造能量", "创造能量", true)]
+    // Chinese: a flat rejection right after the claim.
+    [InlineData("zh_CN", "陡坡更轻松是错的", "陡坡更轻松", false)]
+    [InlineData("zh_CN", "陡坡更轻松的说法不对", "陡坡更轻松", false)]
+    [InlineData("zh_CN", "陡坡更轻松，这话不对。", "陡坡更轻松", false)]
+    [InlineData("zh_CN", "陡坡更轻松，不对吗", "陡坡更轻松", true)]
+    [InlineData("zh_CN", "陡坡更轻松对不对", "陡坡更轻松", true)]
+    [InlineData("zh_CN", "陡坡更轻松，博士错了", "陡坡更轻松", true)]
+    [InlineData("zh_CN", "陡坡更轻松，缓坡更轻松是错的", "陡坡更轻松", true)]
+    public void Asserts_knows_each_languages_denials_and_reports(string locale, string text, string term, bool expected)
+    {
+        Assert.True(AnswerText.Contains(AnswerText.Normalise(text), term));
+        Assert.Equal(expected, AnswerText.Asserts(AnswerText.Normalise(text), term, locale));
+    }
+
+    [Theory]
+    [InlineData("en_GB", "A sin wheel makes free work", "free work")]
+    [InlineData("en_GB", "The dice show it is recorded", "recorded")]
+    [InlineData("fr", "Il insiste, c'est leur faute", "leur faute")]
+    [InlineData("fr", "Ni plus ni moins, c'est leur faute", "leur faute")]
+    public void The_new_languages_guards_leave_English_and_French_terms_alone(string locale, string text, string term)
+    {
+        Assert.True(AnswerText.Asserts(AnswerText.Normalise(text), term, locale));
+        Assert.True(AnswerText.Asserts(AnswerText.Normalise(text), term));
     }
 
     [Fact]

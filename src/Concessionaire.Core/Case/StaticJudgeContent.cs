@@ -23,7 +23,7 @@ public sealed record ConceptGroup(string Id, IReadOnlyDictionary<string, IReadOn
 
     /// <summary>Whether the answer asserts a term, rather than denying it or citing it as a claim (<see cref="AnswerText.Asserts"/>).</summary>
     public bool IsAssertedBy(string normalisedAnswer) =>
-        Terms.Values.Any(terms => terms.Any(term => AnswerText.Asserts(normalisedAnswer, term)));
+        Terms.Any(terms => terms.Value.Any(term => AnswerText.Asserts(normalisedAnswer, term, terms.Key)));
 }
 
 /// <summary>Feedback for each verdict kind, each a map from locale code to text.</summary>
