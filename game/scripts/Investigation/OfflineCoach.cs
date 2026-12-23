@@ -179,6 +179,8 @@ public partial class OfflineCoach : CanvasLayer
         Shown.Add(key);
         GD.Print($"[coach] {key}");
         var rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
+        // The puzzle's card is wide, so its text stays on two lines and clear of the document above it.
+        var width = key == Look ? 780 : 600;
         var card = _card = new PanelContainer
         {
             Name = "CoachCard",
@@ -186,7 +188,7 @@ public partial class OfflineCoach : CanvasLayer
             MouseFilter = Control.MouseFilterEnum.Ignore,
             FocusMode = Control.FocusModeEnum.None,
             LayoutDirection = rtl ? Control.LayoutDirectionEnum.Rtl : Control.LayoutDirectionEnum.Ltr,
-            CustomMinimumSize = new Vector2(640, 0),
+            CustomMinimumSize = new Vector2(width + 40, 0),
         };
         if (key == Look)
         {
@@ -218,7 +220,7 @@ public partial class OfflineCoach : CanvasLayer
         }
 
         var text = PanelKit.Text(key, translate: true);
-        text.CustomMinimumSize = new Vector2(600, 0);
+        text.CustomMinimumSize = new Vector2(width, 0);
         PanelType.Reading(text);
         body.AddChild(PanelKit.Indent(text));
         body.AddChild(PanelKit.Spacer(key == Look ? 2 : 8));
