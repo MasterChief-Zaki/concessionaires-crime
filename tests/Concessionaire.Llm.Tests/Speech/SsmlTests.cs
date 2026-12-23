@@ -54,6 +54,14 @@ public class SsmlTests
         Assert.Equal("calm", root.Descendants().Single(e => e.Name.LocalName == "express-as").Attribute("style")!.Value);
     }
 
+    [Theory]
+    [InlineData("en_GB", "en-GB")]
+    [InlineData("fr", "fr-FR")]
+    [InlineData("es", "es-ES")]
+    [InlineData("ru", "ru-RU")]
+    [InlineData("zh_CN", "zh-CN")]
+    public void Lang_is_a_full_tag(string locale, string expected) => Assert.Equal(expected, Ssml.Lang(locale));
+
     [Fact]
     public void Arabic_text_survives_round_trip()
     {

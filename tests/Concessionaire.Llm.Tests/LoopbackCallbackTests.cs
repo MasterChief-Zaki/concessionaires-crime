@@ -41,6 +41,9 @@ public class LoopbackCallbackTests
         Assert.Contains("You can return to the game.", response, StringComparison.Ordinal);
         Assert.Contains("يمكنك الرجوع للعبة دلوقتي.", response, StringComparison.Ordinal);
         Assert.Contains("Vous pouvez revenir au jeu.", response, StringComparison.Ordinal);
+        Assert.Contains("Ya puede volver al juego.", response, StringComparison.Ordinal);
+        Assert.Contains("Можете вернуться в игру.", response, StringComparison.Ordinal);
+        Assert.Contains("现在可以返回游戏了。", response, StringComparison.Ordinal);
         Assert.DoesNotContain("abc", response.Split("\r\n\r\n", 2)[1], StringComparison.Ordinal);
     }
 
