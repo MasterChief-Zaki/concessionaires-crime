@@ -595,9 +595,9 @@
           "required": false,
           "evidence": ["gamal-5", "tura_report"],
           "terms": {
-            "en_GB": ["tura", "father", "hassan", "quarry", "widow", "twenty pounds", "revenge"],
+            "en_GB": ["=tura", "father", "hassan", "quarry", "widow", "twenty pounds", "revenge"],
             "ar_EG": ["طره", "ابوه", "=حسن", "محجر", "المحجر", "ارمله", "انتقام", "=تار", "=tora", "=abooh"],
-            "fr": ["tura", "père", "hassan", "carrière", "veuve", "vengeance"]
+            "fr": ["=tura", "père", "hassan", "carrière", "veuve", "vengeance"]
           }
         },
         {

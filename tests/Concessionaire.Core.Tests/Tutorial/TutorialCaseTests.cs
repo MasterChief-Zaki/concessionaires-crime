@@ -437,6 +437,26 @@ public sealed class TutorialCaseTests : IDisposable
         Assert.True(accusation.Debrief!.Solved);
     }
 
+    // Tura counts only as a word of its own: Spanish "escritura" and "lectura" end in it.
+    [Theory]
+    [InlineData("en_GB", "It all goes back to Tura, and the cyanide came from the library tin.", true)]
+    [InlineData("fr", "Tout remonte à Tura, et le cyanure vient de la boîte de la bibliothèque.", true)]
+    [InlineData("ar_EG", "الحكاية كلها من طرة، والسيانيد من علبة المكتبة.", true)]
+    [InlineData("en_GB", "The cyanide came from the library tin, going by the escritura and the lectura.", false)]
+    public async Task Tura_is_a_reason_only_as_a_whole_word(string locale, string explanation, bool solved)
+    {
+        foreach (var caseId in TutorialContent.CaseIds)
+        {
+            var tutorial = TutorialContent.LoadCase(caseId, locale, "gamal");
+            using var session = tutorial.StartSession(new ManualClock());
+            await Solve(session, tutorial, "slot1", "slot2", "slot3", "slot4", "slot5", "slot6");
+
+            var accusation = await session.AccuseAsync("gamal", explanation, CancellationToken.None);
+
+            Assert.True(accusation.Debrief!.Solved == solved, caseId);
+        }
+    }
+
     [Fact]
     public async Task Reasons_for_the_other_run_do_not_solve_this_one()
     {
