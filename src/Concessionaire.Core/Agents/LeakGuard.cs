@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using Concessionaire.Core.Localization;
 
 namespace Concessionaire.Core.Agents;
@@ -18,10 +19,8 @@ public interface ILeakGuard
 /// Flags speech that contains a locked secret's full text or any of its key phrases,
 /// ignoring case, accents and punctuation.
 /// </summary>
-public sealed class PhraseLeakGuard : ILeakGuard
+public sealed partial class PhraseLeakGuard : ILeakGuard
 {
-    private static readonly char[] SentenceEnds = ['。', '！', '？', '；', '…', '.', '!', '?', ';', '\n', '\r'];
-
     public AgentSecret? FindLeak(string text, IEnumerable<AgentSecret> lockedSecrets)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -56,10 +55,14 @@ public sealed class PhraseLeakGuard : ILeakGuard
         return words.Length > 0 && spoken.Contains(words, StringComparison.Ordinal);
     }
 
+    /// <summary>A trailing off ("…", or a run of stops) is a hesitation inside a sentence, not the end of one.</summary>
+    [GeneratedRegex(@"[！？；!?;\n\r]|(?<![.。])[.。](?![.。])", RegexOptions.CultureInvariant)]
+    private static partial Regex SentenceEnd();
+
     /// <summary>The normalised text with no spaces, one line a sentence.</summary>
     private static string Unspaced(string text) => string.Join(
         '\n',
-        text.Split(SentenceEnds, StringSplitOptions.RemoveEmptyEntries)
+        SentenceEnd().Split(text)
             .Select(s => Normalise(s).Replace(" ", string.Empty, StringComparison.Ordinal))
             .Where(s => s.Length > 0));
 
