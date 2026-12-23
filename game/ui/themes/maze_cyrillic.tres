@@ -1,0 +1,30 @@
+[gd_resource type="Theme" load_steps=5 format=3]
+
+[ext_resource type="FontVariation" path="res://ui/fonts/golos_700.tres" id="1_golos_700"]
+[ext_resource type="FontVariation" path="res://ui/fonts/golos_800.tres" id="2_golos_800"]
+[ext_resource type="FontVariation" path="res://ui/fonts/golos_600.tres" id="3_golos_600"]
+[ext_resource type="FontVariation" path="res://ui/fonts/archivo_800.tres" id="4_archivo_800"]
+
+[resource]
+resource_name = "Act III Cyrillic: Podkova is gone; Golos Text only, at the Latin sizes; the title in Archivo"
+Button/constants/ascent_adjust = 0
+Button/constants/descent_adjust = 0
+Button/font_sizes/font_size = 26
+Button/fonts/font = ExtResource("1_golos_700")
+MenuItem/constants/ascent_adjust = 0
+MenuItem/constants/descent_adjust = 0
+MenuItem/font_sizes/font_size = 42
+MenuItem/fonts/font = ExtResource("1_golos_700")
+PanelButton/constants/ascent_adjust = 0
+PanelButton/constants/descent_adjust = 0
+PanelButton/font_sizes/font_size = 26
+PanelButton/fonts/font = ExtResource("1_golos_700")
+PanelHeader/constants/ascent_adjust = 0
+PanelHeader/constants/descent_adjust = 0
+PanelHeader/font_sizes/font_size = 36
+PanelHeader/fonts/font = ExtResource("2_golos_800")
+SectionLabel/font_sizes/font_size = 26
+SectionLabel/fonts/font = ExtResource("1_golos_700")
+Tag/fonts/font = ExtResource("3_golos_600")
+TitleLarge/fonts/font = ExtResource("4_archivo_800")
+TitleSmall/fonts/font = ExtResource("4_archivo_800")

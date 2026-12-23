@@ -4,9 +4,9 @@ namespace Concessionaire.Game.Ui;
 
 /// <summary>
 /// The title and its crimson strapline tag, painted on the hall.
-/// <para>Latin (en_GB, fr): "Concessionaire’s" in Almendra Bold at 66 px over "Crime" in
+/// <para>Every language but Arabic: "Concessionaire’s" in Almendra Bold at 66 px over "Crime" in
 /// Almendra Bold at 158 px, line gap 0, flush to the start edge, each with the hard crimson drop-shade
-/// down-right. The game keeps its English title in French.</para>
+/// down-right. The game keeps its English title in all of them.</para>
 /// <para>Arabic (ar_EG only): مشروع شلمندي in Rakkas on one baseline, مشروع at 112 px and
 /// شلمندي at 190 px with a 34 px word gap, from the right edge, the shade down-left.</para>
 /// Positions are the approved mock's, at 1920×1080: line-box tops as in CSS with line-height 1.

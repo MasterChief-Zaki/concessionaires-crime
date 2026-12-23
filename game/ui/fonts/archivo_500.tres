@@ -1,18 +1,32 @@
-[gd_resource type="FontVariation" load_steps=4 format=3]
+[gd_resource type="FontVariation" load_steps=8 format=3]
 
 [ext_resource type="FontFile" path="res://fonts/archivo/Archivo-Variable.ttf" id="1_archivo"]
 [ext_resource type="FontFile" path="res://fonts/noto_naskh_arabic/CC-NaskhUI.ttf" id="2_naskh_ui"]
+[ext_resource type="FontFile" path="res://fonts/golos_text/CC-GolosUI.ttf" id="3_golos_ui"]
+[ext_resource type="FontFile" path="res://fonts/noto_sans_sc/CC-SansSC.ttf" id="4_sans_sc"]
 
-[sub_resource type="FontVariation" id="fallback"]
+[sub_resource type="FontVariation" id="fallback_naskh_ui"]
 base_font = ExtResource("2_naskh_ui")
 variation_opentype = {
 2003265652: 500
 }
 
+[sub_resource type="FontVariation" id="fallback_golos_ui"]
+base_font = ExtResource("3_golos_ui")
+variation_opentype = {
+2003265652: 500
+}
+
+[sub_resource type="FontVariation" id="fallback_sans_sc"]
+base_font = ExtResource("4_sans_sc")
+variation_opentype = {
+2003265652: 500
+}
+
 [resource]
-resource_name = "Archivo 500 + Naskh 1.12x"
+resource_name = "Archivo 500 + Naskh 1.12x, Golos, Sans SC"
 base_font = ExtResource("1_archivo")
-fallbacks = Array[Font]([SubResource("fallback")])
+fallbacks = Array[Font]([SubResource("fallback_naskh_ui"), SubResource("fallback_golos_ui"), SubResource("fallback_sans_sc")])
 variation_opentype = {
 2003265652: 500
 }

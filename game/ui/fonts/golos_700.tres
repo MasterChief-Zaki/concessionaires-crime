@@ -1,0 +1,25 @@
+[gd_resource type="FontVariation" load_steps=6 format=3]
+
+[ext_resource type="FontFile" path="res://fonts/golos_text/GolosText-Variable.ttf" id="1_golos"]
+[ext_resource type="FontFile" path="res://fonts/noto_naskh_arabic/CC-NaskhUI.ttf" id="2_naskh_ui"]
+[ext_resource type="FontFile" path="res://fonts/noto_sans_sc/CC-SansSC.ttf" id="3_sans_sc"]
+
+[sub_resource type="FontVariation" id="fallback_naskh_ui"]
+base_font = ExtResource("2_naskh_ui")
+variation_opentype = {
+2003265652: 700
+}
+
+[sub_resource type="FontVariation" id="fallback_sans_sc"]
+base_font = ExtResource("3_sans_sc")
+variation_opentype = {
+2003265652: 700
+}
+
+[resource]
+resource_name = "Golos Text 700 + Naskh 1.12x, Sans SC"
+base_font = ExtResource("1_golos")
+fallbacks = Array[Font]([SubResource("fallback_naskh_ui"), SubResource("fallback_sans_sc")])
+variation_opentype = {
+2003265652: 700
+}
