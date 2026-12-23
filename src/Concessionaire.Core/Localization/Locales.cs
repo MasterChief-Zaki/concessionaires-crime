@@ -13,15 +13,25 @@ public static class Locales
 
     public static Locale French { get; } = new("fr", "Français", IsRightToLeft: false);
 
+    public static Locale Spanish { get; } = new("es", "Español", IsRightToLeft: false);
+
+    public static Locale Russian { get; } = new("ru", "Русский", IsRightToLeft: false);
+
+    public static Locale ChineseSimplified { get; } = new("zh_CN", "简体中文", IsRightToLeft: false);
+
     public static IReadOnlyList<Locale> All { get; } = [EnglishGb, ArabicEg, French];
 
     public static Locale Default => EnglishGb;
 
     /// <summary>
     /// Maps any locale string to a shipped locale: exact match first, then the same language
-    /// (so <c>fr_CA</c> gets French and <c>ar</c> gets Egyptian Arabic), else the default.
+    /// (so <c>fr_CA</c> gets French, <c>ar</c> gets Egyptian Arabic and <c>zh_Hans_SG</c> gets
+    /// Simplified Chinese), else the default.
     /// </summary>
-    public static Locale Resolve(string? code)
+    public static Locale Resolve(string? code) => Resolve(code, All);
+
+    /// <summary>As <see cref="Resolve(string?)"/>, among the given locales.</summary>
+    internal static Locale Resolve(string? code, IReadOnlyList<Locale> shipped)
     {
         if (string.IsNullOrWhiteSpace(code))
         {
@@ -29,14 +39,14 @@ public static class Locales
         }
 
         var normalized = code.Trim().Replace('-', '_');
-        var exact = All.FirstOrDefault(l => string.Equals(l.Code, normalized, StringComparison.OrdinalIgnoreCase));
+        var exact = shipped.FirstOrDefault(l => string.Equals(l.Code, normalized, StringComparison.OrdinalIgnoreCase));
         if (exact is not null)
         {
             return exact;
         }
 
         var language = Language(normalized);
-        return All.FirstOrDefault(l => string.Equals(Language(l.Code), language, StringComparison.OrdinalIgnoreCase))
+        return shipped.FirstOrDefault(l => string.Equals(Language(l.Code), language, StringComparison.OrdinalIgnoreCase))
             ?? Default;
     }
 
