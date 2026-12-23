@@ -495,6 +495,9 @@ public sealed class TutorialCaseTests : IDisposable
     [InlineData("es", "simple-machines", "lever", "The bar turns on its pivot: less force, but a longer distance.", VerdictKind.Correct)]
     [InlineData("es", "simple-machines", "lever", "La barre pivote : moins de force, mais plus de distance.", VerdictKind.Correct)]
     [InlineData("es", "game-development", "playtesting", "Hay que observar jugadores reales, corregir y repetir, of course.", VerdictKind.Correct)]
+    [InlineData("zh_CN", "simple-machines", "lever", "铁棍绕支点转，用小的力走更长的距离，并不因为省功。", VerdictKind.Correct)]
+    [InlineData("zh_CN", "simple-machines", "lever", "铁棍绕支点转，用小的力走更长的距离，没有因为省力而省功。", VerdictKind.Correct)]
+    [InlineData("zh_CN", "simple-machines", "lever", "铁棍绕支点转，用小的力走更长的距离，不累因为省功。", VerdictKind.Partial)]
     public void Denials_after_the_claim_and_borrowed_words_keep_the_verdict(
         string locale, string caseId, string ideaId, string answer, VerdictKind expected)
     {

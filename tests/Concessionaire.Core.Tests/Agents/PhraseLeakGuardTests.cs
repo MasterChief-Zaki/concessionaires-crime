@@ -40,6 +40,13 @@ public class PhraseLeakGuardTests
     [InlineData("我 把毒抹在杯子上", "我把毒抹在", true)]
     [InlineData("我，把毒抹在杯子上", "我把毒抹在", true)]
     [InlineData("是的。我下了毒！她本不该喝。", "我下了毒。她本不该喝。", true)]
+    [InlineData("我……把毒抹在杯子上了。", "我把毒抹在", true)]
+    [InlineData("我把毒……抹在杯子上。", "我把毒抹在", true)]
+    [InlineData("我...把毒抹在杯子上。", "我把毒抹在", true)]
+    [InlineData("我..把毒抹在杯子上。", "我把毒抹在", true)]
+    [InlineData("我。。。把毒抹在杯子上。", "我把毒抹在", true)]
+    [InlineData("好吧，我……我拿了金匠的……镀金盐。", "我拿了金匠的镀金盐", true)]
+    [InlineData("不是我.把毒抹在杯子上的另有其人.", "我把毒抹在", false)]
     public void ChinesePhrasesDoNotJoinAcrossSentences(string text, string phrase, bool leaks)
     {
         var secret = Secret with { KeyPhrases = [phrase] };
