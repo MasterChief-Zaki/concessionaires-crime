@@ -190,11 +190,11 @@ internal static partial class AnswerGuards
     [GeneratedRegex("[不没沒非无未别否]", RegexOptions.CultureInvariant)]
     private static partial Regex HanDenial();
 
-    /// <summary>"No … at all" and "cannot possibly" govern their whole clause: 没有任何一台机器能…, 不可能既省力又省功.</summary>
-    [GeneratedRegex("没有(?:任何|哪|一|什么)|任何.*[都也][不没无]|不可能|无法|没法|没办法", RegexOptions.CultureInvariant)]
+    /// <summary>"No … at all" and "cannot possibly" govern their whole clause: 没有任何一台机器能…, 不可能既省力又省功, 没有因为省力而省功.</summary>
+    [GeneratedRegex("没有(?:任何|哪|一|什么)|任何.*[都也][不没无]|不可能|无法|没法|没办法|(?:不是|不|没有|没)因为", RegexOptions.CultureInvariant)]
     private static partial Regex HanWideDenial();
 
-    [GeneratedRegex("^.*(?:而是|反而|但|却|所以|因此|(?<!不是)因为)", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("^.*(?:而是|反而|但|却|所以|因此|(?<!不是|不|没有|没)因为)", RegexOptions.CultureInvariant)]
     private static partial Regex HanTurn();
 
     private const string Flatly =
