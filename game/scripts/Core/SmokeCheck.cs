@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using Concessionaire.Core.Case;
 using Concessionaire.Core.Diagnostics;
+using Concessionaire.Core.Localization;
 using Godot;
 
 namespace Concessionaire.Game.Core;
@@ -27,7 +28,7 @@ public partial class SmokeCheck : Node
     private static readonly string[] RequiredAutoloads = ["Settings", "AudioMix", "Fader"];
     private static readonly string[] OptionalAutoloads = ["Cases"];
     private static readonly string[] RequiredBuses = ["Music", "Ambience", "Voice", "SFX"];
-    private static readonly string[] Locales = ["en_GB", "ar_EG", "fr"];
+    private static readonly string[] LocaleCodes = [.. Locales.All.Select(l => l.Code)];
     private static readonly string[] FontExtensions = [".ttf", ".otf", ".woff", ".woff2"];
 
     private const string MenuKey = "ui.menu.campaign";
@@ -157,7 +158,7 @@ public partial class SmokeCheck : Node
     private static void CheckTranslations(SmokeReport report)
     {
         var texts = new List<string>();
-        foreach (var locale in Locales)
+        foreach (var locale in LocaleCodes)
         {
             var text = TranslationServer.FindTranslations(locale, true)
                 .Select(translation => translation.GetMessage(MenuKey).ToString())
@@ -173,7 +174,7 @@ public partial class SmokeCheck : Node
 
         if (texts.Distinct(StringComparer.Ordinal).Count() == texts.Count)
         {
-            report.Pass("translations", $"{MenuKey} differs in {string.Join(", ", Locales)}");
+            report.Pass("translations", $"{MenuKey} differs in {string.Join(", ", LocaleCodes)}");
         }
         else
         {
