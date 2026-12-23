@@ -5,57 +5,90 @@
     "gamal": {
       "en_GB": { "provider": "azure", "voiceName": "en-GB-RyanNeural" },
       "ar_EG": { "provider": "azure", "voiceName": "ar-EG-ShakirNeural", "rate": 0.95, "pitchSemitones": -1 },
-      "fr": { "provider": "azure", "voiceName": "fr-FR-HenriNeural" }
+      "fr": { "provider": "azure", "voiceName": "fr-FR-HenriNeural" },
+      "es": { "provider": "azure", "voiceName": "es-ES-AlvaroNeural" },
+      "ru": { "provider": "azure", "voiceName": "ru-RU-DmitryNeural", "rate": 0.95, "pitchSemitones": -1 },
+      "zh_CN": { "provider": "azure", "voiceName": "zh-CN-YunyangNeural" }
     },
     "samir": {
       "en_GB": { "provider": "azure", "voiceName": "en-GB-OliverNeural" },
       "ar_EG": { "provider": "azure", "voiceName": "ar-EG-ShakirNeural", "rate": 1.05, "pitchSemitones": 1.5 },
-      "fr": { "provider": "azure", "voiceName": "fr-FR-ClaudeNeural" }
+      "fr": { "provider": "azure", "voiceName": "fr-FR-ClaudeNeural" },
+      "es": { "provider": "azure", "voiceName": "es-ES-DarioNeural" },
+      "ru": { "provider": "azure", "voiceName": "ru-RU-DmitryNeural", "rate": 1.05, "pitchSemitones": 1.5 },
+      "zh_CN": { "provider": "azure", "voiceName": "zh-CN-YunxiNeural" }
     },
     "nawal": {
       "en_GB": { "provider": "azure", "voiceName": "en-GB-SoniaNeural" },
       "ar_EG": { "provider": "azure", "voiceName": "ar-EG-SalmaNeural" },
-      "fr": { "provider": "azure", "voiceName": "fr-FR-DeniseNeural" }
+      "fr": { "provider": "azure", "voiceName": "fr-FR-DeniseNeural" },
+      "es": { "provider": "azure", "voiceName": "es-ES-ElviraNeural" },
+      "ru": { "provider": "azure", "voiceName": "ru-RU-SvetlanaNeural", "rate": 0.95, "pitchSemitones": -1 },
+      "zh_CN": { "provider": "azure", "voiceName": "zh-CN-XiaoruiNeural" }
     },
     "fouad": {
       "en_GB": { "provider": "azure", "voiceName": "en-GB-ThomasNeural" },
       "ar_EG": { "provider": "azure", "voiceName": "ar-EG-ShakirNeural", "rate": 0.9, "pitchSemitones": -3 },
-      "fr": { "provider": "azure", "voiceName": "fr-FR-AlainNeural" }
+      "fr": { "provider": "azure", "voiceName": "fr-FR-AlainNeural" },
+      "es": { "provider": "azure", "voiceName": "es-ES-SaulNeural", "rate": 0.9, "pitchSemitones": -2 },
+      "ru": { "provider": "azure", "voiceName": "ru-RU-DmitryNeural", "rate": 0.9, "pitchSemitones": -3 },
+      "zh_CN": { "provider": "azure", "voiceName": "zh-CN-YunzeNeural" }
     },
     "yassin": {
       "en_GB": { "provider": "azure", "voiceName": "en-GB-ElliotNeural" },
       "ar_EG": { "provider": "azure", "voiceName": "ar-EG-ShakirNeural", "pitchSemitones": 0.5 },
-      "fr": { "provider": "azure", "voiceName": "fr-FR-JeromeNeural" }
+      "fr": { "provider": "azure", "voiceName": "fr-FR-JeromeNeural" },
+      "es": { "provider": "azure", "voiceName": "es-ES-NilNeural" },
+      "ru": { "provider": "azure", "voiceName": "ru-RU-DmitryNeural", "pitchSemitones": 0.5 },
+      "zh_CN": { "provider": "azure", "voiceName": "zh-CN-YunjieNeural" }
     },
     "metwally": {
       "en_GB": { "provider": "azure", "voiceName": "en-GB-NoahNeural" },
       "ar_EG": { "provider": "azure", "voiceName": "ar-EG-ShakirNeural", "rate": 0.9, "pitchSemitones": -2 },
-      "fr": { "provider": "azure", "voiceName": "fr-FR-YvesNeural" }
+      "fr": { "provider": "azure", "voiceName": "fr-FR-YvesNeural" },
+      "es": { "provider": "azure", "voiceName": "es-ES-EliasNeural", "rate": 0.9, "pitchSemitones": -1 },
+      "ru": { "provider": "azure", "voiceName": "ru-RU-DmitryNeural", "rate": 0.9, "pitchSemitones": -2 },
+      "zh_CN": { "provider": "azure", "voiceName": "zh-CN-YunyeNeural", "rate": 0.9, "pitchSemitones": -1 }
     },
     "door_guest": {
       "en_GB": { "provider": "azure", "voiceName": "en-GB-EthanNeural" },
       "ar_EG": { "provider": "azure", "voiceName": "ar-EG-ShakirNeural", "rate": 1.1, "pitchSemitones": -0.5 },
-      "fr": { "provider": "azure", "voiceName": "fr-FR-MauriceNeural" }
+      "fr": { "provider": "azure", "voiceName": "fr-FR-MauriceNeural" },
+      "es": { "provider": "azure", "voiceName": "es-ES-TeoNeural" },
+      "ru": { "provider": "azure", "voiceName": "ru-RU-DmitryNeural", "rate": 1.1, "pitchSemitones": -0.5 },
+      "zh_CN": { "provider": "azure", "voiceName": "zh-CN-YunfengNeural" }
     },
     "filler_m": {
       "en_GB": { "provider": "azure", "voiceName": "en-GB-AlfieNeural" },
       "ar_EG": { "provider": "azure", "voiceName": "ar-EG-ShakirNeural", "pitchSemitones": 2.5 },
-      "fr": { "provider": "azure", "voiceName": "fr-FR-AlainNeural", "pitchSemitones": 2 }
+      "fr": { "provider": "azure", "voiceName": "fr-FR-AlainNeural", "pitchSemitones": 2 },
+      "es": { "provider": "azure", "voiceName": "es-ES-ArnauNeural" },
+      "ru": { "provider": "azure", "voiceName": "ru-RU-DmitryNeural", "pitchSemitones": 2.5 },
+      "zh_CN": { "provider": "azure", "voiceName": "zh-CN-YunhaoNeural" }
     },
     "filler_f": {
       "en_GB": { "provider": "azure", "voiceName": "en-GB-HollieNeural" },
       "ar_EG": { "provider": "azure", "voiceName": "ar-EG-SalmaNeural", "pitchSemitones": 1 },
-      "fr": { "provider": "azure", "voiceName": "fr-FR-CoralieNeural" }
+      "fr": { "provider": "azure", "voiceName": "fr-FR-CoralieNeural" },
+      "es": { "provider": "azure", "voiceName": "es-ES-LaiaNeural" },
+      "ru": { "provider": "azure", "voiceName": "ru-RU-DariyaNeural" },
+      "zh_CN": { "provider": "azure", "voiceName": "zh-CN-XiaohanNeural" }
     },
     "elegant_lady": {
       "en_GB": { "provider": "azure", "voiceName": "en-GB-LibbyNeural" },
       "ar_EG": { "provider": "azure", "voiceName": "ar-EG-SalmaNeural", "pitchSemitones": -1 },
-      "fr": { "provider": "azure", "voiceName": "fr-FR-BrigitteNeural" }
+      "fr": { "provider": "azure", "voiceName": "fr-FR-BrigitteNeural" },
+      "es": { "provider": "azure", "voiceName": "es-ES-VeraNeural" },
+      "ru": { "provider": "azure", "voiceName": "ru-RU-SvetlanaNeural", "pitchSemitones": 0.5 },
+      "zh_CN": { "provider": "azure", "voiceName": "zh-CN-XiaoqiuNeural" }
     },
     "nadia": {
       "en_GB": { "provider": "azure", "voiceName": "en-GB-BellaNeural" },
       "ar_EG": { "provider": "azure", "voiceName": "ar-EG-SalmaNeural", "pitchSemitones": 1 },
-      "fr": { "provider": "azure", "voiceName": "fr-FR-JosephineNeural" }
+      "fr": { "provider": "azure", "voiceName": "fr-FR-JosephineNeural" },
+      "es": { "provider": "azure", "voiceName": "es-ES-TrianaNeural" },
+      "ru": { "provider": "azure", "voiceName": "ru-RU-DariyaNeural", "pitchSemitones": 1 },
+      "zh_CN": { "provider": "azure", "voiceName": "zh-CN-XiaochenNeural" }
     }
   },
   "speakerMap": {
