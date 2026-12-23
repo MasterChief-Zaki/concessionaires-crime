@@ -32,6 +32,17 @@ public class SpeechTimingTests
         Assert.InRange(ar / en, 0.6, 1.6);
     }
 
+    [Theory]
+    [InlineData("es", "Estuve en la biblioteca toda la noche y no oí nada.")]
+    [InlineData("ru", "Я был в библиотеке всю ночь и ничего не слышал.")]
+    [InlineData("zh_CN", "我整晚都在图书室，什么也没听见。")]
+    public void The_same_line_takes_about_as_long_in_each_language(string locale, string text)
+    {
+        var en = SpeechTiming.EstimateSeconds("I was in the library all night, and I heard nothing.", "en_GB");
+
+        Assert.InRange(SpeechTiming.EstimateSeconds(text, locale) / en, 0.7, 1.4);
+    }
+
     [Fact]
     public void Digits_take_time_to_say()
     {
