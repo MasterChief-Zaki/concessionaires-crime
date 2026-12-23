@@ -54,7 +54,7 @@ public partial class ConversationPanel : Control
     private Scrim _scrim = null!;
     private PaperCard _card = null!;
     private Control? _title;
-    private ScrollContainer _scroll = null!;
+    private KeyScroll _scroll = null!;
     private VBoxContainer _lines = null!;
     private Control? _thinking;
     private VBoxContainer _speak = null!;
@@ -273,11 +273,15 @@ public partial class ConversationPanel : Control
     private void BuildCard()
     {
         var body = _card.Body;
-        _scroll = InkScroll("Transcript");
-        _scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
-        var scrollBox = Indent(_scroll);
-        scrollBox.SizeFlagsVertical = SizeFlags.ExpandFill;
+        _scroll = PanelKit.InkScroll();
+        _scroll.Name = "Transcript";
+        var scrollBox = new MarginContainer { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
+        scrollBox.AddChild(Indent(_scroll));
+        scrollBox.AddChild(Indent(PanelKit.Overlay(_scroll, null, 0, 0), 8));
         body.AddChild(scrollBox);
+        // An answer can run longer than the room left for it: keys and pads reach the transcript then, up from the questions.
+        _scroll.FocusMode = FocusModeEnum.None;
+        _scroll.GetVScrollBar().Changed += () => _scroll.FocusMode = _scroll.CanScroll ? FocusModeEnum.All : FocusModeEnum.None;
         _lines = new VBoxContainer { Name = "Lines", SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         _lines.AddThemeConstantOverride("separation", 18);
         _scroll.AddChild(_lines);
