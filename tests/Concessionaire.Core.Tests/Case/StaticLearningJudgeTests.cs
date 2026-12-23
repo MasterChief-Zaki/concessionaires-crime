@@ -39,6 +39,10 @@ public sealed class StaticLearningJudgeTests
     [InlineData("the moonlight", "=moon", false)]
     [InlineData("the moon pulls", "pull+moon", true)]
     [InlineData("the moon", "pull+moon", false)]
+    [InlineData("三次的功都一样", "功+一样", true)]
+    [InlineData("成功的人都一样", "功+一样", false)]
+    [InlineData("滑轮省功", "省功", true)]
+    [InlineData("滑轮省功夫", "省功", false)]
     public void Contains_supports_stems_whole_words_and_all_parts(string text, string term, bool expected) =>
         Assert.Equal(expected, AnswerText.Contains(AnswerText.Normalise(text), term));
 
@@ -54,7 +58,7 @@ public sealed class StaticLearningJudgeTests
     public void Asserts_skips_denied_and_reported_phrases(string text, string term, bool expected)
     {
         Assert.True(AnswerText.Contains(AnswerText.Normalise(text), term));
-        Assert.Equal(expected, AnswerText.Asserts(AnswerText.Normalise(text), term));
+        Assert.Equal(expected, AnswerText.Asserts(FoldedAnswer.Of(text, "en_GB"), term, "en_GB"));
     }
 
     [Theory]
@@ -76,6 +80,17 @@ public sealed class StaticLearningJudgeTests
     [InlineData("es", "El chico se equivoca al decir que la rampa más empinada es más fácil", "empinada es más fácil", false)]
     [InlineData("es", "La polea pide menos trabajo", "menos trabajo", true)]
     [InlineData("es", "El inventor asegura que su maravillosa máquina crea energía", "crea energía", false)]
+    // Spanish: a denial after the claim, in its clause, or far before it.
+    [InlineData("es", "Trabajo gratis no hay", "trabajo gratis", false)]
+    [InlineData("es", "Energía gratis no existe", "energía gratis", false)]
+    [InlineData("es", "La fricción desaparece solo en parte", "la fricción desaparece", false)]
+    [InlineData("es", "La fricción desaparece, solo en parte", "la fricción desaparece", true)]
+    [InlineData("es", "La polea crea energía, no hay truco", "crea energía", true)]
+    [InlineData("es", "La polea crea energía y no hay truco", "crea energía", true)]
+    [InlineData("es", "La polea crea energía en parte", "crea energía", true)]
+    [InlineData("es", "No es que haya que hacer mucho menos trabajo", "menos trabajo", false)]
+    [InlineData("es", "No puede subir y la polea crea energía", "crea energía", true)]
+    [InlineData("es", "Él solo no puede levantarlo, la barra crea fuerza", "crea fuerza", true)]
     // Russian, with й and ё typed either way.
     [InlineData("ru", "Никакой механизм не создаёт энергию", "создает энергию", false)]
     [InlineData("ru", "Изобретатель уверяет, что эта новая большая машина создаёт энергию", "создаёт энергию", false)]
@@ -91,7 +106,23 @@ public sealed class StaticLearningJudgeTests
     [InlineData("ru", "Мол, лом добавляет силы", "добавляет силы", false)]
     [InlineData("ru", "Доктор хвастается, но смазка добавляет силы", "добавляет силы", true)]
     [InlineData("ru", "Подъёмник требует меньше работы", "меньше работы", true)]
+    [InlineData("ru", "Работы меньше не становится", "работы меньше", false)]
+    [InlineData("ru", "Выигрыш в работе невозможен", "выигрыш в работе", false)]
+    [InlineData("ru", "Выигрыш в работе равен нулю", "выигрыш в работе", false)]
+    [InlineData("ru", "Трение исчезает не полностью", "трение исчезает", false)]
+    [InlineData("ru", "Трение исчезает, не надо толкать", "трение исчезает", true)]
+    [InlineData("ru", "Работы меньше, не будет тяжело", "работы меньше", true)]
+    [InlineData("ru", "Работы меньше и не будет тяжело", "работы меньше", true)]
+    [InlineData("ru", "Сила не может появиться просто так из ничего", "из ничего", false)]
+    [InlineData("ru", "Он не может поднять сам, а лом добавляет силы", "добавляет силы", true)]
     // Chinese: denials.
+    [InlineData("zh_CN", "任何机械都不可能既省力又省功", "省功", false)]
+    [InlineData("zh_CN", "我不同意机器能创造能量", "能创造能量", false)]
+    [InlineData("zh_CN", "不同的机器能创造能量", "能创造能量", true)]
+    [InlineData("zh_CN", "省功是不可能的", "省功", false)]
+    [InlineData("zh_CN", "省功是做不到的", "省功", false)]
+    [InlineData("zh_CN", "完全没有摩擦是不可能的", "完全没有摩擦", false)]
+    [InlineData("zh_CN", "滑轮省功，不可能费力", "省功", true)]
     [InlineData("zh_CN", "机器不能创造能量", "创造能量", false)]
     [InlineData("zh_CN", "没有任何一台这样的机器能创造能量", "能创造能量", false)]
     [InlineData("zh_CN", "机器不错，能创造能量", "能创造能量", true)]
@@ -124,7 +155,7 @@ public sealed class StaticLearningJudgeTests
     public void Asserts_knows_each_languages_denials_and_reports(string locale, string text, string term, bool expected)
     {
         Assert.True(AnswerText.Contains(AnswerText.Normalise(text), term));
-        Assert.Equal(expected, AnswerText.Asserts(AnswerText.Normalise(text), term, locale));
+        Assert.Equal(expected, AnswerText.Asserts(FoldedAnswer.Of(text, locale), term, locale));
     }
 
     [Theory]
@@ -134,8 +165,7 @@ public sealed class StaticLearningJudgeTests
     [InlineData("fr", "Ni plus ni moins, c'est leur faute", "leur faute")]
     public void The_new_languages_guards_leave_English_and_French_terms_alone(string locale, string text, string term)
     {
-        Assert.True(AnswerText.Asserts(AnswerText.Normalise(text), term, locale));
-        Assert.True(AnswerText.Asserts(AnswerText.Normalise(text), term));
+        Assert.True(AnswerText.Asserts(FoldedAnswer.Of(text, locale), term, locale));
     }
 
     [Fact]

@@ -413,8 +413,8 @@ public sealed class TutorialCaseTests : IDisposable
         foreach (var slot in tutorial.Case.Slots)
         {
             var judge = tutorial.JudgeContent.Slots.Single(s => s.IdeaId == slot.IdeaId);
-            Assert.Equal(VerdictKind.Correct, StaticLearningJudge.Classify(judge, slot.Original, slot.Original.ReferenceAnswer));
-            Assert.Equal(VerdictKind.Correct, StaticLearningJudge.Classify(judge, slot.Remedial, slot.Remedial.ReferenceAnswer));
+            Assert.Equal(VerdictKind.Correct, StaticLearningJudge.Classify(judge, slot.Original, slot.Original.ReferenceAnswer, locale));
+            Assert.Equal(VerdictKind.Correct, StaticLearningJudge.Classify(judge, slot.Remedial, slot.Remedial.ReferenceAnswer, locale));
         }
     }
 
@@ -430,14 +430,64 @@ public sealed class TutorialCaseTests : IDisposable
             {
                 if (puzzle.Items.Count > 0)
                 {
-                    Assert.NotEqual(VerdictKind.Correct, StaticLearningJudge.Classify(judge, puzzle, string.Join(" ", puzzle.Items)));
+                    Assert.NotEqual(VerdictKind.Correct, StaticLearningJudge.Classify(judge, puzzle, string.Join(" ", puzzle.Items), locale));
                 }
 
-                Assert.NotEqual(VerdictKind.Correct, StaticLearningJudge.Classify(judge, puzzle, puzzle.PropText));
-                Assert.Equal(VerdictKind.Misconception, StaticLearningJudge.Classify(judge, puzzle, puzzle.Question));
-                Assert.Equal(VerdictKind.Misconception, StaticLearningJudge.Classify(judge, puzzle, "I have no idea."));
+                Assert.NotEqual(VerdictKind.Correct, StaticLearningJudge.Classify(judge, puzzle, puzzle.PropText, locale));
+                Assert.Equal(VerdictKind.Misconception, StaticLearningJudge.Classify(judge, puzzle, puzzle.Question, locale));
+                Assert.Equal(VerdictKind.Misconception, StaticLearningJudge.Classify(judge, puzzle, "I have no idea.", locale));
             }
         }
+    }
+
+    // Spanish stems lie inside English and French words, and the other way round, so the two never judge one answer.
+    [Theory]
+    [InlineData("en_GB", "fr", "game-development", "feedback", "Le joueur a entendu la sonnette.", VerdictKind.Partial)]
+    [InlineData("en_GB", "en_GB", "game-development", "game-loop", "They've pressed the levers, the rules decide, and again every turn.", VerdictKind.Partial)]
+    [InlineData("en_GB", "en_GB", "game-development", "feedback", "The bell and the lamps make it a contest of frustration.", VerdictKind.Partial)]
+    [InlineData("en_GB", "en_GB", "game-development", "difficulty-curve", "It was gradual and practically nobody was bored.", VerdictKind.Partial)]
+    [InlineData("en_GB", "en_GB", "simple-machines", "lever", "The problem is that I do not know.", VerdictKind.Misconception)]
+    [InlineData("fr", "fr", "simple-machines", "lever", "Le problème est difficile.", VerdictKind.Misconception)]
+    [InlineData("es", "es", "simple-machines", "lever", "El problema es difícil.", VerdictKind.Misconception)]
+    [InlineData("es", "es", "game-development", "feedback", "El diseñador sabe lo que hace; si los invitados no entendieron las cartas es culpa suya y no hay nada que cambiar.", VerdictKind.Partial)]
+    [InlineData("es", "es", "simple-machines", "screw", "La carta del barco dice que nadie se va.", VerdictKind.Misconception)]
+    [InlineData("es", "en_GB", "simple-machines", "lever", "The problem is that I do not know.", VerdictKind.Misconception)]
+    [InlineData("es", "es", "simple-machines", "friction", "El aceite reduce el rozamiento, así que cada fuerza cunde más.", VerdictKind.Correct)]
+    [InlineData("zh_CN", "zh_CN", "simple-machines", "friction", "上油减少摩擦，完全没有摩擦是不可能的。", VerdictKind.Correct)]
+    public void Terms_of_one_language_do_not_judge_another(
+        string gameLocale, string answerLocale, string caseId, string ideaId, string answer, VerdictKind expected)
+    {
+        var tutorial = TutorialContent.LoadCase(caseId, answerLocale);
+        var judge = tutorial.JudgeContent.Slots.Single(s => s.IdeaId == ideaId);
+        var puzzle = tutorial.Case.Slots.Single(s => s.IdeaId == ideaId).Original;
+
+        Assert.Equal(expected, StaticLearningJudge.Classify(judge, puzzle, answer, gameLocale));
+    }
+
+    [Theory]
+    [MemberData(nameof(CasesAndLocales))]
+    public void Reference_answers_count_whatever_the_game_language_except_Spanish_outside_a_Spanish_game(string caseId, string answerLocale)
+    {
+        var tutorial = TutorialContent.LoadCase(caseId, answerLocale);
+        foreach (var gameLocale in Locales.All.Select(l => l.Code).Where(l => answerLocale != "es" || l == "es"))
+        {
+            foreach (var slot in tutorial.Case.Slots)
+            {
+                var judge = tutorial.JudgeContent.Slots.Single(s => s.IdeaId == slot.IdeaId);
+                Assert.Equal(VerdictKind.Correct, StaticLearningJudge.Classify(judge, slot.Original, slot.Original.ReferenceAnswer, gameLocale));
+            }
+        }
+    }
+
+    // Some Russian and Chinese terms are only digits ("10:50"), so it is the answer's script that lets them in.
+    [Fact]
+    public void Russian_and_Chinese_terms_need_their_own_script_in_the_answer()
+    {
+        var latin = FoldedAnswer.Of("10:50 36 40 the work قوة", "zh_CN");
+
+        Assert.All(["ru", "zh_CN", "es"], locale => Assert.False(latin.Takes(locale)));
+        Assert.True(FoldedAnswer.Of("в 10:50", "en_GB").Takes("ru"));
+        Assert.True(FoldedAnswer.Of("10:50的时候", "en_GB").Takes("zh_CN"));
     }
 
     [Fact]
@@ -697,7 +747,8 @@ public sealed class TutorialCaseTests : IDisposable
                 StaticLearningJudge.Classify(
                     tutorial.JudgeContent.Slots.Single(s => s.IdeaId == line.IdeaId),
                     tutorial.Case.Slots.Single(s => s.IdeaId == line.IdeaId).Original,
-                    line.Answer)));
+                    line.Answer,
+                    locale.Code)));
         }
     }
 
