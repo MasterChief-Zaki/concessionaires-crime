@@ -20,15 +20,18 @@ public interface ILeakGuard
 /// </summary>
 public sealed class PhraseLeakGuard : ILeakGuard
 {
+    private static readonly char[] SentenceEnds = ['。', '！', '？', '；', '…', '.', '!', '?', ';', '\n', '\r'];
+
     public AgentSecret? FindLeak(string text, IEnumerable<AgentSecret> lockedSecrets)
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(lockedSecrets);
         var spoken = Normalise(text);
+        var unspaced = Unspaced(text);
         foreach (var secret in lockedSecrets)
         {
             var phrases = (secret.KeyPhrases ?? Array.Empty<string>()).Append(secret.Text);
-            if (phrases.Any(phrase => Holds(spoken, phrase)))
+            if (phrases.Any(phrase => Holds(spoken, unspaced, phrase)))
             {
                 return secret;
             }
@@ -39,20 +42,26 @@ public sealed class PhraseLeakGuard : ILeakGuard
 
     /// <summary>
     /// Whether the normalised speech holds the phrase, as whole words. Chinese puts no spaces between words, and a
-    /// quote or a stray space inside one becomes a space here, so a phrase with Chinese in it is matched without any.
+    /// quote or a stray space inside one becomes a space here, so a phrase with Chinese in it is matched without any,
+    /// but never across the end of a sentence.
     /// </summary>
-    private static bool Holds(string spoken, string phrase)
+    private static bool Holds(string spoken, string unspaced, string phrase)
     {
-        var words = Normalise(phrase);
-        if (words.Any(Han.Is))
+        if (phrase.Any(Han.Is))
         {
-            return Unspaced(spoken).Contains(Unspaced(words), StringComparison.Ordinal);
+            return unspaced.Contains(Unspaced(phrase), StringComparison.Ordinal);
         }
 
+        var words = Normalise(phrase);
         return words.Length > 0 && spoken.Contains(words, StringComparison.Ordinal);
     }
 
-    private static string Unspaced(string text) => text.Replace(" ", string.Empty, StringComparison.Ordinal);
+    /// <summary>The normalised text with no spaces, one line a sentence.</summary>
+    private static string Unspaced(string text) => string.Join(
+        '\n',
+        text.Split(SentenceEnds, StringSplitOptions.RemoveEmptyEntries)
+            .Select(s => Normalise(s).Replace(" ", string.Empty, StringComparison.Ordinal))
+            .Where(s => s.Length > 0));
 
     /// <summary>Lower-cases, strips diacritics and collapses everything but letters and digits to single spaces.</summary>
     public static string Normalise(string text)
