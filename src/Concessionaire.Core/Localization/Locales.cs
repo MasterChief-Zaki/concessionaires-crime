@@ -19,7 +19,7 @@ public static class Locales
 
     public static Locale ChineseSimplified { get; } = new("zh_CN", "简体中文", IsRightToLeft: false);
 
-    public static IReadOnlyList<Locale> All { get; } = [EnglishGb, ArabicEg, French];
+    public static IReadOnlyList<Locale> All { get; } = [EnglishGb, ArabicEg, French, Spanish, Russian, ChineseSimplified];
 
     public static Locale Default => EnglishGb;
 

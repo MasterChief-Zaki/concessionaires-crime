@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Concessionaire.Core.Case;
+using Concessionaire.Core.Localization;
 using Xunit;
 
 namespace Concessionaire.Core.Tests.Case;
@@ -347,14 +349,19 @@ public sealed class StaticLearningJudgeTests
         1, "Tides", "en_GB", killer, "Hana", [Idea], [new SlotContent("slot1", "tides", Puzzle, Puzzle)], [], DateTimeOffset.UnixEpoch);
 
     private static Dictionary<string, string> Text(string stem) =>
-        new() { ["en_GB"] = $"en-{stem}", ["ar_EG"] = $"ar-{stem}", ["fr"] = $"fr-{stem}" };
+        Locales.All.ToDictionary(l => l.Code, l => $"{l.Code[..2]}-{stem}");
 
     private static ConceptGroup Group(string id, string[] en, string[]? ar = null, string[]? fr = null, bool required = true, bool frTerms = true)
     {
-        var terms = new Dictionary<string, IReadOnlyList<string>> { ["en_GB"] = en, ["ar_EG"] = ar ?? en };
+        var terms = Locales.All.ToDictionary(l => l.Code, IReadOnlyList<string> (_) => en);
+        terms["ar_EG"] = ar ?? en;
         if (frTerms)
         {
             terms["fr"] = fr ?? en;
+        }
+        else
+        {
+            terms.Remove("fr");
         }
 
         return new ConceptGroup(id, terms, required);

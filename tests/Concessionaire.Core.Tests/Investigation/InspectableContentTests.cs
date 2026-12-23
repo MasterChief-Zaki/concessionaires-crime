@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using Concessionaire.Core.Content;
 using Concessionaire.Core.Investigation;
+using Concessionaire.Core.Localization;
 using Xunit;
 using CaseSamples = Concessionaire.Core.Tests.Case.CaseSamples;
 
@@ -40,7 +41,7 @@ public class InspectableContentTests
     }
 
     [Fact]
-    public void Each_scene_piece_has_one_model_one_marker_and_translations_in_all_three_languages()
+    public void Each_scene_piece_has_one_model_one_marker_and_translations_in_every_language()
     {
         var game = Path.Combine(RepoPaths.Root, "game");
         var scenes = File.ReadAllText(Path.Combine(game, "scenes", "investigation", "investigation.tscn"))
@@ -58,7 +59,7 @@ public class InspectableContentTests
             Assert.Single(scenes.Split('\n'), line => line.StartsWith($"[node name=\"{item.Marker}\" type=\"Marker3D\"", StringComparison.Ordinal));
             foreach (var key in item.Details.Select(d => d.LineKey).Append(item.NameKey).Append(piece.TextKey))
             {
-                Assert.Equal(4, lines[key].Count);
+                Assert.Equal(1 + Locales.All.Count, lines[key].Count);
                 Assert.All(lines[key], text => Assert.False(string.IsNullOrWhiteSpace(text), key));
             }
         }

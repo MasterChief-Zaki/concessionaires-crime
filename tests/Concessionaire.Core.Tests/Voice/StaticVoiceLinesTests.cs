@@ -32,7 +32,7 @@ public class StaticVoiceLinesTests
         new(true, PrologueTiming.Default, new Dictionary<string, string>(), [], new Dictionary<string, IReadOnlyList<string>>(), ambient);
 
     private static IReadOnlyList<IReadOnlyList<string>> Table(params string[][] rows) =>
-        [["keys", "en_GB", "ar_EG", "fr"], .. rows];
+        [["keys", .. AllLocales], .. rows];
 
     private static readonly Dictionary<string, string> FillerMap = new() { ["filler:*"] = "filler_m" };
 
@@ -53,7 +53,7 @@ public class StaticVoiceLinesTests
         ];
         var ids = lines.Select(l => l.LineId).Distinct().ToList();
         Assert.Subset(ids.ToHashSet(), expected.ToHashSet());
-        Assert.Equal(ids.Count * 3, lines.Count);
+        Assert.Equal(ids.Count * AllLocales.Length, lines.Count);
         foreach (var locale in AllLocales)
         {
             Assert.Equal(ids.Order(StringComparer.Ordinal), lines.Where(l => l.Locale == locale).Select(l => l.LineId).Order(StringComparer.Ordinal));
@@ -70,14 +70,14 @@ public class StaticVoiceLinesTests
     public void Placeholder_lines_are_not_collected()
     {
         var strings = Table(
-            ["prologue.x1", "[PLACEHOLDER prologue.x1]", "[PLACEHOLDER prologue.x1]", "[PLACEHOLDER prologue.x1]"],
-            ["prologue.x2", "Rain.", "مطر.", "Pluie."]);
+            ["prologue.x1", .. AllLocales.Select(_ => "[PLACEHOLDER prologue.x1]")],
+            ["prologue.x2", "Rain.", "مطر.", "Pluie.", "Lluvia.", "Дождь.", "下雨了。"]);
         var prologue = EmptyPrologue(new LineSpec("prologue.x1", "filler:hall"), new LineSpec("prologue.x2", "filler:hall"));
 
         var lines = StaticVoiceLines.Collect(prologue, FillerMap, [], strings, AllLocales);
 
         Assert.DoesNotContain(lines, l => l.LineId == "prologue.x1");
-        Assert.Equal(3, lines.Count(l => l.LineId == "prologue.x2"));
+        Assert.Equal(AllLocales.Length, lines.Count(l => l.LineId == "prologue.x2"));
         Assert.All(lines, l => Assert.Equal("filler_m", l.SpeakerId));
     }
 
@@ -92,24 +92,24 @@ public class StaticVoiceLinesTests
 
         Assert.DoesNotContain(shipped, l => l.LineId.StartsWith("q.", StringComparison.Ordinal));
         Assert.DoesNotContain(odd, l => l.LineId.StartsWith("q.", StringComparison.Ordinal));
-        Assert.Equal(3, odd.Count);
+        Assert.Equal(AllLocales.Length, odd.Count);
     }
 
     [Fact]
     public void Missing_or_empty_translations_are_skipped()
     {
-        var strings = Table(["prologue.x2", "Rain.", "", "Pluie."]);
+        var strings = Table(["prologue.x2", "Rain.", "", "Pluie.", "Lluvia.", "", "下雨了。"]);
         var prologue = EmptyPrologue(new LineSpec("prologue.x2", "filler:hall"), new LineSpec("prologue.none", "filler:hall"));
 
         var lines = StaticVoiceLines.Collect(prologue, FillerMap, [], strings, AllLocales);
 
-        Assert.Equal(["en_GB", "fr"], lines.Select(l => l.Locale));
+        Assert.Equal(["en_GB", "fr", "es", "zh_CN"], lines.Select(l => l.Locale));
     }
 
     [Fact]
     public void Unmapped_prologue_speaker_is_an_error()
     {
-        var strings = Table(["prologue.x2", "Rain.", "مطر.", "Pluie."]);
+        var strings = Table(["prologue.x2", "Rain.", "مطر.", "Pluie.", "Lluvia.", "Дождь.", "下雨了。"]);
         var prologue = EmptyPrologue(new LineSpec("prologue.x2", "static:S9"));
 
         var error = Assert.Throws<InvalidOperationException>(() => StaticVoiceLines.Collect(prologue, FillerMap, [], strings, AllLocales));

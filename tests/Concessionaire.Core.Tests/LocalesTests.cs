@@ -41,9 +41,11 @@ public class LocalesTests
 
     [Theory]
     [InlineData("en_GB", 1, "ar_EG")]
-    [InlineData("fr", 1, "en_GB")]
-    [InlineData("en_GB", -1, "fr")]
-    [InlineData("ar_EG", 3, "ar_EG")]
+    [InlineData("fr", 1, "es")]
+    [InlineData("zh_CN", 1, "en_GB")]
+    [InlineData("en_GB", -1, "zh_CN")]
+    [InlineData("ar_EG", 3, "ru")]
+    [InlineData("ar_EG", 6, "ar_EG")]
     public void CycleWrapsBothWays(string from, int step, string expected)
     {
         Assert.Equal(expected, Locales.Cycle(Locales.Resolve(from), step).Code);
