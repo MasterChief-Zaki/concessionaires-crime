@@ -128,6 +128,9 @@ Warnings are treated as errors.
 - Third-party art (textures and character base meshes, mostly CC0) keeps its own licences and is listed in [game/art/ASSET_CREDITS.md](game/art/ASSET_CREDITS.md).
 - Fonts are under their own SIL Open Font License; see the folders in `game/fonts/`.
 - The menu music, `game/audio/main_menu/dark_oud.mp3` ("DarkOud"), is the team's own work and is covered by the project licence.
+- The party music, `game/audio/prologue/party_oud.mp3`, is the team's own work and is covered by the project licence.
+- The discovery music, `game/audio/prologue/discovery_dread.mp3`, is the team's own work and is covered by the project licence.
+- The investigation music, `game/audio/investigation/suspense_underscore.mp3`, is the team's own work and is covered by the project licence.
 
 ## Licence
 
