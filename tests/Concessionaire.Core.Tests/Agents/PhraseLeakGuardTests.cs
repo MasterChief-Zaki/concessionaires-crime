@@ -21,6 +21,8 @@ public class PhraseLeakGuardTests
     [InlineData("那天晚上是我拿走了钥匙，没有别人。", true)]
     [InlineData("他说：“我拿走了钥匙”。", true)]
     [InlineData("那天晚上我拿走了帽子。", false)]
+    [InlineData("我拿走了“钥匙”。", true)]
+    [InlineData("我 拿走了钥匙", true)]
     public void FindsChinesePhrasesInsideASentence(string text, bool leaks)
     {
         var secret = Secret with { KeyPhrases = ["我拿走了钥匙"] };

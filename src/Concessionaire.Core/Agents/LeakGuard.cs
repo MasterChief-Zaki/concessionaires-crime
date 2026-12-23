@@ -28,7 +28,7 @@ public sealed class PhraseLeakGuard : ILeakGuard
         foreach (var secret in lockedSecrets)
         {
             var phrases = (secret.KeyPhrases ?? Array.Empty<string>()).Append(secret.Text);
-            if (phrases.Select(Needle).Any(phrase => phrase.Length > 0 && spoken.Contains(phrase, StringComparison.Ordinal)))
+            if (phrases.Any(phrase => Holds(spoken, phrase)))
             {
                 return secret;
             }
@@ -38,21 +38,21 @@ public sealed class PhraseLeakGuard : ILeakGuard
     }
 
     /// <summary>
-    /// A normalised phrase to look for: whole words, except that an end written in Chinese, which puts no spaces
-    /// between words, may touch the text around it.
+    /// Whether the normalised speech holds the phrase, as whole words. Chinese puts no spaces between words, and a
+    /// quote or a stray space inside one becomes a space here, so a phrase with Chinese in it is matched without any.
     /// </summary>
-    private static string Needle(string phrase)
+    private static bool Holds(string spoken, string phrase)
     {
         var words = Normalise(phrase);
-        if (words.Length < 3)
+        if (words.Any(Han.Is))
         {
-            return words;
+            return Unspaced(spoken).Contains(Unspaced(words), StringComparison.Ordinal);
         }
 
-        var from = Han.Is(words[1]) ? 1 : 0;
-        var to = Han.Is(words[^2]) ? words.Length - 1 : words.Length;
-        return words[from..to];
+        return words.Length > 0 && spoken.Contains(words, StringComparison.Ordinal);
     }
+
+    private static string Unspaced(string text) => text.Replace(" ", string.Empty, StringComparison.Ordinal);
 
     /// <summary>Lower-cases, strips diacritics and collapses everything but letters and digits to single spaces.</summary>
     public static string Normalise(string text)
