@@ -18,11 +18,13 @@ const float LAYER = 0.00055; // metres between samples: about 4 mm in all, the t
 varying vec3 at;
 varying vec3 eye;
 varying vec3 out_dir;
+varying float from_afar;
 
 void vertex() {
 	at = VERTEX;
 	eye = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
 	out_dir = NORMAL;
+	from_afar = smoothstep(0.7, 2.4, length(eye));
 }
 
 void fragment() {
@@ -71,16 +73,20 @@ void fragment() {
 	float facing = dot(NORMAL, VIEW);
 	float rim = edge_light(facing, fwidth(facing));
 	float lit = ghost * 0.10 + warmth * (0.10 + 0.30 * ghost);
-	vec3 inner = lamp_color * ground * passes * lit * 3.2 + ALBEDO * eyeshine(at) * 0.75;
+	// From across a room the bar would sink into a black line, so it answers its own light more from there.
+	vec3 inner = (lamp_color * ground * passes * lit * 3.2 + ALBEDO * eyeshine(at) * 1.1) * mix(1.0, 2.6, from_afar);
 	vec3 cold = breath_color * rim * (0.05 * ghost + 0.75 * ghost * ghost);
+	// The front end of a temple lies behind the brow; its edge would show through as a hard bright shape.
+	cold *= COLOR.b > 0.0 ? smoothstep(0.06, 0.2, COLOR.b) : 1.0;
 	// Colour drains out of a strong ghost, as it does from a double exposure.
-	float drained = 0.45 * smoothstep(0.3, 1.0, ghost);
+	float drained = 0.45 * spectre();
 	ALBEDO = mix(ALBEDO, breath_color * dot(ALBEDO, vec3(0.4, 0.45, 0.15)), drained);
 	inner = mix(inner, breath_color * dot(inner, vec3(0.4, 0.45, 0.15)), drained);
 	float seam = (1.0 - smoothstep(0.0, 0.10, here)) * (1.0 - step(1.0, presence));
 	EMISSION = (inner + cold) * trail + lamp_color * seam * 2.6;
 #ifdef SPECTRAL
-	float veil = mix(1.0, 0.20, smoothstep(0.3, 1.0, ghost));
+	// Across a room the bar is a few pixels tall, and as clear as this it would be lost: it keeps more of itself.
+	float veil = mix(1.0, mix(0.20, 0.55, from_afar), spectre());
 	// The dark blotches keep more of their body than the clear amber.
 	float hold = mix(veil, 1.0, clamp(rim * 1.1 + (1.0 - passes.r) * 0.28, 0.0, 1.0));
 	ALPHA = clamp(hold * trail + seam, 0.0, 1.0);

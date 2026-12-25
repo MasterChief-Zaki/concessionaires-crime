@@ -19,13 +19,19 @@ uniform float lower_lid : hint_range(0.0, 1.0) = 0.0;
 uniform float mist : hint_range(0.0, 1.0) = 0.0;
 
 const float BEHIND = 0.006;
+// Across a room the glints would shrink to specks and the acting with them, so they grow to keep half their height at
+// this share of the picture's, up to MOST times their size.
+const float LEAST = 0.0030;
+const float MOST = 1.9;
 
 varying vec3 at;
 varying vec3 eye;
+varying float grown;
 
 void vertex() {
 	at = VERTEX;
 	eye = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
+	grown = clamp(LEAST * 2.0 * length(eye) / (abs(PROJECTION_MATRIX[1][1]) * 0.0041), 1.0, MOST);
 }
 
 float ellipse(vec2 p, vec2 r) {
@@ -42,14 +48,15 @@ void fragment() {
 	float c = cos(glint_tilt);
 	float s = sin(glint_tilt);
 	p = vec2(c * p.x + s * p.y, c * p.y - s * p.x);
-	float d = ellipse(p, glint_size);
-	float across = clamp(p.x / glint_size.x, -1.0, 1.0);
-	float upper = glint_size.y * (1.0 - 2.08 * upper_lid) + glint_size.y * 0.16 * upper_lid * (1.0 - across * across);
-	float lower = glint_size.y * (-1.0 + 2.08 * lower_lid * (1.0 - 0.62 * across * across));
+	vec2 size = glint_size * grown;
+	float d = ellipse(p, size);
+	float across = clamp(p.x / size.x, -1.0, 1.0);
+	float upper = size.y * (1.0 - 2.08 * upper_lid) + size.y * 0.16 * upper_lid * (1.0 - across * across);
+	float lower = size.y * (-1.0 + 2.08 * lower_lid * (1.0 - 0.62 * across * across));
 	d = max(d, max(p.y - upper, lower - p.y));
 	float soft = max(length(fwidth(float_at)) * 0.75, 0.00016);
 	float glint = 1.0 - smoothstep(-soft, soft, d);
-	float halo = exp(-max(d, 0.0) / 0.0022) * 0.05 * (1.0 - 0.9 * max(upper_lid, lower_lid));
+	float halo = exp(-max(d, 0.0) / (0.0022 * grown)) * 0.05 * (1.0 - 0.9 * max(upper_lid, lower_lid));
 	// Seen from behind there is no eye, only the light of it through the glass.
 	float faces = from_front ? 1.0 : 0.0;
 	float bright = glint_energy * faces;

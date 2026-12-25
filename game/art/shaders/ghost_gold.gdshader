@@ -23,9 +23,8 @@ void fragment() {
 	// The wire arrives ahead of the plastic.
 	float here = arrived(along, grain.b, 1.5);
 	float trail = trailing(COLOR.b, grain.b);
-	// A solid wire cannot fade, so where the temples run out it is stippled away.
-	float stipple = fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))));
-	if (here <= 0.0 || trail <= stipple * 0.98) {
+	// A solid wire cannot fade: inside a temple that runs out into nothing it comes to a ragged end a little sooner.
+	if (here <= 0.0 || trail <= 0.6 + grain.b * 0.3) {
 		discard;
 	}
 

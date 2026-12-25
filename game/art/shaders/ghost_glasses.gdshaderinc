@@ -17,7 +17,6 @@ uniform vec3 glint_color : source_color = vec3(1.0, 0.90, 0.70);
 uniform vec2 arrival = vec2(0.0, 0.55);
 
 const float TILE = 0.040; // the mottle volume repeats every 40 mm
-
 // The block is cut at a slant, so no line along the frame ever comes back to the same place in it.
 const mat3 SLANT = mat3(vec3(0.803, 0.422, 0.421), vec3(-0.561, 0.775, 0.292), vec3(-0.203, -0.471, 0.859));
 
@@ -31,6 +30,7 @@ float spectre() {
 	float left = 1.0 - clamp((ghost - 0.3) / 0.7, 0.0, 1.0);
 	return 1.0 - left * left;
 }
+
 // The rounded edge of a transparent body holds more light than its middle. Where a whole edge falls inside a pixel
 // or two its average is used, so a thin wire does not break into dashes. spread is how fast the angle changes
 // from one pixel to the next.
@@ -55,6 +55,7 @@ float arrived(float along, float grain, float haste) {
 
 // Towards the ear tips a strong ghost runs out into nothing. 1 solid, 0 gone.
 float trailing(float run, float grain) {
-	float reach = mix(1.6, 0.52, smoothstep(0.25, 1.0, ghost));
-	return 1.0 - smoothstep(reach - 0.3, reach + 0.12, run + (grain - 0.5) * 0.3 * smoothstep(0.25, 1.0, ghost));
+	float gone = spectre();
+	float reach = mix(1.6, 0.66, gone);
+	return 1.0 - smoothstep(reach - 0.4, reach + 0.12, run + (grain - 0.5) * 0.3 * gone);
 }

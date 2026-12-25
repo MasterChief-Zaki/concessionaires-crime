@@ -20,6 +20,8 @@ namespace Concessionaire.Game.Characters;
 /// drawn with the world; beyond it the tortoiseshell turns see-through, the temples run out into nothing, and quick
 /// movement leaves a second exposure behind.</item>
 /// </list>
+/// It is as small as real spectacles, so stage it close: its acting reads best at 0.6 to 1 m. Further off the glints
+/// grow a little to stay readable, and past 2 m only its presence and its larger moves can be made out.
 /// It has no body, collision or influence on the player. Reduced motion stills it (<see cref="UiTheme.ReducedMotion"/>),
 /// and <see cref="UiTheme.SteadyInterface"/> holds its light steady.
 /// </summary>
@@ -337,8 +339,9 @@ public partial class GhostGlasses : Node3D
 
         Dress(strength > SpectralFrom, strength);
         var warmth = UiTheme.SteadyInterface ? 0f : pose.Warmth;
-        var eyes = _motion.Presence.Glints
-            * (UiTheme.SteadyInterface ? 1f : (1f + (0.4f * pose.Widen)) * (1f - Mathf.Clamp(pose.UpperLid + pose.LowerLid, 0f, 1f)));
+        // Shut, it still smoulders a little: folded in a dark room it is asleep, not gone.
+        var open = 1f - (0.6f * Mathf.Clamp(pose.UpperLid + pose.LowerLid, 0f, 1f));
+        var eyes = presence.Glints * (UiTheme.SteadyInterface ? 1f : open * (1f + (0.4f * pose.Widen)));
         foreach (var material in _materials)
         {
             material.SetShaderParameter(Eyes, eyes);
@@ -350,7 +353,7 @@ public partial class GhostGlasses : Node3D
         Glint(_lensLeft, pose, 1f, warmth);
         Glint(_lensRight, pose, -1f, warmth);
 
-        var breathing = Mathf.SmoothStep(0.35f, 1f, strength) * presence.Body;
+        var breathing = Mathf.SmoothStep(SpectralFrom, 0.9f, strength) * presence.Body;
         if (breathing > 0.05f)
         {
             _breathLasts = _now + _wisps[0].Lifetime;
@@ -360,7 +363,8 @@ public partial class GhostGlasses : Node3D
         {
             breath.Visible = _now < _breathLasts;
             breath.Emitting = breathing > 0.05f;
-            breath.AmountRatio = breathing;
+            breath.AmountRatio = 0.4f + (0.6f * breathing); // few puffs would read as blots, so they thin out instead
+            breath.Transparency = 0.7f * (1f - breathing);
         }
 
         var light = presence.Body * ((0.05f * strength) + (0.22f * strength * strength) + (warmth * strength * 0.15f));
@@ -403,7 +407,7 @@ public partial class GhostGlasses : Node3D
     /// <summary>The second exposures: where the frame was a moment ago, as bright as it has moved since.</summary>
     private void Expose()
     {
-        var film = Mathf.SmoothStep(0.35f, 1f, Mathf.Clamp(Strength, 0f, 1f)) * _motion.Presence.Body;
+        var film = Mathf.SmoothStep(SpectralFrom, 0.9f, Mathf.Clamp(Strength, 0f, 1f)) * _motion.Presence.Body;
         if (film <= 0 || UiTheme.ReducedMotion || !IsVisibleInTree())
         {
             foreach (var echo in _echoes)
