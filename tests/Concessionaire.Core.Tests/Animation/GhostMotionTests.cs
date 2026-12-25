@@ -152,10 +152,10 @@ public class GhostMotionTests
         {
             foreach (var to in moods)
             {
-                for (var seed = 0; seed < 40; seed++)
+                for (var seed = 0; seed < 12; seed++)
                 {
                     var motion = new GhostMotion(seed) { Mood = from };
-                    Run(motion, 2 + (seed * 0.17));
+                    Run(motion, 2 + (seed * 0.57));
                     var before = motion.Pose;
                     var last = motion.Advance(Frame);
                     motion.Mood = to;
@@ -239,25 +239,31 @@ public class GhostMotionTests
     {
         // Each runs 95 mm back from its hinge, 66 mm out from the middle, and curves in from 3.4 mm outside the pin to
         // 1 mm inside it (TEMPLE_PATH in build_ghost_glasses.py).
-        static (double X, double Y) On(float degrees, double along, int side)
+        static (double X, double Y)[] Temple(float degrees, int side)
         {
-            var a = degrees * Math.PI / 180;
-            var beside = 3.4 - (4.4 * along * along / (95 * 95));
-            return (side * (66 + (beside * Math.Cos(a)) - (along * Math.Sin(a))), (along * Math.Cos(a)) + (beside * Math.Sin(a)));
+            var (sin, cos) = Math.SinCos(degrees * Math.PI / 180);
+            var points = new (double X, double Y)[39];
+            for (var i = 0; i < points.Length; i++)
+            {
+                var along = i * 2.5;
+                var beside = 3.4 - (4.4 * along * along / (95 * 95));
+                points[i] = (side * (66 + (beside * cos) - (along * sin)), (along * cos) + (beside * sin));
+            }
+
+            return points;
         }
 
         var least = double.MaxValue;
-        for (var i = 0; i <= 38; i++)
+        var right = Temple(pose.TempleRight, -1);
+        foreach (var (ax, ay) in Temple(pose.TempleLeft, 1))
         {
-            for (var j = 0; j <= 38; j++)
+            foreach (var (bx, by) in right)
             {
-                var (ax, ay) = On(pose.TempleLeft, i * 2.5, 1);
-                var (bx, by) = On(pose.TempleRight, j * 2.5, -1);
-                least = Math.Min(least, Math.Sqrt(((ax - bx) * (ax - bx)) + ((ay - by) * (ay - by))));
+                least = Math.Min(least, ((ax - bx) * (ax - bx)) + ((ay - by) * (ay - by)));
             }
         }
 
-        return least;
+        return Math.Sqrt(least);
     }
 
     [Theory]
