@@ -60,6 +60,10 @@ public partial class ExteriorBuilding : Node3D
     [Export(PropertyHint.Range, "0,255,1")]
     public int Seed { get; set; } = 1;
 
+    /// <summary>Whether every shop on the ground floor is shut: for buildings one can walk up to.</summary>
+    [Export]
+    public bool ShopsShut { get; set; }
+
     /// <summary>A domed cupola on the street corner (belle-époque corner blocks): the front corner on
     /// the windowed side, the right unless only the left side has windows.</summary>
     [Export]
@@ -158,7 +162,13 @@ public partial class ExteriorBuilding : Node3D
             mesh = AddCupola(mesh, w, h, K(Plain));
         }
 
-        AddChild(ExteriorMesh.Instance("Building", mesh));
+        var building = ExteriorMesh.Instance("Building", mesh);
+        if (ShopsShut)
+        {
+            building.SetInstanceShaderParameter("open_shops", 0f);
+        }
+
+        AddChild(building);
     }
 
     private static void Rail(ExteriorMesh m, Vector3 a, Vector3 b, Color c)

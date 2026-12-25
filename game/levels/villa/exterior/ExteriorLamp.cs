@@ -38,7 +38,11 @@ public partial class ExteriorLamp : Node3D
     [Export]
     public float Reach { get; set; } = 13f;
 
-    /// <summary>How brightly it lights the rain and shows in the river.</summary>
+    /// <summary>How fast the light dies away: 1 evenly to the end of its reach, more keeps it close to the lamp.</summary>
+    [Export(PropertyHint.Range, "0.3,3,0.05")]
+    public float Falloff { get; set; } = 1.3f;
+
+    /// <summary>How brightly it lights the rain and shows in the river. A lamp at 0 leaves both alone.</summary>
     [Export]
     public float Glow { get; set; } = 1f;
 
@@ -46,26 +50,54 @@ public partial class ExteriorLamp : Node3D
     [Export]
     public float Halo { get; set; } = 1.6f;
 
+    /// <summary>Whether what stands outside throws shadows in this light. Costly: leave it off unless it shows.</summary>
+    [Export]
+    public bool CastsShadow { get; set; }
+
+    /// <summary>Half the opening of a spot, in degrees; 0 shines all round.</summary>
+    [Export(PropertyHint.Range, "0,80,1")]
+    public float SpotAngle { get; set; }
+
+    /// <summary>What a spot points at, in this node's space.</summary>
+    [Export]
+    public Vector3 SpotTarget { get; set; } = new(0f, 0f, -5f);
+
+    /// <summary>What a spot throws in place of a plain circle, such as the panes of a lit window.</summary>
+    [Export]
+    public Texture2D? Projector { get; set; }
+
     /// <summary>World position of the light.</summary>
     public Vector3 LightPosition => GlobalTransform * new Vector3(0f, Height, 0f);
 
     public override void _Ready()
     {
-        var light = new OmniLight3D
-        {
-            Name = "Light",
-            Position = new Vector3(0f, Height - (Kind == LampKind.Spill ? 0f : 0.15f), 0f),
-            LightColor = LightColor,
-            LightEnergy = Energy,
-            OmniRange = Reach,
-            OmniAttenuation = 1.3f,
-            LightCullMask = VillaExterior.ExteriorLayer,
-            ShadowEnabled = false,
-            LightVolumetricFogEnergy = 0f,
-            LightBakeMode = Light3D.BakeMode.Disabled,
-            LightSpecular = 1f,
-        };
+        Light3D light = SpotAngle > 0f
+            ? new SpotLight3D { SpotRange = Reach, SpotAngle = SpotAngle, SpotAttenuation = Falloff, SpotAngleAttenuation = 0.8f }
+            : new OmniLight3D { OmniRange = Reach, OmniAttenuation = Falloff };
+        light.Name = "Light";
+        light.Position = new Vector3(0f, Height - (Kind == LampKind.Spill ? 0f : 0.15f), 0f);
+        light.LightColor = LightColor;
+        light.LightEnergy = Energy;
+        light.LightCullMask = VillaExterior.ExteriorLayer;
+        light.ShadowEnabled = CastsShadow;
+        light.ShadowCasterMask = VillaExterior.ExteriorLayer;
+        light.ShadowBlur = 1.5f;
+        light.LightVolumetricFogEnergy = 0f;
+        light.LightBakeMode = Light3D.BakeMode.Disabled;
+        light.LightSpecular = 1f;
         AddChild(light);
+        if (Projector is not null && light is SpotLight3D)
+        {
+            // The renderer projects only through lights with shadows; without casters they cost next to nothing.
+            light.LightProjector = Projector;
+            light.ShadowEnabled = true;
+            light.ShadowCasterMask = CastsShadow ? VillaExterior.ExteriorLayer : 0;
+        }
+
+        if (SpotAngle > 0f)
+        {
+            light.LookAt(GlobalTransform * SpotTarget, Vector3.Up);
+        }
 
         if (Kind != LampKind.Spill)
         {

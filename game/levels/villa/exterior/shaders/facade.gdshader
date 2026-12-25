@@ -12,6 +12,8 @@ uniform float haze = 0.010;
 uniform float sky_fill = 1.0;
 uniform float lit_fraction = 0.3;
 uniform float window_glow = 1.7;
+/// Share of the ground-floor shops still open; a plain lit front, so only for buildings seen from far off.
+instance uniform float open_shops = 0.12;
 uniform float flash = 0.0;
 uniform vec3 flash_dir = vec3(0.5, 0.3, -0.8);
 
@@ -75,7 +77,7 @@ void fragment() {
 			float hw = bay * 0.36;
 			if (abs(fx) < hw && fy > 0.25 && fy < ground_h - 0.9) {
 				float shop = h.x;
-				if (shop < 0.12) {
+				if (shop < open_shops) {
 					// One shop still open late on New Year's Eve.
 					float glow = 0.8 + 0.2 * ex_noise(vec2(fx * 4.0, fy * 2.0));
 					emit = vec3(1.0, 0.68, 0.36) * glow * window_glow * 0.55;
