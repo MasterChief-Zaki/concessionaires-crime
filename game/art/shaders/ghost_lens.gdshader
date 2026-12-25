@@ -1,9 +1,10 @@
 // A lens of the ghost spectacles: nearly invisible glass, a sheen at grazing angles, and one oval glint that
 // does the work of an eye. The glint floats a little behind the glass, as the reflection of a lamp in a curved
 // lens does, and is cut by two lids. Breath mists the glass from below. Colour is added over the background
-// (premultiplied), so the glass can shine without greying what is behind it.
+// (premultiplied), so the glass can shine without greying what is behind it. Only the solid middle of the glint
+// writes depth, which keeps rain and dust beyond it from being drawn over the eye.
 shader_type spatial;
-render_mode blend_premul_alpha, depth_draw_never, cull_back, diffuse_burley, specular_schlick_ggx, fog_disabled;
+render_mode blend_premul_alpha, depth_prepass_alpha, cull_back, diffuse_burley, specular_schlick_ggx, fog_disabled;
 
 #include "ghost_glasses.gdshaderinc"
 
