@@ -70,6 +70,8 @@ TILE: dict[str, tuple[float, float]] = {
     "M_WoodWarm": (1.2, 1.2), "M_Parquet": (2.2, 2.2), "M_Leather": (0.8, 0.8), "M_LeatherGreen": (0.8, 0.8),
     "M_Upholstery": (0.5, 0.5), "M_Linen": (0.8, 0.8), "M_Mashrabiya": (0.8, 0.8), "M_PaintGreen": (1.0, 1.0),
     "M_Brass": (0.35, 0.35), "M_Terrazzo": (0.6, 0.6), "M_PlasterWorn": (2.0, 2.0),
+    "M_Ablaq": (1.68, 0.84), "M_DistemperOchre": (2.0, 2.0), "M_Boards": (1.7, 1.7), "M_LatticeOpen": (0.5, 0.5),
+    "M_LinenAged": (0.8, 0.8), "M_PaperWrap": (0.4, 0.4), "M_Rope": (0.1, 0.1),
 }
 PREVIEW = {  # viewport colours only; Godot uses the shared .tres materials
     "M_Mosaic": (0.85, 0.8, 0.7), "M_Damask": (0.8, 0.7, 0.5), "M_Plaster": (0.85, 0.8, 0.7),
@@ -309,6 +311,87 @@ class Mesh:
                 self.face(q, m, facing=Z * facing_sign, smooth=True,
                           uvs=[(p.x / uvscale + p.z / uvscale * 0.3, p.y / uvscale + p.z / uvscale * 0.3) for p in
                                (q if newell(q).z * facing_sign > 0 else list(reversed(q)))])
+
+    def chamfer_box(self, mn, mx, m: str, b: float = 0.004, at=None, tile=None) -> None:
+        """A box with its arrises taken off, so its edges catch the light. at(x, y, z) -> point places
+        it in a frame of its own (a leaf, a slope); without it the box is in world axes."""
+        at = at or (lambda x, y, z: Vector((x, y, z)))
+        lo = [min(mn[i], mx[i]) for i in range(3)]
+        hi = [max(mn[i], mx[i]) for i in range(3)]
+        b = min(b, *((hi[i] - lo[i]) * 0.45 for i in range(3)))
+        c = at(*((lo[i] + hi[i]) / 2 for i in range(3)))
+
+        def corner(sign, axis: int) -> Vector:
+            """The vertex at this corner that lies on the face across axis."""
+            return at(*((hi[i] if sign[i] > 0 else lo[i]) - (0.0 if i == axis else sign[i] * b) for i in range(3)))
+
+        def add(pts) -> None:
+            self.face(pts, m, facing=sum(pts, Vector()) / len(pts) - c, tile=tile)
+
+        for axis in range(3):
+            j, k = (axis + 1) % 3, (axis + 2) % 3
+            for s in (-1, 1):
+                ring = []
+                for a1, a2 in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                    sign = [0, 0, 0]
+                    sign[axis], sign[j], sign[k] = s, a1, a2
+                    ring.append(corner(sign, axis))
+                add(ring)
+            for a1 in (-1, 1):  # the four edges running along this axis
+                for a2 in (-1, 1):
+                    p, q = [0, 0, 0], [0, 0, 0]
+                    p[axis], q[axis] = -1, 1
+                    p[j] = q[j] = a1
+                    p[k] = q[k] = a2
+                    add([corner(p, j), corner(q, j), corner(q, k), corner(p, k)])
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                for sz in (-1, 1):
+                    add([corner((sx, sy, sz), i) for i in range(3)])
+
+    def sheet(self, fn, nu: int, nv: int, m: str, uv=None, flip: bool = False) -> None:
+        """A curved surface with shared vertices, so it shades smooth (cloth, pipes): fn(s, t) -> point
+        for s and t in 0..1. uv(s, t) -> texture coordinates, (s, t) by default."""
+        uv = uv or (lambda s, t: (s, t))
+        mi = self._mi(m)
+        rows = [[self.bm.verts.new(Vector(fn(i / nu, j / nv)) - self.origin) for i in range(nu + 1)]
+                for j in range(nv + 1)]
+        for j in range(nv):
+            for i in range(nu):
+                ij = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+                if flip:
+                    ij.reverse()
+                try:
+                    f = self.bm.faces.new([rows[b][a] for a, b in ij])
+                except ValueError:
+                    continue
+                f.material_index = mi
+                f.smooth = True
+                for loop, (a, b) in zip(f.loops, ij):
+                    loop[self.uv].uv = uv(a / nu, b / nv)
+
+    def pipe(self, path, r: float, m: str, segs: int = 6) -> None:
+        """A smooth round bar along a path (ropes, rings, bent brass). A path that ends where it
+        began is closed."""
+        pts = [Vector(p) for p in path]
+        closed = (pts[0] - pts[-1]).length < 1e-6
+        frames, side = [], None
+        for i, p in enumerate(pts):
+            a = pts[i - 1] if i else (pts[-2] if closed else p)
+            b = pts[i + 1] if i + 1 < len(pts) else (pts[1] if closed else p)
+            d = (b - a).normalized()
+            side = d.orthogonal().normalized() if side is None else (side - d * side.dot(d)).normalized()
+            frames.append((p, side, d.cross(side)))
+        n = len(frames) - 1
+        total = sum((pts[i + 1] - pts[i]).length for i in range(n))
+
+        def at(s: float, t: float) -> Vector:
+            p, u, v = frames[min(round(t * n), n)]
+            ang = 2 * math.pi * s
+            return p + u * (r * math.cos(ang)) + v * (r * math.sin(ang))
+
+        tu, tv = TILE.get(m, (1.0, 1.0))
+        self.sheet(at, segs, n, m, uv=lambda s, t: (s * 2 * math.pi * r / tu, t * total / tv))
 
     def finish(self, collection=None) -> bpy.types.Object | None:
         if not self.bm.faces:
@@ -659,6 +742,80 @@ def door_leaf(name: str, hinge: Vector, along: Vector, width: float, height: flo
     leaf.finish()
 
 
+def star_outline(half: float, n: int = 8) -> list[tuple[float, float]]:
+    """The eight-pointed star of two crossed squares of half-width half, as (x, y) corners."""
+    inner, tip = half / math.cos(math.pi / n), half * math.sqrt(2.0)
+    return [((tip if i % 2 == 0 else inner) * math.cos(math.pi * i / n), (tip if i % 2 == 0 else inner) *
+             math.sin(math.pi * i / n)) for i in range(2 * n)]
+
+
+def star_panel(mesh: Mesh, at, u0: float, u1: float, z0: float, z1: float, m: str, depth: float = 0.008,
+               bone: bool = True) -> None:
+    """Cairene joinery on a dark ground: a raised star in each near-square cell, with a small pointed
+    piece in each corner and a bone peg in each star. at(u, z, o) -> point, o standing out of the ground."""
+    nu, nz = max(1, round((u1 - u0) / 0.3)), max(1, round((z1 - z0) / 0.3))
+    du, dz = (u1 - u0) / nu, (z1 - z0) / nz
+    out = at(0, 0, 1) - at(0, 0, 0)
+    mesh.face([at(u0, z0, 0.001), at(u1, z0, 0.001), at(u1, z1, 0.001), at(u0, z1, 0.001)], "M_Wood", facing=out)
+
+    def piece(pts, cu: float, cz: float) -> None:
+        top = [at(cu + (u - cu) * 0.84, cz + (z - cz) * 0.84, depth) for u, z in pts]
+        foot = [at(u, z, 0.0) for u, z in pts]
+        mesh.face(top, m, facing=out)
+        c = at(cu, cz, 0.0)
+        for i in range(len(pts)):
+            j = (i + 1) % len(pts)
+            mesh.face([foot[i], foot[j], top[j], top[i]], m, facing=(foot[i] + foot[j]) / 2 - c + out * 0.01)
+
+    for i in range(nu):
+        for j in range(nz):
+            cu, cz = u0 + (i + 0.5) * du, z0 + (j + 0.5) * dz
+            h = min(du, dz) * 0.29
+            piece([(cu + x, cz + y) for x, y in star_outline(h)], cu, cz)
+            if bone:
+                mesh.face([at(cu + h * 0.24 * math.cos(math.tau * k / 8), cz + h * 0.24 * math.sin(math.tau * k / 8), depth + 0.0012)
+                           for k in range(8)], "M_Bone", facing=out)
+            for su in (-1, 1):
+                for sz in (-1, 1):
+                    a, b = cu + su * (du / 2 - 0.012), cz + sz * (dz / 2 - 0.012)
+                    e = h * 0.62
+                    piece([(a, b), (a - su * e, b), (a - su * e * 0.72, b - sz * e * 0.72), (a, b - sz * e)],
+                          a - su * e * 0.4, b - sz * e * 0.4)
+
+
+def star_leaf(name: str, hinge: Vector, along: Vector, width: float, height: float, angle: float, m: str,
+              knob: bool = True) -> None:
+    """A door leaf in the Cairene manner, small star panels framed on both faces. Same frame as
+    door_leaf: origin on the hinge, along towards the free edge when closed, angle in radians."""
+    leaf = Mesh(name, origin=hinge)
+    ca, sa = math.cos(angle), math.sin(angle)
+    d = Vector((along.x * ca - along.y * sa, along.x * sa + along.y * ca, 0)).normalized()
+    n = Vector((-d.y, d.x, 0))
+    t, stile = 0.044, min(0.09, width * 0.17)
+
+    def at(u: float, o: float, z: float) -> Vector:
+        return hinge + d * u + Z * z + n * o
+
+    leaf.chamfer_box((0, -t / 2 + 0.012, 0), (width, t / 2 - 0.012, height), m, 0.002, at=at)
+    rails = [0.0, 0.17, height * 0.36, height * 0.36 + 0.09, height * 0.74, height * 0.74 + 0.09, height - 0.11, height]
+    for side in (-1, 1):
+        lo, hi = side * (t / 2 - 0.013), side * t / 2
+        for u0, u1 in ((0.0, stile), (width - stile, width)):
+            leaf.chamfer_box((u0, lo, 0), (u1, hi, height), m, 0.004, at=at)
+        for z0, z1 in zip(rails[::2], rails[1::2]):
+            leaf.chamfer_box((stile, lo, z0), (width - stile, hi, z1), m, 0.004, at=at)
+        for z0, z1 in zip(rails[1::2], rails[2::2]):
+            star_panel(leaf, lambda u, z, o, s=side: at(u, s * (t / 2 - 0.012 + o), z), stile + 0.012,
+                       width - stile - 0.012, z0 + 0.012, z1 - 0.012, m)
+        if knob:
+            ring = at(width - stile / 2, side * (t / 2 + 0.004), 1.08)
+            leaf.pipe([ring + d * (0.030 * math.cos(math.tau * i / 14)) + Z * (0.030 * math.sin(math.tau * i / 14))
+                       + n * (side * 0.004) for i in range(15)], 0.0045, "M_Brass")
+            leaf.chamfer_box((width - stile / 2 - 0.018, side * t / 2, 1.095), (width - stile / 2 + 0.018, side *
+                             (t / 2 + 0.006), 1.135), "M_Brass", 0.002, at=at)
+    leaf.finish()
+
+
 def wall_collision(room: "Room", w: Wall, h: float, gaps=(), t: float = 0.25) -> None:
     """Collision boxes behind a wall face, leaving each gap (s0, s1, head) open below its head."""
     spans = [(0.0, w.length)]
@@ -736,6 +893,12 @@ class Room:
             mid = (Vector(top[i]) + Vector(top[j])) / 2
             c = sum((Vector(p) for p in top), Vector()) / 4
             self.col.face([top[i], top[j], bot[j], bot[i]], "M_Collision", facing=mid - c)
+
+    def fence(self, a, b, za: float, zb: float, height: float = 1.3, thick: float = 0.08) -> None:
+        """Upright collision panel from a to b in plan, its foot at za and zb: a railing at an angle or on a flight."""
+        n = Vector((a[1] - b[1], b[0] - a[0], 0)).normalized()
+        foot = [Vector((*a, za)), Vector((*b, zb)), Vector((*b, zb + height)), Vector((*a, za + height))]
+        self.col.prism([p - n * thick / 2 for p in foot], n, thick, "M_Collision")
 
     def marker(self, group: str, name: str, pos, fwd=(0.0, 1.0, 0.0), **meta) -> None:
         self.markers.append((group, name, xform(pos, fwd), meta))
