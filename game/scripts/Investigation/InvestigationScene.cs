@@ -89,6 +89,7 @@ public partial class InvestigationScene : Node3D
     private string? _saveSoon;
     private Control? _savedTag;
     private Tween? _savedTween;
+    private bool _notSavedDue;
 
     public static InvestigationScene? Current { get; private set; }
 
@@ -154,7 +155,7 @@ public partial class InvestigationScene : Node3D
     /// <summary>The save this investigation resumed, or null for a fresh one.</summary>
     public SaveGame? ResumedFrom { get; private set; }
 
-    /// <summary>The "Saved" tag, while it shows.</summary>
+    /// <summary>The "Saved" tag, or the "Not saved" one (<c>NotSavedTag</c>) in its place, while it shows.</summary>
     public Control? SavedTag => _savedTag;
 
     /// <summary>
@@ -177,6 +178,7 @@ public partial class InvestigationScene : Node3D
     public override void _ExitTree()
     {
         SaveService.Instance.Saved -= ShowSavedTag;
+        SaveService.Instance.NotSaved -= OnNotSaved;
         SettingsService.Instance.Changed -= OnSettingsChanged;
         PlayerKeys.Changed -= OnKeyChanged;
         _notifiers = [];
@@ -250,6 +252,12 @@ public partial class InvestigationScene : Node3D
 
         session.Update(delta);
         _playSeconds += delta;
+        if (_notSavedDue && !SceneFader.Instance.IsBusy)
+        {
+            // Said once, so not under the loading card, where nobody would see it.
+            _notSavedDue = false;
+            ShowTag("ui.save.not_saved", "NotSavedTag", 3);
+        }
     }
 
     /// <summary>
@@ -994,6 +1002,7 @@ public partial class InvestigationScene : Node3D
         _board.Closed += () => SaveSoon("board");
         _inspect.DetailFound += _ => SaveSoon("detail");
         SaveService.Instance.Saved += ShowSavedTag;
+        SaveService.Instance.NotSaved += OnNotSaved;
         SettingsService.Instance.Changed += OnSettingsChanged;
     }
 
@@ -1026,20 +1035,30 @@ public partial class InvestigationScene : Node3D
         }
     }
 
-    /// <summary>"Saved", on a small crimson tag in the top end corner, for a second and a half.</summary>
+    /// <summary>"Saved", for a second and a half.</summary>
     private void ShowSavedTag()
     {
+        _notSavedDue = false;
         if (SaveService.Instance.LastReason is "menu" or "quit" || !IsInsideTree())
         {
             return;
         }
 
+        ShowTag("ui.save.saved", "SavedTag", 1.5);
+    }
+
+    /// <summary>The first failed save of a run: "Not saved" is due. The pause card says so itself for Save and return.</summary>
+    private void OnNotSaved(string reason) => _notSavedDue = reason is not ("menu" or "quit");
+
+    /// <summary>A word about the save, on a small crimson tag in the top end corner, for <paramref name="seconds"/>.</summary>
+    private void ShowTag(string key, string name, double seconds)
+    {
         _savedTween?.Kill();
         _savedTag?.QueueFree();
         var rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
-        var tag = new BrushTag("ui.save.saved", "PanelHeader", 0.6f)
+        var tag = new BrushTag(key, "PanelHeader", 0.6f)
         {
-            Name = "SavedTag",
+            Name = name,
             HugsText = true,
             LayoutDirection = rtl ? Control.LayoutDirectionEnum.Rtl : Control.LayoutDirectionEnum.Ltr,
         };
@@ -1059,7 +1078,8 @@ public partial class InvestigationScene : Node3D
             _savedTween.TweenProperty(tag, "modulate:a", 1f, 0.15).SetTrans(Tween.TransitionType.Sine);
         }
 
-        _savedTween.TweenInterval(UiTheme.ReducedMotion ? 1.5 : 1.1);
+        // Fading in and out takes 0.4 s of it.
+        _savedTween.TweenInterval(UiTheme.ReducedMotion ? seconds : seconds - 0.4);
         if (!UiTheme.ReducedMotion)
         {
             _savedTween.TweenProperty(tag, "modulate:a", 0f, 0.25).SetTrans(Tween.TransitionType.Sine);

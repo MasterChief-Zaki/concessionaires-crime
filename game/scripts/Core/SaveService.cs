@@ -17,8 +17,9 @@ namespace Concessionaire.Game.Core;
 /// file for the Campaign and one per offline case of the Tutorial (<c>caseId</c> below: the Game Development case when
 /// omitted), so Continue works per case. The investigation saves on evidence found, a judged verdict, a
 /// conversation or the board put down, Save and return to menu, and the window closing; and every
-/// <see cref="AutosaveSeconds"/> of play with no panel up and no model call in flight. Nothing is saved before the
-/// investigation (the prologue), while an accusation is up or being judged, or after it.
+/// <see cref="AutosaveTimer.IntervalSeconds"/> of play with no panel up and no model call in flight, or sooner after a
+/// save that failed (<see cref="AutosaveTimer"/>). Nothing is saved before the investigation (the prologue), while an
+/// accusation is up or being judged, or after it.
 /// <para>
 /// <see cref="Continue"/> makes a loaded save the case to play and leaves it <see cref="Pending"/> for the
 /// investigation to resume from.
@@ -32,11 +33,10 @@ public partial class SaveService : Node
 {
     public const string SaveDirectory = "user://saves/";
     public const string DebugSaveDirectory = "user://saves-debug/";
-    public const double AutosaveSeconds = 120;
 
     private static SaveService? _instance;
+    private readonly AutosaveTimer _timer = new();
     private string _directory = SaveDirectory;
-    private double _idle;
 
     public static SaveService Instance =>
         _instance ?? throw new InvalidOperationException("The Saves autoload is not ready yet.");
@@ -47,11 +47,20 @@ public partial class SaveService : Node
     /// <summary>A save was written.</summary>
     public event Action? Saved;
 
+    /// <summary>
+    /// The case could not be saved, with why the save was asked for. Raised once per run of failures: not again until a
+    /// save has been written in between.
+    /// </summary>
+    public event Action<string>? NotSaved;
+
     /// <summary>Why the last save was written (evidence, verdict, conversation, board, timer, menu, quit, start).</summary>
     public string? LastReason { get; private set; }
 
     /// <summary>TEST TOOL (debug builds): every save fails as if the disk refused it.</summary>
     public static bool DebugFailWrites { get; set; }
+
+    /// <summary>TEST TOOL: how many saves <see cref="DebugFailWrites"/> has refused.</summary>
+    public static int DebugRefusedWrites { get; private set; }
 
     /// <summary>The save <see cref="Continue"/> set up, until the investigation takes it.</summary>
     public PendingResume? Pending { get; private set; }
@@ -74,13 +83,14 @@ public partial class SaveService : Node
 
     public override void _Process(double delta)
     {
-        if (InvestigationScene.Current is not { CanAutosave: true })
+        if (InvestigationScene.Current is not { } scene)
         {
+            // Each case counts from its own start.
+            _timer.Restart();
             return;
         }
 
-        _idle += delta;
-        if (_idle >= AutosaveSeconds)
+        if (scene.CanAutosave && _timer.Tick(delta))
         {
             SaveNow("timer");
         }
@@ -141,7 +151,16 @@ public partial class SaveService : Node
 
         if (!scene.TryBuildSave(out var game, out var why))
         {
-            GD.Print($"[saves] not saved ({reason}): {why}");
+            // The timer only asks when nothing stands in the way of a save, so there a refusal is a failure.
+            if (reason == "timer")
+            {
+                Fail(reason, why);
+            }
+            else
+            {
+                GD.Print($"[saves] not saved ({reason}): {why}");
+            }
+
             return false;
         }
 
@@ -149,6 +168,7 @@ public partial class SaveService : Node
         {
             if (DebugFailWrites && OS.IsDebugBuild())
             {
+                DebugRefusedWrites++;
                 throw new IOException("Test drive: the save was refused.");
             }
 
@@ -156,15 +176,29 @@ public partial class SaveService : Node
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            GD.PushError($"[saves] the save could not be written ({reason}): {exception.Message}");
+            Fail(reason, exception.Message);
             return false;
         }
 
-        _idle = 0;
+        _timer.Restart();
         LastReason = reason;
         GD.Print($"[saves] saved ({reason}): {game.Mode}, {game.Progress.SolvedOrder.Count} of {game.Progress.Slots.Count} solved, in {game.Player.RoomId}");
         Saved?.Invoke();
         return true;
+    }
+
+    private void Fail(string reason, string problem)
+    {
+        var first = !_timer.Failing;
+        if (_timer.Fail())
+        {
+            GD.PushError($"[saves] the save could not be written ({reason}): {problem}");
+        }
+
+        if (first)
+        {
+            NotSaved?.Invoke(reason);
+        }
     }
 
     /// <summary>Removes the save of <paramref name="mode"/> and its backup: the case is over.</summary>

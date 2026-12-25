@@ -43,8 +43,9 @@ namespace Concessionaire.Game.Debug;
 /// <para>
 /// With <c>--save-resume</c> it plays the save instead: two puzzles solved, the board looked at, Save and return to
 /// menu from the pause card, then Campaign (Tutorial with <c>--tutorial</c>) and Continue; the resumed case must hold
-/// the same evidence, pins, slot progress and room. Then it damages the save (truncated, a newer version, and for a
-/// case its case file gone) and checks the card's message for each, and that New case goes on.
+/// the same evidence, pins, slot progress and room. With the disk refusing every write it must say "Not saved" once and
+/// try again only every half minute. Then it damages the save (truncated, a newer version, and for a case its case file
+/// gone) and checks the card's message for each, and that New case goes on.
 /// </para>
 /// <para>
 /// The real mouse is kept out (<see cref="DriveMouseGuard"/>), and checked: a real-style mouse motion over the board's
@@ -813,9 +814,53 @@ public partial class InvestigationTestDriver : Node
         await Shot("resumed");
         GD.Print($"[test-drive] resumed: evidence, pins, slot progress and room ({room}) all came back");
 
+        await AutosaveFails();
         await SaveFails();
         await DamagedSaves(tutorial, mode);
         Require(AgentModels.NetworkModelsCreated == 0, $"{AgentModels.NetworkModelsCreated} HTTP model(s) were created");
+    }
+
+    /// <summary>
+    /// The disk refuses every write: "Not saved" shows once, the game tries again every half minute rather than every
+    /// frame, and once the disk takes a save again it says "Saved".
+    /// </summary>
+    private async Task AutosaveFails()
+    {
+        var saves = SaveService.Instance;
+        var refused = SaveService.DebugRefusedWrites;
+        var told = 0;
+        void Told(string reason) => told++;
+        saves.NotSaved += Told;
+        SaveService.DebugFailWrites = true;
+        var speed = Engine.TimeScale;
+        try
+        {
+            await KeyPresses.Send(this, "tab");
+            await WaitFor(() => _scene.Board.IsOpen, 5, "Tab did not open the evidence board");
+            await KeyPresses.Send(this, "esc");
+            await WaitFor(() => _scene.SavedTag?.Name == "NotSavedTag", 3, "a save that failed did not show the Not saved tag");
+            await Seconds(0.5);
+            await Shot("not_saved_tag");
+            await WaitFor(() => _scene.SavedTag is null, 5, "the Not saved tag stayed up");
+
+            // Two more tries fall due while the disk still refuses; run them quickly.
+            Engine.TimeScale = 10;
+            await Seconds(2.5 * AutosaveTimer.RetrySeconds);
+            var tries = SaveService.DebugRefusedWrites - refused;
+            Require(tries == 3, $"the save was tried {tries} times in 80 seconds, not 3");
+            Require(told == 1 && _scene.SavedTag is null, $"Not saved was said {told} times for one run of failures");
+            SaveService.DebugFailWrites = false;
+            await WaitFor(() => saves.LastReason == "timer", AutosaveTimer.RetrySeconds + 5, "the save was not tried again once the disk took it");
+            Require(_scene.SavedTag?.Name == "SavedTag", "the save that worked again did not show the Saved tag");
+        }
+        finally
+        {
+            Engine.TimeScale = speed;
+            SaveService.DebugFailWrites = false;
+            saves.NotSaved -= Told;
+        }
+
+        GD.Print("[test-drive] with the disk refusing, Not saved was said once and 3 saves were tried in 80 seconds; then it saved");
     }
 
     /// <summary>A save that cannot be written: the pause card stays up and says so, and the case goes on.</summary>
