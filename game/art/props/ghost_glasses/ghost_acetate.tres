@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://art/shaders/ghost_acetate.gdshader" id="1_shader"]
+[ext_resource type="Texture3D" path="res://art/props/ghost_glasses/ghost_mottle.png" id="2_mottle"]
+[ext_resource type="Texture2D" path="res://art/props/ghost_glasses/ghost_wear.jpg" id="3_wear"]
+
+[resource]
+resource_name = "M_Acetate"
+shader = ExtResource("1_shader")
+shader_parameter/mottle = ExtResource("2_mottle")
+shader_parameter/wear = ExtResource("3_wear")
