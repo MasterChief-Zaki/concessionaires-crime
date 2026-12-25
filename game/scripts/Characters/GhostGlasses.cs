@@ -159,7 +159,7 @@ public partial class GhostGlasses : Node3D
         Prepare(_templeRight, new Vector2(0.5f, 1f), new Vector3(0.27f, 0.74f, 0.88f));
         _lensLeft = PrepareLens("Lens_L");
         _lensRight = PrepareLens("Lens_R");
-        _glintEnergy = _lensLeft.GetShaderParameter(GlintEnergy).VariantType == Variant.Type.Float ? (float)_lensLeft.GetShaderParameter(GlintEnergy) : 2f;
+        _glintEnergy = (float)_lensLeft.GetShaderParameter(GlintEnergy); // ghost_lens.tres holds it
 
         // Breath coming off the temples, where a strong ghost runs out.
         var wisps = GD.Load<PackedScene>("res://art/props/ghost_glasses/ghost_wisps.tscn");

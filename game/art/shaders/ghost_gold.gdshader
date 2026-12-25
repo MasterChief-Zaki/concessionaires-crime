@@ -45,8 +45,8 @@ void fragment() {
 	float facing = dot(NORMAL, VIEW);
 	float rim = edge_light(facing, fwidth(facing));
 	float seam = (1.0 - smoothstep(0.0, 0.12, here)) * (1.0 - step(1.0, presence));
-	vec3 glow = mix(lamp_color, breath_color, 0.55) * gold;
+	vec3 glow = mix(glint_color, breath_color, 0.4) * gold;
 	EMISSION = glow * ((0.02 + rim * 0.22) * ghost + (0.03 + 0.8 * rim) * ghost * ghost + warmth * 0.08)
-			+ mix(lamp_color, vec3(1.0), 0.35) * ALBEDO * eyeshine(at) * 0.5
+			+ glint_color * ALBEDO * eyeshine(at) * 0.45
 			+ lamp_color * seam * 3.0;
 }

@@ -12,6 +12,7 @@ uniform float warmth : hint_range(0.0, 1.0) = 0.0;
 uniform float eyes : hint_range(0.0, 1.5) = 1.0;
 uniform vec3 lamp_color : source_color = vec3(1.0, 0.56, 0.2);
 uniform vec3 breath_color : source_color = vec3(0.74, 0.86, 1.0);
+uniform vec3 glint_color : source_color = vec3(1.0, 0.90, 0.70);
 // Where this mesh starts and ends in the order the parts arrive: x at the bridge or hinge, y at the far end.
 uniform vec2 arrival = vec2(0.0, 0.55);
 

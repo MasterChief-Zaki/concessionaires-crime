@@ -8,8 +8,7 @@ render_mode blend_premul_alpha, depth_prepass_alpha, cull_back, diffuse_burley, 
 
 #include "ghost_glasses.gdshaderinc"
 
-uniform vec3 glint_color : source_color = vec3(1.0, 0.90, 0.70);
-uniform float glint_energy = 1.5;
+uniform float glint_energy = 2.0;
 // Metres from the lens centre, half its width and height, and its slope in radians.
 uniform vec2 glint_at = vec2(0.0, -0.0078);
 uniform vec2 glint_size = vec2(0.0062, 0.0041);

@@ -7,3 +7,4 @@
 resource_name = "M_Lens"
 shader = ExtResource("1_shader")
 shader_parameter/mottle = ExtResource("2_mottle")
+shader_parameter/glint_energy = 2.0
