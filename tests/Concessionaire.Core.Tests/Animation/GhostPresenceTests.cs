@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Concessionaire.Core.Animation;
 using Xunit;
 
@@ -90,6 +92,39 @@ public class GhostPresenceTests
         presence.Unfold();
         Run(presence, 1.1);
         Assert.Equal(GhostPose.Rest, presence.Pose);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Coming_and_going_moves_the_temples_as_folding_does(bool appearing)
+    {
+        // The two would meet if they swung in together: at every angle of the left one, the right must keep its distance.
+        var folding = new GhostPresence();
+        folding.Fold();
+        var path = new List<(float Left, float Right)>();
+        Run(folding, GhostPresence.FoldSeconds + 0.1, () => path.Add((folding.Pose.TempleLeft, folding.Pose.TempleRight)));
+
+        var presence = new GhostPresence(present: !appearing);
+        if (appearing)
+        {
+            presence.Appear();
+        }
+        else
+        {
+            presence.Vanish();
+        }
+
+        var widest = 0f;
+        Run(presence, 2, () =>
+        {
+            var pose = presence.Pose;
+            var same = path.MinBy(p => MathF.Abs(p.Left - pose.TempleLeft) + MathF.Abs(p.Right - pose.TempleRight));
+            Assert.InRange(MathF.Abs(same.Left - pose.TempleLeft) + MathF.Abs(same.Right - pose.TempleRight), 0f, 4f);
+            widest = Math.Max(widest, pose.TempleLeft - pose.TempleRight);
+        });
+
+        Assert.True(widest > 35f, "One should be well on its way before the other follows.");
     }
 
     [Fact]

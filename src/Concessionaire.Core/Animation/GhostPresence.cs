@@ -54,16 +54,19 @@ public sealed class GhostPresence(bool present = true)
             }
 
             var lids = 1 - Ramp(_here, 0.03, 0.3);
-            var closed = 1 - Smooth(Ramp(_here, 0.55, 1.0));
+            var away = 1 - Ramp(_here, 0.48, 1.0);
+            var closed = Smooth(away);
             // A breath leaves it as it gathers.
             var breath = Math.Sin(Math.PI * Ramp(_here, 0.2, 1.0));
             var asleep = Smooth(Ramp(_shut, 0.35, 0.95));
+            // However they come to shut, the temples go one after the other: together, they would pass through each other.
+            var shut = Math.Max(_shut, away);
             return new GhostPose(
                 Y: (float)((-0.014 * closed) - (0.010 * asleep)),
                 Pitch: (float)((-8 * closed) - (9 * asleep)),
                 UpperLid: (float)Math.Max(lids, asleep),
-                TempleLeft: (float)(FoldedLeft * Math.Max(closed, Smooth(Ramp(_shut, 0.0, 0.7)))),
-                TempleRight: (float)(FoldedRight * Math.Max(closed, Smooth(Ramp(_shut, 0.22, 1.0)))),
+                TempleLeft: (float)(FoldedLeft * Smooth(Ramp(shut, 0.0, 0.7))),
+                TempleRight: (float)(FoldedRight * Smooth(Ramp(shut, 0.22, 1.0))),
                 Warmth: (float)(0.7 * breath),
                 Mist: (float)(0.75 * breath));
         }
