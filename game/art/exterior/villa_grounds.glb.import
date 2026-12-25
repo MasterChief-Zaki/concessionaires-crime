@@ -1,0 +1,194 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://b54tg0q1xklvb"
+path="res://.godot/imported/villa_grounds.glb-52354ac46b6c19cb733c0f95dac58baf.scn"
+
+[deps]
+
+source_file="res://art/exterior/villa_grounds.glb"
+dest_files=["res://.godot/imported/villa_grounds.glb-52354ac46b6c19cb733c0f95dac58baf.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=0
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=false
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"XG_BarkDate": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/XG_BarkDate.tres",
+"use_external/path": "res://art/exterior/materials/XG_BarkDate.tres"
+},
+"XG_BarkFicus": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/XG_BarkFicus.tres",
+"use_external/path": "res://art/exterior/materials/XG_BarkFicus.tres"
+},
+"XG_BarkRoyal": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/XG_BarkRoyal.tres",
+"use_external/path": "res://art/exterior/materials/XG_BarkRoyal.tres"
+},
+"XG_Flags": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/XG_Flags.tres",
+"use_external/path": "res://art/exterior/materials/XG_Flags.tres"
+},
+"XG_Frond": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/XG_Frond.tres",
+"use_external/path": "res://art/exterior/materials/XG_Frond.tres"
+},
+"XG_Garden": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/XG_Garden.tres",
+"use_external/path": "res://art/exterior/materials/XG_Garden.tres"
+},
+"XG_Grass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/XG_Grass.tres",
+"use_external/path": "res://art/exterior/materials/XG_Grass.tres"
+},
+"XG_Iron": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/XG_Iron.tres",
+"use_external/path": "res://art/exterior/materials/XG_Iron.tres"
+},
+"XG_Kerb": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/XG_Kerb.tres",
+"use_external/path": "res://art/exterior/materials/XG_Kerb.tres"
+},
+"XG_Leaves": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/XG_Leaves.tres",
+"use_external/path": "res://art/exterior/materials/XG_Leaves.tres"
+},
+"XG_Litter": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/XG_Litter.tres",
+"use_external/path": "res://art/exterior/materials/XG_Litter.tres"
+},
+"XG_RedLamp": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/XG_RedLamp.tres",
+"use_external/path": "res://art/exterior/materials/XG_RedLamp.tres"
+},
+"XG_Stem": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/XG_Stem.tres",
+"use_external/path": "res://art/exterior/materials/XG_Stem.tres"
+},
+"XG_Timber": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/XG_Timber.tres",
+"use_external/path": "res://art/exterior/materials/XG_Timber.tres"
+},
+"XG_TreeLeaves": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/XG_TreeLeaves.tres",
+"use_external/path": "res://art/exterior/materials/XG_TreeLeaves.tres"
+},
+"X_Brass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Brass.tres",
+"use_external/path": "res://art/exterior/materials/X_Brass.tres"
+},
+"X_Brick": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Brick.tres",
+"use_external/path": "res://art/exterior/materials/X_Brick.tres"
+},
+"X_Clay": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Clay.tres",
+"use_external/path": "res://art/exterior/materials/X_Clay.tres"
+},
+"X_Copper": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Copper.tres",
+"use_external/path": "res://art/exterior/materials/X_Copper.tres"
+},
+"X_Creeper": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Creeper.tres",
+"use_external/path": "res://art/exterior/materials/X_Creeper.tres"
+},
+"X_GlassColour": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_GlassColour.tres",
+"use_external/path": "res://art/exterior/materials/X_GlassColour.tres"
+},
+"X_Hedge": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Hedge.tres",
+"use_external/path": "res://art/exterior/materials/X_Hedge.tres"
+},
+"X_Iron": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Iron.tres",
+"use_external/path": "res://art/exterior/materials/X_Iron.tres"
+},
+"X_Lattice": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Lattice.tres",
+"use_external/path": "res://art/exterior/materials/X_Lattice.tres"
+},
+"X_Setts": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Setts.tres",
+"use_external/path": "res://art/exterior/materials/X_Setts.tres"
+},
+"X_Stone": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Stone.tres",
+"use_external/path": "res://art/exterior/materials/X_Stone.tres"
+},
+"X_StuccoService": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_StuccoService.tres",
+"use_external/path": "res://art/exterior/materials/X_StuccoService.tres"
+},
+"X_StuccoSpine": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_StuccoSpine.tres",
+"use_external/path": "res://art/exterior/materials/X_StuccoSpine.tres"
+},
+"X_Water": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Water.tres",
+"use_external/path": "res://art/exterior/materials/X_Water.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=0
+gltf/texture_map_mode=0
