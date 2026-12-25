@@ -137,6 +137,103 @@ public class GhostMotionTests
         }
     }
 
+    /// <summary>How far one frame's movement differs from the last one's: degrees of the head, and millimetres.</summary>
+    private static (float Degrees, float Millimetres) Jolt(GhostPose before, GhostPose last, GhostPose now)
+    {
+        var change = (now - last) - (last - before);
+        return (new[] { change.Yaw, change.Pitch, change.Roll }.Max(MathF.Abs), new[] { change.X, change.Y, change.Z }.Max(MathF.Abs) * 1000);
+    }
+
+    [Fact]
+    public void Changing_mood_never_jolts_the_frame()
+    {
+        var moods = Enum.GetValues<GhostMood>();
+        foreach (var from in moods)
+        {
+            foreach (var to in moods)
+            {
+                for (var seed = 0; seed < 40; seed++)
+                {
+                    var motion = new GhostMotion(seed) { Mood = from };
+                    Run(motion, 2 + (seed * 0.17));
+                    var before = motion.Pose;
+                    var last = motion.Advance(Frame);
+                    motion.Mood = to;
+                    for (var i = 0; i < 30; i++)
+                    {
+                        var now = motion.Advance(Frame);
+                        var (degrees, millimetres) = Jolt(before, last, now);
+                        Assert.True(degrees < 0.8f && millimetres < 0.8f, $"{from} to {to}, seed {seed}: {degrees} degrees, {millimetres} mm at frame {i}.");
+                        (before, last) = (last, now);
+                    }
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void A_gesture_that_is_cut_short_hands_over_without_a_jolt()
+    {
+        foreach (var cut in Enum.GetValues<GhostGesture>())
+        {
+            for (var at = 0.05; at < GhostGestures.Seconds(cut); at += 0.07)
+            {
+                // Its own movement is as sharp as it means to be; giving it up may be no sharper than that.
+                var whole = new GhostMotion(3);
+                Run(whole, 1);
+                whole.Play(cut);
+                var own = 0f;
+                var (before, last) = (whole.Pose, whole.Pose);
+                Run(whole, 2.2, p =>
+                {
+                    own = Math.Max(own, Jolt(before, last, p).Degrees);
+                    (before, last) = (last, p);
+                });
+
+                var motion = new GhostMotion(3);
+                Run(motion, 1);
+                motion.Play(cut);
+                Run(motion, at - Frame);
+                before = motion.Pose;
+                last = motion.Advance(Frame);
+                motion.Play(GhostGesture.Blink);
+                for (var i = 0; i < 20; i++)
+                {
+                    var now = motion.Advance(Frame);
+                    Assert.InRange(Jolt(before, last, now).Degrees, 0f, own + 0.5f);
+                    (before, last) = (last, now);
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void Speaking_presses_each_stress_without_a_twitch()
+    {
+        for (var seed = 0; seed < 20; seed++)
+        {
+            var motion = new GhostMotion(seed) { Mood = GhostMood.Attentive };
+            Run(motion, 1.5);
+            var last = motion.Pose;
+            var before = last;
+            var lowest = float.MaxValue;
+            for (var i = 0; i < 360; i++)
+            {
+                // Four or five syllables a second, unevenly stressed.
+                var beat = i * Frame * 4.6;
+                motion.Voice = (float)(Math.Sin(beat % 1.0 * Math.PI) * (0.55 + (0.45 * Math.Sin(Math.Floor(beat) * 2.4))));
+                var now = motion.Advance(Frame);
+                var (degrees, millimetres) = Jolt(before, last, now);
+                Assert.True(degrees < 0.8f && millimetres < 0.8f, $"Seed {seed}: {degrees} degrees, {millimetres} mm at frame {i}.");
+                Assert.InRange(MathF.Abs(now.Pitch - last.Pitch), 0f, 0.8f);
+                lowest = Math.Min(lowest, now.Pitch);
+                (before, last) = (last, now);
+            }
+
+            Assert.True(lowest < GhostMoods.Held(GhostMood.Attentive).Pitch - 1f, "The stresses should still be seen.");
+        }
+    }
+
     [Fact]
     public void Looking_turns_the_glints_first_and_then_the_frame()
     {

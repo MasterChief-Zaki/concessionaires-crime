@@ -22,6 +22,11 @@ public sealed class GhostMotion
     private const float MoodDamping = 11.5f;
     private const float LookStiffness = 62f;
     private const float LookDamping = 11f;
+    private const float LeaveRate = 11f;
+
+    // A stressed syllable: how soon the head is down, how soon it is back, and the least time between two.
+    private const double AccentDown = 0.09;
+    private const double AccentUp = 0.40;
 
     private readonly Random _random;
     private readonly BlinkSchedule _blinks;
@@ -35,7 +40,11 @@ public sealed class GhostMotion
 
     private GhostGesture? _gesture;
     private double _gestureStart;
+
+    // What was being done when something else was asked for: it is let go from where it was, at the speed it had.
     private GhostPose _left;
+    private GhostPose _leftSpeed;
+    private float _poise;
 
     private float _aimYaw;
     private float _aimPitch;
@@ -51,7 +60,7 @@ public sealed class GhostMotion
     private float _voice;
     private float _lastVoice;
     private float _breath;
-    private float _accent;
+    private float _accentSize;
     private float _accentTurn;
     private double _lastAccent = double.NegativeInfinity;
 
@@ -86,6 +95,7 @@ public sealed class GhostMotion
         {
             if (_mood != value)
             {
+                LetGo(GhostMoods.Stir(_mood, _now - _moodStart), GhostMoods.Stir(_mood, _now - _moodStart - Substep));
                 _mood = value;
                 _moodStart = _now;
             }
@@ -97,7 +107,7 @@ public sealed class GhostMotion
     {
         if (_gesture is { } current)
         {
-            _left += GhostGestures.At(current, _now - _gestureStart);
+            LetGo(GhostGestures.At(current, _now - _gestureStart), GhostGestures.At(current, _now - _gestureStart - Substep));
         }
 
         _gesture = gesture;
@@ -146,6 +156,13 @@ public sealed class GhostMotion
         return turn > 180f ? turn - 360f : turn < -180f ? turn + 360f : turn;
     }
 
+    /// <summary>Hands an offset that is no longer driven to a spring that brings it to rest, with no break in its movement.</summary>
+    private void LetGo(GhostPose now, GhostPose before)
+    {
+        _left += now;
+        _leftSpeed += (now - before) * (float)(1 / Substep);
+    }
+
     private void Step(float dt)
     {
         _now += dt;
@@ -165,7 +182,9 @@ public sealed class GhostMotion
         // The temples are loose on their hinges and trail behind a quick turn.
         _templeSwing += ((Math.Clamp(_yawSpeed * 0.05f, -10f, 10f)) - _templeSwing) * Share(9, dt);
 
-        _left *= 1 - Share(11, dt);
+        _leftSpeed += ((_left * (-LeaveRate * LeaveRate)) - (_leftSpeed * (2 * LeaveRate))) * dt;
+        _left += _leftSpeed * dt;
+        _poise += ((_mood == GhostMood.Attentive ? 1f : 0f) - _poise) * Share(4, dt);
         if (_gesture is { } gesture && _now - _gestureStart >= GhostGestures.Seconds(gesture))
         {
             _gesture = null;
@@ -186,31 +205,41 @@ public sealed class GhostMotion
         var level = float.IsFinite(Voice) ? Math.Clamp(Voice, 0f, 1f) : 0f;
         _voice += (level - _voice) * Share(level > _voice ? 26 : 11, dt);
         _breath += (Math.Min(1f, _voice * 1.7f) - _breath) * Share(level > 0.05f ? 1.1 : 0.45, dt);
-        if (_voice > 0.45f && _lastVoice <= 0.45f && _now - _lastAccent > 0.28)
+        if (_voice > 0.45f && _lastVoice <= 0.45f && _now - _lastAccent > AccentUp)
         {
             _lastAccent = _now;
-            _accent = 1f;
+            _accentSize = 0.65f + ((float)_random.NextDouble() * 0.35f);
             _accentTurn = ((float)_random.NextDouble() * 2f) - 1f;
         }
 
         _lastVoice = _voice;
-        _accent *= 1 - Share(7, dt);
+    }
+
+    /// <summary>The push of the head on a stressed syllable, <paramref name="t"/> seconds after it: down, then a slower return.</summary>
+    private static float Beat(double t) =>
+        t < AccentDown ? Smooth(t / AccentDown) : 1f - Smooth((t - AccentDown) / (AccentUp - AccentDown));
+
+    private static float Smooth(double x)
+    {
+        x = Math.Clamp(x, 0, 1);
+        return (float)(x * x * (3 - (2 * x)));
     }
 
     private GhostPose Compose()
     {
-        var moving = GhostMoods.Hover(_now, _phase) * (_mood == GhostMood.Attentive ? 0.55f : 1f);
+        var moving = GhostMoods.Hover(_now, _phase) * (1f - (0.45f * _poise));
         moving += GhostMoods.Stir(_mood, _now - _moodStart) + _left;
         if (_gesture is { } gesture)
         {
             moving += GhostGestures.At(gesture, _now - _gestureStart);
         }
 
+        var accent = _accentSize * Beat(_now - _lastAccent);
         moving += new GhostPose(
-            Y: (0.0022f * _voice) + (0.0016f * _accent),
-            Yaw: 1.6f * _accent * _accentTurn,
-            Pitch: (1.6f * _voice) - (3.4f * _accent),
-            Roll: 1.3f * _accent * _accentTurn,
+            Y: (0.0018f * _voice) - (0.0012f * accent),
+            Yaw: 1.4f * accent * _accentTurn,
+            Pitch: (1.2f * _voice) - (2.6f * accent),
+            Roll: 1.2f * accent * _accentTurn,
             TempleLeft: (-2.5f * _voice) - _templeSwing,
             TempleRight: (-2.5f * _voice) + _templeSwing);
 
