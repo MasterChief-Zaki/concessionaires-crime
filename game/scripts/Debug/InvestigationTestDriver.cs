@@ -30,9 +30,9 @@ namespace Concessionaire.Game.Debug;
 /// </para>
 /// <para>
 /// Before the puzzles it finds Nawal's earring in the office, the first scene evidence: E picks it up in the close-up,
-/// a marked mouse drag, the arrow keys and the pad's stick each turn it, and Reveal (Q) held brings the thread behind
-/// its hook round; then the earring must be on the board under Other, Nawal's question about it open, and the view back
-/// exactly where it was.
+/// a marked mouse drag, the arrow keys and the pad's stick each turn it, and Reveal (the key in Q's place, whatever
+/// letter it types) held brings the thread behind its hook round; then the earring must be on the board under Other,
+/// Nawal's question about it open, and the view back exactly where it was.
 /// </para>
 /// <para>
 /// With <c>--walk-route</c> the props are walked to instead of stood at: from the start, the nearest prop by navmesh
@@ -419,10 +419,19 @@ public partial class InvestigationTestDriver : Node
         await Shot("earring_turned");
         GD.Print($"[test-drive] the mouse, the keys and a stick each turned the earring; the thread is {tracker.Error:0} degrees off");
 
-        // Reveal, held: the thread comes round by itself, with no fine movement.
-        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.Q, Pressed = true });
+        // On a French keyboard (AZERTY) the key that turns it left, in A's place, types Q: it must not reveal as well.
+        turned = tracker.Orientation;
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.A, Pressed = true });
+        await Seconds(0.3);
+        Require(tracker.Orientation != turned, "the key in A's place did not turn the earring");
+        Require(!view.Revealing, "the key in A's place, which types Q on a French keyboard, revealed as well as turned");
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.A, Pressed = false });
+        await Frames(2);
+
+        // Reveal, held (the key in Q's place, which types A there): the thread comes round by itself, with no fine movement.
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.A, PhysicalKeycode = Key.Q, Pressed = true });
         await WaitFor(() => tracker.Found, 8, $"holding Reveal did not find the thread ({tracker.Error:0} degrees off)");
-        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.Q, Pressed = false });
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.A, PhysicalKeycode = Key.Q, Pressed = false });
         await Seconds(0.35);
         await Shot("earring_found");
         var line = TranslationServer.Translate("case.inspect.earring.thread").ToString();
