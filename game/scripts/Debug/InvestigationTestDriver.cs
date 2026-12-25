@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Save;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Investigation;
+using Concessionaire.Game.Prologue;
 using Concessionaire.Game.Ui;
 using Godot;
 
@@ -43,9 +45,9 @@ namespace Concessionaire.Game.Debug;
 /// <para>
 /// With <c>--save-resume</c> it plays the save instead: two puzzles solved, the board looked at, Save and return to
 /// menu from the pause card, then Campaign (Tutorial with <c>--tutorial</c>) and Continue; the resumed case must hold
-/// the same evidence, pins, slot progress and room. With the disk refusing every write it must say "Not saved" once and
-/// try again only every half minute. Then it damages the save (truncated, a newer version, and for a case its case file
-/// gone) and checks the card's message for each, and that New case goes on.
+/// the same evidence, pins, slot progress, room and overheard lines. With the disk refusing every write it must say
+/// "Not saved" once and try again only every half minute. Then it damages the save (truncated, a newer version, and for
+/// a case its case file gone) and checks the card's message for each, and that New case goes on.
 /// </para>
 /// <para>
 /// The real mouse is kept out (<see cref="DriveMouseGuard"/>), and checked: a real-style mouse motion over the board's
@@ -742,6 +744,17 @@ public partial class InvestigationTestDriver : Node
         await Seconds(2.0);
         Require(saves.LastReason == "start" && System.IO.File.Exists(saves.FilePath(mode, _offlineCase)), "the case was not saved when it opened");
 
+        // This drive starts after the prologue, so the first line of each table is remembered here, as the prologue would.
+        var prologue = PrologueScene.LoadContent(PrologueScene.ContentPath);
+        foreach (var group in prologue.Groups)
+        {
+            var beat = group.Beats[0];
+            PrologueScene.Remember(prologue, new BeatHeardEvent(group.Id, beat, 1, 1));
+        }
+
+        var overheard = CaseGenerationService.Instance.PrologueBeats.ToList();
+        Require(overheard.Count == prologue.Groups.Count, $"{overheard.Count} lines were remembered from {prologue.Groups.Count} tables");
+
         var slots = _scene.Props.Keys.OrderBy(k => k, StringComparer.Ordinal).Take(2).ToList();
         var first = true;
         foreach (var slotId in slots)
@@ -816,13 +829,15 @@ public partial class InvestigationTestDriver : Node
             Require(after == before, $"{slotId} came back as {after}, not {before}");
         }
 
+        var back = CaseGenerationService.Instance.PrologueBeats;
+        Require(back.SequenceEqual(overheard), $"{back.Count} of {overheard.Count} overheard lines came back");
         var now = _scene.Player.GlobalPosition;
         Require(now.DistanceTo(feet) < 0.05f, $"the investigator came back at {now}, not {feet}");
         Require(_scene.Rooms.Locate(now) == room, $"the investigator came back in {_scene.Rooms.Locate(now)}, not {room}");
         Require(!_scene.PanelOpen && _scene.Pause is null && !GetTree().Paused, "a panel or the pause card is up after Continue");
         Require(MouseCaptured && _scene.Player.InputEnabled, "the investigator cannot walk after Continue");
         await Shot("resumed");
-        GD.Print($"[test-drive] resumed: evidence, pins, slot progress and room ({room}) all came back");
+        GD.Print($"[test-drive] resumed: evidence, pins, slot progress, {back.Count} overheard lines and room ({room}) all came back");
 
         await AutosaveFails();
         await SaveFails();

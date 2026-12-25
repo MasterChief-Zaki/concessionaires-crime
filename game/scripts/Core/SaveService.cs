@@ -234,7 +234,7 @@ public partial class SaveService : Node
             if (game.Mode == SaveMode.Tutorial)
             {
                 var tutorial = TutorialCaseLoader.Load(game.OfflineCaseId!, game.KillerId!, c.Locale, game.InvestigatorName);
-                cases.ResumeTutorial(tutorial, game.CaseFile);
+                cases.ResumeTutorial(tutorial, game.CaseFile, Beats(game.PrologueOverheard));
                 Pending = new PendingResume(game, tutorial.Case);
             }
             else

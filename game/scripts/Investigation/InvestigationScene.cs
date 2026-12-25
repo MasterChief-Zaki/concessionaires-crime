@@ -301,7 +301,7 @@ public partial class InvestigationScene : Node3D
         var feet = Player.GlobalPosition;
         var place = new PlayerPlace(
             Rooms.Locate(feet), feet.X, feet.Y, feet.Z, Mathf.RadToDeg(Player.Yaw), Mathf.RadToDeg(Player.Pitch));
-        IReadOnlyList<OverheardLine> overheard = _saveMode == SaveMode.Tutorial ? [] : SaveService.Lines(cases.PrologueBeats, locale);
+        var overheard = SaveService.Lines(cases.PrologueBeats, locale);
         game = new SaveGame(
             SaveJson.CurrentVersion, _saveMode, _caseFile, _caseHash, c.Topic, session.InvestigatorName, locale, DateTimeOffset.Now,
             _playSeconds, progress, _board.Pins, overheard, place)
