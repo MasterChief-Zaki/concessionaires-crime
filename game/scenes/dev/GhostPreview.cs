@@ -26,7 +26,8 @@ namespace Concessionaire.Game.Dev;
 /// <item><c>--env=studio|reference|villa</c>; in the villa <c>--spot=x,y,z,yaw</c> puts it anywhere and <c>--dark</c> puts out
 /// every lamp, leaving only what comes in at the windows.</item>
 /// <item><c>--reel</c> plays every state in order and quits, for Godot's <c>--write-movie</c>.</item>
-/// <item><c>--size=1920x1080</c> sets the window; <c>--fps</c> prints the frame time with and without the spectacles.</item>
+/// <item><c>--size=1920x1080</c> sets the window; <c>--fps</c> prints the frame time with and without the
+/// spectacles, as the player sees them from a metre away or from another <c>--view</c>.</item>
 /// </list>
 /// </summary>
 public partial class GhostPreview : Node3D
@@ -111,7 +112,7 @@ public partial class GhostPreview : Node3D
         }
         else if (args.ContainsKey("fps"))
         {
-            _ = Measure();
+            _ = Measure(args.GetValueOrDefault("view", "1m"));
         }
         else
         {
@@ -352,11 +353,11 @@ public partial class GhostPreview : Node3D
     {
         var (from, to, fov) = view switch
         {
-            "front" => (new Vector3(0.010f, 0.012f, -0.62f), new Vector3(0.010f, 0.010f, 0), 11f),
             [.. var far, 'm'] when float.TryParse(far, CultureInfo.InvariantCulture, out var metres) =>
                 (new Vector3(0.12f * metres, 0.02f, -metres), new Vector3(0.08f * metres, -0.04f * metres, 0), 72f),
-            "side" => (new Vector3(-0.72f, 0.0f, 0.05f), new Vector3(0, 0.006f, 0.05f), 11.5f),
+            "front" => (new Vector3(0.010f, 0.012f, -0.62f), new Vector3(0.010f, 0.010f, 0), 11f),
             "wide" => (new Vector3(0, 0.03f, -0.80f), new Vector3(0, -0.004f, 0), 18.5f),
+            "side" => (new Vector3(-0.72f, 0.0f, 0.05f), new Vector3(0, 0.006f, 0.05f), 11.5f),
             "back" => (new Vector3(0.20f, 0.10f, 0.62f), new Vector3(0, 0.000f, 0.04f), 14f),
             "top" => (new Vector3(0, 0.62f, 0.02f), new Vector3(0, 0, 0.05f), 22f),
             "hinge" => (new Vector3(-0.020f, 0.045f, 0.110f), new Vector3(-0.064f, 0.019f, 0.017f), 26f),
@@ -446,21 +447,33 @@ public partial class GhostPreview : Node3D
         return Mathf.Max(0f, Mathf.Sin((float)(_syllable % 1.0) * Mathf.Pi)) * stress;
     }
 
-    private async Task Measure()
+    private async Task Measure(string view)
     {
+        Place(new Dictionary<string, string> { ["view"] = view });
         DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         _ghost.Watch(_camera);
         await Wait(8);
-        foreach (var (name, strength, shown) in new[] { ("without", 0f, false), ("solid", 0.18f, true), ("spectral", 1f, true), ("without again", 0f, false) })
+        // Many short turns of each, so that whatever else the machine is doing falls on all of them alike.
+        (string Name, float Strength, bool Shown, List<double> Times)[] states =
+            [("without", 0f, false, []), ("solid", 0.18f, true, []), ("spectral", 1f, true, [])];
+        for (var round = 0; round < 9; round++)
         {
-            _ghost.Snap(shown);
-            _ghost.Strength = strength;
-            await Wait(1);
-            var start = Time.GetTicksUsec();
-            var frames = Engine.GetFramesDrawn();
-            await Wait(5);
-            var each = (Time.GetTicksUsec() - start) / 1000.0 / (Engine.GetFramesDrawn() - frames);
-            GD.Print($"FRAME {name}: {each:0.000} ms");
+            foreach (var (name, strength, shown, times) in states)
+            {
+                _ghost.Snap(shown);
+                _ghost.Strength = strength;
+                await Wait(0.4);
+                var start = Time.GetTicksUsec();
+                var frames = Engine.GetFramesDrawn();
+                await Wait(1.0);
+                times.Add((Time.GetTicksUsec() - start) / 1000.0 / (Engine.GetFramesDrawn() - frames));
+            }
+        }
+
+        foreach (var (name, _, _, times) in states)
+        {
+            var over = times.Zip(states[0].Times, (with, without) => with - without).Order().ToList();
+            GD.Print($"FRAME {name}: {times.Order().ElementAt(times.Count / 2):0.00} ms, {over[over.Count / 2]:+0.00;-0.00} (median of {times.Count})");
         }
 
         GetTree().Quit();
