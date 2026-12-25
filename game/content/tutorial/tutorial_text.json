@@ -131,7 +131,7 @@
     },
     "case.evidence.gamal-6": {
       "en_GB": "The stair footman's slate: '10:50, Ustaz Gamal up, for the Pasha's speech notes. 11:00, down.' The Pasha gave no speech tonight and wrote none.",
-      "ar_EG": "لوح الأردواز بتاع الفرّاش اللي على السلم: «عشرة وخمسين، الأستاذ جمال طلع، عشان ورق خطبة الباشا. حداشر، نزل.» والباشا ما ألقاش خطبة الليلة دي، ولا كتب واحدة.",
+      "ar_EG": "لوح الأردواز بتاع السفرجي اللي على السلم: «عشرة وخمسين، الأستاذ جمال طلع، عشان ورق خطبة الباشا. حداشر، نزل.» والباشا ما ألقاش خطبة الليلة دي، ولا كتب واحدة.",
       "fr": "L'ardoise du valet de l'escalier : « 22 h 50, Ustaz Gamal monté, pour les notes du discours du Pacha. 23 h, descendu. » Le Pacha n'a fait aucun discours ce soir, et n'en a écrit aucun.",
       "es": "La pizarra del lacayo de la escalera: «22:50, sube ustaz Gamal, por las notas del discurso del pachá. 23:00, baja». El pachá no dio ningún discurso esta noche ni escribió ninguno.",
       "ru": "Грифельная доска лакея у лестницы: «10:50, устаз Гамаль — наверх, за набросками речи паши. 11:00 — вниз». Паша сегодня не произносил речи и не писал её.",
@@ -246,7 +246,7 @@
     },
     "tut.a.yassin.money": {
       "en_GB": "I would advise you to be careful with that question; half this hall would raise a hand. But since you ask a lawyer: I drew up no papers for Gamal. I did, last month, decline to act for a certain moneylender in a matter concerning a certain club. Draw your own conclusions; I am not paid to draw them for you.",
-      "ar_EG": "أنصحك تاخد بالك من السؤال ده؛ نص الصالة هيرفع إيده. بس طالما بتسأل محامي: أنا ما عملتش ولا ورقة لجمال. لكن الشهر اللي فات، رفضت أمسك قضية لمرابي معيّن في مسألة تخص كلوب معيّن. استنتج إنت؛ أنا مش واخد أتعاب علشان أستنتج لك.",
+      "ar_EG": "أنصحك تاخد بالك من السؤال ده؛ نص الصالة هيرفع إيده. بس طالما بتسأل محامي: أنا ما عملتش ولا ورقة لجمال. لكن الشهر اللي فات، رفضت أمسك قضية لمرابي معيّن في مسألة تخص نادي معيّن. استنتج إنت؛ أنا مش واخد أتعاب علشان أستنتج لك.",
       "fr": "Je vous conseille de manier cette question avec prudence ; la moitié de ce hall lèverait la main. Mais puisque vous interrogez un avocat : je n'ai rédigé aucun acte pour Gamal. J'ai, le mois dernier, refusé de défendre un certain usurier dans une affaire concernant un certain cabaret. Tirez vos conclusions ; on ne me paie pas pour les tirer à votre place.",
       "es": "Le aconsejaría prudencia con esa pregunta; medio salón levantaría la mano. Pero ya que se lo pregunta a un abogado: para Gamal no redacté ningún documento. En cambio, el mes pasado decliné representar a cierto prestamista en un asunto relativo a cierto club. Saque sus propias conclusiones; a mí no me pagan por sacárselas.",
       "ru": "Советую вам осторожнее с этим вопросом: руку поднимет ползала. Но раз вы спрашиваете адвоката: для Гамаля я никаких бумаг не составлял. Зато в прошлом месяце отказался представлять некоего ростовщика в деле о некоем клубе. Выводы делайте сами; мне не платят за то, чтобы я делал их за вас.",
@@ -415,7 +415,7 @@
     },
     "tut.q.gamal.slate": {
       "en_GB": "The footman's slate has you going up at ten to eleven, for the Pasha's speech notes.",
-      "ar_EG": "لوح الفرّاش مكتوب فيه إنك طلعت الساعة عشرة وخمسين، عشان ورق خطبة الباشا.",
+      "ar_EG": "لوح السفرجي مكتوب فيه إنك طلعت الساعة عشرة وخمسين، عشان ورق خطبة الباشا.",
       "fr": "L'ardoise du valet vous fait monter à 22 h 50, pour les notes du discours du Pacha.",
       "es": "Según la pizarra del lacayo, usted subió a las once menos diez por las notas del discurso del pachá.",
       "ru": "На грифельной доске лакея записано, что без десяти одиннадцать вы поднялись за набросками речи паши.",

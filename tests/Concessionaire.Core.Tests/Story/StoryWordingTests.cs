@@ -1,3 +1,7 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using Concessionaire.Core.Case;
 using Xunit;
 
 namespace Concessionaire.Core.Tests.Story;
@@ -23,5 +27,30 @@ public sealed class StoryWordingTests
                 Assert.True(line.Contains(ice, System.StringComparison.Ordinal), $"{file} {id}: when did the ice come up? {line}");
             }
         }
+    }
+
+    /// <summary>The Arabic says one word for one thing: Samir's club, and the footman who keeps the slate at the stair.</summary>
+    [Theory]
+    [InlineData(@"\bclub\b", "نادي", "كلوب", "كلوبه")]
+    [InlineData(@"\bfootman", "سفرجي", "فراش", "خدام")]
+    public void The_Arabic_has_one_word_for_the_club_and_one_for_the_footman(string english, string word, params string[] others)
+    {
+        var problems = new List<string>();
+        foreach (var file in ShippedText.Files)
+        {
+            foreach (var (id, line) in ShippedText.Lines(file))
+            {
+                // Whole words, with whatever is joined to their front: "ناديه", Nadia as it is often typed, is not a club.
+                var words = AnswerText.Normalise(line["ar_EG"]).Split(' ').Select(w => Regex.Replace(w, "^و?(ال|لل)?", "")).ToHashSet();
+                if (Regex.IsMatch(line["en_GB"], english) && !words.Contains(word))
+                {
+                    problems.Add($"{file} {id}: no {word}");
+                }
+
+                problems.AddRange(others.Where(words.Contains).Select(o => $"{file} {id}: {o}"));
+            }
+        }
+
+        Assert.True(problems.Count == 0, string.Join("\n", problems));
     }
 }

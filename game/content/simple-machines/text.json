@@ -130,7 +130,7 @@
     },
     "case.evidence.gamal-6": {
       "en_GB": "The stair footman's slate: '10:50, Ustaz Gamal up, for the Pasha's speech notes. 11:00, down.' The Pasha gave no speech tonight and wrote none.",
-      "ar_EG": "لوح الفرّاش اللي على السلم: «عشرة وخمسين، الأستاذ جمال طلع، علشان ورق خطبة الباشا. حداشر، نزل.» والباشا ما قالش ولا خطبة الليلة دي، ولا كتب.",
+      "ar_EG": "لوح السفرجي اللي على السلم: «عشرة وخمسين، الأستاذ جمال طلع، علشان ورق خطبة الباشا. حداشر، نزل.» والباشا ما قالش ولا خطبة الليلة دي، ولا كتب.",
       "fr": "L'ardoise du valet de l'escalier : « 22 h 50, Ustaz Gamal monté, pour les notes du discours du Pacha. 23 h, descendu. » Le Pacha n'a fait aucun discours ce soir, et n'en a écrit aucun.",
       "es": "La pizarra del lacayo de la escalera: «22:50, sube ustaz Gamal, por las notas del discurso del pachá. 23:00, baja». El pachá no dio ningún discurso esta noche ni escribió ninguno.",
       "ru": "Грифельная доска лакея у лестницы: «10:50, устаз Гамаль — наверх, за набросками речи паши. 11:00 — вниз». Паша сегодня не произносил речи и не писал её.",
@@ -426,7 +426,7 @@
     },
     "sm.q.gamal.slate": {
       "en_GB": "The footman's slate has you going up at ten to eleven, for the Pasha's speech notes.",
-      "ar_EG": "لوح الفرّاش مكتوب فيه إنك طلعت الساعة حداشر إلا عشرة، علشان ورق خطبة الباشا.",
+      "ar_EG": "لوح السفرجي مكتوب فيه إنك طلعت الساعة حداشر إلا عشرة، علشان ورق خطبة الباشا.",
       "fr": "L'ardoise du valet vous fait monter à onze heures moins dix, pour les notes du discours du Pacha.",
       "es": "Según la pizarra del lacayo, usted subió a las once menos diez por las notas del discurso del pachá.",
       "ru": "На грифельной доске лакея записано, что без десяти одиннадцать вы поднялись за набросками речи паши.",
