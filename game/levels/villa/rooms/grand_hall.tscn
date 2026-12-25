@@ -1,4 +1,4 @@
-[gd_scene load_steps=59 format=3]
+[gd_scene load_steps=81 format=3]
 
 [ext_resource type="PackedScene" path="res://art/rooms/grand_hall.glb" id="model"]
 
@@ -70,6 +70,8 @@
 
 [ext_resource type="Material" path="res://art/rooms/materials/M_Velvet.tres" id="velvet"]
 
+[ext_resource type="Script" path="res://levels/villa/scripts/VillaDoor.cs" id="door"]
+
 [sub_resource type="FogMaterial" id="haze_0"]
 density = 0.0300
 albedo = Color(0.800, 0.820, 0.860, 1)
@@ -79,6 +81,39 @@ edge_fade = 0.40
 density = 0.0120
 albedo = Color(0.850, 0.800, 0.720, 1)
 edge_fade = 0.40
+
+[sub_resource type="BoxShape3D" id="stop_hall_salon"]
+size = Vector3(0.2500, 3.7000, 1.8000)
+
+[sub_resource type="BoxOccluder3D" id="shut_hall_salon"]
+size = Vector3(0.1700, 3.7000, 1.8000)
+
+[sub_resource type="BoxShape3D" id="leaf_hall_salon_1"]
+size = Vector3(0.0800, 2.7500, 0.9000)
+
+[sub_resource type="BoxShape3D" id="leaf_hall_salon_2"]
+size = Vector3(0.0800, 2.7500, 0.9000)
+
+[sub_resource type="BoxShape3D" id="stop_gallery_east_corridor"]
+size = Vector3(0.2500, 2.7500, 1.2000)
+
+[sub_resource type="BoxOccluder3D" id="shut_gallery_east_corridor"]
+size = Vector3(0.1700, 2.8000, 1.2000)
+
+[sub_resource type="BoxShape3D" id="leaf_gallery_east_corridor_1"]
+size = Vector3(0.0800, 2.7000, 0.6000)
+
+[sub_resource type="BoxShape3D" id="leaf_gallery_east_corridor_2"]
+size = Vector3(0.0800, 2.7000, 0.6000)
+
+[sub_resource type="BoxShape3D" id="stop_lobby_servery"]
+size = Vector3(0.2500, 2.4000, 1.1000)
+
+[sub_resource type="BoxOccluder3D" id="shut_lobby_servery"]
+size = Vector3(0.1900, 2.4000, 1.1000)
+
+[sub_resource type="BoxShape3D" id="leaf_lobby_servery_1"]
+size = Vector3(0.0800, 2.4000, 1.1000)
 
 [sub_resource type="BoxOccluder3D" id="occ_0"]
 size = Vector3(0.4000, 9.0000, 4.4000)
@@ -96,16 +131,46 @@ size = Vector3(0.4000, 5.2000, 2.0000)
 size = Vector3(0.4000, 5.3000, 1.4000)
 
 [sub_resource type="BoxOccluder3D" id="occ_5"]
-size = Vector3(0.4000, 9.0000, 14.8000)
+size = Vector3(0.4000, 9.0000, 4.5000)
 
 [sub_resource type="BoxOccluder3D" id="occ_6"]
-size = Vector3(0.4000, 9.0000, 1.6000)
+size = Vector3(0.4000, 5.3000, 1.8000)
 
 [sub_resource type="BoxOccluder3D" id="occ_7"]
-size = Vector3(0.4000, 6.2000, 1.6000)
+size = Vector3(0.4000, 9.0000, 2.1000)
 
 [sub_resource type="BoxOccluder3D" id="occ_8"]
+size = Vector3(0.4000, 5.3500, 1.2000)
+
+[sub_resource type="BoxOccluder3D" id="occ_9"]
+size = Vector3(0.4000, 0.8500, 1.2000)
+
+[sub_resource type="BoxOccluder3D" id="occ_10"]
+size = Vector3(0.4000, 9.0000, 5.2000)
+
+[sub_resource type="BoxOccluder3D" id="occ_11"]
+size = Vector3(0.4000, 9.0000, 1.6000)
+
+[sub_resource type="BoxOccluder3D" id="occ_12"]
+size = Vector3(0.4000, 6.2000, 1.6000)
+
+[sub_resource type="BoxOccluder3D" id="occ_13"]
 size = Vector3(13.0000, 9.0000, 0.4000)
+
+[sub_resource type="BoxOccluder3D" id="occ_14"]
+size = Vector3(0.4000, 3.2000, 0.6500)
+
+[sub_resource type="BoxOccluder3D" id="occ_15"]
+size = Vector3(0.4000, 3.2000, 0.4500)
+
+[sub_resource type="BoxOccluder3D" id="occ_16"]
+size = Vector3(0.4000, 0.8000, 1.1000)
+
+[sub_resource type="BoxOccluder3D" id="occ_17"]
+size = Vector3(2.6000, 3.2000, 0.4000)
+
+[sub_resource type="BoxOccluder3D" id="occ_18"]
+size = Vector3(2.6000, 0.3500, 2.2000)
 
 [sub_resource type="CylinderShape3D" id="zone_0"]
 height = 2.4
@@ -2352,7 +2417,7 @@ metadata/cells = "hall|service"
 metadata/lockable = true
 metadata/locked = true
 metadata/open = false
-metadata/width = 1.0
+metadata/width = 1.1
 
 [node name="Door_gallery_landing" type="Marker3D" parent="Doors"]
 transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -6.7500, 5.4000, -9.0000)
@@ -2381,6 +2446,100 @@ metadata/locked = true
 metadata/open = false
 metadata/width = 1.4
 
+[node name="Swing_hall_salon" type="Node3D" parent="Doors"]
+script = ExtResource("door")
+Key = "hall_salon"
+Leaves = [NodePath("../../Model/DoorLeaf_hall_salon_L"), NodePath("../../Model/DoorLeaf_hall_salon_R")]
+OpenDegrees = PackedFloat32Array(-100, 100)
+Dark = NodePath("../../Model/Void_hall_salon")
+
+[node name="Stop" type="StaticBody3D" parent="Doors/Swing_hall_salon"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.6250, 1.8500, -5.4000)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Doors/Swing_hall_salon/Stop"]
+shape = SubResource("stop_hall_salon")
+
+[node name="Shut" type="OccluderInstance3D" parent="Doors/Swing_hall_salon"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.8650, 1.8500, -5.4000)
+occluder = SubResource("shut_hall_salon")
+
+[node name="Leaf1" type="StaticBody3D" parent="Doors/Swing_hall_salon"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.7000, 0.0000, -4.5000)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Doors/Swing_hall_salon/Leaf1"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 1.3750, -0.4500)
+shape = SubResource("leaf_hall_salon_1")
+
+[node name="Leaf2" type="StaticBody3D" parent="Doors/Swing_hall_salon"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.7000, 0.0000, -6.3000)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Doors/Swing_hall_salon/Leaf2"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 1.3750, 0.4500)
+shape = SubResource("leaf_hall_salon_2")
+
+[node name="Swing_gallery_east_corridor" type="Node3D" parent="Doors"]
+script = ExtResource("door")
+Key = "gallery_east_corridor"
+Leaves = [NodePath("../../Model/DoorLeaf_gallery_east_L"), NodePath("../../Model/DoorLeaf_gallery_east_R")]
+OpenDegrees = PackedFloat32Array(-90, 90)
+Dark = NodePath("../../Model/Void_gallery_east_corridor")
+
+[node name="Stop" type="StaticBody3D" parent="Doors/Swing_gallery_east_corridor"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.6250, 6.7750, -9.0000)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Doors/Swing_gallery_east_corridor/Stop"]
+shape = SubResource("stop_gallery_east_corridor")
+
+[node name="Shut" type="OccluderInstance3D" parent="Doors/Swing_gallery_east_corridor"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.8650, 6.7500, -9.0000)
+occluder = SubResource("shut_gallery_east_corridor")
+
+[node name="Leaf1" type="StaticBody3D" parent="Doors/Swing_gallery_east_corridor"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.7000, 5.4000, -8.4000)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Doors/Swing_gallery_east_corridor/Leaf1"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 1.3500, -0.3000)
+shape = SubResource("leaf_gallery_east_corridor_1")
+
+[node name="Leaf2" type="StaticBody3D" parent="Doors/Swing_gallery_east_corridor"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.7000, 5.4000, -9.6000)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Doors/Swing_gallery_east_corridor/Leaf2"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 1.3500, 0.3000)
+shape = SubResource("leaf_gallery_east_corridor_2")
+
+[node name="Swing_lobby_servery" type="Node3D" parent="Doors"]
+script = ExtResource("door")
+Key = "lobby_servery"
+Leaves = [NodePath("../../Model/DoorLeaf_lobby_servery")]
+OpenDegrees = PackedFloat32Array(90)
+Dark = NodePath("../../Model/Void_lobby_servery")
+
+[node name="Stop" type="StaticBody3D" parent="Doors/Swing_lobby_servery"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 9.7250, 1.2000, -15.6000)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Doors/Swing_lobby_servery/Stop"]
+shape = SubResource("stop_lobby_servery")
+
+[node name="Shut" type="OccluderInstance3D" parent="Doors/Swing_lobby_servery"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 9.9550, 1.2000, -15.6000)
+occluder = SubResource("shut_lobby_servery")
+
+[node name="Leaf1" type="StaticBody3D" parent="Doors/Swing_lobby_servery"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 9.7200, 0.0000, -16.1500)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Doors/Swing_lobby_servery/Leaf1"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 1.2000, 0.5500)
+shape = SubResource("leaf_lobby_servery_1")
+
 [node name="Occluders" type="Node3D" parent="."]
 
 [node name="Occluder00" type="OccluderInstance3D" parent="Occluders"]
@@ -2404,20 +2563,60 @@ transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.000
 occluder = SubResource("occ_4")
 
 [node name="Occluder05" type="OccluderInstance3D" parent="Occluders"]
-transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.7500, 4.5000, -7.4000)
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.7500, 4.5000, -2.2500)
 occluder = SubResource("occ_5")
 
 [node name="Occluder06" type="OccluderInstance3D" parent="Occluders"]
-transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.7500, 4.5000, -17.2000)
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.7500, 6.3500, -5.4000)
 occluder = SubResource("occ_6")
 
 [node name="Occluder07" type="OccluderInstance3D" parent="Occluders"]
-transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.7500, 5.9000, -15.6000)
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.7500, 4.5000, -7.3500)
 occluder = SubResource("occ_7")
 
 [node name="Occluder08" type="OccluderInstance3D" parent="Occluders"]
-transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 4.5000, 0.2500)
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.7500, 2.6750, -9.0000)
 occluder = SubResource("occ_8")
+
+[node name="Occluder09" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.7500, 8.5750, -9.0000)
+occluder = SubResource("occ_9")
+
+[node name="Occluder10" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.7500, 4.5000, -12.2000)
+occluder = SubResource("occ_10")
+
+[node name="Occluder11" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.7500, 4.5000, -17.2000)
+occluder = SubResource("occ_11")
+
+[node name="Occluder12" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 6.7500, 5.9000, -15.6000)
+occluder = SubResource("occ_12")
+
+[node name="Occluder13" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 4.5000, 0.2500)
+occluder = SubResource("occ_13")
+
+[node name="Occluder14" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 9.8500, 1.6000, -14.7250)
+occluder = SubResource("occ_14")
+
+[node name="Occluder15" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 9.8500, 1.6000, -16.3750)
+occluder = SubResource("occ_15")
+
+[node name="Occluder16" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 9.8500, 2.8000, -15.6000)
+occluder = SubResource("occ_16")
+
+[node name="Occluder17" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 8.3000, 1.6000, -14.1500)
+occluder = SubResource("occ_17")
+
+[node name="Occluder18" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 8.3000, 3.4250, -15.5000)
+occluder = SubResource("occ_18")
 
 [node name="OverhearZone_group1" type="Area3D" parent="Prologue"]
 transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -1.9000, 0.0000, -5.3000)

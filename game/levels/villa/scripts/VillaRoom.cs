@@ -66,8 +66,16 @@ public partial class VillaRoom : Node3D
     [Export]
     public float DetailRange { get; set; } = 24f;
 
+    /// <summary>
+    /// Keys of the room's hinged doors (<see cref="VillaDoor"/>) that stand open in this scene. A door not listed is
+    /// shut and solid, so a scene that loads the room alone has no way out of it.
+    /// </summary>
+    [Export]
+    public string[] OpenDoors { get; set; } = [];
+
     public override void _Ready()
     {
+        SetDoors();
         var model = GetNodeOrNull<Node3D>("Model");
         if (model is null)
         {
@@ -119,6 +127,24 @@ public partial class VillaRoom : Node3D
 
         AttachFlicker();
         AddDust();
+    }
+
+    /// <summary>Opens the doors listed in <see cref="OpenDoors"/> and shuts the others.</summary>
+    private void SetDoors()
+    {
+        var wanted = new HashSet<string>(OpenDoors);
+        foreach (var node in FindChildren("Swing_*", nameof(Node3D), true, false))
+        {
+            if (node is VillaDoor door)
+            {
+                door.SetOpen(wanted.Remove(door.Key));
+            }
+        }
+
+        foreach (var key in wanted)
+        {
+            GD.PushError($"{Name} has no hinged door {key} to open.");
+        }
     }
 
     /// <summary>

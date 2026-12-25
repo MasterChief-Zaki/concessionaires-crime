@@ -695,6 +695,15 @@ def closed_door(room: "Room", void: Mesh, w: Wall, s: float, width: float, heigh
               "M_Void", facing=w.n)
 
 
+def void_plane(name: str, at, half: float, z0: float, z1: float) -> None:
+    """Darkness behind a shut hinged door in a wall that runs along Y, seen from the west: a mesh of its own, so the
+    door can hide it when it opens."""
+    x, y = at
+    dark = Mesh(name)
+    dark.face([(x, y - half, z0), (x, y + half, z0), (x, y + half, z1), (x, y - half, z1)], "M_Void", facing=(-1, 0, 0))
+    dark.finish()
+
+
 class Room:
     """Everything a room script makes, written to a GLB and a scene."""
 
@@ -715,6 +724,7 @@ class Room:
         self.dust_boxes: list[tuple[tuple, tuple]] = []
         self.hazes: list[dict] = []
         self.decals: list[dict] = []
+        self.swings: list[dict] = []
         self.counters: dict[str, int] = {}
 
     # ---------------------------------------------------------------- authoring
@@ -798,6 +808,17 @@ class Room:
     def box_area(self, name: str, boxes) -> None:
         """A trigger Area3D made of boxes, each given as (min corner, max corner) in villa coordinates."""
         self.areas.append((name, [(tuple(a), tuple(b)) for a, b in boxes]))
+
+    def swing_door(self, key: str, leaves, stop, hide, void: str = "") -> None:
+        """A hinged door the scene can set open or shut (VillaDoor.cs), built shut and solid.
+
+        leaves: (mesh name, hinge, along, width, height, open degrees) for each leaf already built with door_leaf
+        and its origin on the hinge; along points from the hinge to the free edge when shut, and the leaf turns
+        by the open degrees about +Z. stop: the (min, max) box that fills the shut opening for collision. hide: the
+        box behind the leaves that occludes the next room while the door is shut. void: the mesh of darkness behind
+        the leaves, hidden while the door stands open. Cut a gap for the opening in the wall's own collision and
+        occluders: the shut door's boxes fill both."""
+        self.swings.append(dict(key=key, leaves=list(leaves), stop=stop, hide=hide, void=void))
 
     # ---------------------------------------------------------------- output
     def export(self) -> None:
@@ -961,6 +982,13 @@ class Room:
                     lines.append(f'metadata/{k} = "{v}"')
             nodes.append("\n".join(lines))
 
+        if self.swings:
+            ext.append('[ext_resource type="Script" path="res://levels/villa/scripts/VillaDoor.cs" id="door"]')
+            if "Doors" not in groups:
+                nodes.append('[node name="Doors" type="Node3D" parent="."]')
+        for sw in self.swings:
+            self._write_swing(sw, subs, nodes)
+
         if self.occluders:
             nodes.append('[node name="Occluders" type="Node3D" parent="."]')
             for i, (mn, mx) in enumerate(self.occluders):
@@ -999,6 +1027,44 @@ class Room:
         os.makedirs(SCENE_DIR, exist_ok=True)
         with open(os.path.join(SCENE_DIR, f"{self.key}.tscn"), "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
+
+    @staticmethod
+    def _write_swing(sw: dict, subs: list[str], nodes: list[str]) -> None:
+        """The VillaDoor node of a hinged door: its stop, its occluder and a solid body on each leaf's hinge."""
+        name = f"Swing_{sw['key']}"
+        here = f"Doors/{name}"
+        paths = ", ".join(f'NodePath("../../Model/{leaf[0]}")' for leaf in sw["leaves"])
+        lines = [f'[node name="{name}" type="Node3D" parent="Doors"]', 'script = ExtResource("door")',
+                 f'Key = "{sw["key"]}"', f"Leaves = [{paths}]",
+                 "OpenDegrees = PackedFloat32Array(" + ", ".join(f"{leaf[5]:g}" for leaf in sw["leaves"]) + ")"]
+        if sw["void"]:
+            lines.append(f'Dark = NodePath("../../Model/{sw["void"]}")')
+        nodes.append("\n".join(lines))
+
+        def box(kind: str, corners, sid: str) -> str:
+            """Adds the sub-resource of a box and returns the transform of its centre."""
+            mn, mx = corners
+            size = (abs(mx[0] - mn[0]), abs(mx[2] - mn[2]), abs(mx[1] - mn[1]))
+            subs.append(f'[sub_resource type="{kind}" id="{sid}"]\nsize = {vec3(size)}')
+            return xform(tuple((mn[j] + mx[j]) / 2 for j in range(3)))
+
+        at = box("BoxShape3D", sw["stop"], f"stop_{sw['key']}")
+        nodes.append(f'[node name="Stop" type="StaticBody3D" parent="{here}"]\ntransform = {at}\ncollision_mask = 0')
+        nodes.append(f'[node name="Shape" type="CollisionShape3D" parent="{here}/Stop"]\n'
+                     f'shape = SubResource("stop_{sw["key"]}")')
+        at = box("BoxOccluder3D", sw["hide"], f"shut_{sw['key']}")
+        nodes.append(f'[node name="Shut" type="OccluderInstance3D" parent="{here}"]\ntransform = {at}\n'
+                     f'occluder = SubResource("shut_{sw["key"]}")')
+        for i, (_, hinge, along, width, height, _) in enumerate(sw["leaves"]):
+            sid = f"leaf_{sw['key']}_{i + 1}"
+            thick = 0.08
+            size = (width if abs(along[0]) > 0.5 else thick, height, width if abs(along[1]) > 0.5 else thick)
+            middle = (along[0] * width / 2, along[1] * width / 2, height / 2)
+            subs.append(f'[sub_resource type="BoxShape3D" id="{sid}"]\nsize = {vec3(size)}')
+            nodes.append(f'[node name="Leaf{i + 1}" type="StaticBody3D" parent="{here}"]\ntransform = {xform(hinge)}\n'
+                         "collision_mask = 0")
+            nodes.append(f'[node name="Shape" type="CollisionShape3D" parent="{here}/Leaf{i + 1}"]\n'
+                         f'transform = {xform(middle)}\nshape = SubResource("{sid}")')
 
     def _write_gate(self, i: int, gate: dict, subs: list[str], nodes: list[str]) -> None:
         """A velvet rope between two brass stanchions, blocking on collision layer 2 only."""
