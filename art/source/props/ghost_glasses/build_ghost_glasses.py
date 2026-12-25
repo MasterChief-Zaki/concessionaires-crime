@@ -9,7 +9,7 @@ make_ghost_textures.py draws what those shaders read.
 
 Measurements below are millimetres, taken off the reference picture: x to the wearer's left (the
 viewer's right), y backwards towards the ears, z up from the foot of the bridge. The origin of the
-exported model is the middle of the frame, level with the lens centres (z = -25 here).
+exported model is the middle of the frame, level with the lens centres (z = -23 here).
 
 Nodes:
     Frame                 brows, rims, bridge, pads, front half of the hinges
@@ -41,29 +41,31 @@ BLEND = os.path.join(HERE, "ghost_glasses.blend")
 
 MM = 0.001
 UV_TILE = 40.0  # one repeat of the wear maps, mm
-MID_Z = -25.0  # lens centre line, which becomes the model's origin
+MID_Z = -23.0  # lens centre line, which becomes the model's origin
 
 ACETATE, GOLD, PAD, LENS = "M_Acetate", "M_Gold", "M_Pad", "M_Lens"
 
 # ------------------------------------------------------------------ the design, in millimetres
-LENS_X = 34.0  # lens centre from the middle of the bridge
+LENS_X = 36.0  # lens centre from the middle of the bridge
 LENS_CURVE = 140.0  # radius of the lens and of the brow that follows it
 FACE_FORM = math.radians(4.5)  # how far each lens turns out to wrap the face
 LENS_THICK = 2.0
 
 # Lens outline of the wearer's left lens, counter-clockwise from the inner top; the top edge is hidden in the brow.
-LENS_OUTLINE = [(7.9, -7.0), (8.0, -15.5), (11.0, -28.0), (18.0, -39.5), (27.0, -46.8), (37.0, -49.6), (47.5, -47.9),
-                (55.2, -42.0), (59.6, -32.5), (60.8, -21.5), (59.6, -10.5), (55.5, -3.0), (47.0, -0.4), (37.0, -1.0),
+# Wide and shallow, fullest towards the outer corner.
+LENS_OUTLINE = [(7.9, -7.0), (8.2, -14.0), (11.2, -24.8), (18.0, -35.0), (27.6, -41.8), (38.5, -44.4), (49.4, -42.8),
+                (57.8, -37.0), (62.6, -28.4), (64.4, -18.4), (63.8, -9.6), (59.4, -3.0), (48.0, -0.4), (37.0, -1.0),
                 (26.0, -2.4), (15.0, -3.1), (9.8, -3.9)]
 
-# Brow bar: matching points along its top and bottom edges, from the bridge to the outer end.
-BROW_TOP = [(8.3, 3.7), (10.6, 1.3), (15.0, 0.4), (22.0, 0.8), (31.0, 2.1), (41.0, 3.9), (51.0, 5.4), (59.5, 5.9),
+# Brow bar: matching points along its top and bottom edges, from the bridge to the outer end. The top edge runs up
+# the side of the arch, so brow and bridge read as one line.
+BROW_TOP = [(7.8, 5.0), (9.3, 2.5), (14.0, 0.8), (22.0, 0.8), (31.0, 2.1), (41.0, 3.9), (51.0, 5.4), (59.5, 5.9),
             (66.0, 4.9), (71.0, 2.3), (73.8, -0.9)]
-BROW_BOTTOM = [(8.9, -5.9), (11.2, -5.6), (15.6, -5.5), (22.4, -5.4), (31.0, -4.8), (40.5, -3.9), (49.5, -3.7),
+BROW_BOTTOM = [(8.8, -6.0), (10.9, -5.6), (15.6, -5.5), (22.4, -5.4), (31.0, -4.8), (40.5, -3.9), (49.5, -3.7),
                (56.2, -4.9), (61.9, -7.0), (66.4, -9.6), (69.4, -12.0)]
-BROW_DEPTH = [4.0, 4.3, 4.6, 4.8, 5.0, 5.2, 5.5, 5.9, 6.3, 6.5, 6.5]
+BROW_PINS = [(59.2, 0.4), (63.8, -1.3)]  # two pins through each brow, showing on its face
+BROW_DEPTH = [2.7, 3.7, 4.5, 4.8, 5.0, 5.2, 5.5, 5.9, 6.3, 6.5, 6.5]
 
-HINGE = Vector((66.0, 14.6, -3.0))  # pin of the left hinge
 BARREL_R, BARREL_H = 1.25, 1.15  # five of these make the hinge
 
 
@@ -254,10 +256,18 @@ def lens_loop(n: int) -> list[tuple[float, float]]:
     return [(p.x, p.y) for p in pts]
 
 
+def face_y(x: float, z: float) -> float:
+    """How far back the middle of the rim lies at a place on the front."""
+    u = x - LENS_X
+    return lens_y(u, z - MID_Z) + LENS_THICK / 2 + math.tan(FACE_FORM) * u
+
+
 def brow_y(x: float) -> float:
     """The brow sits over the top of the rim, so it bends as the lens does."""
-    u = x - LENS_X
-    return lens_y(u, 22.0) + 1.0 + math.tan(FACE_FORM) * u
+    return face_y(x, -1.0)
+
+
+HINGE = Vector((66.0, brow_y(66.0) + 5.7, -3.0))  # pin of the left hinge
 
 
 def brow(side: int) -> bmesh.types.BMesh:
@@ -283,7 +293,7 @@ def brow(side: int) -> bmesh.types.BMesh:
         centre = Vector((mid.x, brow_y(mid.x) - 0.55, mid.z))
         rings.append([centre + back * p + up * q for p, q in section])
     # Bevelled ends: the inner one rounded against the bridge, the outer one cut square and polished.
-    for end, reach in ((0, 0.75), (-1, 0.55)):
+    for end, reach in ((0, 0.4), (-1, 0.55)):
         ring = rings[end]
         c = sum(ring, Vector()) / len(ring)
         other = rings[1 if end == 0 else -2]
@@ -322,7 +332,7 @@ def rim(side: int) -> bmesh.types.BMesh:
 
 def bridge() -> bmesh.types.BMesh:
     """A saddle bridge: a band that stands above the brows, its front lip rolled up to catch the light."""
-    half = [(-7.62, -14.0), (-7.5, -9.5), (-7.75, -4.0), (-7.75, -0.6), (-6.85, 2.8), (-4.2, 5.2), (0.0, 6.0)]
+    half = [(-7.75, -12.4), (-7.6, -9.4), (-7.75, -4.0), (-7.8, -0.2), (-6.95, 3.7), (-4.3, 6.4), (0.0, 7.3)]
     pts = spline([(x, 0, z) for x, z in half] + [(-x, 0, z) for x, z in reversed(half[:-1])], 41)
     rings = []
     for i, p in enumerate(pts):
@@ -330,16 +340,16 @@ def bridge() -> bmesh.types.BMesh:
         crown = math.sin(math.pi * t) ** 1.6
         tan = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
         lift = math.radians(44) * crown
-        root = smooth(0.0, 0.13, min(t, 1 - t))  # the feet run out into the rims they are soldered to
+        root = smooth(0.02, 0.09, min(t, 1 - t))  # the feet run out inside the rims they are soldered to
         across_flat = Vector((0, -1, 0))
         normal = Vector((-tan.z, 0, tan.x))  # away from the nose
         across = (across_flat * math.cos(lift) + normal * math.sin(lift)).normalized()
         thick = tan.cross(across).normalized()
         if thick.dot(normal) < 0:
             thick = -thick
-        wide = 0.75 + 0.45 * root + 1.5 * crown
-        deep = 0.55 + 0.45 * root - 0.08 * crown
-        centre = Vector((p.x, brow_y(8.5) - 0.55 * root - 0.7 * crown, p.z))
+        wide = 0.70 + 0.58 * root + 1.42 * crown
+        deep = 0.40 + 0.62 * root - 0.10 * crown
+        centre = Vector((p.x, face_y(8.0, min(p.z, -1.0)) - 0.35 * root - 0.8 * crown, p.z))
         ring = []
         for k in range(16):
             a = math.tau * k / 16
@@ -349,6 +359,17 @@ def bridge() -> bmesh.types.BMesh:
             y += 0.55 * crown * max(0.0, c) ** 2  # the rolled front lip
             ring.append(centre + across * x + thick * y)
         rings.append(ring)
+    return skin(rings)
+
+
+def ferrule() -> bmesh.types.BMesh:
+    """The soldered collar where a foot of the bridge and the rim become one wire."""
+    z = -10.4
+    centre = Vector((7.68, face_y(8.2, z) - 0.12, z))
+    rings = []
+    for h, k in ((-1.25, 0.72), (-1.12, 0.90), (-0.85, 1.0), (-0.35, 1.05), (0.35, 1.05), (0.85, 1.0), (1.12, 0.90), (1.25, 0.72)):
+        rings.append([centre + Vector((math.cos(math.tau * i / 20) * 1.28 * k, math.sin(math.tau * i / 20) * 1.62 * k, h))
+                      for i in range(20)])
     return skin(rings)
 
 
@@ -371,7 +392,7 @@ def nose_pad(side: int) -> tuple[bmesh.types.BMesh, bmesh.types.BMesh, list]:
         rings.append(ring)
     pad = mirrored(skin(rings), side)
     back = at - face * 1.0
-    root = Vector((8.6, brow_y(8.6) + 1.0, -12.6))
+    root = Vector((8.35, face_y(8.35, -13.6) + 1.15, -13.6))
     arm = K.bezier(root, root + Vector((-0.4, 4.6, 2.4)), back - face * 4.6 + Vector((0, 1.6, 3.4)), back - face * 0.7, 16)
     boss = lathed([(0, 0), (1.25, 0), (1.25, 0.55), (0.75, 0.95), (0, 0.95)], 12)
     boss.transform(aim(back + face * 0.15, -face))
@@ -396,13 +417,13 @@ def rivet(r: float = 0.85) -> bmesh.types.BMesh:
 
 
 def front_metal(side: int) -> list[bmesh.types.BMesh]:
-    parts = [rim(side)]
+    parts = [rim(side), mirrored(ferrule(), side)]
     pad, arm, extra = nose_pad(side)
     parts += [arm, *extra]
     # Front half of the hinge: a leaf let into the back of the brow, three barrels, the slotted pin.
-    # The back of the brow there: 10.99 mm back at x 63, running further back outwards and downwards.
-    slope, lean = 0.28, 0.087
-    lie = Matrix.Translation((62.3, 10.99 + slope * (62.3 - 63.0), HINGE.z)) @ Matrix.Rotation(math.atan(slope), 4, "Z") @ Matrix.Rotation(lean, 4, "X")
+    # The back of the brow runs further back outwards and downwards.
+    slope, lean = 0.27, 0.087
+    lie = Matrix.Translation((62.3, brow_y(62.3) + 2.98, HINGE.z)) @ Matrix.Rotation(math.atan(slope), 4, "Z") @ Matrix.Rotation(lean, 4, "X")
     leaf = slab((7.2, 1.0, 5.4), (0, 0, 0))
     leaf.transform(lie)
     parts.append(mirrored(leaf, side))
@@ -422,14 +443,13 @@ def front_metal(side: int) -> list[bmesh.types.BMesh]:
     tip = lathed([(0, -0.55), (0.55, -0.5), (0.75, -0.2), (0.75, 0.05), (0, 0.05)], 12)
     tip.transform(Matrix.Translation(HINGE - Vector((0, 0, 2.5 * BARREL_H))))
     parts.append(mirrored(tip, side))
-    # The rim's closing block, behind the brow's outer end, with its own little screw.
-    block = slab((1.9, 2.5, 3.4), (60.9, brow_y(61.0) - 0.6, -9.3), 0.3)
-    parts.append(mirrored(block, side))
-    s = screw_head(0.75, 0.4, 0.13)
-    s.transform(aim((60.9, brow_y(61.0) - 0.6, -11.0), (0, 0, -1), 0.8))
+    # The rim's closing block, tucked behind the brow's outer end, with its own little screw.
+    at = Vector((65.0, face_y(64.4, -9.0) + 0.25, -8.6))
+    parts.append(mirrored(slab((1.8, 2.6, 3.0), at, 0.3), side))
+    s = screw_head(0.72, 0.4, 0.13)
+    s.transform(aim(at - Vector((0, 0, 1.5)), (0, 0, -1), 0.8))
     parts.append(mirrored(s, side))
-    # Two pins through the brow, showing on its face.
-    for x, z in ((59.2, 0.4), (63.8, -1.3)):
+    for x, z in BROW_PINS:
         r = rivet()
         slope = brow_y(x + 0.5) - brow_y(x - 0.5)
         d = along(BROW_DEPTH, (x - 8.3) / 64.0)
@@ -444,12 +464,15 @@ def moved(bm: bmesh.types.BMesh, by) -> bmesh.types.BMesh:
 
 
 # ------------------------------------------------------------------ the temples (left one; origin on the pin)
-TEMPLE_PATH = [(3.3, -0.95, 0.3), (3.4, 10.0, 0.2), (3.0, 34.0, -0.7), (2.0, 62.0, -1.8), (0.4, 86.0, -3.0),
-               (-1.2, 101.0, -6.4), (-2.6, 113.0, -14.0), (-3.6, 122.0, -23.4), (-4.2, 129.0, -33.0)]
+# Short and nearly straight, as in the picture: a gentle fall and no hook.
+TEMPLE_PATH = [(3.3, -0.95, 0.3), (3.4, 10.0, 0.2), (3.1, 28.0, -0.8), (2.4, 48.0, -2.9), (1.2, 68.0, -6.3),
+               (-0.2, 83.0, -10.2), (-1.0, 92.0, -13.1)]
+TEMPLE_REACH = 95.0  # from the pin to the tip
+SPLAY_CUT = 1.5  # how much is taken off the outer front corner, so the temple can splay without touching the brow
 
 
 def temple(side: int) -> tuple[bmesh.types.BMesh, list[bmesh.types.BMesh]]:
-    n = 50
+    n = 44
     path = spline(TEMPLE_PATH, n)
     rings, core = [], []
     for i, p in enumerate(path):
@@ -460,12 +483,13 @@ def temple(side: int) -> tuple[bmesh.types.BMesh, list[bmesh.types.BMesh]]:
         up = out.cross(tan).normalized()
         if up.dot(Vector((0, tan.z * -1, 1))) < 0:
             up = -up
-        tall = 9.6 - 4.1 * smooth(0.0, 0.26, t) - 0.6 * smooth(0.26, 0.6, t) + 1.5 * smooth(0.7, 0.95, t)
-        thick = 3.7 - 1.0 * smooth(0.02, 0.4, t) + 0.35 * smooth(0.72, 0.95, t)
+        tall = 9.2 - 4.4 * smooth(0.0, 0.28, t) - 0.6 * smooth(0.28, 0.6, t) + 1.5 * smooth(0.68, 0.95, t)
+        thick = 3.6 - 1.1 * smooth(0.02, 0.4, t) + 0.35 * smooth(0.72, 0.95, t)
         section = rounded([(thick / 2, tall / 2 - 0.9, 0.5, 2), (thick / 2 - 0.8, tall / 2, 0.5, 2),
                            (-thick / 2, tall / 2, 0.85, 3), (-thick / 2, -tall / 2, 0.85, 3),
                            (thick / 2 - 0.8, -tall / 2, 0.5, 2), (thick / 2, -tall / 2 + 0.9, 0.5, 2)])
-        rings.append([p + out * a + up * b for a, b in section])
+        mitre = SPLAY_CUT if i == 0 else 0.25 if i == 1 else 0.0
+        rings.append([p + out * a + up * b + tan * mitre * max(0.0, a / (thick / 2)) for a, b in section])
         if 3 <= i <= n - 5 and i % 2:
             core.append(p.copy())
     c0 = sum(rings[0], Vector()) / len(rings[0])
@@ -573,6 +597,12 @@ def part_object(name: str, pieces: list[tuple[bmesh.types.BMesh, str]], place: M
     return ob
 
 
+def is_pin(at: Vector) -> bool:
+    """A pin's head on the face of a brow. Its shade would smear along the bar, whose own points lie far apart."""
+    x, z = abs(at.x) / MM, at.z / MM + MID_Z
+    return at.y / MM < brow_y(x) - 2.0 and any(math.hypot(x - px, z - pz) < 1.3 for px, pz in BROW_PINS)
+
+
 def paint(objs) -> None:
     """Vertex colours: openness from rays, edge exposure from curvature, distance along the temple."""
     verts, polys = [], []
@@ -581,7 +611,7 @@ def paint(objs) -> None:
             continue
         base = len(verts)
         verts += [ob.matrix_world @ v.co for v in ob.data.vertices]
-        polys += [[base + i for i in f.vertices] for f in ob.data.polygons]
+        polys += [[base + i for i in f.vertices] for f in ob.data.polygons if not is_pin(ob.matrix_world @ f.center)]
     bvh = BVHTree.FromPolygons(verts, polys, epsilon=0.0)
     hemi = K._hemisphere(28)
     reach = 7.0 * MM
@@ -610,7 +640,7 @@ def paint(objs) -> None:
                 if len(e.link_faces) == 2 and e.is_convex:
                     sharp = max(sharp, e.calc_face_angle(0.0))
             edge = smooth(0.12, 0.75, sharp)
-            run = max(0.0, min(1.0, v.co.y / (0.135))) if ob.name.startswith("Temple") else 0.0
+            run = max(0.0, min(1.0, v.co.y / (TEMPLE_REACH * MM))) if ob.name.startswith("Temple") else 0.0
             col.data[v.index].color = (ao, edge, run, 1.0)
         bm.free()
 

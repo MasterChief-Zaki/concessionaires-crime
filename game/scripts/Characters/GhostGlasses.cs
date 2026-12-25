@@ -52,7 +52,7 @@ public partial class GhostGlasses : Node3D
     private static readonly StringName Cut = "cut";
 
     // The glints at rest, in metres from the lens centre: low in the glass, as in the reference.
-    private static readonly Vector2 GlintHome = new(0f, -0.0085f);
+    private static readonly Vector2 GlintHome = new(0f, -0.0078f);
     private static readonly Vector2 GlintHalf = new(0.0062f, 0.0041f);
 
     private readonly List<ShaderMaterial> _materials = [];
@@ -370,7 +370,7 @@ public partial class GhostGlasses : Node3D
 
     private void Glint(ShaderMaterial lens, GhostPose pose, float side, float warmth)
     {
-        var at = GlintHome + new Vector2(pose.GlanceX * 0.0100f, pose.GlanceY * (pose.GlanceY > 0 ? 0.0195f : 0.0065f));
+        var at = GlintHome + new Vector2(pose.GlanceX * 0.0100f, pose.GlanceY * (pose.GlanceY > 0 ? 0.0175f : 0.0055f));
         lens.SetShaderParameter(GlintAt, at);
         lens.SetShaderParameter(GlintSize, new Vector2(GlintHalf.X * (1f + (0.6f * pose.Widen)), GlintHalf.Y * (1f + (1.5f * pose.Widen))));
         lens.SetShaderParameter(GlintTilt, -side * Mathf.DegToRad(RestingSlope + pose.Slant));

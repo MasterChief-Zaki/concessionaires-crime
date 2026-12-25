@@ -11,7 +11,7 @@ render_mode blend_premul_alpha, depth_prepass_alpha, cull_back, diffuse_burley, 
 uniform vec3 glint_color : source_color = vec3(1.0, 0.90, 0.70);
 uniform float glint_energy = 1.5;
 // Metres from the lens centre, half its width and height, and its slope in radians.
-uniform vec2 glint_at = vec2(0.0, -0.0085);
+uniform vec2 glint_at = vec2(0.0, -0.0078);
 uniform vec2 glint_size = vec2(0.0062, 0.0041);
 uniform float glint_tilt = 0.0;
 // How far each lid covers it, 0 open to 1 shut. The lower lid bulges, which turns the glint into a smile.
@@ -59,14 +59,14 @@ void fragment() {
 	vec2 q = at.xy / TILE;
 	float curl = texture(mottle, vec3(q * 0.55 + vec2(0.0, -TIME * 0.02), TIME * 0.035)).b;
 	float fine = texture(mottle, vec3(q * 1.7, 0.4 + TIME * 0.02)).b;
-	float rise = smoothstep(0.026, -0.024, at.y + (curl - 0.5) * 0.026);
+	float rise = smoothstep(0.024, -0.021, at.y + (curl - 0.5) * 0.026);
 	float fog = mist * smoothstep(0.80 - 0.45 * mist, 1.25, rise * 0.8 + curl * 0.45) * mix(0.6, 1.0, fine);
 	float cover = fog * 0.42;
 
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	float whole = smoothstep(0.25, 0.8, presence);
 	cover *= whole;
-	float edge = smoothstep(0.7, 1.0, length(at.xy / vec2(0.027, 0.0235)));
+	float edge = smoothstep(0.7, 1.0, length(at.xy / vec2(0.028, 0.0215)));
 	ALBEDO = mix(vec3(0.60), breath_color, 0.4) * cover;
 	METALLIC = 0.0;
 	SPECULAR = 0.5 * whole;

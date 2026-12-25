@@ -234,6 +234,67 @@ public class GhostMotionTests
         }
     }
 
+    /// <summary>The least distance between the middles of the two temples, seen from above, in millimetres.</summary>
+    private static double Gap(GhostPose pose)
+    {
+        // Each runs 95 mm back from its hinge, 66 mm out from the middle, and curves in from 3.4 mm outside the pin to
+        // 1 mm inside it (TEMPLE_PATH in build_ghost_glasses.py).
+        static (double X, double Y) On(float degrees, double along, int side)
+        {
+            var a = degrees * Math.PI / 180;
+            var beside = 3.4 - (4.4 * along * along / (95 * 95));
+            return (side * (66 + (beside * Math.Cos(a)) - (along * Math.Sin(a))), (along * Math.Cos(a)) + (beside * Math.Sin(a)));
+        }
+
+        var least = double.MaxValue;
+        for (var i = 0; i <= 38; i++)
+        {
+            for (var j = 0; j <= 38; j++)
+            {
+                var (ax, ay) = On(pose.TempleLeft, i * 2.5, 1);
+                var (bx, by) = On(pose.TempleRight, j * 2.5, -1);
+                least = Math.Min(least, Math.Sqrt(((ax - bx) * (ax - bx)) + ((ay - by) * (ay - by))));
+            }
+        }
+
+        return least;
+    }
+
+    [Theory]
+    [InlineData(GhostMood.Idle)]
+    [InlineData(GhostMood.Attentive)]
+    [InlineData(GhostMood.Curious)]
+    [InlineData(GhostMood.Amused)]
+    [InlineData(GhostMood.Thinking)]
+    [InlineData(GhostMood.Peering)]
+    public void The_temples_never_pass_through_each_other(GhostMood mood)
+    {
+        for (var seed = 0; seed < 6; seed++)
+        {
+            var motion = new GhostMotion(seed) { Mood = mood };
+            void Watch(double seconds) => Run(motion, seconds, p => Assert.True(Gap(p) > 3.6, $"{Gap(p):0.0} mm apart at {p.TempleLeft} and {p.TempleRight}."));
+
+            Watch(1 + (seed * 0.4));
+            motion.Presence.Fold();
+            Watch(1.6);
+            motion.Presence.Unfold();
+            Watch(1.6);
+            motion.Presence.Vanish();
+            Watch(2);
+            motion.Presence.Appear();
+            Watch(2.4);
+            // And when both are asked for at once.
+            motion.Presence.Fold();
+            Watch(0.3 + (seed * 0.1));
+            motion.Presence.Vanish();
+            Watch(2);
+            motion.Presence.Appear();
+            Watch(1);
+            motion.Presence.Unfold();
+            Watch(2);
+        }
+    }
+
     [Fact]
     public void Looking_turns_the_glints_first_and_then_the_frame()
     {

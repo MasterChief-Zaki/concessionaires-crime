@@ -40,7 +40,7 @@ public static class GhostMoods
             UpperLid: 0.24f, Slant: 5f),
         GhostMood.Peering => new GhostPose(
             Y: -0.016f, Z: 0.026f, Pitch: -21f, TempleLeft: 4f, TempleRight: 4f, GlanceY: 0.95f, UpperLid: 0.3f, Widen: -0.05f, Slant: -14f),
-        _ => new GhostPose(Roll: 3.5f, TempleLeft: 7f, TempleRight: 10f),
+        _ => new GhostPose(Roll: 3.5f, TempleLeft: 10f, TempleRight: 2f),
     };
 
     /// <summary>How the mood moves while it is held: <paramref name="t"/> is seconds since it began. Starts from rest.</summary>
