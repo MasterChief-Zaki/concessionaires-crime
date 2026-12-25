@@ -53,4 +53,13 @@ public sealed class StoryWordingTests
 
         Assert.True(problems.Count == 0, string.Join("\n", problems));
     }
+
+    [Fact]
+    public void The_Arabic_does_not_count_two_dead()
+    {
+        // Arabic has a dual, so "the bodies" says how many: three died.
+        Assert.All(
+            ShippedText.Files.SelectMany(f => ShippedText.Lines(f)),
+            line => Assert.DoesNotContain("جثتين", AnswerText.Normalise(line.Value["ar_EG"])));
+    }
 }
