@@ -90,6 +90,8 @@ SPEC: dict[str, dict] = {
     "M_BookRun": dict(albedo="res://art/props/book_row_a/book_row_a_book_spines_diff.jpg",
                       normal="res://art/props/book_row_a/book_row_a_book_spines_nor.jpg", nstrength=0.8, rough=0.72),
     "M_PaperWrap": dict(albedo="linen_diff.jpg", color=(0.56, 0.46, 0.31), rough=0.95),
+    "M_Bone": dict(color=(0.44, 0.35, 0.23), rough=0.5),
+    "M_LinenAged": dict(albedo="linen_diff.jpg", color=(0.60, 0.50, 0.37), rough=0.95),
     "M_Rope": dict(albedo="linen_diff.jpg", color=(0.42, 0.33, 0.21), rough=0.95),
 }
 
@@ -128,7 +130,7 @@ SURFACE: dict[str, dict] = {
     "M_Linen": dict(tint=(0.92, 0.9, 0.86), blotch=0.15, rvar=0.05),
     "M_Khayamiya": dict(tint=(0.95, 0.92, 0.86), nstrength=0.8, blotch=0.25, sheen=0.12, rvar=0.05),
     "M_Ablaq": dict(tint=(0.92, 0.88, 0.82), nstrength=0.8, blotch=0.3, runs=0.3, rvar=0.15),
-    "M_DistemperOchre": dict(tint=(0.80, 0.57, 0.31), nstrength=0.5, blotch=0.4, runs=0.35, rvar=0.1),
+    "M_DistemperOchre": dict(tint=(0.80, 0.63, 0.41), nstrength=0.5, blotch=0.4, runs=0.35, rvar=0.1),
     "M_PaintedBand": dict(tint=(1.0, 0.96, 0.9), blotch=0.3, rvar=0.15, spec=0.3),
     "M_CeilingStar": dict(tint=(1.0, 0.95, 0.9), blotch=0.25, rvar=0.1, spec=0.25),
     "M_Boards": dict(tint=(1.0, 0.94, 0.88), nstrength=0.9, rough=1.05, blotch=0.3, rvar=0.25, spec=0.35),
