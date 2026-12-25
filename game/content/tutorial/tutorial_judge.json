@@ -716,7 +716,7 @@
           "evidence": ["gamal-6"],
           "terms": {
             "en_GB": ["slate", "footman", "speech", "went up", "10:50", "ten to eleven"],
-            "ar_EG": ["اردواز", "اللوح", "الفراش", "خطبه", "=طلع", "طلع فوق", "=khotba"],
+            "ar_EG": ["اردواز", "اللوح", "سفرجي", "الفراش", "خطبه", "=طلع", "طلع فوق", "=khotba"],
             "fr": ["ardoise", "valet", "discours", "monté", "22 h 50"],
             "es": ["pizarra", "lacayo", "discurso", "=subió", "22:50", "once menos diez", "diez para las once", "11 menos 10", "=subía"],
             "ru": ["грифел", "лакей", "лаке", "=речь", "=речи", "=речью", "наброс", "поднялся", "поднимал", "ходил наверх", "10:50", "без десяти одиннадцать"],
