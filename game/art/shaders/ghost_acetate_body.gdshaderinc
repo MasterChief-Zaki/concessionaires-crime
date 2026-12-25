@@ -71,7 +71,7 @@ void fragment() {
 	float facing = dot(NORMAL, VIEW);
 	float rim = edge_light(facing, fwidth(facing));
 	float lit = ghost * 0.10 + warmth * (0.10 + 0.30 * ghost);
-	vec3 inner = lamp_color * ground * passes * lit * 3.2 + ALBEDO * eyeshine(at) * 0.5;
+	vec3 inner = lamp_color * ground * passes * lit * 3.2 + ALBEDO * eyeshine(at) * 0.75;
 	vec3 cold = breath_color * rim * (0.05 * ghost + 0.75 * ghost * ghost);
 	// Colour drains out of a strong ghost, as it does from a double exposure.
 	float drained = 0.45 * smoothstep(0.3, 1.0, ghost);

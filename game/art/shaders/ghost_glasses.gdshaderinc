@@ -28,7 +28,7 @@ float edge_light(float facing, float spread) {
 // The light of the two glints on the frame around them, for a ghost in a dark room.
 float eyeshine(vec3 at) {
 	vec2 away = vec2(abs(at.x) - 0.034, at.y + 0.0085);
-	return exp(-length(vec3(away, at.z)) / 0.017) * eyes * smoothstep(0.0, 0.18, ghost);
+	return exp(-length(vec3(away, at.z)) / 0.026) * eyes * smoothstep(0.0, 0.18, ghost);
 }
 
 // How far this spot has arrived: below 0 it is not here yet, just above 0 it is catching light.

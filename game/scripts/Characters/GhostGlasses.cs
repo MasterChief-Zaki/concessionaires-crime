@@ -364,7 +364,7 @@ public partial class GhostGlasses : Node3D
         }
 
         var light = presence.Body * ((0.05f * strength) + (0.22f * strength * strength) + (warmth * strength * 0.15f));
-        _glow.Visible = light > 0.02f; // too weak to see below that, and a light costs the same however dim
+        _glow.Visible = light > 0.02f; // a lamp costs the same however dim; below this the glints light the frame alone
         _glow.LightEnergy = light;
     }
 
