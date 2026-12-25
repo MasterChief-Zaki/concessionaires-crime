@@ -17,7 +17,8 @@ namespace Concessionaire.Game.Dev;
 /// <c>godot --path game res://scenes/dev/ghost_preview.tscn -- --shots=DIR --hold="NAME:key=value,key=value;NAME:..."</c>
 /// holds each state in turn and saves <c>DIR/NAME.png</c>. The keys are <c>mood</c> and <c>gesture</c> (their names),
 /// <c>at</c> (seconds into the gesture, or since <c>do</c>), <c>do</c> (appear, vanish, fold), <c>strength</c>,
-/// <c>voice</c>, <c>view</c> (front, tq, side, back, top, hinge, shell, bridge, eye, room, reference), <c>yaw</c>
+/// <c>voice</c>, <c>view</c> (front, wide, tq, side, back, top, hinge, shell, bridge, eye, room, reference, or 1m, 2.5m
+/// and so on for the player's own eyes from that far), <c>yaw</c>
 /// <c>pitch</c> <c>roll</c> (turning the whole pair), <c>look</c> (camera, or yaw/pitch as 30/10), <c>move</c>
 /// (metres a second sideways, to see it fly), <c>calm</c> (1 for reduced motion), <c>spot</c> (x/y/z/yaw, from here on)
 /// and <c>glass</c> (metres in front of it, or behind when negative, to hang a pane of the villa's window glass).
@@ -31,7 +32,7 @@ namespace Concessionaire.Game.Dev;
 public partial class GhostPreview : Node3D
 {
     // In the grand hall, at eye height between the tables, facing back down the room.
-    private static readonly float[] HallSpot = [1.6f, 1.55f, -7.4f, 180f];
+    private static readonly float[] HallSpot = [2.1f, 1.55f, -7.4f, 180f];
 
     private static readonly (string Keys, string Does)[] Help =
     [
@@ -352,7 +353,10 @@ public partial class GhostPreview : Node3D
         var (from, to, fov) = view switch
         {
             "front" => (new Vector3(0.010f, 0.012f, -0.62f), new Vector3(0.010f, 0.010f, 0), 11f),
+            [.. var far, 'm'] when float.TryParse(far, CultureInfo.InvariantCulture, out var metres) =>
+                (new Vector3(0.12f * metres, 0.02f, -metres), new Vector3(0.08f * metres, -0.04f * metres, 0), 72f),
             "side" => (new Vector3(-0.72f, 0.0f, 0.05f), new Vector3(0, 0.006f, 0.05f), 11.5f),
+            "wide" => (new Vector3(0, 0.03f, -0.80f), new Vector3(0, -0.004f, 0), 18.5f),
             "back" => (new Vector3(0.20f, 0.10f, 0.62f), new Vector3(0, 0.000f, 0.04f), 14f),
             "top" => (new Vector3(0, 0.62f, 0.02f), new Vector3(0, 0, 0.05f), 22f),
             "hinge" => (new Vector3(-0.020f, 0.045f, 0.110f), new Vector3(-0.064f, 0.019f, 0.017f), 26f),
