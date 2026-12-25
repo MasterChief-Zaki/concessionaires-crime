@@ -116,6 +116,7 @@ internal static class NightSightings
             With = [Person.Metwally, Person.Nadia],
             Told = [new(SamirsFile, "knows", "He went up to the office with Metwally at a quarter past eleven")],
         },
+        new(Person.Nadia, Place.Landing, new(23, 40)) { Told = [new(Strings, "prologue.nadia.two_glasses", "Twenty to twelve.")] },
         new(Person.Gamal, Place.Terrace, Crash.AddMinutes(-1)) { Told = Offline("a.gamal.night", "then on the terrace") },
         new(Person.Nadia, Place.Landing, Crash)
         {
