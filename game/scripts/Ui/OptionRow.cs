@@ -40,6 +40,8 @@ public abstract partial class OptionRow : Button
         Row.SetAnchorsPreset(LayoutPreset.FullRect);
         Row.OffsetLeft = 22;
         Row.OffsetRight = -22;
+        // Arabic choices stand a little taller than the row: they overhang it evenly, so the line stays on its middle.
+        Row.GrowVertical = GrowDirection.Both;
         Row.AddThemeConstantOverride("separation", 16);
         AddChild(Row);
         Label = new Label
