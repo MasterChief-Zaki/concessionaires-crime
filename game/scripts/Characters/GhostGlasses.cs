@@ -79,6 +79,7 @@ public partial class GhostGlasses : Node3D
     private Transform3D _templeRightRest;
     private float _glintEnergy;
     private bool? _spectral;
+    private (float Eyes, float Strength, float Body, float Warmth)? _sent;
 
     private double _now;
     private int _latest = -1;
@@ -344,12 +345,17 @@ public partial class GhostGlasses : Node3D
         // Shut, it still smoulders a little: folded in a dark room it is asleep, not gone.
         var open = 1f - (0.6f * Mathf.Clamp(pose.UpperLid + pose.LowerLid, 0f, 1f));
         var eyes = presence.Glints * (UiTheme.SteadyInterface ? 1f : open * (1f + (0.4f * pose.Widen)));
-        foreach (var material in _materials)
+        var values = (eyes, strength, presence.Body, warmth);
+        if (_sent != values)
         {
-            material.SetShaderParameter(Eyes, eyes);
-            material.SetShaderParameter(Ghost, strength);
-            material.SetShaderParameter(Here, presence.Body);
-            material.SetShaderParameter(Warmth, warmth);
+            _sent = values;
+            foreach (var material in _materials)
+            {
+                material.SetShaderParameter(Eyes, eyes);
+                material.SetShaderParameter(Ghost, strength);
+                material.SetShaderParameter(Here, presence.Body);
+                material.SetShaderParameter(Warmth, warmth);
+            }
         }
 
         Glint(_lensLeft, pose, 1f, warmth);
