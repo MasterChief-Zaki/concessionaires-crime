@@ -17,6 +17,7 @@ public static class SettingsFile
     private const string AudioSection = "audio";
     private const string VideoSection = "video";
     private const string InputSection = "input";
+    private const string AccessibilitySection = "accessibility";
 
     private static readonly (VolumeBus Bus, string Key)[] BusKeys =
     [
@@ -41,6 +42,7 @@ public static class SettingsFile
             ("sfx_volume", Number(settings.SfxVolume)));
         AppendSection(sb, VideoSection, ("window_mode", Quote(ToToken(settings.WindowMode))));
         AppendSection(sb, InputSection, ("mouse_sensitivity", Number(settings.MouseSensitivity)));
+        AppendSection(sb, AccessibilitySection, ("reduced_motion", settings.ReducedMotion ? "true" : "false"));
         return sb.ToString();
     }
 
@@ -79,6 +81,11 @@ public static class SettingsFile
         if (values.TryGetValue((InputSection, "mouse_sensitivity"), out var sens) && TryNumber(sens, out var s))
         {
             settings = settings.WithMouseSensitivity(s);
+        }
+
+        if (values.TryGetValue((AccessibilitySection, "reduced_motion"), out var reduced) && bool.TryParse(Unquote(reduced), out var r))
+        {
+            settings = settings.WithReducedMotion(r);
         }
 
         return settings;

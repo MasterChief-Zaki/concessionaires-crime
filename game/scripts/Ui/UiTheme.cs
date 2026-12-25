@@ -37,7 +37,7 @@ public static class UiTheme
 
     public static bool Compact { get; private set; }
 
-    /// <summary>Wipes become short fades and nothing squashes.</summary>
+    /// <summary>Wipes become short fades, nothing squashes and the close-up cuts: the player's setting, kept here by <c>SettingsService</c>.</summary>
     public static bool ReducedMotion { get; set; }
 
     /// <summary>Turns off the Act III flicker and the Act II stutter.</summary>

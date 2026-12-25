@@ -12,7 +12,8 @@ public class SettingsFileTests
             .WithLocale("ar_EG")
             .WithMasterVolume(0.35f)
             .WithWindowMode(WindowMode.Windowed)
-            .WithMouseSensitivity(2.25f);
+            .WithMouseSensitivity(2.25f)
+            .WithReducedMotion(true);
 
         var loaded = SettingsFile.Parse(SettingsFile.Serialize(settings));
 
@@ -37,6 +38,7 @@ public class SettingsFileTests
         Assert.Contains("[audio]\n\nmaster_volume=0.8\n", text, System.StringComparison.Ordinal);
         Assert.Contains("[video]\n\nwindow_mode=\"fullscreen\"\n", text, System.StringComparison.Ordinal);
         Assert.Contains("[input]\n\nmouse_sensitivity=1.0\n", text, System.StringComparison.Ordinal);
+        Assert.Contains("[accessibility]\n\nreduced_motion=false\n", text, System.StringComparison.Ordinal);
     }
 
     [Fact]
@@ -100,6 +102,30 @@ public class SettingsFileTests
         Assert.Equal(GameSettings.Defaults.AmbienceVolume, loaded.AmbienceVolume);
         Assert.Equal(GameSettings.Defaults.VoiceVolume, loaded.VoiceVolume);
         Assert.Equal(GameSettings.Defaults.SfxVolume, loaded.SfxVolume);
+    }
+
+    [Fact]
+    public void Older_file_without_reduced_motion_leaves_it_off()
+    {
+        const string older = "[general]\n\nlocale=\"fr\"\n\n[audio]\n\nmaster_volume=0.5\n\n[video]\n\nwindow_mode=\"windowed\"\n\n[input]\n\nmouse_sensitivity=1.5\n";
+
+        var loaded = SettingsFile.Parse(older);
+
+        Assert.False(loaded.ReducedMotion);
+        Assert.Equal("fr", loaded.Locale);
+        Assert.Equal(1.5f, loaded.MouseSensitivity);
+    }
+
+    [Theory]
+    [InlineData("true", true)]
+    [InlineData("True", true)]
+    [InlineData("\"true\"", true)]
+    [InlineData("false", false)]
+    [InlineData("yes please", false)]
+    [InlineData("", false)]
+    public void Reduced_motion_reads_true_and_takes_anything_else_as_off(string written, bool expected)
+    {
+        Assert.Equal(expected, SettingsFile.Parse($"[accessibility]\nreduced_motion={written}\n").ReducedMotion);
     }
 
     [Fact]

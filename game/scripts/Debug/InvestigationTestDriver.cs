@@ -195,7 +195,7 @@ public partial class InvestigationTestDriver : Node
         _locale = SettingsService.Instance.CurrentLocale.Code;
         var killer = cases.ActiveCase!.KillerId;
         session.PlayerHeard += m => _heard.Add(m.Command.SenderId);
-        GD.Print($"[test-drive] {(tutorial ? "tutorial" : "case")} drive, locale {_locale}, killer {killer}");
+        GD.Print($"[test-drive] {(tutorial ? "tutorial" : "case")} drive, locale {_locale}, killer {killer}{(UiTheme.ReducedMotion ? ", reduced motion" : string.Empty)}");
         Require(AgentModels.NetworkModelsCreated == 0 && (!tutorial || AgentModels.NetworkRequests == 0), "a network model was made before the drive began");
 
         if (OS.GetCmdlineUserArgs().Contains("--save-resume"))
@@ -774,6 +774,7 @@ public partial class InvestigationTestDriver : Node
         await WaitFor(() => pause.OptionsOpen && pause.Options.Visible, 5, "Options did not open the options panel");
         await Seconds(0.6);
         await Shot("pause_options");
+        await ReducedMotionOption();
         await KeyPresses.Send(this, "esc");
         await WaitFor(() => !pause.OptionsOpen && _scene.Pause is not null, 5, "Esc did not put the options away (or it closed the pause card)");
         await Seconds(0.3);
@@ -818,6 +819,22 @@ public partial class InvestigationTestDriver : Node
         await SaveFails();
         await DamagedSaves(tutorial, mode);
         Require(AgentModels.NetworkModelsCreated == 0, $"{AgentModels.NetworkModelsCreated} HTTP model(s) were created");
+    }
+
+    /// <summary>Reduced motion, by input: on at the row's far end, and off again with Restore defaults.</summary>
+    private async Task ReducedMotionOption()
+    {
+        var was = UiTheme.ReducedMotion;
+        await FocusUntil(() => FocusName() == "ui_options_reduced_motion", "focus did not reach Reduced motion", "down", "down", "down");
+        await KeyPresses.Send(this, _locale == "ar_EG" ? "left" : "right");
+        Require(UiTheme.ReducedMotion && SettingsService.Instance.Current.ReducedMotion, "turning Reduced motion on did nothing");
+        await Seconds(0.3);
+        await Shot("options_reduced_motion");
+        await FocusUntil(() => FocusName() == "ui_options_reset", "focus did not reach Restore defaults", "down", "down");
+        await KeyPresses.Send(this, "enter");
+        Require(!UiTheme.ReducedMotion && !SettingsService.Instance.Current.ReducedMotion, "Restore defaults left Reduced motion on");
+        SettingsService.Instance.Update(s => s.WithReducedMotion(was));
+        GD.Print("[test-drive] Reduced motion went on, and off with Restore defaults");
     }
 
     /// <summary>

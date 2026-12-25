@@ -94,6 +94,7 @@ public partial class SettingsService : Node
     private static void Apply(GameSettings settings, GameSettings? previous)
     {
         TranslationServer.SetLocale(settings.Locale);
+        UiTheme.ReducedMotion = settings.ReducedMotion;
         if (previous is null || previous.Locale != settings.Locale)
         {
             UiTheme.Apply(Locales.Resolve(settings.Locale));

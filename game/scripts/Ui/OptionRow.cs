@@ -3,7 +3,7 @@ using Godot;
 namespace Concessionaire.Game.Ui;
 
 /// <summary>
-/// A 58 px options row on card stock: the label at the reading start, the control at the end.
+/// A 52 px options row on card stock: the label at the reading start, the control at the end.
 /// The focused row gets the crimson brush under its label only (330 px) and cream letters.
 /// Left and right (keys, D-pad, stick) change the value; they mirror in right-to-left layouts,
 /// so the key always moves toward the arrow it names.
@@ -32,7 +32,7 @@ public abstract partial class OptionRow : Button
         ThemeTypeVariation = "OptionRow";
         FocusMode = FocusModeEnum.All;
         MouseDefaultCursorShape = CursorShape.PointingHand;
-        CustomMinimumSize = new Vector2(0, 58);
+        CustomMinimumSize = new Vector2(0, 52);
         _brush = new BrushGround(BrushRole.OnCard, ninePatch: false) { Name = "Brush", ShowBehindParent = true };
         AddChild(_brush);
 
