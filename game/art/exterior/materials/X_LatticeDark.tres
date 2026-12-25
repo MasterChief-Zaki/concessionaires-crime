@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/exterior/shaders/exterior_lattice.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/mashrabiya_diff.png" id="2_lattice_tex"]
+
+[resource]
+resource_name = "X_LatticeDark"
+shader = ExtResource("1_shader")
+shader_parameter/lattice_tex = ExtResource("2_lattice_tex")
+shader_parameter/glow = 0.012
+shader_parameter/lamp = Color(1.0000, 0.6863, 0.3686, 1)
+shader_parameter/wood = Color(0.4157, 0.3373, 0.2549, 1)
+shader_parameter/sky_fill = 4.5

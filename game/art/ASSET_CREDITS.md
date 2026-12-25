@@ -55,4 +55,11 @@ window-light projector) is drawn by that script.
 | Fabric Leather 02 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/fabric_leather_02 | Leather chairs and desk tops |
 | Dark Wood (as above) | Dimitrios Savva, Dario Barresi, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/dark_wood | Room joinery, warm walnut and mashrabiya finishes |
 
+## Villa exterior, the house (`game/art/exterior/villa_house.glb`, `art/source/exterior/`)
+
+Modelled by `art/source/exterior/build_villa_house.py`, with no third-party models. Its plaster, stone,
+marble, timber, metal and grime maps are the villa rooms' own (`game/art/rooms/textures/`, credited
+above), tinted and weathered in the exterior shaders. The coloured glass, the carved stucco and the
+window-light projector are drawn by `art/source/exterior/make_exterior_textures.py`.
+
 Fonts are credited in their own folders under `game/fonts/` (SIL Open Font License).

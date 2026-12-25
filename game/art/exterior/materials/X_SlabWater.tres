@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/exterior/shaders/exterior_slab_water.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "X_SlabWater"
+shader = ExtResource("1_shader")
+shader_parameter/tint = Color(0.6588, 0.6235, 0.5647, 1)
+shader_parameter/sky_fill = 1.3
