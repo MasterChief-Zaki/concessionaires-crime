@@ -28,6 +28,12 @@ internal static class NightSightings
     /// </summary>
     private static readonly TimeOnly StillAlive = Crash.AddMinutes(3);
 
+    /// <summary>
+    /// When the three are found. The text gives no time, only that Gamal ran up "later" and came too late: some minutes
+    /// after the poison had done its work is our reading.
+    /// </summary>
+    private static readonly TimeOnly Found = new(23, 50);
+
     /// <summary>True whoever the killer is.</summary>
     public static IReadOnlyList<Sighting> EitherRun { get; } =
     [
@@ -128,7 +134,7 @@ internal static class NightSightings
         },
         new(Person.Gamal, Place.Hall, Crash)
         {
-            Told = [.. Offline("a.gamal.night", "When the glass broke upstairs I was coming in."), .. Offline("a.nawal.crash", "Gamal came in from the terrace")],
+            Told = [.. Offline("a.gamal.night", "When the glass broke upstairs I was coming in."), .. Offline("a.nawal.crash", "Gamal came in from the terrace just as it fell.")],
         },
         new(Person.Nawal, Place.Hall, Crash) { Told = Offline("a.nawal.crash", "The rest of us simply stood there") },
         new(Person.Samir, Place.Hall, Crash) { Told = Offline("a.samir.night", "in the middle of the hall") },
@@ -137,10 +143,14 @@ internal static class NightSightings
             With = [Person.Metwally, Person.Alexandrian],
             Told = [new(Strings, "prologue.door.after1", "Come, drink with us for luck.")],
         },
-        new(Person.Gamal, Place.Office, Crash.AddMinutes(1))
+        new(Person.Gamal, Place.Office, Found)
         {
-            // The run up takes well under a minute, and nothing in the text stops him.
-            Told = [.. Offline("a.nawal.crash", "ran for the stairs"), .. Offline("a.gamal.night", "I ran. I was not quick enough.")],
+            IsAbout = true,
+            Told =
+            [
+                .. Offline("a.nawal.crash", "He only ran for the stairs later, when they were found."),
+                .. Offline("a.gamal.night", "When they were found, I ran. I was not quick enough."),
+            ],
         },
     ];
 
