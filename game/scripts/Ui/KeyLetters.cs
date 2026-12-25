@@ -14,6 +14,12 @@ public static class KeyLetters
 
     private static char Letter(Key place)
     {
+        // Run headless, there is no keyboard to ask, and asking prints an engine error every time.
+        if (DisplayServer.GetName() == "headless")
+        {
+            return (char)place;
+        }
+
         // A key's code is its character. Arabic and Russian layouts answer with the Latin letter on the same key; one
         // with nothing printable to give leaves the British letter to go by.
         var typed = DisplayServer.KeyboardGetKeycodeFromPhysical(place);
