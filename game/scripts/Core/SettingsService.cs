@@ -81,14 +81,14 @@ public partial class SettingsService : Node
 
     private static void Save(GameSettings settings)
     {
-        using var file = FileAccess.Open(FilePath, FileAccess.ModeFlags.Write);
-        if (file is null)
+        try
         {
-            GD.PushWarning($"Could not write {FilePath}: {FileAccess.GetOpenError()}");
-            return;
+            SettingsFile.Write(ProjectSettings.GlobalizePath(FilePath), settings);
         }
-
-        file.StoreString(SettingsFile.Serialize(settings));
+        catch (Exception exception) when (exception is System.IO.IOException or UnauthorizedAccessException)
+        {
+            GD.PushWarning($"Could not write {FilePath}: {exception.Message}");
+        }
     }
 
     private static void Apply(GameSettings settings, GameSettings? previous)

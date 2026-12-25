@@ -46,6 +46,18 @@ public static class SettingsFile
         return sb.ToString();
     }
 
+    /// <summary>
+    /// Writes the settings to <paramref name="path"/>, whole or not at all: to a temporary file beside it, which then
+    /// replaces it, so a full disk or a crash part way leaves the settings that were there.
+    /// </summary>
+    public static void Write(string path, GameSettings settings)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        var temp = path + ".tmp";
+        File.WriteAllText(temp, Serialize(settings));
+        File.Move(temp, path, overwrite: true);
+    }
+
     public static GameSettings Parse(string? text)
     {
         var settings = GameSettings.Defaults;

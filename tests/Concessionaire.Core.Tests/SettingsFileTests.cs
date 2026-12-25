@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using Concessionaire.Core.Settings;
 using Xunit;
 
@@ -126,6 +128,31 @@ public class SettingsFileTests
     public void Reduced_motion_reads_true_and_takes_anything_else_as_off(string written, bool expected)
     {
         Assert.Equal(expected, SettingsFile.Parse($"[accessibility]\nreduced_motion={written}\n").ReducedMotion);
+    }
+
+    [Fact]
+    public void A_write_replaces_the_file_and_one_that_fails_leaves_it_whole()
+    {
+        var directory = Directory.CreateTempSubdirectory("concessionaire-settings-").FullName;
+        try
+        {
+            var path = Path.Combine(directory, "settings.cfg");
+            SettingsFile.Write(path, GameSettings.Defaults.WithLocale("fr"));
+            var kept = GameSettings.Defaults.WithLocale("ar_EG").WithReducedMotion(true);
+            SettingsFile.Write(path, kept);
+            Assert.Equal(kept, SettingsFile.Parse(File.ReadAllText(path)));
+            Assert.Equal([path], Directory.GetFiles(directory));
+
+            // Nothing can be written where the temporary file goes, as on a full disk.
+            Directory.CreateDirectory(path + ".tmp");
+            Assert.ThrowsAny<Exception>(() => SettingsFile.Write(path, GameSettings.Defaults));
+
+            Assert.Equal(kept, SettingsFile.Parse(File.ReadAllText(path)));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
     }
 
     [Fact]
