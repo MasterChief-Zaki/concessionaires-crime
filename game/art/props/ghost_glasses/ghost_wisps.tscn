@@ -35,6 +35,7 @@ scale_curve = SubResource("GrowCurve")
 color_ramp = SubResource("FadeRamp")
 
 [sub_resource type="ShaderMaterial" id="Wisp"]
+render_priority = -1
 shader = ExtResource("1_shader")
 shader_parameter/mottle = ExtResource("2_mottle")
 

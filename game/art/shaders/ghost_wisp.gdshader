@@ -1,5 +1,7 @@
 // Cold breath coming off a strong ghost where its temples run out: soft, slowly curling puffs that always face the
-// eye. Additive and very faint, and thinner where they touch something, so no puff is seen to be flat.
+// eye. Additive and very faint, and thinner where they touch something, so no puff is seen to be flat. They are drawn
+// before the spectacles (render_priority in ghost_wisps.tscn): the temples write depth even where they have all but
+// gone, and would cut their shape out of any breath that came after.
 shader_type spatial;
 render_mode blend_add, depth_draw_never, cull_disabled, unshaded, fog_disabled;
 
