@@ -167,6 +167,9 @@ public partial class InvestigationScene : Node3D
         && !PanelOpen && _pause is null && FailureCard is null && !SceneFader.Instance.IsBusy
         && session.Runner.ActiveThoughts == 0 && !(Desk is { } desk && _props.Keys.Any(desk.IsJudging));
 
+    /// <summary>Whether the open case has no file for a save to point to (it could not be written), so that no save can ever be made.</summary>
+    public bool CannotBeSaved => Session is not null && (_caseFile is null || _caseHash is null);
+
     /// <summary>The investigator examined a puzzle's prop (its slot id). The puzzle panel opens on it.</summary>
     public event Action<string>? PropExamined;
 

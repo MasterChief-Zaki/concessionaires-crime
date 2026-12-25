@@ -151,8 +151,9 @@ public partial class SaveService : Node
 
         if (!scene.TryBuildSave(out var game, out var why))
         {
-            // The timer only asks when nothing stands in the way of a save, so there a refusal is a failure.
-            if (reason == "timer")
+            // The timer only asks when nothing stands in the way of a save, so there a refusal is a failure. So is any
+            // for a case that can never be saved: the player hears of it at the start, not two minutes in.
+            if (reason == "timer" || scene.CannotBeSaved)
             {
                 Fail(reason, why);
             }
