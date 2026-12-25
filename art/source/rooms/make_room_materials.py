@@ -74,6 +74,23 @@ SPEC: dict[str, dict] = {
     "M_PaintGreen": dict(color=(0.15, 0.24, 0.19), rough=0.55),
     "M_PaintCream": dict(albedo="plaster_diff.jpg", color=(0.95, 0.88, 0.72), rough=0.85),
     "M_Zinc": dict(color=(0.55, 0.55, 0.52), metal=0.8, rough=0.45),
+    # The two-floor library.
+    "M_Khayamiya": dict(albedo="khayamiya_diff.jpg", normal="khayamiya_nor.jpg", rough=0.95),
+    "M_Ablaq": dict(albedo="ablaq_diff.jpg", normal="ablaq_nor.jpg", rough=0.85),
+    "M_DistemperOchre": dict(albedo="plaster_worn_diff.jpg", normal="plaster_worn_nor.jpg", rough=0.92),
+    "M_PaintedBand": dict(albedo="painted_band_diff.jpg", rough=0.7),
+    "M_CeilingStar": dict(albedo="ceiling_star_diff.jpg", rough=0.75),
+    "M_Boards": dict(albedo="boards_diff.jpg", normal="boards_nor.jpg", rough_tex="boards_rough.jpg", rough=1.0),
+    "M_LatticeOpen": dict(albedo="lattice_open_diff.png", normal="lattice_open_nor.png", rough=0.55, scissor=True,
+                          cut=0.4, cull_off=True),
+    "M_MirrorFoxed": dict(albedo="mirror_foxed_diff.jpg", metal=1.0, rough_tex="mirror_foxed_rough.jpg", rough=1.0),
+    "M_MapBlank": dict(albedo="map_blank_diff.jpg", rough=0.9, cull_off=True),
+    "M_TracingCloth": dict(albedo="tracing_cloth_diff.png", alpha=1.0, rough=0.6, cull_off=True),
+    "M_Globe": dict(albedo="globe_diff.jpg", rough=0.42),
+    "M_BookRun": dict(albedo="res://art/props/book_row_a/book_row_a_book_spines_diff.jpg",
+                      normal="res://art/props/book_row_a/book_row_a_book_spines_nor.jpg", nstrength=0.8, rough=0.72),
+    "M_PaperWrap": dict(albedo="linen_diff.jpg", color=(0.56, 0.46, 0.31), rough=0.95),
+    "M_Rope": dict(albedo="linen_diff.jpg", color=(0.42, 0.33, 0.21), rough=0.95),
 }
 
 
@@ -109,6 +126,12 @@ SURFACE: dict[str, dict] = {
     "M_Velvet": dict(sheen=0.7, blotch=0.15, rvar=0.05),
     "M_Baize": dict(sheen=0.35, blotch=0.2, rvar=0.05),
     "M_Linen": dict(tint=(0.92, 0.9, 0.86), blotch=0.15, rvar=0.05),
+    "M_Khayamiya": dict(tint=(0.95, 0.92, 0.86), nstrength=0.8, blotch=0.25, sheen=0.12, rvar=0.05),
+    "M_Ablaq": dict(tint=(0.92, 0.88, 0.82), nstrength=0.8, blotch=0.3, runs=0.3, rvar=0.15),
+    "M_DistemperOchre": dict(tint=(0.80, 0.57, 0.31), nstrength=0.5, blotch=0.4, runs=0.35, rvar=0.1),
+    "M_PaintedBand": dict(tint=(1.0, 0.96, 0.9), blotch=0.3, rvar=0.15, spec=0.3),
+    "M_CeilingStar": dict(tint=(1.0, 0.95, 0.9), blotch=0.25, rvar=0.1, spec=0.25),
+    "M_Boards": dict(tint=(1.0, 0.94, 0.88), nstrength=0.9, rough=1.05, blotch=0.3, rvar=0.25, spec=0.35),
 }
 
 
@@ -159,7 +182,8 @@ def tres(name: str, p: dict) -> str:
 
     def tex(key: str, file: str) -> str:
         rid = f"{len(ext) + 1}_{key}"
-        ext.append(f'[ext_resource type="Texture2D" path="{TEX}{file}" id="{rid}"]')
+        path = file if file.startswith("res://") else TEX + file
+        ext.append(f'[ext_resource type="Texture2D" path="{path}" id="{rid}"]')
         return rid
 
     props.append(f'resource_name = "{name}"')
@@ -168,7 +192,7 @@ def tres(name: str, p: dict) -> str:
         props.append("depth_draw_mode = 1")
     if p.get("scissor"):
         props.append("transparency = 2")
-        props.append("alpha_scissor_threshold = 0.5")
+        props.append(f"alpha_scissor_threshold = {p.get('cut', 0.5)}")
         props.append("alpha_antialiasing_mode = 1")
     if p.get("cull_off"):
         props.append("cull_mode = 2")
