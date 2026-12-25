@@ -55,7 +55,7 @@ SPEC: dict[str, dict] = {
     "M_Velvet": dict(color=(0.36, 0.035, 0.045), rough=0.95),
     "M_Baize": dict(color=(0.07, 0.16, 0.1), rough=0.95),
     "M_Runner": dict(albedo="runner_diff.jpg", rough=0.95),
-    "M_Glass": dict(color=(0.7, 0.78, 0.8), alpha=0.14, rough=0.04),
+    "M_Glass": dict(color=(0.7, 0.78, 0.8), alpha=0.14, rough=0.04, clear=True),
     "M_GlassFrosted": dict(color=(0.86, 0.8, 0.68), alpha=0.82, rough=0.5),
     "M_Sky": dict(color=(0.07, 0.09, 0.2), unshaded=True),
     "M_Void": dict(color=(0.012, 0.01, 0.009), rough=1.0, unshaded=True),
@@ -165,7 +165,8 @@ def tres(name: str, p: dict) -> str:
     props.append(f'resource_name = "{name}"')
     if p.get("alpha") is not None:
         props.append("transparency = 1")
-        props.append("depth_draw_mode = 1")
+        if not p.get("clear"):  # writing depth hides whatever else is see-through behind it
+            props.append("depth_draw_mode = 1")
     if p.get("scissor"):
         props.append("transparency = 2")
         props.append("alpha_scissor_threshold = 0.5")
