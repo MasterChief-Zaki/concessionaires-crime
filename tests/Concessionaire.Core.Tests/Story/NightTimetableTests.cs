@@ -40,8 +40,9 @@ public sealed class NightTimetableTests
     ];
 
     private static readonly Regex Clock = new(
-        @"\b\d{1,2}[:.]\d\d\b|\b(half|quarter|ten|twenty) (past|to) (eight|nine|ten|eleven|midnight)\b"
-        + @"|\b(at|at about|until|before|by) (eight|nine|ten|eleven)\b",
+        @"\b\d{1,2}[:.]\d\d\b|\b(half|quarter|five|ten|twenty) (past|to) (eight|nine|ten|eleven|twelve|midnight)\b"
+        + @"|\b(at|about|until|before|by|after|since|from|between) (eight|nine|ten|eleven|twelve)\b"
+        + @"|\b(eight|nine|ten|eleven|twelve) o['’]clock\b",
         RegexOptions.IgnoreCase);
 
     [Theory]
@@ -164,6 +165,18 @@ public sealed class NightTimetableTests
         Assert.NotEmpty(timed);
         Assert.Empty(missing);
         Assert.All(LeftOut, o => Assert.Contains(timed, l => l.File == o.File && l.Id == o.Id && l.Text.Contains(o.Words, StringComparison.Ordinal)));
+    }
+
+    [Theory]
+    [InlineData("The slate says 10:50.")]
+    [InlineData("The message was taken at 11.05.")]
+    [InlineData("I came down at five to eleven.")]
+    [InlineData("She was gone between ten and eleven.")]
+    [InlineData("After eleven I saw no one.")]
+    [InlineData("It was eleven o’clock.")]
+    public void A_time_is_known_however_it_is_told(string line)
+    {
+        Assert.Matches(Clock, line);
     }
 
     [Fact]
