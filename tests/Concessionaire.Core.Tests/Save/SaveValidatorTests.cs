@@ -70,6 +70,17 @@ public sealed class SaveValidatorTests
         Assert.Empty(SaveValidator.Validate(save, SaveSamples.Tutorial.Case, SaveSamples.Tutorial.Template));
     }
 
+    /// <summary>As every Tutorial save was written before the overheard lines were kept.</summary>
+    [Fact]
+    public void Older_Tutorial_save_without_overheard_lines_still_opens()
+    {
+        var load = SaveJson.Deserialize(SaveJson.Serialize(SaveSamples.TutorialGame() with { PrologueOverheard = [] }));
+
+        Assert.Equal(SaveLoadStatus.Ok, load.Status);
+        Assert.Empty(load.Game!.PrologueOverheard);
+        Assert.Empty(SaveValidator.Validate(load.Game, SaveSamples.Tutorial.Case, SaveSamples.Tutorial.Template));
+    }
+
     /// <summary>What Nadia overheard is kept for the player; an offline case has no agents to be told it.</summary>
     [Fact]
     public void Tutorial_save_with_agent_memory_is_flagged()
