@@ -99,6 +99,7 @@ internal static class NightSightings
             Told = [new(SamirsFile, "knows", "At about ten you saw Gamal speak to Metwally at the foot of the stair")],
         },
         new(Person.Housekeeper, Place.Office, NightTimetable.GlassesSetOut) { Told = Window("10:40, when the housekeeper set them out") },
+        // That the ice went to the office is our reading: the text says only that it came up.
         new(Person.IceCarrier, Place.Office, NightTimetable.IceCameUp) { Told = Window("11:00, when the ice came up") },
         new(Person.Metwally, Place.Office, new(23, 15), StillAlive)
         {
