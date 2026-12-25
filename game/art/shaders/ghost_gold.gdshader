@@ -22,9 +22,9 @@ void fragment() {
 	float along = COLOR.b > 0.0 ? COLOR.b : clamp(abs(at.x) / 0.074, 0.0, 1.0);
 	// The wire arrives ahead of the plastic.
 	float here = arrived(along, grain.b, 1.5);
-	float trail = trailing(COLOR.b, grain.b);
-	// A solid wire cannot fade: inside a temple that runs out into nothing it comes to a ragged end a little sooner.
-	if (here <= 0.0 || trail <= 0.6 + grain.b * 0.3) {
+	// A solid wire cannot fade: inside a temple that runs out into nothing it comes to a worn end a little sooner. The
+	// grain only roughens that end; any more of it would leave loose flakes beyond.
+	if (here <= 0.0 || trailing(COLOR.b, 0.5) <= 0.72 + grain.b * 0.08) {
 		discard;
 	}
 
