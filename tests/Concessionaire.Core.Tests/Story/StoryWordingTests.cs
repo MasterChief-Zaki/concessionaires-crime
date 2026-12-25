@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Concessionaire.Core.Case;
 using Xunit;
@@ -52,6 +54,30 @@ public sealed class StoryWordingTests
         }
 
         Assert.True(problems.Count == 0, string.Join("\n", problems));
+    }
+
+    /// <summary>
+    /// A suspect who confesses too soon is caught by the sentence about Nadia, so it must stand in his confession word
+    /// for word.
+    /// </summary>
+    [Theory]
+    [InlineData("gamal")]
+    [InlineData("samir")]
+    public void The_confession_says_the_sentence_about_Nadia_that_gives_it_away(string killer)
+    {
+        using var template = JsonDocument.Parse(File.ReadAllText(Path.Combine(RepoPaths.Root, "game", "content", "investigation", "case_template.json")));
+        foreach (var phrases in template.RootElement.GetProperty("killerSecretPhrases").GetProperty(killer).EnumerateObject())
+        {
+            var confession = Straight(ShippedText.Line(ShippedText.Strings, $"case.secret.{killer}", phrases.Name));
+            var nadia = ShippedText.Line(ShippedText.Strings, "npc.nadia.name", phrases.Name);
+
+            Assert.True(
+                phrases.Value.EnumerateArray().Select(p => Straight(p.GetString()!)).Any(p =>
+                    p.Contains(nadia, System.StringComparison.Ordinal) && confession.Contains(p, System.StringComparison.Ordinal)),
+                $"{phrases.Name}: no caught sentence about Nadia in: {confession}");
+        }
+
+        static string Straight(string text) => text.Replace('’', '\'');
     }
 
     [Fact]

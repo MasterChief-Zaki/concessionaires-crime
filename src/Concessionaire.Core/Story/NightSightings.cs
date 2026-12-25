@@ -168,6 +168,8 @@ internal static class NightSightings
         new(Person.Footman, Place.Hall, new(22, 50)) { With = [Person.Gamal], Told = EveryCase("case.evidence.gamal-6", "10:50, Ustaz Gamal up") },
         new(Person.Gamal, Place.Hall, new(23, 0)) { With = [Person.Footman], Told = EveryCase("case.evidence.gamal-6", "11:00, down") },
         new(Person.Footman, Place.Hall, new(23, 0)) { With = [Person.Gamal], Told = EveryCase("case.evidence.gamal-6", "11:00, down") },
+        // He says only "downstairs"; the hall is where the offline cases have him.
+        new(Person.Gamal, Place.Hall, Crash) { Told = [new(Strings, "case.secret.gamal", "I was downstairs when the tray fell.")] },
     ];
 
     /// <summary>True only when Samir is the killer.</summary>
@@ -207,6 +209,7 @@ internal static class NightSightings
                 new(Strings, "case.inspect.phone_message.message", "Taken at 11:05"),
             ],
         },
+        new(Person.Samir, Place.Hall, Crash) { Told = [new(Strings, "case.secret.samir", "I was in the hall when the tray came down.")] },
     ];
 
     /// <summary>The same words in the Campaign and in both offline cases.</summary>
