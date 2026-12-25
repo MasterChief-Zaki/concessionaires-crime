@@ -18,7 +18,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 grain = texture(mottle, at / TILE * 2.0).rgb;
+	vec3 grain = texture(mottle, in_block(at) * 2.0).rgb;
 	float along = COLOR.b > 0.0 ? COLOR.b : clamp(abs(at.x) / 0.074, 0.0, 1.0);
 	// The wire arrives ahead of the plastic.
 	float here = arrived(along, grain.b, 1.5);

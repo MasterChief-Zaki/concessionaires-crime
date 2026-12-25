@@ -69,7 +69,7 @@ def mottle() -> None:
     blot = sample(gradients((4, 4, 4), rng), np.mod(q, 1) * 4)
     blot += 0.45 * sample(gradients((8, 8, 8), rng), np.mod(q, 1) * 8)
     blot += 0.18 * sample(gradients((16, 16, 16), rng), np.mod(q, 1) * 16)
-    lo, hi = np.percentile(blot, (36, 71))
+    lo, hi = np.percentile(blot, (28, 80))  # wide apart, so a blot bleeds into the amber and never ends in a line
     dark = step(lo, hi, blot)
     # A blot is dense at its heart and bleeds out at the edge.
     dark = 0.72 * dark + 0.28 * step(hi, np.percentile(blot, 95), blot)

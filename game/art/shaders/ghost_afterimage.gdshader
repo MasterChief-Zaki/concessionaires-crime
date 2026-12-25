@@ -14,7 +14,7 @@ void vertex() {
 }
 
 void fragment() {
-	float grain = texture(mottle, at / TILE).b;
+	float grain = texture(mottle, in_block(at)).b;
 	float facing = dot(NORMAL, VIEW);
 	float rim = edge_light(facing, fwidth(facing));
 	vec3 tone = mix(lamp_color * 0.35, breath_color, clamp(rim * 1.3, 0.0, 1.0));

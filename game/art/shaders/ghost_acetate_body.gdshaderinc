@@ -4,11 +4,11 @@
 
 uniform sampler2D wear : hint_default_black, filter_linear_mipmap_anisotropic, repeat_enable;
 // Colour of the clear plastic, and how strongly the pigment takes each colour out of light passing through it.
-uniform vec3 ground : source_color = vec3(0.80, 0.50, 0.23);
-uniform vec3 pigment = vec3(2.3, 3.15, 4.5);
-uniform float density = 1.8;
+uniform vec3 ground : source_color = vec3(0.58, 0.395, 0.165);
+uniform vec3 pigment = vec3(1.8, 2.05, 2.85);
+uniform float density = 1.5;
 uniform float mottling : hint_range(0.0, 1.0) = 1.0;
-uniform float polish : hint_range(0.0, 1.0) = 0.13;
+uniform float polish : hint_range(0.0, 1.0) = 0.22;
 // Which part of the block this piece was cut from.
 uniform vec3 cut = vec3(0.0);
 
@@ -26,7 +26,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 grain = texture(mottle, at / TILE + cut).rgb;
+	vec3 grain = texture(mottle, in_block(at) + cut).rgb;
 	float along = COLOR.b > 0.0 ? COLOR.b : clamp(abs(at.x) / 0.074, 0.0, 1.0);
 	float here = arrived(along, grain.b, 1.0);
 	float trail = trailing(COLOR.b, grain.b);
@@ -41,11 +41,11 @@ void fragment() {
 	vec3 body = vec3(0.0);
 	float share = 0.34;
 	for (int i = 0; i < LAYERS; i++) {
-		vec3 p = (at + ray * LAYER * (float(i) + 0.35)) / TILE + cut;
+		vec3 p = in_block(at + ray * LAYER * (float(i) + 0.35)) + cut;
 		vec3 m = textureLod(mottle, p, 0.0).rgb;
 		// Smaller flecks ride between the blotches, so the pattern holds up at any distance.
 		vec3 f = textureLod(mottle, p.zxy * 2.3 + 0.37, 0.0).rgb;
-		float load = mix(0.10, m.r * 0.95 + f.r * f.r * 0.16 + m.g * 0.10 + 0.06, mottling);
+		float load = mix(0.10, m.r * 0.66 + f.r * f.r * 0.14 + m.g * 0.10 + 0.13, mottling);
 		through += load * density * 0.5;
 		body += share * exp(-pigment * through) * mix(0.8, 1.2, m.b);
 		through += load * density * 0.5;
@@ -58,10 +58,10 @@ void fragment() {
 	float rubbed = COLOR.g * smoothstep(0.35, 0.8, grain.b);
 	float dirt = (1.0 - COLOR.r) * 0.75;
 	NORMAL_MAP = vec3(marks.rg, 1.0);
-	NORMAL_MAP_DEPTH = 0.14;
+	NORMAL_MAP_DEPTH = 0.10;
 	ALBEDO = ground * body * (1.0 - 0.75 * dirt) + vec3(0.045, 0.035, 0.026) * (marks.b * 0.35 + rubbed * 0.5);
 	ROUGHNESS = clamp(polish + marks.b * 0.24 + rubbed * 0.22 + dirt * 0.4, 0.04, 1.0);
-	SPECULAR = 0.55;
+	SPECULAR = 0.45;
 	METALLIC = 0.0;
 	BACKLIGHT = ground * passes * 0.9 * COLOR.r;
 	AO = mix(1.0, COLOR.r, 0.8);

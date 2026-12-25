@@ -17,6 +17,19 @@ uniform vec2 arrival = vec2(0.0, 0.55);
 
 const float TILE = 0.040; // the mottle volume repeats every 40 mm
 
+// The block is cut at a slant, so no line along the frame ever comes back to the same place in it.
+const mat3 SLANT = mat3(vec3(0.803, 0.422, 0.421), vec3(-0.561, 0.775, 0.292), vec3(-0.203, -0.471, 0.859));
+
+vec3 in_block(vec3 at) {
+	return SLANT * at / TILE;
+}
+
+// How far gone it is, 0 while the tortoiseshell is solid (see GhostGlasses.SpectralFrom) to 1. It starts briskly, so
+// that half way up the scale is plainly half a ghost.
+float spectre() {
+	float left = 1.0 - clamp((ghost - 0.3) / 0.7, 0.0, 1.0);
+	return 1.0 - left * left;
+}
 // The rounded edge of a transparent body holds more light than its middle. Where a whole edge falls inside a pixel
 // or two its average is used, so a thin wire does not break into dashes. spread is how fast the angle changes
 // from one pixel to the next.
