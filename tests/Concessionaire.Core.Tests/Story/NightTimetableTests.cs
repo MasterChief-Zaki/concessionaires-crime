@@ -177,6 +177,17 @@ public sealed class NightTimetableTests
     }
 
     [Fact]
+    public void An_about_may_put_someone_there_before_a_stay_elsewhere_began()
+    {
+        // "At about one minute past ten" can be four minutes to: he was in the hall first and in the library after.
+        var night = Night(
+            new Sighting(Person.Gamal, Place.Library, new(22, 0), new(22, 30)),
+            new Sighting(Person.Gamal, Place.Hall, new(22, 1)) { IsAbout = true });
+
+        Assert.Empty(night.Contradictions());
+    }
+
+    [Fact]
     public void A_walk_takes_its_time()
     {
         // A guest runs from the hall to the office in 40 seconds, round by the servants' stair, and back in 40 more.

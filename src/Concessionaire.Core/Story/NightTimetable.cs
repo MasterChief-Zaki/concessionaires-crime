@@ -99,7 +99,8 @@ public sealed class NightTimetable
             {
                 if (first.Who == second.Who && first.Where != second.Where)
                 {
-                    var between = second.LatestStart - first.EarliestEnd;
+                    // An "about" can turn the two round, so take whichever order leaves more time.
+                    var between = Later(second.LatestStart - first.EarliestEnd, first.LatestStart - second.EarliestEnd);
                     if (between < HouseRoutes.Run(first.Where, second.Where, MayUseGrandStair(first.Who)))
                     {
                         var kind = between < TimeSpan.Zero ? ContradictionKind.TwoPlaces : ContradictionKind.TooFar;
@@ -164,10 +165,11 @@ public sealed class NightTimetable
         }
 
         return longest;
-
-        static TimeSpan Later(TimeSpan a, TimeSpan b) => a > b ? a : b;
-        static TimeSpan Earlier(TimeSpan a, TimeSpan b) => a < b ? a : b;
     }
+
+    private static TimeSpan Later(TimeSpan a, TimeSpan b) => a > b ? a : b;
+
+    private static TimeSpan Earlier(TimeSpan a, TimeSpan b) => a < b ? a : b;
 
     /// <summary>
     /// The household, Gamal and whoever Metwally sends for go up the grand stair; the other guests are kept off it by the
