@@ -77,6 +77,26 @@ The prologue is a dinner reception in the grand hall. The player is a waitress c
 
 No dialogue or story objects are placed; the markers only say where people can be.
 
+## The outside
+
+The house is modelled on all four sides, with its forecourt, gardens, terrace and service yard, and can
+be walked from the street to the river gate. It is a separate scene. The game's rooms still look out on
+`villa_exterior.tscn`, which has no house and only a rough plot.
+
+- **Scenes** (`game/levels/villa/exterior/`).
+  - `villa_house.tscn`: the shell, its doors, lamps and collision. The openings of built rooms are left open, so it needs the floor scenes inside it.
+  - `villa_grounds.tscn`: everything between the street and the river, with its lamps and collision.
+  - `villa_outside.tscn`: both, with the sky, rain, river, streets, neighbours and lamps round them. It has the same root script as `villa_exterior.tscn` and the same coordinates, so it can take that scene's place.
+  - `villa_outside_environment.tres`: exposure, glow and grade for a camera out of doors.
+- **Sources.** `art/source/exterior/exterior_layout.py` holds the measurements and takes the plan from `villa_layout.py`. `build_villa_house.py` and `build_villa_grounds.py`, run in Blender, write the models and the two scenes. Change the scripts, not those scenes; `villa_outside.tscn` is edited by hand.
+- **Main line.** The side street, gate, basin, porch, front door, stair window, terrace steps and river gate lie on x 0. What is on this line is striped, arched and lit; the wings beside it are plain stucco and mostly dark.
+- **Levels.** The road is at -1.05, the forecourt and west garden at about -0.77, the terrace at -0.10 and the lower garden slopes from -1.45 to about -2.5. Steps carry ramps as collision.
+- **Way round.** Gate, forecourt, gap in the west hedge, west garden, terrace, then either the north steps to the lower garden and kiosk, or the east steps to the service yard. The service gate, the river gate and all the house doors are shut.
+- **Edges.** Road-menders' barriers with red lamps close the street at x -36 and x 41 and the side street at y -71. Walls, railings and hedges close the rest. The street gate stands open; to shut it, set the rotation of `Gate_L` and `Gate_R` to zero and enable the shape in `GateBlocker`.
+- **Light.** Lamps are `ExteriorLamp` nodes and light only the exterior's own render layer. Lamps with `Glow` above 0 also light the rain and shine back from wet ground; there is room for 40 of them. Only the porch lantern and the street lamp behind the leaves cast shadows. The panes of light on the lawn, walk and terrace are spots with a projector.
+- **Lightning.** `LightningOnExterior` lets a flash light the fronts; `Strike()` calls one.
+- **Walk it.** `game/scenes/dev/villa_outside_walk.tscn` starts at the street gate. With `-- --tour` it walks the whole way round, tries the barriers, and prints each leg, anything that stopped it and the frame times. `-- --tour=arrival` walks only from the side street to the front door.
+
 ## Streaming
 
 - **One scene per room.** Each room is its own scene (`game/levels/villa/rooms/<room>.tscn`).
@@ -114,4 +134,5 @@ No story text or story objects are placed. Where text or a story object would go
 - The ledger on the office desk: blank ruled pages.
 - Book and ledger spines: blank by design.
 - Vitrines and the library wall case: empty, for antiquities chosen with the story.
+- Outside: the two plate recesses on the gate piers are blank. No house number, bell plate, name plate or street sign is modelled.
 - Open question: confirm the office upstairs and the library downstairs, and the uses of the future rooms.
