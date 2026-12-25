@@ -1,0 +1,1001 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/villa/exterior/VillaExterior.cs" id="1_VillaExterior"]
+[ext_resource type="Script" path="res://levels/villa/exterior/ExteriorBuilding.cs" id="2_ExteriorBuilding"]
+[ext_resource type="Script" path="res://levels/villa/exterior/ExteriorPalm.cs" id="3_ExteriorPalm"]
+[ext_resource type="Script" path="res://levels/villa/exterior/ExteriorTree.cs" id="4_ExteriorTree"]
+[ext_resource type="Script" path="res://levels/villa/exterior/ExteriorLamp.cs" id="5_ExteriorLamp"]
+[ext_resource type="Script" path="res://levels/villa/exterior/ExteriorRailing.cs" id="6_ExteriorRailing"]
+[ext_resource type="Shader" path="res://levels/villa/exterior/shaders/wet_street.gdshader" id="7_wet_ground"]
+[ext_resource type="Shader" path="res://levels/villa/exterior/shaders/river.gdshader" id="8_river"]
+[ext_resource type="Shader" path="res://levels/villa/exterior/shaders/far_bank.gdshader" id="9_far_bank"]
+[ext_resource type="PackedScene" path="res://levels/villa/exterior/villa_house.tscn" id="10_house"]
+[ext_resource type="PackedScene" path="res://levels/villa/exterior/villa_grounds.tscn" id="11_grounds"]
+[ext_resource type="Texture2D" path="res://art/exterior/textures/house_window_projector.png" id="12_panes"]
+
+[sub_resource type="ShaderMaterial" id="mat_grass"]
+render_priority = 0
+shader = ExtResource("7_wet_ground")
+shader_parameter/kind = 2
+shader_parameter/color = Color(0.12, 0.15, 0.08, 1)
+shader_parameter/puddles = 0.5
+shader_parameter/paving_size = 0.6
+shader_parameter/haze = 0.01
+
+[sub_resource type="ShaderMaterial" id="mat_terrace"]
+render_priority = 0
+shader = ExtResource("7_wet_ground")
+shader_parameter/kind = 0
+shader_parameter/color = Color(0.56, 0.5, 0.42, 1)
+shader_parameter/puddles = 0.55
+shader_parameter/paving_size = 0.6
+shader_parameter/haze = 0.01
+
+[sub_resource type="ShaderMaterial" id="mat_stone"]
+render_priority = 0
+shader = ExtResource("7_wet_ground")
+shader_parameter/kind = 4
+shader_parameter/color = Color(0.6, 0.56, 0.48, 1)
+shader_parameter/puddles = 0
+shader_parameter/paving_size = 0.6
+shader_parameter/haze = 0.01
+
+[sub_resource type="ShaderMaterial" id="mat_asphalt"]
+render_priority = 0
+shader = ExtResource("7_wet_ground")
+shader_parameter/kind = 1
+shader_parameter/color = Color(0.3, 0.3, 0.31, 1)
+shader_parameter/puddles = 0.6
+shader_parameter/paving_size = 0.6
+shader_parameter/haze = 0.01
+
+[sub_resource type="ShaderMaterial" id="mat_pavement"]
+render_priority = 0
+shader = ExtResource("7_wet_ground")
+shader_parameter/kind = 0
+shader_parameter/color = Color(0.48, 0.45, 0.4, 1)
+shader_parameter/puddles = 0.45
+shader_parameter/paving_size = 0.45
+shader_parameter/haze = 0.01
+
+[sub_resource type="BoxMesh" id="box_3"]
+material = SubResource("mat_terrace")
+size = Vector3(10.85, 1.35, 7.05)
+
+[sub_resource type="BoxMesh" id="box_4"]
+material = SubResource("mat_terrace")
+size = Vector3(13.9, 1.35, 4.95)
+
+[sub_resource type="BoxMesh" id="box_5"]
+material = SubResource("mat_terrace")
+size = Vector3(11.95, 1.35, 6.45)
+
+[sub_resource type="BoxMesh" id="box_12"]
+material = SubResource("mat_grass")
+size = Vector3(280, 0.5, 24.1274)
+
+[sub_resource type="BoxMesh" id="box_14"]
+material = SubResource("mat_asphalt")
+size = Vector3(800, 0.58, 8)
+
+[sub_resource type="BoxMesh" id="box_15"]
+material = SubResource("mat_pavement")
+size = Vector3(800, 0.73, 1.6)
+
+[sub_resource type="BoxMesh" id="box_16"]
+material = SubResource("mat_stone")
+size = Vector3(800, 4.25, 0.8)
+
+[sub_resource type="ShaderMaterial" id="mat_river"]
+shader = ExtResource("8_river")
+shader_parameter/bank_z = -520.0
+
+[sub_resource type="PlaneMesh" id="river_mesh"]
+material = SubResource("mat_river")
+size = Vector2(2400, 470)
+subdivide_width = 8
+subdivide_depth = 8
+
+[sub_resource type="ShaderMaterial" id="mat_bank"]
+shader = ExtResource("9_far_bank")
+
+[sub_resource type="QuadMesh" id="bank_mesh"]
+material = SubResource("mat_bank")
+size = Vector2(2400, 90)
+
+[sub_resource type="BoxMesh" id="box_18"]
+material = SubResource("mat_pavement")
+size = Vector3(400, 0.32, 2.7)
+
+[sub_resource type="BoxMesh" id="box_19"]
+material = SubResource("mat_asphalt")
+size = Vector3(400, 0.32, 8)
+
+[sub_resource type="BoxMesh" id="box_20"]
+material = SubResource("mat_pavement")
+size = Vector3(196, 0.32, 2.7)
+
+[sub_resource type="BoxMesh" id="box_21"]
+material = SubResource("mat_pavement")
+size = Vector3(191, 0.32, 2.7)
+
+[sub_resource type="BoxMesh" id="box_22"]
+material = SubResource("mat_asphalt")
+size = Vector3(13, 0.32, 117.7)
+
+[sub_resource type="BoxMesh" id="box_23"]
+material = SubResource("mat_pavement")
+size = Vector3(2.5, 0.32, 115)
+
+[sub_resource type="BoxMesh" id="box_24"]
+material = SubResource("mat_pavement")
+size = Vector3(2.5, 0.32, 115)
+
+[sub_resource type="BoxMesh" id="box_side_yard"]
+material = SubResource("mat_pavement")
+size = Vector3(40.2, 0.32, 115)
+
+[sub_resource type="BoxMesh" id="box_gardens_w"]
+material = SubResource("mat_grass")
+size = Vector3(112.8, 1.1, 41.95)
+
+[sub_resource type="BoxMesh" id="box_gardens_e"]
+material = SubResource("mat_grass")
+size = Vector3(108.9, 1.1, 41.95)
+
+[sub_resource type="BoxMesh" id="box_retaining_w"]
+material = SubResource("mat_stone")
+size = Vector3(112.85, 1.55, 0.4)
+
+[sub_resource type="BoxMesh" id="box_retaining_e"]
+material = SubResource("mat_stone")
+size = Vector3(109, 1.55, 0.4)
+
+[sub_resource type="BoxMesh" id="box_northwall"]
+material = SubResource("mat_stone")
+size = Vector3(138.45, 0.67, 0.4)
+
+[node name="VillaOutside" type="Node3D"]
+script = ExtResource("1_VillaExterior")
+HouseMin = PackedVector3Array(-17.9, -1, -16.4, -7, -1, -18.5, 7, -1, -10.2, 7, -1, -14.3, -3.4, -1, 0.5, -6.9, -1, 0.5, -2.9, -1, 5.6, 6.9, -1, -12.1, 7, -1, -17, 18.7, -1, -8.4)
+HouseMax = PackedVector3Array(7, 10.5, 0.5, 7, 10.5, -16.4, 19, 10.5, -0.1, 16.9, 5.6, -10.2, 3.4, 9.2, 5.6, 6.9, 5, 5.4, 2.9, 4.7, 8.2, 22.4, 3.7, 2.8, 26.4, 4.1, -12.1, 22.4, 9.2, -3.1)
+ShadesRooms = false
+ClearAirMin = PackedVector3Array(-120, -12, -160, -120, -12, 5.8, -120, -12, -18.6, 26.4, -12, -18.6, -17.95, 12.6, -18.6, -17.95, -12, -18.6, 6.95, -12, -18.6, -17.95, -12, -0.05, 6.95, 4, -0.05, -6.95, 9.3, -18.6, 6.95, -12, 2.9, 22.45, -12, -12)
+ClearAirMax = PackedVector3Array(120, 60, -18.6, 120, 60, 120, -17.95, 60, 5.8, 120, 60, 5.8, 26.4, 60, 5.8, -6.95, 12.6, -16.45, 26.4, 12.6, -17.05, -6.95, 12.6, 5.8, 26.4, 12.6, 5.8, 6.95, 12.6, -16.4, 26.4, 4, 5.8, 26.4, 12.6, 2.9)
+SkyLightEnergy = 0.26
+SkyExposure = 1.45
+LightningOnExterior = 2.4
+
+[node name="House" parent="." instance=ExtResource("10_house")]
+
+[node name="Grounds" parent="." instance=ExtResource("11_grounds")]
+
+[node name="Ground" type="Node3D" parent="."]
+
+[node name="Gardens_west" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -83.6, -0.67, -2.525)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_gardens_w")
+
+[node name="Gardens_east" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85.55, -0.67, -2.525)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_gardens_e")
+
+[node name="Terrace_west" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.375, -0.81, -19.975)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_3")
+
+[node name="Terrace_middle" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.81, -21.025)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_4")
+
+[node name="Terrace_east" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.925, -0.81, -20.275)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_5")
+
+[node name="RetainingWall_west" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -83.575, -0.825, -23.7)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_retaining_w")
+
+[node name="RetainingWall_east" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85.5, -0.825, -23.7)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_retaining_e")
+
+[node name="LowerGarden" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 0.998863, 0.0476636, 0, -0.0476636, 0.998863, 0, -2.275, -35.95)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_12")
+
+[node name="Corniche" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.91, -52)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_14")
+
+[node name="RiverWalk" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.835, -48.8)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_15")
+
+[node name="QuayWall" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.875, -56.1)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_16")
+
+[node name="GardenWall_north_west" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70.775, -2.285, -47.8)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_northwall")
+
+[node name="GardenWall_north_east" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.775, -2.285, -47.8)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_northwall")
+
+[node name="River" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5, -290.5)
+layers = 131072
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("river_mesh")
+
+[node name="FarBank" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 40, -520)
+layers = 131072
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("bank_mesh")
+
+[node name="Pavement_north" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.06, 19.95)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_18")
+
+[node name="Road" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.21, 25.3)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_19")
+
+[node name="Pavement_south_west" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102, -1.06, 30.65)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_20")
+
+[node name="Pavement_south_east" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 104.5, -1.06, 30.65)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_21")
+
+[node name="SideStreet" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -1.21, 88.15)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_22")
+
+[node name="SideStreet_pavement_w" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, -1.06, 89.5)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_23")
+
+[node name="SideStreet_pavement_e" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.75, -1.06, 89.5)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_24")
+
+[node name="SideStreet_yard_w" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, -1.09, 89.5)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_side_yard")
+
+[node name="SideStreet_yard_e" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, -1.09, 89.5)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("box_side_yard")
+
+[node name="Railings" type="Node3D" parent="."]
+
+[node name="NeighbourRailings_west" type="Node3D" parent="Railings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
+script = ExtResource("6_ExteriorRailing")
+Style = 1
+Points = PackedVector3Array(-60, 0, 18.45, -27.5, 0, 18.45)
+Height = 2.2
+
+[node name="NeighbourRailings_east" type="Node3D" parent="Railings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
+script = ExtResource("6_ExteriorRailing")
+Style = 1
+Points = PackedVector3Array(31.4, 0, 18.45, 60, 0, 18.45)
+Height = 2.2
+
+[node name="RiverParapetRailing" type="Node3D" parent="Railings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.62, 0)
+script = ExtResource("6_ExteriorRailing")
+Points = PackedVector3Array(-200, 0, -55.4, 200, 0, -55.4)
+Height = 0.95
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Opposite_1" type="Node3D" parent="Buildings"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -40.6, -0.9, 32)
+script = ExtResource("2_ExteriorBuilding")
+ShopsShut = true
+Style = 0
+Bays = 6
+Floors = 6
+Depth = 16
+Windows = 1
+Seed = 11
+
+[node name="Opposite_2" type="Node3D" parent="Buildings"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -22.6, -0.9, 32)
+script = ExtResource("2_ExteriorBuilding")
+ShopsShut = true
+Style = 1
+Bays = 5
+Floors = 6
+Depth = 16
+Windows = 1
+Seed = 23
+
+[node name="Opposite_corner" type="Node3D" parent="Buildings"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -4, -0.9, 32)
+script = ExtResource("2_ExteriorBuilding")
+ShopsShut = true
+Style = 0
+Bays = 6
+Floors = 5
+Depth = 16
+Windows = 3
+Seed = 42
+Cupola = true
+
+[node name="Opposite_deco" type="Node3D" parent="Buildings"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 30.6, -0.9, 32)
+script = ExtResource("2_ExteriorBuilding")
+ShopsShut = true
+Style = 1
+Bays = 6
+Floors = 7
+Depth = 16
+Windows = 5
+Seed = 86
+
+[node name="Opposite_5" type="Node3D" parent="Buildings"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 46.1, -0.9, 32)
+script = ExtResource("2_ExteriorBuilding")
+ShopsShut = true
+Style = 0
+Bays = 5
+Floors = 5
+Depth = 16
+Windows = 1
+Seed = 61
+
+[node name="SideStreet_end" type="Node3D" parent="Buildings"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 12, -0.9, 103)
+script = ExtResource("2_ExteriorBuilding")
+ShopsShut = true
+Style = 0
+Bays = 6
+Floors = 5
+Depth = 14
+Windows = 1
+Seed = 74
+
+[node name="SideStreet_west" type="Node3D" parent="Buildings"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -3.96, -0.9, 50.04)
+script = ExtResource("2_ExteriorBuilding")
+ShopsShut = true
+Style = 1
+Bays = 5
+Floors = 5
+Depth = 12
+Windows = 1
+Seed = 83
+
+[node name="SideStreet_east" type="Node3D" parent="Buildings"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 9, -0.9, 66)
+script = ExtResource("2_ExteriorBuilding")
+ShopsShut = true
+Style = 0
+Bays = 5
+Floors = 5
+Depth = 12
+Windows = 1
+Seed = 97
+
+[node name="SideStreet_west_2" type="Node3D" parent="Buildings"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -4.03, -0.9, 68.6)
+script = ExtResource("2_ExteriorBuilding")
+ShopsShut = true
+Style = 0
+Bays = 6
+Floors = 4
+Depth = 12
+Windows = 5
+Seed = 90
+
+[node name="SideStreet_west_3" type="Node3D" parent="Buildings"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -4.0, -0.9, 86.6)
+script = ExtResource("2_ExteriorBuilding")
+ShopsShut = true
+Style = 1
+Bays = 5
+Floors = 5
+Depth = 12
+Windows = 5
+Seed = 64
+
+[node name="SideStreet_west_4" type="Node3D" parent="Buildings"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -4.03, -0.9, 105.2)
+script = ExtResource("2_ExteriorBuilding")
+ShopsShut = true
+Style = 0
+Bays = 6
+Floors = 4
+Depth = 12
+Windows = 5
+Seed = 50
+
+[node name="SideStreet_east_2" type="Node3D" parent="Buildings"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 9.03, -0.9, 47.6)
+script = ExtResource("2_ExteriorBuilding")
+ShopsShut = true
+Style = 0
+Bays = 6
+Floors = 5
+Depth = 12
+Windows = 5
+Seed = 113
+
+[node name="SideStreet_east_3" type="Node3D" parent="Buildings"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 9.03, -0.9, 81.5)
+script = ExtResource("2_ExteriorBuilding")
+ShopsShut = true
+Style = 1
+Bays = 6
+Floors = 4
+Depth = 12
+Windows = 5
+Seed = 95
+
+[node name="Neighbour_west" type="Node3D" parent="Buildings"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -34, -0.12, 6)
+script = ExtResource("2_ExteriorBuilding")
+ShopsShut = true
+Style = 0
+Bays = 8
+Floors = 5
+Depth = 14
+Windows = 7
+Seed = 109
+
+[node name="Street_end_west" type="Node3D" parent="Buildings"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -72, -0.9, 43)
+script = ExtResource("2_ExteriorBuilding")
+ShopsShut = true
+Style = 1
+Bays = 9
+Floors = 6
+Depth = 14
+Windows = 5
+Seed = 130
+
+[node name="Street_end_east" type="Node3D" parent="Buildings"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 78, -0.9, 0)
+script = ExtResource("2_ExteriorBuilding")
+ShopsShut = true
+Style = 0
+Bays = 14
+Floors = 5
+Depth = 14
+Windows = 5
+Seed = 63
+
+[node name="Neighbour_east" type="Node3D" parent="Buildings"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 38, -0.12, -14)
+script = ExtResource("2_ExteriorBuilding")
+ShopsShut = true
+Style = 0
+Bays = 7
+Floors = 3
+Depth = 14
+Windows = 7
+Seed = 171
+
+[node name="Neighbour_east_far" type="Node3D" parent="Buildings"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 60, -0.12, -22)
+script = ExtResource("2_ExteriorBuilding")
+ShopsShut = true
+Style = 1
+Bays = 8
+Floors = 6
+Depth = 14
+Windows = 7
+Seed = 187
+
+[node name="RiverHouse_west" type="Node3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -46, -2.62, -30)
+script = ExtResource("2_ExteriorBuilding")
+ShopsShut = true
+Style = 0
+Bays = 5
+Floors = 3
+Depth = 12
+Windows = 5
+Seed = 140
+
+[node name="RiverHouse_east" type="Node3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 34, -2.62, -24)
+script = ExtResource("2_ExteriorBuilding")
+ShopsShut = true
+Style = 1
+Bays = 5
+Floors = 4
+Depth = 12
+Windows = 3
+Seed = 151
+
+[node name="Trees" type="Node3D" parent="."]
+
+[node name="Palm_river_1" type="Node3D" parent="Trees"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, -2.47, -51)
+script = ExtResource("3_ExteriorPalm")
+Height = 14
+Lean = Vector2(0.03, -0.08)
+Seed = 29
+Fronds = 24
+FrondLength = 4.4
+
+[node name="Palm_river_2" type="Node3D" parent="Trees"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, -2.47, -51.5)
+script = ExtResource("3_ExteriorPalm")
+Height = 15.5
+Lean = Vector2(-0.06, -0.07)
+Seed = 31
+Fronds = 24
+FrondLength = 4.4
+
+[node name="Bare_street" type="Node3D" parent="Trees"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, -0.9, 30.8)
+script = ExtResource("4_ExteriorTree")
+Height = 9
+CrownRadius = 4
+Seed = 73
+Bare = true
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Street_north_1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, -0.9, 21)
+script = ExtResource("5_ExteriorLamp")
+Kind = 0
+Height = 4.3
+Energy = 3.4
+Reach = 20
+Glow = 1
+Halo = 1.6
+LightColor = Color(1, 0.7, 0.4, 1)
+Falloff = 0.85
+
+[node name="Street_north_2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -0.9, 21)
+script = ExtResource("5_ExteriorLamp")
+Kind = 0
+Height = 4.3
+Energy = 3.4
+Reach = 20
+Glow = 1
+Halo = 1.6
+LightColor = Color(1, 0.7, 0.4, 1)
+Falloff = 0.85
+
+[node name="Street_north_3" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, -0.9, 21)
+script = ExtResource("5_ExteriorLamp")
+Kind = 0
+Height = 4.3
+Energy = 3.4
+Reach = 20
+Glow = 1
+Halo = 1.6
+LightColor = Color(1, 0.7, 0.4, 1)
+Falloff = 0.85
+
+[node name="Street_north_4" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, -0.9, 21)
+script = ExtResource("5_ExteriorLamp")
+Kind = 0
+Height = 4.3
+Energy = 3.4
+Reach = 20
+Glow = 1
+Halo = 1.6
+LightColor = Color(1, 0.7, 0.4, 1)
+Falloff = 0.85
+
+[node name="Street_south_1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41, -0.9, 29.6)
+script = ExtResource("5_ExteriorLamp")
+Kind = 0
+Height = 4.3
+Energy = 3.4
+Reach = 20
+Glow = 1
+Halo = 1.6
+LightColor = Color(1, 0.7, 0.4, 1)
+Falloff = 0.85
+
+[node name="Street_south_2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, -0.9, 29.6)
+script = ExtResource("5_ExteriorLamp")
+Kind = 0
+Height = 4.3
+Energy = 3.4
+Reach = 20
+Glow = 1
+Halo = 1.6
+LightColor = Color(1, 0.7, 0.4, 1)
+Falloff = 0.85
+
+[node name="Street_south_3" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.9, 29.6)
+script = ExtResource("5_ExteriorLamp")
+Kind = 0
+Height = 4.3
+Energy = 3.4
+Reach = 20
+Glow = 1
+Halo = 1.6
+LightColor = Color(1, 0.7, 0.4, 1)
+Falloff = 0.85
+
+[node name="SideStreet_1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, -0.9, 46)
+script = ExtResource("5_ExteriorLamp")
+Kind = 0
+Height = 4.3
+Energy = 2.6
+Reach = 20
+Glow = 1
+Halo = 1.6
+LightColor = Color(1, 0.7, 0.4, 1)
+Falloff = 0.85
+
+[node name="Quay_1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, -2.62, -54.9)
+script = ExtResource("5_ExteriorLamp")
+Kind = 0
+Height = 4.6
+Energy = 2.8
+Reach = 13
+Glow = 1
+Halo = 1.6
+LightColor = Color(1, 0.7, 0.4, 1)
+
+[node name="Quay_2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, -2.62, -54.9)
+script = ExtResource("5_ExteriorLamp")
+Kind = 0
+Height = 4.6
+Energy = 2.8
+Reach = 13
+Glow = 1
+Halo = 1.6
+LightColor = Color(1, 0.7, 0.4, 1)
+
+[node name="Quay_3" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -2.62, -54.9)
+script = ExtResource("5_ExteriorLamp")
+Kind = 0
+Height = 4.6
+Energy = 4
+Reach = 26
+Glow = 1
+Halo = 1.6
+LightColor = Color(1, 0.7, 0.4, 1)
+Falloff = 0.7
+
+[node name="Quay_4" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, -2.62, -54.9)
+script = ExtResource("5_ExteriorLamp")
+Kind = 0
+Height = 4.6
+Energy = 4
+Reach = 26
+Glow = 1
+Halo = 1.6
+LightColor = Color(1, 0.7, 0.4, 1)
+Falloff = 0.7
+
+[node name="Quay_5" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, -2.62, -54.9)
+script = ExtResource("5_ExteriorLamp")
+Kind = 0
+Height = 4.6
+Energy = 2.8
+Reach = 13
+Glow = 1
+Halo = 1.6
+LightColor = Color(1, 0.7, 0.4, 1)
+
+[node name="Quay_6" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, -2.62, -54.9)
+script = ExtResource("5_ExteriorLamp")
+Kind = 0
+Height = 4.6
+Energy = 2.8
+Reach = 13
+Glow = 1
+Halo = 1.6
+LightColor = Color(1, 0.7, 0.4, 1)
+
+[node name="Terrace_globe_w" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0.98, -23.45)
+script = ExtResource("5_ExteriorLamp")
+Kind = 1
+Height = 0.45
+Energy = 1.3
+Reach = 12
+Glow = 0.7
+Halo = 0.9
+LightColor = Color(1, 0.78, 0.52, 1)
+Falloff = 0.9
+
+[node name="Terrace_globe_e" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0.98, -23.45)
+script = ExtResource("5_ExteriorLamp")
+Kind = 1
+Height = 0.45
+Energy = 1.3
+Reach = 12
+Glow = 0.7
+Halo = 0.9
+LightColor = Color(1, 0.78, 0.52, 1)
+Falloff = 0.9
+
+[node name="Neighbour_bracket" type="Node3D" parent="Lamps"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -33.85, 0, -6)
+script = ExtResource("5_ExteriorLamp")
+Kind = 2
+Height = 2.6
+Energy = 1.6
+Reach = 9
+Glow = 0.8
+Halo = 1
+LightColor = Color(1, 0.7, 0.4, 1)
+
+[node name="Spill_terrace_w" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -19.4)
+script = ExtResource("5_ExteriorLamp")
+Kind = 3
+Height = 1.5
+Energy = 0.9
+Reach = 7
+Glow = 0.35
+Halo = 0
+LightColor = Color(1, 0.68, 0.38, 1)
+
+[node name="Spill_terrace_e" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -19.4)
+script = ExtResource("5_ExteriorLamp")
+Kind = 3
+Height = 1.5
+Energy = 0.9
+Reach = 7
+Glow = 0.35
+Halo = 0
+LightColor = Color(1, 0.68, 0.38, 1)
+
+[node name="Spill_nile_window" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -21.6)
+script = ExtResource("5_ExteriorLamp")
+Kind = 3
+Height = 5.2
+Energy = 0.8
+Reach = 10
+Glow = 0.35
+Halo = 0
+LightColor = Color(1, 0.68, 0.38, 1)
+
+[node name="Spill_office" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -17.2)
+script = ExtResource("5_ExteriorLamp")
+Kind = 3
+Height = 6.6
+Energy = 0.6
+Reach = 6
+Glow = 0.3
+Halo = 0
+LightColor = Color(1, 0.68, 0.38, 1)
+
+[node name="Spill_library_w" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.9, 0, -5)
+script = ExtResource("5_ExteriorLamp")
+Kind = 3
+Height = 1.9
+Energy = 0.7
+Reach = 6
+Glow = 0.3
+Halo = 0
+LightColor = Color(1, 0.68, 0.38, 1)
+
+[node name="Spill_library_s" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.3, 0, 1.1)
+script = ExtResource("5_ExteriorLamp")
+Kind = 3
+Height = 1.9
+Energy = 0.6
+Reach = 6
+Glow = 0.3
+Halo = 0
+LightColor = Color(1, 0.68, 0.38, 1)
+
+[node name="Street_leaf_shadow" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -0.9, 21)
+script = ExtResource("5_ExteriorLamp")
+Kind = 3
+Height = 4.3
+Energy = 5
+Reach = 30
+Glow = 0
+Halo = 0
+LightColor = Color(1, 0.7, 0.4, 1)
+CastsShadow = true
+SpotAngle = 24.0
+SpotTarget = Vector3(-4.6, 5.2, -21)
+
+[node name="Panes_library_w1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.6, 0, -2.5)
+script = ExtResource("5_ExteriorLamp")
+Kind = 3
+Height = 3.9
+Energy = 18
+Reach = 11
+Glow = 0.0
+Halo = 0
+LightColor = Color(1, 0.72, 0.43, 1)
+SpotAngle = 24
+SpotTarget = Vector3(-4.9, -0.8, 0)
+Projector = ExtResource("12_panes")
+Falloff = 0.7
+
+[node name="Panes_library_w2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.6, 0, -5)
+script = ExtResource("5_ExteriorLamp")
+Kind = 3
+Height = 3.9
+Energy = 18
+Reach = 11
+Glow = 0.0
+Halo = 0
+LightColor = Color(1, 0.72, 0.43, 1)
+SpotAngle = 24
+SpotTarget = Vector3(-4.9, -0.8, 0)
+Projector = ExtResource("12_panes")
+Falloff = 0.7
+
+[node name="Panes_library_w3" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.6, 0, -7.5)
+script = ExtResource("5_ExteriorLamp")
+Kind = 3
+Height = 3.9
+Energy = 18
+Reach = 11
+Glow = 0.0
+Halo = 0
+LightColor = Color(1, 0.72, 0.43, 1)
+SpotAngle = 24
+SpotTarget = Vector3(-4.9, -0.8, 0)
+Projector = ExtResource("12_panes")
+Falloff = 0.7
+
+[node name="Panes_library_s1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 0, -2.2)
+script = ExtResource("5_ExteriorLamp")
+Kind = 3
+Height = 3.9
+Energy = 7
+Reach = 11
+Glow = 0.0
+Halo = 0
+LightColor = Color(1, 0.72, 0.43, 1)
+SpotAngle = 24
+SpotTarget = Vector3(0, -0.8, 5.2)
+Projector = ExtResource("12_panes")
+Falloff = 0.7
+
+[node name="Panes_library_s2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.3, 0, -2.2)
+script = ExtResource("5_ExteriorLamp")
+Kind = 3
+Height = 3.9
+Energy = 7
+Reach = 11
+Glow = 0.0
+Halo = 0
+LightColor = Color(1, 0.72, 0.43, 1)
+SpotAngle = 24
+SpotTarget = Vector3(0, -0.8, 5.2)
+Projector = ExtResource("12_panes")
+Falloff = 0.7
+
+[node name="Panes_stair_window" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15.6)
+script = ExtResource("5_ExteriorLamp")
+Kind = 3
+Height = 8.6
+Energy = 26
+Reach = 18
+Glow = 0.0
+Halo = 0
+LightColor = Color(1, 0.72, 0.43, 1)
+SpotAngle = 27
+SpotTarget = Vector3(0, -0.1, -7.4)
+Projector = ExtResource("12_panes")
+Falloff = 0.7
+
+[node name="Panes_terrace_w" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -16)
+script = ExtResource("5_ExteriorLamp")
+Kind = 3
+Height = 3.3
+Energy = 9
+Reach = 12
+Glow = 0.0
+Halo = 0
+LightColor = Color(1, 0.72, 0.43, 1)
+SpotAngle = 26
+SpotTarget = Vector3(0, -0.1, -5.6)
+Projector = ExtResource("12_panes")
+Falloff = 0.7
+
+[node name="Panes_terrace_e" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -16)
+script = ExtResource("5_ExteriorLamp")
+Kind = 3
+Height = 3.3
+Energy = 9
+Reach = 12
+Glow = 0.0
+Halo = 0
+LightColor = Color(1, 0.72, 0.43, 1)
+SpotAngle = 26
+SpotTarget = Vector3(0, -0.1, -5.6)
+Projector = ExtResource("12_panes")
+Falloff = 0.7
+
+[node name="RainEmitters" type="Node3D" parent="."]
+
+[node name="RainEmitter_terrace_w" type="Marker3D" parent="RainEmitters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.6, -18.3)
+
+[node name="RainEmitter_terrace_e" type="Marker3D" parent="RainEmitters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.6, -18.3)
