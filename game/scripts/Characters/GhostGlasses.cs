@@ -22,6 +22,8 @@ namespace Concessionaire.Game.Characters;
 /// </list>
 /// It is as small as real spectacles, so stage it close: its acting reads best at 0.6 to 1 m. Further off the glints
 /// grow a little to stay readable, and past 2 m only its presence and its larger moves can be made out.
+/// <see cref="Appear"/>, <see cref="Vanish"/> and <see cref="Snap"/> say whether it is there; the node's own
+/// <c>Visible</c> is left to its owner, who may hide it at any time as with any node.
 /// It has no body, collision or influence on the player. Reduced motion stills it (<see cref="UiTheme.ReducedMotion"/>),
 /// and <see cref="UiTheme.SteadyInterface"/> holds its light steady.
 /// </summary>
@@ -322,7 +324,7 @@ public partial class GhostGlasses : Node3D
     private void Draw(GhostPose pose)
     {
         var presence = _motion.Presence;
-        Visible = !presence.Gone;
+        _neck.Visible = !presence.Gone;
         if (presence.Gone)
         {
             return;
