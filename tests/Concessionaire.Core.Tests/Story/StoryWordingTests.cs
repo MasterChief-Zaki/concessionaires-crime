@@ -80,6 +80,21 @@ public sealed class StoryWordingTests
         static string Straight(string text) => text.Replace('’', '\'');
     }
 
+    /// <summary>The ending is told to a player who may have accused the wrong man, so it gives neither name away.</summary>
+    [Fact]
+    public void The_ending_names_neither_suspect()
+    {
+        var problems =
+            from closing in ShippedText.Lines(ShippedText.Strings).Where(l => l.Key.StartsWith("case.closing.", System.StringComparison.Ordinal))
+            from line in closing.Value
+            from suspect in new[] { "npc.agent_a.name", "npc.agent_b.name" }
+            from name in ShippedText.Line(ShippedText.Strings, suspect, line.Key).Split(' ', '·')
+            where line.Value.Contains(name, System.StringComparison.Ordinal)
+            select $"{closing.Key} {line.Key} names {name}";
+
+        Assert.Empty(problems);
+    }
+
     [Fact]
     public void The_Arabic_does_not_count_two_dead()
     {

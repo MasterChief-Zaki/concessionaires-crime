@@ -28,7 +28,7 @@ public sealed record DebriefView(
 /// The end of a case, over a held, graded shot of the hall: the verdict painted as a 1940s Cairo
 /// picture-house title ("Case solved" or "Case closed wrongly"), who was accused and what the judge
 /// made of the reasoning; then two cards, the truth (the real killer, the evidence that proves it,
-/// marked where the player never found it, and the killer's confession) and the topic recap (each
+/// marked where the player never found it, the killer's confession, and what came after) and the topic recap (each
 /// idea's title and explanation in the order found, then the ones left unsolved, marked). It is
 /// final: the only way on is Back to menu. Mirrors for Arabic.
 /// <para>Keys and pads: left and right move between the two cards and Back to menu; up and down
@@ -59,6 +59,9 @@ public partial class DebriefScreen : Control
     /// <summary>The held shot of the hall behind the verdict: low, from the side of the room, toward the stair and the lamps.</summary>
     private static readonly Vector3 ShotFrom = new(1.4f, 1.3f, 4.2f);
     private static readonly Vector3 ShotAt = new(-1.0f, 2.0f, -2.5f);
+
+    /// <summary>What became of the treasure, of Dr Fouad and of the quarrymen's story, in the order it is told.</summary>
+    private static readonly string[] ClosingKeys = ["case.closing.treasure", "case.closing.fouad", "case.closing.quarrymen"];
 
     private MenuItemButton _back = null!;
     private KeyScroll _truthScroll = null!;
@@ -279,7 +282,7 @@ public partial class DebriefScreen : Control
         return scroll;
     }
 
-    /// <summary>The real killer, every piece that proves it (marked where it was never found), and the confession.</summary>
+    /// <summary>The real killer, every piece that proves it (marked where it was never found), the confession, and what came after.</summary>
     private void FillTruth(VBoxContainer column, DebriefView view)
     {
         var debrief = view.Debrief;
@@ -331,6 +334,28 @@ public partial class DebriefScreen : Control
             column.AddChild(PanelKit.Spacer(12));
             column.AddChild(new Confession(confession) { Name = "Confession" });
             column.AddChild(PanelKit.Spacer(14));
+        }
+
+        FillAfter(column);
+    }
+
+    /// <summary>
+    /// What came after: the treasure, Dr Fouad and the quarrymen. It is printed, spoken by no one, and is the same whoever
+    /// the killer was and whoever was accused.
+    /// </summary>
+    private static void FillAfter(VBoxContainer column)
+    {
+        column.AddChild(PanelKit.Spacer(6));
+        column.AddChild(PanelKit.Section("ui.debrief.after"));
+        column.AddChild(PanelKit.Spacer(10));
+        foreach (var key in ClosingKeys)
+        {
+            var text = PanelKit.Text(key, translate: true);
+            text.Name = "After_" + key[(key.LastIndexOf('.') + 1)..];
+            PanelType.Reading(text, -1);
+            text.AddThemeColorOverride("font_color", UiTheme.Palette("ink"));
+            column.AddChild(text);
+            column.AddChild(PanelKit.Spacer(16));
         }
     }
 
