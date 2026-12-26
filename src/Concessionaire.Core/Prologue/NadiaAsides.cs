@@ -1,0 +1,199 @@
+using System;
+using System.Collections.Generic;
+
+namespace Concessionaire.Core.Prologue;
+
+/// <summary>
+/// What Nadia says to herself, under her breath, as captions. Nobody in the hall hears her: her lines are not on any
+/// seam, are never remembered as overheard, and never reach an agent.
+/// <para>
+/// She speaks only into quiet. She waits until nothing overheard is being said, the table in earshot has nothing left
+/// to tell and <see cref="QuietSeconds"/> have passed since, and at least <see cref="RestSeconds"/> since her own last
+/// thought. If a table starts on her she breaks off, and the thought is dropped, unless it was given a second try.
+/// She never holds the player up: nothing waits for her but the hall's stray remarks.
+/// </para>
+/// <para>
+/// She sits between the prologue and the player's ears: whatever is overheard passes through to them, so she knows when
+/// someone is talking, and her own lines go to the same ears, in the group <see cref="GroupId"/>.
+/// </para>
+/// </summary>
+public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearListener ears) : IOverhearListener
+{
+    /// <summary>Her speaker ID, which the content's names give a name to.</summary>
+    public const string SpeakerId = "scripted:nadia";
+
+    /// <summary>The group her lines are shown in. No table has it.</summary>
+    public const string GroupId = "nadia";
+
+    /// <summary>How long it has been quiet before she speaks.</summary>
+    public const double QuietSeconds = 1.0;
+
+    /// <summary>The least time between one thought of hers and the next.</summary>
+    public const double RestSeconds = 4.0;
+
+    /// <summary>The breath between two lines of one thought.</summary>
+    public const double BreathSeconds = 0.4;
+
+    private readonly LinkedList<Thought> _waiting = new();
+    private Thought? _thought;
+    private int _line;
+    private OverheardLine? _saying;
+    private OverheardLine? _talk;
+    private double _quietFrom = double.NegativeInfinity;
+    private double _restedFrom = double.NegativeInfinity;
+    private long _said;
+
+    /// <summary>Raised as she starts a line.</summary>
+    public event Action<OverheardLine>? Spoke;
+
+    /// <summary>Locale her next line is said in.</summary>
+    public string Locale { get; set; } = "en_GB";
+
+    /// <summary>Whether a thought of hers is under way.</summary>
+    public bool IsSpeaking => _thought is not null;
+
+    /// <summary>Whether her last line was broken off, so that its caption goes at once.</summary>
+    public bool WasBrokenOff { get; private set; }
+
+    /// <summary>
+    /// Until when nobody should start a stray remark: a little after she is done, while she speaks. The rest of the time it is in the past.
+    /// </summary>
+    public double HoldsUntil => _saying is { } line && IsSpeaking ? line.EndsAt + BreathSeconds + 0.1 : double.NegativeInfinity;
+
+    /// <summary>
+    /// A thought for the next quiet moment.
+    /// </summary>
+    /// <param name="lines">Its lines, said one after the other.</param>
+    /// <param name="after">The soonest she says it, in seconds from now.</param>
+    /// <param name="staleAfter">When it is no longer worth saying, in seconds from now; null if it always is.</param>
+    /// <param name="tries">How often she may begin it: 2 lets her take it up again once if she is broken off.</param>
+    public void Think(IReadOnlyList<string> lines, double after = 0, double? staleAfter = null, int tries = 1)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        if (lines.Count == 0)
+        {
+            throw new ArgumentException("A thought has at least one line.", nameof(lines));
+        }
+
+        _waiting.AddLast(new Thought(lines, clock.Now + after, clock.Now + staleAfter, tries));
+    }
+
+    /// <summary>
+    /// Says a line aloud, now, whatever she was saying or about to say (at the office door). Returns how long it takes.
+    /// </summary>
+    public double SayNow(string line)
+    {
+        _waiting.Clear();
+        _thought = new Thought([line], clock.Now, null, 1);
+        _line = 0;
+        return Say(line);
+    }
+
+    /// <inheritdoc/>
+    public void Overhear(OverheardLine line)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        _talk = line;
+        ears.Overhear(line);
+    }
+
+    /// <summary>
+    /// Goes on with what she is saying, or starts the next thought if it is quiet.
+    /// </summary>
+    /// <param name="focusedGroupId">The table in earshot, if any.</param>
+    /// <param name="hasUnheard">Whether that table still has something to tell her.</param>
+    public void Update(string? focusedGroupId, bool hasUnheard)
+    {
+        var now = clock.Now;
+
+        // A stray remark (no group) reaches her anywhere; a table's line only while she is at that table.
+        var talking = _talk is { } talk && now < talk.EndsAt && (talk.GroupId is null || talk.GroupId == focusedGroupId);
+        if (talking || (focusedGroupId is not null && hasUnheard))
+        {
+            _quietFrom = now + QuietSeconds;
+            BreakOff();
+        }
+
+        if (_thought is { } thought)
+        {
+            Continue(thought, now);
+        }
+
+        if (_thought is not null || now < _quietFrom || now < _restedFrom)
+        {
+            return;
+        }
+
+        while (_waiting.First is { } next)
+        {
+            if (next.Value.StaleAt is { } stale && now > stale)
+            {
+                _waiting.RemoveFirst();
+                continue;
+            }
+
+            if (now < next.Value.From)
+            {
+                return;
+            }
+
+            _waiting.RemoveFirst();
+            _thought = next.Value with { Tries = next.Value.Tries - 1 };
+            _line = 0;
+            Say(_thought.Lines[0]);
+            return;
+        }
+    }
+
+    private void Continue(Thought thought, double now)
+    {
+        if (_saying is not { } saying || now < saying.EndsAt)
+        {
+            return;
+        }
+
+        if (_line + 1 >= thought.Lines.Count)
+        {
+            _restedFrom = saying.EndsAt + RestSeconds;
+            _thought = null;
+            return;
+        }
+
+        if (now >= saying.EndsAt + BreathSeconds)
+        {
+            _line++;
+            Say(thought.Lines[_line]);
+        }
+    }
+
+    /// <summary>Someone starts talking: she falls silent, and keeps the thought for later only if it may be tried again.</summary>
+    private void BreakOff()
+    {
+        if (_thought is not { } thought)
+        {
+            return;
+        }
+
+        _thought = null;
+        WasBrokenOff = true;
+        _restedFrom = clock.Now;
+        if (thought.Tries > 0)
+        {
+            _waiting.AddFirst(thought);
+        }
+    }
+
+    private double Say(string lineId)
+    {
+        var said = text.Resolve(lineId, Locale);
+        var seconds = Math.Max(Animation.SpeechTiming.EstimateSeconds(said, Locale), PrologueDirector.MinLineSeconds);
+        var line = _saying = new OverheardLine(GroupId, SpeakerId, lineId, said, Locale, false, clock.Now, clock.Now + seconds, ++_said);
+        WasBrokenOff = false;
+        ears.Overhear(line);
+        Spoke?.Invoke(line);
+        return seconds;
+    }
+
+    /// <summary>Lines said together: the soonest they are said, when they go stale, and how many more times she may begin them.</summary>
+    private sealed record Thought(IReadOnlyList<string> Lines, double From, double? StaleAt, int Tries);
+}
