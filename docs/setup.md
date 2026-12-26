@@ -152,7 +152,7 @@ Leave `temperature` out for OpenRouter. OpenAI and Anthropic models do not list 
 | Message or status | Meaning and fix |
 | --- | --- |
 | 401, "OpenRouter refused the key" | The key is wrong, disabled or deleted. Check it in Options, or connect again. |
-| 402, "out of credits" | The account has no credits. Add credits on openrouter.ai, then press Begin again. A negative balance can block free models too. |
+| 402, "out of credits" | The account has no credits. Add credits on openrouter.ai, then try again. A negative balance can block free models too. |
 | 429, "The model is busy" | A rate limit. Wait a minute. On free models, the daily limit may be used up. |
 | 403, "The provider refused this topic" | The provider's moderation refused the request. Word the topic differently. |
 | 503, "No provider offers this model" | No provider supports this model with the settings sent. See the note on `temperature` and `reasoningEffort` above, or choose another model. |
