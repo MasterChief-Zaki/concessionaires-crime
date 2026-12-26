@@ -4,11 +4,24 @@ using System.Linq;
 using Concessionaire.Core.Case;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Localization;
+using Concessionaire.Core.Tutorial;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Ui;
 using Godot;
 
 namespace Concessionaire.Game.Investigation;
+
+/// <summary>An experiment can use the document's space and receive focus, without access to the desk.</summary>
+public abstract partial class TryOutView : VBoxContainer
+{
+    public abstract Control FirstControl { get; }
+
+    public static TryOutView? Create(PuzzleTryOut? experiment) => experiment switch
+    {
+        LeverModel lever => new LeverTryOut(lever),
+        _ => null,
+    };
+}
 
 /// <summary>
 /// The puzzle the investigator has picked up, on two cards laid over the dimmed house:
@@ -64,6 +77,11 @@ public partial class PuzzlePanel : Control
 
     private HBoxContainer _cards = null!;
     private PaperCard _document = null!;
+    private Control _paper = null!;
+    private HBoxContainer _turnRow = null!;
+    private CardButton _turn = null!;
+    private IReadOnlyList<PuzzleTryOut> _experiments = [];
+    private TryOutView? _tryOut;
     private Label _documentText = null!;
     private VBoxContainer _items = null!;
     private PaperCard _questionCard = null!;
@@ -137,8 +155,9 @@ public partial class PuzzlePanel : Control
     }
 
     /// <summary>Connects the panel to the session it plays on. Call once, before <see cref="Open"/>.</summary>
-    public void Attach(InvestigationSession session, PuzzleDesk desk)
+    public void Attach(InvestigationSession session, PuzzleDesk desk, IReadOnlyList<PuzzleTryOut>? experiments = null)
     {
+        _experiments = experiments ?? [];
         _session = session;
         _desk = desk;
         _desk.Settled += OnSettled;
@@ -275,6 +294,12 @@ public partial class PuzzlePanel : Control
             GetViewport().SetInputAsHandled();
             SetPeeking(!Peeking, instant: false);
         }
+        else if (!Peeking && _tryOut is not null && (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.F2 }
+            || @event is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.X }))
+        {
+            GetViewport().SetInputAsHandled();
+            TurnPaper();
+        }
         else if (@event.IsActionPressed("ui_cancel"))
         {
             GetViewport().SetInputAsHandled();
@@ -407,9 +432,34 @@ public partial class PuzzlePanel : Control
         _cards.AddChild(_document);
         var scroll = _documentScroll = InkScroll();
         _document.Body.AddChild(Spacer(14));
-        var scrollBox = Indent(scroll, 26);
+        var scrollBox = _paper = Indent(scroll, 26);
         scrollBox.SizeFlagsVertical = SizeFlags.ExpandFill;
         _document.Body.AddChild(scrollBox);
+        _turnRow = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
+        _turnRow.AddThemeConstantOverride("separation", 16);
+        _document.Body.AddChild(_turnRow);
+        _turn = new CardButton("ui.tryout.open");
+        _turn.Pressed += TurnPaper;
+        _turnRow.AddChild(_turn);
+        var shortcut = new Label
+        {
+            Name = "TryOutKey",
+            Text = "F2 / X",
+            TextDirection = TextDirection.Ltr,
+            AutoTranslateMode = AutoTranslateModeEnum.Disabled,
+            ThemeTypeVariation = "HintKey",
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            MouseFilter = MouseFilterEnum.Stop,
+            MouseDefaultCursorShape = CursorShape.PointingHand,
+        };
+        shortcut.GuiInput += input =>
+        {
+            if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
+            {
+                TurnPaper();
+            }
+        };
+        _turnRow.AddChild(shortcut);
         _document.Body.AddChild(Spacer(14));
         var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         column.AddThemeConstantOverride("separation", 0);
@@ -423,6 +473,48 @@ public partial class PuzzlePanel : Control
         _items = new VBoxContainer { Name = "Items", MouseFilter = MouseFilterEnum.Ignore };
         _items.AddThemeConstantOverride("separation", 8);
         column.AddChild(Indent(_items, 12));
+    }
+
+    private void SetExperiment(PuzzleTryOut? experiment)
+    {
+        if (_tryOut is not null)
+        {
+            _document.Body.RemoveChild(_tryOut);
+            _tryOut.QueueFree();
+        }
+
+        _paper.Visible = true;
+        _tryOut = TryOutView.Create(experiment);
+        _turnRow.Visible = _tryOut is not null;
+        if (_tryOut is not null)
+        {
+            _tryOut.Visible = false;
+            _tryOut.SizeFlagsVertical = SizeFlags.ExpandFill;
+            _document.Body.AddChild(_tryOut);
+            _document.Body.MoveChild(_tryOut, _turnRow.GetIndex());
+            _turn.Text = "ui.tryout.open";
+        }
+    }
+
+    private void TurnPaper()
+    {
+        if (!_open || Peeking || _tryOut is null)
+        {
+            return;
+        }
+
+        _tryOut.Visible = _paper.Visible;
+        _paper.Visible = !_tryOut.Visible;
+        _turn.Text = _paper.Visible ? "ui.tryout.open" : "ui.tryout.paper";
+        if (_tryOut.Visible)
+        {
+            _tryOut.FirstControl.GrabFocus();
+        }
+        else
+        {
+            Refit();
+            FocusFirst();
+        }
     }
 
     private void BuildQuestion()
@@ -524,7 +616,9 @@ public partial class PuzzlePanel : Control
         Refit();
         var arabic = UiTheme.IsArabic;
         var puzzle = _session.CurrentPuzzle(_slotId);
-        var remedial = _session.Progress(_slotId).Version == PuzzleVersion.Remedial;
+        var version = _session.Progress(_slotId).Version;
+        var remedial = version == PuzzleVersion.Remedial;
+        SetExperiment(_experiments.FirstOrDefault(e => e.SlotId == _slotId && e.Version == version));
         SetTitle(remedial ? "ui.puzzle.remedial" : "ui.puzzle.title");
 
         _typed.Clear();
@@ -809,6 +903,7 @@ public partial class PuzzlePanel : Control
     /// <summary>"Solved", painted, and the evidence the puzzle gave up. Live: just solved, so it puts itself down.</summary>
     private void ShowSolved(bool live)
     {
+        SetExperiment(null);
         Refit();
         ClearStatus();
         _answerBlock.Visible = false;
