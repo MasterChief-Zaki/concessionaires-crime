@@ -347,7 +347,8 @@ public partial class InvestigationTestDriver : Node
             var walked = (Time.GetTicksMsec() - started) / 1000.0;
             var metres = here.DistanceTo(player.GlobalPosition);
             GD.Print($"[test-drive] walked to {what} in {walked:0.0}s ({metres:0.0} m as the crow flies)");
-            if (first)
+            await Shot($"{slotId}_reached");
+            if (first && DisplayServer.GetName() != "headless") // no mouse there to look with
             {
                 await RealMouseCannotLook();
             }
@@ -708,7 +709,7 @@ public partial class InvestigationTestDriver : Node
         var centre = closeUp.FramedPoints.Aggregate(Vector3.Zero, (a, c) => a + c) / closeUp.FramedPoints.Count;
         GD.Print($"[test-drive] {slotId} prop alone: x {min.X / size.X:0.000}-{max.X / size.X:0.000}, y {min.Y / size.Y:0.000}-{max.Y / size.Y:0.000}, "
             + $"fills {share:0.00}, camera {camera.GlobalPosition.DistanceTo(centre):0.00} m away, "
-            + $"{-Mathf.RadToDeg(Mathf.Asin(-camera.GlobalBasis.Z.Y)):0} degrees down, fov {camera.Fov:0}, {closeUp.HiddenCount} hidden");
+            + $"{-Mathf.RadToDeg(Mathf.Asin(-camera.GlobalBasis.Z.Y)):0} degrees down, fov {camera.Fov:0}, {closeUp.HiddenCount} hidden, corners x {cornerMin.X / size.X:0.000}-{cornerMax.X / size.X:0.000}, y {cornerMin.Y / size.Y:0.000}-{cornerMax.Y / size.Y:0.000}");
         if (Headless)
         {
             // The framing is checked where it is drawn: a headless run only logs it.

@@ -309,6 +309,7 @@ public partial class InvestigationScene : Node3D
         {
             OfflineCaseId = _offlineCaseId,
             KillerId = _offlineCaseId is null ? null : c.KillerId,
+            Places = RoomMix.PlacesOf(_template!),
         };
         why = string.Empty;
         return true;
@@ -380,17 +381,17 @@ public partial class InvestigationScene : Node3D
         {
             if (cases.Tutorial is { } tutorial && ReferenceEquals(tutorial.Case, c))
             {
-                template = tutorial.Template;
+                template = Lay(tutorial.Template, c, save);
                 _saveMode = SaveMode.Tutorial;
                 _offlineCaseId = tutorial.Info.Id;
                 if (save is null)
                 {
-                    Session = tutorial.StartSession(_clock, Log);
+                    Session = tutorial.StartSession(_clock, Log, template);
                     GD.Print($"[investigation] the tutorial, offline ({c.Locale})");
                 }
                 else if (Fits(save, c, template))
                 {
-                    Session = tutorial.ResumeSession(_clock, save.Progress, Log, locale);
+                    Session = tutorial.ResumeSession(_clock, save.Progress, Log, locale, template);
                     GD.Print($"[investigation] the tutorial resumed, offline ({c.Locale}), {save.Progress.SolvedOrder.Count} solved");
                 }
                 else
@@ -401,7 +402,7 @@ public partial class InvestigationScene : Node3D
             else
             {
                 var content = LoadContent();
-                template = content.Template;
+                template = Lay(content.Template, c, save);
                 var setting = content.Setting;
                 var compiled = content.Compile(c, new GodotLineText());
                 if (Models(cases, OnModelFailure) is not ({ } model, { } judge))
@@ -446,6 +447,30 @@ public partial class InvestigationScene : Node3D
 
         Session.Locale = locale;
         return true;
+    }
+
+    /// <summary>
+    /// The template with its puzzles laid in the rooms the topic calls for, or where the save left them. A broken mix is
+    /// logged, and the template's own places stand. TEST TOOL: <c>--field=NAME</c> lays a new case as one of that field.
+    /// </summary>
+    private CaseTemplate Lay(CaseTemplate template, GeneratedCase c, SaveGame? save)
+    {
+        RoomMix? mix = null;
+        try
+        {
+            mix = RoomMix.Parse(ReadText(RoomMix.Path));
+        }
+        catch (Exception exception) when (exception is IOException or FormatException or ArgumentException)
+        {
+            GD.PushError($"[investigation] the room mix could not be read: {exception.Message}");
+        }
+
+        bool InHouse(string marker) => Marker<Marker3D>(marker) is not null;
+        var field = DebugArg("field") is { } forced ? TopicField.Parse(forced) : mix?.FieldOf(c);
+        var laid = save is not null ? RoomMix.Restore(template, save.Places, InHouse)
+            : mix?.Place(template, field, RoomMix.SeedOf(c), InHouse) ?? template;
+        GD.Print($"[investigation] puzzles ({(save is null ? field ?? "general" : "saved")}): {string.Join(", ", laid.Slots.Select(s => $"{s.Id} {s.RoomId}/{s.Marker}"))}");
+        return laid;
     }
 
     /// <summary>Whether a save fits the case it is resumed into; the problems go to the log.</summary>
