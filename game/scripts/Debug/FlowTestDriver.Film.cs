@@ -111,7 +111,7 @@ public partial class FlowTestDriver
         Require(_mostPaint is > 0.4 and < 1 && Line.Paint == 0, $"half a hold laid {_mostPaint:0.00} and left {Line.Paint:0.00}");
         Require(film.Playing && !SceneFader.Instance.IsBusy, "half a hold ended the film");
         await Tap(Key.Escape);
-        await WaitFor(() => PrologueScene.Current!.Player.InputEnabled, 1, "Esc did not leave the film after half a hold");
+        await WaitFor(() => PrologueScene.Current is { Player.InputEnabled: true, Film: null }, 1, "Esc did not leave the film after half a hold");
         GD.Print("[flow-drive] half a hold over the film changed nothing");
     }
 
