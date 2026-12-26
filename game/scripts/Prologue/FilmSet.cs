@@ -111,7 +111,7 @@ public sealed partial class FilmSet : Node3D
     private static readonly Vector3 FloorRest = new(-9.335f, 5.463f, -11.615f);
 
     /// <summary>The still picture of the third glass, with the second behind it.</summary>
-    private static readonly Framing FloorStill = new(new(-9.62f, 5.475f, -10.66f), new(-9.32f, 5.45f, -11.24f), 30, ThirdGlass + new Vector3(0, 0.05f, 0), 0.05f);
+    private static readonly Framing FloorStill = new(new(-9.48f, 5.475f, -10.65f), new(-9.39f, 5.45f, -11.27f), 30, ThirdGlass + new Vector3(0, 0.05f, 0), 0.05f);
 
     private static readonly Framing DropsClose = new(Drops + (Opening * 0.034f) + new Vector3(0, 0.02f, 0), Drops, 24, Drops, 0.06f);
 
