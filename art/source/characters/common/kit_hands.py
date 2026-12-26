@@ -13,6 +13,21 @@ spec.HANDS overrides HAND_DEFAULTS. Metres in the rest pose unless a name says m
 
 HAND_FINGERS = ("Thumb", "Index", "Middle", "Ring", "Little")
 HAND_SEGS = ("Metacarpal", "Proximal", "Intermediate", "Distal")
+_curl_fingers = key_fingers  # as Nadia's hands have it
+
+
+def key_fingers(rig, side, curls, frame, spread=0.0):
+    """The thumb may have a fourth number: the degrees it turns in the palm's plane until it lies beside the index."""
+    _curl_fingers(rig, side, curls, frame, spread)
+    thumb = curls.get("Thumb", ())
+    if len(thumb) < 4:
+        return
+    f, a, n = hand_frames(rig, side)
+    b = rig.data.bones[f"{side}ThumbMetacarpal"]
+    axis = (b.tail_local - b.head_local).normalized().cross(n + a * 0.6).normalized()
+    turn = Quaternion(a.cross(f).normalized(), math.radians(thumb[3]))
+    key_rot(rig, b.name, turn @ Quaternion(axis, math.radians(thumb[0])), frame)
+
 HAND_CUT = 0.058  # the hands run this far up the forearm from the wrist crease, inside every cuff
 HAND_STRIP = 0.955  # the hands' islands fill the map up to here; the nails lie in the strip above
 HAND_DEFAULTS = dict(
