@@ -22,8 +22,9 @@ corridors and the back stair meet without steps. The one exception is the librar
 | Ground (+0.00) | Grand hall (13.0 x 18.0 m, 9.0 m high) with its service lobby; library (10.5 x 9.0 m, two floors, 9.35 m high over its well) | Vestibule, cloakroom, porter; salon; dining room; smoking room; garden room; servery, service corridor, pantry, kitchen, back stairs, service entrance; terrace and garden |
 | Upper (+5.40) | U gallery round the hall's void; west landing and bedroom corridor (3.4 m); office (6.5 x 5.7 m, 4.2 m high) | Secretary's room; east corridor and guest bedrooms; family bedrooms, to be planned in the east wing; sitting landing over the vestibule |
 
-The uses given to future rooms (smoking room, garden room, secretary's room and so on) are proposals that suit a house of this kind and size. They are not story facts; rename
-them freely once the story needs those rooms.
+The uses given to future rooms (smoking room, garden room, secretary's room and so on) are
+proposals that suit a house of this kind and size. They are not story facts; rename them freely
+once the story needs those rooms.
 
 ### Why the office is upstairs and the library downstairs
 
@@ -139,6 +140,6 @@ No story text or story objects are placed. Where text or a story object would go
 - The safe: maker's name and monogram.
 - The ledger on the office desk: blank ruled pages.
 - Book and ledger spines: blank by design.
-- In the library, blank until they are needed: drawer fronts, the pull-down and rolled maps, the globe, the armillary's rings and the folios.
+- In the library, blank until they are needed: the label holders on the stair's drawers, the pull-down and rolled maps, the globe, the armillary's rings and the folios. The picture over the hearth has no title or signature, and shows no real place.
 - Vitrines and the library wall case: empty, for antiquities chosen with the story.
 - Open question: confirm the office upstairs and the library downstairs, and the uses of the future rooms.

@@ -352,7 +352,8 @@ def labels(pl: Plan, level: int) -> None:
         else:
             pl.text((cx, cy), r.name, size, weight=weight)
         if level == 0 and not small:
-            tag = f"h {r.height:.1f} m" + ("  ·  built" if r.built else "  ·  future")
+            h = f"{r.height:.1f}" if abs(r.height * 10 - round(r.height * 10)) < 1e-6 else f"{r.height:.2f}"
+            tag = f"h {h} m" + ("  ·  built" if r.built else "  ·  future")
             pl.text((cx, cy - 0.75 * (26 / pl.s)), tag, 8, fill="#5a4d3e", italic=True)
 
 
