@@ -1,0 +1,79 @@
+[gd_scene load_steps=10 format=3]
+
+[sub_resource type="Gradient" id="puff"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.45, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="puff_tex"]
+gradient = SubResource("puff")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="life"]
+offsets = PackedFloat32Array(0, 0.2, 0.55, 1)
+colors = PackedColorArray(1, 0.9, 0.76, 0, 1, 0.9, 0.76, 0.1, 1, 0.9, 0.76, 0.06, 1, 0.9, 0.76, 0)
+
+[sub_resource type="GradientTexture1D" id="life_tex"]
+gradient = SubResource("life")
+width = 64
+
+[sub_resource type="Curve" id="grow"]
+_data = [Vector2(0, 0.35), 0.0, 1.2, 0, 0, Vector2(1, 1), 0.4, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="grow_tex"]
+width = 32
+curve = SubResource("grow")
+
+[sub_resource type="ParticleProcessMaterial" id="process"]
+emission_shape = 1
+emission_sphere_radius = 0.07
+direction = Vector3(0, 1, 0)
+spread = 9.0
+initial_velocity_min = 0.24
+initial_velocity_max = 0.42
+gravity = Vector3(0.02, 0.05, 0.01)
+angle_min = 0.0
+angle_max = 360.0
+scale_min = 0.7
+scale_max = 1.25
+scale_curve = SubResource("grow_tex")
+color_ramp = SubResource("life_tex")
+turbulence_enabled = true
+turbulence_noise_strength = 0.35
+turbulence_noise_scale = 2.0
+turbulence_influence_min = 0.03
+turbulence_influence_max = 0.08
+
+[sub_resource type="StandardMaterial3D" id="look"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("puff_tex")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+proximity_fade_enabled = true
+proximity_fade_distance = 0.12
+distance_fade_mode = 1
+distance_fade_min_distance = 0.15
+distance_fade_max_distance = 0.7
+
+[sub_resource type="QuadMesh" id="quad"]
+material = SubResource("look")
+size = Vector2(0.42, 0.42)
+
+[node name="SteamWisp" type="GPUParticles3D"]
+cast_shadow = 0
+amount = 16
+lifetime = 3.4
+preprocess = 3.4
+fixed_fps = 30
+visibility_range_end = 14.0
+visibility_aabb = AABB(-0.6, -0.1, -0.6, 1.2, 1.9, 1.2)
+process_material = SubResource("process")
+draw_pass_1 = SubResource("quad")

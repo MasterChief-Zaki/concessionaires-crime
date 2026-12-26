@@ -1,0 +1,22 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/villa/rooms/servery.tscn" id="1_servery"]
+[ext_resource type="PackedScene" path="res://levels/villa/rooms/service_corridor.tscn" id="2_corridor"]
+[ext_resource type="PackedScene" path="res://levels/villa/rooms/back_stair.tscn" id="3_stair"]
+[ext_resource type="PackedScene" path="res://levels/villa/rooms/pantry.tscn" id="4_pantry"]
+[ext_resource type="PackedScene" path="res://levels/villa/rooms/kitchen.tscn" id="5_kitchen"]
+[ext_resource type="PackedScene" path="res://levels/villa/rooms/upper_east.tscn" id="6_east"]
+
+[node name="ServiceWing" type="Node3D"]
+
+[node name="Servery" parent="." instance=ExtResource("1_servery")]
+
+[node name="ServiceCorridor" parent="." instance=ExtResource("2_corridor")]
+
+[node name="BackStair" parent="." instance=ExtResource("3_stair")]
+
+[node name="Pantry" parent="." instance=ExtResource("4_pantry")]
+
+[node name="Kitchen" parent="." instance=ExtResource("5_kitchen")]
+
+[node name="UpperEast" parent="." instance=ExtResource("6_east")]
