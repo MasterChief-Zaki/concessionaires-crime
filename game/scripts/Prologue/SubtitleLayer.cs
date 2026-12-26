@@ -99,6 +99,15 @@ public partial class SubtitleLayer : Control, IOverhearListener
         }
     }
 
+    /// <summary>Takes every line down at once, for a cut to another picture.</summary>
+    public void Clear()
+    {
+        while (_entries.Count > 0)
+        {
+            Remove(_entries[0]);
+        }
+    }
+
     public void Overhear(OverheardLine line)
     {
         ArgumentNullException.ThrowIfNull(line);

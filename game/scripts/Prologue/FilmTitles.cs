@@ -97,6 +97,9 @@ public sealed partial class FilmTitles : CanvasLayer
     public void Say(FilmLine line, long number)
     {
         ArgumentNullException.ThrowIfNull(line);
+
+        // The one before belongs to another picture; it would come up once more, over this one.
+        _captions.Clear();
         _captions.Overhear(new OverheardLine(null, line.SpeakerId, line.LineId, line.LineId, SettingsService.Instance.CurrentLocale.Code, false, line.At, line.Until, number));
     }
 
