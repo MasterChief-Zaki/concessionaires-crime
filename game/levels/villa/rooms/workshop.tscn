@@ -1,0 +1,406 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://art/rooms/workshop/workshop.glb" id="model"]
+
+[ext_resource type="Script" path="res://levels/villa/scripts/VillaRoom.cs" id="room"]
+
+[ext_resource type="PackedScene" path="res://art/props/wooden_crate/wooden_crate.tscn" id="prop_wooden_crate"]
+
+[ext_resource type="PackedScene" path="res://art/props/kitchen_stool/kitchen_stool.tscn" id="prop_kitchen_stool"]
+
+[ext_resource type="PackedScene" path="res://art/props/enamel_pail/enamel_pail.tscn" id="prop_enamel_pail"]
+
+[ext_resource type="Texture2D" path="res://art/rooms/textures/decal_scuff.png" id="tex_0"]
+
+[ext_resource type="Texture2D" path="res://art/rooms/textures/decal_grime.png" id="tex_1"]
+
+[node name="Workshop" type="Node3D"]
+script = ExtResource("room")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Enamel" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 21.1920, 2.0660, -1.1690)
+light_color = Color(1.000, 0.805, 0.536, 1)
+light_energy = 4.050
+light_size = 0.086
+light_volumetric_fog_energy = 0.60
+light_specular = 0.90
+light_bake_mode = 1
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.2
+shadow_blur = 1.6
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_shadow = 10.0
+distance_fade_length = 6.0
+light_cull_mask = 16384
+spot_range = 4.250
+spot_angle = 71.00
+spot_attenuation = 1.20
+
+[node name="Bounce" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 20.4640, 2.4360, -0.8900)
+light_color = Color(1.000, 0.814, 0.617, 1)
+light_energy = 2.040
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.90
+light_bake_mode = 1
+shadow_enabled = false
+light_cull_mask = 16384
+omni_range = 4.620
+omni_attenuation = 1.20
+
+[node name="YardEnd" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 20.5580, 2.0400, 1.1890)
+light_color = Color(1.000, 0.770, 0.530, 1)
+light_energy = 1.240
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.90
+light_bake_mode = 1
+shadow_enabled = false
+light_cull_mask = 16384
+omni_range = 3.830
+omni_attenuation = 1.20
+
+[node name="Return" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 20.2530, 1.9660, -1.9770)
+light_color = Color(1.000, 0.792, 0.565, 1)
+light_energy = 0.830
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.90
+light_bake_mode = 1
+shadow_enabled = false
+light_cull_mask = 16384
+omni_range = 2.960
+omni_attenuation = 1.20
+
+[node name="Window" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(0.0000, -0.6602, 0.7511, 0.0000, 0.7511, 0.6602, -1.0000, 0.0000, 0.0000, 21.9410, 1.9460, -0.3000)
+light_color = Color(0.510, 0.702, 1.000, 1)
+light_energy = 1.730
+light_size = 0.230
+light_volumetric_fog_energy = 0.60
+light_specular = 0.90
+light_bake_mode = 1
+shadow_enabled = false
+light_cull_mask = 16384
+spot_range = 3.390
+spot_angle = 65.00
+spot_attenuation = 1.20
+
+[node name="Decals" type="Node3D" parent="."]
+
+[node name="Decal00" type="Decal" parent="Decals"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 19.6200, 0.0000, -0.3100)
+size = Vector3(1.090, 0.115, 0.824)
+texture_albedo = ExtResource("tex_0")
+modulate = Color(1.000, 1.000, 1.000, 0.760)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="Decal01" type="Decal" parent="Decals"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 20.6100, 0.0000, 0.8320)
+size = Vector3(1.090, 0.115, 0.824)
+texture_albedo = ExtResource("tex_0")
+modulate = Color(1.000, 1.000, 1.000, 0.760)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="Decal02" type="Decal" parent="Decals"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 20.4900, 0.0000, -1.4870)
+size = Vector3(1.090, 0.115, 0.824)
+texture_albedo = ExtResource("tex_0")
+modulate = Color(1.000, 1.000, 1.000, 0.760)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="Decal03" type="Decal" parent="Decals"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 20.5660, 0.0000, 2.0100)
+size = Vector3(1.090, 0.115, 0.824)
+texture_albedo = ExtResource("tex_0")
+modulate = Color(1.000, 1.000, 1.000, 0.760)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="Decal04" type="Decal" parent="Decals"]
+transform = Transform3D(0.0000, -1.0000, -0.0000, 0.0000, 0.0000, -1.0000, 1.0000, 0.0000, 0.0000, 21.9950, 1.4430, 1.3530)
+size = Vector3(1.180, 0.300, 1.724)
+texture_albedo = ExtResource("tex_1")
+modulate = Color(1.000, 1.000, 1.000, 0.650)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="Decal05" type="Decal" parent="Decals"]
+transform = Transform3D(0.0000, -1.0000, -0.0000, 0.0000, 0.0000, -1.0000, 1.0000, 0.0000, 0.0000, 21.9950, 1.4430, -1.2980)
+size = Vector3(1.180, 0.300, 1.724)
+texture_albedo = ExtResource("tex_1")
+modulate = Color(1.000, 1.000, 1.000, 0.650)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="PropSlots" type="Node3D" parent="."]
+
+[node name="PropSlot_wooden_crate_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.7654, 0.0000, -0.0842, 0.0000, 0.7700, 0.0000, 0.0842, -0.0000, 0.7654, 19.4700, 0.4000, 1.9660)
+gizmo_extents = 0.15
+metadata/kit_prop = "wooden_crate"
+
+[node name="Prop" parent="PropSlots/PropSlot_wooden_crate_01" instance=ExtResource("prop_wooden_crate")]
+
+[node name="PropSlot_kitchen_stool_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.3219, 0.0000, -0.9468, 0.0000, 1.0000, 0.0000, 0.9468, 0.0000, -0.3219, 21.3830, 0.0000, 0.2180)
+gizmo_extents = 0.15
+metadata/kit_prop = "kitchen_stool"
+
+[node name="Prop" parent="PropSlots/PropSlot_kitchen_stool_01" instance=ExtResource("prop_kitchen_stool")]
+
+[node name="PropSlot_wooden_crate_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.9859, 0.0000, 0.1676, -0.0000, 1.0000, 0.0000, -0.1676, -0.0000, 0.9859, 19.4900, 0.0000, 1.9780)
+gizmo_extents = 0.15
+metadata/kit_prop = "wooden_crate"
+
+[node name="Prop" parent="PropSlots/PropSlot_wooden_crate_02" instance=ExtResource("prop_wooden_crate")]
+
+[node name="PropSlot_enamel_pail_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.9100, -0.0000, -0.0000, 0.0000, 0.9100, -0.0000, 0.0000, 0.0000, 0.9100, 19.3700, 0.0000, 1.3860)
+gizmo_extents = 0.15
+metadata/kit_prop = "enamel_pail"
+
+[node name="Prop" parent="PropSlots/PropSlot_enamel_pail_01" instance=ExtResource("prop_enamel_pail")]
+
+[node name="PuzzleSpots" type="Node3D" parent="."]
+
+[node name="PuzzleSpot_workshop_balance" type="Marker3D" parent="PuzzleSpots"]
+transform = Transform3D(0.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -1.0000, 0.0000, 0.0000, 21.4900, 1.1000, 0.9600)
+gizmo_extents = 0.3
+metadata/stand_x = 20.56
+metadata/stand_y = 0.0
+metadata/stand_z = 0.96
+metadata/floor = "ground"
+
+[node name="PuzzleSpot_workshop_gears" type="Marker3D" parent="PuzzleSpots"]
+transform = Transform3D(-0.0128, 0.0000, 0.9999, 0.0000, 1.0000, -0.0000, -0.9999, 0.0000, -0.0128, 21.3800, 1.2600, -1.2410)
+gizmo_extents = 0.3
+metadata/stand_x = 20.52
+metadata/stand_y = 0.0
+metadata/stand_z = -1.23
+metadata/floor = "ground"
+
+[node name="PuzzleSpot_workshop_drum" type="Marker3D" parent="PuzzleSpots"]
+transform = Transform3D(-0.9942, 0.0000, 0.1073, 0.0000, 1.0000, -0.0000, -0.1073, 0.0000, -0.9942, 21.0000, 1.3690, -2.4440)
+gizmo_extents = 0.3
+metadata/stand_x = 20.91
+metadata/stand_y = 0.0
+metadata/stand_z = -1.61
+metadata/floor = "ground"
+
+[node name="PuzzleSpot_workshop_carry" type="Marker3D" parent="PuzzleSpots"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, 20.1200, 1.2600, -2.4240)
+gizmo_extents = 0.3
+metadata/stand_x = 20.12
+metadata/stand_y = 0.0
+metadata/stand_z = -1.57
+metadata/floor = "ground"
+
+[node name="View_workshop_balance" type="Marker3D" parent="PuzzleSpots/PuzzleSpot_workshop_balance"]
+transform = Transform3D(-1.0000, 0.0000, 0.0000, 0.0000, 0.8921, 0.4518, 0.0000, 0.4518, -0.8921, 0.0000, 0.3900, -0.7700)
+gizmo_extents = 0.1
+
+[node name="View_workshop_gears" type="Marker3D" parent="PuzzleSpots/PuzzleSpot_workshop_gears"]
+transform = Transform3D(-0.9797, 0.0648, -0.1899, 0.0000, 0.9463, 0.3232, 0.2006, 0.3167, -0.9271, -0.1515, 0.2580, -0.7400)
+gizmo_extents = 0.1
+
+[node name="View_workshop_drum" type="Marker3D" parent="PuzzleSpots/PuzzleSpot_workshop_drum"]
+transform = Transform3D(-0.9942, 0.0341, -0.1017, 0.0000, 0.9481, 0.3179, 0.1073, 0.3161, -0.9426, -0.0720, 0.2250, -0.6671)
+gizmo_extents = 0.1
+
+[node name="View_workshop_carry" type="Marker3D" parent="PuzzleSpots/PuzzleSpot_workshop_carry"]
+transform = Transform3D(-1.0000, 0.0000, 0.0000, 0.0000, 0.9772, 0.2124, 0.0000, 0.2124, -0.9772, 0.0000, 0.1200, -0.5520)
+gizmo_extents = 0.1
+
+[node name="DoorLeaf_yard_outside" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Shell" parent="Model"]
+layers = 17409
+
+[node name="Workshop_Joinery" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Window_Glass" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Ceiling" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Bench" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Vice" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Stores" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Fittings" parent="Model"]
+layers = 16385
+
+[node name="Workshop_EnamelShade" parent="Model"]
+layers = 16385
+
+[node name="Workshop_BalanceBed" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Fulcrum" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Beam" parent="Model"]
+layers = 16385
+
+[node name="Workshop_GearBed" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Crank" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Grip" parent="Model/Workshop_Crank"]
+layers = 16385
+
+[node name="Workshop_Input" parent="Model"]
+layers = 16385
+
+[node name="Workshop_SlidingPair" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Output" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Pointer" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Clutch" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Bearings" parent="Model"]
+layers = 16385
+
+[node name="Workshop_LineShaft" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Flag_0" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Flag_1" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Flag_2" parent="Model"]
+layers = 16385
+
+[node name="Workshop_PinDrum" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Pin_0_0" parent="Model/Workshop_PinDrum"]
+layers = 16385
+
+[node name="Workshop_Pin_0_1" parent="Model/Workshop_PinDrum"]
+layers = 16385
+
+[node name="Workshop_Pin_0_2" parent="Model/Workshop_PinDrum"]
+layers = 16385
+
+[node name="Workshop_Pin_1_0" parent="Model/Workshop_PinDrum"]
+layers = 16385
+
+[node name="Workshop_Pin_1_1" parent="Model/Workshop_PinDrum"]
+layers = 16385
+
+[node name="Workshop_Pin_1_2" parent="Model/Workshop_PinDrum"]
+layers = 16385
+
+[node name="Workshop_Pin_2_0" parent="Model/Workshop_PinDrum"]
+layers = 16385
+
+[node name="Workshop_Pin_2_1" parent="Model/Workshop_PinDrum"]
+layers = 16385
+
+[node name="Workshop_Pin_2_2" parent="Model/Workshop_PinDrum"]
+layers = 16385
+
+[node name="Workshop_Pin_3_0" parent="Model/Workshop_PinDrum"]
+layers = 16385
+
+[node name="Workshop_Pin_3_1" parent="Model/Workshop_PinDrum"]
+layers = 16385
+
+[node name="Workshop_Pin_3_2" parent="Model/Workshop_PinDrum"]
+layers = 16385
+
+[node name="Workshop_DrumBed" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Register" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Tens" parent="Model"]
+layers = 16385
+
+[node name="Workshop_Units" parent="Model"]
+layers = 16385
+
+[node name="Workshop_CarryPawl" parent="Model"]
+layers = 16385
+
+[node name="Crate" parent="PropSlots/PropSlot_wooden_crate_01/Prop/Model"]
+layers = 16385
+
+[node name="Stool" parent="PropSlots/PropSlot_kitchen_stool_01/Prop/Model"]
+layers = 16385
+
+[node name="Crate" parent="PropSlots/PropSlot_wooden_crate_02/Prop/Model"]
+layers = 16385
+
+[node name="Pail" parent="PropSlots/PropSlot_enamel_pail_01/Prop/Model"]
+layers = 16385
+
+[node name="Water" parent="PropSlots/PropSlot_enamel_pail_01/Prop/Model"]
+layers = 16385
+
+[node name="Handle" parent="PropSlots/PropSlot_enamel_pail_01/Prop/Model"]
+layers = 16385
