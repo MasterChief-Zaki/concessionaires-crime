@@ -9,8 +9,8 @@ using Concessionaire.Core.Case;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Localization;
 using Concessionaire.Core.Prologue;
-using Concessionaire.Core.Tests.Tutorial;
 using Concessionaire.Core.Save;
+using Concessionaire.Core.Tests.Tutorial;
 using Concessionaire.Core.Tutorial;
 using Xunit;
 
