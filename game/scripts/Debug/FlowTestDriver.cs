@@ -320,6 +320,17 @@ public partial class FlowTestDriver : Node
         Hold(Key.Enter, down: false);
         GD.Print($"[flow-drive] held from the hall's first frame: at the question after {Watched:0.0} s");
         RequireWholePrologue();
+
+        // A scene read ahead stays until it is wanted; one that is not wanted after all goes, with no scene change to
+        // take it along.
+        static bool InMemory() => ResourceLoader.HasCached(PrologueScene.VillaHallScene);
+        await WaitFor(() => !InMemory(), 5, "the skipped hall stays in memory");
+        SceneFader.Instance.Preload(MainMenu.InvestigationScene);
+        await WaitFor(InMemory, 60, "the investigation was not read ahead");
+        await Seconds(1.0);
+        Require(InMemory(), "what was read ahead was let go");
+        SceneFader.Instance.DropPreload();
+        await WaitFor(() => !InMemory(), 60, "a scene that is not wanted after all stays in memory");
         await Back();
     }
 
