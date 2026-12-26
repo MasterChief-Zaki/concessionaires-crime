@@ -43,7 +43,7 @@ This is a prototype. The game plays from the main menu to the debrief on the cur
 
 Not built yet:
 
-- voice acting;
+- voice acting beyond the scene at the office door;
 - the investigator's first-person arms.
 
 ## Features
