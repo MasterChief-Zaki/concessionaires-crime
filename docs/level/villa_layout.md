@@ -18,8 +18,8 @@ the landing, the corridors and the back stair meet without steps.
 
 | Floor | Built now | Planned |
 | --- | --- | --- |
-| Ground (+0.00) | Grand hall (13.0 x 18.0 m, 9.0 m high) with its service lobby; library (10.5 x 9.0 m, 5.0 m high) | Vestibule, cloakroom, porter; salon; dining room; smoking room; garden room; servery, service corridor, pantry, kitchen, back stairs, service entrance; terrace and garden |
-| Upper (+5.40) | U gallery round the hall's void; west landing and bedroom corridor (3.4 m); office (6.5 x 5.7 m, 4.2 m high) | Secretary's room; master bedroom and dressing room; east corridor and guest bedrooms; sitting landing over the vestibule |
+| Ground (+0.00) | Grand hall (13.0 x 18.0 m, 9.0 m high) with its service lobby; library (10.5 x 9.0 m, 5.0 m high); servery, service corridor, kitchen (6.9 x 4.1 m, 3.6 m high), pantry and servants' stair | Vestibule, cloakroom, porter; salon; dining room; smoking room; garden room; service passage and service entrance; terrace and garden |
+| Upper (+5.40) | U gallery round the hall's void; west landing and bedroom corridor (3.4 m); office (6.5 x 5.7 m, 4.2 m high); upper east corridor (3.4 m) with the lobby at the head of the servants' stair | Secretary's room; master bedroom and dressing room; guest bedrooms; sitting landing over the vestibule |
 
 The uses given to future rooms (smoking room, garden room, secretary's room, master bedroom and
 so on) are proposals that suit a house of this kind and size. They are not story facts; rename
@@ -57,7 +57,34 @@ them freely once the story needs those rooms.
   - The office's mashrabiya screen overlooks the west gallery and the stair head.
 - **Lockable doors as gates.** Every door between streaming cells can be locked.
   - Open now: the hall to the library, the hall to the service lobby, the gallery to the landing, and the landing to the office.
+  - Open in the investigation and shut in the prologue: the service lobby to the servery, and the gallery to the upper east corridor.
   - Locked now: everything else. These are the chapter gates.
+
+## The service wing
+
+`villa_service_wing.tscn` assembles six rooms built by `art/source/rooms/build_service_wing.py`; their props come from
+`build_service_props.py`. Behind the hall's gold is a working house: white tile, copper, limewash and a wet stone floor.
+
+- **The way round.** Hall, service lobby, servery, service corridor, servants' stair, upper lobby, upper east corridor, east gallery. The kitchen and pantry open off the corridor and into each other, so there is always a second way out.
+- **Servants' stair.** One turn round an open well: 30 risers of 180 mm, 1.0 m wide, at least 2.2 m of headroom, a ramp under each flight. It joins the two floors and nothing else; there is no cellar.
+- **Service lift.** A hand-hauled dumbwaiter in the wall between pantry and stair, from the pantry to the stair's upper landing. Its cage is 0.46 m wide and solid boxes fill the shaft, so nobody can ride or climb it.
+- **Doors shut for now.** Service passage, service entrance, dining room, terrace, the flat roof and three guest rooms.
+- **Hall doors.** The hall's doors to the servery, the upper east corridor and the salon are hinged leaves, shut and solid unless the scene that holds the hall lists them in `OpenDoors`. `villa_ground_floor.tscn` opens the first two. The prologue lists none.
+- **Places for puzzles.** Eleven `PuzzleSpot_*` markers (group `PuzzleSpots`) sit on the object and look towards the player's place, which `stand_x`, `stand_y` and `stand_z` give in Godot axes. Each has a `View_*` child for a close-up. Nothing is wired to them.
+
+| Marker | What moves |
+| --- | --- |
+| `kitchen_range` | `Range_FireDoor`, `Range_OvenDoor`, `Range_AshDrawer`, `Range_Damper`, three `Range_Lid_*`, the charcoal grates |
+| `kitchen_primus` | `Primus_Pump`, `Primus_Valve`, `Primus_Cup` |
+| `kitchen_taps` | `Tap_Left`, `Tap_Right`, `Sink_Plug`, `Sink_Water` |
+| `kitchen_mortar` | the pestles of a brass and a stone mortar |
+| `kitchen_zir` | two `Zir_Lid_*`, `Zir_Dipper`, `Zir_DripPan` |
+| `kitchen_drawers` | four `Dresser_Drawer_*`, two `Dresser_Door_*` |
+| `pantry_scales` | `Scales_Beam`, `Scales_Pan_L`, `Scales_Pan_R`, seven `Scales_Weight_*` without numbers |
+| `pantry_jars` | each jar's `Stopper` |
+| `pantry_icebox` | `IceChest_Lid`, `IceChest_Door`, `IceChest_Tap`, `Ice_Block`, `Ice_Tongs` |
+| `pantry_lift` | `Lift_Cage`, `Lift_Counterweight`, `Lift_Sheave`, `Lift_HandWheel`, `Lift_Brake`, two `Lift_Hatch_*`, the ropes |
+| `corridor_bells` | seven `Bell_*` and `BellCord_*` |
 
 ## Chapter 1 prologue: dinner in the grand hall
 
@@ -93,7 +120,7 @@ No dialogue or story objects are placed; the markers only say where people can b
 
 ## Navigation and route checks
 
-- **Navmesh.** One `NavigationRegion3D` in `villa.tscn` covers both floors and the stair. It is baked headless from static colliders on layer 1 (agent radius 0.3 m, height 1.75 m, climb 0.3 m, slope 45 degrees):
+- **Navmesh.** One `NavigationRegion3D` in `villa.tscn` covers both floors and both stairs. It is partitioned in layers: with the default partition the servants' stair breaks into islands. It is baked headless from static colliders on layer 1 (agent radius 0.3 m, height 1.75 m, climb 0.3 m, slope 45 degrees):
   `godot --headless --path game --script res://levels/villa/tools/bake_navmesh.gd`
 - **Route check.** `godot --headless --path game res://levels/villa/tools/nav_check.tscn` paths from `PlayerStart_prologue` to every standing `NpcSpot_*` and `Entry_*` marker. Seated spots (`metadata/seated`) sit inside chair collision and are skipped.
 - **Walked route.** `villa_walkthrough.tscn` with `-- --tour --spawn=PlayerStart_prologue` walks the dev controller through every built doorway and up the stair, and prints frame times.
@@ -113,5 +140,6 @@ No story text or story objects are placed. Where text or a story object would go
 - The safe: maker's name and monogram.
 - The ledger on the office desk: blank ruled pages.
 - Book and ledger spines: blank by design.
+- The service wing: jar tags, tins, sacks, crates, the scales' weights and the name patches under the seven bells are blank.
 - Vitrines and the library wall case: empty, for antiquities chosen with the story.
 - Open question: confirm the office upstairs and the library downstairs, and the uses of the future rooms.
