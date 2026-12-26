@@ -178,6 +178,7 @@ public partial class ExamineCloseUp : Node3D
         var reach = target.Origin.DistanceTo(Centre(points));
         _fill.Position = FillDirection * Mathf.Max(reach * 0.8f, 0.6f);
         _fill.OmniRange = Mathf.Max(reach * 4f, 2.5f);
+        _fill.LightEnergy = prop is PuzzleProp { CloseUpFill: { } own } ? own : FillEnergy;
         _fill.Visible = !mounted;
 
         var start = eyes.GlobalTransform;

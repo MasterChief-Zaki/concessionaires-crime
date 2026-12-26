@@ -67,6 +67,7 @@ public partial class SmokeCheck : Node
         Run(report, CheckTranslations);
         Run(report, CheckFonts);
         Run(report, CheckCaseTemplate);
+        Run(report, CheckRoomMix);
         Run(report, CheckCampaignAgents);
         Run(report, CheckPrologueAgents);
         Run(report, CheckModel);
@@ -241,6 +242,18 @@ public partial class SmokeCheck : Node
         {
             report.Fail("case template", string.Join("; ", problems.Select(p => $"{p.Code} at {p.Path}")));
         }
+    }
+
+    private static void CheckRoomMix(SmokeReport report)
+    {
+        if (ReadText(RoomMix.Path) is not { } json)
+        {
+            report.Fail("room mix", $"could not open {RoomMix.Path}");
+            return;
+        }
+
+        RoomMix.Parse(json);
+        report.Pass("room mix");
     }
 
     /// <summary>The Campaign does not open a case without these.</summary>
