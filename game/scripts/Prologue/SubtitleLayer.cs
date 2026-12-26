@@ -47,6 +47,9 @@ public partial class SubtitleLayer : Control, IOverhearListener
     {
     }
 
+    /// <summary>The band is only as long as its line, for short lines beside something else at the foot of the screen.</summary>
+    public bool FitsText { get; init; }
+
     public int VisibleLines => _entries.Count;
 
     /// <summary>Each line shown and its row's opacity now (the test drive logs it).</summary>
@@ -135,7 +138,7 @@ public partial class SubtitleLayer : Control, IOverhearListener
             row.AddChild(new BrushTag(nameKey, "Tag") { SizeFlagsHorizontal = SizeFlags.ShrinkBegin, ZIndex = 1 });
         }
 
-        var band = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.Fill };
+        var band = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = FitsText ? SizeFlags.ShrinkBegin : SizeFlags.Fill };
         var style = new StyleBoxFlat { BgColor = UiTheme.Palette("scrim") with { A = ScrimAlpha } };
         style.SetCornerRadiusAll(3);
         style.ContentMarginLeft = style.ContentMarginRight = 34;
@@ -148,7 +151,7 @@ public partial class SubtitleLayer : Control, IOverhearListener
             Text = line.LineId ?? line.Text,
             AutoTranslateMode = line.LineId is null ? AutoTranslateModeEnum.Disabled : AutoTranslateModeEnum.Always,
             ThemeTypeVariation = "Subtitle",
-            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            AutowrapMode = FitsText ? TextServer.AutowrapMode.Off : TextServer.AutowrapMode.WordSmart,
             HorizontalAlignment = HorizontalAlignment.Left,
             TextDirection = rtl ? TextDirection.Rtl : TextDirection.Ltr,
             MouseFilter = MouseFilterEnum.Ignore,

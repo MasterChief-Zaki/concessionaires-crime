@@ -9,8 +9,8 @@ namespace Concessionaire.Game.Prologue;
 
 /// <summary>
 /// Everything flat in the opening film: the black it starts from, the amber it goes through, the wide frame that opens
-/// before Nadia's view is the player's, the captions, the words over the party, and the way to skip in the lower
-/// corner. It sits over the scene's HUD and under the fader. <see cref="Show"/> puts it all where it is at a moment.
+/// before Nadia's view is the player's, the captions, and the words over the party. It sits over the scene's HUD and under
+/// the fader, which has the way to skip (<see cref="SkipLine"/>). <see cref="Show"/> puts it all where it is at a moment.
 /// </summary>
 public sealed partial class FilmTitles : CanvasLayer
 {
@@ -21,6 +21,9 @@ public sealed partial class FilmTitles : CanvasLayer
 
     /// <summary>How far under their place in play the captions stand, in pixels.</summary>
     private const float CaptionsLower = 172;
+
+    /// <summary>And nearer to the reading start, clear of the longest hints in the end corner.</summary>
+    private const float CaptionsAside = 120;
 
     private static readonly Dictionary<string, string> Speakers = new(StringComparer.Ordinal)
     {
@@ -34,11 +37,8 @@ public sealed partial class FilmTitles : CanvasLayer
     private ColorRect _amber = null!;
     private ColorRect _top = null!;
     private ColorRect _bottom = null!;
-    private Control _hint = null!;
-    private Label _key = null!;
     private BrushTag _title = null!;
     private SubtitleLayer _captions = null!;
-    private bool _pad;
 
     /// <param name="now">The film's own time.</param>
     public FilmTitles(Func<double> now) => _now = now;
@@ -50,9 +50,6 @@ public sealed partial class FilmTitles : CanvasLayer
 
     /// <summary>How present a captioned line is, for the mix.</summary>
     public float SpeechPresence => _captions.SpeechPresence;
-
-    /// <summary>What the skip hint reads, or null while it is not shown.</summary>
-    public string? Hint => _hint.Visible && _hint.Modulate.A > 0.5f ? _key.Text : null;
 
     /// <summary>The caption lines shown.</summary>
     public SubtitleLayer Captions => _captions;
@@ -75,23 +72,13 @@ public sealed partial class FilmTitles : CanvasLayer
         _bottom = Sheet("BarBottom", night.Darkened(0.6f));
 
         BuildTitle();
-        _captions = new SubtitleLayer(_now, _ => 1f, Speakers);
+        _captions = new SubtitleLayer(_now, _ => 1f, Speakers) { FitsText = true };
         _root.AddChild(_captions);
         _captions.Name = "FilmCaptions";
 
         // Lower than over the tray in play: here there is a bar for them.
         _captions.OffsetTop = _captions.OffsetBottom = CaptionsLower;
-        BuildHint();
-    }
-
-    public override void _Input(InputEvent @event)
-    {
-        var pad = InputDevice.IsPad(@event, _pad);
-        if (pad != _pad)
-        {
-            _pad = pad;
-            NameKey();
-        }
+        _captions.OffsetLeft = _captions.OffsetRight = -CaptionsAside;
     }
 
     public void Say(FilmLine line, long number)
@@ -121,7 +108,6 @@ public sealed partial class FilmTitles : CanvasLayer
         // The still film drops the frame behind the black instead.
         Bars(cut.Moves ? 1 - Ramp(at, party + 0.6, cut.RestsAt - 0.1) : at < cut.PartyShownFrom ? 1 : 0);
         Caption(cut, at);
-        _hint.Modulate = new Color(1, 1, 1, Ramp(at, cut.HintFrom, cut.HintFrom + 0.4) * (1 - Ramp(at, cut.Length - 0.5, cut.Length)));
         Title(cut, at);
     }
 
@@ -143,7 +129,7 @@ public sealed partial class FilmTitles : CanvasLayer
     /// <summary>The film was left: nothing of it stays but the black, which the film lifts.</summary>
     public void Clear()
     {
-        _captions.Visible = _hint.Visible = _title.Visible = _amber.Visible = _top.Visible = _bottom.Visible = false;
+        _captions.Visible = _title.Visible = _amber.Visible = _top.Visible = _bottom.Visible = false;
     }
 
     /// <summary>The captions stand in the dark under the picture, and none is left over from one shot to the next.</summary>
@@ -201,39 +187,6 @@ public sealed partial class FilmTitles : CanvasLayer
         _title = new BrushTag(FilmCut.TitleKey, "PanelHeader", 1.15f);
         holder.AddChild(_title);
     }
-
-    private void BuildHint()
-    {
-        var hint = new HBoxContainer { Name = "SkipHint", MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.End };
-        hint.AddThemeConstantOverride("separation", 10);
-        _root.AddChild(hint);
-        hint.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
-        hint.GrowHorizontal = Control.GrowDirection.Begin;
-        hint.GrowVertical = Control.GrowDirection.Begin;
-        hint.OffsetLeft = hint.OffsetRight = -64;
-        hint.OffsetTop = hint.OffsetBottom = -46;
-        _hint = hint;
-        _key = new Label
-        {
-            ThemeTypeVariation = "HintKey",
-            AutoTranslateMode = Node.AutoTranslateModeEnum.Disabled,
-            VerticalAlignment = VerticalAlignment.Center,
-            SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
-            TextDirection = Control.TextDirection.Ltr,
-        };
-        hint.AddChild(_key);
-        hint.AddChild(new Label
-        {
-            Text = "ui.hint.skip",
-            ThemeTypeVariation = "HintLabel",
-            VerticalAlignment = VerticalAlignment.Center,
-            SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
-        });
-        _hint.Modulate = Colors.Transparent;
-        NameKey();
-    }
-
-    private void NameKey() => _key.Text = _pad ? "B" : Tr("ui.key.esc").ToUpperInvariant();
 
     private ColorRect Sheet(string name, Color colour)
     {

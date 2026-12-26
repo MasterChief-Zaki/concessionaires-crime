@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Concessionaire.Game.Audio;
+using Concessionaire.Game.Core;
 using Concessionaire.Game.Prologue;
 using Concessionaire.Game.Ui;
 using Godot;
@@ -13,7 +14,8 @@ namespace Concessionaire.Game.Debug;
 /// The drive's part about the opening film. By default the film is watched: every line said and captioned, the way
 /// out shown, the evening held, and the last picture Nadia's own view to the millimetre. With <c>--skip-film</c> it is
 /// left with Esc. With <c>--film-check</c> nothing else is played: it is left in every way there is, one opening of the
-/// prologue each, then broken and stalled; each time she must have the walk.
+/// prologue each, then broken and stalled; each time she must have the walk. That is for a player who has not finished the
+/// prologue before: for the others see the parts of <see cref="FlowTestDriver"/> about the film.
 /// </summary>
 public partial class PrologueTestDriver
 {
@@ -26,6 +28,7 @@ public partial class PrologueTestDriver
         ("E", Press(Key.E), 7.0),
         ("a click", Click(), 10.6),
         ("the pad's A", new InputEventJoypadButton { ButtonIndex = JoyButton.A, Pressed = true }, 11.5),
+        ("the pad's Y", new InputEventJoypadButton { ButtonIndex = JoyButton.Y, Pressed = true }, 2.6),
         ("the pad's Start", new InputEventJoypadButton { ButtonIndex = JoyButton.Start, Pressed = true }, 14.3),
     ];
 
@@ -89,7 +92,7 @@ public partial class PrologueTestDriver
                 problems.Add("the evening went on behind it");
             }
 
-            hint ??= film.Titles.Hint is not null ? film.At : null;
+            hint ??= SceneFader.Instance.SkipLine.FilmKey is not null ? film.At : null;
             if (AudioMix.Instance?.Voices.Speaking is { } voice)
             {
                 said.Add(voice);
@@ -232,6 +235,12 @@ public partial class PrologueTestDriver
 
     private async Task<bool> CheckFilm()
     {
+        if (GameFlow.CanSkip)
+        {
+            GD.PushError("[test-drive] FAIL: the film is to be checked for a player who has not finished the prologue: give an empty --save-dir.");
+            return false;
+        }
+
         foreach (var (name, @event, at) in WaysOut)
         {
             if (await OpenPrologue() is not { } scene)
@@ -301,19 +310,11 @@ public partial class PrologueTestDriver
         return true;
     }
 
-    /// <summary>Opens the prologue afresh, as the menu does. Without a window nothing is drawn, and the loading card waits for a drawn frame, so there the scene is changed directly.</summary>
+    /// <summary>Opens the prologue afresh, as the menu does.</summary>
     private async Task<PrologueScene?> OpenPrologue(bool waitForFilm = true)
     {
         var before = PrologueScene.Current;
-        if (DisplayServer.GetName() == "headless")
-        {
-            GetTree().ChangeSceneToFile(MainMenu.PrologueScene);
-        }
-        else
-        {
-            SceneFader.Instance.ChangeScene(MainMenu.PrologueScene);
-        }
-
+        SceneFader.Instance.ChangeScene(MainMenu.PrologueScene);
         if (!await WaitFor(() => PrologueScene.Current is { } p && p != before && p.IsNodeReady() && !SceneFader.Instance.IsBusy, 60, "the prologue did not open"))
         {
             return null;

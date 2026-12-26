@@ -21,6 +21,11 @@ namespace Concessionaire.Game.Prologue;
 /// under the fader, showing itself every picture once so none is late, and starts as the screen is free. However it
 /// ends (played through, skipped, stopped, or broken), <see cref="Ended"/> is raised once, and the scene gives her the walk.
 /// </para>
+/// <para>
+/// A press leaves it at once. Only the key a returning player can also hold to skip the whole prologue waits until it is
+/// let go, and then a tap leaves it (<see cref="SkipLine"/>). When the prologue is skipped under it, it goes with the
+/// screen: it says and plays nothing more, and nobody is given the walk.
+/// </para>
 /// </summary>
 public sealed partial class OpeningFilm : Node
 {
@@ -52,6 +57,8 @@ public sealed partial class OpeningFilm : Node
     private readonly FilmTitles _titles;
     private readonly List<(double At, Action Do)> _cues = [];
     private AudioStreamPlayer _below = null!;
+    private Tween? _belowFade;
+    private SceneFader? _fader;
     private Stage _stage = Stage.Waiting;
     private double _at;
     private double _since;
@@ -85,6 +92,9 @@ public sealed partial class OpeningFilm : Node
         /// <summary>Skipped: dipping to black.</summary>
         Leaving,
 
+        /// <summary>The whole prologue is left: the picture runs on in silence until the screen is dark.</summary>
+        Abandoned,
+
         /// <summary>She has the walk; what is left of the film (its last words, the black) goes.</summary>
         Over,
     }
@@ -99,6 +109,9 @@ public sealed partial class OpeningFilm : Node
 
     /// <summary>Whether it has started: the screen is free, and it can be skipped.</summary>
     public bool Playing => _stage is Stage.Playing;
+
+    /// <summary>Whether the way out of it is to be named now.</summary>
+    public bool ShowsWayOut => Playing && _at >= Cut.HintFrom && _at < Cut.HintUntil;
 
     /// <summary>The seconds of it that have been shown.</summary>
     public double At => _at;
@@ -141,9 +154,20 @@ public sealed partial class OpeningFilm : Node
         AudioMix.Instance?.Music.HoldParty();
         Score();
         _titles.Show(Cut, 0);
+        _fader = SceneFader.Instance;
+        _fader.FadingOut += OnFadingOut;
     }
 
-    public override void _ExitTree() => _set.LetGo();
+    public override void _ExitTree()
+    {
+        if (_fader is not null)
+        {
+            _fader.FadingOut -= OnFadingOut;
+            _fader = null;
+        }
+
+        _set.LetGo();
+    }
 
     public override void _Process(double delta)
     {
@@ -167,9 +191,17 @@ public sealed partial class OpeningFilm : Node
         }
     }
 
-    /// <summary>Esc, Enter, Space, the interact key, a click, or any main button of a pad leaves the film at once.</summary>
+    /// <summary>
+    /// Esc, Enter, Space, the interact key, a click, or any main button of a pad leaves the film at once; but a key that
+    /// can also be held here to skip the prologue says which it was only as it comes up.
+    /// </summary>
     public override void _Input(InputEvent @event)
     {
+        if (GameFlow.CanSkip && @event.IsAction(SkipLine.Action))
+        {
+            return;
+        }
+
         var onlyReturns = @event is InputEventMouseButton && _returned > 0 && Time.GetTicksMsec() - _returned < ClickReturns;
         if (_stage is Stage.Playing && !onlyReturns && IsSkip(@event))
         {
@@ -245,6 +277,9 @@ public sealed partial class OpeningFilm : Node
                 }
 
                 break;
+            case Stage.Abandoned:
+                RunOn(delta);
+                break;
             case Stage.Over when _since > 0:
                 _since += delta;
                 _titles.Cover((float)Math.Max(0, 1 - (_since / LiftSeconds)));
@@ -297,6 +332,31 @@ public sealed partial class OpeningFilm : Node
         }
     }
 
+    /// <summary>The screen goes dark over it, for another scene: its sound goes too, and no more of it is cued.</summary>
+    private void OnFadingOut(double seconds)
+    {
+        if (_stage is Stage.Over or Stage.Abandoned)
+        {
+            return;
+        }
+
+        GD.Print($"[film] gone with the prologue at {_at:0.00} s");
+        _pinned ??= _stage is Stage.Playing ? null : _at;
+        _stage = Stage.Abandoned;
+        FadeBelow(AudioMath.SilenceDb, seconds);
+    }
+
+    /// <summary>The picture does not freeze under the fade.</summary>
+    private void RunOn(double delta)
+    {
+        if (_pinned is null && _at < Cut.Length)
+        {
+            _at = Math.Min(_at + Math.Min(delta, LongestStep), Cut.Length);
+            _set.Show(Cut, _at);
+            _titles.Show(Cut, _at);
+        }
+    }
+
     /// <summary>
     /// Shows itself every picture for a moment while the screen is black, so that nothing is made ready in sight; then
     /// waits at the first. Returns whether there was still one to show.
@@ -316,6 +376,13 @@ public sealed partial class OpeningFilm : Node
     {
         if (_stage is Stage.Over)
         {
+            return;
+        }
+
+        if (_stage is Stage.Abandoned)
+        {
+            // Nobody is there any more to have the walk, or to hear the party.
+            _stage = Stage.Over;
             return;
         }
 
@@ -355,7 +422,7 @@ public sealed partial class OpeningFilm : Node
         Cue(tray.From, () => _rain.Swell(RainBehindDb, 0.3));
         Cue(tray.From, HearPartyBelow);
         Cue(tray.To - 0.2, () => _rain.Swell(RainDb, 0.3));
-        Cue(tray.To - 0.2, () => _below.CreateTween().TweenProperty(_below, "volume_db", AudioMath.SilenceDb, 0.4));
+        Cue(tray.To - 0.2, () => FadeBelow(AudioMath.SilenceDb, 0.4));
 
         Cue(Cut.PartyHeardFrom, () => _rain.Swell(RainBehindDb, 1.8));
         Cue(Cut.PartyHeardFrom, () => RaiseParty(1.4, PartyLiftDb));
@@ -373,7 +440,15 @@ public sealed partial class OpeningFilm : Node
     private void HearPartyBelow()
     {
         _below.Play(7f);
-        _below.CreateTween().TweenProperty(_below, "volume_db", PartyBelowDb, 0.3).From(PartyBelowDb - 24f);
+        _below.VolumeDb = PartyBelowDb - 24f;
+        FadeBelow(PartyBelowDb, 0.3);
+    }
+
+    private void FadeBelow(float db, double seconds)
+    {
+        _belowFade?.Kill();
+        _belowFade = _below.CreateTween();
+        _belowFade.TweenProperty(_below, "volume_db", db, seconds);
     }
 
     private void RaiseParty(double seconds, float liftDb = 0)

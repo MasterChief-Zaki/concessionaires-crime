@@ -43,8 +43,7 @@ namespace Concessionaire.Game.Prologue;
 /// <item>Opens with the <see cref="OpeningFilm"/>. While it runs the evening's clock stands still and she cannot walk; as
 /// it ends, however it ends, she can. Nothing in it needs the case.</item>
 /// <item>Every beat she hears in full goes into the run's prologue memory on the <c>Cases</c>
-/// autoload. If the case being written in the background fails, the error card stops the
-/// prologue and offers the way back to the menu.</item>
+/// autoload.</item>
 /// </list>
 /// </summary>
 public partial class PrologueScene : Node3D
