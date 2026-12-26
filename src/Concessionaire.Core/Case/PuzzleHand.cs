@@ -90,6 +90,10 @@ public sealed record PuzzleHand(string Mechanic, IReadOnlyList<HandPart> Parts, 
     [JsonIgnore]
     public int Spaces { get; init; }
 
+    /// <summary><c>own</c>: the cards of ideas still open, on which the player may write a line.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<string> Open { get; init; } = [];
+
     public string TextOf(string partId) => Parts.Concat(Repairs ?? []).FirstOrDefault(p => p.Id == partId)?.Text ?? partId;
 }
 

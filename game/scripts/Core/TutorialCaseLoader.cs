@@ -54,7 +54,22 @@ public static class TutorialCaseLoader
     /// Throws if the content is missing or does not hold together.
     /// </summary>
     public static TutorialCase Load(string caseId, string killerId, string? locale = null, string? investigatorName = null) =>
-        TutorialCase.Load(Read, Info(caseId), locale ?? TranslationServer.GetLocale(), new GodotLineText(), killerId, investigatorName);
+        TutorialCase.Load(Reader(Info(caseId), locale), Info(caseId), locale ?? TranslationServer.GetLocale(), new GodotLineText(), killerId, investigatorName);
+
+    /// <summary>TEST TOOL, debug builds only: <c>--hand-sample=ID</c> or <c>ID:SLOT</c> lays that hand puzzle into the case (<see cref="HandSample"/>).</summary>
+    private static Func<string, string> Reader(OfflineCaseInfo info, string? locale)
+    {
+        const string option = "--hand-sample=";
+        if (!OS.IsDebugBuild() || info.Hands is null
+            || OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith(option, StringComparison.Ordinal)) is not { } wanted)
+        {
+            return Read;
+        }
+
+        var c = CaseJson.DeserializeCase(Read(info.CasePath(locale ?? TranslationServer.GetLocale())));
+        var (hands, judge) = HandSample.Lay(c, Read(info.Hands), Read(info.Judge), Read(HandSample.Path), wanted[option.Length..]);
+        return path => path == info.Hands ? hands : path == info.Judge ? judge : Read(path);
+    }
 
     /// <summary>The case file of <paramref name="tutorial"/> in its language, as a Godot path: what a save points to.</summary>
     public static string CaseFile(TutorialCase tutorial) => ContentRoot + tutorial.Info.CasePath(tutorial.Case.Locale);

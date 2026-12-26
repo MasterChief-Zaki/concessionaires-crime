@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Concessionaire.Core.Audio;
 using Concessionaire.Core.Case;
 using Concessionaire.Core.Investigation;
@@ -28,11 +30,21 @@ public abstract partial class HandView : TryOutView
     public static HandView? Create(HandPlay? play) => play?.Mechanic switch
     {
         RunMechanic => new RunView(play),
+        TraysMechanic => new TraysView(play),
+        RemoveMechanic => new RemoveView(play),
+        SheetsMechanic => new SheetsView(play),
+        SlatsMechanic => new SlatsView(play),
+        OwnMechanic => new OwnView(play),
         _ => null,
     };
 
     /// <summary>After an accepted answer: the cards lie right and the object plays its right ending.</summary>
     public abstract void PlayEnding();
+
+    /// <summary>The written answer fell short, and the slot has kept its hand.</summary>
+    public virtual void AnswerFellShort()
+    {
+    }
 
     protected static void Sound(HandlingSound sound) => AudioMix.Instance?.Handling.Play(sound);
 
@@ -67,9 +79,24 @@ public partial class HandSlip : BaseButton
     private bool _held;
     private bool _pegged;
     private bool _fits = true;
+    private int? _typeSize;
 
     /// <summary>The shelf's place in the hand, or null for a slip on the table.</summary>
     public string? Place { get; init; }
+
+    /// <summary>Whether it is only read, never pressed or focused.</summary>
+    public bool Passive { get; init; }
+
+    /// <summary>The one type size of the whole hand (<see cref="LargestType"/>); null fits this slip alone.</summary>
+    public int? TypeSize
+    {
+        get => _typeSize;
+        set
+        {
+            _typeSize = value;
+            Fit();
+        }
+    }
 
     /// <summary>The card lying here; null when the place is empty.</summary>
     public string? Part { get; private set; }
@@ -81,7 +108,8 @@ public partial class HandSlip : BaseButton
 
     public override void _Ready()
     {
-        FocusMode = FocusModeEnum.All;
+        FocusMode = Passive ? FocusModeEnum.None : FocusModeEnum.All;
+        MouseFilter = Passive ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop;
         MouseDefaultCursorShape = CursorShape.PointingHand;
         AddChild(_label);
         MouseEntered += QueueRedraw;
@@ -141,6 +169,21 @@ public partial class HandSlip : BaseButton
         }
     }
 
+    /// <summary>The largest type in which every one of <paramref name="texts"/> shows on a slip of <paramref name="size"/>, pegged or not.</summary>
+    public static int LargestType(Label like, IEnumerable<string> texts, Vector2 size, bool canBePegged)
+    {
+        var room = Room(size, canBePegged ? PegPad : Pad);
+        var font = like.GetThemeFont("font", "OptionLabel");
+        var all = texts.ToList();
+        var type = MaxSize;
+        while (type > MinSize && !all.All(t => Fits(font, t, room, type)))
+        {
+            type--;
+        }
+
+        return type;
+    }
+
     /// <summary>The peg: a round head over a split point.</summary>
     public static void DrawPeg(CanvasItem on, Vector2 head, float scale)
     {
@@ -160,25 +203,33 @@ public partial class HandSlip : BaseButton
         return [(box.Position, right), (right, box.End), (box.End, left), (left, box.Position)];
     }
 
-    /// <summary>The largest type in which the whole text shows: 48 characters in any of the six languages.</summary>
+    private static Vector2 Room(Vector2 size, float pad) => size - new Vector2(pad * 2, 8);
+
+    private static bool Fits(Font font, string text, Vector2 room, int type)
+    {
+        var needed = font.GetMultilineStringSize(text, HorizontalAlignment.Center, room.X, type);
+        return needed.X <= room.X && needed.Y <= room.Y;
+    }
+
+    /// <summary>The hand's one type size, or the largest in which this slip's whole text shows.</summary>
     private void Fit()
     {
         // The text stays clear of the peg, and in the middle.
         var pad = _pegged ? PegPad : Pad;
-        var room = Size - new Vector2(pad * 2, 8);
+        var room = Room(Size, pad);
         if (room.X <= 0 || !IsInsideTree())
         {
             return;
         }
 
         var font = _label.GetThemeFont("font");
-        var size = MaxSize;
-        while (size > MinSize && !Fits(size))
+        var size = _typeSize ?? MaxSize;
+        while (_typeSize is null && size > MinSize && !Fits(font, _label.Text, room, size))
         {
             size--;
         }
 
-        _fits = Fits(size);
+        _fits = Fits(font, _label.Text, room, size);
         _label.AddThemeFontSizeOverride("font_size", size);
         _label.AddThemeConstantOverride("line_spacing", 0);
         _label.AddThemeColorOverride("font_color", UiTheme.Palette("ink"));
@@ -186,11 +237,5 @@ public partial class HandSlip : BaseButton
         // Size before position: in a right-to-left layout a control grows from its right edge.
         _label.Size = room;
         _label.Position = new Vector2(pad, 4);
-
-        bool Fits(int at)
-        {
-            var needed = font.GetMultilineStringSize(_label.Text, HorizontalAlignment.Center, room.X, at);
-            return needed.X <= room.X && needed.Y <= room.Y;
-        }
     }
 }

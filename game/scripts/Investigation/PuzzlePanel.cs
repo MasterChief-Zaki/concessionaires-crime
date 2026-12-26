@@ -855,6 +855,7 @@ public partial class PuzzlePanel : Control
                 // A misconception may have turned the card to the remedial puzzle.
                 ShowPuzzle();
                 ShowRetry(verdict);
+                (_tryOut as HandView)?.AnswerFellShort();
                 Callable.From(FocusFirst).CallDeferred();
                 break;
             default:

@@ -1,0 +1,342 @@
+[
+  {
+    "mechanic": "sheets",
+    "slotId": "slot1",
+    "hands": [
+      {
+        "version": "Original",
+        "parts": [
+          {
+            "id": "double",
+            "text": {
+              "en_GB": "The long s",
+              "ar_EG": "السين المشددة",
+              "fr": "Le s prolongé",
+              "es": "La s larga",
+              "ru": "Долгое «с»",
+              "zh_CN": "拉长的 s 音"
+            },
+            "clue": {
+              "en_GB": "One tongue holds the sound longer than the other.",
+              "ar_EG": "لسان بيطوّل في الصوت أكتر من التاني.",
+              "fr": "Une langue tient ce son plus longtemps que l'autre.",
+              "es": "Una lengua sostiene ese sonido más que la otra.",
+              "ru": "Один язык тянет этот звук дольше другого.",
+              "zh_CN": "一种语言把这个音拖得更久。"
+            }
+          },
+          {
+            "id": "meaning",
+            "text": {
+              "en_GB": "What the word means",
+              "ar_EG": "معنى الكلمة",
+              "fr": "Le sens du mot",
+              "es": "Lo que significa la palabra",
+              "ru": "Значение слова",
+              "zh_CN": "这个词的意思"
+            },
+            "clue": {
+              "en_GB": "Cooks on both shores ask for the same thing.",
+              "ar_EG": "الطباخين على الشطين بيطلبوا نفس الحاجة.",
+              "fr": "Les cuisiniers des deux rives demandent la même chose.",
+              "es": "Los cocineros de ambas orillas piden lo mismo.",
+              "ru": "Повара на обоих берегах просят одно и то же.",
+              "zh_CN": "两岸的厨师要的是同一样东西。"
+            }
+          },
+          {
+            "id": "the",
+            "text": {
+              "en_GB": "The article as a word of its own",
+              "ar_EG": "أداة التعريف ككلمة لوحدها",
+              "fr": "L'article comme mot à part",
+              "es": "El artículo como palabra aparte",
+              "ru": "Артикль как отдельная часть",
+              "zh_CN": "独立的冠词"
+            },
+            "clue": {
+              "en_GB": "Nobody at the Spanish market hears two parts any more.",
+              "ar_EG": "محدش في السوق الإسباني بقى يسمع جزئين.",
+              "fr": "Au marché espagnol, plus personne n'entend deux parties.",
+              "es": "En el mercado español ya nadie oye dos partes.",
+              "ru": "На испанском рынке уже никто не слышит двух частей.",
+              "zh_CN": "西班牙集市上再没人听得出两个部分。"
+            }
+          },
+          {
+            "id": "k",
+            "text": {
+              "en_GB": "Its k sound",
+              "ar_EG": "صوت الكاف",
+              "fr": "Le son k",
+              "es": "El sonido k",
+              "ru": "Звук «к»",
+              "zh_CN": "词里的 k 音"
+            },
+            "clue": {
+              "en_GB": "Say both words aloud and listen to the middle.",
+              "ar_EG": "قول الكلمتين بصوت عالي واسمع النص.",
+              "fr": "Dites les deux mots à voix haute et écoutez le milieu.",
+              "es": "Diga las dos palabras en voz alta y escuche el medio.",
+              "ru": "Произнесите оба слова и прислушайтесь к середине.",
+              "zh_CN": "把两个词大声念出来，听听中间。"
+            }
+          },
+          {
+            "id": "letters",
+            "text": {
+              "en_GB": "The letters it is written in",
+              "ar_EG": "الحروف المكتوبة بيها",
+              "fr": "Les lettres qui l'écrivent",
+              "es": "Las letras con que se escribe",
+              "ru": "Буквы, которыми оно записано",
+              "zh_CN": "书写它的字母"
+            },
+            "clue": {
+              "en_GB": "Each shore reads in its own direction.",
+              "ar_EG": "كل شط بيقرا في اتجاه.",
+              "fr": "Chaque rive lit dans son propre sens.",
+              "es": "Cada orilla lee en su propia dirección.",
+              "ru": "Каждый берег читает в свою сторону.",
+              "zh_CN": "两岸阅读的方向不同。"
+            }
+          }
+        ],
+        "about": {
+          "en_GB": "as-sukkar → azúcar",
+          "ar_EG": "as-sukkar → azúcar",
+          "fr": "as-sukkar → azúcar",
+          "es": "as-sukkar → azúcar",
+          "ru": "as-sukkar → azúcar",
+          "zh_CN": "as-sukkar → azúcar"
+        },
+        "value": [
+          {
+            "part": "double",
+            "value": "changed"
+          },
+          {
+            "part": "meaning",
+            "value": "kept"
+          },
+          {
+            "part": "the",
+            "value": "gone"
+          },
+          {
+            "part": "k",
+            "value": "kept"
+          },
+          {
+            "part": "letters",
+            "value": "changed"
+          }
+        ],
+        "also": [
+          {
+            "part": "the",
+            "value": "changed"
+          }
+        ],
+        "given": null,
+        "turn": {
+          "en_GB": "Why did the meaning last when the article did not?",
+          "ar_EG": "ليه المعنى فضل وأداة التعريف لأ؟",
+          "fr": "Pourquoi le sens a-t-il duré, et non l'article ?",
+          "es": "¿Por qué duró el significado y el artículo no?",
+          "ru": "Почему значение уцелело, а артикль нет?",
+          "zh_CN": "为什么意思留下来了，冠词却没有？"
+        },
+        "turnAnswer": {
+          "en_GB": "People went on buying sugar, so they needed the meaning; they did not know Arabic grammar, so the article stuck to the word.",
+          "ar_EG": "الناس فضلت تشتري السكر فاحتاجوا المعنى؛ بس ما كانوش يعرفوا قواعد العربي، فأداة التعريف لزقت في الكلمة.",
+          "fr": "On achetait toujours du sucre, on avait donc besoin du sens ; on ne connaissait pas la grammaire arabe, et l'article s'est collé au mot.",
+          "es": "La gente seguía comprando azúcar y necesitaba el significado; no conocía la gramática árabe, y el artículo se pegó a la palabra.",
+          "ru": "Люди продолжали покупать сахар, значение им было нужно; арабской грамматики они не знали, и артикль прирос к слову.",
+          "zh_CN": "人们一直在买糖，所以需要这个意思；他们不懂阿拉伯语语法，冠词就粘在了词上。"
+        }
+      },
+      {
+        "version": "Remedial",
+        "parts": [
+          {
+            "id": "the",
+            "text": {
+              "en_GB": "The article as a word of its own",
+              "ar_EG": "أداة التعريف ككلمة لوحدها",
+              "fr": "L'article comme mot à part",
+              "es": "El artículo como palabra aparte",
+              "ru": "Артикль как отдельная часть",
+              "zh_CN": "独立的冠词"
+            },
+            "clue": {
+              "en_GB": "Nobody at the Spanish market hears two parts any more.",
+              "ar_EG": "محدش في السوق الإسباني بقى يسمع جزئين.",
+              "fr": "Au marché espagnol, plus personne n'entend deux parties.",
+              "es": "En el mercado español ya nadie oye dos partes.",
+              "ru": "На испанском рынке уже никто не слышит двух частей.",
+              "zh_CN": "西班牙集市上再没人听得出两个部分。"
+            }
+          },
+          {
+            "id": "letters",
+            "text": {
+              "en_GB": "The letters it is written in",
+              "ar_EG": "الحروف المكتوبة بيها",
+              "fr": "Les lettres qui l'écrivent",
+              "es": "Las letras con que se escribe",
+              "ru": "Буквы, которыми оно записано",
+              "zh_CN": "书写它的字母"
+            },
+            "clue": {
+              "en_GB": "Each shore reads in its own direction.",
+              "ar_EG": "كل شط بيقرا في اتجاه.",
+              "fr": "Chaque rive lit dans son propre sens.",
+              "es": "Cada orilla lee en su propia dirección.",
+              "ru": "Каждый берег читает в свою сторону.",
+              "zh_CN": "两岸阅读的方向不同。"
+            }
+          },
+          {
+            "id": "meaning",
+            "text": {
+              "en_GB": "What the word means",
+              "ar_EG": "معنى الكلمة",
+              "fr": "Le sens du mot",
+              "es": "Lo que significa la palabra",
+              "ru": "Значение слова",
+              "zh_CN": "这个词的意思"
+            },
+            "clue": {
+              "en_GB": "Cooks on both shores ask for the same thing.",
+              "ar_EG": "الطباخين على الشطين بيطلبوا نفس الحاجة.",
+              "fr": "Les cuisiniers des deux rives demandent la même chose.",
+              "es": "Los cocineros de ambas orillas piden lo mismo.",
+              "ru": "Повара на обоих берегах просят одно и то же.",
+              "zh_CN": "两岸的厨师要的是同一样东西。"
+            }
+          }
+        ],
+        "about": {
+          "en_GB": "as-sukkar → azúcar",
+          "ar_EG": "as-sukkar → azúcar",
+          "fr": "as-sukkar → azúcar",
+          "es": "as-sukkar → azúcar",
+          "ru": "as-sukkar → azúcar",
+          "zh_CN": "as-sukkar → azúcar"
+        },
+        "value": [
+          {
+            "part": "the",
+            "value": "gone"
+          },
+          {
+            "part": "letters",
+            "value": "changed"
+          },
+          {
+            "part": "meaning",
+            "value": "kept"
+          }
+        ],
+        "also": [],
+        "given": "letters",
+        "turn": {
+          "en_GB": "Another word crosses the sea with its article. What will buyers keep, and why?",
+          "ar_EG": "كلمة تانية بتعدّي البحر ومعاها أداة التعريف. المشتريين هيحافظوا على إيه، وليه؟",
+          "fr": "Un autre mot passe la mer avec son article. Que garderont les acheteurs, et pourquoi ?",
+          "es": "Otra palabra cruza el mar con su artículo. ¿Qué conservarán los compradores y por qué?",
+          "ru": "Другое слово плывёт за море с артиклем. Что сохранят покупатели и почему?",
+          "zh_CN": "另一个词带着冠词漂洋过海。买东西的人会保留什么？为什么？"
+        },
+        "turnAnswer": {
+          "en_GB": "People went on buying sugar, so they needed the meaning; they did not know Arabic grammar, so the article stuck to the word.",
+          "ar_EG": "الناس فضلت تشتري السكر فاحتاجوا المعنى؛ بس ما كانوش يعرفوا قواعد العربي، فأداة التعريف لزقت في الكلمة.",
+          "fr": "On achetait toujours du sucre, on avait donc besoin du sens ; on ne connaissait pas la grammaire arabe, et l'article s'est collé au mot.",
+          "es": "La gente seguía comprando azúcar y necesitaba el significado; no conocía la gramática árabe, y el artículo se pegó a la palabra.",
+          "ru": "Люди продолжали покупать сахар, значение им было нужно; арабской грамматики они не знали, и артикль прирос к слову.",
+          "zh_CN": "人们一直在买糖，所以需要这个意思；他们不懂阿拉伯语语法，冠词就粘在了词上。"
+        }
+      }
+    ],
+    "judge": {
+      "groups": [
+        {
+          "id": "need",
+          "terms": {
+            "en_GB": ["need", "buy", "bought", "use", "sell", "want", "sugar", "trade"],
+            "ar_EG": ["احتاج", "محتاج", "يشتر", "تشتر", "السكر", "بيبيع"],
+            "fr": ["besoin", "achet", "sucre", "vend", "utilis"],
+            "es": ["necesit", "compr", "azúcar", "vend", "usa"],
+            "ru": ["нужн", "покуп", "сахар", "прода"],
+            "zh_CN": ["需要", "买", "糖", "卖", "用"]
+          }
+        },
+        {
+          "id": "grammar",
+          "terms": {
+            "en_GB": ["grammar", "did not know", "didn't know", "stuck", "one word", "part of the word", "article"],
+            "ar_EG": ["قواعد", "ما كانوش يعرفوا", "لزق", "كلمه واحده", "اداه التعريف"],
+            "fr": ["grammaire", "ne connaiss", "coll", "un seul mot", "article"],
+            "es": ["gramática", "no conoc", "no sab", "pegó", "una sola palabra", "artículo"],
+            "ru": ["граммат", "не знал", "прирос", "одно слово", "артикл"],
+            "zh_CN": ["语法", "不懂", "不知道", "粘", "一个词", "冠词"]
+          }
+        }
+      ],
+      "misconceptions": [],
+      "feedback": {
+        "correct": {
+          "en_GB": "What people need, they keep.",
+          "ar_EG": "اللي الناس محتاجاه بتحافظ عليه.",
+          "fr": "On garde ce dont on a besoin.",
+          "es": "Lo que se necesita se conserva.",
+          "ru": "Что нужно, то и хранят.",
+          "zh_CN": "人们会留下自己需要的。"
+        },
+        "partial": {
+          "en_GB": "Part of it is there. Who needed what?",
+          "ar_EG": "جزء منها موجود. مين كان محتاج إيه؟",
+          "fr": "Une partie y est. Qui avait besoin de quoi ?",
+          "es": "Hay una parte. ¿Quién necesitaba qué?",
+          "ru": "Часть верна. Кому что было нужно?",
+          "zh_CN": "有一部分对了。谁需要什么？"
+        },
+        "misconception": {
+          "en_GB": "Think of the people at the market.",
+          "ar_EG": "فكّر في الناس اللي في السوق.",
+          "fr": "Pensez aux gens du marché.",
+          "es": "Piense en la gente del mercado.",
+          "ru": "Подумайте о людях на рынке.",
+          "zh_CN": "想想集市上的人。"
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "What did people go on using?",
+          "ar_EG": "الناس فضلت تستخدم إيه؟",
+          "fr": "De quoi se servait-on toujours ?",
+          "es": "¿Qué seguía usando la gente?",
+          "ru": "Чем люди продолжали пользоваться?",
+          "zh_CN": "人们一直在用的是什么？"
+        },
+        {
+          "en_GB": "Who needed it, and who did not know it was there?",
+          "ar_EG": "مين كان محتاجه، ومين ما كانش يعرف إنه موجود؟",
+          "fr": "Qui en avait besoin, et qui ignorait sa présence ?",
+          "es": "¿Quién lo necesitaba y quién ignoraba que estaba ahí?",
+          "ru": "Кому это было нужно, а кто о нём и не знал?",
+          "zh_CN": "谁需要它？谁又不知道它的存在？"
+        },
+        {
+          "en_GB": "It lasted because …",
+          "ar_EG": "فضل علشان …",
+          "fr": "Cela a duré parce que…",
+          "es": "Duró porque…",
+          "ru": "Это уцелело, потому что…",
+          "zh_CN": "它留下来，是因为……"
+        }
+      ]
+    }
+  }
+]

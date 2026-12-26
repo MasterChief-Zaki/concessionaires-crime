@@ -54,6 +54,7 @@ public sealed class OwnMechanic : HandMechanic
         return hand with
         {
             Parts = [.. ideas.Select(i => new HandPart(i.SlotId, Trim(i.Sentence ?? i.Title), string.Empty))],
+            Open = [.. ideas.Where(i => i.Sentence is null).Select(i => i.SlotId)],
             Spaces = Math.Min(ideas.Count, easier || ideas.Count(i => i.Sentence is not null) < Most ? Fewest : Most),
         };
     }
