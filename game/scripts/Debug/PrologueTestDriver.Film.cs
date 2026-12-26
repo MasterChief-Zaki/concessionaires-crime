@@ -20,15 +20,16 @@ namespace Concessionaire.Game.Debug;
 /// </summary>
 public partial class PrologueTestDriver
 {
-    private static readonly (string Name, InputEvent Event)[] WaysOut =
+    /// <summary>Every way out, each in another part of the film, from the black it opens on to her own view.</summary>
+    private static readonly (string Name, InputEvent Event, double At)[] WaysOut =
     [
-        ("Esc", Press(Key.Escape)),
-        ("Enter", Press(Key.Enter)),
-        ("Space", Press(Key.Space)),
-        ("E", Press(Key.E)),
-        ("a click", DriveMouseGuard.Mark(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true })),
-        ("the pad's A", new InputEventJoypadButton { ButtonIndex = JoyButton.A, Pressed = true }),
-        ("the pad's Start", new InputEventJoypadButton { ButtonIndex = JoyButton.Start, Pressed = true }),
+        ("Esc", Press(Key.Escape), 1.6),
+        ("Enter", Press(Key.Enter), 0.3),
+        ("Space", Press(Key.Space), 4.6),
+        ("E", Press(Key.E), 7.0),
+        ("a click", Click(), 10.6),
+        ("the pad's A", new InputEventJoypadButton { ButtonIndex = JoyButton.A, Pressed = true }, 11.5),
+        ("the pad's Start", new InputEventJoypadButton { ButtonIndex = JoyButton.Start, Pressed = true }, 14.3),
     ];
 
     /// <summary>What a hand does without meaning to leave.</summary>
@@ -44,6 +45,8 @@ public partial class PrologueTestDriver
 
     /// <summary>The driver's own events are let through to the game; everyone else's are not.</summary>
     private bool _sending;
+
+    private static InputEventMouseButton Click() => DriveMouseGuard.Mark(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true });
 
     private static InputEventKey Press(Key key) => new() { Keycode = key, PhysicalKeycode = key, Pressed = true };
 
@@ -93,6 +96,11 @@ public partial class PrologueTestDriver
             if (AudioMix.Instance?.Voices.Speaking is { } voice)
             {
                 said.Add(voice);
+            }
+
+            if (film.Titles.Captions.Rows.Count() > 1)
+            {
+                problems.Add("two lines were captioned at once");
             }
 
             foreach (var (line, alpha) in film.Titles.Captions.Rows)
@@ -227,7 +235,7 @@ public partial class PrologueTestDriver
 
     private async Task<bool> CheckFilm()
     {
-        foreach (var (name, @event) in WaysOut)
+        foreach (var (name, @event, at) in WaysOut)
         {
             if (await OpenPrologue() is not { } scene)
             {
@@ -239,7 +247,7 @@ public partial class PrologueTestDriver
                 return false;
             }
 
-            if (!await LeaveFilm(scene, name, @event, 1.6))
+            if (!await LeaveFilm(scene, name, @event, Math.Min(at, scene.Film!.Cut.Length - 0.2)))
             {
                 return false;
             }
@@ -283,7 +291,16 @@ public partial class PrologueTestDriver
             }
         }
 
-        GD.Print($"[test-drive] the film stays on for {string.Join(", ", NotWaysOut.Select(n => n.Name))}");
+        // A click on the window from outside it.
+        scene.Film!.Notification((int)NotificationApplicationFocusIn);
+        SendInput(Click());
+        if (scene.Film is not { Playing: true })
+        {
+            GD.PushError("[test-drive] FAIL: the click that brought the window back left the opening film.");
+            return false;
+        }
+
+        GD.Print($"[test-drive] the film stays on for {string.Join(", ", NotWaysOut.Select(n => n.Name))}, and the click that brings the window back");
         return true;
     }
 
