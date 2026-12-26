@@ -138,6 +138,22 @@ public sealed class HandPlay
         return false;
     }
 
+    /// <summary>After an accepted answer: the cards lie right and the object settles. A sound arrangement of the player's own stays.</summary>
+    public void ShowRight()
+    {
+        if (!Mechanic.Accepts(Hand, Arrangement))
+        {
+            _places.Clear();
+            foreach (var (part, place) in Mechanic.Arrangements(Hand).First(a => Mechanic.Accepts(Hand, a)).Places)
+            {
+                _places[part] = place;
+            }
+        }
+
+        Settled = true;
+        ClueOf = null;
+    }
+
     private void RequirePart(string partId)
     {
         if (Hand.Parts.All(p => p.Id != partId))

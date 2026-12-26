@@ -38,6 +38,16 @@ public class HandPlayTests
     }
 
     [Fact]
+    public void After_the_answer_the_cards_lie_right()
+    {
+        var play = new HandPlay(HandSamples.Original);
+        Lay(play, "soil", "light");
+        play.ShowRight();
+        Assert.True(play.Settled);
+        Assert.Equal(HandSamples.Order(HandSamples.RightOrder).Signature, play.Arrangement.Signature);
+    }
+
+    [Fact]
     public void A_card_put_on_a_taken_shelf_changes_places()
     {
         var play = new HandPlay(HandSamples.Original);
