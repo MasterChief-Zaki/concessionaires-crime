@@ -200,6 +200,21 @@ agent.samir.background,"A former stage performer who owns a supper club on Emad 
 agent.samir.goal,"Survive the night with his club, his reputation and his neck, and keep his arrangement with Metwally buried.",يعدّي الليلة دي والنادي بتاعه وسمعته ورقبته سليمين، ويفضل اللي بينه وبين متولي مدفون.,"Survivre à la nuit avec son club, sa réputation et sa tête, et garder enterré son arrangement avec Metwally.","Sobrevivir a la noche con su club, su reputación y su cuello, y mantener enterrado su arreglo con Metwally.","Пережить эту ночь, сохранив клуб, репутацию и собственную шею, и не дать всплыть уговору с Метвалли.",熬过今夜，保住俱乐部、名声和脑袋，并让他与梅特瓦利的那笔交易永不见天日。
 agent.samir.knows,"Metwally promised him an answer about money after midnight, and the new waitress listened more than waitresses do.",متولي وعده يرد عليه في موضوع الفلوس بعد نص الليل، والجرسونة الجديدة كانت بتسمع أكتر من اللازم.,"Metwally lui avait promis une réponse pour l’argent après minuit, et la nouvelle serveuse écoutait plus qu’une serveuse ne devrait.","Metwally le prometió una respuesta sobre el dinero para después de medianoche, y la camarera nueva escuchaba más de lo que suelen las camareras.","Метвалли обещал дать ему ответ о деньгах после полуночи, а новая официантка слушала внимательнее, чем положено официанткам.",梅特瓦利答应过他，午夜之后就钱的事给个答复；而那个新来的女侍者，听得比一般侍者多。
 ui.puzzle.title,The question,السؤال,La question,La pregunta,Вопрос,问题
+ui.tryout.open,Try it,جرّب,Essayer,Probar,Попробовать,试一试
+ui.tryout.paper,Read the paper,اقرا الورقة,Relire la feuille,Leer la hoja,К тексту,阅读原文
+ui.lever.move,Slide the block with the mouse or the arrows.,حرّك السند بالماوس أو بالأسهم.,Déplacez le support avec la souris ou les flèches.,Mueve el apoyo con el ratón o las flechas.,Сдвигайте опору мышью или стрелками.,用鼠标或方向键移动支点。
+ui.lever.load,Load,الحِمل,Charge,Carga,Груз,重物
+ui.lever.effort,Effort,القوة,Effort,Esfuerzo,Усилие,施力端
+ui.lever.kg,{0} kg,{0} كجم,{0} kg,{0} kg,{0} кг,{0} 千克
+ui.lever.cm,{0} cm,{0} سم,{0} cm,{0} cm,{0} см,{0} 厘米
+ui.lever.arms,Distance from the block,المسافة من السند,Distance au support,Distancia al apoyo,Расстояние до опоры,距支点
+ui.lever.travel,Vertical travel,الحركة الرأسية,Déplacement vertical,Recorrido vertical,Смещение по высоте,升降距离
+ui.lever.push,Push,اضغط,Appuyer,Empujar,Нажать,下压
+ui.lever.reset,Release,سيب,Relâcher,Soltar,Отпустить,松开
+ui.lever.level,In balance,متوازنين,En équilibre,En equilibrio,Равновесие,平衡
+ui.lever.still,The load stays on the floor.,الحِمل ما اتحرّكش من على الأرض.,La charge reste au sol.,La carga sigue en el suelo.,Груз остался на полу.,重物仍在地上。
+ui.lever.rises,The load rises.,الحِمل طلع.,La charge monte.,La carga sube.,Груз поднимается.,重物上升。
+ui.lever.falls,The load drops.,الحِمل نزل.,La charge descend.,La carga baja.,Груз опускается.,重物下降。
 ui.puzzle.remedial,Another way in,من ناحية تانية,Sous un autre angle,Otro enfoque,Другой подход,换个思路
 ui.puzzle.answer,Your answer,إجابتك,Votre réponse,Su respuesta,Ваш ответ,你的回答
 ui.puzzle.placeholder,Write it in your own words…,اكتبها بكلامك…,Écrivez-la avec vos propres mots…,Escríbala con sus propias palabras…,Напишите своими словами…,用你自己的话写……

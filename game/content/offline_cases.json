@@ -15,6 +15,7 @@
       "titleKey": "ui.offline.case.simple_machines",
       "blurbKey": "ui.offline.case.simple_machines.blurb",
       "case": "simple-machines/case.{locale}.json",
+      "tryOuts": "simple-machines/tryouts.json",
       "judge": "simple-machines/judge.json",
       "text": "simple-machines/text.json",
       "npcs": "simple-machines/npcs/{npc}.json",
