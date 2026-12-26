@@ -7,8 +7,11 @@ for the clothes) and exports it. build_npc.py comes here when a spec has a dress
 
 A spec may also have adorn(info, kit), called with the finished head and hands, for jewellery, spectacles and what is held:
 it returns a dict in the same way. HEAD names another entry of kit_heads.HEADS than the character's own id. KEEP lists the
-endings of the materials the game tints, which must not be merged; FINGERS adds hand poses to char_anim's.
+endings of the materials the game tints, which must not be merged; FINGERS adds hand poses to char_anim's. GESTURES are
+the moments of the clips a wrap must clear the arms in, see kit_gesture_poses. MAPS is put into the names of the textures,
+for a character whose old ones are still on somebody else.
 """
+import shutil
 import types
 
 KIT_BUILD = ("kit_cloth.py", "kit_tailor.py", "kit_gown.py", "kit_head.py")
@@ -24,9 +27,10 @@ def load_kits(folder=None):
         with open(path, encoding="utf8") as fh:
             exec(compile(fh.read(), path, "exec"), globals())
     load_head_kit(folder)
-    path = os.path.join(folder, "kit_hands.py")
-    with open(path, encoding="utf8") as fh:
-        exec(compile(fh.read(), path, "exec"), globals())
+    for name in ("kit_hands.py", "kit_anim.py"):
+        path = os.path.join(folder, name)
+        with open(path, encoding="utf8") as fh:
+            exec(compile(fh.read(), path, "exec"), globals())
     clothes = globals()["material_tres"]
     globals()["material_tres"] = lambda npc_id, mat: head_material_tres(npc_id, mat) or clothes(npc_id, mat)
 
@@ -56,6 +60,8 @@ def build_kit_character(npc_id, spec=None):
     info["id"] = npc_id
     body_landmarks(info)
     kit_seat(info, spec)
+    if hasattr(spec, "GESTURES"):
+        kit_gesture_poses(info, spec, spec.GESTURES)
     build_hands(info, spec)
     grow_hair(info, spec)
     worn = spec.dress(info, kit)
@@ -82,7 +88,9 @@ def build_kit_character(npc_id, spec=None):
 def main_kit(npc_id, export=True, spec=None):
     spec, info = build_kit_character(npc_id, spec)
     rig = info["rig"]
-    actions = bake_npc_clips(rig, info, spec)
+    worn = [o for o in collection(spec.NAME).objects if o.type == "MESH"]
+    actions = kit_clips(rig, info, spec, worn)
+    kit_motion(rig, worn, actions)
     push_tracks_npc(rig, actions)
     objs = [rig] + [o for o in collection(spec.NAME).objects if o.type == "MESH"]
     total = 0
@@ -92,12 +100,26 @@ def main_kit(npc_id, export=True, spec=None):
         total += n
         print(f"  {o.name}: {n}  {[m.name for m in o.data.materials]}")
     print(f"  total: {total}")
+    if getattr(spec, "MAPS", None):
+        name_maps(spec)
     if export:
         kit_export(os.path.join(GAME, "art", "characters", npc_id, f"{npc_id}.glb"), objs)
         write_godot_side(npc_id, spec, objs, getattr(spec, "GODOT_EXTRA", ""))
         save_kit_blend(npc_id, rig, actions)
     print("DONE")
     return spec, info
+
+
+def name_maps(spec):
+    """Puts spec.MAPS into the names of the character's textures: the exporter goes by the file, the materials by the image."""
+    low = spec.NAME.lower() + "_"
+    for im in list(bpy.data.images):  # a renamed one moves in the collection
+        if im.name.startswith(low) and im.filepath_raw:
+            old = bpy.path.abspath(im.filepath_raw)
+            im.name = low + spec.MAPS + "_" + im.name[len(low):]
+            new = os.path.join(os.path.dirname(old), im.name + os.path.splitext(old)[1])
+            shutil.copyfile(old, new)
+            im.filepath_raw = new
 
 
 def save_kit_blend(npc_id, rig, actions):
@@ -115,6 +137,12 @@ def save_kit_blend(npc_id, rig, actions):
         im.filepath_raw = "//" + os.path.basename(im.filepath_raw.replace("\\", "/"))
         for q in im.packed_files:
             q.filepath = im.filepath_raw
+    for screen in bpy.data.screens:  # the file browser of a workspace remembers the folder it opened in
+        for area in screen.areas:
+            for space in area.spaces:
+                if space.type == "FILE_BROWSER" and space.params:
+                    space.params.directory = b" " * 400  # a shorter name would leave the rest of the old one behind it
+                    space.params.directory = b"//"
     bpy.data.orphans_purge(do_recursive=True)
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "..", npc_id, f"{npc_id}.blend"), compress=True)
