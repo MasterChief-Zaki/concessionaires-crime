@@ -17,12 +17,18 @@ public partial class Footsteps : Node3D
     /// <summary>Ground covered between footfalls, in metres.</summary>
     public const float Stride = 0.73f;
 
-    private const float LevelDb = -15f;
-
     /// <summary>A slow step is softer than one at full walk by this much.</summary>
     private const float SlowDb = -6f;
 
     private const float HalfStance = 0.16f;
+
+    // Set against the beds: a step on marble stands a few dB over the rain and the music, one on a carpet just under them.
+    private static readonly Dictionary<FloorSurface, float> LevelDb = new()
+    {
+        [FloorSurface.Stone] = -5f,
+        [FloorSurface.Parquet] = -4f,
+        [FloorSurface.Carpet] = -1f,
+    };
 
     /// <summary>A mesh is a floor by its name; anything finer than this is ornament and is not read.</summary>
     private const int MaxVertices = 60000;
@@ -92,7 +98,7 @@ public partial class Footsteps : Node3D
         LastSurface = _floor?.At(at.X, at.Y, at.Z) ?? FloorSurface.Parquet;
         var foot = _feet[step.Left ? 0 : 1];
         foot.Stream = _takes[LastSurface];
-        foot.VolumeDb = LevelDb + (SlowDb * (1f - step.Pace));
+        foot.VolumeDb = LevelDb[LastSurface] + (SlowDb * (1f - step.Pace));
         foot.Play();
     }
 

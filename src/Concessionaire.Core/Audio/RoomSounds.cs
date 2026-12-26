@@ -33,10 +33,10 @@ public static class RoomSounds
         [Hall] = new RoomSound(0f, 0f, 0f, 1f, 0.16f, 0.78f),
 
         // Books and carpet soak everything up; what is left is the clock on the chimneypiece.
-        [Library] = new RoomSound(-4f, 0f, 1f, 1.12f, 0.04f, 0.32f, -21f),
+        [Library] = new RoomSound(-4f, 0f, 1f, 1.12f, 0.04f, 0.32f, -12f),
 
         // Small and closed in: the rain stays outside, and the room's own hum comes up.
-        [Office] = new RoomSound(-6.5f, -3f, 3f, 0.88f, 0.05f, 0.25f, -18f),
+        [Office] = new RoomSound(-6.5f, -3f, 3f, 0.88f, 0.05f, 0.25f, -11f),
 
         // Open to the hall below at one end.
         [Landing] = new RoomSound(-2f, 0f, 0.5f, 1.04f, 0.1f, 0.6f),

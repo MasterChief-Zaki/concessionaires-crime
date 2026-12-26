@@ -14,7 +14,7 @@ namespace Concessionaire.Game.Audio;
 /// </summary>
 public partial class HandlingFoley : Node
 {
-    private const float LevelDb = -9f;
+    private const float LevelDb = -3f;
 
     private static readonly Dictionary<HandlingSound, (string Name, int Takes)> Files = new()
     {
