@@ -793,7 +793,7 @@ def dressing() -> None:
     # aisle pendant wash the cream walls warm white, so corners, gallery and ceiling stay readable;
     # the table pools and the cold street light through the great window are accents on top. A few
     # lamps that shape the room cast soft shadows. Unlit fixtures still glow.
-    # The two lamps outside the service door shine less in polished things: Nadia comes in under them with a silver
+    # The two lamps outside the service door hardly show in polished things: Nadia comes in under them with a silver
     # tray before her eyes, and they burnt white in it.
     by_door = COLS_Y[-1]
     cx, cy = (LANTERN[0] + LANTERN[2]) / 2, (LANTERN[1] + LANTERN[3]) / 2
@@ -808,7 +808,7 @@ def dressing() -> None:
         for i, (a, b) in enumerate(zip([Y0] + COLS_Y, COLS_Y + [Y1])):
             x = side * (ARC_OUT + X1) / 2
             pendant(x, (a + b) / 2, CROWN, CROWN - 0.05, 0.75, f"Pendant_aisle_{'w' if side < 0 else 'e'}_{a:.0f}",
-                    2.6 if i % 2 == 0 else 0.0, 7.0, fog=0.1, specular=0.25 if side > 0 and a == by_door else 0.9)
+                    2.6 if i % 2 == 0 else 0.0, 7.0, fog=0.1, specular=0.05 if side > 0 and a == by_door else 0.9)
     for a, b in ((-ARC_IN, -1.2), (-1.2, 1.2), (1.2, ARC_IN)):
         centre = a < 0 < b
         pendant((a + b) / 2, (Y0 + NAR_Y) / 2, CROWN, CROWN - 0.05, 0.75, f"Pendant_narthex_{(a + b) / 2:.0f}",
@@ -831,7 +831,7 @@ def dressing() -> None:
         x = side * (X1 - 0.12)
         for y in COLS_Y:
             sconce((x, y, 2.2), (-side, 0, 0), f"Sconce_{'w' if side < 0 else 'e'}_{y:.0f}", 1.5,
-                   specular=0.1 if side > 0 and y == by_door else 0.5)
+                   specular=0.02 if side > 0 and y == by_door else 0.5)
         for y in COLS_Y:
             sconce((side * (X1 - 0.12), y, GZ + 1.75), (-side, 0, 0), f"Sconce_gallery_{'w' if side < 0 else 'e'}_{y:.0f}",
                    1.5)
