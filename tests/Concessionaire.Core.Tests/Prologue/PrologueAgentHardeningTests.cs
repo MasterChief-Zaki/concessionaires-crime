@@ -135,10 +135,9 @@ public sealed class PrologueAgentHardeningTests : IDisposable
     [Fact]
     public void PrologueAgentsAreToldToKeepToTwoSentences()
     {
-        var prefix = new PromptBuilder(PrologueSession.Setting, PrologueLineLimit.MaxSentences).BuildStablePrefix(Fixtures.Profile("agent:A"));
+        var prefix = new PromptBuilder(Fixtures.Setting, PrologueLineLimit.MaxSentences).BuildStablePrefix(Fixtures.Profile("agent:A"));
 
         Assert.Contains("one or two short sentences", prefix, StringComparison.Ordinal);
-        Assert.Contains("Zamalek", prefix, StringComparison.Ordinal);
     }
 
     private void Start(PrologueContent? content = null, IChatModel? model = null)

@@ -78,6 +78,7 @@ public sealed class InvestigationSession : IDisposable
     /// <param name="template">The case template the case was generated from: the suspects and the evidence chains.</param>
     /// <param name="compiled">The compiled case.</param>
     /// <param name="model">The model for the agents and the evaluator.</param>
+    /// <param name="setting">Where and when the agents are told they are. Null only when the case has no agents.</param>
     /// <param name="clock">The clock, advanced by <see cref="Update"/>.</param>
     /// <param name="prologueMemory">The lines the agents said in the prologue, given to both as things they know.</param>
     /// <param name="options">Agent runner limits.</param>
@@ -88,12 +89,13 @@ public sealed class InvestigationSession : IDisposable
         CaseTemplate template,
         CompiledCase compiled,
         IChatModel model,
+        AgentSetting? setting,
         ManualClock clock,
         IReadOnlyList<string>? prologueMemory = null,
         AgentRunnerOptions? options = null,
         double tickSeconds = 45,
         Action<string>? log = null)
-        : this(c, template, compiled, model, new LearningEvaluator(model), clock, prologueMemory, options, tickSeconds, log)
+        : this(c, template, compiled, model, new LearningEvaluator(model), setting, clock, prologueMemory, options, tickSeconds, log)
     {
     }
 
@@ -103,6 +105,7 @@ public sealed class InvestigationSession : IDisposable
     /// <param name="compiled">The compiled case.</param>
     /// <param name="model">The model for the agents.</param>
     /// <param name="judge">Judges the puzzle answers and the accusation.</param>
+    /// <param name="setting">Where and when the agents are told they are. Null only when the case has no agents.</param>
     /// <param name="clock">The clock, advanced by <see cref="Update"/>.</param>
     /// <param name="prologueMemory">The lines the agents said in the prologue, given to both as things they know.</param>
     /// <param name="options">Agent runner limits.</param>
@@ -114,6 +117,7 @@ public sealed class InvestigationSession : IDisposable
         CompiledCase compiled,
         IChatModel model,
         ILearningJudge judge,
+        AgentSetting? setting,
         ManualClock clock,
         IReadOnlyList<string>? prologueMemory = null,
         AgentRunnerOptions? options = null,
@@ -130,6 +134,11 @@ public sealed class InvestigationSession : IDisposable
         if (!template.Evidence.TryGetValue(c.KillerId, out var pieces))
         {
             throw new ArgumentException($"The template has no evidence for killer '{c.KillerId}'.", nameof(template));
+        }
+
+        if (setting is null && compiled.Agents.Count > 0)
+        {
+            throw new ArgumentNullException(nameof(setting), "The suspects play on a model, so they need a setting: where and when they are.");
         }
 
         _case = c;
@@ -176,8 +185,8 @@ public sealed class InvestigationSession : IDisposable
         }
 
         _inbox.Heard += message => PlayerHeard?.Invoke(message);
-        AgentWorld = new InvestigationAgentWorld(this, compiled.Text);
-        Runner = new AgentRunner(model, AgentWorld, _registry, new Gateway(), options);
+        AgentWorld = new InvestigationAgentWorld(this, compiled.Text, setting);
+        Runner = new AgentRunner(model, AgentWorld, _registry, new Gateway(), setting is null ? null : new PromptBuilder(setting), options);
         _prologueMemory = compiled.Agents.Count == 0
             ? []
             : (prologueMemory ?? []).Where(line => !string.IsNullOrWhiteSpace(line)).ToList().AsReadOnly();
@@ -216,7 +225,7 @@ public sealed class InvestigationSession : IDisposable
             throw new ArgumentException($"An offline session needs every suspect as a scripted NPC; missing: {string.Join(", ", missing)}.", nameof(compiled));
         }
 
-        return new InvestigationSession(c, template, compiled, NoModel.Instance, judge, clock, log: log)
+        return new InvestigationSession(c, template, compiled, NoModel.Instance, judge, null, clock, log: log)
         {
             IsOffline = true,
         };
@@ -232,6 +241,7 @@ public sealed class InvestigationSession : IDisposable
     /// <param name="t">The case template.</param>
     /// <param name="compiled">The compiled case.</param>
     /// <param name="model">The model for the agents and the evaluator.</param>
+    /// <param name="setting">Where and when the agents are told they are. The save does not hold it.</param>
     /// <param name="clock">The clock, advanced by <see cref="Update"/>.</param>
     /// <param name="prologueMemory">
     /// Null (recommended) to give the agents exactly the prologue lines saved in
@@ -249,6 +259,7 @@ public sealed class InvestigationSession : IDisposable
         CaseTemplate t,
         CompiledCase compiled,
         IChatModel model,
+        AgentSetting setting,
         ManualClock clock,
         IReadOnlyList<string>? prologueMemory,
         InvestigationProgress progress,
@@ -260,7 +271,7 @@ public sealed class InvestigationSession : IDisposable
     {
         Check(progress, c, t, offline: false);
         var session = new InvestigationSession(
-            c, t, compiled, model, judge ?? new LearningEvaluator(model), clock, prologueMemory ?? progress.PrologueMemory, options, tickSeconds, log);
+            c, t, compiled, model, judge ?? new LearningEvaluator(model), setting, clock, prologueMemory ?? progress.PrologueMemory, options, tickSeconds, log);
         return Loaded(session, progress, locale);
     }
 

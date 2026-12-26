@@ -475,13 +475,21 @@ public sealed class AgentRunnerTests : IDisposable
         Assert.IsType<InvalidOperationException>(exception);
     }
 
+    [Fact]
+    public void A_runner_without_prompts_takes_no_agents()
+    {
+        using var runner = new AgentRunner(_model, _world, _registry, _gateway, prompts: null);
+
+        Assert.Throws<InvalidOperationException>(() => runner.Register(Fixtures.Profile()));
+    }
+
     private readonly Dictionary<string, AgentMemory> _memories = new();
 
     private void Start(
         AgentRunnerOptions? options = null, string[]? agents = null, int recentCapacity = 24, IMessageRule[]? rules = null)
     {
         agents ??= ["agent-a"];
-        _runner = new AgentRunner(_model, _world, _registry, _gateway, options);
+        _runner = new AgentRunner(_model, _world, _registry, _gateway, new PromptBuilder(Fixtures.Setting), options);
         _runner.ThoughtCompleted += _reports.Add;
         var participants = new List<IParticipant> { _player, new TestParticipant("npc", MessageKind.Ask) };
         foreach (var id in agents)

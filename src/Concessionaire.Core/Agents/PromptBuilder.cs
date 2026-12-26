@@ -29,9 +29,6 @@ public enum StimulusKind
 /// </summary>
 public sealed class PromptBuilder
 {
-    /// <summary>Replace with the authored setting brief from content.</summary>
-    public const string DefaultSetting = "[PLACEHOLDER setting brief]";
-
     private static readonly Dictionary<string, string> LocaleNames = new(StringComparer.Ordinal)
     {
         ["en_GB"] = "British English",
@@ -42,18 +39,18 @@ public sealed class PromptBuilder
         ["zh_CN"] = "Simplified Chinese",
     };
 
-    /// <param name="setting">The setting brief every agent reads.</param>
+    /// <param name="setting">The setting whose brief every agent reads.</param>
     /// <param name="maxSentences">The most sentences a spoken line may run to: 2 or 3.</param>
-    public PromptBuilder(string setting = DefaultSetting, int maxSentences = 3)
+    public PromptBuilder(AgentSetting setting, int maxSentences = 3)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(setting);
+        ArgumentNullException.ThrowIfNull(setting);
         ArgumentOutOfRangeException.ThrowIfLessThan(maxSentences, 2);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(maxSentences, 3);
         Setting = setting;
         MaxSentences = maxSentences;
     }
 
-    public string Setting { get; }
+    public AgentSetting Setting { get; }
 
     public int MaxSentences { get; }
 
@@ -80,7 +77,7 @@ public sealed class PromptBuilder
         b.AppendLine("- Evidence the investigator may find is not found yet. Do not bring it up until it is listed as found.");
         b.AppendLine();
         b.AppendLine("# Setting");
-        b.AppendLine(Setting);
+        b.AppendLine(Setting.Brief);
         b.AppendLine();
         b.AppendLine("# Persona");
         b.AppendLine(profile.Persona);

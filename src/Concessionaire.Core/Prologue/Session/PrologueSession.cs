@@ -113,8 +113,9 @@ public sealed class PrologueSession : IDisposable
 
         AgentWorld = new PrologueAgentWorld(this, text, _dialogue);
         _speech = new HeldAgentSpeech(_registry, id => _floors.ContainsKey(id));
+        var setting = new AgentSetting(Setting, "Your table in the grand hall", "The party goes on around you.");
         Runner = new AgentRunner(
-            model, AgentWorld, _speech, new Gateway(this), runnerOptions, new PromptBuilder(Setting, PrologueLineLimit.MaxSentences));
+            model, AgentWorld, _speech, new Gateway(this), new PromptBuilder(setting, PrologueLineLimit.MaxSentences), runnerOptions);
         foreach (var agent in content.Groups.SelectMany(g => g.AgentSpeakers).Distinct(StringComparer.Ordinal))
         {
             if (profiles?.GetValueOrDefault(agent) is not { } profile)

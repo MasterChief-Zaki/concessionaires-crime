@@ -1,0 +1,188 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using Concessionaire.Core.Agents;
+using Concessionaire.Core.Case;
+using Concessionaire.Core.Dialogue;
+using Concessionaire.Core.Investigation;
+using Concessionaire.Core.Prologue;
+using Concessionaire.Core.Save;
+using Concessionaire.Core.Tests.Save;
+using Concessionaire.Core.Tests.Story;
+using Concessionaire.Core.World;
+using Xunit;
+using CaseSamples = Concessionaire.Core.Tests.Case.CaseSamples;
+
+namespace Concessionaire.Core.Tests.Agents;
+
+/// <summary>
+/// What a suspect's model is really sent, captured from sessions built on the shipped files. None of it may hold text
+/// that was never written.
+/// </summary>
+public sealed class ShippedPromptTests : IDisposable
+{
+    private const string House = "Location: Metwally's house, Zamalek";
+    private const string Rooms = "\nThe grand hall and the library are on the ground floor. The grand stair leads up to the landing and Metwally's office.\n";
+
+    private readonly ManualSynchronizationContext _context = new();
+    private readonly FakeChatModel _model = new();
+
+    public void Dispose() => _context.Dispose();
+
+    [Theory]
+    [InlineData("gamal")]
+    [InlineData("samir")]
+    public void A_suspect_questioned_alone_is_told_where_and_when_he_is(string killer)
+    {
+        using var session = Campaign(killer);
+
+        foreach (var suspect in session.Suspects)
+        {
+            Say(session, suspect, "Where were you at eleven?");
+            session.LeaveConversation();
+            AssertInvestigation(suspect);
+        }
+    }
+
+    [Theory]
+    [InlineData("gamal")]
+    [InlineData("samir")]
+    public void Suspects_questioned_in_a_group_are_told_too(string killer)
+    {
+        using var session = Campaign(killer);
+        session.DiscoverSceneEvidence("earring");
+        session.Talk("gamal");
+        session.Talk("samir");
+        session.Ask("nawal", "q.nawal.t1");
+        Update(session, 3);
+
+        foreach (var suspect in session.Suspects)
+        {
+            Say(session, suspect, "And you?");
+            AssertInvestigation(suspect);
+        }
+    }
+
+    [Theory]
+    [InlineData("gamal")]
+    [InlineData("samir")]
+    public void A_resumed_case_tells_them_again(string killer)
+    {
+        InvestigationProgress progress;
+        using (var first = Campaign(killer))
+        {
+            Say(first, "gamal", "Where were you at eleven?");
+            progress = first.Capture();
+        }
+
+        _model.Requests.Clear();
+        using var session = Resume(killer, progress);
+
+        foreach (var suspect in session.Suspects)
+        {
+            Say(session, suspect, "Tell me again.");
+            session.LeaveConversation();
+            AssertInvestigation(suspect);
+        }
+    }
+
+    /// <summary>
+    /// A save made before the suspects had a setting: it never held one, so it opens as it is, and what they are told
+    /// next is the shipped setting.
+    /// </summary>
+    [Fact]
+    public void An_unfinished_case_saved_before_there_was_a_setting_goes_on_with_it()
+    {
+        var file = Path.Combine(RepoPaths.Root, "tests", "Concessionaire.Core.Tests", "Save", "Fixtures", "campaign_without_setting.json");
+        var load = SaveJson.Deserialize(File.ReadAllText(file, Encoding.UTF8));
+        Assert.Equal(SaveLoadStatus.Ok, load.Status);
+        var saved = load.Game!;
+        Assert.Equal(3, saved.Version);
+        Assert.Empty(SaveValidator.Validate(saved, Case("gamal"), SaveSamples.Template));
+
+        using var session = Resume("gamal", saved.Progress);
+
+        Assert.Equal(saved.Progress.EvidenceFound, session.Evidence.Select(e => e.EvidenceId));
+        Assert.Equal(InvestigationSession.HouseLocation, session.World.LocationOf(new ActorId("gamal")));
+        Assert.Equal("Gamal kept to the hall.", session.Agents["gamal"].Memory.Summary);
+        Say(session, "gamal", "Tell me again.");
+        AssertInvestigation("gamal");
+        Assert.Contains("Gamal kept to the hall.", LastPrompt("gamal"), StringComparison.Ordinal);
+    }
+
+    private void AssertInvestigation(string suspect)
+    {
+        AssertWritten();
+        var prompt = LastPrompt(suspect);
+        Assert.Contains("# Setting\nIt is a rainy New Year's Eve, now past midnight, in Metwally's old mansion in Zamalek, Cairo", prompt, StringComparison.Ordinal);
+        Assert.Contains(House, prompt, StringComparison.Ordinal);
+        Assert.Contains(Rooms, prompt, StringComparison.Ordinal);
+    }
+
+    /// <summary>Nothing sent so far, to anyone, holds a placeholder.</summary>
+    private void AssertWritten()
+    {
+        Assert.NotEmpty(_model.Requests);
+        var lines = _model.Requests.SelectMany(r => Text(r).Split('\n')).Where(l => l.Contains("[PLACEHOLDER", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal([], lines.Distinct());
+    }
+
+    private string LastPrompt(string agent) => Text(_model.Requests.Last(r => r.Turn?.AgentId == agent));
+
+    private static string Text(ChatRequest request) => string.Join("\n", request.Messages.Select(m => m.Content));
+
+    private void Say(InvestigationSession session, string suspect, string text)
+    {
+        session.Say(suspect, text);
+        Update(session, 3);
+    }
+
+    private void Update(InvestigationSession session, int times)
+    {
+        for (var i = 0; i < times; i++)
+        {
+            session.Update(0.1);
+            _context.RunUntil(() => session.Runner.ActiveThoughts == 0);
+        }
+    }
+
+    private InvestigationSession Campaign(string killer)
+    {
+        var c = Case(killer);
+        return new InvestigationSession(c, SaveSamples.Template, Compile(c), _model, Setting(), new ManualClock(), SaveSamples.PrologueLines);
+    }
+
+    private InvestigationSession Resume(string killer, InvestigationProgress progress)
+    {
+        var c = Case(killer);
+        return InvestigationSession.Resume(c, SaveSamples.Template, Compile(c), _model, Setting(), new ManualClock(), null, progress);
+    }
+
+    private static AgentSetting Setting() => AgentSetting.FromJson(Read("investigation", "setting.json"));
+
+    private static GeneratedCase Case(string killer) => CaseSamples.ValidCase(SaveSamples.Template) with { KillerId = killer };
+
+    internal static CompiledCase Compile(GeneratedCase c)
+    {
+        var template = SaveSamples.Template;
+        return CaseCompiler.Compile(
+            c,
+            template,
+            template.StaticNpcs.ToDictionary(n => n.NpcId, n => StaticDialogueLoader.Parse(Read("investigation", "npcs", n.NpcId + ".json"))),
+            template.Agents.ToDictionary(a => a, a => AgentProfile.FromJson(Read("investigation", "agents", a + ".json"))),
+            new ShippedStrings());
+    }
+
+    private static string Read(params string[] parts) =>
+        File.ReadAllText(Path.Combine([RepoPaths.Root, "game", "content", .. parts]), Encoding.UTF8);
+
+    /// <summary>The game's strings as the game reads them: an unknown ID is its own text.</summary>
+    private sealed class ShippedStrings : ILineText
+    {
+        private static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Lines = ShippedText.Lines(ShippedText.Strings);
+
+        public string Resolve(string lineId, string locale) => Lines.TryGetValue(lineId, out var line) ? line[locale] : lineId;
+    }
+}

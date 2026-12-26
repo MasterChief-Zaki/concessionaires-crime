@@ -52,6 +52,10 @@ public partial class InvestigationScene : Node3D
     public const string ScenePath = "res://scenes/investigation/investigation.tscn";
     public const string AgentsFolder = "res://content/investigation/agents/";
     public const string MenuScene = "res://scenes/main_menu.tscn";
+
+    /// <summary>What the suspects' model is told of the night and the house.</summary>
+    public const string SettingPath = "res://content/investigation/setting.json";
+
     public const string InspectablesPath = "res://content/investigation/inspectables.json";
 
     /// <summary>A verdict, its feedback and a hint fit easily; an agent's turn budget may not.</summary>
@@ -404,6 +408,9 @@ public partial class InvestigationScene : Node3D
             {
                 template = CaseJson.DeserializeTemplate(ReadText(CaseGenerationService.TemplatePath));
                 var compiled = Compile(c, template);
+
+                // Without it the suspects would make the night up: a missing or broken file keeps the case shut.
+                var setting = AgentSetting.FromJson(ReadText(SettingPath));
                 if (Models(cases, OnModelFailure) is not ({ } model, { } judge))
                 {
                     GD.PushError("[investigation] there is no model to play the case on.");
@@ -414,12 +421,12 @@ public partial class InvestigationScene : Node3D
                 _offlineCaseId = null;
                 if (save is null)
                 {
-                    Session = new InvestigationSession(c, template, compiled, model, judge, _clock, cases.PrologueLines, log: Log);
+                    Session = new InvestigationSession(c, template, compiled, model, judge, setting, _clock, cases.PrologueLines, log: Log);
                     GD.Print($"[investigation] \"{c.Topic}\" ({c.Locale}), {cases.PrologueLines.Count} prologue lines remembered");
                 }
                 else if (Fits(save, c, template))
                 {
-                    Session = InvestigationSession.Resume(c, template, compiled, model, _clock, null, save.Progress, log: Log, locale: locale, judge: judge);
+                    Session = InvestigationSession.Resume(c, template, compiled, model, setting, _clock, null, save.Progress, log: Log, locale: locale, judge: judge);
                     GD.Print($"[investigation] \"{c.Topic}\" ({c.Locale}) resumed, {save.Progress.SolvedOrder.Count} solved");
                 }
                 else

@@ -149,7 +149,7 @@ public sealed class OfflineSessionTests : IDisposable
     [Fact]
     public void A_case_played_with_a_model_may_always_accuse()
     {
-        using var session = new InvestigationSession(_case, _template, _compiled, new Case.FakeChatModel(), new AlwaysCorrect(), new ManualClock());
+        using var session = new InvestigationSession(_case, _template, _compiled, new Case.FakeChatModel(), new AlwaysCorrect(), null, new ManualClock());
 
         Assert.True(session.CanAccuse);
     }

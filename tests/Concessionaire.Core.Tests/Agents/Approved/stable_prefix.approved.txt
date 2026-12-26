@@ -14,7 +14,7 @@ You are Test agent-a (id: agent-a), a character in a mystery game. Stay in chara
 - Evidence the investigator may find is not found yet. Do not bring it up until it is listed as found.
 
 # Setting
-[PLACEHOLDER setting brief]
+test setting brief
 
 # Persona
 test-persona

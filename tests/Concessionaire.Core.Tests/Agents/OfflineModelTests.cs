@@ -90,7 +90,7 @@ public class OfflineModelTests
         var world = new FakeWorld();
         var gateway = new BeatTrackingGateway(world);
         var registry = new SeamRegistry();
-        using var runner = new AgentRunner(new ScriptedChatModel(), world, registry, gateway);
+        using var runner = new AgentRunner(new ScriptedChatModel(), world, registry, gateway, new PromptBuilder(Fixtures.Setting));
         var participants = new List<IParticipant> { new TestParticipant("player"), new TestParticipant("npc", MessageKind.Ask) };
         foreach (var (agent, beat) in new[] { ("agent-a", "beat.a"), ("agent-b", "beat.b") })
         {

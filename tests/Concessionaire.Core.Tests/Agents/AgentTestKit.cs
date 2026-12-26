@@ -206,6 +206,8 @@ internal static class Fixtures
 {
     public static readonly Guid ConversationId = new("1d3c5b9e-0f4a-4a51-9a1b-2c3d4e5f6071");
 
+    public static AgentSetting Setting { get; } = new("test setting brief", "Test Place", "test place description");
+
     public static AgentProfile Profile(string id = "agent-a") => new(
         id,
         $"Test {id}",

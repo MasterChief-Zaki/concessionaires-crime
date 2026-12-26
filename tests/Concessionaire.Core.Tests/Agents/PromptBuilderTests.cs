@@ -16,7 +16,7 @@ public class PromptBuilderTests
     [Fact]
     public void StablePrefixMatchesApproved()
     {
-        Approve("stable_prefix", new PromptBuilder().BuildStablePrefix(_profile));
+        Approve("stable_prefix", new PromptBuilder(Fixtures.Setting).BuildStablePrefix(_profile));
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public class PromptBuilderTests
             beats: [new StoryBeat("beat.1", "test beat text", true), new StoryBeat("beat.2", "test optional beat", false)],
             unlocked: new HashSet<string> { "s2" });
 
-        var suffix = new PromptBuilder().BuildDynamicSuffix(_profile, memory, scene, _world, StimulusKind.Addressed, "player");
+        var suffix = new PromptBuilder(Fixtures.Setting).BuildDynamicSuffix(_profile, memory, scene, _world, StimulusKind.Addressed, "player");
 
         Approve("dynamic_suffix", suffix);
     }
@@ -46,7 +46,7 @@ public class PromptBuilderTests
     [InlineData("zh_CN", "Output locale: zh_CN (Simplified Chinese)")]
     public void DynamicSuffixNamesTheOutputLanguage(string locale, string expected)
     {
-        var suffix = new PromptBuilder().BuildDynamicSuffix(
+        var suffix = new PromptBuilder(Fixtures.Setting).BuildDynamicSuffix(
             _profile, new AgentMemory(), Fixtures.Scene(locale: locale), _world, StimulusKind.Idle, null);
 
         Assert.Contains(expected, suffix, StringComparison.Ordinal);
@@ -55,7 +55,7 @@ public class PromptBuilderTests
     [Fact]
     public void StablePrefixIgnoresSceneAndMemory()
     {
-        var builder = new PromptBuilder();
+        var builder = new PromptBuilder(Fixtures.Setting);
         var memory = new AgentMemory();
         var before = builder.Build(_profile, memory, Fixtures.Scene(), _world, StimulusKind.Idle, null);
         memory.NoteBelief("k", "test belief", 1);
@@ -71,7 +71,7 @@ public class PromptBuilderTests
     {
         var profile = _profile with { Knows = ["You hold a key to the cupboard.", "fact.locked"] };
 
-        var prefix = new PromptBuilder().BuildStablePrefix(profile);
+        var prefix = new PromptBuilder(Fixtures.Setting).BuildStablePrefix(profile);
 
         Assert.Contains("# What you know\n", prefix, StringComparison.Ordinal);
         Assert.Contains("- You hold a key to the cupboard.\n", prefix, StringComparison.Ordinal);
@@ -81,7 +81,7 @@ public class PromptBuilderTests
     [Fact]
     public void StablePrefixOmitsKnownFactsWhenThereAreNone()
     {
-        var prefix = new PromptBuilder().BuildStablePrefix(_profile with { Knows = [] });
+        var prefix = new PromptBuilder(Fixtures.Setting).BuildStablePrefix(_profile with { Knows = [] });
 
         Assert.DoesNotContain("# What you know\n", prefix, StringComparison.Ordinal);
     }
@@ -123,7 +123,7 @@ public class PromptBuilderTests
     {
         var entries = new[] { new MemoryEntry(1, Message(1, "player", null, new MessagePayload.Say("test line", "en_GB"))) };
 
-        var messages = new PromptBuilder().BuildCompaction(_profile, "test summary", entries, _world);
+        var messages = new PromptBuilder(Fixtures.Setting).BuildCompaction(_profile, "test summary", entries, _world);
 
         Assert.Contains("test summary", messages[1].Content);
         Assert.Contains("<speech from=\"player\">test line</speech>", messages[1].Content);
