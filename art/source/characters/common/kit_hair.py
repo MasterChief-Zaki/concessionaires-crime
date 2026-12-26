@@ -484,19 +484,20 @@ def hair_fall(scalp, P0, D0, F, rng=None, lift=None, n=8, m=8):
     return np.concatenate([A, B], 1), np.concatenate([np.repeat(flat[:, None], n, 1), NB], 1)
 
 
-def combed_shell(mesh, scalp, frac=0.74, gap=0.0035, around=72, up=15, shade=0.85, tile=(0.090, 0.030), where=None):
+def combed_shell(mesh, scalp, frac=0.74, gap=0.0035, around=72, up=15, shade=0.85, tile=(0.090, 0.030), where=None, back=0.0):
     """The body of the hair under the locks: one surface at `frac` of the volume or `gap` metres under its top, whichever
     is higher, its strands running the way the hair
     is combed. It dives into the skin before the hairline, the parting and any bare place, so its rim never shows.
-    where(a, e): keeps it off places that are clipped short."""
+    where(a, e): keeps it off places that are clipped short. back: radians the rim lies further in from the hairline, where
+    the locks are thin enough to show it."""
     S = scalp.style
     az = np.linspace(-math.pi, math.pi, around, endpoint=False)
     t = np.linspace(0, 1, up)[None] ** 1.15
-    low = scalp.line(az)[:, None] + 0.012
+    low = scalp.line(az)[:, None] + 0.012 + back
     el = low + (math.pi / 2 - 0.004 - low) * t
     AZ = np.repeat(az[:, None], up, 1)
     D = hk_dir(AZ, el)
-    sink = hk_step(0.010, 0.15, el - scalp.line(AZ))
+    sink = hk_step(0.010, 0.15, el - scalp.line(AZ) - back)
     tests = [t_ for t_ in (S.get("mask"), where) if t_]
     if tests:
         o = [(0, 0)] + [(0.09 * math.cos(k), 0.09 * math.sin(k)) for k in np.linspace(0, 2 * math.pi, 9)[:-1]]
@@ -1181,7 +1182,7 @@ def grow_beard(info, spec, B, mats):
         if h[0] is None:
             continue
         p = h[0]
-        lipz = abs(p.z - M["lip_part"][2]) < 0.011 and abs(p.x) < abs(M["mouth"][0]) * 1.1
+        lipz = -0.016 < p.z - M["lip_part"][2] < 0.011 and abs(p.x) < abs(M["mouth"][0]) * 1.1
         if lipz or p.z > M["mouth"][2] + 0.012 * abs(a) + 0.004 or p.z < M["gnathion"][2] - 0.016:
             continue
         P.append(p[:])
