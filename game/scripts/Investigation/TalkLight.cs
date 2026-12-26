@@ -11,7 +11,8 @@ namespace Concessionaire.Game.Investigation;
 /// </summary>
 public partial class TalkLight : OmniLight3D
 {
-    private const uint PersonLayer = 1u << 17;
+    // One of the low bits: this renderer drops the high ones from a light's cull mask.
+    private const uint PersonLayer = 1u << 5;
     private const float FullEnergy = 3.2f;
     private const double FadeTime = 0.45;
 
