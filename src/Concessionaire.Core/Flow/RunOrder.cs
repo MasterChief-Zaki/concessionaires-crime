@@ -1,5 +1,4 @@
 using System;
-using Concessionaire.Core.Save;
 
 namespace Concessionaire.Core.Flow;
 
@@ -24,16 +23,13 @@ public enum RunStep
 }
 
 /// <summary>
-/// The order of a run, the same in the Campaign and the Tutorial: the prologue, the door, what to learn, its case, the
-/// investigation. A saved case is continued at the investigation and passes none of the steps before it.
+/// The order of a new game, the same in the Campaign and the Tutorial: the prologue, the door, what to learn, its case,
+/// the investigation. A saved case is continued at the investigation and passes none of the steps before it.
 /// </summary>
 public static class RunOrder
 {
     /// <summary>Where a new game begins.</summary>
     public const RunStep NewGame = RunStep.Prologue;
-
-    /// <summary>Where a saved case is continued.</summary>
-    public const RunStep Continued = RunStep.Investigation;
 
     /// <summary>The step after <paramref name="step"/>, once it is played to its end.</summary>
     public static RunStep Next(RunStep step) => step switch
@@ -46,9 +42,6 @@ public static class RunOrder
         _ => RunStep.Menu,
     };
 
-    /// <summary>Back from <paramref name="step"/>: a case being written is given up for its topic, anything else for the menu.</summary>
-    public static RunStep Back(RunStep step) => step == RunStep.Case ? RunStep.Topic : RunStep.Menu;
-
     /// <summary>Whether <paramref name="step"/> belongs to the prologue, and is passed over when it is skipped.</summary>
     public static bool IsPrologue(RunStep step) => step is RunStep.Prologue or RunStep.Door;
 
@@ -60,11 +53,4 @@ public static class RunOrder
 
     /// <summary>The skip is there for a player who has finished the prologue once, and only while it plays or loads.</summary>
     public static bool OffersSkip(RunStep step, bool finishedOnce) => finishedOnce && IsPrologue(step);
-
-    /// <summary>
-    /// Whether the model must answer before <paramref name="step"/> begins: in the Campaign before the prologue, so
-    /// nobody plays it only to learn that no case can be written, and again before the case. The Tutorial needs none.
-    /// </summary>
-    public static bool ChecksModel(SaveMode mode, RunStep step) =>
-        mode == SaveMode.Campaign && step is (RunStep.Prologue or RunStep.Case);
 }

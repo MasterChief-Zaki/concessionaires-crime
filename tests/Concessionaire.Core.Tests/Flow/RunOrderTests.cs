@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Concessionaire.Core.Flow;
-using Concessionaire.Core.Save;
 using Xunit;
 
 namespace Concessionaire.Core.Tests.Flow;
@@ -19,12 +18,6 @@ public class RunOrderTests
 
         Assert.Equal([RunStep.Prologue, RunStep.Door, RunStep.Topic, RunStep.Case, RunStep.Investigation], steps);
         Assert.Equal(RunOrder.NewGame, RunOrder.Next(RunStep.Menu));
-    }
-
-    [Fact]
-    public void A_continued_case_passes_neither_the_prologue_nor_the_topic()
-    {
-        Assert.Equal(RunStep.Investigation, RunOrder.Continued);
     }
 
     [Theory]
@@ -53,26 +46,5 @@ public class RunOrderTests
     {
         Assert.True(RunOrder.OffersSkip(step, finishedOnce: true));
         Assert.False(RunOrder.OffersSkip(step, finishedOnce: false));
-    }
-
-    [Theory]
-    [InlineData(RunStep.Prologue, RunStep.Menu)]
-    [InlineData(RunStep.Door, RunStep.Menu)]
-    [InlineData(RunStep.Topic, RunStep.Menu)]
-    [InlineData(RunStep.Case, RunStep.Topic)]
-    [InlineData(RunStep.Investigation, RunStep.Menu)]
-    public void Back_gives_up_a_case_for_its_topic_and_everything_else_for_the_menu(RunStep step, RunStep back)
-    {
-        Assert.Equal(back, RunOrder.Back(step));
-    }
-
-    [Fact]
-    public void The_campaign_checks_the_model_before_the_prologue_and_before_the_case()
-    {
-        foreach (var step in Enum.GetValues<RunStep>())
-        {
-            Assert.Equal(step is RunStep.Prologue or RunStep.Case, RunOrder.ChecksModel(SaveMode.Campaign, step));
-            Assert.False(RunOrder.ChecksModel(SaveMode.Tutorial, step));
-        }
     }
 }
