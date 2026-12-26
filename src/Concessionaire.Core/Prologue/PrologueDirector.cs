@@ -129,6 +129,12 @@ public sealed class PrologueDirector
     /// <summary>Locale new lines are committed in. Lines already said keep theirs.</summary>
     public string Locale { get; set; } = "en_GB";
 
+    /// <summary>
+    /// No stray remark in the hall starts before this clock time; one that is due waits for it. Nadia's own lines
+    /// hold the hall off this way, and the remark waits rather than being lost.
+    /// </summary>
+    public double AmbientHeldUntil { get; set; } = double.NegativeInfinity;
+
     public PrologueContent Content => _content;
 
     public int GroupCount => _groups.Count;
@@ -770,6 +776,7 @@ public sealed class PrologueDirector
         public void Update(double now)
         {
             var lines = Director._content.Ambient;
+            _nextStart = Math.Max(_nextStart, Director.AmbientHeldUntil);
             while (lines.Count > 0 && now + Epsilon >= _nextStart)
             {
                 var line = lines[_index++ % lines.Count];

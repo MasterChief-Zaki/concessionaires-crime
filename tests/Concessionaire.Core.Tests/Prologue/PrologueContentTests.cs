@@ -136,6 +136,23 @@ public class PrologueContentTests
     }
 
     [Fact]
+    public void NadiasEveningKnowsTheTablesAndTheLinesItWaitsFor()
+    {
+        var content = PrologueContentParser.Parse(ShippedJson);
+
+        ConversationGroupSpec Table(string id) => content.Groups.Single(g => g.Id == id);
+        Assert.Equal("npc.agent_b.name", content.SpeakerNames[Table(NadiaEvening.SamirsTable).Beats[0].SpeakerId]);
+        Assert.Equal("npc.static_s3.name", content.SpeakerNames[Table(NadiaEvening.NawalsTable).Beats[0].SpeakerId]);
+        Assert.Equal("npc.elegant_lady.name", content.SpeakerNames[Table(NadiaEvening.LadysTable).Beats[0].SpeakerId]);
+        Assert.Contains(Table(NadiaEvening.NawalsTable).Beats, b => b.LineId == NadiaEvening.EarringGoneLine);
+        Assert.Contains(Table("g1").Beats, b => b.LineId == NadiaEvening.PastNineLine);
+
+        // Her captions carry her name in the hall and at the door.
+        Assert.Equal("npc.nadia.name", content.SpeakerNames[NadiaAsides.SpeakerId]);
+        Assert.Equal("npc.nadia.name", PrologueContentParser.Parse(DoorJson).SpeakerNames[NadiaAsides.SpeakerId]);
+    }
+
+    [Fact]
     public void ScriptedSpeakersMaySayBeats()
     {
         var json = Minimal
@@ -185,6 +202,11 @@ public class PrologueContentTests
         }
 
         AssertKeysWritten(["prologue.door.after1"]);
+        AssertKeysWritten(
+        [
+            NadiaEvening.StartLine, NadiaEvening.LadyLine, NadiaEvening.EarringLine, NadiaEvening.NawalLine, NadiaEvening.KeepLine,
+            NadiaEvening.SamirLine, NadiaEvening.TwoGlassesLine, NadiaEvening.OrderLine,
+        ]);
     }
 
     private static string Shipped(string file) =>

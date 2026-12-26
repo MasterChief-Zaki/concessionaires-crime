@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Concessionaire.Core.Prologue;
@@ -13,14 +14,16 @@ namespace Concessionaire.Game.Prologue;
 
 /// <summary>
 /// The end of the prologue, upstairs. Nadia stands at the head of the stair with a silver tray
-/// and two coupes of champagne, one for Metwally and one for his guest. The office door, across
+/// and two tall flutes of champagne, one for Metwally and one for his guest. The office door, across
 /// the west landing, is ajar; standing at it she overhears the two of them (<c>door.json</c>,
 /// on the same overhearing rules and subtitles as the hall: she must hear every line in full).
 /// Their conversation begins when she first reaches the door.
 /// <list type="bullet">
-/// <item>When the conversation is over, the stumble: the user asked for this one short
-/// cut-scene, so for this moment only the camera is taken. Her foot catches, the view dips and
-/// tilts, the tray and the glasses fall, the tray crashes, and the screen cuts to black.</item>
+/// <item>When the conversation is over she speaks up, and then the stumble: the user asked for this one
+/// short cut-scene, so for this moment only the camera is taken. Her foot catches, the view dips and
+/// tilts, the tray falls (<see cref="GlassFall"/>), the glasses break in front of her, and the screen
+/// cuts to black. With reduced motion the view never moves: it goes dark, the glasses are heard to
+/// break, and they are seen lying broken before it goes black.</item>
 /// <item>Over black, Metwally's voice (<c>prologue.door.after1</c>). Then the card of the three
 /// dead, then the card of the sealed house, then the <see cref="CaseWaitCard"/>, which hands
 /// on to the investigation, waits for the case, or offers the way back to the menu.</item>
@@ -51,6 +54,16 @@ public partial class DiscoveryScene : Node3D
     private const float DoorAjarDegrees = 24f;
     private const float ZoneRadius = 0.95f;
 
+    /// <summary>How long she has stood at the door before the first word comes through it, in seconds.</summary>
+    private const double DoorLead = 1.5;
+
+    /// <summary>How long the broken glasses are seen before the screen cuts to black, in seconds.</summary>
+    private const double SeenBroken = 1.05;
+
+    /// <summary>How long the caption of the crash stays, in seconds.</summary>
+    private const double CrashCaptionSeconds = 2.8;
+
+    private readonly Glassware _glassware = new();
     private readonly ManualClock _clock = new();
     private CanvasLayer _hud = null!;
     private Control _hudRoot = null!;
@@ -60,11 +73,14 @@ public partial class DiscoveryScene : Node3D
     private CrashSounds _crash = null!;
     private PrologueContent _content = null!;
     private Phase _phase = Phase.Door;
-    private bool _doorHeard;
+    private bool _setOff;
+    private IReadOnlyList<string> _stillToSay = [];
+    private double? _atDoorSince;
     private RainAmbience? _rain;
     private Camera3D? _cardCamera;
+    private Node3D[] _flutes = [];
     private Node3D? _droppedTray;
-    private Node3D[]? _droppedGlasses;
+    private TrayCrash? _crashSeen;
 
     private enum Phase
     {
@@ -79,9 +95,18 @@ public partial class DiscoveryScene : Node3D
     /// <summary>TEST TOOL (debug builds, <c>--test-drive --stumble-fault</c>): the cut-scene throws after the cut to black.</summary>
     public static bool DebugFaultStumble { get; set; }
 
+    /// <summary>
+    /// What Nadia had not finished saying in the hall when she came up: it is the first thing she says on the landing. The next
+    /// discovery scene takes it.
+    /// </summary>
+    public static IReadOnlyList<string> StillToSay { get; set; } = [];
+
     public PrologueDirector Director { get; private set; } = null!;
 
     public NadiaController Player { get; private set; } = null!;
+
+    /// <summary>What Nadia says herself, on the landing and at the door.</summary>
+    public NadiaAsides Asides { get; private set; } = null!;
 
     /// <summary>Clock time of the door conversation, in seconds.</summary>
     public double Now => _clock.Now;
@@ -101,7 +126,7 @@ public partial class DiscoveryScene : Node3D
     /// <summary>Whether Esc may pause: only at the door, while she has the walk; never in the cut-scene or the cards.</summary>
     private bool CanPause => _phase == Phase.Door && Pause is null && Player.InputEnabled && !SceneFader.Instance.IsBusy;
 
-    /// <summary>Raised when the stumble starts, and when the screen cuts to black.</summary>
+    /// <summary>Raised as the cut-scene goes: she speaks up, stumbles, the first glass breaks, the cut to black, his voice.</summary>
     public event Action<string>? Beat;
 
     public override void _EnterTree() => Current = this;
@@ -141,7 +166,10 @@ public partial class DiscoveryScene : Node3D
 
         SpawnPlayer();
         BuildHud();
-        Director.Listener = _subtitles;
+        Asides = new NadiaAsides(_clock, text, _subtitles) { Locale = Director.Locale };
+        Asides.BrokeOff += _subtitles.BreakOff;
+        (_stillToSay, StillToSay) = (StillToSay, []);
+        Director.Listener = Asides;
         Director.BeatHeard += e =>
         {
             PrologueScene.Remember(_content, e);
@@ -153,14 +181,14 @@ public partial class DiscoveryScene : Node3D
         {
             if (body == Player)
             {
-                _doorHeard = true;
-                Director.PlayerEnteredZone(DoorZone);
+                _atDoorSince = _clock.Now;
             }
         };
         zone.BodyExited += body =>
         {
             if (body == Player)
             {
+                _atDoorSince = null;
                 Director.PlayerExitedZone(DoorZone);
             }
         };
@@ -179,8 +207,7 @@ public partial class DiscoveryScene : Node3D
 
     public override void _Process(double delta)
     {
-        // The two of them are talking when she reaches the door: their conversation starts with her.
-        if (_doorHeard && _phase is Phase.Door or Phase.Stumble)
+        if (_phase is Phase.Door or Phase.Stumble)
         {
             _clock.Advance(delta);
             Director.Update();
@@ -188,12 +215,34 @@ public partial class DiscoveryScene : Node3D
 
         if (_phase == Phase.Door)
         {
+            ListenAtDoor();
             Player.Listening = Director.FocusedGroupId is not null;
             if (CaseWaitCard.HasFailed)
             {
                 ShowCaseFailure();
             }
         }
+    }
+
+    /// <summary>
+    /// The first word comes through the door a moment after she has reached it, and once she has finished what she is
+    /// saying to herself: what was left over from the hall, and the two glasses, as she sets off.
+    /// </summary>
+    private void ListenAtDoor()
+    {
+        if (!_setOff && Player.InputEnabled && !SceneFader.Instance.IsBusy)
+        {
+            _setOff = true;
+            Asides.Think([.. _stillToSay, NadiaEvening.TwoGlassesLine], after: NadiaEvening.StartAfter, staleAfter: 6);
+        }
+
+        if (_atDoorSince is { } since && _clock.Now >= since + DoorLead && !Asides.IsSpeaking)
+        {
+            _atDoorSince = null;
+            Director.PlayerEnteredZone(DoorZone);
+        }
+
+        Asides.Update(Director.FocusedGroupId, Director.FocusedGroupId is { } group && Director.HasUnheard(group));
     }
 
     /// <summary>Esc (or the pad's Start) while she has the walk puts the pause card up.</summary>
@@ -226,50 +275,6 @@ public partial class DiscoveryScene : Node3D
         _hud.AddChild(Pause);
     }
 
-    /// <summary>A glass coupe of champagne, built to sit on the tray: a foot, a stem, a shallow round bowl and the wine in it.</summary>
-    private static Node3D Coupe(string name)
-    {
-        // Clear crystal: almost no body colour, so it reads by its highlights and rim, not as milk glass.
-        var glass = new StandardMaterial3D
-        {
-            AlbedoColor = new Color(0.92f, 0.95f, 0.97f, 0.07f),
-            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-            Roughness = 0.07f,
-            MetallicSpecular = 0.7f,
-            RimEnabled = true,
-            Rim = 0.35f,
-            RimTint = 0.2f,
-            CullMode = BaseMaterial3D.CullModeEnum.Disabled,
-        };
-        var wine = new StandardMaterial3D
-        {
-            AlbedoColor = new Color(0.86f, 0.68f, 0.32f, 0.78f),
-            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-            Roughness = 0.12f,
-        };
-        var coupe = new Node3D { Name = name };
-        void Part(string part, PrimitiveMesh mesh, Vector3 at, Vector3 scale, float flipDegrees = 0)
-        {
-            coupe.AddChild(new MeshInstance3D
-            {
-                Name = part,
-                Mesh = mesh,
-                Position = at,
-                Scale = scale,
-                RotationDegrees = new Vector3(flipDegrees, 0, 0),
-                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            });
-        }
-
-        Part("Foot", new CylinderMesh { TopRadius = 0.007f, BottomRadius = 0.032f, Height = 0.006f, RadialSegments = 28, Material = glass }, new Vector3(0, 0.003f, 0), Vector3.One);
-        Part("Stem", new CylinderMesh { TopRadius = 0.004f, BottomRadius = 0.0045f, Height = 0.084f, RadialSegments = 12, Material = glass }, new Vector3(0, 0.048f, 0), Vector3.One);
-
-        // An open half-sphere, flattened and turned over, is the coupe's shallow saucer.
-        Part("Bowl", new SphereMesh { Radius = 0.05f, Height = 0.1f, IsHemisphere = true, RadialSegments = 32, Rings = 8, Material = glass }, new Vector3(0, 0.113f, 0), new Vector3(1, 0.46f, 1), 180);
-        Part("Wine", new CylinderMesh { TopRadius = 0.041f, BottomRadius = 0.041f, Height = 0.002f, RadialSegments = 28, Material = wine }, new Vector3(0, 0.106f, 0), Vector3.One);
-        return coupe;
-    }
-
     private static Control.LayoutDirectionEnum Direction(bool rtl) =>
         rtl ? Control.LayoutDirectionEnum.Rtl : Control.LayoutDirectionEnum.Ltr;
 
@@ -284,26 +289,8 @@ public partial class DiscoveryScene : Node3D
         var forward = LandingDoor - StartAt;
         Player.Rotation = new Vector3(0, Mathf.Atan2(-forward.X, -forward.Z), 0);
 
-        // Two coupes of champagne in place of the reception's tray, one for the host and one for his guest.
-        var tray = Player.Tray;
-        Node3D contents;
-        if (tray.FindChild("ContentsPlaceholder", recursive: true, owned: false) is Node3D placeholder)
-        {
-            placeholder.Visible = false;
-            contents = placeholder.GetParent<Node3D>();
-        }
-        else
-        {
-            GD.PushWarning($"[discovery] the tray {tray.Name} has no ContentsPlaceholder; the coupes sit on the tray itself.");
-            contents = tray;
-        }
-
-        var host = Coupe("Coupe_host");
-        var guest = Coupe("Coupe_guest");
-        contents.AddChild(host);
-        contents.AddChild(guest);
-        host.Position = new Vector3(-0.075f, 0.012f, 0.02f);
-        guest.Position = new Vector3(0.07f, 0.012f, -0.035f);
+        // Two flutes of champagne in place of the hall's tray, one for the host and one for his guest.
+        _flutes = _glassware.Serve(Player.Tray, ("Flute_guest", new Vector2(0.065f, -0.035f)), ("Flute_host", new Vector2(-0.07f, 0.02f)));
     }
 
     /// <summary>The office door, a dark panelled leaf, standing a hand's breadth open into the office, with a stop across the doorway.</summary>
@@ -413,10 +400,10 @@ public partial class DiscoveryScene : Node3D
         _progress.SetProgress(Director.Progress);
     }
 
-    /// <summary>The door is heard fully near it and fades to the zone's edge; the voice over black is always clear.</summary>
+    /// <summary>The door is heard fully near it and fades to the zone's edge; the voice over black, and her own, are always clear.</summary>
     private float Audibility(string? groupId)
     {
-        if (groupId is null || _phase != Phase.Door)
+        if (groupId is null or NadiaAsides.GroupId || _phase != Phase.Door)
         {
             return 1f;
         }
@@ -434,7 +421,7 @@ public partial class DiscoveryScene : Node3D
     private void OnSettingsChanged(GameSettings settings)
     {
         var locale = SettingsService.Instance.CurrentLocale;
-        Director.Locale = locale.Code;
+        Director.Locale = Asides.Locale = locale.Code;
         _hudRoot.LayoutDirection = Direction(locale.IsRightToLeft);
     }
 
@@ -481,7 +468,7 @@ public partial class DiscoveryScene : Node3D
     /// <summary>False once the scene has been freed or left the tree (the player quit mid-sequence).</summary>
     private bool Alive => IsInstanceValid(this) && IsInsideTree();
 
-    /// <summary>The stumble, the crash, black, his voice, then the cards.</summary>
+    /// <summary>She speaks up, the stumble, the crash, black, his voice, then the cards.</summary>
     private async Task Stumble()
     {
         if (_phase != Phase.Door)
@@ -492,55 +479,26 @@ public partial class DiscoveryScene : Node3D
         _phase = Phase.Stumble;
         Player.InputEnabled = false;
         Player.Listening = false;
-        await Seconds(0.9);
+        await Seconds(0.4);
+        if (!Alive)
+        {
+            return;
+        }
+
+        // Aloud, to the two behind the door.
+        Beat?.Invoke("order");
+        await Seconds(Asides.SayNow(NadiaEvening.OrderLine));
         if (!Alive)
         {
             return;
         }
 
         Beat?.Invoke("stumble");
-
-        // Her foot catches: the view dips and rolls, and the tray goes.
-        var camera = Player.Camera;
-        var dip = CreateTween().SetParallel();
-        dip.TweenProperty(camera, "position", new Vector3(0.03f, -0.34f, -0.06f), 0.5).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
-        dip.TweenProperty(camera, "rotation", new Vector3(Mathf.DegToRad(-26f), Mathf.DegToRad(5f), Mathf.DegToRad(-12f)), 0.5)
-            .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
-        await Seconds(0.1);
-        if (!Alive)
+        if (!await (UiTheme.ReducedMotion ? CrashInTheDark() : CrashInView()))
         {
             return;
         }
 
-        var floor = Player.GlobalPosition.Y + 0.02f;
-        var tray = _droppedTray = Player.DropTray(this);
-        var glasses = _droppedGlasses = tray.FindChildren("Coupe_*", "Node3D", recursive: true, owned: false).OfType<Node3D>().ToArray();
-        var forward = -Player.GlobalBasis.Z;
-        Fall(tray, floor, forward * 0.35f, new Vector3(Mathf.DegToRad(68f), 0.3f, Mathf.DegToRad(24f)), 0.5);
-        for (var i = 0; i < glasses.Length; i++)
-        {
-            var glass = glasses[i];
-            glass.Reparent(this, keepGlobalTransform: true);
-            var side = Player.GlobalBasis.X * (i == 0 ? -0.22f : 0.25f);
-            Fall(glass, floor, (forward * 0.55f) + side, new Vector3(Mathf.DegToRad(i == 0 ? 110f : -95f), 1.2f, Mathf.DegToRad(i == 0 ? 40f : -60f)), 0.46);
-        }
-
-        await Seconds(0.3);
-        if (!Alive)
-        {
-            return;
-        }
-
-        Beat?.Invoke("falling");
-        await Seconds(0.22);
-        if (!Alive)
-        {
-            return;
-        }
-
-        // The crash, and black.
-        _crash.Play();
-        _black.Visible = true;
         Beat?.Invoke("black");
         if (OS.IsDebugBuild() && DebugFaultStumble)
         {
@@ -566,6 +524,177 @@ public partial class DiscoveryScene : Node3D
 
         _phase = Phase.Cards;
         await ShowCardsSafely(staged: true);
+    }
+
+    /// <summary>Her foot catches: the view dips and rolls after the tray, the glasses break where she can see them, and black. False once the scene has gone.</summary>
+    private async Task<bool> CrashInView()
+    {
+        var (at, look) = OverTheGlasses();
+        var camera = Player.Camera;
+        var dip = CreateTween().SetParallel();
+        dip.TweenProperty(camera, "position", at, 0.6).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.InOut);
+        dip.TweenProperty(camera, "rotation", look, 0.65).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+        await Seconds(0.1);
+        if (!Alive)
+        {
+            return false;
+        }
+
+        var crash = LetGo();
+
+        // Her empty hands sink out of the way of what she has dropped. She stands still, so nothing else moves them now.
+        Player.SetPhysicsProcess(false);
+        if (camera.GetChildOrNull<Node3D>(0) is { } arms)
+        {
+            var sink = CreateTween();
+            sink.TweenInterval(0.2);
+            sink.TweenProperty(arms, "position", arms.Position + new Vector3(0, -0.2f, 0.1f), 0.5).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+        }
+
+        var broken = false;
+        crash.GlassBroke += () =>
+        {
+            _crash.Glass();
+            if (!broken)
+            {
+                broken = true;
+                _subtitles.Caption("ui.caption.tray_crash", CrashCaptionSeconds);
+                Beat?.Invoke("falling");
+            }
+        };
+        crash.TrayLanded += _crash.Tray;
+        crash.Play();
+        await Seconds(crash.FirstBreakAfter + SeenBroken);
+        if (!Alive)
+        {
+            return false;
+        }
+
+        _black.Visible = true;
+        return true;
+    }
+
+    /// <summary>The same with reduced motion: dark, the crash heard and captioned, then the glasses lying broken in a still view, and black.</summary>
+    private async Task<bool> CrashInTheDark()
+    {
+        _black.Modulate = Colors.White with { A = 0 };
+        await FadeBlack(toBlack: true, 0.3);
+        if (!Alive)
+        {
+            return false;
+        }
+
+        var (at, look) = OverTheGlasses();
+        var crash = LetGo();
+        crash.ShowSettled();
+        Player.Visible = false;
+        Player.Camera.Position = at;
+        Player.Camera.Rotation = look with { Y = 0, Z = 0 };
+        _crash.Glass();
+        _subtitles.Caption("ui.caption.tray_crash", CrashCaptionSeconds);
+        await Seconds(0.12);
+        if (!Alive)
+        {
+            return false;
+        }
+
+        _crash.Glass();
+        _crash.Tray();
+        await Seconds(0.9);
+        if (!Alive)
+        {
+            return false;
+        }
+
+        await FadeBlack(toBlack: false, 0.4);
+        if (!Alive)
+        {
+            return false;
+        }
+
+        Beat?.Invoke("falling");
+        await Seconds(1.8);
+        if (!Alive)
+        {
+            return false;
+        }
+
+        await FadeBlack(toBlack: true, 0.3);
+        return Alive;
+    }
+
+    /// <summary>Where the glasses can land ahead of her: how far, given the wall or the door in front.</summary>
+    private float RoomAhead()
+    {
+        const float Wanted = 0.84f, Margin = 0.12f;
+        var room = Wanted;
+        foreach (var side in new[] { -0.18f, 0f, 0.18f })
+        {
+            var from = Player.GlobalPosition + (Vector3.Up * 0.3f) + (Player.GlobalBasis.X * side);
+            var query = PhysicsRayQueryParameters3D.Create(from, from - (Player.GlobalBasis.Z * (Wanted + Margin)), 1u, [Player.GetRid()]);
+            var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
+            if (hit.Count > 0)
+            {
+                room = Mathf.Min(room, from.DistanceTo(hit["position"].AsVector3()) - Margin);
+            }
+        }
+
+        return Mathf.Max(room, 0.22f);
+    }
+
+    /// <summary>Her view bent over the spot where the glasses land: the camera's place on her and its turn. She keeps the way she faces.</summary>
+    private (Vector3 At, Vector3 Look) OverTheGlasses()
+    {
+        // Wherever she was looking up or down, which is on her head: the view ends up the same.
+        var head = Player.Camera.GetParent<Node3D>();
+        var at = head.GlobalPosition + (Player.GlobalBasis * new Vector3(0.03f, -0.5f, -0.1f));
+        var down = Mathf.Atan2(at.Y - FloorY, RoomAhead() * 0.86f);
+        return (head.ToLocal(at), new Vector3(-Mathf.Min(down, Mathf.DegToRad(66f)) - head.Rotation.X, Mathf.DegToRad(3f), Mathf.DegToRad(-9f)));
+    }
+
+    private float FloorY => Marker(this, "Door_landing_office", OfficeDoor).Y;
+
+    /// <summary>She lets go: the tray and the flutes leave her hands, and their fall is worked out from there to the floor ahead of her.</summary>
+    private TrayCrash LetGo()
+    {
+        var tray = _droppedTray = Player.DropTray(this);
+        foreach (var flute in _flutes)
+        {
+            flute.Reparent(this, keepGlobalTransform: true);
+        }
+
+        var room = RoomAhead();
+        System.Numerics.Vector3 Floor(float ahead, float aside)
+        {
+            var on = Player.GlobalPosition - (Player.GlobalBasis.Z * ahead) + (Player.GlobalBasis.X * aside);
+            return new(on.X, FloorY + RugAt(on), on.Z);
+        }
+
+        var fall = new GlassFall(
+            [
+                new GlassDrop(TrayCrash.PoseOf(_flutes[0].Transform), Floor(room * 0.86f, -0.17f), -0.25f),
+                new GlassDrop(TrayCrash.PoseOf(_flutes[1].Transform), Floor(room, 0.15f), 0.3f),
+            ],
+            new TrayDrop(TrayCrash.PoseOf(tray.Transform), Floor(room * 0.5f, 0.1f), 0.1f, 0.186f, Player.Rotation.Y + 0.5f),
+            seed: 23);
+        var crash = _crashSeen = new TrayCrash(_glassware, fall, tray, _flutes);
+        AddChild(crash);
+        return crash;
+    }
+
+    /// <summary>How thick the rug at a spot is; 0 on the bare floor.</summary>
+    private float RugAt(Vector3 at)
+    {
+        foreach (var rug in FindChildren("damask_runner*", "MeshInstance3D", recursive: true, owned: false).OfType<MeshInstance3D>())
+        {
+            var bounds = rug.GlobalTransform * rug.GetAabb();
+            if (Mathf.Abs(bounds.Position.Y - FloorY) < 0.1f && bounds.Grow(0.05f).HasPoint(at with { Y = bounds.GetCenter().Y }))
+            {
+                return bounds.End.Y - FloorY;
+            }
+        }
+
+        return 0;
     }
 
     /// <summary>The cards, with a fall-back: if they cannot be shown, the hand-off still comes up.</summary>
@@ -669,9 +798,9 @@ public partial class DiscoveryScene : Node3D
     }
 
     /// <summary>
-    /// After the crash. Metwally has opened the door wide; on the landing the tray lies upturned,
-    /// the coupes on their sides in a pool of champagne, and just inside the threshold a single
-    /// earring catches the office lamp. No one is in the frame. Graded down and pushing in slowly.
+    /// After the crash. Metwally has opened the door wide; on the landing lie the tray and the two
+    /// flutes, broken in a little champagne (<see cref="FallenTray"/>), and just inside the threshold a
+    /// single earring catches the office lamp. No one is in the frame. Graded down and pushing in slowly.
     /// </summary>
     private void StageDiscoveryShot()
     {
@@ -682,38 +811,18 @@ public partial class DiscoveryScene : Node3D
         }
 
         Player.Visible = false;
-        var floorY = door.Y;
         if (_droppedTray is { } tray && IsInstanceValid(tray))
         {
-            // Landed face up and askew, its beaded rim catching what light there is.
-            tray.GlobalPosition = door + new Vector3(0.5f, 0.03f, 0.72f);
-            tray.GlobalRotation = new Vector3(0.1f, 0.5f, -0.07f);
+            tray.Visible = false;
         }
 
-        var lying = new[]
-        {
-            (At: new Vector3(0.16f, 0.05f, 0.06f), Turn: new Vector3(0, 0.6f, Mathf.Pi / 2)),
-            (At: new Vector3(0.5f, 0.05f, 0.3f), Turn: new Vector3(0, -2.2f, -Mathf.Pi / 2)),
-        };
-        for (var i = 0; i < (_droppedGlasses?.Length ?? 0) && i < lying.Length; i++)
-        {
-            var glass = _droppedGlasses![i];
-            if (IsInstanceValid(glass))
-            {
-                glass.GlobalPosition = door + lying[i].At;
-                glass.GlobalRotation = lying[i].Turn;
-                if (glass.GetNodeOrNull<Node3D>("Wine") is { } wine)
-                {
-                    // Spilt.
-                    wine.Visible = false;
-                }
-            }
-        }
-
-        AddChild(Spill(new Vector3(door.X + 0.08f, floorY + 0.004f, door.Z + 0.1f)));
+        _crashSeen?.QueueFree();
+        var fallen = new FallenTray { Name = "FallenTray" };
+        AddChild(fallen);
+        fallen.GlobalPosition = door;
 
         // The earring she had pocketed: it fell from her apron in the doorway.
-        var earringAt = door + new Vector3(-0.12f, 0.006f, -0.18f);
+        var earringAt = door + FallenTray.Earring + new Vector3(0, 0.006f, 0);
         if (GD.Load<PackedScene>(EarringScene)?.Instantiate<Node3D>() is { } earring)
         {
             earring.Name = "Earring";
@@ -749,10 +858,11 @@ public partial class DiscoveryScene : Node3D
         glint.GlobalPosition = earringAt + new Vector3(-0.15f, 0.7f, -0.25f);
         glint.LookAt(earringAt, Vector3.Up);
 
-        // Low along the floor, past the tray and the glasses, to the threshold and the earring.
-        var from = earringAt + new Vector3(0.34f, 0.26f, 0.82f);
-        var look = earringAt + new Vector3(-0.12f, 0.04f, 0f);
-        HoldShot("DiscoveryCamera", from, look, 28f, new GradeSettings(0.95f, 1.12f, 0.62f), push: 0.18f);
+        // Down over the broken flutes and the tray to the threshold and the earring, which keep clear of the words: to
+        // their right, and to their left in Arabic.
+        var from = door + new Vector3(0.9f, 0.62f, 1.35f);
+        var look = door + (SettingsService.Instance.CurrentLocale.IsRightToLeft ? new Vector3(0.35f, 0f, -0.39f) : new Vector3(-0.42f, 0f, 0.05f));
+        HoldShot("DiscoveryCamera", from, look, 32f, new GradeSettings(0.95f, 1.12f, 0.62f), push: 0.12f);
     }
 
     /// <summary>
@@ -795,41 +905,6 @@ public partial class DiscoveryScene : Node3D
         environment.AdjustmentContrast = grade.Contrast;
         environment.AdjustmentSaturation = grade.Saturation;
         return environment;
-    }
-
-    /// <summary>Spilt champagne: a thin, glossy, irregular pool, built from a few overlapping discs.</summary>
-    private static Node3D Spill(Vector3 at)
-    {
-        // Wet, not mirrored: a faint champagne tint with a soft sheen (a hard mirror reads as a hole).
-        var wet = new StandardMaterial3D
-        {
-            AlbedoColor = new Color(0.8f, 0.64f, 0.32f, 0.38f),
-            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-            Roughness = 0.12f,
-            MetallicSpecular = 0.45f,
-        };
-        var pool = new Node3D { Name = "Spill", Position = at };
-        foreach (var (x, z, sx, sz) in new[] { (0f, 0f, 0.18f, 0.11f), (0.13f, 0.06f, 0.1f, 0.07f), (-0.12f, -0.04f, 0.08f, 0.06f), (0.05f, 0.12f, 0.06f, 0.04f) })
-        {
-            pool.AddChild(new MeshInstance3D
-            {
-                Mesh = new CylinderMesh { TopRadius = 1f, BottomRadius = 1f, Height = 0.002f, RadialSegments = 32, Material = wet },
-                Position = new Vector3(x, 0, z),
-                Scale = new Vector3(sx, 1, sz),
-                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            });
-        }
-
-        return pool;
-    }
-
-    /// <summary>Drops a node to the floor with a little gravity, drifting and tumbling as it goes.</summary>
-    private void Fall(Node3D node, float floor, Vector3 drift, Vector3 tumble, double seconds)
-    {
-        var to = new Vector3(node.GlobalPosition.X + drift.X, floor, node.GlobalPosition.Z + drift.Z);
-        var tween = CreateTween().SetParallel();
-        tween.TweenProperty(node, "global_position", to, seconds).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
-        tween.TweenProperty(node, "rotation", node.Rotation + tumble, seconds).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.In);
     }
 
     private void ShowHandoff()
