@@ -85,32 +85,40 @@ public partial class RoomSoundscape : Node
         }
 
         _clock = null;
-        if (Room.ClockDb is { } level && _scene is not null && ClockPlace(id) is { } place)
+        if (Room.ClockDb is not { } level || _scene is null)
         {
-            _clock = new AudioStreamPlayer3D
-            {
-                Name = "Clock",
-                Stream = Wav.From(Synth.ClockTick(), loop: true),
-                Bus = AudioMix.AmbienceBus,
-                VolumeDb = level,
-                AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.InverseDistance,
-                UnitSize = 3f,
-                MaxDb = 0f,
-                PanningStrength = 0.9f,
-            };
-            _scene.AddChild(_clock);
-            _clock.GlobalPosition = place;
-            _clock.Play();
+            return;
         }
+
+        if (ClockPlace(id) is not { } place)
+        {
+            GD.PushWarning($"[sound] no place for the clock in {id}: it stays silent.");
+            return;
+        }
+
+        _clock = new AudioStreamPlayer3D
+        {
+            Name = "Clock",
+            Stream = Wav.From(Synth.ClockTick(), loop: true),
+            Bus = AudioMix.AmbienceBus,
+            VolumeDb = level,
+            AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.InverseDistance,
+            UnitSize = 3f,
+            MaxDb = 0f,
+            PanningStrength = 0.9f,
+        };
+        _scene.AddChild(_clock);
+        _clock.GlobalPosition = place;
+        _clock.Play();
     }
 
-    /// <summary>Over the library's chimneypiece, between its two sconces; in the office, on the filing cabinets.</summary>
+    /// <summary>Over the library's chimneypiece, between its two lamps; in the office, on the filing cabinets.</summary>
     private Vector3? ClockPlace(string id)
     {
         Vector3? At(string name) => _scene?.FindChild(name, recursive: true, owned: false) is Node3D node ? node.GlobalPosition : null;
         return id switch
         {
-            RoomSounds.Library when At("Sconce_fire_l") is { } left && At("Sconce_fire_r") is { } right => (left + right) / 2,
+            RoomSounds.Library when At("Hearth_l") is { } left && At("Hearth_r") is { } right => (left + right) / 2,
             RoomSounds.Office => At("Placeholder_office_filing_labels"),
             _ => null,
         };
