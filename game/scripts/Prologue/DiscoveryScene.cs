@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Concessionaire.Core.Prologue;
@@ -63,7 +64,6 @@ public partial class DiscoveryScene : Node3D
     private const double CrashCaptionSeconds = 2.8;
 
     private readonly Glassware _glassware = new();
-
     private readonly ManualClock _clock = new();
     private CanvasLayer _hud = null!;
     private Control _hudRoot = null!;
@@ -74,6 +74,7 @@ public partial class DiscoveryScene : Node3D
     private PrologueContent _content = null!;
     private Phase _phase = Phase.Door;
     private bool _setOff;
+    private IReadOnlyList<string> _stillToSay = [];
     private double? _atDoorSince;
     private RainAmbience? _rain;
     private Camera3D? _cardCamera;
@@ -93,6 +94,12 @@ public partial class DiscoveryScene : Node3D
 
     /// <summary>TEST TOOL (debug builds, <c>--test-drive --stumble-fault</c>): the cut-scene throws after the cut to black.</summary>
     public static bool DebugFaultStumble { get; set; }
+
+    /// <summary>
+    /// What Nadia had not finished saying in the hall when she came up: it is the first thing she says on the landing. The next
+    /// discovery scene takes it.
+    /// </summary>
+    public static IReadOnlyList<string> StillToSay { get; set; } = [];
 
     public PrologueDirector Director { get; private set; } = null!;
 
@@ -161,6 +168,7 @@ public partial class DiscoveryScene : Node3D
         BuildHud();
         Asides = new NadiaAsides(_clock, text, _subtitles) { Locale = Director.Locale };
         Asides.BrokeOff += _subtitles.BreakOff;
+        (_stillToSay, StillToSay) = (StillToSay, []);
         Director.Listener = Asides;
         Director.BeatHeard += e =>
         {
@@ -218,14 +226,14 @@ public partial class DiscoveryScene : Node3D
 
     /// <summary>
     /// The first word comes through the door a moment after she has reached it, and once she has finished what she is
-    /// saying to herself. That is about the two glasses, as she sets off.
+    /// saying to herself: what was left over from the hall, and the two glasses, as she sets off.
     /// </summary>
     private void ListenAtDoor()
     {
         if (!_setOff && Player.InputEnabled && !SceneFader.Instance.IsBusy)
         {
             _setOff = true;
-            Asides.Think([NadiaEvening.TwoGlassesLine], after: NadiaEvening.StartAfter, staleAfter: 6);
+            Asides.Think([.. _stillToSay, NadiaEvening.TwoGlassesLine], after: NadiaEvening.StartAfter, staleAfter: 6);
         }
 
         if (_atDoorSince is { } since && _clock.Now >= since + DoorLead && !Asides.IsSpeaking)

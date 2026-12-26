@@ -148,19 +148,80 @@ public class NadiaAsidesTests
     }
 
     [Fact]
-    public void A_thought_with_a_second_try_is_taken_up_once_more_from_its_start()
+    public void A_thought_she_insists_on_goes_on_from_the_line_she_was_broken_off_in_until_it_is_said()
     {
-        _nadia.Think(["n1", "n2"], tries: 2);
-        for (var tried = 0; tried < 3; tried++)
+        _nadia.Think(["n1", "n2"], insists: true);
+        for (var broken = 0; broken < 4; broken++)
         {
-            Run(tried == 1 ? 4.5 : 1);
+            Run(broken == 2 ? 1 + PrologueDirector.MinLineSeconds + 1.4 : 1.5);
             (_focus, _unheard) = ("g1", true);
             Run(5);
             (_focus, _unheard) = (null, false);
         }
 
         Run(20);
-        Assert.Equal(["n1", "n1", "n2"], Hers.Select(l => l.LineId));
+        Assert.Equal(["n1", "n1", "n1", "n2", "n2", "n2"], Hers.Select(l => l.LineId));
+        Assert.Empty(_nadia.StillToSay);
+    }
+
+    [Fact]
+    public void A_line_broken_off_at_its_last_word_is_not_said_again()
+    {
+        _nadia.Think(["n1", "n2"], insists: true);
+        Run(0.1);
+        Run(((Hers[0].EndsAt - Hers[0].StartedAt) * PrologueDirector.HeardFraction) + 0.1);
+        (_focus, _unheard) = ("g1", true);
+        Run(1);
+        (_focus, _unheard) = (null, false);
+        Run(20);
+
+        Assert.Equal(["n1", "n2"], Hers.Select(l => l.LineId));
+    }
+
+    [Fact]
+    public void Broken_off_she_waits_for_a_longer_quiet_while_there_is_more_to_overhear_and_lets_other_thoughts_pass()
+    {
+        void On(double seconds)
+        {
+            for (var i = 0; i < seconds * 20; i++)
+            {
+                _clock.Advance(0.05);
+                _nadia.Update(_focus, _unheard, othersHave: true);
+            }
+        }
+
+        _nadia.Think(["n1"], insists: true);
+        On(0.5);
+        (_focus, _unheard) = ("g1", true);
+        On(5);
+        (_focus, _unheard) = (null, false);
+        _nadia.Think(["n2"]);
+        On(NadiaAsides.QuietSeconds + 0.2);
+        Assert.Equal(["n1", "n2"], Hers.Select(l => l.LineId));
+
+        (_focus, _unheard) = ("g1", true);
+        On(1);
+        (_focus, _unheard) = (null, false);
+        On(NadiaAsides.QuietSeconds + NadiaAsides.AgainSeconds - 0.3);
+        Assert.Equal(2, Hers.Length);
+        On(0.6);
+        Assert.Equal(["n1", "n2", "n1"], Hers.Select(l => l.LineId));
+    }
+
+    [Fact]
+    public void What_she_insists_on_and_has_not_said_can_be_taken_elsewhere()
+    {
+        Assert.Empty(_nadia.StillToSay);
+        _nadia.Think(["n1", "n2"], insists: true);
+        _nadia.Think(["other"]);
+        Assert.Equal(["n1", "n2"], _nadia.StillToSay);
+
+        Run(0.5);
+        Assert.Equal(["n1", "n2"], _nadia.StillToSay);
+        Run(Hers[0].EndsAt - _clock.Now + 0.2);
+        Assert.Equal(["n2"], _nadia.StillToSay);
+        Run(20);
+        Assert.Empty(_nadia.StillToSay);
     }
 
     [Fact]

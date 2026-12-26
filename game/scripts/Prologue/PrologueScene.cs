@@ -744,6 +744,7 @@ public partial class PrologueScene : Node3D
         _subtitles.Visible = false;
         _prompt.Visible = false;
         _progress.Visible = false;
+        DiscoveryScene.StillToSay = Evening.LeaveHall();
         Finished?.Invoke();
         _changePending = true;
         ChangeToDiscovery();

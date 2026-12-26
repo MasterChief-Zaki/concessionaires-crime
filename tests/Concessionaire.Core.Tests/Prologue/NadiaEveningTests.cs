@@ -228,6 +228,64 @@ public class NadiaEveningTests
         NobodyTalksOverAnybody();
     }
 
+    [Theory]
+    [InlineData(1.5)]
+    [InlineData(2.5)]
+    [InlineData(4)]
+    public void Hurrying_from_Nawals_table_to_the_others_the_player_still_learns_that_she_has_the_earring(double walk)
+    {
+        var brokenOff = new List<(OverheardLine Line, double At)>();
+        _evening.Asides.BrokeOff += line => brokenOff.Add((line, _clock.Now));
+        Run(5);
+        HearOut(NadiaEvening.NawalsTable, longer: 0);
+        _evening.LoseSight();
+        foreach (var table in new[] { NadiaEvening.LadysTable, NadiaEvening.SamirsTable, "g1" })
+        {
+            GoTo(null);
+            Run(walk);
+            HearOut(table, longer: 0);
+        }
+
+        GoTo(null);
+        Run(15);
+        Assert.Equal([NadiaEvening.NawalLine, NadiaEvening.KeepLine], Hers.Where(l => l is NadiaEvening.NawalLine or NadiaEvening.KeepLine).Distinct());
+        foreach (var last in new[] { NadiaEvening.NawalLine, NadiaEvening.KeepLine }.Select(id => _ears.Lines.Last(l => l.LineId == id)))
+        {
+            var understood = last.StartedAt + (PrologueDirector.HeardFraction * (last.EndsAt - last.StartedAt));
+            Assert.DoesNotContain(brokenOff, b => b.Line == last && b.At < understood);
+        }
+
+        // Not the same words over again at every table.
+        Assert.InRange(Hers.Count(l => l == NadiaEvening.NawalLine), 1, 2);
+        Assert.InRange(Hers.Count(l => l == NadiaEvening.KeepLine), 1, 2);
+
+        Assert.Empty(_evening.LeaveHall());
+    }
+
+    [Theory]
+    [InlineData(0.5, new[] { NadiaEvening.NawalLine, NadiaEvening.KeepLine })]
+    [InlineData(5, new[] { NadiaEvening.KeepLine })]
+    [InlineData(15, new string[0])]
+    public void Up_the_stair_before_she_has_done_the_rest_is_left_to_say(double seconds, string[] left)
+    {
+        // The player never picked it up and is still looking at it as they go.
+        Run(5);
+        HearOut(NadiaEvening.LadysTable, longer: 0);
+        HearOut(NadiaEvening.SamirsTable, longer: 0);
+        HearOut("g1", longer: 0);
+        Assert.Empty(_evening.Asides.StillToSay);
+        HearOut(NadiaEvening.NawalsTable, longer: 0);
+        GoTo(null);
+        if (seconds > 1)
+        {
+            _evening.LoseSight();
+        }
+
+        Run(seconds);
+        Assert.Equal(left, _evening.LeaveHall());
+        Assert.False(_evening.EarringOnFloor);
+    }
+
     [Fact]
     public void The_rain_waits_for_her_and_she_waits_for_the_rain()
     {

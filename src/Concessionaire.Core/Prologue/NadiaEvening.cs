@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Concessionaire.Core.Prologue;
 
@@ -90,7 +91,7 @@ public sealed class NadiaEvening
             Asides.Think([StartLine], after: StartAfter, staleAfter: Stale);
         }
 
-        Asides.Update(_director.FocusedGroupId, _director.FocusedGroupId is { } group && _director.HasUnheard(group));
+        Asides.Update(_director.FocusedGroupId, _director.FocusedGroupId is { } group && _director.HasUnheard(group), !_director.IsAllComplete);
         _director.AmbientHeldUntil = Asides.HoldsUntil;
     }
 
@@ -114,6 +115,16 @@ public sealed class NadiaEvening
         {
             LeaveFloor(byPlayer: false);
         }
+    }
+
+    /// <summary>
+    /// She goes up the stair, and nobody in the hall sees her again. Returns what she has not had the time to say about the
+    /// earring: a player who hurries up from Nawal's table is upstairs before she has done. She says it there.
+    /// </summary>
+    public IReadOnlyList<string> LeaveHall()
+    {
+        LoseSight();
+        return Asides.StillToSay;
     }
 
     private void LeaveFloor(bool byPlayer)
@@ -142,13 +153,13 @@ public sealed class NadiaEvening
         }
     }
 
-    /// <summary>Once Nawal has said whose it is and it is in her pocket; twice tried, for a player who left it learns it here.</summary>
+    /// <summary>Once Nawal has said whose it is and it is in her pocket. She insists, for a player who left it learns it here.</summary>
     private void SayWhoseItIs()
     {
         if (_nawalHeard && !EarringOnFloor && !_saidWhose)
         {
             _saidWhose = true;
-            Asides.Think([NawalLine, KeepLine], tries: 2);
+            Asides.Think([NawalLine, KeepLine], insists: true);
         }
     }
 }

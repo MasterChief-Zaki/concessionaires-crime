@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Concessionaire.Core.Prologue;
 
@@ -9,8 +10,8 @@ namespace Concessionaire.Core.Prologue;
 /// <para>
 /// She speaks only into quiet. She waits until nothing overheard is being said, the table in earshot has nothing left
 /// to tell and <see cref="QuietSeconds"/> have passed since, and at least <see cref="RestSeconds"/> since her own last
-/// thought. If a table starts on her she breaks off, and the thought is dropped, unless it was given a second try.
-/// She never holds the player up: nothing waits for her but the hall's stray remarks.
+/// thought. If a table starts on her she breaks off, and the thought is dropped, unless she insists on it: then she goes
+/// on with it when it is quiet for longer, or when nobody is left to break in. She never holds the player up: nothing waits for her but the hall's stray remarks.
 /// </para>
 /// <para>
 /// She sits between the prologue and the player's ears: whatever is overheard passes through to them, so she knows when
@@ -30,6 +31,9 @@ public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearL
 
     /// <summary>The least time between one thought of hers and the next.</summary>
     public const double RestSeconds = 4.0;
+
+    /// <summary>How much longer it has been quiet before she takes up what she was broken off in, while there is more to overhear.</summary>
+    public const double AgainSeconds = 5.0;
 
     /// <summary>The breath between two lines of one thought.</summary>
     public const double BreathSeconds = 0.4;
@@ -61,14 +65,20 @@ public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearL
     public double HoldsUntil => _saying is { } line && IsSpeaking ? line.EndsAt + BreathSeconds + 0.1 : double.NegativeInfinity;
 
     /// <summary>
+    /// What she insists on and has not said yet, in order: whoever takes her out of here has it still to be said.
+    /// </summary>
+    public IReadOnlyList<string> StillToSay =>
+        [.. _thought is { Insists: true } thought ? Rest(thought) : [], .. _waiting.Where(t => t.Insists).SelectMany(t => t.Lines)];
+
+    /// <summary>
     /// A thought for the next quiet moment.
     /// </summary>
     /// <param name="lines">Its lines, said one after the other.</param>
     /// <param name="after">The soonest she says it, in seconds from now.</param>
     /// <param name="staleAfter">When it is no longer worth saying, in seconds from now; null if it always is.</param>
-    /// <param name="tries">How often she may begin it: 2 lets her take it up again once if she is broken off.</param>
+    /// <param name="insists">Whether she goes on with it later if she is broken off, from the line she was in, however often that is.</param>
     /// <param name="atOnce">About what she is doing this moment: it goes before her other thoughts, without the rest between two of them.</param>
-    public void Think(IReadOnlyList<string> lines, double after = 0, double? staleAfter = null, int tries = 1, bool atOnce = false)
+    public void Think(IReadOnlyList<string> lines, double after = 0, double? staleAfter = null, bool insists = false, bool atOnce = false)
     {
         ArgumentNullException.ThrowIfNull(lines);
         if (lines.Count == 0)
@@ -76,7 +86,7 @@ public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearL
             throw new ArgumentException("A thought has at least one line.", nameof(lines));
         }
 
-        var thought = new Thought(lines, clock.Now + after, clock.Now + staleAfter, tries, atOnce);
+        var thought = new Thought(lines, clock.Now + after, clock.Now + staleAfter, insists, atOnce);
         if (atOnce)
         {
             _waiting.AddFirst(thought);
@@ -93,7 +103,7 @@ public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearL
     public double SayNow(string line)
     {
         _waiting.Clear();
-        _thought = new Thought([line], clock.Now, null, 1, AtOnce: true);
+        _thought = new Thought([line], clock.Now, null, Insists: false, AtOnce: true);
         _line = 0;
         return Say(line);
     }
@@ -111,7 +121,8 @@ public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearL
     /// </summary>
     /// <param name="focusedGroupId">The table in earshot, if any.</param>
     /// <param name="hasUnheard">Whether that table still has something to tell her.</param>
-    public void Update(string? focusedGroupId, bool hasUnheard)
+    /// <param name="othersHave">Whether any table has: a player on the way to it would only break her off again.</param>
+    public void Update(string? focusedGroupId, bool hasUnheard, bool othersHave = false)
     {
         var now = clock.Now;
 
@@ -123,9 +134,9 @@ public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearL
             BreakOff();
         }
 
-        if (_thought is { } thought)
+        if (_thought is { } saying)
         {
-            Continue(thought, now);
+            Continue(saying, now);
         }
 
         if (_thought is not null || now < _quietFrom)
@@ -133,24 +144,28 @@ public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearL
             return;
         }
 
-        while (_waiting.First is { } next)
+        for (var (at, next) = (_waiting.First, _waiting.First?.Next); at is not null; (at, next) = (next, next?.Next))
         {
-            if (next.Value.StaleAt is { } stale && now > stale)
+            var thought = at.Value;
+            if (thought.StaleAt is { } stale && now > stale)
             {
-                _waiting.RemoveFirst();
+                _waiting.Remove(at);
                 continue;
             }
 
-            if (now < next.Value.From || (now < _restedFrom && !next.Value.AtOnce))
+            if (thought.AtOnce && now < thought.From)
             {
                 return;
             }
 
-            _waiting.RemoveFirst();
-            _thought = next.Value with { Tries = next.Value.Tries - 1 };
-            _line = 0;
-            Say(_thought.Lines[0]);
-            return;
+            if (now >= thought.From && (thought.AtOnce || now >= _restedFrom) && !(thought.WasBrokenOff && othersHave && now < _quietFrom + AgainSeconds))
+            {
+                _waiting.Remove(at);
+                _thought = thought;
+                _line = 0;
+                Say(thought.Lines[0]);
+                return;
+            }
         }
     }
 
@@ -175,7 +190,14 @@ public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearL
         }
     }
 
-    /// <summary>Someone starts talking: she falls silent, and keeps the thought for later only if it may be tried again.</summary>
+    /// <summary>
+    /// What is left of the thought she is saying: the line she is in, unless that was said well enough to be understood
+    /// (as with any line overheard), and those after it.
+    /// </summary>
+    private string[] Rest(Thought thought) =>
+        [.. thought.Lines.Skip(_saying is { } line && clock.Now < line.StartedAt + (PrologueDirector.HeardFraction * (line.EndsAt - line.StartedAt)) ? _line : _line + 1)];
+
+    /// <summary>Someone starts talking: she falls silent, and keeps the rest of the thought for later if she insists on it.</summary>
     private void BreakOff()
     {
         if (_thought is not { } thought)
@@ -185,9 +207,9 @@ public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearL
 
         _thought = null;
         _restedFrom = clock.Now;
-        if (thought.Tries > 0)
+        if (thought.Insists && Rest(thought) is { Length: > 0 } rest)
         {
-            _waiting.AddFirst(thought);
+            _waiting.AddFirst(thought with { Lines = rest, WasBrokenOff = true });
         }
 
         if (_saying is { } line && clock.Now < line.EndsAt)
@@ -206,6 +228,9 @@ public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearL
         return seconds;
     }
 
-    /// <summary>Lines said together: the soonest they are said, when they go stale, and how many more times she may begin them, and whether they need no rest before them.</summary>
-    private sealed record Thought(IReadOnlyList<string> Lines, double From, double? StaleAt, int Tries, bool AtOnce);
+    /// <summary>Lines said together: the soonest they are said, when they go stale, whether she insists on them, and whether they need no rest before them.</summary>
+    private sealed record Thought(IReadOnlyList<string> Lines, double From, double? StaleAt, bool Insists, bool AtOnce)
+    {
+        public bool WasBrokenOff { get; init; }
+    }
 }
