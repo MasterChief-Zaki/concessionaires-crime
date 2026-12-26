@@ -6,7 +6,7 @@ and a tile of dense clipped hedge.
 Real leaves (ambientCG scans, CC0, in art/source/exterior/textures/) are laid out as small 3D twigs,
 bent, folded and overlapping, and rendered from above: once as plain colour with the shade leaves
 throw on each other, once as normals. make_grounds_textures.py turns the raw renders in
-art/source/exterior/textures/gen/ into the game's textures. ATLAS below says where each spray is;
+art/source/exterior/textures/gen/ (not kept in git: half a minute makes them again) into the game's textures. ATLAS below says where each spray is;
 build_villa_grounds.py reads it for its UVs.
 """
 
