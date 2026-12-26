@@ -25,7 +25,10 @@ namespace Concessionaire.Game.Prologue;
 public sealed partial class OpeningFilm : Node
 {
     /// <summary>A frame counts for at most this much of the film, so a slow one never jumps over a picture.</summary>
-    private const double LongestStep = 0.1;
+    public const double LongestStep = 0.1;
+
+    /// <summary>A click this soon after the window has come back only brought it back, in milliseconds.</summary>
+    private const ulong ClickReturns = 300;
 
     /// <summary>Leaving it dips to black for this long; then she has the walk, and the black lifts.</summary>
     private const double DipSeconds = 0.25;
@@ -56,6 +59,7 @@ public sealed partial class OpeningFilm : Node
     private int _ahead;
     private bool _partyRaised;
     private int _cue;
+    private ulong _returned;
 
     public OpeningFilm(NadiaController nadia, RainAmbience rain, HallMurmur murmur)
     {
@@ -155,10 +159,19 @@ public sealed partial class OpeningFilm : Node
         }
     }
 
+    public override void _Notification(int what)
+    {
+        if (what == NotificationApplicationFocusIn || what == NotificationWMWindowFocusIn)
+        {
+            _returned = Time.GetTicksMsec();
+        }
+    }
+
     /// <summary>Esc, Enter, Space, the interact key, a click, or any main button of a pad leaves the film at once.</summary>
     public override void _Input(InputEvent @event)
     {
-        if (_stage is Stage.Playing && IsSkip(@event))
+        var onlyReturns = @event is InputEventMouseButton && _returned > 0 && Time.GetTicksMsec() - _returned < ClickReturns;
+        if (_stage is Stage.Playing && !onlyReturns && IsSkip(@event))
         {
             GetViewport().SetInputAsHandled();
             Skip();

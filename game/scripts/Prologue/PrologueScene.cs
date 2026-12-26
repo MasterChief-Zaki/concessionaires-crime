@@ -304,7 +304,8 @@ public partial class PrologueScene : Node3D
             return;
         }
 
-        _filmFor += SceneFader.Instance.IsBusy ? 0 : delta;
+        // Counted as the film counts, so a slow machine is not taken for a film that is stuck.
+        _filmFor += SceneFader.Instance.IsBusy ? 0 : Math.Min(delta, OpeningFilm.LongestStep);
         if (_filmFor > film.Cut.Length + FilmGrace)
         {
             GD.PushError($"[prologue] the opening film has not ended after {_filmFor:0.0} s; it is stopped.");
