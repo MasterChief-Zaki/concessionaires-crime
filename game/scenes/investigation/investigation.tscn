@@ -26,7 +26,7 @@ script = ExtResource("1_scene")
 transform = Transform3D(1.0000, 0.0000, -0.0000, -0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0500, -1.2000)
 
 [node name="marker_slot1" type="Marker3D" parent="Markers/Slots"]
-transform = Transform3D(-0.9439, 0.0000, -0.3304, 0.0000, 1.0000, -0.0000, 0.3304, -0.0000, -0.9439, 1.9500, 1.1500, -4.8400)
+transform = Transform3D(-0.9439, 0.0000, -0.3304, 0.0000, 1.0000, -0.0000, 0.3304, -0.0000, -0.9439, 1.9500, 1.1500, -4.9900)
 
 [node name="marker_slot6" type="Marker3D" parent="Markers/Slots"]
 transform = Transform3D(0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, 6.2400, 1.4500, -7.9700)
@@ -38,7 +38,7 @@ transform = Transform3D(-0.7372, 0.0000, -0.6757, 0.0000, 1.0000, -0.0000, 0.675
 transform = Transform3D(-0.9578, 0.0000, 0.2873, 0.0000, 1.0000, -0.0000, -0.2873, 0.0000, -0.9578, -12.0000, 1.2000, -4.8500)
 
 [node name="marker_slot3" type="Marker3D" parent="Markers/Slots"]
-transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, -11.7500, 6.6500, -10.8500)
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, -11.6000, 6.6500, -10.8500)
 
 [node name="marker_slot4" type="Marker3D" parent="Markers/Slots"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, -0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -8.2000, 6.6000, -6.0500)
@@ -159,7 +159,7 @@ transform = Transform3D(0.7071, 0.0000, -0.7071, 0.0000, 1.0000, 0.0000, 0.7071,
 metadata/stand_x = -1.75
 metadata/stand_y = 5.4
 metadata/stand_z = 3.85
-metadata/close_up_fill = 2.0
+metadata/close_up_fill = 4.0
 
 [node name="PuzzleRest_games_board" type="Marker3D" parent="Markers/Slots"]
 transform = Transform3D(-0.2079, 0.0000, 0.9781, 0.0000, 1.0000, 0.0000, -0.9781, 0.0000, -0.2079, 2.7200, 6.2700, 2.7200)
