@@ -1,0 +1,426 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://art/rooms/winter_garden/winter_garden.glb" id="model"]
+
+[ext_resource type="Script" path="res://levels/villa/scripts/VillaRoom.cs" id="room"]
+
+[ext_resource type="PackedScene" path="res://art/props/banker_lamp/banker_lamp.glb" id="prop_banker_lamp"]
+
+[ext_resource type="PackedScene" path="res://art/props/pantry_jar_white/pantry_jar_white.glb" id="prop_pantry_jar_white"]
+
+[ext_resource type="PackedScene" path="res://art/props/pantry_jar_stoneware/pantry_jar_stoneware.glb" id="prop_pantry_jar_stoneware"]
+
+[ext_resource type="PackedScene" path="res://art/props/rubber_plant/rubber_plant.glb" id="prop_rubber_plant"]
+
+[ext_resource type="PackedScene" path="res://art/props/marble_side_table/marble_side_table.tscn" id="prop_marble_side_table"]
+
+[ext_resource type="Texture2D" path="res://art/rooms/textures/decal_scuff.png" id="tex_0"]
+
+[ext_resource type="Texture2D" path="res://art/rooms/textures/decal_grime.png" id="tex_1"]
+
+[node name="WinterGarden" type="Node3D"]
+script = ExtResource("room")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Pendant" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -15.6500, 2.4740, -12.9940)
+light_color = Color(1.000, 0.791, 0.536, 1)
+light_energy = 3.700
+light_size = 0.116
+light_volumetric_fog_energy = 0.60
+light_specular = 0.90
+light_bake_mode = 1
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.2
+shadow_blur = 1.6
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_shadow = 10.0
+distance_fade_length = 6.0
+light_cull_mask = 16384
+spot_range = 4.600
+spot_angle = 72.00
+spot_attenuation = 1.20
+
+[node name="Bounce" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -15.6500, 2.7730, -12.9940)
+light_color = Color(1.000, 0.805, 0.599, 1)
+light_energy = 3.400
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.90
+light_bake_mode = 1
+shadow_enabled = false
+light_cull_mask = 16384
+omni_range = 5.700
+omni_attenuation = 1.20
+
+[node name="Reading" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -14.5800, 1.3610, -12.4600)
+light_color = Color(1.000, 0.765, 0.431, 1)
+light_energy = 1.350
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.90
+light_bake_mode = 1
+shadow_enabled = false
+light_cull_mask = 16384
+omni_range = 3.220
+omni_attenuation = 1.20
+
+[node name="Arch" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -15.6500, 1.9730, -15.8830)
+light_color = Color(0.460, 0.702, 1.000, 1)
+light_energy = 2.220
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.08
+light_bake_mode = 1
+shadow_enabled = false
+light_cull_mask = 16384
+omni_range = 3.370
+omni_attenuation = 1.20
+
+[node name="Sill" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -17.3810, 1.7020, -11.6180)
+light_color = Color(0.480, 0.683, 1.000, 1)
+light_energy = 1.480
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.08
+light_bake_mode = 1
+shadow_enabled = false
+light_cull_mask = 16384
+omni_range = 3.240
+omni_attenuation = 1.20
+
+[node name="Reflected" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -15.1040, 2.1740, -11.4100)
+light_color = Color(1.000, 0.810, 0.586, 1)
+light_energy = 1.700
+light_size = 0.050
+light_volumetric_fog_energy = 0.60
+light_specular = 0.90
+light_bake_mode = 1
+shadow_enabled = false
+light_cull_mask = 16384
+omni_range = 4.220
+omni_attenuation = 1.20
+
+[node name="Decals" type="Node3D" parent="."]
+
+[node name="Decal00" type="Decal" parent="Decals"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -15.9100, 0.0000, -10.6000)
+size = Vector3(0.840, 0.090, 0.620)
+texture_albedo = ExtResource("tex_0")
+modulate = Color(1.000, 1.000, 1.000, 0.690)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="Decal01" type="Decal" parent="Decals"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -16.1800, 0.0000, -11.6400)
+size = Vector3(0.840, 0.090, 0.620)
+texture_albedo = ExtResource("tex_0")
+modulate = Color(1.000, 1.000, 1.000, 0.690)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="Decal02" type="Decal" parent="Decals"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -14.9900, 0.0000, -13.2200)
+size = Vector3(0.840, 0.090, 0.620)
+texture_albedo = ExtResource("tex_0")
+modulate = Color(1.000, 1.000, 1.000, 0.690)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="Decal03" type="Decal" parent="Decals"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -15.7400, 0.0000, -14.6600)
+size = Vector3(0.840, 0.090, 0.620)
+texture_albedo = ExtResource("tex_0")
+modulate = Color(1.000, 1.000, 1.000, 0.690)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="Decal04" type="Decal" parent="Decals"]
+transform = Transform3D(0.0000, -1.0000, -0.0000, 0.0000, 0.0000, -1.0000, 1.0000, 0.0000, 0.0000, -13.8160, 1.6900, -13.1000)
+size = Vector3(1.800, 0.300, 1.450)
+texture_albedo = ExtResource("tex_1")
+modulate = Color(1.000, 1.000, 1.000, 0.480)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="PropSlots" type="Node3D" parent="."]
+
+[node name="PropSlot_banker_lamp_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.3707, 0.0000, -1.2356, 0.0000, 1.2900, 0.0000, 1.2356, 0.0000, -0.3707, -14.2250, 0.9450, -12.3380)
+gizmo_extents = 0.15
+metadata/kit_prop = "banker_lamp"
+
+[node name="Prop" parent="PropSlots/PropSlot_banker_lamp_01" instance=ExtResource("prop_banker_lamp")]
+
+[node name="PropSlot_pantry_jar_white_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.2842, 0.0000, -0.7478, 0.0000, 0.8000, 0.0000, 0.7478, 0.0000, -0.2842, -14.1350, 0.9450, -14.1850)
+gizmo_extents = 0.15
+metadata/kit_prop = "pantry_jar_white"
+
+[node name="Prop" parent="PropSlots/PropSlot_pantry_jar_white_01" instance=ExtResource("prop_pantry_jar_white")]
+
+[node name="PropSlot_pantry_jar_stoneware_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.2575, 0.0000, -0.7574, 0.0000, 0.8000, 0.0000, 0.7574, -0.0000, 0.2575, -14.3290, 0.9450, -14.2370)
+gizmo_extents = 0.15
+metadata/kit_prop = "pantry_jar_stoneware"
+
+[node name="Prop" parent="PropSlots/PropSlot_pantry_jar_stoneware_01" instance=ExtResource("prop_pantry_jar_stoneware")]
+
+[node name="PropSlot_rubber_plant_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.4986, 0.0000, 0.9127, 0.0000, 1.0400, 0.0000, -0.9127, 0.0000, -0.4986, -14.3400, 0.0010, -15.4900)
+gizmo_extents = 0.15
+metadata/kit_prop = "rubber_plant"
+
+[node name="Prop" parent="PropSlots/PropSlot_rubber_plant_01" instance=ExtResource("prop_rubber_plant")]
+
+[node name="PropSlot_rubber_plant_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.9024, 0.0000, -0.1172, 0.0000, 0.9100, 0.0000, 0.1172, 0.0000, -0.9024, -17.0400, 0.0010, -10.5400)
+gizmo_extents = 0.15
+metadata/kit_prop = "rubber_plant"
+
+[node name="Prop" parent="PropSlots/PropSlot_rubber_plant_02" instance=ExtResource("prop_rubber_plant")]
+
+[node name="PropSlot_rubber_plant_03" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.6484, 0.0000, -0.7079, 0.0000, 0.9600, 0.0000, 0.7079, 0.0000, -0.6484, -17.0350, 0.0010, -14.6970)
+gizmo_extents = 0.15
+metadata/kit_prop = "rubber_plant"
+
+[node name="Prop" parent="PropSlots/PropSlot_rubber_plant_03" instance=ExtResource("prop_rubber_plant")]
+
+[node name="PropSlot_marble_side_table_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -17.0730, 0.0010, -12.5730)
+gizmo_extents = 0.15
+metadata/kit_prop = "marble_side_table"
+
+[node name="Prop" parent="PropSlots/PropSlot_marble_side_table_01" instance=ExtResource("prop_marble_side_table")]
+
+[node name="PropSlot_rubber_plant_04" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.2884, 0.0000, 0.6706, -0.0000, 0.7300, 0.0000, -0.6706, -0.0000, 0.2884, -17.0730, 0.6470, -12.5730)
+gizmo_extents = 0.15
+metadata/kit_prop = "rubber_plant"
+
+[node name="Prop" parent="PropSlots/PropSlot_rubber_plant_04" instance=ExtResource("prop_rubber_plant")]
+
+[node name="PuzzleSpots" type="Node3D" parent="."]
+
+[node name="PuzzleSpot_winter_garden_leaves" type="Marker3D" parent="PuzzleSpots"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, -15.6500, 1.2300, -15.4400)
+gizmo_extents = 0.3
+metadata/stand_x = -15.65
+metadata/stand_y = 0.0
+metadata/stand_z = -14.47
+metadata/floor = "ground"
+
+[node name="PuzzleSpot_winter_garden_slide" type="Marker3D" parent="PuzzleSpots"]
+transform = Transform3D(0.0000, -0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, 0.0000, 0.0000, -17.1400, 1.0340, -11.6000)
+gizmo_extents = 0.3
+metadata/stand_x = -16.21
+metadata/stand_y = 0.0
+metadata/stand_z = -11.6
+metadata/floor = "ground"
+
+[node name="PuzzleSpot_winter_garden_valves" type="Marker3D" parent="PuzzleSpots"]
+transform = Transform3D(0.8660, 0.0000, 0.5000, -0.0000, 1.0000, -0.0000, -0.5000, 0.0000, 0.8660, -14.6400, 1.1170, -10.4580)
+gizmo_extents = 0.3
+metadata/stand_x = -15.207
+metadata/stand_y = 0.0
+metadata/stand_z = -11.44
+metadata/floor = "ground"
+
+[node name="Placeholders" type="Node3D" parent="."]
+
+[node name="Placeholder_WinterGarden_Tags" type="Marker3D" parent="Placeholders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -14.2250, 1.0900, -14.2000)
+gizmo_extents = 0.3
+metadata/needs = "Leave the specimen tags blank"
+
+[node name="PuzzleSpot_winter_garden_flower" type="Marker3D" parent="PuzzleSpots"]
+transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, -14.2510, 1.3600, -13.2200)
+gizmo_extents = 0.3
+metadata/stand_x = -15.34
+metadata/stand_y = 0.0
+metadata/stand_z = -13.22
+metadata/floor = "ground"
+
+[node name="View_winter_garden_leaves" type="Marker3D" parent="PuzzleSpots/PuzzleSpot_winter_garden_leaves"]
+transform = Transform3D(-1.0000, 0.0000, 0.0000, 0.0000, 0.9835, 0.1812, 0.0000, 0.1812, -0.9835, 0.0000, 0.1400, -0.7600)
+gizmo_extents = 0.1
+
+[node name="View_winter_garden_slide" type="Marker3D" parent="PuzzleSpots/PuzzleSpot_winter_garden_slide"]
+transform = Transform3D(-1.0000, 0.0000, 0.0000, 0.0000, 0.2891, 0.9573, 0.0000, 0.9573, -0.2891, 0.0000, 0.5960, -0.1800)
+gizmo_extents = 0.1
+
+[node name="View_winter_garden_valves" type="Marker3D" parent="PuzzleSpots/PuzzleSpot_winter_garden_valves"]
+transform = Transform3D(-0.9695, -0.1080, 0.2200, 0.0000, 0.8977, 0.4406, -0.2451, 0.4272, -0.8703, 0.1763, 0.3530, -0.6973)
+gizmo_extents = 0.1
+
+[node name="View_winter_garden_flower" type="Marker3D" parent="PuzzleSpots/PuzzleSpot_winter_garden_flower"]
+transform = Transform3D(-1.0000, -0.0010, 0.0075, 0.0000, 0.9904, 0.1381, -0.0076, 0.1381, -0.9904, 0.0060, 0.1100, -0.7890)
+gizmo_extents = 0.1
+
+[node name="Winter_Card_1" parent="Model"]
+layers = 16385
+
+[node name="Winter_Card_2" parent="Model"]
+layers = 16385
+
+[node name="Winter_Card_3" parent="Model"]
+layers = 16385
+
+[node name="Winter_Herbarium" parent="Model"]
+layers = 16385
+
+[node name="WinterGarden_Shell" parent="Model"]
+layers = 17409
+
+[node name="WinterGarden_Joinery" parent="Model"]
+layers = 16385
+
+[node name="WinterGarden_Window_Glass" parent="Model"]
+layers = 1
+
+[node name="WinterGarden_Ceiling" parent="Model"]
+layers = 16385
+
+[node name="Winter_Sections" parent="Model"]
+layers = 16385
+
+[node name="Winter_LensArm" parent="Model"]
+layers = 16385
+
+[node name="Winter_SectionStage" parent="Model"]
+layers = 16385
+
+[node name="Winter_CaseLid" parent="Model"]
+layers = 16385
+
+[node name="Winter_Bulb" parent="Model"]
+layers = 16385
+
+[node name="Winter_Bead" parent="Model"]
+layers = 16385
+
+[node name="Winter_Valve_1" parent="Model"]
+layers = 16385
+
+[node name="Winter_Valve_2" parent="Model"]
+layers = 16385
+
+[node name="Winter_Valve_3" parent="Model"]
+layers = 16385
+
+[node name="Winter_TravellingCase" parent="Model"]
+layers = 16385
+
+[node name="Winter_Sepals" parent="Model"]
+layers = 16385
+
+[node name="Winter_Petals" parent="Model"]
+layers = 16385
+
+[node name="Winter_Crown" parent="Model"]
+layers = 16385
+
+[node name="Winter_FlowerRest" parent="Model"]
+layers = 16385
+
+[node name="Winter_Planting" parent="Model"]
+layers = 16385
+
+[node name="Winter_Pendant" parent="Model"]
+layers = 16385
+
+[node name="Winter_Tending" parent="Model"]
+layers = 16385
+
+[node name="Winter_TrailingVines" parent="Model"]
+layers = 16385
+
+[node name="Winter_Apron" parent="Model"]
+layers = 16385
+
+[node name="banker_lamp" parent="PropSlots/PropSlot_banker_lamp_01/Prop"]
+layers = 16385
+
+[node name="Glow" parent="PropSlots/PropSlot_banker_lamp_01/Prop"]
+layers = 16385
+
+[node name="Jar" parent="PropSlots/PropSlot_pantry_jar_white_01/Prop"]
+layers = 16385
+
+[node name="Stopper" parent="PropSlots/PropSlot_pantry_jar_white_01/Prop"]
+layers = 16385
+
+[node name="Tag" parent="PropSlots/PropSlot_pantry_jar_white_01/Prop"]
+layers = 16385
+
+[node name="Jar" parent="PropSlots/PropSlot_pantry_jar_stoneware_01/Prop"]
+layers = 16385
+
+[node name="Stopper" parent="PropSlots/PropSlot_pantry_jar_stoneware_01/Prop"]
+layers = 16385
+
+[node name="Tag" parent="PropSlots/PropSlot_pantry_jar_stoneware_01/Prop"]
+layers = 16385
+
+[node name="rubber_plant" parent="PropSlots/PropSlot_rubber_plant_01/Prop"]
+layers = 16385
+
+[node name="Leaves" parent="PropSlots/PropSlot_rubber_plant_01/Prop"]
+layers = 16385
+
+[node name="rubber_plant" parent="PropSlots/PropSlot_rubber_plant_02/Prop"]
+layers = 16385
+
+[node name="Leaves" parent="PropSlots/PropSlot_rubber_plant_02/Prop"]
+layers = 16385
+
+[node name="rubber_plant" parent="PropSlots/PropSlot_rubber_plant_03/Prop"]
+layers = 16385
+
+[node name="Leaves" parent="PropSlots/PropSlot_rubber_plant_03/Prop"]
+layers = 16385
+
+[node name="marble_side_table" parent="PropSlots/PropSlot_marble_side_table_01/Prop/Model"]
+layers = 16385
+
+[node name="rubber_plant" parent="PropSlots/PropSlot_rubber_plant_04/Prop"]
+layers = 16385
+
+[node name="Leaves" parent="PropSlots/PropSlot_rubber_plant_04/Prop"]
+layers = 16385
