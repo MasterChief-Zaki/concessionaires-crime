@@ -140,7 +140,7 @@ public partial class KnightView : MachineView
         var x = BoardSide + Gap;
         var width = Board.Size.X - x;
         MachinePart.FitText(_question, Room(x, 0, width, 50), 22);
-        var height = _rows.Count > 1 ? 48f : 70f;
+        var height = _rows.Count > 1 ? 44f : 70f;
         for (var i = 0; i < _rows.Count; i++)
         {
             var y = 56 + i * (height + 4);
