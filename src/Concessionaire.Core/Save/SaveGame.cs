@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Concessionaire.Core.Case;
 using Concessionaire.Core.Prologue;
 
 namespace Concessionaire.Core.Save;
@@ -52,6 +53,9 @@ public sealed record SaveGame(
 
     /// <summary>The killer drawn when the Tutorial run began; null for the Campaign.</summary>
     public string? KillerId { get; init; }
+
+    /// <summary>Where the case's puzzles lie; null in a save from before the rooms followed the topic.</summary>
+    public IReadOnlyList<PuzzlePlace>? Places { get; init; }
 
     /// <summary>Whether <paramref name="path"/> is a Godot <c>user://</c> or <c>res://</c> path with no <c>..</c> segment.</summary>
     public static bool IsGodotPath(string? path) =>

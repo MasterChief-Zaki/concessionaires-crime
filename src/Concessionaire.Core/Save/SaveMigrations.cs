@@ -15,7 +15,7 @@ public static class SaveMigrations
     internal const string Version1Killer = "samir";
 
     /// <summary>Exactly <see cref="SaveJson.CurrentVersion"/> - 1 steps.</summary>
-    private static readonly IReadOnlyList<Func<JsonObject, JsonObject>> Steps = [NameTheOfflineCase, NoDetailsFound];
+    private static readonly IReadOnlyList<Func<JsonObject, JsonObject>> Steps = [NameTheOfflineCase, NoDetailsFound, UsualPlaces];
 
     /// <summary>The number of steps; a test pins it to <see cref="SaveJson.CurrentVersion"/> - 1.</summary>
     internal static int StepCount => Steps.Count;
@@ -61,6 +61,13 @@ public static class SaveMigrations
             progress["detailsFound"] = new JsonArray();
         }
 
+        return payload;
+    }
+
+    /// <summary>3 to 4: a save keeps where its puzzles lie. Before version 4 they always lay in the template's places.</summary>
+    private static JsonObject UsualPlaces(JsonObject payload)
+    {
+        payload["places"] = null;
         return payload;
     }
 }
