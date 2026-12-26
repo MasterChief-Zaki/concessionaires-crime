@@ -2450,7 +2450,7 @@ metadata/width = 1.4
 script = ExtResource("door")
 Key = "hall_salon"
 Leaves = [NodePath("../../Model/DoorLeaf_hall_salon_L"), NodePath("../../Model/DoorLeaf_hall_salon_R")]
-OpenDegrees = PackedFloat32Array(-100, 100)
+OpenDegrees = PackedFloat32Array(-90, 90)
 Dark = NodePath("../../Model/Void_hall_salon")
 
 [node name="Stop" type="StaticBody3D" parent="Doors/Swing_hall_salon"]
