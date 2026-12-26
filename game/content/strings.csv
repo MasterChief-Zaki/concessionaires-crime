@@ -229,6 +229,37 @@ ui.lever.level,In balance,متوازنين,En équilibre,En equilibrio,Равн�
 ui.lever.still,The load stays on the floor.,الحِمل ما اتحرّكش من على الأرض.,La charge reste au sol.,La carga sigue en el suelo.,Груз остался на полу.,重物仍在地上。
 ui.lever.rises,The load rises.,الحِمل طلع.,La charge monte.,La carga sube.,Груз поднимается.,重物上升。
 ui.lever.falls,The load drops.,الحِمل نزل.,La charge descend.,La carga baja.,Груз опускается.,重物下降。
+ui.machine.open,Use the machine,شغّل الآلة,Utiliser la machine,Usar la máquina,К машине,动手开机器
+ui.machine.step,Next picture,الصورة اللي بعدها,Image suivante,Imagen siguiente,Следующий кадр,下一幅图
+ui.machine.ending,So it is. This is what the machine shows.,هو كده. ده اللي الآلة بتوريه.,C’est bien cela. Voilà ce que montre la machine.,Así es. Esto es lo que muestra la máquina.,Так и есть. Вот что показывает машина.,正是如此。机器显示的就是这样。
+ui.machine.mark,Your mark: {0},علامتك: {0},Votre marque : {0},Su marca: {0},Ваша отметка: {0},你的标记：{0}
+ui.machine.moved,It went: {0},اتحرك: {0},Trajet : {0},Recorrió: {0},Прошёл: {0},实际走了：{0}
+ui.rods.lift,Lift,ارفع,Lever,Subir,Поднять,抬起
+ui.rods.lower,Lower,نزّل,Baisser,Bajar,Опустить,放下
+ui.rods.start,Each rod is a test. Mark the cards that meet every test: those will drop.,كل سيخ اختبار. علّم على الكروت اللي بتعدّي كل الاختبارات: دي اللي هتقع.,Chaque tige est une épreuve. Marquez les cartes qui les passent toutes : elles tomberont.,Cada varilla es una prueba. Marque las tarjetas que las pasan todas: esas caerán.,"Каждый прут — проверка. Отметьте карточки, которые пройдут все: они упадут.",每根杆是一项检验。标出通过所有检验的卡片：它们会掉下来。
+ui.rods.ready,"Marked. Change your mind, or lift the rods.",اتعلّمت. غيّر رأيك، أو ارفع الأسياخ.,"C’est marqué. Changez d’avis, ou levez les tiges.",Marcado. Cambie de idea o suba las varillas.,Отмечено. Передумайте или поднимите прутья.,标好了。可以改主意，也可以抬起杆子。
+ui.rods.lifting,The rods go up…,الأسياخ بتطلع…,Les tiges montent…,Las varillas suben…,Прутья идут вверх…,杆子正在升起……
+ui.rods.shown,"Some hang on a rod, some dropped. Compare that with your marks.",في كروت متعلّقة على سيخ، وكروت وقعت. قارن ده بعلاماتك.,"Certaines pendent à une tige, d’autres sont tombées. Comparez avec vos marques.","Unas cuelgan de una varilla, otras cayeron. Compárelo con sus marcas.","Одни висят на пруте, другие упали. Сравните со своими отметками.",有的挂在杆上，有的掉了下来。和你的标记比一比。
+ui.knight.question,Which colour will he stand on?,هيقف على أنهي لون؟,Sur quelle couleur sera-t-il ?,¿En qué color estará?,На каком цвете он окажется?,他会停在哪种颜色上？
+ui.knight.after,Jump {0},النطة {0},Saut {0},Salto {0},Прыжок {0},第{0}跳
+ui.knight.ivory,Ivory,عاجي,Ivoire,Marfil,Белый,象牙白
+ui.knight.green,Green,أخضر,Vert,Verde,Зелёный,绿色
+ui.knight.start,First mark the colour you expect. Then the knight is free to jump.,الأول علّم على اللون اللي متوقّعه. بعدها الحصان يقدر ينط.,"Marquez d’abord la couleur attendue. Ensuite, le cavalier pourra sauter.",Primero marque el color que espera. Después el caballo podrá saltar.,"Сначала отметьте цвет, которого ждёте. Тогда конь сможет прыгать.",先标出你预料的颜色，马才能开始跳。
+ui.knight.jump,Make {0} jumps. The rings show where he may land.,اعمل {0} نطات. الدواير بتوري يقدر ينزل فين.,Faites {0} sauts. Les anneaux montrent où il peut se poser.,Dé {0} saltos. Los anillos muestran dónde puede caer.,"Сделайте {0} прыжков. Кольца показывают, куда можно.",跳{0}次。圆环标出他能落脚的地方。
+ui.knight.how,A knight goes two squares one way and one to the side: only to a ring.,الحصان بيمشي مربعين في اتجاه وواحد على الجنب: على دايرة بس.,"Le cavalier avance de deux cases, puis d’une de côté : seulement sur un anneau.",El caballo avanza dos casillas y una de lado: solo a un anillo.,Конь ходит на два поля прямо и одно вбок: только на кольцо.,马走两格再横一格：只能落在圆环上。
+ui.knight.shown,Look at the counters. Then try his errand: home in exactly three.,بص على الأقراص. وبعدين جرّب المشوار: يرجع بيته في تلاتة بالظبط.,Regardez les pions. Puis tentez sa course : rentrer en trois sauts.,Mire las fichas. Luego pruebe su recado: a casa en tres justos.,Взгляните на фишки. Затем поручение: домой ровно за три.,看看这排棋子。再试试他的差事：正好三跳回家。
+ui.knight.errand_question,Home again in exactly three jumps?,يرجع بيته في تلات نطات بالظبط؟,De retour en trois sauts exactement ?,¿De vuelta en tres saltos justos?,Домой ровно за три прыжка?,正好三跳就回到家？
+ui.knight.errand,Send him home,ابعته على بيته,Le renvoyer chez lui,Mandarlo a casa,Отправить домой,送他回家
+ui.knight.again,From the start,من الأول,Depuis le départ,Desde el principio,С начала,从头再来
+ui.knight.errand_go,"Three jumps, and the last must land on his framed square.",تلات نطات، والأخيرة لازم تنزل على مربعه اللي عليه برواز.,"Trois sauts, et le dernier doit finir sur sa case encadrée.","Tres saltos, y el último debe caer en su casilla enmarcada.","Три прыжка, и последний — на его поле в рамке.",三跳，最后一跳要落在他那个带框的格子上。
+ui.knight.errand_done,"Three jumps made. Try another way, or hang the tag.",التلات نطات خلصوا. جرّب طريق تاني، أو علّق البطاقة.,"Trois sauts faits. Essayez un autre chemin, ou accrochez l’étiquette.",Tres saltos dados. Pruebe otro camino o cuelgue la etiqueta.,Три прыжка сделаны. Попробуйте иначе или повесьте бирку.,三跳跳完了。换条路再试，或者挂上牌子。
+ui.knight.tag,Cannot be done,ما ينفعش,Impossible,No se puede,Невозможно,做不到
+ui.arm.start,Choose where the pivot stands. Then mark on both rules how far each end will go.,اختار مكان السند. وبعدين علّم على المسطرتين كل طرف هيمشي قد إيه.,Placez le pivot. Marquez ensuite sur les deux règles le trajet de chaque bout.,Elija el lugar del apoyo. Luego marque en ambas reglas cuánto irá cada extremo.,"Выберите место опоры. Затем отметьте на обеих линейках, сколько пройдёт каждый конец.",先选支点的位置，再在两把尺上标出两端各会走多远。
+ui.arm.ready,Marked. Now push.,اتعلّمت. دلوقتي اضغط.,C’est marqué. Appuyez.,Marcado. Ahora empuje.,Отмечено. Теперь нажмите.,标好了。现在压下去。
+ui.arm.rises,The load rises. Compare how far each end went.,الحِمل طلع. قارن كل طرف مشي قد إيه.,La charge monte. Comparez le trajet de chaque bout.,La carga sube. Compare cuánto fue cada extremo.,"Груз поднялся. Сравните, сколько прошёл каждый конец.",重物升起来了。比一比两端各走了多远。
+ui.arm.stays,Nothing moves: here this push is too weak for the load.,مفيش حاجة اتحركت: القوة دي هنا أضعف من الحِمل.,"Rien ne bouge : ici, cette poussée est trop faible.",Nada se mueve: aquí este empuje es demasiado débil.,Ничего не движется: здесь этого усилия мало.,纹丝不动：支点在这里，这点力压不起重物。
+ui.arm.load,The load,الحِمل,La charge,La carga,Груз,重物
+ui.arm.push,Your push,قوتك,Votre poussée,Su empuje,Ваше усилие,你的力
 ui.puzzle.remedial,Another way in,من ناحية تانية,Sous un autre angle,Otro enfoque,Другой подход,换个思路
 ui.puzzle.answer,Your answer,إجابتك,Votre réponse,Su respuesta,Ваш ответ,你的回答
 ui.puzzle.placeholder,Write it in your own words…,اكتبها بكلامك…,Écrivez-la avec vos propres mots…,Escríbala con sus propias palabras…,Напишите своими словами…,用你自己的话写……
