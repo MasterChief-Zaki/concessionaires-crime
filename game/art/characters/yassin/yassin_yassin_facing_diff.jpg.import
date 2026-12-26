@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://buxf1rml5tfub"
-path="res://.godot/imported/yassin_yassin_facing_diff.jpg-5291b3f57269f754e9684c7db296939b.ctex"
+path.bptc="res://.godot/imported/yassin_yassin_facing_diff.jpg-5291b3f57269f754e9684c7db296939b.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b5b403649cab5f4c1c1df9d5b195fbe7"
@@ -14,18 +15,18 @@ generator_parameters={
 [deps]
 
 source_file="res://art/characters/yassin/yassin_yassin_facing_diff.jpg"
-dest_files=["res://.godot/imported/yassin_yassin_facing_diff.jpg-5291b3f57269f754e9684c7db296939b.ctex"]
+dest_files=["res://.godot/imported/yassin_yassin_facing_diff.jpg-5291b3f57269f754e9684c7db296939b.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -42,5 +43,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+process/size_limit=512
+detect_3d/compress_to=0

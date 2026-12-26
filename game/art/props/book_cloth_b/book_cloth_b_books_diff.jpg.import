@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://fl27how7nbiu"
-path="res://.godot/imported/book_cloth_b_books_diff.jpg-61f0dc4fe2bce64e1c529db77a03a05a.ctex"
+path.bptc="res://.godot/imported/book_cloth_b_books_diff.jpg-61f0dc4fe2bce64e1c529db77a03a05a.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "fd8ad35a85f4ac19b4a0297bf80d0499"
@@ -14,18 +15,18 @@ generator_parameters={
 [deps]
 
 source_file="res://art/props/book_cloth_b/book_cloth_b_books_diff.jpg"
-dest_files=["res://.godot/imported/book_cloth_b_books_diff.jpg-61f0dc4fe2bce64e1c529db77a03a05a.ctex"]
+dest_files=["res://.godot/imported/book_cloth_b_books_diff.jpg-61f0dc4fe2bce64e1c529db77a03a05a.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

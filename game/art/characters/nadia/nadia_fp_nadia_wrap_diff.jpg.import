@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bwottlroun2j6"
-path="res://.godot/imported/nadia_fp_nadia_wrap_diff.jpg-3e35941754a11e5bc7a487c93aad8ea6.ctex"
+path.bptc="res://.godot/imported/nadia_fp_nadia_wrap_diff.jpg-3e35941754a11e5bc7a487c93aad8ea6.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "dc85fb9ae418453b6a7fefc1bab0d0a3"
@@ -14,18 +15,18 @@ generator_parameters={
 [deps]
 
 source_file="res://art/characters/nadia/nadia_fp_nadia_wrap_diff.jpg"
-dest_files=["res://.godot/imported/nadia_fp_nadia_wrap_diff.jpg-3e35941754a11e5bc7a487c93aad8ea6.ctex"]
+dest_files=["res://.godot/imported/nadia_fp_nadia_wrap_diff.jpg-3e35941754a11e5bc7a487c93aad8ea6.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

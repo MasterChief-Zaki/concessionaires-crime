@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dpibh7gr2gcwe"
-path="res://.godot/imported/nawal_nawal_cape_diff.jpg-f79d580fdb2b3eee89d2bd032558303e.ctex"
+path.bptc="res://.godot/imported/nawal_nawal_cape_diff.jpg-f79d580fdb2b3eee89d2bd032558303e.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c9832dd39afd2fa6710f3beaf9007443"
@@ -14,18 +15,18 @@ generator_parameters={
 [deps]
 
 source_file="res://art/characters/nawal/nawal_nawal_cape_diff.jpg"
-dest_files=["res://.godot/imported/nawal_nawal_cape_diff.jpg-f79d580fdb2b3eee89d2bd032558303e.ctex"]
+dest_files=["res://.godot/imported/nawal_nawal_cape_diff.jpg-f79d580fdb2b3eee89d2bd032558303e.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -42,5 +43,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+process/size_limit=512
+detect_3d/compress_to=0

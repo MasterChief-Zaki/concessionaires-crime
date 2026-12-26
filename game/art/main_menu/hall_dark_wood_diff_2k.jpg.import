@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cp6emft5w3fqa"
-path="res://.godot/imported/hall_dark_wood_diff_2k.jpg-129c72baf3a9d29118d25d65b3a1ebc2.ctex"
+path.bptc="res://.godot/imported/hall_dark_wood_diff_2k.jpg-129c72baf3a9d29118d25d65b3a1ebc2.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0f3e1b2bb69abd59e4320f1c2fe5809c"
@@ -14,18 +15,18 @@ generator_parameters={
 [deps]
 
 source_file="res://art/main_menu/hall_dark_wood_diff_2k.jpg"
-dest_files=["res://.godot/imported/hall_dark_wood_diff_2k.jpg-129c72baf3a9d29118d25d65b3a1ebc2.ctex"]
+dest_files=["res://.godot/imported/hall_dark_wood_diff_2k.jpg-129c72baf3a9d29118d25d65b3a1ebc2.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
