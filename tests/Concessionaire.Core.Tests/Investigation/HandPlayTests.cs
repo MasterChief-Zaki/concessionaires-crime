@@ -149,14 +149,15 @@ public class HandPlayTests
     public async Task The_Tutorials_hands_can_be_played_and_answered_in_every_language(string locale)
     {
         var tutorial = TutorialContent.Load(locale);
-        var slot = tutorial.Case.Slots.Single(s => s.SlotId == Slot);
-        foreach (var (puzzle, version) in new[] { (slot.Original, PuzzleVersion.Original), (slot.Remedial, PuzzleVersion.Remedial) })
+        Assert.Equal(["run", "trays", "slats", "remove", "own"], tutorial.Case.Slots.Skip(1).Select(s => s.Original.Hand!.Mechanic));
+        foreach (var (slot, puzzle, version) in tutorial.Case.Slots.Skip(1).SelectMany(s =>
+            new[] { (s, s.Original, PuzzleVersion.Original), (s, s.Remedial, PuzzleVersion.Remedial) }))
         {
             var hand = HandChecks.Playable(puzzle, version == PuzzleVersion.Remedial)!;
             var idea = tutorial.Case.Ideas.Single(i => i.Id == slot.IdeaId);
             Assert.Equal(VerdictKind.Correct, (await Judge(hand.TurnAnswer, HandReport.Untouched)).Kind);
             Assert.NotEqual(VerdictKind.Correct, (await Judge(hand.Turn, HandReport.Untouched)).Kind);
-            foreach (var part in hand.Parts)
+            foreach (var part in HandMechanics.Find(hand.Mechanic)!.Cards(hand))
             {
                 Assert.NotEqual(VerdictKind.Correct, (await Judge(part.Clue, HandReport.Untouched with { Shown = [part.Clue] })).Kind);
             }
@@ -169,6 +170,38 @@ public class HandPlayTests
             Task<Verdict> Judge(string answer, HandReport report) =>
                 tutorial.Judge.JudgeHandAsync(idea, puzzle, report, answer, version, 0, locale, CancellationToken.None);
         }
+    }
+
+    [Theory]
+    [InlineData("slot3", "en_GB", "It's a rule, it stops you doing what you want. Otherwise it would be too easy.", true)]
+    [InlineData("slot3", "en_GB", "In the second one with the limits, because without them there's no challenge.", true)]
+    [InlineData("slot3", "en_GB", "It is about time.", false)]
+    [InlineData("slot3", "en_GB", "The tray with the rules.", false)]
+    [InlineData("slot3", "ar_EG", "دي قاعدة، من غيرها اللعبة تبقى سهلة قوي.", true)]
+    [InlineData("slot3", "fr", "C'est une règle : sans elle le jeu serait trop facile.", true)]
+    [InlineData("slot4", "en_GB", "Leave the left door open with a torch by it, people go to what they can see.", true)]
+    [InlineData("slot4", "en_GB", "I would paint an arrow of light so they follow it.", true)]
+    [InlineData("slot4", "en_GB", "I put up a sign.", false)]
+    [InlineData("slot4", "en_GB", "I lock the other two.", false)]
+    [InlineData("slot4", "es", "Ilumino la puerta izquierda y así el jugador va hacia la luz.", true)]
+    [InlineData("slot4", "ar_EG", "هنوّر الباب الشمال بفانوس علشان عينه تروح عليه.", true)]
+    [InlineData("slot5", "en_GB", "They stop reading because it's too hard for them at the start.", true)]
+    [InlineData("slot5", "en_GB", "Most people quit, they haven't learned how to do it yet.", true)]
+    [InlineData("slot5", "en_GB", "Nothing changes for the readers.", false)]
+    [InlineData("slot5", "en_GB", "They are happy, because harder is better.", false)]
+    [InlineData("slot5", "ru", "Они бросят книжку, потому что ещё не научились решать такие.", true)]
+    [InlineData("slot5", "zh_CN", "他们会放弃，因为一开始就太难了。", true)]
+    [InlineData("slot6", "en_GB", "Add a bell and some lamps, make it easier, then test it again with other people.", true)]
+    [InlineData("slot6", "en_GB", "I make it easier.", false)]
+    [InlineData("slot6", "en_GB", "I watch them again.", false)]
+    [InlineData("slot6", "en_GB", "It is their fault, change nothing.", false)]
+    [InlineData("slot6", "fr", "J'ajoute une lampe et un son, je simplifie, puis je regarde s'ils y arrivent encore.", true)]
+    [InlineData("slot6", "zh_CN", "我加上灯光和声音，再请人试玩一次。", true)]
+    public async Task Plain_answers_to_the_other_turns_are_judged_fairly(string slot, string locale, string answer, bool right)
+    {
+        using var session = TutorialContent.Load(locale).StartSession(new ManualClock());
+        await session.SubmitAnswerAsync(slot, answer, CancellationToken.None);
+        Assert.Equal(right, session.Progress(slot).Solved);
     }
 
     [Theory]
