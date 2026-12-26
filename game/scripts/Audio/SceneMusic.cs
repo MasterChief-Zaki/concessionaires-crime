@@ -281,9 +281,9 @@ public partial class SceneMusic : Node
             return;
         }
 
-        // Even steps in pitch, not in hertz, so the change is heard all the way down.
+        // Even steps in pitch, not in hertz, so the change is heard all the way down. The filter is always on, wide open
+        // in the room: switched on under the music it would start from nothing, which is a click.
         filter.CutoffHz = OpenHz * Mathf.Pow(BelowHz / OpenHz, _below);
-        AudioServer.SetBusEffectEnabled(bus, 0, _below > 0f);
     }
 
     /// <summary>The voices are kept by track: the reception has one, wherever it is heard from.</summary>

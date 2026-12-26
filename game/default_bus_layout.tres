@@ -68,4 +68,4 @@ bus/7/bypass_fx = false
 bus/7/volume_db = 0.0
 bus/7/send = &"Music"
 bus/7/effect/0/effect = SubResource("AudioEffectLowPassFilter_floor")
-bus/7/effect/0/enabled = false
+bus/7/effect/0/enabled = true
