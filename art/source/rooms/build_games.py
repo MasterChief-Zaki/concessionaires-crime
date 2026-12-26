@@ -27,7 +27,7 @@ WINDOWS = {o.face.lower(): o for o in E.OPENINGS if o.room == ROOM.key}
 F, H = ROOM.z, ROOM.height
 Y = -2.91
 T = F + .743
-MASK = 1 << 14  # render layer 15 (18 is the exterior's, which no indoor lamp may light)
+MASK = 1 << 15  # render layer 16, this room's own (18 is the exterior's, which no indoor lamp may light)
 W, D, B, I = "M_WoodWarm", "M_Wood", "M_Brass", "M_PaintIvory"
 GREEN, RED = "M_LeatherGreen", "M_Leather"
 Z = K.Z
@@ -51,6 +51,7 @@ class Games(ServiceRoom):
         super().write_scene()
         path = Path(K.SCENE_DIR) / "games.tscn"
         scene = path.read_text(encoding="utf8").replace("rooms/games.glb", "rooms/games/games.glb")
+        scene = scene.replace('id="room"]\n', 'id="room"]\n\n[ext_resource type="Material" path="res://art/rooms/materials/M_BulbShaded.tres" id="bulb_shaded"]\n', 1)
         data = glb_data(Path(K.GLB_DIR) / "games.glb")
         count = triangles(data)
 
@@ -62,7 +63,8 @@ class Games(ServiceRoom):
                 name = node["name"]
                 if "mesh" in node and not name.endswith("-colonly"):
                     mask = 1 | MASK | (K.SHELL_LAYER if name.endswith("_Shell") else 0)
-                    lines.append(f'[node name="{name}" parent="{parent}"]\nlayers = {mask}\n')
+                    bulb = 'surface_material_override/4 = ExtResource("bulb_shaded")\n' if name == "Games_Pendant" else ""
+                    lines.append(f'[node name="{name}" parent="{parent}"]\nlayers = {mask}\n{bulb}')
                 for child in node.get("children", []):
                     walk(child, parent + "/" + name)
             for i in asset["scenes"][0]["nodes"]:
@@ -518,12 +520,14 @@ def pendant(room):
                 for j in range(9)],.005,"M_Gilt",6)
         m.lathe([(.004,-.036),(.013,-.016),(.006,0)],polar(.403,2.001,TAU/32),B,8)
     m.finish()
-    room.light("Pendant",(0,Y,F+1.966),"spot",energy=4.5,rng=3.75,shadow=True,angle=69,
-               color=(1,.814,.564),size=.09,cull=MASK)
-    room.light("Canopy",(0,Y,F+2.48),energy=2.8,rng=4.6,color=(1,.8,.56),cull=MASK,fade=(11,3))
+    room.light("Pendant",(0,Y,F+1.966),"spot",energy=4.5,rng=4.8,shadow=True,angle=69,
+               color=(1,.814,.564),size=.09,specular=.4,attenuation=1.0,fog=.3,cull=MASK | 1)
+    room.light("Canopy",(0,Y,F+2.48),energy=1.6,rng=5.5,attenuation=.5,specular=.1,fog=.1,color=(1,.8,.56),cull=MASK | 1,fade=(11,3))
+    # What the bright table and carpet throw back on to the chests at the sides.
+    room.light("Carpet_bounce",(0,Y,F+.6),energy=1.3,rng=4.5,attenuation=.7,specular=0,fog=0,color=(1,.8,.56),cull=MASK | 1,fade=(11,3))
     for name,x,y,direction in (("Street",0,-4.82,(0,.93,-.37)),("West",-2.91,-2.75,(1,0,-.56)),
                                ("East",2.91,-2.75,(-1,0,-.56))):
-        room.light(name,(x,y,F+2.23),"spot",energy=1.48 if x else 2.1,rng=2.82,angle=62,
+        room.light(name,(x,y,F+2.23),"spot",energy=6.0 if x else 5.0,rng=4.5 if x else 4.2,specular=.3,angle=62,
                    color=(.61,.74,1),fwd=tuple(Vector(direction).normalized()),size=.22,cull=MASK,fade=(11,3))
 
 
@@ -542,6 +546,8 @@ def main():
         room.decal("decal_scuff.png",(x,y,F),Z,(width,.79),depth=.12,alpha=.67,up=(0,1,0))
     for s in (-1,1):
         room.decal("decal_grime.png",(s*2.994,-1.51,F+1.17),(-s,0,0),(.82,1.22),alpha=.54)
+    room.root = {"RoomLayer": MASK}
+    room.probe("Probe_games", (-3.0,-5.0,F), (3.0,-.5,F+H))
     room.export()
 
 

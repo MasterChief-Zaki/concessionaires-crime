@@ -1,8 +1,10 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://art/rooms/games/games.glb" id="model"]
 
 [ext_resource type="Script" path="res://levels/villa/scripts/VillaRoom.cs" id="room"]
+
+[ext_resource type="Material" path="res://art/rooms/materials/M_BulbShaded.tres" id="bulb_shaded"]
 
 [ext_resource type="PackedScene" path="res://art/props/low_table_inlaid/low_table_inlaid.tscn" id="prop_low_table_inlaid"]
 
@@ -14,6 +16,7 @@
 
 [node name="Games" type="Node3D"]
 script = ExtResource("room")
+RoomLayer = 32768
 
 [node name="Model" parent="." instance=ExtResource("model")]
 
@@ -24,8 +27,8 @@ transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000,
 light_color = Color(1.000, 0.814, 0.564, 1)
 light_energy = 4.500
 light_size = 0.090
-light_volumetric_fog_energy = 0.60
-light_specular = 0.90
+light_volumetric_fog_energy = 0.30
+light_specular = 0.40
 light_bake_mode = 1
 shadow_enabled = true
 shadow_bias = 0.05
@@ -33,77 +36,93 @@ shadow_normal_bias = 1.2
 shadow_blur = 1.6
 distance_fade_enabled = true
 distance_fade_begin = 40.0
-distance_fade_shadow = 10.0
+distance_fade_shadow = 14.0
 distance_fade_length = 6.0
-light_cull_mask = 16384
-spot_range = 3.750
+light_cull_mask = 32769
+spot_range = 4.800
 spot_angle = 69.00
-spot_attenuation = 1.20
+spot_attenuation = 1.00
 
 [node name="Canopy" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 0.0000, 7.8800, 2.9100)
 light_color = Color(1.000, 0.800, 0.560, 1)
-light_energy = 2.800
+light_energy = 1.600
 light_size = 0.050
-light_volumetric_fog_energy = 0.60
-light_specular = 0.90
+light_volumetric_fog_energy = 0.10
+light_specular = 0.10
 light_bake_mode = 1
 shadow_enabled = false
 distance_fade_enabled = true
 distance_fade_begin = 11.0
 distance_fade_length = 3.0
-light_cull_mask = 16384
-omni_range = 4.600
-omni_attenuation = 1.20
+light_cull_mask = 32769
+omni_range = 5.500
+omni_attenuation = 0.50
+
+[node name="Carpet_bounce" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 0.0000, 6.0000, 2.9100)
+light_color = Color(1.000, 0.800, 0.560, 1)
+light_energy = 1.300
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 11.0
+distance_fade_length = 3.0
+light_cull_mask = 32769
+omni_range = 4.500
+omni_attenuation = 0.70
 
 [node name="Street" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, -0.0000, 0.9292, 0.3697, 0.0000, -0.3697, 0.9292, 0.0000, 7.6300, 4.8200)
 light_color = Color(0.610, 0.740, 1.000, 1)
-light_energy = 2.100
+light_energy = 5.000
 light_size = 0.220
 light_volumetric_fog_energy = 0.60
-light_specular = 0.90
+light_specular = 0.30
 light_bake_mode = 1
 shadow_enabled = false
 distance_fade_enabled = true
 distance_fade_begin = 11.0
 distance_fade_length = 3.0
-light_cull_mask = 16384
-spot_range = 2.820
+light_cull_mask = 32768
+spot_range = 4.200
 spot_angle = 62.00
 spot_attenuation = 1.20
 
 [node name="West" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(0.0000, 0.4886, -0.8725, -0.0000, 0.8725, 0.4886, 1.0000, 0.0000, 0.0000, -2.9100, 7.6300, 2.7500)
 light_color = Color(0.610, 0.740, 1.000, 1)
-light_energy = 1.480
+light_energy = 6.000
 light_size = 0.220
 light_volumetric_fog_energy = 0.60
-light_specular = 0.90
+light_specular = 0.30
 light_bake_mode = 1
 shadow_enabled = false
 distance_fade_enabled = true
 distance_fade_begin = 11.0
 distance_fade_length = 3.0
-light_cull_mask = 16384
-spot_range = 2.820
+light_cull_mask = 32768
+spot_range = 4.500
 spot_angle = 62.00
 spot_attenuation = 1.20
 
 [node name="East" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(0.0000, -0.4886, 0.8725, 0.0000, 0.8725, 0.4886, -1.0000, 0.0000, 0.0000, 2.9100, 7.6300, 2.7500)
 light_color = Color(0.610, 0.740, 1.000, 1)
-light_energy = 1.480
+light_energy = 6.000
 light_size = 0.220
 light_volumetric_fog_energy = 0.60
-light_specular = 0.90
+light_specular = 0.30
 light_bake_mode = 1
 shadow_enabled = false
 distance_fade_enabled = true
 distance_fade_begin = 11.0
 distance_fade_length = 3.0
-light_cull_mask = 16384
-spot_range = 2.820
+light_cull_mask = 32768
+spot_range = 4.500
 spot_angle = 62.00
 spot_attenuation = 1.20
 
@@ -173,6 +192,16 @@ cull_mask = 1024
 distance_fade_enabled = true
 distance_fade_begin = 22.0
 distance_fade_length = 4.0
+
+[node name="Probes" type="Node3D" parent="."]
+
+[node name="Probe_games" type="ReflectionProbe" parent="Probes"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 7.1000, 2.7500)
+size = Vector3(6.0000, 3.4000, 4.5000)
+interior = true
+box_projection = true
+ambient_mode = 0
+mesh_lod_threshold = 4.0
 
 [node name="PropSlots" type="Node3D" parent="."]
 
@@ -248,109 +277,110 @@ transform = Transform3D(-1.0000, 0.0000, 0.0000, 0.0000, 0.9633, 0.2685, 0.0000,
 gizmo_extents = 0.1
 
 [node name="Games_Leaf" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Triangle_0" parent="Model/Games_Leaf"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Triangle_1" parent="Model/Games_Leaf"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Triangle_2" parent="Model/Games_Leaf"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Triangle_3" parent="Model/Games_Leaf"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Shell" parent="Model"]
-layers = 17409
+layers = 33793
 
 [node name="Games_Joinery" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Screens" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Window_Glass" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Ceiling" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Peg_3_1" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Peg_0_2" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Peg_2_3" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Peg_3_3" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Peg_1_4" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Peg_3_4" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Table" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Knight" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Rack" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Tile_A_0_0" parent="Model/Games_Rack"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Tile_A_1_0" parent="Model/Games_Rack"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Tile_A_1_2" parent="Model/Games_Rack"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Tile_B_2_0" parent="Model/Games_Rack"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Tile_B_2_1" parent="Model/Games_Rack"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Tile_B_3_2" parent="Model/Games_Rack"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Tile_C_0_1" parent="Model/Games_Rack"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Tile_C_2_2" parent="Model/Games_Rack"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Tile_C_3_1" parent="Model/Games_Rack"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Cabinets" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Textiles" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Games_Pendant" parent="Model"]
-layers = 16385
+surface_material_override/4 = ExtResource("bulb_shaded")
+layers = 32769
 
 [node name="low_table_inlaid" parent="PropSlots/PropSlot_low_table_inlaid_01/Prop/Model"]
-layers = 16385
+layers = 32769
 
 [node name="ballroom_chair" parent="PropSlots/PropSlot_ballroom_chair_01/Prop/Model"]
-layers = 16385
+layers = 32769
 
 [node name="Upholstery" parent="PropSlots/PropSlot_ballroom_chair_01/Prop/Model"]
-layers = 16385
+layers = 32769
 
 [node name="ballroom_chair" parent="PropSlots/PropSlot_ballroom_chair_02/Prop/Model"]
-layers = 16385
+layers = 32769
 
 [node name="Upholstery" parent="PropSlots/PropSlot_ballroom_chair_02/Prop/Model"]
-layers = 16385
+layers = 32769

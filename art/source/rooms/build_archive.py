@@ -43,7 +43,9 @@ class Archive(K.Room):
         for ob in sorted(bpy.data.objects, key=lambda obj: obj.name):
             if ob.type == "MESH" and not ob.name.endswith("-colonly"):
                 mask = 1 | LAYER | (K.SHELL_LAYER if ob.name == "Archive_Shell" else 0)
-                layers.append(f'[node name="{ob.name}" parent="Model"]\nlayers = {mask}')
+                layers.append(f'[node name="{ob.name}" parent="Model"]\nlayers = {mask}'
+                              + ('\nsurface_material_override/0 = ExtResource("opal_lit")' if ob.name == "OpalDrop" else ""))
+        body = body.replace('id="room"]\n', 'id="room"]\n\n[ext_resource type="Material" path="res://art/rooms/materials/M_OpalLit.tres" id="opal_lit"]\n', 1)
         body = body.replace('[node name="Lights"', "\n\n".join(layers) + '\n\n[node name="Lights"')
         scene.write_text(body + '\n[editable path="Model"]\n', encoding="utf8", newline="\n")
 
@@ -541,10 +543,10 @@ def light():
     m.cylinder((x,y,z-.016),(x,y,z+.001),.172,BRASS,20)
     m.finish()
     R.light("Opal", (x,y,z-.198), color=WARM, energy=1.8, rng=6.0, size=.14, shadow=True,
-            attenuation=.72, cull=LAYER)
-    R.light("Parquet_bounce",(x,y,G+.49), color=WARM, energy=.46, rng=4.1,
+            attenuation=.72, specular=.3, cull=LAYER | 1)  # 1: people and the things a puzzle leaves here
+    R.light("Parquet_bounce",(x,y,G+.49), color=WARM, energy=.55, rng=4.1,
             attenuation=.65, specular=.04, fog=0, cull=LAYER)
-    R.light("Upper_bounce",(x,y,G+3.28), color=WARM, energy=.66, rng=4.2,
+    R.light("Upper_bounce",(x,y,G+3.28), color=WARM, energy=.5, rng=4.2,
             attenuation=.67, specular=0, fog=0, cull=LAYER)
 
 
@@ -559,6 +561,8 @@ def main():
     press()
     light()
     bpy.context.view_layer.update()
+    R.root = {"RoomLayer": LAYER}
+    R.probe("Probe_archive", (X0, Y0, G), (X1, Y1, G + H))
     R.export()
 
 
