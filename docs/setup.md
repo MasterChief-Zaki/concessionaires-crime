@@ -294,6 +294,7 @@ Arguments after `--` are passed to the game. They are for developers and are rea
 | `--stage=2` | Show the interface as it looks in a later act (1 to 3). |
 | `--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn` | Debug builds only. A test tool plays the prologue with simulated input, saves captures to DIR, then quits. |
 | `--flow-drive=PART,PART --shots=DIR` | Debug builds only. A test tool plays the order of a run from the menu: the prologue and the ways to skip it, what to learn, the case and its save. The parts are listed in `game/scripts/Debug/FlowTestDriver.cs`. Add `--save-dir=user://NAME` for a clean start. |
+| `--hand-sample=ID` | Debug builds only. Lays a hand puzzle with its sample data into the Game Development case, for example `sheets`, or `trays:slot1` to choose the slot. Add it to a test drive with `--hand-only` to have it played. |
 | `--timescale=3` | Run the game that many times faster. |
 | `--demo=SEGMENT` | Debug builds only. Plays one segment of the demo reel (for example `menu_en`, `story` or `investigate`) at a human pace, for recording with Godot's `--write-movie`. |
 | `--hold-loading=0.6` | Debug builds only. Holds the loading card part way through the next scene change, so it can be captured. |

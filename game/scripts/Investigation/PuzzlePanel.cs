@@ -853,8 +853,15 @@ public partial class PuzzlePanel : Control
                 break;
             case { Status: AnswerStatus.Judged, Verdict: { } verdict }:
                 // A misconception may have turned the card to the remedial puzzle.
+                var onCards = _tryOut is OwnView { Visible: true };
                 ShowPuzzle();
                 ShowRetry(verdict);
+                if (onCards && _tryOut is OwnView { Visible: false })
+                {
+                    // The panel is the only one to say what was missing, so its easier hand stays on top.
+                    TurnPaper();
+                }
+
                 (_tryOut as HandView)?.AnswerFellShort();
                 Callable.From(FocusFirst).CallDeferred();
                 break;

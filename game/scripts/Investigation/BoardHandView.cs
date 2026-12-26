@@ -262,6 +262,14 @@ public abstract partial class BoardHandView : HandView
             .SetTrans(to < 0 ? Tween.TransitionType.Bounce : Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
     }
 
+    /// <summary>The same answer again, seen again.</summary>
+    protected void MoveAfresh(float to)
+    {
+        _motion?.Kill();
+        SetTravel(0);
+        Move(to);
+    }
+
     /// <summary>A handle's latch: a bar across it while the object cannot be worked.</summary>
     protected void DrawLatch(HandGadget on, Vector2 hub)
     {

@@ -106,6 +106,11 @@ public sealed class PuzzleDesk
             if (verdict.Kind != VerdictKind.Correct)
             {
                 played?.AnswerFellShort();
+                if (Hand(slotId) is { } turned && turned != played)
+                {
+                    // The answer turned the slot to its easier puzzle: the word on what was missing goes along.
+                    turned.AnswerFellShort();
+                }
             }
 
             if (verdict.Hint is { } hint)

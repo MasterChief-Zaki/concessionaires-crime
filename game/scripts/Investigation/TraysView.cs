@@ -165,6 +165,13 @@ public partial class TraysView : BoardHandView
             return;
         }
 
+        // A card that lies in a tray covers it: with another card in hand, a press on it means its tray.
+        if (Held is { } card && card != part && !PegInHand && Play.PlaceOf(part) is { } under && under != Play.PlaceOf(card))
+        {
+            ChooseTray(under);
+            return;
+        }
+
         ChooseCard(part);
         if (Held == part)
         {

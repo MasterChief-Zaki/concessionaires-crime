@@ -627,9 +627,9 @@ public partial class InvestigationTestDriver : Node
             await LookAside(slotId);
         }
 
-        if (HandOnly)
+        if ((HandOnly || PlayHands) && session.CurrentHand(slotId) is { } hand)
         {
-            await PlayTheRun();
+            await PlayHand(slotId, hand);
         }
 
         var answer = session.CurrentHand(slotId)?.TurnAnswer ?? session.CurrentPuzzle(slotId).ReferenceAnswer;

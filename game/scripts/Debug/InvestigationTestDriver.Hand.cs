@@ -9,22 +9,27 @@ using Godot;
 namespace Concessionaire.Game.Debug;
 
 /// <summary>
-/// <c>--hand-only</c> plays The Run of the Game Development case: misses by mouse, keys and pad, a clue, the easier
-/// hand on offer, then settled, which must not open the evidence, and the written answer, which must. Each
-/// <c>--hand-repeat=LOCALE</c> plays it again in that language and takes the easier hand.
+/// <c>--hand-only</c> plays The Run of the Game Development case, <c>--hand-only=SLOT</c> the hand of that slot and
+/// <c>--hand-sample=ID</c> the puzzle laid in by that switch: misses by mouse, keys and pad, a clue, the easier hand on
+/// offer, then settled, which must not open the evidence, and the written answer, which must. Each
+/// <c>--hand-repeat=LOCALE</c> plays it again in that language and takes the easier hand. <c>--play-hands</c> does the
+/// same with every hand of the case in the whole drive.
 /// </summary>
 public partial class InvestigationTestDriver
 {
-    private const string HandSlot = "slot2";
+    private string _handSlot = "slot2";
 
     private bool _takeEasier;
 
-    private static bool HandOnly => OS.GetCmdlineUserArgs().Contains("--hand-only");
+    private static bool HandOnly => OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--hand-only", StringComparison.Ordinal));
+
+    private static bool PlayHands => OS.GetCmdlineUserArgs().Contains("--play-hands");
 
     private async Task HandDrive(string killer)
     {
         Require(_offlineCase == "game-development", "--hand-only needs the Game Development case");
-        await SolveSlot(HandSlot, first: true);
+        FindHand();
+        await SolveSlot(_handSlot, first: true);
         const string repeat = "--hand-repeat=";
         foreach (var arg in OS.GetCmdlineUserArgs().Where(a => a.StartsWith(repeat, StringComparison.Ordinal)))
         {
@@ -36,11 +41,40 @@ public partial class InvestigationTestDriver
             await WaitFor(() => InvestigationScene.Current is { Session: not null, Desk: not null } next
                 && next != _scene && next.IsNodeReady(), 40, "the next paper did not open");
             _scene = InvestigationScene.Current!;
+            FindHand();
             await Seconds(2);
-            await SolveSlot(HandSlot, first: true);
+            await SolveSlot(_handSlot, first: true);
         }
 
         Require(AgentModels.NetworkRequests == 0, "playing the cards made a network request");
+    }
+
+    private void FindHand()
+    {
+        const string slot = "--hand-only=";
+        const string sample = "--hand-sample=";
+        var args = OS.GetCmdlineUserArgs();
+        if (args.FirstOrDefault(a => a.StartsWith(sample, StringComparison.Ordinal)) is { } laid)
+        {
+            var mechanic = laid[sample.Length..].Split(':')[0];
+            _handSlot = _scene.Props.Keys.First(id => _scene.Session!.CurrentHand(id)?.Mechanic == mechanic);
+        }
+        else if (args.FirstOrDefault(a => a.StartsWith(slot, StringComparison.Ordinal)) is { } named)
+        {
+            _handSlot = named[slot.Length..];
+        }
+    }
+
+    private async Task PlayHand(string slotId, PuzzleHand hand)
+    {
+        _handSlot = slotId;
+        await (HandMechanics.Find(hand.Mechanic) switch
+        {
+            RunMechanic => PlayTheRun(),
+            OwnMechanic => PlayOwnWords(),
+            _ => PlayCards(),
+        });
+        GD.Print($"[test-drive] played {hand.Mechanic} in {slotId}, {_locale}");
     }
 
     /// <summary>From the open paper to the settled lift, leaving the answer box focused.</summary>
@@ -50,14 +84,15 @@ public partial class InvestigationTestDriver
         var session = _scene.Session!;
         var answer = (TextEdit)GetViewport().GuiGetFocusOwner();
         var camera = _scene.CloseUp.Camera.GlobalTransform;
+        var evidence = session.Evidence.Count;
         await KeyPresses.Type(this, "mm");
         await KeyPresses.Send(this, "padx");
-        var play = desk.Hand(HandSlot)!;
-        var view = RunOnPaper();
+        var play = desk.Hand(_handSlot)!;
+        var view = OnPaper<RunView>();
         Require(view.IsVisibleInTree() && view.FirstControl.HasFocus(), "X did not bring up the cards");
         Require(answer.IsVisibleInTree() && answer.Editable && answer.Text == "mm", "the answer sheet did not stay open");
         Require(Named<Label>("QuestionText").Text == play.Hand.Turn, "the question is not the hand's turn");
-        CheckRun(view);
+        CheckCards(view);
         answer.Text = string.Empty;
         await Shot("run_unsolved");
 
@@ -82,7 +117,7 @@ public partial class InvestigationTestDriver
         var clue = play.Hand.Parts.Single(p => p.Id == play.Peg).Clue;
         Require(play.Failures == 1 && view.Travel < 0, "the wrong order did not sink the lift");
         Require(Named<Label>("Clue") is { } shown && shown.IsVisibleInTree() && shown.Text.Contains(clue, StringComparison.Ordinal), "the pegged card did not show its clue");
-        CheckRun(view);
+        CheckCards(view);
         await Shot("run_clue");
 
         // The keys, from the crank: the fourth card up a shelf. Then the pad: the third up one.
@@ -96,16 +131,16 @@ public partial class InvestigationTestDriver
         Require(play.Failures == 3, $"the pad did not play a third order ({play.Failures})");
         Require(play.OffersEasier && Named<Control>("Easier").IsVisibleInTree(), "three misses did not offer the easier hand");
         await Seconds(0.8);
-        CheckRun(view);
+        CheckCards(view);
         await Shot("run_offer");
 
         if (_takeEasier)
         {
-            desk.SaveDraft(HandSlot, "mm");
+            desk.SaveDraft(_handSlot, "mm");
             await Click(Named<Control>("Easier"));
-            play = desk.Hand(HandSlot)!;
-            view = RunOnPaper();
-            Require(session.Progress(HandSlot) is { Version: PuzzleVersion.Remedial, Attempts: 0 } && view.IsVisibleInTree(), "the easier hand was not laid out");
+            play = desk.Hand(_handSlot)!;
+            view = OnPaper<RunView>();
+            Require(session.Progress(_handSlot) is { Version: PuzzleVersion.Remedial, Attempts: 0 } && view.IsVisibleInTree(), "the easier hand was not laid out");
             Require(answer.Text == "mm", "taking the easier hand lost the draft");
         }
 
@@ -133,9 +168,9 @@ public partial class InvestigationTestDriver
         await Pad(JoyButton.A);
         await Seconds(1.4);
         Require(play.Settled && view.Travel > 0.99f, "the right order did not settle");
-        Require(!session.Progress(HandSlot).Solved && session.Progress(HandSlot).Attempts == 0 && session.Evidence.Count == 0,
+        Require(!session.Progress(_handSlot).Solved && session.Progress(_handSlot).Attempts == 0 && session.Evidence.Count == evidence,
             "the settled lift opened the evidence without a written answer");
-        CheckRun(view);
+        CheckCards(view);
         await Shot("run_settled");
         Require(_scene.CloseUp.Camera.GlobalTransform == camera, "the cards moved the view");
 
@@ -144,7 +179,9 @@ public partial class InvestigationTestDriver
         answer.Text = string.Empty;
     }
 
-    private RunView RunOnPaper() => _scene.PuzzlePanel.FindChildren("*", owned: false).OfType<RunView>().Last(v => !v.IsQueuedForDeletion());
+    private T OnPaper<T>()
+        where T : HandView =>
+        _scene.PuzzlePanel.FindChildren("*", owned: false).OfType<T>().Last(v => !v.IsQueuedForDeletion());
 
     private HandSlip Slip(string name) => Named<HandSlip>(name);
 
@@ -155,7 +192,7 @@ public partial class InvestigationTestDriver
         ?? throw new DriveFailure($"no {name} on the puzzle");
 
     /// <summary>Both cards on the screen, every text inside its slip, and nothing pushed out of the paper.</summary>
-    private void CheckRun(RunView view)
+    private void CheckCards(HandView view)
     {
         var cards = Named<Control>("Cards");
         Require(GetViewport().GetVisibleRect().Encloses(cards.GetGlobalRect()), $"the cards overflow in {_locale}: {cards.GetGlobalRect()}");

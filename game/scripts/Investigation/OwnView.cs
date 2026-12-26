@@ -59,13 +59,23 @@ public partial class OwnView : BoardHandView
         AddChild(_line);
         MoveChild(_line, Board.GetIndex() + 1);
         _line.TextChanged += Write;
+        _line.TextSubmitted += _ => BackToCard();
+        _line.GuiInput += e =>
+        {
+            // A field being written in keeps the arrows for its caret, but it has only one line.
+            if (e.IsActionPressed("ui_up"))
+            {
+                BackToCard();
+                _line.AcceptEvent();
+            }
+        };
     }
 
     public override void AnswerFellShort()
     {
         Missed = true;
         Refresh();
-        Move(-1);
+        MoveAfresh(-1);
     }
 
     protected override void Build()
@@ -176,6 +186,14 @@ public partial class OwnView : BoardHandView
         _writing = part is not null && Play.Hand.Open.Contains(part) && !Play.Settled ? part : null;
         _line.Visible = _writing is not null;
         _line.Text = _writing is not null ? Play.Lines.GetValueOrDefault(_writing, string.Empty) : string.Empty;
+        if (part is not null && _table.Find(s => s.Part == part) is { } card)
+        {
+            // The outward arrow leads from an open card to its line, and Up leads back.
+            var aside = _writing is null ? card : (Control)_line;
+            Link(card, _table.ElementAtOrDefault(_table.IndexOf(card) - 1), _table.ElementAtOrDefault(_table.IndexOf(card) + 1),
+                aside, _panel[Mathf.Min(_table.IndexOf(card), _panel.Count - 1)].Slip);
+            Link(_line, card, null, _line, _line);
+        }
     }
 
     private void Write(string text)
@@ -187,6 +205,8 @@ public partial class OwnView : BoardHandView
             FitCards();
         }
     }
+
+    private void BackToCard() => _table.Find(s => s.Part is not null && s.Part == _writing)?.GrabFocus();
 
     private void FitCards() => OneSize([.. _table, .. _panel.Select(p => p.Slip)], [.. Play.Cards.Select(c => Play.TextOf(c.Id))]);
 
