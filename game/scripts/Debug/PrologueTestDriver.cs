@@ -26,6 +26,11 @@ namespace Concessionaire.Game.Debug;
 /// captions must come after each table, and never while anyone else is being overheard.
 /// </para>
 /// <para>
+/// With <c>--hurry</c> it plays the player who waits for nothing: from table to table, straight up the stair and to the
+/// door. What Nadia says of the earring must still have been read in full before the stumble. That run takes no captures
+/// of the crash, and logs its longest frame instead. <c>--tables=g3,g4,g2,g1</c> sets the order of the tables.
+/// </para>
+/// <para>
 /// Only <see cref="ScreenshotRunner"/> creates it, and only in a debug build started with
 /// <c>--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn</c>. It lives on the
 /// tree's root, so it follows the run from the hall into the discovery scene: it climbs to the
@@ -35,7 +40,7 @@ namespace Concessionaire.Game.Debug;
 /// case when one was loaded (the hand-off), else into a failure (the error card), where it
 /// presses Try again, sees the waiting card return and fails it once more. It saves
 /// captures along the way (file names carry the locale), then quits: exit 0 only if the run got
-/// through.
+/// through. With <c>--headless --fixed-fps 60</c> it plays the same evening without captures, faster than life.
 /// </para>
 /// </summary>
 public partial class PrologueTestDriver : Node
@@ -49,6 +54,10 @@ public partial class PrologueTestDriver : Node
     private string _locale = "en_GB";
     private Func<CharacterBody3D> _player = () => throw new InvalidOperationException("No player yet.");
     private Func<double> _now = () => 0;
+
+    /// <summary>How long each line of Nadia's has stood in the captions, in seconds.</summary>
+    private readonly Dictionary<OverheardLine, double> _captioned = [];
+    private readonly bool _hurries = OS.GetCmdlineUserArgs().Contains("--hurry");
 
     public PrologueTestDriver(string shots)
     {
@@ -65,6 +74,7 @@ public partial class PrologueTestDriver : Node
         Name = "PrologueTestDriver";
         ProcessMode = ProcessModeEnum.Always;
         DirAccess.MakeDirRecursiveAbsolute(_shots);
+        GetTree().ProcessFrame += WatchCaptions;
         Callable.From(Start).CallDeferred();
     }
 
@@ -75,7 +85,11 @@ public partial class PrologueTestDriver : Node
         GetViewport().SetInputAsHandled();
     }
 
-    public override void _ExitTree() => ReleaseAll();
+    public override void _ExitTree()
+    {
+        GetTree().ProcessFrame -= WatchCaptions;
+        ReleaseAll();
+    }
 
     private static Vector2 PlanOf(Vector3 world) => new(world.X, -world.Z);
 
@@ -153,17 +167,20 @@ public partial class PrologueTestDriver : Node
             GD.Print($"[test-drive] Nadia says {line.LineId} at {line.StartedAt:0.0}s for {line.EndsAt - line.StartedAt:0.0}s");
         };
         var map = await AddNavmesh(scene);
-        if (!await WaitFor(() => said.Contains(NadiaEvening.TwoGlassesLine), 10, "she did not count the glasses upstairs"))
+        if (!_hurries)
         {
-            return false;
-        }
+            if (!await WaitFor(() => said.Contains(NadiaEvening.TwoGlassesLine), 10, "she did not count the glasses upstairs"))
+            {
+                return false;
+            }
 
-        await Seconds(0.8);
-        await Shot("05_upstairs");
-        if (!NadiaCaptioned())
-        {
-            GD.PushError("[test-drive] FAIL: her line upstairs has no caption.");
-            return false;
+            await Seconds(0.8);
+            await Shot("05_upstairs");
+            if (!NadiaCaptioned())
+            {
+                GD.PushError("[test-drive] FAIL: her line upstairs has no caption.");
+                return false;
+            }
         }
 
         var (centre, _) = scene.Zone;
@@ -188,18 +205,33 @@ public partial class PrologueTestDriver : Node
             return false;
         }
 
-        await Seconds(0.28);
-        await Shot("07_stumble");
-        if (!await WaitFor(() => beats.Contains("falling"), 10, "the tray did not fall"))
+        if (_hurries)
+        {
+            var unread = new[] { NadiaEvening.NawalLine, NadiaEvening.KeepLine, NadiaEvening.TwoGlassesLine, NadiaEvening.OrderLine }.Where(l => !WasRead(l)).ToArray();
+            if (unread.Length > 0)
+            {
+                GD.PushError($"[test-drive] FAIL: in a hurry the player never got to read {string.Join(", ", unread)}.");
+                return false;
+            }
+
+            GD.Print("[test-drive] in a hurry, all she says of the earring was still read before the stumble");
+            var began = Time.GetTicksUsec();
+            var (last, longest, at) = (began, 0ul, 0ul);
+            while (!beats.Contains("black"))
+            {
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                var now = Time.GetTicksUsec();
+                (longest, at) = now - last > longest ? (now - last, last - began) : (longest, at);
+                last = now;
+            }
+
+            GD.Print($"[test-drive] the crash: longest frame {longest / 1000.0:0.0} ms, {at / 1e6:0.00} s after the stumble");
+        }
+        else if (!await CaptureCrash(beats))
         {
             return false;
         }
 
-        await Shot("08_falling");
-        await Seconds(0.3);
-        await Shot("08_falling_2");
-        await Seconds(0.3);
-        await Shot("08_falling_3");
         if (fault)
         {
             GD.Print("[test-drive] the cut-scene faulted; the cards should follow on black.");
@@ -282,6 +314,24 @@ public partial class PrologueTestDriver : Node
         await Seconds(1.4);
         await Shot("15_error_again");
         GD.Print("[test-drive] the failed case ended on the error card");
+        return true;
+    }
+
+    /// <summary>The stumble, the first glass breaking, and the glasses broken.</summary>
+    private async Task<bool> CaptureCrash(HashSet<string> beats)
+    {
+        await Seconds(0.28);
+        await Shot("07_stumble");
+        if (!await WaitFor(() => beats.Contains("falling"), 10, "the tray did not fall"))
+        {
+            return false;
+        }
+
+        await Shot("08_falling");
+        await Seconds(0.3);
+        await Shot("08_falling_2");
+        await Seconds(0.3);
+        await Shot("08_falling_3");
         return true;
     }
 
@@ -383,14 +433,14 @@ public partial class PrologueTestDriver : Node
         }
 
         var leaves = OS.GetCmdlineUserArgs().Contains("--leave-earring");
-        if (!await GoToEarring(scene, map, leaves))
+        if (!(_hurries && leaves) && !await GoToEarring(scene, map, leaves))
         {
             return false;
         }
 
         var overheardShot = false;
         var progressShot = false;
-        foreach (var group in director.Content.Groups)
+        foreach (var group in TablesInOrder(director))
         {
             var (centre, radius) = scene.Zone(group.Id);
             var others = director.Content.Groups.Where(g => g.Id != group.Id).Select(g => scene.Zone(g.Id)).ToArray();
@@ -409,6 +459,11 @@ public partial class PrologueTestDriver : Node
                 }
 
                 await Frame();
+            }
+
+            if (_hurries)
+            {
+                continue;
             }
 
             if (!progressShot)
@@ -446,6 +501,20 @@ public partial class PrologueTestDriver : Node
             return false;
         }
 
+        if (_hurries)
+        {
+            var done = scene.Now;
+            scene.Finished += () => GD.Print($"[test-drive] up the stair {scene.Now - done:0.0}s after the last table; still to say: {(DiscoveryScene.StillToSay.Count > 0 ? string.Join(", ", DiscoveryScene.StillToSay) : "nothing")}");
+            await WalkPath(map, Marker(scene, "Entry_hall_stair_head_west"));
+            if (talkedOver > 0 || goneTooSoon || scene.Evening.EarringOnFloor)
+            {
+                GD.PushError($"[test-drive] FAIL: Nadia's evening went wrong: talked over {talkedOver}, earring gone too soon {goneTooSoon}, on the floor {scene.Evening.EarringOnFloor}");
+                return false;
+            }
+
+            return true;
+        }
+
         if (talkedOver > 0 || goneTooSoon || scene.Earring is not null || asides.All(a => a.LineId != NadiaEvening.StartLine)
             || asides.Any(a => a.LineId == NadiaEvening.EarringLine) == leaves)
         {
@@ -471,6 +540,14 @@ public partial class PrologueTestDriver : Node
 
         await WalkPath(map, Marker(scene, "Entry_hall_stair_head_west"));
         return true;
+    }
+
+    /// <summary>The tables as <c>--tables=</c> has them, else as the content does.</summary>
+    private static IEnumerable<ConversationGroupSpec> TablesInOrder(PrologueDirector director)
+    {
+        const string Option = "--tables=";
+        var order = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith(Option, StringComparison.Ordinal))?[Option.Length..].Split(',') ?? [];
+        return director.Content.Groups.OrderBy(g => Array.IndexOf(order, g.Id));
     }
 
     /// <summary>The last line of her thought after a table, or null where she says nothing.</summary>
@@ -690,6 +767,27 @@ public partial class PrologueTestDriver : Node
             : null;
     }
 
+    /// <summary>Counts how long each line of hers has been there to read.</summary>
+    private void WatchCaptions()
+    {
+        if (GetTree().CurrentScene?.FindChild("Subtitles", recursive: true, owned: false) is not SubtitleLayer layer || !layer.IsVisibleInTree())
+        {
+            return;
+        }
+
+        foreach (var (line, alpha) in layer.Rows)
+        {
+            if (line.SpeakerId == NadiaAsides.SpeakerId && alpha > 0.5f)
+            {
+                _captioned[line] = _captioned.GetValueOrDefault(line) + GetProcessDeltaTime();
+            }
+        }
+    }
+
+    /// <summary>Whether a line of hers once stood in the captions for as long as it takes to be understood.</summary>
+    private bool WasRead(string lineId) =>
+        _captioned.Any(c => c.Key.LineId == lineId && c.Value >= PrologueDirector.HeardFraction * (c.Key.EndsAt - c.Key.StartedAt) - 0.3);
+
     /// <summary>Whether a line of Nadia's own stands in the captions, fully up.</summary>
     private bool NadiaCaptioned() =>
         GetTree().CurrentScene?.FindChild("Subtitles", recursive: true, owned: false) is SubtitleLayer layer
@@ -853,6 +951,12 @@ public partial class PrologueTestDriver : Node
 
     private async Task Shot(string name)
     {
+        if (DisplayServer.GetName() == "headless")
+        {
+            GD.Print($"[test-drive] no window, no capture: {name}");
+            return;
+        }
+
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         var image = GetViewport().GetTexture().GetImage();
         var path = $"{_shots}/prologue_{name}_{_locale}.png";
