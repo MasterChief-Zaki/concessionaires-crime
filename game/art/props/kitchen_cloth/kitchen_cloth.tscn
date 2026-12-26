@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/props/kitchen_cloth/kitchen_cloth.glb" id="1_model"]
+
+[node name="KitchenCloth" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]

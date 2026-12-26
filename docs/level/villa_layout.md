@@ -19,8 +19,8 @@ corridors and the back stair meet without steps. The one exception is the librar
 
 | Floor | Built now | Planned |
 | --- | --- | --- |
-| Ground (+0.00) | Grand hall (13.0 x 18.0 m, 9.0 m high) with its service lobby; library (10.5 x 9.0 m, two floors, 9.35 m high over its well) | Vestibule, cloakroom, porter; salon; dining room; smoking room; garden room; servery, service corridor, pantry, kitchen, back stairs, service entrance; terrace and garden |
-| Upper (+5.40) | U gallery round the hall's void; west landing and bedroom corridor (3.4 m); office (6.5 x 5.7 m, 4.2 m high) | Secretary's room; east corridor and guest bedrooms; family bedrooms, to be planned in the east wing; sitting landing over the vestibule |
+| Ground (+0.00) | Grand hall (13.0 x 18.0 m, 9.0 m high) with its service lobby; library (10.5 x 9.0 m, two floors, 9.35 m high over its well); servery, service corridor, kitchen (6.9 x 4.1 m, 3.6 m high), pantry and servants' stair | Vestibule, cloakroom, porter; salon; dining room; smoking room; garden room; service passage and service entrance; terrace and garden |
+| Upper (+5.40) | U gallery round the hall's void; west landing and bedroom corridor (3.4 m); office (6.5 x 5.7 m, 4.2 m high); upper east corridor (3.4 m) with the lobby at the head of the servants' stair | Secretary's room; guest bedrooms; family bedrooms, to be planned in the east wing; sitting landing over the vestibule |
 
 The uses given to future rooms (smoking room, garden room, secretary's room and so on) are
 proposals that suit a house of this kind and size. They are not story facts; rename them freely
@@ -32,7 +32,7 @@ once the story needs those rooms.
 
 - **Office upstairs.** The concessionaire's study is the most private room in the house. Upstairs it sits two floors from the street, past the family's own landing.
   - Its Nile window is raised a storey, over the terrace trees, so it has the best view in the house.
-  - It is reached only by the main stair and the gallery, which is a stage the whole hall can watch. The prologue ends at the head of that stair.
+  - Guests reach it only by the main stair and the gallery. The household has a second way: the servants' stair, the upper east corridor and the gallery. From the hall floor a walker is hidden by the lattice unless he keeps to the rail; from the head of either return flight he is in plain view. The prologue ends at the head of that stair.
   - A mashrabiya-screened inner window looks from the office down into the hall's west gallery, so someone in the office can watch the hall unseen.
   - A secretary's room (future, proposed) adjoins it. It is a second way in, if the story wants one.
 - **Library downstairs.** A nineteenth-century library was a public room: guests at a reception were shown into it. It stays on the hall's west cross axis, visible through its open double door, and is the natural place for the villa's antiquities and maps.
@@ -83,7 +83,35 @@ once the story needs those rooms.
   - The office's mashrabiya screen overlooks the west gallery and the stair head.
 - **Lockable doors as gates.** Every door between streaming cells can be locked.
   - Open now: the hall to the library, the hall to the service lobby, the gallery to the landing, and the landing to the office.
+  - Open in the investigation and shut in the prologue: the service lobby to the servery, and the gallery to the upper east corridor.
   - Locked now: everything else. These are the chapter gates.
+
+## The service wing
+
+`villa_service_wing.tscn` assembles six rooms built by `art/source/rooms/build_service_wing.py`; their props come from
+`build_service_props.py`. Behind the hall's gold is a working house: white tile, copper, limewash and a wet stone floor.
+
+- **The way round.** Hall, service lobby, servery, service corridor, servants' stair, upper lobby, upper east corridor, east gallery. The kitchen and pantry open off the corridor and into each other, so there is always a second way out.
+- **Servants' stair.** One turn round an open well: 30 risers of 180 mm, 1.0 m clear between wall and rail, at least 2.2 m of headroom, a ramp under each flight. It joins the two floors and nothing else; there is no cellar.
+- **Service lift.** A hand-hauled dumbwaiter in the wall between pantry and stair, from the pantry to the stair's upper landing. Its cage is 0.46 m wide and solid boxes fill the shaft, so nobody can ride or climb it. A second rope runs over a block at the ceiling and hangs down the well to a cleat at the foot of the stair, in view from the small table under the last flight.
+- **Doors shut for now.** Service passage, service entrance, dining room, terrace, the flat roof and three guest rooms.
+- **Way in and out of part-loaded scenes.** The prologue and the discovery load the hall without the rooms behind its open doorways. Each puts an invisible stop in those doorways (`PrologueScene.StopOpening`), because there is no floor beyond them.
+- **Hall doors.** The hall's doors to the servery, the upper east corridor and the salon are hinged leaves, shut and solid unless the scene that holds the hall lists them in `OpenDoors`. `villa_ground_floor.tscn` opens the first two. The prologue lists none.
+- **Places for puzzles.** Eleven `PuzzleSpot_*` markers (group `PuzzleSpots`) sit on the object and look towards the player's place, which `stand_x`, `stand_y` and `stand_z` give in Godot axes. Each has a `View_*` child for a close-up; the range (`_front`) and the lift (`_hatch`) have a second. Nothing is wired to them.
+
+| Marker | What moves |
+| --- | --- |
+| `kitchen_range` | `Range_FireDoor`, `Range_OvenDoor`, `Range_AshDrawer`, `Range_Damper`, three `Range_Lid_*`, the charcoal grates |
+| `kitchen_primus` | `Primus_Pump`, `Primus_Valve`, `Primus_Cup` |
+| `kitchen_taps` | `Tap_Left`, `Tap_Right`, `Sink_Plug`, `Sink_Water` |
+| `kitchen_mortar` | the pestles of a brass and a stone mortar |
+| `kitchen_zir` | two `Zir_Lid_*`, `Zir_Dipper`, `Zir_DripPan` |
+| `kitchen_drawers` | four `Dresser_Drawer_*`, two `Dresser_Door_*` |
+| `pantry_scales` | `Scales_Beam`, `Scales_Pan_L`, `Scales_Pan_R`, seven `Scales_Weight_*` without numbers |
+| `pantry_jars` | each jar's `Stopper` |
+| `pantry_icebox` | `IceChest_Lid`, `IceChest_Door`, `IceChest_Tap`, `Ice_Block`, `Ice_Tongs` |
+| `pantry_lift` | `Lift_Cage`, `Lift_Counterweight`, `Lift_Sheave`, `Lift_HandWheel`, `Lift_Brake`, two `Lift_Hatch_*`, the ropes; at the stair `Lift_StairPulley` and `Lift_Rope_Stair` |
+| `corridor_bells` | seven `Bell_*`, pulled from the rooms by wires through the wall, and `BellCord_Test`, a short cord on the first |
 
 ## Chapter 1 prologue: dinner in the grand hall
 
@@ -115,6 +143,7 @@ be walked from the street to the river gate. It is a separate scene. The game's 
   - `villa_outside.tscn`: both, with the sky, rain, river, streets, neighbours and lamps round them. It has the same root script as `villa_exterior.tscn` and the same coordinates, so it can take that scene's place.
   - `villa_outside_environment.tres`: exposure, glow and grade for a camera out of doors.
 - **Sources.** `art/source/exterior/exterior_layout.py` holds the measurements and takes the plan from `villa_layout.py`. `build_villa_house.py` and `build_villa_grounds.py`, run in Blender, write the models and the two scenes. Change the scripts, not those scenes; `villa_outside.tscn` is edited by hand.
+- **Service wing.** Its rooms are newer than the house, which still has opaque lit panes behind their openings. Before the two are shown together, give `kitchen_n1`, `kitchen_n2`, `kitchen_e`, `kitchen_s`, `pantry_e`, `stair_1` to `stair_3`, `stair_s`, `servery_1` to `servery_3`, `upper_east_e`, `upper_east_n1`, `upper_east_n2`, `upper_east_door` and `corridor_terrace` the status `built` and the light `real` in `exterior_layout.py`, and build the house again.
 - **Main line.** The side street, gate, basin, porch, front door, stair window, terrace steps and river gate lie on x 0. What is on this line is striped, arched and lit; the wings beside it are plain stucco and mostly dark.
 - **Levels.** The road is at -1.05, the forecourt and west garden at about -0.77, the terrace at -0.10 and the lower garden slopes from -1.45 to about -2.5. Steps carry ramps as collision.
 - **Way round.** Gate, forecourt, gap in the west hedge, west garden, terrace, then either the north steps to the lower garden and kiosk, or the east steps to the service yard. The service gate, the river gate and all the house doors are shut.
@@ -137,18 +166,18 @@ be walked from the street to the river gate. It is a separate scene. The game's 
 - **Hall.** The hall is 9.0 m to the coffered ceiling, with an octagonal lantern rising above it. The aisles and narthex are groin-vaulted (crown at 4.75 m) under the gallery floor at +5.40.
 - **Main stair.** 32 risers of 168.75 mm and 300 mm treads, in two runs of 16 split at the landing at +2.70. The centre flight is 3.6 m wide and the return flights 1.3 m. Collision is a ramp under each flight.
 - **Library.** 9.35 m to the ceiling over the well, 5.0 m in the north aisle, 4.56 m under the gallery. Its stair has 27 risers of 180 mm and is about 1.16 m clear, ramped in the same way. The railings are 1.30 m high to the player, more than they look, so nobody can pass or fall over them.
-- **Doors.** 1.8 m double doors to the library, salon and dining room; 1.1 m to 1.4 m single and swing doors elsewhere; every built doorway is at least 2.6 m high.
+- **Doors.** 1.8 m double doors to the library, salon and dining room; 1.1 m to 1.4 m single and swing doors elsewhere; every built doorway is at least 2.6 m high, in the service wing 2.2 m.
 
 ## Navigation and route checks
 
-- **Navmesh.** One `NavigationRegion3D` in `villa.tscn` covers both floors and the stair. It is baked headless from static colliders on layer 1 (agent radius 0.3 m, height 1.75 m, climb 0.3 m, slope 45 degrees):
+- **Navmesh.** One `NavigationRegion3D` in `villa.tscn` covers both floors, the library's gallery and all three stairs. It is partitioned in layers: with the default partition the servants' stair breaks into islands. It is baked headless from static colliders on layer 1 (agent radius 0.3 m, height 1.75 m, climb 0.3 m, slope 45 degrees):
   `godot --headless --path game --script res://levels/villa/tools/bake_navmesh.gd`
 - **Route check.** `godot --headless --path game res://levels/villa/tools/nav_check.tscn` paths from `PlayerStart_prologue` to every standing `NpcSpot_*` and `Entry_*` marker. Seated spots (`metadata/seated`) sit inside chair collision and are skipped.
 - **Walked route.** `villa_walkthrough.tscn` with `-- --tour --spawn=PlayerStart_prologue` walks the dev controller through every built doorway and up the stair, and prints frame times.
 
 ## Lighting budget
 
-- Real-time lights for now: about 25 in the hall, 14 in the library, 8 in the office and 6 on the landing. Each room has two shadow casters. Most fixtures are emissive props with no light of their own; their neighbours light them.
+- Real-time lights for now: about 25 in the hall, 14 in the library, 8 in the office and 6 on the landing. Each room has two shadow casters. The service wing has 38 more, 9 of them with shadows: 9 in the kitchen, 3 in the pantry, 4 in the servery, 9 in the service corridor, 5 on the servants' stair and 8 in the upper east corridor and lobby. A lamp under an enamel shade is a spot light pointing down, for crisp shadows, with a weak shadowless light below it for what the room throws back. All of them fade out with distance. Most fixtures are emissive props with no light of their own; their neighbours light them.
 - Static room geometry is imported with UV2 and set to baked lighting, ready for a `LightmapGI` bake. None is baked yet.
 
 ## Placeholders and open questions
@@ -161,6 +190,7 @@ No story text or story objects are placed. Where text or a story object would go
 - The safe: maker's name and monogram.
 - The ledger on the office desk: blank ruled pages.
 - Book and ledger spines: blank by design.
+- The service wing: jar tags, tins, sacks, crates, the scales' weights and the name patches under the seven bells are blank.
 - In the library, blank until they are needed: the label holders on the stair's drawers, the pull-down and rolled maps, the globe, the armillary's rings and the folios. The picture over the hearth has no title or signature, and shows no real place.
 - Vitrines and the library wall case: empty, for antiquities chosen with the story.
 - Outside: the two plate recesses on the gate piers are blank. No house number, bell plate, name plate or street sign is modelled.

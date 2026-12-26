@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" load_steps=1 format=3]
+
+[resource]
+resource_name = "M_SilverPlate"
+albedo_color = Color(0.600, 0.600, 0.600, 1.000)
+metallic = 0.750
+roughness = 0.300
+texture_filter = 3

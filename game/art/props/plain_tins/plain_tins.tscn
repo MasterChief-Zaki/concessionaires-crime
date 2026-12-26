@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/props/plain_tins/plain_tins.glb" id="1_model"]
+
+[node name="PlainTins" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
