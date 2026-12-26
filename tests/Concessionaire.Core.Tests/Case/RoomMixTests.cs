@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Concessionaire.Core.Case;
+using Concessionaire.Core.Investigation;
 using Xunit;
 
 namespace Concessionaire.Core.Tests.Case;
@@ -48,22 +49,40 @@ public class RoomMixTests
             Assert.Contains("office", rooms.Keys);
             var others = rooms.Where(r => !Mix.Always.Contains(r.Key)).ToList();
             Assert.True(others.Count >= 2);
-            Assert.All(others, r => Assert.InRange(r.Value, 1, RoomMix.MostInRoom));
+            var main = Mix.Fields.Single(f => f.Field == field).Rooms;
+            Assert.All(others, r => Assert.Equal(main is [var only] ? (r.Key == only ? RoomMix.MostInMainRoom : 1) : Math.Min(r.Value, RoomMix.MostInRoom), r.Value));
+            Assert.All(Mix.Rooms, r => Assert.Distinct(
+                r.Spots.Where(s => s.Part is not null && placed.Slots.Any(p => p.Marker == s.Marker)).Select(s => s.Part)));
+            if (main is ["library"])
+            {
+                Assert.Contains(placed.Slots, s => s.Marker == "PuzzleRest_library_gallery");
+            }
+
             Assert.Equal(placed.Slots.Count, placed.Slots.Select(s => s.Marker).Distinct().Count());
             Assert.Equal(placed.Slots, Mix.Place(Template, field, seed, InHouse).Slots);
         }
     }
 
     [Theory]
-    [InlineData("history", "grand_hall library office archive library grand_hall")]
+    [InlineData("history", "grand_hall library office archive library library")]
     [InlineData("chemistry", "grand_hall kitchen office pantry pantry kitchen")]
-    [InlineData("music", "grand_hall salon office games salon grand_hall")]
+    [InlineData("music", "grand_hall salon office games salon salon")]
     [InlineData("law", "grand_hall archive office library library archive")]
-    [InlineData("computing", "grand_hall games office library games grand_hall")]
+    [InlineData("computing", "grand_hall games office library games games")]
     [InlineData("physics", "grand_hall library office kitchen library archive")]
     [InlineData("biology", "grand_hall library office pantry pantry library")]
     public void The_mix_follows_the_field(string field, string rooms) =>
         Assert.Equal(rooms.Split(' '), RoomsOf(Mix.Place(Template, field, 7, InHouse)));
+
+    [Fact]
+    public void Every_named_prop_is_in_the_kit()
+    {
+        var named = Mix.Rooms.SelectMany(r => r.Spots).Where(s => s.Prop is not null).ToList();
+
+        Assert.NotEmpty(named);
+        Assert.All(named, s => Assert.True(File.Exists(
+            Path.Combine(RepoPaths.Root, "game", PuzzleProps.Named(Mix.PropAt(s.Marker)!)["res://".Length..]))));
+    }
 
     [Fact]
     public void A_topic_of_no_field_keeps_the_usual_places() => Assert.Same(Template, Mix.Place(Template, null, 7, InHouse));

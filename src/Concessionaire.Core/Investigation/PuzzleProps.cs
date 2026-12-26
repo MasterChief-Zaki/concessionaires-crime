@@ -6,6 +6,9 @@ namespace Concessionaire.Core.Investigation;
 /// <summary>The object from the prop kit that marks a puzzle in the house, by the kind of puzzle it holds.</summary>
 public static class PuzzleProps
 {
+    /// <summary>The scene of the kit's prop called <paramref name="name"/>.</summary>
+    public static string Named(string name) => $"res://art/props/{name}/{name}.tscn";
+
     /// <summary>The prop scene (a <c>res://</c> path) for a <paramref name="type"/> of puzzle.</summary>
     public static string Scene(PuzzleType type) => type switch
     {

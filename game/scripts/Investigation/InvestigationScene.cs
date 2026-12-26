@@ -60,6 +60,10 @@ public partial class InvestigationScene : Node3D
 
     private readonly ManualClock _clock = new();
     private readonly Dictionary<string, PuzzleProp> _props = new(StringComparer.Ordinal);
+    private RoomMix? _mix;
+
+    /// <summary>Set on a puzzle's marker: the energy of the close-up's fill light there (<see cref="PuzzleProp.CloseUpFill"/>).</summary>
+    private const string CloseUpFillMeta = "close_up_fill";
     private readonly Dictionary<string, InspectableProp> _inspectables = new(StringComparer.Ordinal);
     private readonly Dictionary<string, CaseNpc> _npcs = new(StringComparer.Ordinal);
     private CanvasLayer _hud = null!;
@@ -460,7 +464,7 @@ public partial class InvestigationScene : Node3D
         RoomMix? mix = null;
         try
         {
-            mix = RoomMix.Parse(ReadText(RoomMix.Path));
+            _mix = mix = RoomMix.Parse(ReadText(RoomMix.Path));
         }
         catch (Exception exception) when (exception is IOException or FormatException or ArgumentException)
         {
@@ -602,7 +606,10 @@ public partial class InvestigationScene : Node3D
                 continue;
             }
 
-            var prop = new PuzzleProp(slot.Id, slot.Type);
+            var prop = new PuzzleProp(slot.Id, slot.Type, _mix?.PropAt(slot.Marker))
+            {
+                CloseUpFill = marker.HasMeta(CloseUpFillMeta) ? marker.GetMeta(CloseUpFillMeta).AsSingle() : null,
+            };
             parent.AddChild(prop);
             prop.GlobalPosition = marker.GlobalPosition;
             // The kit's props face +Z; the marker's -Z says which way the prop should face.

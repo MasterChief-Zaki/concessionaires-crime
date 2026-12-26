@@ -15,6 +15,12 @@ public sealed record RoomSpot(string Marker)
 {
     public IReadOnlyList<PuzzleType> Types { get; init; } = [];
 
+    /// <summary>The part of the room it is in: two spots of one part never hold a puzzle in the same case. Null: a part of its own.</summary>
+    public string? Part { get; init; }
+
+    /// <summary>The prop from the kit that stands here instead of the usual one of the puzzle's kind, or null.</summary>
+    public string? Prop { get; init; }
+
     internal bool Takes(PuzzleType type) => Types.Count == 0 || Types.Contains(type);
 }
 
@@ -29,7 +35,8 @@ public sealed record FieldRooms(string Field, IReadOnlyList<string> Rooms, IRead
 
 /// <summary>
 /// Which rooms a case's puzzles lie in, by its topic's field. The rooms of <see cref="Always"/> hold a puzzle in every
-/// case, on the template's own marker; the others go to the field's rooms, at most <see cref="MostInRoom"/> in each.
+/// case, on the template's own marker; the others go to the field's rooms: <see cref="MostInMainRoom"/> to the only room of
+/// a field and one next door, or at most <see cref="MostInRoom"/> to each of several.
 /// A field may name a room that is not built yet: one that <see cref="Rooms"/> does not list, or whose markers are not
 /// in the house, gives way to the first built room <see cref="Near"/> it. A topic of no known field keeps the template's
 /// places.
@@ -42,8 +49,11 @@ public sealed record RoomMix(
 {
     public const string Path = "res://content/investigation/room_mix.json";
 
-    /// <summary>The most puzzles in one room, but for the <see cref="Always"/> rooms.</summary>
+    /// <summary>The most puzzles in one room of a field that has several.</summary>
     public const int MostInRoom = 2;
+
+    /// <summary>The puzzles in the room of a field that has only one.</summary>
+    public const int MostInMainRoom = 3;
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -169,18 +179,22 @@ public sealed record RoomMix(
         }
 
         // A field with one room keeps most of its puzzles there, and one goes next door.
-        var next = rooms.Count == 1 ? Neighbour(rooms[0], rooms) : null;
         var most = rooms.ToDictionary(r => r, _ => MostInRoom, StringComparer.Ordinal);
-        if (next is not null)
+        var main = rooms.Count == 1 ? rooms[0] : null;
+        if (main is not null)
         {
-            rooms.Add(next);
-            most[next] = 1;
+            most[main] = MostInMainRoom;
+            if (Neighbour(main, rooms) is { } next)
+            {
+                rooms.Add(next);
+                most[next] = 1;
+            }
         }
 
-        // Every "always" room keeps its first puzzle; its others stay too unless the field has rooms enough for them.
+        // Every "always" room keeps its first puzzle.
         var fixedSlots = template.Slots.Where(s => Always.Contains(s.RoomId))
             .GroupBy(s => s.RoomId, StringComparer.Ordinal).Select(g => g.First().Id).ToHashSet(StringComparer.Ordinal);
-        var moving = template.Slots.Where(s => !Always.Contains(s.RoomId) || (next is null && rooms.Count > 1 && !fixedSlots.Contains(s.Id)));
+        var moving = template.Slots.Where(s => !fixedSlots.Contains(s.Id));
 
         // One kind of puzzle after the other, so that two alike do not share a room.
         var placed = new Dictionary<string, SlotTemplate>(StringComparer.Ordinal);
@@ -191,18 +205,26 @@ public sealed record RoomMix(
                 .OrderBy(r => there[r].Count()).ThenBy(r => there[r].Any(p => p.Type == slot.Type)).FirstOrDefault();
             if (room is null)
             {
+                if (Always.Contains(slot.RoomId))
+                {
+                    continue; // it stays where it was
+                }
+
                 return template;
             }
 
             var free = spots[room];
             var from = (int)(Hash(room, seed) % (ulong)free.Count);
             var spot = free.Skip(from).Concat(free.Take(from)).First(s => s.Takes(slot.Type));
-            free.Remove(spot);
+            free.RemoveAll(s => s == spot || (spot.Part is not null && s.Part == spot.Part));
             placed.Add(slot.Id, slot with { RoomId = room, Marker = spot.Marker });
         }
 
         return template with { Slots = template.Slots.Select(s => placed.GetValueOrDefault(s.Id, s)).ToList().AsReadOnly() };
     }
+
+    /// <summary>The prop that stands on <paramref name="marker"/> instead of the usual one of its puzzle's kind, or null.</summary>
+    public string? PropAt(string marker) => Rooms.SelectMany(r => r.Spots).FirstOrDefault(s => s.Marker == marker)?.Prop;
 
     /// <summary>What picks a case's spots: when it was written, which is the same in every language of a shipped case.</summary>
     public static long SeedOf(GeneratedCase c)
