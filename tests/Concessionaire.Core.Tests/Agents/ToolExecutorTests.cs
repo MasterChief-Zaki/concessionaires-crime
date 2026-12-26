@@ -259,6 +259,20 @@ public class ToolExecutorTests
         Assert.Null(outcome.CommandId);
     }
 
+    [Fact]
+    public void AToolThatWasNotOfferedIsUnknown()
+    {
+        var registry = new SeamRegistry();
+        registry.Add(_seam);
+        var executor = new ToolExecutor(Fixtures.Profile(), _memory, _world, registry, _gateway, tools: AgentTools.Remark);
+
+        var refused = executor.Execute(FakeChatModel.Tool(AgentTools.NoteBelief, new { key = "k", text = "t", confidence = 0.5 }));
+
+        Assert.False(refused.Succeeded);
+        Assert.Contains("unknown tool 'note_belief'. Use one of: say, pass.", refused.Content);
+        Assert.True(executor.Execute(FakeChatModel.Tool(AgentTools.Say, new { text = "Hi" })).Succeeded);
+    }
+
     [Theory]
     [InlineData("shout", "{}", "unknown tool")]
     [InlineData("say", "not json", "JSON object")]

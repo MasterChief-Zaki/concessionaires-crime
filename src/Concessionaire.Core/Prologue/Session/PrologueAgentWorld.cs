@@ -12,8 +12,8 @@ namespace Concessionaire.Core.Prologue.Session;
 
 /// <summary>
 /// What a prologue agent perceives, read from the <see cref="WorldState"/> and the prologue
-/// content. An agent sits in its group's conversation at its table. Its required beats are
-/// listed only while Nadia is at that table to hear them; the group's round says them anyway.
+/// content. An agent sits in its group's conversation at its table. No beats are offered to it: the table says every
+/// written line itself, and the agent is shown what is still to come (<see cref="AgentScene.LinesToCome"/>).
 /// Agents read authored text in British English and speak in the director's locale.
 /// </summary>
 public sealed class PrologueAgentWorld : IAgentWorldView
@@ -66,12 +66,6 @@ public sealed class PrologueAgentWorld : IAgentWorldView
                     .Select(q => new MenuQuestion(q.Id, _text.Resolve(q.Id, ReadingLocale)))
                     .ToArray()))
             .ToArray();
-        var beats = playerHere && group is not null
-            ? director.RemainingBeats(agentId)
-                .Where(beat => group.Beats.Contains(beat))
-                .Select(beat => new StoryBeat(beat.LineId, _text.Resolve(beat.LineId, ReadingLocale), Required: true))
-                .ToArray()
-            : [];
 
         return new AgentScene(
             new SceneLocation(location?.Value ?? string.Empty, setting.LocationName),
@@ -80,10 +74,15 @@ public sealed class PrologueAgentWorld : IAgentWorldView
             group is null ? null : director.Conversation(group.Id).ConversationId,
             director.Locale,
             menus,
-            beats,
+            [],
             [],
             new HashSet<string>(),
-            []);
+            [])
+        {
+            LinesToCome = group is null
+                ? []
+                : director.LinesToCome(group.Id).Select(line => new WrittenLine(line.SpeakerId, _text.Resolve(line.LineId, ReadingLocale))).ToArray(),
+        };
     }
 
     public string? BeatText(string beatId, string locale) => _text.Resolve(beatId, locale);

@@ -69,10 +69,10 @@ public interface IStairGate
     void Open();
 }
 
-/// <summary>What an agent host is asked for when a group has room for free chatter.</summary>
+/// <summary>What an agent host is asked for: one line of the agent's own, to end its table's talk on.</summary>
 /// <param name="GroupId">The group.</param>
 /// <param name="ConversationId">The group's conversation on the seam.</param>
-/// <param name="SpeakerId">The agent whose turn it is.</param>
+/// <param name="SpeakerId">The agent.</param>
 /// <param name="Locale">The locale to speak in.</param>
 /// <param name="Ledger">Everything said in the group so far.</param>
 /// <param name="Now">Clock time of the request.</param>
@@ -84,7 +84,7 @@ public sealed record AgentChatterRequest(
     IReadOnlyList<ConversationMessage> Ledger,
     double Now);
 
-/// <summary>A line of free chatter from an agent. <paramref name="LineId"/> is set only by scripted stand-ins.</summary>
+/// <summary>A line of an agent's own. <paramref name="LineId"/> is set only by scripted stand-ins.</summary>
 /// <param name="Text">What the agent says, in the request's locale.</param>
 /// <param name="LineId">The authored line, for scripted stand-ins.</param>
 /// <param name="Seconds">How long the line takes; null uses the content's default.</param>
@@ -92,13 +92,18 @@ public sealed record AgentChatterRequest(
 public sealed record AgentChatter(string Text, string? LineId = null, double? Seconds = null, Guid? CommandId = null);
 
 /// <summary>
-/// The agent host's side of free chatter. Polled from the main thread whenever an agentic
-/// group has a chatter slot: return false while a reply is not ready (a real model runner
-/// starts its request on the first poll and answers on a later one); the slot is then
-/// filled from the group's scripted chatter instead, and nothing blocks.
+/// The agent host's side of an agent's own line. The table says all its written lines without it; an agent may add one
+/// line when they have all been told, if it has one ready then. Called from the main thread, and must never block.
 /// </summary>
 public interface IAgentChatterSource
 {
+    /// <summary>The table is near its end: the agent may start thinking of its line. Called at most once for each agent.</summary>
+    void AskFor(AgentChatterRequest request);
+
+    /// <summary>
+    /// The moment for the line, at most once for each agent. False when there is none: nothing is said, and a line that
+    /// comes later is too late.
+    /// </summary>
     bool TryGetChatter(AgentChatterRequest request, [MaybeNullWhen(false)] out AgentChatter chatter);
 }
 
@@ -119,28 +124,4 @@ public interface IPrologueSeams
     /// the host hands the director the floor, as a player turn would.
     /// </summary>
     void BeforeLine(ConversationSeam seam);
-}
-
-public enum SayBeatStatus
-{
-    /// <summary>The beat will be said as the group's next line (or is already waiting or being said).</summary>
-    Queued,
-
-    /// <summary>No required beat has that line ID.</summary>
-    UnknownBeat,
-
-    /// <summary>The beat belongs to another speaker.</summary>
-    NotYourBeat,
-}
-
-/// <summary>
-/// The <c>say_beat</c> tool: how an agentic NPC delivers an authored required beat. The model
-/// chooses when; the words are authored, so the beat stays exact and translatable.
-/// </summary>
-public interface ISayBeat
-{
-    SayBeatStatus SayBeat(string speakerId, string lineId);
-
-    /// <summary>The speaker's required beats the player has not heard yet, in order.</summary>
-    IReadOnlyList<LineSpec> RemainingBeats(string speakerId);
 }

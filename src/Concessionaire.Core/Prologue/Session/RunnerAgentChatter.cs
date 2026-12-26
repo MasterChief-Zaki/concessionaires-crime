@@ -1,17 +1,17 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using Concessionaire.Core.Agents;
 using Concessionaire.Core.Seam;
 
 namespace Concessionaire.Core.Prologue.Session;
 
 /// <summary>
-/// Free chatter from the agent runner, polled by the director and never blocking. The director
-/// asks only while Nadia is at the table and it still has beats for her. A line the agent already
-/// said (held by <see cref="HeldAgentSpeech"/>) is used at once, under the agent's own command ID.
-/// Otherwise an idle agent is cued to think and nothing is said this time: the table goes on with
-/// its authored lines, so its scripted replies are always heard. An agent speaker who is not on the
-/// runner never has a line of his own.
+/// Lines of their own from the agents on the runner, never blocking. Asked for one, the agent is cued to think, once; what
+/// it says is held by <see cref="HeldAgentSpeech"/> until its moment, and said under the agent's own command ID. If it has
+/// nothing by then, or only what has been said at the table already, or something in a language the player has since
+/// changed, nothing is said, and a thought still under way is stopped. An agent speaker who is not on the runner never has
+/// a line of his own.
 /// </summary>
 public sealed class RunnerAgentChatter : IAgentChatterSource
 {
@@ -26,21 +26,39 @@ public sealed class RunnerAgentChatter : IAgentChatterSource
         _speech = speech;
     }
 
-    public bool TryGetChatter(AgentChatterRequest request, [MaybeNullWhen(false)] out AgentChatter chatter)
+    public void AskFor(AgentChatterRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (_speech.TakeHeld(request.SpeakerId) is { Payload: MessagePayload.Say say } held)
-        {
-            chatter = new AgentChatter(say.Text, CommandId: held.CommandId);
-            return true;
-        }
-
-        if (_runner.Has(request.SpeakerId) && !_runner.IsBusy(request.SpeakerId) && !_runner.HasPending(request.SpeakerId))
+        if (_runner.Has(request.SpeakerId))
         {
             _runner.Cue(request.SpeakerId);
         }
+    }
 
+    public bool TryGetChatter(AgentChatterRequest request, [MaybeNullWhen(false)] out AgentChatter chatter)
+    {
+        ArgumentNullException.ThrowIfNull(request);
         chatter = null;
-        return false;
+        if (_speech.TakeHeld(request.SpeakerId) is { Payload: MessagePayload.Say say } held)
+        {
+            if (say.Locale == request.Locale && !WasSaid(say.Text, request))
+            {
+                chatter = new AgentChatter(say.Text, CommandId: held.CommandId);
+            }
+        }
+        else if (_runner.Has(request.SpeakerId))
+        {
+            _runner.Invalidate(request.SpeakerId);
+        }
+
+        return chatter is not null;
+    }
+
+    /// <summary>Whether the line only repeats one from the table, word for word or as a part of the other.</summary>
+    private static bool WasSaid(string text, AgentChatterRequest request)
+    {
+        var line = PhraseLeakGuard.Normalise(text);
+        return request.Ledger.Select(m => m.Command.Payload).OfType<MessagePayload.Say>().Select(s => PhraseLeakGuard.Normalise(s.Text))
+            .Any(said => said.Contains(line, StringComparison.Ordinal) || line.Contains(said, StringComparison.Ordinal));
     }
 }
