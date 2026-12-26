@@ -4,7 +4,7 @@
 
 [resource]
 resource_name = "M_HousePlan"
-albedo_color = Color(1.000, 1.000, 1.000, 1.000)
+albedo_color = Color(0.740, 0.710, 0.660, 1.000)
 albedo_texture = ExtResource("1_albedo")
 roughness = 0.850
 texture_filter = 5

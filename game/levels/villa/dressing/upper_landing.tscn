@@ -14,7 +14,7 @@ Replaces = PackedStringArray("PropSlot_gilded_frame_cairo_01", "PropSlot_damask_
 [node name="PlanLamp" type="SpotLight3D" parent="."]
 transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 0.6222, 0.7828, 0.0000, 0.7828, -0.6222, -8.5500, 7.8600, -6.5500)
 light_color = Color(1.000, 0.840, 0.620, 1)
-light_energy = 2.400
+light_energy = 0.700
 light_specular = 0.25
 light_volumetric_fog_energy = 0.00
 spot_range = 2.600

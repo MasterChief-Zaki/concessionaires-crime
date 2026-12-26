@@ -203,15 +203,29 @@ def office() -> Dressing:
         h = z + (0.009 if i < 3 else 0.079) + 0.004 * (i % 3)
         paper(m, flat((-3, 5, -8, 2, 9, -13)[i], (-11.045, 13.90 - 0.01 * (i % 3), h)), 0.19, 0.17, "M_PaperTag")
     m.finish()
+    # A survey sheet unrolled across them all, hanging down the desk's front: the first thing seen from the door.
+    m = Mesh("Desk_Survey", (-9.99, 13.6, z))
+
+    def unrolled(s, t):
+        run, x = t * 0.80, -9.99 + (s - 0.5) * 0.43 - 0.05 * t
+        flat_part = 13.64 - 13.362
+        if run < flat_part:
+            return Vector((x, 13.64 - run, z + 0.0015))
+        down = run - flat_part
+        bend = min(1.0, down / 0.03)
+        return Vector((x, 13.362 - 0.012 * bend - 0.10 * max(0.0, down - 0.33) ** 0.8 - 0.004 * math.sin(9 * s) * bend, z + 0.0015 - max(0.0, down - 0.008)))
+    m.sheet(unrolled, 6, 40, "M_MapBlank", uv=lambda s, t: (s * 0.54, t))
+    m.sheet(lambda s, t: unrolled(s, t) + Vector((0, 0.0008, -0.0006)), 6, 40, "M_MapBlank", flip=True)
+    m.finish()
     m = Mesh("Desk_Sheets", (-10.02, 13.5, z))
-    for i, (x, yaw) in enumerate(((-10.22, 13), (-9.90, -19), (-10.10, 4), (-9.97, -11), (-10.04, 17))):
+    for i, (x, yaw) in enumerate(((-10.17, 13), (-9.90, -14), (-10.03, 6))):
         ca, sa = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
 
         def fall(s, t, x=x, ca=ca, sa=sa, i=i):
-            px, py = (s - 0.5) * 0.2, (t - 0.62) * 0.29
-            wx, wy = x + px * ca - py * sa, 13.51 + px * sa + py * ca
+            px, py = (s - 0.5) * 0.2, (t - 0.42) * 0.25
+            wx, wy = x + px * ca - py * sa, 13.50 + px * sa + py * ca
             over = max(0.0, 13.366 - wy)  # past the desk's edge the sheet bends down
-            return Vector((wx, wy + over * 0.55, z + 0.002 + i * 0.0015 - over * 0.8))
+            return Vector((wx, wy + over * 0.55, z + 0.004 + i * 0.0015 - over * 0.8))
         m.sheet(fall, 4, 10, "M_PaperTag")
         m.sheet(lambda s, t: fall(s, t) - Z * 0.0007, 4, 10, "M_PaperTag", flip=True)
     m.finish()
@@ -332,10 +346,10 @@ def hall() -> Dressing:
                 else:
                     hanging(name, cx, cy, a - 0.30, z)
         # A burnt-down candle in a ring of flowers.
-        m.lathe([(0.055, z), (0.05, z + 0.008), (0.014, z + 0.018), (0.01, z + 0.07), (0.018, z + 0.082), (0.03, z + 0.086), (0.03, z + 0.09), (0.0, z + 0.09)], (cx, cy, 0), "M_SilverPlate", segs=14)
+        m.lathe([(0.055, z), (0.05, z + 0.008), (0.014, z + 0.018), (0.009, z + 0.06), (0.017, z + 0.085), (0.009, z + 0.11), (0.009, z + 0.19), (0.018, z + 0.202), (0.032, z + 0.206), (0.032, z + 0.21), (0.0, z + 0.21)], (cx, cy, 0), "M_SilverPlate", segs=14)
         h = 0.03 + 0.018 * (t % 3)
-        m.lathe([(0.0135, z + 0.088), (0.012, z + 0.09 + h), (0.009, z + 0.088 + h), (0.0, z + 0.085 + h)], (cx, cy, 0), "M_SalonIvory", segs=10)
-        m.cylinder((cx, cy, z + 0.085 + h), (cx + 0.002, cy, z + 0.097 + h), 0.0012, "M_Iron", segs=4)
+        m.lathe([(0.0135, z + 0.208), (0.012, z + 0.21 + h), (0.009, z + 0.208 + h), (0.0, z + 0.205 + h)], (cx, cy, 0), "M_SalonIvory", segs=10)
+        m.cylinder((cx, cy, z + 0.205 + h), (cx + 0.002, cy, z + 0.217 + h), 0.0012, "M_Iron", segs=4)
         for i in range(11):
             a = 2 * math.pi * i / 11 + t
             rr = 0.088 + 0.012 * (i % 2)
@@ -444,7 +458,8 @@ def landing() -> Dressing:
             return hinge + d * a + Z * b + out * c
         m.chamfer_box((0, 0, -0.012), (w, h, 0), "M_WoodWarm", 0.003, at=at)
         for a, b in (((0, 0), (w, 0.02)), ((0, h - 0.02), (w, h)), ((0, 0.02), (0.02, h - 0.02)), ((w - 0.02, 0.02), (w, h - 0.02))):
-            m.chamfer_box((*a, 0), (*b, 0.009), "M_Gilt", 0.003, at=at)
+            # The strip by the hinge is wood: gilt there caught the pendant and dazzled.
+            m.chamfer_box((*a, 0), (*b, 0.009), "M_WoodWarm" if b[0] < 0.1 else "M_Gilt", 0.003, at=at)
         # The ground leaf lies to the reader's left (east), so its free edge is the picture's left side.
         us = (u0 + 0.5, u0) if side > 0 else (u0, u0 + 0.5)
         m.face([at(0.02, 0.02, 0.003), at(w - 0.02, 0.02, 0.003), at(w - 0.02, h - 0.02, 0.003), at(0.02, h - 0.02, 0.003)],
@@ -469,13 +484,13 @@ def landing() -> Dressing:
     for x in (cx - 0.42, cx + 0.42):
         m.pipe([(x, y0, lz - 0.02), (x, y0 + 0.10, lz + 0.05), (x, y0 + 0.24, lz + 0.05), (x, y0 + 0.31, lz)], 0.007, "M_Brass", segs=6)
         m.cylinder((x, y0, lz - 0.02), (x, y0 + 0.012, lz - 0.02), 0.03, "M_Brass", segs=12)
-    m.sheet(lambda s, t: Vector((cx + (s - 0.5) * 1.1, y0 + 0.31 + 0.045 * math.cos(math.pi * (0.05 + t)), lz - 0.01 + 0.045 * math.sin(math.pi * (0.05 + t)))), 1, 10, "M_Brass")
-    m.sheet(lambda s, t: Vector((cx + (s - 0.5) * 1.1, y0 + 0.31 + 0.042 * math.cos(math.pi * (0.05 + t)), lz - 0.01 + 0.042 * math.sin(math.pi * (0.05 + t)))), 1, 10, "M_Brass", flip=True)
+    m.sheet(lambda s, t: Vector((cx + (s - 0.5) * 1.1, y0 + 0.31 + 0.045 * math.cos(math.pi * (t - 0.3)), lz - 0.01 + 0.045 * math.sin(math.pi * (t - 0.3)))), 1, 10, "M_Brass")
+    m.sheet(lambda s, t: Vector((cx + (s - 0.5) * 1.1, y0 + 0.31 + 0.042 * math.cos(math.pi * (t - 0.3)), lz - 0.01 + 0.042 * math.sin(math.pi * (t - 0.3)))), 1, 10, "M_Brass", flip=True)
     m.finish()
     m = Mesh("Detail_PlanLampGlass")
     m.cylinder((cx - 0.5, y0 + 0.31, lz), (cx + 0.5, y0 + 0.31, lz), 0.014, "M_Bulb", segs=8)
     m.finish()
-    r.light("PlanLamp", (cx, y0 + 0.75, lz + 0.05), kind="spot", fwd=(0, -0.62, -0.78), angle=58, energy=2.4, rng=2.6, color=(1.0, 0.84, 0.62), specular=0.25, fog=0.0, attenuation=0.8)
+    r.light("PlanLamp", (cx, y0 + 0.75, lz + 0.05), kind="spot", fwd=(0, -0.62, -0.78), angle=58, energy=0.7, rng=2.6, color=(1.0, 0.84, 0.62), specular=0.25, fog=0.0, attenuation=0.8)
     # The runner, its border cut in steps like the stairs on the plan.
     m = Mesh("Landing_Runner")
     x0, x1, ya, yb, z = -9.05, -7.95, 6.5, 9.68, GZ + 0.007

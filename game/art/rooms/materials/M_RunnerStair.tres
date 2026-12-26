@@ -7,7 +7,7 @@
 [resource]
 resource_name = "M_RunnerStair"
 shader = ExtResource("1_shader")
-shader_parameter/tint = Color(0.860, 0.820, 0.800, 1)
+shader_parameter/tint = Color(0.700, 0.660, 0.640, 1)
 shader_parameter/albedo_tex = ExtResource("3_albedo")
 shader_parameter/roughness = 0.950
 shader_parameter/metallic = 0.000
