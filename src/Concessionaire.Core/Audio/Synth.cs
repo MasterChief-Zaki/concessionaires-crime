@@ -64,6 +64,90 @@ public static class Synth
         return samples;
     }
 
+    /// <summary>The water a shoe throws off wet paving: a short bright splash and a few drops falling back. Mono.</summary>
+    public static float[] StepSplash(int seed, float seconds = 0.26f)
+    {
+        var random = new Random(seed);
+        var samples = new float[(int)(SampleRate * seconds)];
+        float low = 0, wash = 0;
+        var (bright, dark) = (OnePole(4200f), OnePole(700f));
+        for (var i = 0; i < samples.Length; i++)
+        {
+            var s = (float)i / SampleRate;
+            wash += bright * ((float)(random.NextDouble() * 2 - 1) - wash);
+            low += dark * (wash - low);
+            samples[i] = (wash - low) * Math.Min(s / 0.006f, 1f) * MathF.Exp(-s / 0.045f) * 0.6f;
+        }
+
+        for (var drop = 0; drop < 7; drop++)
+        {
+            var at = 0.02f + (0.16f * (float)random.NextDouble());
+            Grain(samples, at, Lerp(1500f, 3800f, (float)random.NextDouble()), Lerp(0.003f, 0.008f, (float)random.NextDouble()), 0.16f * (float)random.NextDouble());
+        }
+
+        FadeEdges(samples, 1, 8, SampleRate / 50);
+        return samples;
+    }
+
+    /// <summary>A step on wet gravel: many small stones shifting, first under the heel, then under the toe. Mono.</summary>
+    public static float[] StepGravel(int seed, float seconds = 0.34f)
+    {
+        var random = new Random(seed);
+        var samples = new float[(int)(SampleRate * seconds)];
+        for (var stone = 0; stone < 90; stone++)
+        {
+            var toe = stone % 5 >= 3;
+            var spread = MathF.Pow((float)random.NextDouble(), 1.6f);
+            var at = toe ? 0.12f + (0.13f * spread) : 0.004f + (0.09f * spread);
+            var size = (float)Math.Pow(random.NextDouble(), 2.5);
+            Grain(samples, at, Lerp(4600f, 1100f, size) * Lerp(0.8f, 1.2f, (float)random.NextDouble()), Lerp(0.0012f, 0.005f, size), (0.08f + (0.4f * size)) * (toe ? 0.7f : 1f));
+        }
+
+        float grit = 0;
+        var cut = OnePole(2400f);
+        double phase = 0;
+        for (var i = 0; i < samples.Length; i++)
+        {
+            var s = (float)i / SampleRate;
+            grit += cut * ((float)(random.NextDouble() * 2 - 1) - grit);
+            phase += Math.Tau * 82f / SampleRate;
+            samples[i] += (grit * 0.22f * MathF.Exp(-s / 0.07f)) + ((float)Math.Sin(phase) * 0.18f * MathF.Exp(-s / 0.03f));
+        }
+
+        FadeEdges(samples, 1, 32, SampleRate / 40);
+        return samples;
+    }
+
+    /// <summary>A lantern coming on some way off: a soft click, and a glow of a note that swells and dies. Mono.</summary>
+    public static float[] LampLit(float seconds = 1.6f)
+    {
+        var samples = new float[(int)(SampleRate * seconds)];
+        for (var i = 0; i < samples.Length; i++)
+        {
+            var s = (float)i / SampleRate;
+            var swell = Math.Min(s / 0.09f, 1f) * MathF.Exp(-s / 0.38f);
+            var tone = (0.6f * MathF.Sin(MathF.Tau * 392f * s)) + (0.25f * MathF.Sin(MathF.Tau * 587.3f * s)) + (0.12f * MathF.Sin(MathF.Tau * 1177f * s));
+            samples[i] = tone * swell * 0.4f;
+        }
+
+        Grain(samples, 0.004f, 950f, 0.004f, 0.35f);
+        Grain(samples, 0.018f, 420f, 0.009f, 0.25f);
+        FadeEdges(samples, 1, 32, SampleRate / 5);
+        return samples;
+    }
+
+    /// <summary>Adds one small damped knock.</summary>
+    private static void Grain(float[] samples, float at, float hertz, float decay, float amplitude)
+    {
+        var start = (int)(at * SampleRate);
+        var length = Math.Min((int)(decay * 6 * SampleRate), samples.Length - start);
+        for (var k = 0; k < length; k++)
+        {
+            var s = (float)k / SampleRate;
+            samples[start + k] += amplitude * Math.Min(k / 12f, 1f) * MathF.Exp(-s / decay) * MathF.Sin(MathF.Tau * hertz * s);
+        }
+    }
+
     /// <summary>
     /// Rain for a looping bed, stereo. <paramref name="muffled"/> is rain heard from indoors
     /// through walls and shutters (a dark wash with soft patter); otherwise it is rain on the

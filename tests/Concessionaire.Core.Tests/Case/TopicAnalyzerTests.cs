@@ -29,7 +29,7 @@ public class TopicAnalyzerTests
     {
         var model = new FakeChatModel().EnqueueToolCall("submit_ideas", Ideas(6));
 
-        var ideas = await new TopicAnalyzer(model).AnalyzeAsync("Photosynthesis", "en_GB", 6, CancellationToken.None);
+        var (ideas, _) = await new TopicAnalyzer(model).AnalyzeAsync("Photosynthesis", "en_GB", 6, CancellationToken.None);
 
         Assert.Equal(6, ideas.Count);
         Assert.Equal(Enumerable.Range(1, 6), ideas.Select(i => i.Difficulty));
@@ -44,7 +44,7 @@ public class TopicAnalyzerTests
             .EnqueueToolCall("submit_ideas", Ideas(4))
             .EnqueueToolCall("submit_ideas", Ideas(6));
 
-        var ideas = await new TopicAnalyzer(model).AnalyzeAsync("Photosynthesis", "en_GB", 6, CancellationToken.None);
+        var (ideas, _) = await new TopicAnalyzer(model).AnalyzeAsync("Photosynthesis", "en_GB", 6, CancellationToken.None);
 
         Assert.Equal(6, ideas.Count);
         Assert.Equal(2, model.Requests.Count);
@@ -57,7 +57,7 @@ public class TopicAnalyzerTests
             .EnqueueToolCall("submit_ideas", Ideas(3, reversed: true))
             .EnqueueToolCall("submit_ideas", Ideas(3));
 
-        var ideas = await new TopicAnalyzer(model).AnalyzeAsync("Tides", "fr", 3, CancellationToken.None);
+        var (ideas, _) = await new TopicAnalyzer(model).AnalyzeAsync("Tides", "fr", 3, CancellationToken.None);
 
         Assert.Equal(3, ideas.Count);
         Assert.Equal(2, model.Requests.Count);
@@ -115,7 +115,7 @@ public class TopicAnalyzerTests
             .EnqueueToolCall("submit_ideas", bad)
             .EnqueueToolCall("submit_ideas", Ideas(2));
 
-        var ideas = await new TopicAnalyzer(model).AnalyzeAsync("Tides", "en_GB", 2, CancellationToken.None);
+        var (ideas, _) = await new TopicAnalyzer(model).AnalyzeAsync("Tides", "en_GB", 2, CancellationToken.None);
 
         Assert.Equal(2, ideas.Count);
         Assert.Equal(2, model.Requests.Count);

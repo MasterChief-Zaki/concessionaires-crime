@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Save;
 using Concessionaire.Game.Core;
@@ -206,6 +207,12 @@ public partial class InvestigationTestDriver : Node
         GD.Print($"[test-drive] {(tutorial ? "tutorial" : "case")} drive, locale {_locale}, killer {killer}{(UiTheme.ReducedMotion ? ", reduced motion" : string.Empty)}");
         Require(AgentModels.NetworkModelsCreated == 0 && (!tutorial || AgentModels.NetworkRequests == 0), "a network model was made before the drive began");
 
+        if (OS.GetCmdlineUserArgs().Contains("--board-sample"))
+        {
+            await BoardSample();
+            return;
+        }
+
         if (OS.GetCmdlineUserArgs().Contains("--save-resume"))
         {
             await SaveResume(tutorial);
@@ -347,7 +354,8 @@ public partial class InvestigationTestDriver : Node
             var walked = (Time.GetTicksMsec() - started) / 1000.0;
             var metres = here.DistanceTo(player.GlobalPosition);
             GD.Print($"[test-drive] walked to {what} in {walked:0.0}s ({metres:0.0} m as the crow flies)");
-            if (first)
+            await Shot($"{slotId}_reached");
+            if (first && DisplayServer.GetName() != "headless") // no mouse there to look with
             {
                 await RealMouseCannotLook();
             }
@@ -708,7 +716,7 @@ public partial class InvestigationTestDriver : Node
         var centre = closeUp.FramedPoints.Aggregate(Vector3.Zero, (a, c) => a + c) / closeUp.FramedPoints.Count;
         GD.Print($"[test-drive] {slotId} prop alone: x {min.X / size.X:0.000}-{max.X / size.X:0.000}, y {min.Y / size.Y:0.000}-{max.Y / size.Y:0.000}, "
             + $"fills {share:0.00}, camera {camera.GlobalPosition.DistanceTo(centre):0.00} m away, "
-            + $"{-Mathf.RadToDeg(Mathf.Asin(-camera.GlobalBasis.Z.Y)):0} degrees down, fov {camera.Fov:0}, {closeUp.HiddenCount} hidden");
+            + $"{-Mathf.RadToDeg(Mathf.Asin(-camera.GlobalBasis.Z.Y)):0} degrees down, fov {camera.Fov:0}, {closeUp.HiddenCount} hidden, corners x {cornerMin.X / size.X:0.000}-{cornerMax.X / size.X:0.000}, y {cornerMin.Y / size.Y:0.000}-{cornerMax.Y / size.Y:0.000}");
         if (Headless)
         {
             // The framing is checked where it is drawn: a headless run only logs it.
@@ -1525,6 +1533,12 @@ public partial class InvestigationTestDriver : Node
 
     private async Task Debrief()
     {
+        if (DisplayServer.GetName() == "headless")
+        {
+            // With no window the canvas is square, and so tall that the whole truth card fits and needs no link.
+            GetTree().Root.ContentScaleAspect = Window.ContentScaleAspectEnum.Keep;
+        }
+
         await WaitFor(() => Screen() is { } d && d.IsNodeReady(), 20, "the debrief did not show");
         await Seconds(3.0);
         await Shot("debrief");
@@ -1571,7 +1585,8 @@ public partial class InvestigationTestDriver : Node
         var aim = InputWalker.ReachCentre(target);
         var noFloor = 0;
         var other = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var distance in new[] { 1.1f, 1.4f, 0.8f, 1.7f, 0.6f })
+        // A spot on the floor where the body fits comes first: from inside a table it is pushed out while the puzzle is up.
+        foreach (var (distance, fits) in from f in new[] { true, false } from d in new[] { 1.1f, 1.4f, 0.8f, 1.7f, 0.6f } select (d, f))
         {
             for (var i = 0; i < 16; i++)
             {
@@ -1590,12 +1605,17 @@ public partial class InvestigationTestDriver : Node
 
                 var feet = hit["position"].AsVector3() + (Vector3.Up * 0.02f);
                 // Stand on a floor, never on the desk or case that holds the object.
-                if (target is InspectableProp && Mathf.Min(Mathf.Abs(feet.Y), Mathf.Abs(feet.Y - 5.4f)) > 0.16f)
+                if ((fits || target is InspectableProp) && Mathf.Min(Mathf.Abs(feet.Y), Mathf.Abs(feet.Y - 5.4f)) > 0.16f)
                 {
                     continue;
                 }
 
                 player.PlaceAt(feet, 0);
+                if (fits && player.TestMove(player.GlobalTransform, Vector3.Up * 0.01f, recoveryAsCollision: true))
+                {
+                    continue;
+                }
+
                 var eye = player.Camera.GlobalPosition;
                 var forward = (aim - eye).Normalized();
                 player.PlaceAt(feet, Mathf.Atan2(-forward.X, -forward.Z), Mathf.Asin(Mathf.Clamp(forward.Y, -1f, 1f)));
@@ -1732,6 +1752,100 @@ public partial class InvestigationTestDriver : Node
 
     /// <summary>The mouse is captured for walking (a headless run cannot capture it, so only the windowed run checks).</summary>
     private static bool MouseCaptured => Headless || Input.MouseMode == Input.MouseModeEnum.Captured;
+
+    private async Task BoardSample()
+    {
+        await Seconds(2);
+        _scene.OpenBoard();
+        Require(_scene.Board.IsOpen, "board did not open");
+        // Keep the investigation in panel mode (including the tutorial coach) during the preview.
+        _scene.Board.Visible = false;
+        _scene.Board.SetProcessInput(false);
+        var board = new EvidenceBoard();
+        _scene.Board.GetParent().AddChild(board);
+        board.Attach(_scene.Session!, InvestigationCast.NameKey, []);
+        foreach (var locale in new[] { "en_GB", "ar_EG" })
+        {
+            SettingsService.Instance.Update(s => s.WithLocale(locale));
+            await Seconds(0.4);
+            board.FillSample(false);
+            await Seconds(1.2);
+            var first = board.FindChild("Card_*earring", recursive: true, owned: false) as Control;
+            Require(first is not null && first.GetGlobalRect().Grow(30).HasPoint(board.SamplePin(1)), "paper separated from its pin");
+            Require(first!.GetChildren().OfType<Label>().All(l => new Rect2(Vector2.Zero, first.Size).Encloses(l.GetRect())), "writing slid off its paper");
+            await Shot(locale + "_few");
+            var next = locale == "ar_EG" ? "left" : "right";
+            await KeyPresses.Send(this, "enter");
+            await KeyPresses.Send(this, next);
+            await KeyPresses.Send(this, "enter");
+            Require(board.Links.Count == 4, "a duplicate string went up");
+            board._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = board.SamplePin(4), Pressed = true });
+            board._Input(new InputEventMouseMotion { Position = board.SamplePlace(new BoardSpot(1.2f, 1.2f)) });
+            await Seconds(0.3);
+            await Shot(locale + "_pull");
+            board._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = board.SamplePin(1) });
+            Require(board.Links.Count == 5, "pulling a string did not tie it");
+            board._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = board.SamplePin(4), Pressed = true });
+            board._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = board.SamplePlace(new BoardSpot(1.2f, 1.2f)) });
+            await KeyPresses.Send(this, "enter");
+            Require(board.Links.Count == 5, "a string dropped on bare cloth was tied");
+            await KeyPresses.Send(this, "esc");
+            var paper = new Vector2(0, 100);
+            async Task<BoardPin> Drag(int number, Vector2 to, string? shot = null)
+            {
+                BoardPin Card() => board.Pins.Concat(board.ExtraPins).First(p => p.Number == number);
+                var from = board.SamplePin(number);
+                board._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = from + paper, Pressed = true });
+                board._Input(new InputEventMouseMotion { Position = to + paper });
+                await Seconds(0.2);
+                if (shot is not null)
+                {
+                    await Shot(shot);
+                }
+
+                board._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = to + paper });
+                return Card();
+            }
+
+            var put = await Drag(1, board.SamplePlace(new BoardSpot(0.1f, 0.63f)));
+            Require(Math.Abs(put.X - 0.1f) < 0.05f && Math.Abs(put.Y - 0.63f) < 0.05f, $"the card did not stay where it was put: {put}");
+            var beside = await Drag(1, board.SamplePin(4) + new Vector2(20, 30), locale + "_drop");
+            var other = board.Pins.First(p => p.Number == 4);
+            Require(Math.Abs(beside.X - other.X) > 0.74f || Math.Abs(beside.Y - other.Y) > 0.73f, "a card was lost under another");
+            var edge = await Drag(1, new Vector2(-900, 4000));
+            Require(edge.X is >= 0 and <= 3 && edge.Y is >= 0 and <= 3, $"a card left the board: {edge}");
+            board._Input(new InputEventKey { Keycode = Key.M, Pressed = true });
+            await KeyPresses.Send(this, "up");
+            await KeyPresses.Send(this, "enter");
+            Require(Math.Abs(board.Pins[0].Y - edge.Y + 0.1f) < 0.02f, $"the key did not move the card a small step: {board.Pins[0]}");
+            board.Close(true);
+            board.FillSample(true);
+            Require(board.Pins.Count == 25 && board.Links.Count == 10, "incomplete board sample");
+            await Seconds(0.8);
+            await Shot(locale + "_many");
+            void Pad(JoyButton button) => board._Input(new InputEventJoypadButton { ButtonIndex = button, Pressed = true });
+            var forward = locale == "ar_EG" ? JoyButton.DpadLeft : JoyButton.DpadRight;
+            var reverse = locale == "ar_EG" ? JoyButton.DpadRight : JoyButton.DpadLeft;
+            Pad(JoyButton.Y);
+            Pad(forward);
+            Pad(JoyButton.A);
+            Require(board.Links[0].Contradiction, "the pad did not mark a contradiction");
+            Pad(JoyButton.RightShoulder);
+            Pad(reverse);
+            Pad(JoyButton.A);
+            Require(board.Links.Count == 9, "the pad did not cut the string");
+            Pad(JoyButton.X);
+            Pad(forward);
+            Pad(JoyButton.A);
+            Require(Math.Abs(board.Pins[0].X - 0.1f) < 0.02f, "the pad did not move the card a small step");
+            Pad(JoyButton.LeftShoulder);
+            Pad(JoyButton.A);
+            Require(board.ExtraPins.Count == 3, "the pad did not add a portrait");
+            board.Close(true);
+        }
+
+        Require(AgentModels.NetworkRequests == 0, "the board sample made a network request");
+    }
 
     private async Task Shot(string name)
     {

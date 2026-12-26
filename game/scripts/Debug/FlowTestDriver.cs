@@ -37,12 +37,19 @@ namespace Concessionaire.Game.Debug;
 /// <item><c>tutorial</c>: every offline case after a skipped prologue; saved cases on the menu, Continue, New case, and
 /// the warning on the list before a save is replaced.</item>
 /// <item><c>campaign</c>: needs a model to answer (a stand-in on this machine will do). The check before the prologue,
-/// the topic, the wait, back to the topic, the investigation, Continue, and New case over the save.</item>
-/// <item><c>slow</c>: needs a model that takes its time. The clock and the line of the waiting card, until it says that
+/// the topic, the arrival with the door too early, back to the topic from the pause card, the garden, the lamp, the
+/// investigation, Continue, and New case over the save. The case must take a minute or so.</item>
+/// <item><c>early</c>: needs a model that answers at once. The house is ready as the arrival opens.</item>
+/// <item><c>simple</c>: needs a model that takes its time. With the simple window view the wait is on its card.</item>
+/// <item><c>grounds</c>: needs a model that takes minutes. Every other door, the gates and the barriers hold.</item>
+/// <item><c>memory</c>: needs a model that takes half a minute. The most memory in use from the topic to the
+/// investigation, over the waiting card and over the arrival.</item>
+/// <item><c>slow</c>: needs a model that takes its time. The arrival skipped by the key held; the clock and the line of the waiting card, until it says that
 /// the case is slower than usual; best with <c>--timescale=</c>.</item>
 /// <item><c>refused</c>: what a model that does not answer looks like on the menu and at the topic. With
 /// <c>--refusal=KEY</c>, also what the game says by itself with the settings it was started with (no key, say).</item>
-/// <item><c>failing</c>: needs a model that answers the check and refuses the case.</item>
+/// <item><c>failing</c>: needs a model that answers the check and refuses the case. The line, the error card by Esc and
+/// at the door, Try again, and Change the topic.</item>
 /// </list>
 /// Exit 0 only if every part went through. Settings are never written to disk.
 /// </summary>
@@ -67,7 +74,9 @@ public partial class FlowTestDriver : Node
     {
         _parts = parts.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         _shots = shots.TrimEnd('/', '\\');
-        _walker = new InputWalker(this, () => (PrologueScene.Current!.Player, PrologueScene.Current.Player.Camera), "flow-drive");
+        _walker = new InputWalker(this, () => Arrival.ArrivalScene.Current is { } street
+            ? (street.Player, street.Player.Camera)
+            : (PrologueScene.Current!.Player, PrologueScene.Current.Player.Camera), "flow-drive");
     }
 
     public FlowTestDriver()
@@ -177,6 +186,10 @@ public partial class FlowTestDriver : Node
         "slow" => Slow(),
         "refused" => Refused(),
         "failing" => Failing(),
+        "early" => Early(),
+        "simple" => Simple(),
+        "grounds" => Grounds(),
+        "memory" => MemoryPeaks(),
         _ => throw new DriveFailure($"there is no part called {part}"),
     };
 
@@ -576,27 +589,20 @@ public partial class FlowTestDriver : Node
         await Tap(Key.Enter);
         await Seconds(0.2);
         await Shot("topic_sent");
-        await WaitFor(() => screen.WaitCard is { WaitTime: not null }, 30, $"the topic was not taken ({screen.Topic!.Status})");
-        await Seconds(1.6);
-        await Shot("waiting");
+        var street = await AtGate();
+        await Shot("street");
+        await TooEarly(street);
 
         // Back to the topic, with the lines kept, and the case called off.
-        await Tap(Key.Escape);
-        await WaitFor(() => screen.WaitCard is null && Cases.Job is null, 3, "Esc on the waiting card did not go back to the topic");
-        Require(screen.Topic!.Lines == ("Simple machines", "Hana"), $"the topic came back as {screen.Topic.Lines}");
-        await Seconds(0.5);
+        screen = await ChangeTopicFromPause(street);
         await Shot("topic_again");
         await Tap(Key.Enter);
         await Tap(Key.Enter);
-        await WaitFor(() => screen.WaitCard is { WaitTime: not null }, 30, $"the topic was not taken again ({screen.Topic.Status})");
         var waited = Time.GetTicksMsec();
-        await Seconds(8.0);
-        if (TopicScreen.Current == screen && screen.WaitCard is { WaitTime: not null })
-        {
-            await Shot("waiting_later");
-        }
-
-        await InInvestigation(400);
+        street = await AtGate();
+        await ThroughTheGarden(street);
+        await GoIn(street);
+        await InInvestigation(120);
         GD.Print($"[flow-drive] the case was on the screen {(Time.GetTicksMsec() - waited) / 1000.0:0.0} s after the topic was sent");
         RequireWholePrologue();
         await Shot("investigation");
@@ -632,14 +638,15 @@ public partial class FlowTestDriver : Node
     {
         SaveService.Instance.MarkPrologueFinished();
         SaveService.Instance.Delete(SaveMode.Campaign);
-        var screen = await SendTopic();
-        await WaitFor(() => screen.WaitCard is { WaitTime: not null }, 30, $"the topic was not taken ({screen.Topic!.Status})");
-        Require(screen.WaitCard!.WaitNote == "ui.case.wait_note", $"the card first says {screen.WaitCard.WaitNote}");
-        await WaitFor(() => screen.WaitCard?.WaitNote == "ui.case.wait_slow", 200, "the card never said that the case is slow");
-        GD.Print($"[flow-drive] the card calls the wait slow at {screen.WaitCard.WaitTime}");
+        await SendTopic();
+        var card = await SkipArrival(await AtGate());
+        Require(card.WaitNote == "ui.case.wait_note", $"the card first says {card.WaitNote}");
+        await WaitFor(() => card.WaitNote == "ui.case.wait_slow", 200, "the card never said that the case is slow");
+        GD.Print($"[flow-drive] the card calls the wait slow at {card.WaitTime}");
         await Shot("card");
         Require(GetViewport().GuiGetFocusOwner() is null, "something has the focus while there is nothing to choose");
         await Tap(Key.Escape);
+        await AtTopicAgain();
         await Back();
     }
 
@@ -691,16 +698,10 @@ public partial class FlowTestDriver : Node
     {
         SaveService.Instance.MarkPrologueFinished();
         SaveService.Instance.Delete(SaveMode.Campaign);
-        var screen = await SendTopic();
-        await WaitFor(() => screen.WaitCard is { ShowsFailure: true, TopicButton: not null }, 200, $"the case did not fail ({screen.Topic!.Status})");
-        await Seconds(1.4);
-        GD.Print($"[flow-drive] the case failed; the focus is on {FocusName()}");
-        await Shot("failed");
-        await FocusTo("TopicButton", Key.Up, Key.Down);
-        await Tap(Key.Enter);
-        await WaitFor(() => screen.WaitCard is null, 3, "Change the topic did not go back to the topic");
-        await Seconds(0.5);
-        Require(screen.Topic!.Lines == ("Simple machines", "Hana") && FocusName() != "none", $"the topic came back as {screen.Topic.Lines}, focus {FocusName()}");
+        await SendTopic();
+        await FailedOnTheWalk(await AtGate());
+        await AtTopicAgain();
+        Require(FocusName() != "none", "nothing has the focus at the topic");
         RequireWholePrologue();
         await Shot("topic_again");
         await Back();

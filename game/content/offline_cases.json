@@ -2,6 +2,7 @@
   "cases": [
     {
       "id": "game-development",
+      "field": "computing",
       "titleKey": "ui.offline.case.game_development",
       "blurbKey": "ui.offline.case.game_development.blurb",
       "case": "tutorial/tutorial_case.{locale}.json",
@@ -12,6 +13,7 @@
     },
     {
       "id": "simple-machines",
+      "field": "physics",
       "titleKey": "ui.offline.case.simple_machines",
       "blurbKey": "ui.offline.case.simple_machines.blurb",
       "case": "simple-machines/case.{locale}.json",

@@ -17,6 +17,7 @@ public partial class SceneFader : CanvasLayer
     private ColorRect _veil = null!;
     private SkipLine _skip = null!;
     private Tween? _tween;
+    private bool _releaseDue;
     private SceneLoad? _preload;
     private ulong _preloadStarted;
 
@@ -278,7 +279,6 @@ public partial class SceneFader : CanvasLayer
             }
         }
 
-        var letGo = false;
         for (var i = _dropped.Count - 1; i >= 0; i--)
         {
             _dropped[i].Poll();
@@ -286,13 +286,15 @@ public partial class SceneFader : CanvasLayer
             {
                 _dropped[i].Release();
                 _dropped.RemoveAt(i);
-                letGo = true;
+                _releaseDue = true;
             }
         }
 
-        if (letGo)
+        if (_releaseDue && !IsBusy)
         {
-            // The scene that took its place has often arrived by now, and no other change may come for minutes.
+            _releaseDue = false;
+
+            // Not while the screen is changing: the scene being left is still letting go of its own. The scene that took its place has often arrived by now, and no other change may come for minutes.
             _ = ReleaseUnused();
         }
     }

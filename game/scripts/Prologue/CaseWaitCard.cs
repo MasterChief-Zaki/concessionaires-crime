@@ -55,6 +55,15 @@ public partial class CaseWaitCard : Control
     /// </summary>
     public Action? ChangeTopic { get; init; }
 
+    /// <summary>
+    /// Puts this card down with the case as it is, for a player who was walking when it failed: Esc does it, and Try
+    /// again once the case is under way again. Null where there is nothing to go back to under the card.
+    /// </summary>
+    public Action? WalkOn { get; init; }
+
+    /// <summary>How long the case has been waited for already, in seconds, when the card goes up.</summary>
+    public double AlreadyWaited { get; init; }
+
     /// <summary>The last button: on the waiting card Back (to the topic, when there is one), on the error card Back to menu.</summary>
     public MenuItemButton? BackButton { get; private set; }
 
@@ -111,7 +120,7 @@ public partial class CaseWaitCard : Control
 
     public override void _ExitTree()
     {
-        if (!_leaving)
+        if (!_leaving && WalkOn is null)
         {
             SceneFader.Instance.DropPreload();
         }
@@ -132,7 +141,7 @@ public partial class CaseWaitCard : Control
 
         if (@event.IsActionPressed("ui_cancel"))
         {
-            GoBack();
+            (WalkOn ?? GoBack)();
             GetViewport().SetInputAsHandled();
         }
         else if (ShowsFailure && GetViewport().GuiGetFocusOwner() is null && @event is InputEventKey or InputEventJoypadButton)
@@ -210,8 +219,8 @@ public partial class CaseWaitCard : Control
     private void ShowWaiting()
     {
         Clear();
+        _waited = _shown is null ? AlreadyWaited : 0;
         _shown = HandoffStep.Wait;
-        _waited = 0;
         _hints.ShowSelect(false);
         SceneFader.Instance.Preload(InvestigationScene);
         _column.AddChild(new BrushTag("ui.case.waiting", "PanelHeader") { SizeFlagsHorizontal = SizeFlags.ShrinkBegin });
@@ -266,7 +275,11 @@ public partial class CaseWaitCard : Control
         Clear();
         _shown = HandoffStep.Fail;
         _hints.ShowSelect(true);
-        SceneFader.Instance.DropPreload();
+        if (WalkOn is null)
+        {
+            SceneFader.Instance.DropPreload();
+        }
+
         GD.PushWarning(OpenFailed
             ? "[investigation] the error card is up: the case could not be opened"
             : $"[cases] the case cannot be handed on: {detail ?? "there is no case"}");
@@ -342,7 +355,10 @@ public partial class CaseWaitCard : Control
         }
 
         // The job is Running again: the next refresh puts the waiting card back up.
-        CaseGenerationService.Instance.RetryCase();
+        if (CaseGenerationService.Instance.RetryCase())
+        {
+            WalkOn?.Invoke();
+        }
     }
 
     private void Leave()
@@ -354,17 +370,7 @@ public partial class CaseWaitCard : Control
         }
 
         _leaving = true;
-        var cases = CaseGenerationService.Instance;
-        cases.MarkHandedOff();
-        if (ResourceLoader.Exists(InvestigationScene))
-        {
-            SceneFader.Instance.ChangeScene(InvestigationScene);
-            return;
-        }
-
-        GD.Print($"[cases] {InvestigationScene} is not built yet; showing the chapter placeholder.");
-        ChapterPlaceholder.ChapterKey = "ui.case.investigation";
-        SceneFader.Instance.ChangeScene(MainMenu.PlaceholderScene);
+        GameFlow.OpenCase();
     }
 
     /// <summary>One step back: to the topic when there is one, else to the menu.</summary>
@@ -387,6 +393,9 @@ public partial class CaseWaitCard : Control
             return;
         }
 
+        // The card may stay up while the screen goes: the case called off is no failure to report.
+        _leaving = true;
+        SceneFader.Instance.DropPreload();
         CaseGenerationService.Instance.Cancel();
         ChangeTopic?.Invoke();
     }

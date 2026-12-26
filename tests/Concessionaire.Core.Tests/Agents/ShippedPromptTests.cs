@@ -226,7 +226,7 @@ public sealed class ShippedPromptTests : IDisposable
         var load = SaveJson.Deserialize(File.ReadAllText(file, Encoding.UTF8));
         Assert.Equal(SaveLoadStatus.Ok, load.Status);
         var saved = load.Game!;
-        Assert.Equal(3, saved.Version);
+        Assert.Equal(SaveJson.CurrentVersion, saved.Version);
         Assert.Empty(SaveValidator.Validate(saved, Case("gamal"), SaveSamples.Template));
 
         using var session = Resume("gamal", saved.Progress);

@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://art/rooms/dressing_grand_hall.glb" id="model"]
+
+[ext_resource type="Script" path="res://scripts/World/RoomDressing.cs" id="dressing"]
+
+[ext_resource type="PackedScene" path="res://art/props/cup_and_saucers/cup_and_saucers.glb" id="prop_cup_and_saucers"]
+
+[node name="GrandHall" type="Node3D"]
+script = ExtResource("dressing")
+Room = "GrandHall"
+Replaces = PackedStringArray("PropSlot_crystal_glass_18", "PropSlot_crystal_glass_19", "PropSlot_crystal_glass_20", "PropSlot_crystal_glass_21")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Detail_cup_and_saucers_01" parent="." instance=ExtResource("prop_cup_and_saucers")]
+transform = Transform3D(0.2873, 0.0000, 0.9578, -0.0000, 1.0000, -0.0000, -0.9578, 0.0000, 0.2873, -5.1500, 0.4460, -1.6200)

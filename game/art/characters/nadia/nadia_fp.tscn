@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://art/props/serving_tray/serving_tray.tscn" id="2_tray"]
 [ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_skin.tres" id="3_skin"]
 [ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_wool.tres" id="4_wool"]
+[ext_resource type="Material" path="res://art/props/serving_tray/Tray_SilverHeld.tres" id="tray_held"]
 
 [sub_resource type="AnimationNodeAnimation" id="Anim_idle"]
 animation = &"FP_Idle"
@@ -63,6 +64,9 @@ bone_name = "TrayAnchor"
 
 [node name="ServingTray" parent="Model/NadiaFP/Skeleton3D/TraySocket" instance=ExtResource("2_tray")]
 
+[node name="ServingTray" parent="Model/NadiaFP/Skeleton3D/TraySocket/ServingTray/Model" index="0"]
+surface_material_override/0 = ExtResource("tray_held")
+
 [node name="NadiaFP_Arms" parent="Model/NadiaFP/Skeleton3D"]
 surface_material_override/0 = ExtResource("3_skin")
 cast_shadow = 0
@@ -75,3 +79,5 @@ cast_shadow = 0
 cast_shadow = 0
 
 [editable path="Model"]
+[editable path="Model/NadiaFP/Skeleton3D/TraySocket/ServingTray"]
+[editable path="Model/NadiaFP/Skeleton3D/TraySocket/ServingTray/Model"]

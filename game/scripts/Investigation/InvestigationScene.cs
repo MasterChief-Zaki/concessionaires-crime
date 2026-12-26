@@ -60,6 +60,10 @@ public partial class InvestigationScene : Node3D
 
     private readonly ManualClock _clock = new();
     private readonly Dictionary<string, PuzzleProp> _props = new(StringComparer.Ordinal);
+    private RoomMix? _mix;
+
+    /// <summary>Set on a puzzle's marker: the energy of the close-up's fill light there (<see cref="PuzzleProp.CloseUpFill"/>).</summary>
+    private const string CloseUpFillMeta = "close_up_fill";
     private readonly Dictionary<string, InspectableProp> _inspectables = new(StringComparer.Ordinal);
     private readonly Dictionary<string, CaseNpc> _npcs = new(StringComparer.Ordinal);
     private CanvasLayer _hud = null!;
@@ -218,7 +222,7 @@ public partial class InvestigationScene : Node3D
         AttachCoach();
         if (ResumedFrom is { } save)
         {
-            _board.RestorePins(save.Pins);
+            _board.RestorePins(save);
             _playSeconds = save.PlaySeconds;
             PlaceSaved(save.Player);
         }
@@ -302,13 +306,16 @@ public partial class InvestigationScene : Node3D
         var feet = Player.GlobalPosition;
         var place = new PlayerPlace(
             Rooms.Locate(feet), feet.X, feet.Y, feet.Z, Mathf.RadToDeg(Player.Yaw), Mathf.RadToDeg(Player.Pitch));
-        var overheard = SaveService.Lines(cases.PrologueBeats, locale);
+        var overheard = ResumedFrom?.PrologueOverheard ?? SaveService.Lines(cases.PrologueBeats, locale);
         game = new SaveGame(
             SaveJson.CurrentVersion, _saveMode, _caseFile, _caseHash, c.Topic, session.InvestigatorName, locale, DateTimeOffset.Now,
             _playSeconds, progress, _board.Pins, overheard, place)
         {
+            ExtraPins = _board.ExtraPins,
+            Links = _board.Links,
             OfflineCaseId = _offlineCaseId,
             KillerId = _offlineCaseId is null ? null : c.KillerId,
+            Places = RoomMix.PlacesOf(_template!),
         };
         why = string.Empty;
         return true;
@@ -380,17 +387,17 @@ public partial class InvestigationScene : Node3D
         {
             if (cases.Tutorial is { } tutorial && ReferenceEquals(tutorial.Case, c))
             {
-                template = tutorial.Template;
+                template = Lay(tutorial.Template, c, save);
                 _saveMode = SaveMode.Tutorial;
                 _offlineCaseId = tutorial.Info.Id;
                 if (save is null)
                 {
-                    Session = tutorial.StartSession(_clock, Log);
+                    Session = tutorial.StartSession(_clock, Log, template);
                     GD.Print($"[investigation] the tutorial, offline ({c.Locale})");
                 }
                 else if (Fits(save, c, template))
                 {
-                    Session = tutorial.ResumeSession(_clock, save.Progress, Log, locale);
+                    Session = tutorial.ResumeSession(_clock, save.Progress, Log, locale, template);
                     GD.Print($"[investigation] the tutorial resumed, offline ({c.Locale}), {save.Progress.SolvedOrder.Count} solved");
                 }
                 else
@@ -401,7 +408,7 @@ public partial class InvestigationScene : Node3D
             else
             {
                 var content = LoadContent();
-                template = content.Template;
+                template = Lay(content.Template, c, save);
                 var setting = content.Setting;
                 var compiled = content.Compile(c, new GodotLineText());
                 if (Models(cases, OnModelFailure) is not ({ } model, { } judge))
@@ -446,6 +453,30 @@ public partial class InvestigationScene : Node3D
 
         Session.Locale = locale;
         return true;
+    }
+
+    /// <summary>
+    /// The template with its puzzles laid in the rooms the topic calls for, or where the save left them. A broken mix is
+    /// logged, and the template's own places stand. TEST TOOL: <c>--field=NAME</c> lays a new case as one of that field.
+    /// </summary>
+    private CaseTemplate Lay(CaseTemplate template, GeneratedCase c, SaveGame? save)
+    {
+        RoomMix? mix = null;
+        try
+        {
+            _mix = mix = RoomMix.Parse(ReadText(RoomMix.Path));
+        }
+        catch (Exception exception) when (exception is IOException or FormatException or ArgumentException)
+        {
+            GD.PushError($"[investigation] the room mix could not be read: {exception.Message}");
+        }
+
+        bool InHouse(string marker) => Marker<Marker3D>(marker) is not null;
+        var field = DebugArg("field") is { } forced ? TopicField.Parse(forced) : mix?.FieldOf(c);
+        var laid = save is not null ? RoomMix.Restore(template, save.Places, InHouse)
+            : mix?.Place(template, field, RoomMix.SeedOf(c), InHouse) ?? template;
+        GD.Print($"[investigation] puzzles ({(save is null ? field ?? "general" : "saved")}): {string.Join(", ", laid.Slots.Select(s => $"{s.Id} {s.RoomId}/{s.Marker}"))}");
+        return laid;
     }
 
     /// <summary>Whether a save fits the case it is resumed into; the problems go to the log.</summary>
@@ -575,7 +606,10 @@ public partial class InvestigationScene : Node3D
                 continue;
             }
 
-            var prop = new PuzzleProp(slot.Id, slot.Type);
+            var prop = new PuzzleProp(slot.Id, slot.Type, _mix?.PropAt(slot.Marker))
+            {
+                CloseUpFill = marker.HasMeta(CloseUpFillMeta) ? marker.GetMeta(CloseUpFillMeta).AsSingle() : null,
+            };
             parent.AddChild(prop);
             prop.GlobalPosition = marker.GlobalPosition;
             // The kit's props face +Z; the marker's -Z says which way the prop should face.
@@ -750,7 +784,8 @@ public partial class InvestigationScene : Node3D
         Desk = new PuzzleDesk(Session!);
         _puzzle.Attach(Session!, Desk, TutorialCaseLoader.TryOuts(_offlineCaseId));
         _talk.Attach(Session!, NameOf);
-        _board.Attach(Session!, NameOf);
+        _board.Attach(Session!, NameOf, ResumedFrom?.PrologueOverheard
+            ?? SaveService.Lines(CaseGenerationService.Instance.PrologueBeats, SettingsService.Instance.CurrentLocale.Code));
         _accuse.Attach(Session!, NameOf);
         ApplyHintDirection();
     }
@@ -904,7 +939,7 @@ public partial class InvestigationScene : Node3D
 
         Coach = new OfflineCoach { Name = "OfflineCoach" };
         AddChild(Coach);
-        Coach.Attach(Session, () => _npcs.Keys.Sum(id => Session.MenuFor(id).Count), () => PanelOpen || _pause is not null, () => _puzzle.IsOpen);
+        Coach.Attach(Session, () => _npcs.Keys.Sum(id => Session.MenuFor(id).Count), () => PanelOpen || _pause is not null, () => _puzzle.IsOpen, () => Player.InReach is CaseNpc);
     }
 
     /// <summary>
