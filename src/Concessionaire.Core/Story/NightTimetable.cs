@@ -127,26 +127,36 @@ public sealed class NightTimetable
 
     /// <summary>
     /// The longest <paramref name="who"/> can have been alone in <paramref name="where"/> between two times, walking
-    /// there from where they were last seen and back to where they are seen next, by the minutes as told.
+    /// there from where they were last seen and back to where they are seen next, by the minutes as told. A stair or a
+    /// door is shut to them while someone stands at it whom they are told not to have passed
+    /// (<see cref="Sighting.DidNotPass"/>). Someone last seen downstairs is taken to be there still, not waiting upstairs.
     /// </summary>
     public TimeSpan LongestTimeAlone(Person who, Place where, TimeOnly from, TimeOnly to)
     {
-        var grandStair = MayUseGrandStair(who);
         var seen = Sightings.Where(s => s.Who == who).ToList();
         var others = Sightings.Where(s => s.Who != who && s.Where == where).ToList();
         var longest = TimeSpan.Zero;
         for (var i = 0; i <= seen.Count; i++)
         {
-            var start = from.ToTimeSpan();
-            var end = to.ToTimeSpan();
-            if (i > 0)
+            var before = i > 0 ? seen[i - 1] : null;
+            var after = i < seen.Count ? seen[i] : null;
+            var start = Later(from.ToTimeSpan(), before?.To.ToTimeSpan() ?? TimeSpan.Zero);
+            var end = Earlier(to.ToTimeSpan(), after?.From.ToTimeSpan() ?? TimeSpan.MaxValue);
+            var open = WaysOpenTo(who, start, end);
+            if (HouseRoutes.Quickest(before?.Where ?? Place.Hall, where, open) is not { } there
+                || HouseRoutes.Quickest(where, after?.Where ?? Place.Hall, open) is not { } back)
             {
-                start = Later(start, seen[i - 1].To.ToTimeSpan() + HouseRoutes.Walk(seen[i - 1].Where, where, grandStair));
+                continue;
             }
 
-            if (i < seen.Count)
+            if (before is not null)
             {
-                end = Earlier(end, seen[i].From.ToTimeSpan() - HouseRoutes.Walk(where, seen[i].Where, grandStair));
+                start = Later(start, before.To.ToTimeSpan() + there);
+            }
+
+            if (after is not null)
+            {
+                end = Earlier(end, after.From.ToTimeSpan() - back);
             }
 
             foreach (var other in others)
@@ -165,6 +175,18 @@ public sealed class NightTimetable
         }
 
         return longest;
+    }
+
+    /// <summary>The ways <paramref name="who"/> can have taken at some moment from <paramref name="start"/> to <paramref name="end"/>.</summary>
+    private IReadOnlyCollection<Way> WaysOpenTo(Person who, TimeSpan start, TimeSpan end)
+    {
+        var shut = Sightings
+            .Where(s => s.DidNotPass.Contains(who) && s.From.ToTimeSpan() <= start && end <= s.To.ToTimeSpan() + TimeSpan.FromMinutes(1))
+            .Select(s => s.Where)
+            .ToHashSet();
+        return HouseRoutes.Ways
+            .Where(w => (MayUseGrandStair(who) || w.By != Stair.Grand) && !(HouseRoutes.IsUpstairs(w.B) && shut.Contains(w.A)))
+            .ToList();
     }
 
     private static TimeSpan Later(TimeSpan a, TimeSpan b) => a > b ? a : b;

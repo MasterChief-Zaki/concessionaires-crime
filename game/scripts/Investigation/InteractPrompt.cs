@@ -15,10 +15,15 @@ public partial class InteractPrompt : Control
 {
     private const double Fade = 0.14;
 
+    /// <summary>How strongly the key and the verb show while dimmed: plainly not lit, and still easy to read on the band.</summary>
+    private const float DimAlpha = 0.6f;
+
     private PanelContainer _band = null!;
+    private HBoxContainer _pair = null!;
     private Label _key = null!;
     private Label _verb = null!;
     private Tween? _tween;
+    private bool _dimmed;
 
     /// <summary>The band against the menu's hint bar: it is read in the middle of a 3D view, not at the screen's foot.</summary>
     private const float TypeScale = 1.25f;
@@ -31,6 +36,9 @@ public partial class InteractPrompt : Control
 
     /// <summary>The verb key on show, or null when hidden.</summary>
     public string? Verb => _shownVerb;
+
+    /// <summary>Whether the prompt is on show only dimmed: the key would do nothing yet.</summary>
+    public bool Dimmed => _shownVerb is not null && _dimmed;
 
     public override void _Ready()
     {
@@ -66,9 +74,9 @@ public partial class InteractPrompt : Control
         _band.GrowVertical = GrowDirection.End;
         _band.OffsetTop = _band.OffsetBottom = BandDrop;
 
-        var pair = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        pair.AddThemeConstantOverride("separation", Scaled(10));
-        _band.AddChild(pair);
+        _pair = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        _pair.AddThemeConstantOverride("separation", Scaled(10));
+        _band.AddChild(_pair);
         _key = new Label
         {
             ThemeTypeVariation = "HintKey",
@@ -77,10 +85,10 @@ public partial class InteractPrompt : Control
             SizeFlagsVertical = SizeFlags.ShrinkCenter,
             TextDirection = TextDirection.Ltr,
         };
-        pair.AddChild(_key);
+        _pair.AddChild(_key);
         Enlarge(_key);
         _verb = new Label { ThemeTypeVariation = "HintLabel", VerticalAlignment = VerticalAlignment.Center, SizeFlagsVertical = SizeFlags.ShrinkCenter };
-        pair.AddChild(_verb);
+        _pair.AddChild(_verb);
         Enlarge(_verb);
 
         ApplyDirection();
@@ -116,24 +124,39 @@ public partial class InteractPrompt : Control
         }
     }
 
-    /// <summary>Shows the prompt with <paramref name="verbKey"/> (a <c>ui.interact.*</c> key), or hides it when null.</summary>
-    public void Show(string? verbKey)
+    /// <summary>
+    /// Shows the prompt with <paramref name="verbKey"/> (a <c>ui.interact.*</c> key), or hides it when null.
+    /// <paramref name="dimmed"/> is for something in reach that cannot be used from this view, as a person whose face is out
+    /// of it: the key and the verb show fainter on the same band, and the key does nothing yet.
+    /// </summary>
+    public void Show(string? verbKey, bool dimmed = false)
     {
-        if (verbKey == _shownVerb)
+        if (verbKey == _shownVerb && (dimmed == _dimmed || verbKey is null))
         {
             return;
         }
 
         _shownVerb = verbKey;
-        if (verbKey is not null)
+        var fade = UiTheme.ReducedMotion ? 0 : Fade;
+        _tween?.Kill();
+        _tween = CreateTween().SetParallel();
+        _tween.TweenProperty(_band, "modulate:a", verbKey is null ? 0f : 1f, fade).SetTrans(Tween.TransitionType.Sine);
+        if (verbKey is null)
         {
-            _verb.Text = verbKey;
-            RefreshKey();
+            return;
         }
 
-        _tween?.Kill();
-        _tween = CreateTween();
-        _tween.TweenProperty(_band, "modulate:a", verbKey is null ? 0f : 1f, Fade).SetTrans(Tween.TransitionType.Sine);
+        _verb.Text = verbKey;
+        RefreshKey();
+        _dimmed = dimmed;
+        var strength = dimmed ? DimAlpha : 1f;
+        if (Mathf.IsZeroApprox(_band.Modulate.A))
+        {
+            // It comes up as it is, rather than bright and then dimming.
+            _pair.Modulate = new Color(1, 1, 1, strength);
+        }
+
+        _tween.TweenProperty(_pair, "modulate:a", strength, fade).SetTrans(Tween.TransitionType.Sine);
     }
 
     private void OnSettingsChanged(GameSettings settings)

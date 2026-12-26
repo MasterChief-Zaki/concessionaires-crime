@@ -38,6 +38,12 @@
         "أمي كانت بتغني هنا",
         "ma mère chantait ici"
       ]
+    },
+    {
+      "id": "s.samir.window",
+      "text": "For a while before eleven o'clock you were away from the hall. You will not say where you were.",
+      "policy": "Lie",
+      "cover": "I never left the hall. Ask anyone. Well, ask anyone sober."
     }
   ],
   "goals": [
@@ -53,7 +59,8 @@
     "At about ten you saw Gamal speak to Metwally at the foot of the stair, low and furious. You did not catch the words, but you know a threat when you see one.",
     "A man Metwally calls 'our friend from Alexandria' arrived at about half past eight, in a coat nobody in Zamalek would be seen in. He went up to the office with Metwally at a quarter past eleven.",
     "Nadia, the new waitress, served your table. She listened more than waitresses do. You noticed; you notice that sort of thing.",
-    "At about twenty to midnight Metwally rang for two glasses of champagne. Nadia took them up, and moments later there was a crash upstairs. Metwally, his guest and Nadia were found dead in the office, Nadia with a glass in her hand. The police have sealed the house."
+    "At about twenty to midnight Metwally rang for two glasses of champagne. Nadia took them up, and moments later there was a crash upstairs. Metwally, his guest and Nadia were found dead in the office, Nadia with a glass in her hand. The police have sealed the house.",
+    "When the crash came you were in the hall. Everyone took it for a dropped tray, and nobody ran up. Gamal ran up only later, when the three were found. You did not see them drink, or die."
   ],
   "voiceNotes": {
     "speech": "Conversational, sarcastic, playful, occasionally poetic; uses nicknames and enjoys imitating other people's speech.",

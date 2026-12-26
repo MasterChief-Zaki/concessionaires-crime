@@ -44,8 +44,7 @@ internal static class PrologueFixtures
         ambient ?? []);
 
     /// <summary>
-    /// <see cref="TwoGroups"/> with a second beat b4 for agent:A in g2, so the agent has a slot
-    /// between its beats.
+    /// <see cref="TwoGroups"/> with a second beat b4 for agent:A in g2.
     /// </summary>
     public static PrologueContent AgentWithTwoBeats()
     {
@@ -103,7 +102,11 @@ internal static class PrologueFixtures
     {
         public bool Ready { get; set; }
 
+        public List<AgentChatterRequest> Asked { get; } = [];
+
         public List<AgentChatterRequest> Requests { get; } = [];
+
+        public void AskFor(AgentChatterRequest request) => Asked.Add(request);
 
         public bool TryGetChatter(AgentChatterRequest request, out AgentChatter chatter)
         {
