@@ -6,7 +6,8 @@
 
 Run from Blender (5.x) with MAKEHUMAN_DATA set (see ../nadia/nadia_lib.py):
     blender --background --python art/source/characters/common/build_npc.py -- <id>
-The spec is art/source/characters/<id>/<id>.py. Everything is rebuilt from scratch.
+The spec is art/source/characters/<id>/<id>.py. Everything is rebuilt from scratch. A spec with a dress function is built
+with the kits (kit_build.py); the others as below.
 """
 import os
 import sys
@@ -14,7 +15,7 @@ import sys
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _G = globals()
 for _name in ("char_base.py", "char_skin.py", "char_hair.py", "char_outfit.py", "char_props.py", "char_anim.py", "godot_export.py",
-              "char_face.py", "char_polish.py", "char_portrait.py"):
+              "char_face.py", "char_polish.py", "char_portrait.py", "kit_build.py"):
     _path = os.path.join(_HERE, _name)
     with open(_path, encoding="utf8") as _fh:
         exec(compile(_fh.read(), _path, "exec"), _G)
@@ -106,6 +107,8 @@ def export_glb(path, objs):
 
 def main(npc_id=None, export=True):
     npc_id = npc_id or npc_id_from_argv()
+    if hasattr(load_spec(npc_id), "dress"):
+        return main_kit(npc_id, export)
     spec, info = build_character(npc_id)
     dress_principal(info, spec)
     rig = info["rig"]
