@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Save;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Investigation;
+using Concessionaire.Game.Prologue;
 using Concessionaire.Game.Ui;
 using Godot;
 
@@ -30,9 +32,9 @@ namespace Concessionaire.Game.Debug;
 /// </para>
 /// <para>
 /// Before the puzzles it finds Nawal's earring in the office, the first scene evidence: E picks it up in the close-up,
-/// a marked mouse drag, the arrow keys and the pad's stick each turn it, and Reveal (Q) held brings the thread behind
-/// its hook round; then the earring must be on the board under Other, Nawal's question about it open, and the view back
-/// exactly where it was.
+/// a marked mouse drag, the arrow keys and the pad's stick each turn it, and Reveal (the key in Q's place, whatever
+/// letter it types) held brings the thread behind its hook round; then the earring must be on the board under Other,
+/// Nawal's question about it open, and the view back exactly where it was.
 /// </para>
 /// <para>
 /// With <c>--walk-route</c> the props are walked to instead of stood at: from the start, the nearest prop by navmesh
@@ -43,8 +45,9 @@ namespace Concessionaire.Game.Debug;
 /// <para>
 /// With <c>--save-resume</c> it plays the save instead: two puzzles solved, the board looked at, Save and return to
 /// menu from the pause card, then Campaign (Tutorial with <c>--tutorial</c>) and Continue; the resumed case must hold
-/// the same evidence, pins, slot progress and room. Then it damages the save (truncated, a newer version, and for a
-/// case its case file gone) and checks the card's message for each, and that New case goes on.
+/// the same evidence, pins, slot progress, room and overheard lines. With the disk refusing every write it must say
+/// "Not saved" once and try again only every half minute. Then it damages the save (truncated, a newer version, and for
+/// a case its case file gone) and checks the card's message for each, and that New case goes on.
 /// </para>
 /// <para>
 /// The real mouse is kept out (<see cref="DriveMouseGuard"/>), and checked: a real-style mouse motion over the board's
@@ -194,7 +197,7 @@ public partial class InvestigationTestDriver : Node
         _locale = SettingsService.Instance.CurrentLocale.Code;
         var killer = cases.ActiveCase!.KillerId;
         session.PlayerHeard += m => _heard.Add(m.Command.SenderId);
-        GD.Print($"[test-drive] {(tutorial ? "tutorial" : "case")} drive, locale {_locale}, killer {killer}");
+        GD.Print($"[test-drive] {(tutorial ? "tutorial" : "case")} drive, locale {_locale}, killer {killer}{(UiTheme.ReducedMotion ? ", reduced motion" : string.Empty)}");
         Require(AgentModels.NetworkModelsCreated == 0 && (!tutorial || AgentModels.NetworkRequests == 0), "a network model was made before the drive began");
 
         if (OS.GetCmdlineUserArgs().Contains("--save-resume"))
@@ -418,10 +421,19 @@ public partial class InvestigationTestDriver : Node
         await Shot("earring_turned");
         GD.Print($"[test-drive] the mouse, the keys and a stick each turned the earring; the thread is {tracker.Error:0} degrees off");
 
-        // Reveal, held: the thread comes round by itself, with no fine movement.
-        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.Q, Pressed = true });
+        // On a French keyboard (AZERTY) the key that turns it left, in A's place, types Q: it must not reveal as well.
+        turned = tracker.Orientation;
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.A, Pressed = true });
+        await Seconds(0.3);
+        Require(tracker.Orientation != turned, "the key in A's place did not turn the earring");
+        Require(!view.Revealing, "the key in A's place, which types Q on a French keyboard, revealed as well as turned");
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.A, Pressed = false });
+        await Frames(2);
+
+        // Reveal, held (the key in Q's place, which types A there): the thread comes round by itself, with no fine movement.
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.A, PhysicalKeycode = Key.Q, Pressed = true });
         await WaitFor(() => tracker.Found, 8, $"holding Reveal did not find the thread ({tracker.Error:0} degrees off)");
-        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.Q, Pressed = false });
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.A, PhysicalKeycode = Key.Q, Pressed = false });
         await Seconds(0.35);
         await Shot("earring_found");
         var line = TranslationServer.Translate("case.inspect.earring.thread").ToString();
@@ -732,6 +744,17 @@ public partial class InvestigationTestDriver : Node
         await Seconds(2.0);
         Require(saves.LastReason == "start" && System.IO.File.Exists(saves.FilePath(mode, _offlineCase)), "the case was not saved when it opened");
 
+        // This drive starts after the prologue, so the first line of each table is remembered here, as the prologue would.
+        var prologue = PrologueScene.LoadContent(PrologueScene.ContentPath);
+        foreach (var group in prologue.Groups)
+        {
+            var beat = group.Beats[0];
+            PrologueScene.Remember(prologue, new BeatHeardEvent(group.Id, beat, 1, 1));
+        }
+
+        var overheard = CaseGenerationService.Instance.PrologueBeats.ToList();
+        Require(overheard.Count == prologue.Groups.Count, $"{overheard.Count} lines were remembered from {prologue.Groups.Count} tables");
+
         var slots = _scene.Props.Keys.OrderBy(k => k, StringComparer.Ordinal).Take(2).ToList();
         var first = true;
         foreach (var slotId in slots)
@@ -773,6 +796,7 @@ public partial class InvestigationTestDriver : Node
         await WaitFor(() => pause.OptionsOpen && pause.Options.Visible, 5, "Options did not open the options panel");
         await Seconds(0.6);
         await Shot("pause_options");
+        await ReducedMotionOption();
         await KeyPresses.Send(this, "esc");
         await WaitFor(() => !pause.OptionsOpen && _scene.Pause is not null, 5, "Esc did not put the options away (or it closed the pause card)");
         await Seconds(0.3);
@@ -805,17 +829,79 @@ public partial class InvestigationTestDriver : Node
             Require(after == before, $"{slotId} came back as {after}, not {before}");
         }
 
+        var back = CaseGenerationService.Instance.PrologueBeats;
+        Require(back.SequenceEqual(overheard), $"{back.Count} of {overheard.Count} overheard lines came back");
         var now = _scene.Player.GlobalPosition;
         Require(now.DistanceTo(feet) < 0.05f, $"the investigator came back at {now}, not {feet}");
         Require(_scene.Rooms.Locate(now) == room, $"the investigator came back in {_scene.Rooms.Locate(now)}, not {room}");
         Require(!_scene.PanelOpen && _scene.Pause is null && !GetTree().Paused, "a panel or the pause card is up after Continue");
         Require(MouseCaptured && _scene.Player.InputEnabled, "the investigator cannot walk after Continue");
         await Shot("resumed");
-        GD.Print($"[test-drive] resumed: evidence, pins, slot progress and room ({room}) all came back");
+        GD.Print($"[test-drive] resumed: evidence, pins, slot progress, {back.Count} overheard lines and room ({room}) all came back");
 
+        await AutosaveFails();
         await SaveFails();
         await DamagedSaves(tutorial, mode);
         Require(AgentModels.NetworkModelsCreated == 0, $"{AgentModels.NetworkModelsCreated} HTTP model(s) were created");
+    }
+
+    /// <summary>Reduced motion, by input: on at the row's far end, and off again with Restore defaults.</summary>
+    private async Task ReducedMotionOption()
+    {
+        var was = UiTheme.ReducedMotion;
+        await FocusUntil(() => FocusName() == "ui_options_reduced_motion", "focus did not reach Reduced motion", "down", "down", "down");
+        await KeyPresses.Send(this, _locale == "ar_EG" ? "left" : "right");
+        Require(UiTheme.ReducedMotion && SettingsService.Instance.Current.ReducedMotion, "turning Reduced motion on did nothing");
+        await Seconds(0.3);
+        await Shot("options_reduced_motion");
+        await FocusUntil(() => FocusName() == "ui_options_reset", "focus did not reach Restore defaults", "down", "down");
+        await KeyPresses.Send(this, "enter");
+        Require(!UiTheme.ReducedMotion && !SettingsService.Instance.Current.ReducedMotion, "Restore defaults left Reduced motion on");
+        SettingsService.Instance.Update(s => s.WithReducedMotion(was));
+        GD.Print("[test-drive] Reduced motion went on, and off with Restore defaults");
+    }
+
+    /// <summary>
+    /// The disk refuses every write: "Not saved" shows once, the game tries again every half minute rather than every
+    /// frame, and once the disk takes a save again it says "Saved".
+    /// </summary>
+    private async Task AutosaveFails()
+    {
+        var saves = SaveService.Instance;
+        var refused = SaveService.DebugRefusedWrites;
+        var told = 0;
+        void Told(string reason) => told++;
+        saves.NotSaved += Told;
+        SaveService.DebugFailWrites = true;
+        var speed = Engine.TimeScale;
+        try
+        {
+            await KeyPresses.Send(this, "tab");
+            await WaitFor(() => _scene.Board.IsOpen, 5, "Tab did not open the evidence board");
+            await KeyPresses.Send(this, "esc");
+            await WaitFor(() => _scene.SavedTag?.Name == "NotSavedTag", 3, "a save that failed did not show the Not saved tag");
+            await Seconds(0.5);
+            await Shot("not_saved_tag");
+            await WaitFor(() => _scene.SavedTag is null, 5, "the Not saved tag stayed up");
+
+            // Two more tries fall due while the disk still refuses; run them quickly.
+            Engine.TimeScale = 10;
+            await Seconds(2.5 * AutosaveTimer.RetrySeconds);
+            var tries = SaveService.DebugRefusedWrites - refused;
+            Require(tries == 3, $"the save was tried {tries} times in 80 seconds, not 3");
+            Require(told == 1 && _scene.SavedTag is null, $"Not saved was said {told} times for one run of failures");
+            SaveService.DebugFailWrites = false;
+            await WaitFor(() => saves.LastReason == "timer", AutosaveTimer.RetrySeconds + 5, "the save was not tried again once the disk took it");
+            Require(_scene.SavedTag?.Name == "SavedTag", "the save that worked again did not show the Saved tag");
+        }
+        finally
+        {
+            Engine.TimeScale = speed;
+            SaveService.DebugFailWrites = false;
+            saves.NotSaved -= Told;
+        }
+
+        GD.Print("[test-drive] with the disk refusing, Not saved was said once and 3 saves were tried in 80 seconds; then it saved");
     }
 
     /// <summary>A save that cannot be written: the pause card stays up and says so, and the case goes on.</summary>

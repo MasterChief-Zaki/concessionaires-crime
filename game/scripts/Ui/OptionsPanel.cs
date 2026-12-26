@@ -7,8 +7,8 @@ using CoreWindowMode = Concessionaire.Core.Settings.WindowMode;
 namespace Concessionaire.Game.Ui;
 
 /// <summary>
-/// Language, volume, display mode and mouse sensitivity, which apply and save at once; then the
-/// player's OpenRouter key (<see cref="OpenRouterSection"/>).
+/// Language, volume, display mode, mouse sensitivity and reduced motion, which apply and save at
+/// once; then the player's OpenRouter key (<see cref="OpenRouterSection"/>).
 /// </summary>
 public partial class OptionsPanel : MenuPanel
 {
@@ -17,6 +17,7 @@ public partial class OptionsPanel : MenuPanel
     private SliderRow[] _busVolumes = null!;
     private ToggleRow _window = null!;
     private SliderRow _sensitivity = null!;
+    private ToggleRow _reducedMotion = null!;
     private OpenRouterSection _openRouter = null!;
 
     private static SettingsService Settings => SettingsService.Instance;
@@ -54,6 +55,12 @@ public partial class OptionsPanel : MenuPanel
             () => Settings.Current.MouseSensitivity,
             v => Settings.Update(s => s.WithMouseSensitivity((float)v)),
             v => NumberFormat.Fixed(v, 2, Settings.CurrentLocale));
+        _reducedMotion = new ToggleRow(
+            "ui.options.reduced_motion",
+            "ui.options.reduced_motion.off",
+            "ui.options.reduced_motion.on",
+            () => Settings.Current.ReducedMotion ? 1 : 0,
+            i => Settings.Update(s => s.WithReducedMotion(i == 1)));
 
         Body.AddChild(_language);
         Body.AddChild(_volume);
@@ -64,6 +71,7 @@ public partial class OptionsPanel : MenuPanel
 
         Body.AddChild(_window);
         Body.AddChild(_sensitivity);
+        Body.AddChild(_reducedMotion);
         _openRouter = new OpenRouterSection();
         Body.AddChild(_openRouter);
         Body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 22) });
@@ -108,5 +116,6 @@ public partial class OptionsPanel : MenuPanel
 
         _window.Refresh();
         _sensitivity.Refresh();
+        _reducedMotion.Refresh();
     }
 }

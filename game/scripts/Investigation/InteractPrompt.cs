@@ -7,7 +7,7 @@ namespace Concessionaire.Game.Investigation;
 
 /// <summary>
 /// The interact prompt, styled as the hint bar (<see cref="InputHints"/>): a cream key cap
-/// ("E", or the pad's "X") then the verb, on a lamp-black band like the subtitles', just below
+/// ("E" on a British keyboard, or the pad's "X") then the verb, on a lamp-black band like the subtitles', just below
 /// the centre of the screen. It fades in when the investigator looks at something in reach
 /// and out when they look away. A small ink dot marks the centre, to aim by. Mirrored in Arabic.
 /// </summary>
@@ -128,6 +128,7 @@ public partial class InteractPrompt : Control
         if (verbKey is not null)
         {
             _verb.Text = verbKey;
+            RefreshKey();
         }
 
         _tween?.Kill();
@@ -145,5 +146,5 @@ public partial class InteractPrompt : Control
     private void ApplyDirection() =>
         _band.LayoutDirection = SettingsService.Instance.CurrentLocale.IsRightToLeft ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr;
 
-    private void RefreshKey() => _key.Text = _gamepad ? "X" : "E";
+    private void RefreshKey() => _key.Text = _gamepad ? "X" : KeyLetters.At(Key.E);
 }
