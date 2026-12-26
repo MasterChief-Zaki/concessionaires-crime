@@ -4,6 +4,6 @@
 resource_name = "M_GlassFrosted"
 transparency = 1
 depth_draw_mode = 1
-albedo_color = Color(0.860, 0.800, 0.680, 0.820)
-roughness = 0.500
+albedo_color = Color(0.520, 0.510, 0.450, 0.780)
+roughness = 0.400
 texture_filter = 3
