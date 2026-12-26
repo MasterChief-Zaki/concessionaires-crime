@@ -132,7 +132,7 @@ public sealed class PromptBuilder
         ArgumentNullException.ThrowIfNull(world);
         var b = new StringBuilder();
         b.AppendLine("# Scene");
-        b.Append("Location: ").Append(scene.Location.Name).Append(" (").Append(scene.Location.LocationId).AppendLine(")");
+        b.Append("Location: ").AppendLine(scene.Location.Name);
         b.AppendLine(scene.LocationDescription);
         b.AppendLine(scene.ConversationId is null ? "You are not in a conversation." : "You are in a conversation.");
         b.AppendLine();
@@ -165,14 +165,14 @@ public sealed class PromptBuilder
             .Select(x => $"{x.Key} ({Format(x.Confidence)}): {x.Text}"));
         AppendSection(b, "Attitudes", memory.Attitudes
             .OrderBy(x => x.Key, StringComparer.Ordinal)
-            .Select(x => $"{x.Key}: trust {Format(x.Value.Trust)}, fear {Format(x.Value.Fear)}"));
+            .Select(x => $"{Who(x.Key, world)}: trust {Format(x.Value.Trust)}, fear {Format(x.Value.Fear)}"));
         AppendSection(b, "Recent transcript", memory.Recent.Select(e => RenderEntry(e, profile.Id, world)));
 
         b.AppendLine();
         b.AppendLine("# Now");
         b.AppendLine(stimulus switch
         {
-            StimulusKind.Addressed => $"{world.ActorName(addressedBy ?? string.Empty)} ({addressedBy}) has just addressed you. Respond.",
+            StimulusKind.Addressed => $"{Who(addressedBy ?? string.Empty, world)} has just addressed you. Respond.",
             StimulusKind.Cue => "The scene calls for you to speak now.",
             StimulusKind.Heard => "Something was said nearby. Speak only if it serves your goals; otherwise pass.",
             _ => "Nothing is happening. Act on your goals, move, or pass.",
@@ -221,27 +221,31 @@ public sealed class PromptBuilder
         return [ChatMessage.System($"You keep the memory of {profile.Name}."), ChatMessage.User(Normalise(b))];
     }
 
-    /// <summary>Renders a received message. Speech is escaped and wrapped in &lt;speech&gt; tags.</summary>
+    /// <summary>
+    /// Renders a received message, with each person's name before their id. Speech is escaped and wrapped in
+    /// &lt;speech&gt; tags.
+    /// </summary>
     public static string RenderEntry(MemoryEntry entry, string selfId, IAgentWorldView world)
     {
         ArgumentNullException.ThrowIfNull(entry);
         ArgumentNullException.ThrowIfNull(world);
         var command = entry.Message.Command;
-        var from = command.SenderId == selfId ? "you" : command.SenderId;
-        var to = command.To is null ? string.Empty : $" to=\"{(command.To == selfId ? "you" : command.To)}\"";
+        string Read(string id) => id == selfId ? "you" : Who(id, world);
+        var from = Read(command.SenderId);
+        var to = command.To is null ? string.Empty : Read(command.To);
         return command.Payload switch
         {
-            MessagePayload.Say say => $"<speech from=\"{from}\"{to}>{Escape(say.Text)}</speech>",
-            MessagePayload.Ask ask => $"[{from} asked {command.To}: \"{world.QuestionText(ask.QuestionId) ?? ask.QuestionId}\"]",
+            MessagePayload.Say say => $"<speech from=\"{from}\"{(to.Length == 0 ? to : $" to=\"{to}\"")}>{Escape(say.Text)}</speech>",
+            MessagePayload.Ask ask => $"[{from} asked {to}: \"{world.QuestionText(ask.QuestionId) ?? ask.QuestionId}\"]",
             MessagePayload.Answer answer =>
-                $"[{from} answered{(command.To is null ? string.Empty : " " + (command.To == selfId ? "you" : command.To))}: " +
+                $"[{from} answered{(to.Length == 0 ? to : " " + to)}: " +
                 $"\"{world.AnswerText(answer.QuestionId, answer.AnswerId) ?? answer.AnswerId}\"]",
             MessagePayload.Pass => $"[{from} stayed silent]",
             MessagePayload.Observe { IsOverheardSpeech: true } observe =>
                 world.OverheardText(observe.SourceConversationId!.Value, observe.SourceSequenceNumber!.Value) is { } heard
-                    ? $"<speech from=\"{observe.SpeakerId}\" overheard=\"true\">{Escape(heard)}</speech>"
-                    : $"[you overheard {observe.SpeakerId} speaking nearby]",
-            MessagePayload.Observe observe => $"[you saw {observe.SpeakerId}: {Escape(observe.EventDescription ?? string.Empty)}]",
+                    ? $"<speech from=\"{Who(observe.SpeakerId, world)}\" overheard=\"true\">{Escape(heard)}</speech>"
+                    : $"[you overheard {Who(observe.SpeakerId, world)} speaking nearby]",
+            MessagePayload.Observe observe => $"[you saw {Who(observe.SpeakerId, world)}: {Escape(observe.EventDescription ?? string.Empty)}]",
             _ => $"[{from}: unknown]",
         };
     }
@@ -255,6 +259,16 @@ public sealed class PromptBuilder
             .Replace(">", "&gt;", StringComparison.Ordinal)
             .Replace("\r", " ", StringComparison.Ordinal)
             .Replace("\n", " ", StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Someone as the agent reads them: their name and the id its tools take, or the id alone when they have no name.
+    /// The player types theirs, so it is kept from forging markup too.
+    /// </summary>
+    private static string Who(string actorId, IAgentWorldView world)
+    {
+        var name = world.ActorName(actorId);
+        return string.IsNullOrWhiteSpace(name) || name == actorId ? actorId : $"{Escape(name).Replace('"', '\'')} ({actorId})";
     }
 
     private static void AppendSection(StringBuilder b, string title, IEnumerable<string> lines)

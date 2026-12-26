@@ -10,6 +10,7 @@ using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Prologue.Session;
 using Concessionaire.Core.Save;
+using Concessionaire.Core.Seam;
 using Concessionaire.Core.Tests.Prologue;
 using Concessionaire.Core.Tests.Save;
 using Concessionaire.Core.Tests.Story;
@@ -25,8 +26,8 @@ namespace Concessionaire.Core.Tests.Agents;
 /// </summary>
 public sealed class ShippedPromptTests : IDisposable
 {
-    private const string House = "Location: Metwally's house, Zamalek";
-    private const string Rooms = "\nThe grand hall and the library are on the ground floor. The grand stair leads up to the landing and Metwally's office.\n";
+    private const string House = "Location: Metwally's house, Zamalek\n" +
+        "The grand hall and the library are on the ground floor. The grand stair leads up to the landing and Metwally's office.\n";
 
     private readonly ManualSynchronizationContext _context = new();
     private readonly FakeChatModel _model = new();
@@ -64,7 +65,51 @@ public sealed class ShippedPromptTests : IDisposable
         {
             Say(session, suspect, "And you?");
             AssertInvestigation(suspect);
+            var prompt = LastPrompt(suspect);
+            Assert.Contains("- player: Hana (the player character)\n", prompt, StringComparison.Ordinal);
+            Assert.Contains("- nawal: Madame Nawal El-Kholy (scripted: ask only)\n", prompt, StringComparison.Ordinal);
+            Assert.Contains("[Hana (player) asked Madame Nawal El-Kholy (nawal): ", prompt, StringComparison.Ordinal);
+            Assert.Contains("[Madame Nawal El-Kholy (nawal) answered Hana (player): ", prompt, StringComparison.Ordinal);
+            Assert.Contains("<speech from=\"Hana (player)\" to=\"you\">And you?</speech>", prompt, StringComparison.Ordinal);
+            Assert.Contains("\nHana (player) has just addressed you.", prompt, StringComparison.Ordinal);
         }
+    }
+
+    [Fact]
+    public void The_running_summary_is_written_from_names()
+    {
+        using var session = Campaign("gamal");
+        for (var i = 0; i < 40; i++)
+        {
+            Say(session, "gamal", "Where were you?");
+        }
+
+        var summaries = _model.Requests.Where(r => r.Turn is null).Select(Text).ToList();
+
+        Assert.NotEmpty(summaries);
+        Assert.All(summaries, s => Assert.Contains("<speech from=\"Hana (player)\" to=\"you\">", s, StringComparison.Ordinal));
+        AssertWritten();
+    }
+
+    /// <summary>The names are for reading: a tool call still takes the id, and a refused one lists the ids.</summary>
+    [Fact]
+    public void Tools_still_take_the_ids()
+    {
+        using var session = Campaign("gamal");
+        session.Talk("gamal");
+        session.Talk("nawal");
+        _model.Calls(FakeChatModel.Tool(AgentTools.Say, new { text = "Good evening.", to = "Hana (player)" }))
+            .Calls(FakeChatModel.Tool(AgentTools.Ask, new { npc = "Madame Nawal El-Kholy", question_id = "q.nawal.t1" }))
+            .Calls(FakeChatModel.Tool(AgentTools.Say, new { text = "Good evening.", to = "player" }));
+
+        Say(session, "gamal", "Good evening.");
+
+        var last = Text(_model.Requests.Last(r => r.Turn?.AgentId == "gamal"));
+        Assert.Contains("error: 'Hana (player)' is not someone here. Present: player, nawal.", last, StringComparison.Ordinal);
+        Assert.Contains("error: 'Madame Nawal El-Kholy' is not a scripted character here. Ask one of: nawal.", last, StringComparison.Ordinal);
+        Assert.Contains(
+            session.CurrentConversation!.Ledger,
+            m => m.Command is { SenderId: "gamal", To: "player", Payload: MessagePayload.Say { Text: "Good evening." } });
     }
 
     [Theory]
@@ -107,8 +152,9 @@ public sealed class ShippedPromptTests : IDisposable
         AssertWritten();
         var prompt = LastPrompt(agent);
         Assert.Contains("# Setting\nNew Year's Eve, in Metwally's mansion in Zamalek, Cairo. It is raining.", prompt, StringComparison.Ordinal);
-        Assert.Contains("Location: Your table in the grand hall", prompt, StringComparison.Ordinal);
-        Assert.Contains("\nThe party goes on around you.\n", prompt, StringComparison.Ordinal);
+        Assert.Contains("Location: Your table in the grand hall\nThe party goes on around you.\n", prompt, StringComparison.Ordinal);
+        Assert.Contains("- player: Nadia, a waitress (the player character)\n", prompt, StringComparison.Ordinal);
+        Assert.Contains("<speech from=\"Guest (filler:hall_guest)\" overheard=\"true\">", prompt, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -141,7 +187,6 @@ public sealed class ShippedPromptTests : IDisposable
         var prompt = LastPrompt(suspect);
         Assert.Contains("# Setting\nIt is a rainy New Year's Eve, now past midnight, in Metwally's old mansion in Zamalek, Cairo", prompt, StringComparison.Ordinal);
         Assert.Contains(House, prompt, StringComparison.Ordinal);
-        Assert.Contains(Rooms, prompt, StringComparison.Ordinal);
     }
 
     /// <summary>Nothing sent so far, to anyone, holds a placeholder.</summary>

@@ -152,7 +152,10 @@ internal sealed class FakeWorld : IAgentWorldView
 
     public string? AnswerText(string questionId, string answerId) => $"text of {answerId}";
 
-    public string ActorName(string actorId) => $"Name-{actorId}";
+    /// <summary>Names that are not the usual <c>Name-ID</c>.</summary>
+    public Dictionary<string, string> Names { get; } = new();
+
+    public string ActorName(string actorId) => Names.GetValueOrDefault(actorId, $"Name-{actorId}");
 
     public Dictionary<(Guid Conversation, long Sequence), string> Overheard { get; } = new();
 

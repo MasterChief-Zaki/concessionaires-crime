@@ -419,7 +419,7 @@ public sealed class AgentRunnerTests : IDisposable
         PlayerSays("two", to: "agent-a");
         RunThoughts();
 
-        Assert.Equal("<speech from=\"player\">one</speech>", _memories["agent-a"].Summary);
+        Assert.Equal("<speech from=\"Name-player (player)\">one</speech>", _memories["agent-a"].Summary);
     }
 
     [Fact]

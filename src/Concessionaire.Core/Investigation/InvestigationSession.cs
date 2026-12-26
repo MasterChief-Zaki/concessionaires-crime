@@ -711,7 +711,7 @@ public sealed class InvestigationSession : IDisposable
     private static AnswerResult Closed { get; } = new(AnswerStatus.Closed, Error: "The case is over.");
 
     /// <summary>The name shown for an actor: the investigator's name, an agent's profile name, else the id.</summary>
-    internal string DisplayName(string actorId) =>
+    private string DisplayName(string actorId) =>
         actorId == PlayerId ? _case.InvestigatorName
         : _agents.TryGetValue(actorId, out var agent) ? agent.Profile.Name
         : actorId;
@@ -739,7 +739,7 @@ public sealed class InvestigationSession : IDisposable
     /// A name as the agents read it: an agent's profile name, else a witness's cast name in British English (as long as
     /// the text has one), else the id.
     /// </summary>
-    private string ReadingName(string actorId)
+    internal string ReadingName(string actorId)
     {
         if (_agents.ContainsKey(actorId) || actorId == PlayerId || !InvestigationCast.Ids.Contains(actorId, StringComparer.Ordinal))
         {

@@ -103,7 +103,7 @@ public sealed class InvestigationAgentWorld : IAgentWorldView
     /// <summary>Whether an id is generated topic content (a <c>gen.*</c> question or answer).</summary>
     public static bool IsTopicId(string? id) => id is not null && id.StartsWith(CaseText.Prefix, StringComparison.Ordinal);
 
-    public string ActorName(string actorId) => _session.DisplayName(actorId);
+    public string ActorName(string actorId) => _session.ReadingName(actorId);
 
     public string? OverheardText(Guid conversationId, long sequenceNumber)
     {

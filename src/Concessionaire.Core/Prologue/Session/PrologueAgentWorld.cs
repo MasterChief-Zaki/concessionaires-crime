@@ -21,6 +21,9 @@ public sealed class PrologueAgentWorld : IAgentWorldView
     /// <summary>The locale agents read authored content in.</summary>
     public const string ReadingLocale = "en_GB";
 
+    /// <summary>Who the agents see when the player comes by.</summary>
+    public const string PlayerName = "Nadia, a waitress";
+
     private readonly PrologueSession _session;
     private readonly ILineText _text;
     private readonly IReadOnlyDictionary<ActorId, StaticNpcDef> _dialogue;
@@ -90,7 +93,8 @@ public sealed class PrologueAgentWorld : IAgentWorldView
     public string? AnswerText(string questionId, string answerId) => _text.Resolve(answerId, ReadingLocale);
 
     public string ActorName(string actorId) =>
-        _session.Director.Content.SpeakerNames.TryGetValue(actorId, out var key) ? _text.Resolve(key, ReadingLocale) : actorId;
+        actorId == PrologueSession.PlayerId ? PlayerName
+        : _session.Director.Content.SpeakerNames.TryGetValue(actorId, out var key) ? _text.Resolve(key, ReadingLocale) : actorId;
 
     public string? OverheardText(Guid conversationId, long sequenceNumber)
     {
