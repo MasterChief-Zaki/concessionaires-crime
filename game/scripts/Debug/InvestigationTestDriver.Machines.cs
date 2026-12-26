@@ -13,7 +13,8 @@ namespace Concessionaire.Game.Debug;
 /// <summary>
 /// <c>--machines-only[=rods,knight,arm]</c> lays the sample hands of each machine into the Game Development case and
 /// plays them: the latched handle, a forecast by mouse, keys and pad, the machine run twice, which must not open the
-/// evidence, and the written answer, which must; <c>--reduced-motion</c> steps through the still pictures. Each <c>--hand-repeat=LOCALE</c> plays them all again in that language.
+/// evidence, and the written answer, which must; <c>--reduced-motion</c> steps through the still pictures
+/// and <c>--easier</c> takes the easier machine once it is offered. Each <c>--hand-repeat=LOCALE</c> plays them all again in that language.
 /// </summary>
 public partial class InvestigationTestDriver
 {
@@ -66,6 +67,11 @@ public partial class InvestigationTestDriver
         Require(!play.HasRun && view.Progress == 0, "the handle was not latched before a forecast");
         CheckMachine(view);
 
+        if (OS.GetCmdlineUserArgs().Contains("--easier"))
+        {
+            (play, view) = await TakeEasierMachine(play);
+        }
+
         switch (view)
         {
             case RodsView:
@@ -86,6 +92,38 @@ public partial class InvestigationTestDriver
         Require(_scene.CloseUp.Camera.GlobalTransform == camera, "the machine moved the view");
         await Click(answer);
         Require(answer.HasFocus() && view.IsVisibleInTree(), "the answer box did not open beside the machine");
+    }
+
+    /// <summary>Three different runs bring the offer; its button lays out the easier machine.</summary>
+    private async Task<(MachinePlay Play, MachineView View)> TakeEasierMachine(MachinePlay play)
+    {
+        Require(!Named<Control>("Easier").IsVisibleInTree(), "the easier machine was offered too soon");
+        foreach (var run in Enumerable.Range(0, 3))
+        {
+            var forecast = play.Mechanic.Arrangements(play.Hand).ElementAt(play is KnightPlay ? 0 : run);
+            foreach (var (id, value) in forecast.Places)
+            {
+                play.Put(id, value);
+            }
+
+            play.Work();
+            if (play is KnightPlay knight)
+            {
+                knight.Restart();
+                while (!knight.WalkDone)
+                {
+                    knight.Jump(knight.Legal[run % knight.Legal.Count]);
+                }
+            }
+        }
+
+        await Click(Named<Control>("Handle"));
+        await Click(Named<Control>("Easier"));
+        var easier = (MachinePlay)_scene.Desk!.Hand(MachineSlot)!;
+        var view = _scene.PuzzlePanel.FindChildren("*", owned: false).OfType<MachineView>().Last(v => !v.IsQueuedForDeletion());
+        Require(easier.Hand.Easier && easier != play && view.IsVisibleInTree() && view.FirstControl.HasFocus(), "the easier machine was not laid out");
+        CheckMachine(view);
+        return (easier, view);
     }
 
     private async Task PlayRods(MachinePlay play, MachineView view)
@@ -114,7 +152,11 @@ public partial class InvestigationTestDriver
     {
         await Click(Named<Control>("Square_2_1"));
         Require(play.Path.Count == 1, "the knight jumped before the forecast");
-        await Click(Named<Control>("Mark_5_ivory"));
+        foreach (var mark in play.Machine.Marks(play.Hand))
+        {
+            await Click(Named<Control>($"Mark_{mark.Id}_ivory"));
+        }
+
         Require(play.CanWork && play.Legal.Count == 4, "the mouse did not mark the colour");
         await Click(Named<Control>("Square_3_2"));
         Require(play.Path.Count == 1, "the knight walked instead of jumping");
@@ -134,7 +176,7 @@ public partial class InvestigationTestDriver
         }
 
         await Seconds(0.5);
-        Require(play.HasRun && !play.Knight.IsIvory && Named<Control>("Handle").HasFocus(), "five jumps did not end the walk on green");
+        Require(play.HasRun && play.Knight.IsIvory == play.Hand.Easier && Named<Control>("Handle").HasFocus(), "the walk did not end on its colour");
         CheckMachine(view);
         await Shot("knight_ran");
 
@@ -163,7 +205,7 @@ public partial class InvestigationTestDriver
         Require(play.PlaceOf(ArmMechanic.Load) == "8", "the keys did not move the mark");
 
         // Along the pivot's places to the rule at the other end.
-        await Pad([.. Enumerable.Repeat(Ahead, 6), JoyButton.DpadDown, JoyButton.DpadDown]);
+        await Pad([.. Enumerable.Repeat(Ahead, play.Machine.Settings(play.Hand)[0].Values.Count + 1), JoyButton.DpadDown, JoyButton.DpadDown]);
         Require(play.PlaceOf(ArmMechanic.Push) == "8", $"the pad did not mark the push ({play.PlaceOf(ArmMechanic.Push)})");
         CheckMachine(view);
         await Shot("arm_forecast");
