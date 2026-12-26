@@ -15,8 +15,9 @@
       "id": "library",
       "spots": [
         {"marker": "marker_slot2", "types": ["Sequence"]},
-        {"marker": "marker_slot5", "types": ["Document", "Contradiction"]},
-        {"marker": "PuzzleRest_library_map_table", "types": ["Document", "Contradiction"]}
+        {"marker": "marker_slot5", "types": ["Document", "Contradiction"], "part": "table"},
+        {"marker": "PuzzleRest_library_map_table", "types": ["Document", "Contradiction"], "part": "table"},
+        {"marker": "PuzzleRest_library_gallery", "types": ["Document", "Contradiction"]}
       ]
     },
     {
@@ -24,30 +25,31 @@
       "spots": [
         {"marker": "PuzzleRest_archive_floor", "types": ["Sequence"]},
         {"marker": "PuzzleRest_archive_balance", "types": ["Document", "Contradiction"]},
-        {"marker": "PuzzleRest_archive_seal", "types": ["Document", "Contradiction"]},
+        {"marker": "PuzzleRest_archive_seal", "types": ["Document"]},
         {"marker": "PuzzleRest_archive_copies", "types": ["Document", "Contradiction"]}
       ]
     },
     {
       "id": "salon",
       "spots": [
-        {"marker": "PuzzleRest_salon_floor", "types": ["Sequence"]},
-        {"marker": "PuzzleRest_salon_drum_shelf", "types": ["Document", "Contradiction"]},
-        {"marker": "PuzzleRest_salon_cabinet", "types": ["Document", "Contradiction"]},
-        {"marker": "PuzzleRest_salon_console", "types": ["Document", "Contradiction"]}
+        {"marker": "PuzzleRest_salon_floor", "types": ["Sequence"], "part": "corner", "prop": "suitcase_small"},
+        {"marker": "PuzzleRest_salon_drum_shelf", "types": ["Document", "Contradiction"], "part": "corner"},
+        {"marker": "PuzzleRest_salon_console", "types": ["Document", "Contradiction"]},
+        {"marker": "PuzzleRest_salon_dais", "types": ["Document", "Contradiction"]}
       ]
     },
     {
       "id": "games",
       "spots": [
-        {"marker": "PuzzleRest_games_table"},
-        {"marker": "PuzzleRest_games_board", "types": ["Document", "Contradiction"]}
+        {"marker": "PuzzleRest_games_table", "types": ["Document", "Contradiction"]},
+        {"marker": "PuzzleRest_games_board", "types": ["Document", "Contradiction"]},
+        {"marker": "PuzzleRest_games_corner", "types": ["Sequence"]}
       ]
     },
     {
       "id": "kitchen",
       "spots": [
-        {"marker": "PuzzleRest_kitchen_table_end", "types": ["Sequence"]},
+        {"marker": "PuzzleRest_kitchen_table_end", "types": ["Sequence"], "prop": "suitcase_small"},
         {"marker": "PuzzleRest_kitchen_table", "types": ["Document", "Contradiction"]},
         {"marker": "PuzzleRest_kitchen_counter", "types": ["Contradiction"]},
         {"marker": "PuzzleRest_kitchen_dresser", "types": ["Document"]}
