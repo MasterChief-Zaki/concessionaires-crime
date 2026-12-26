@@ -33,7 +33,7 @@ public partial class Footsteps : Node3D
     /// <summary>A mesh is a floor by its name; anything finer than this is ornament and is not read.</summary>
     private const int MaxVertices = 60000;
 
-    private static readonly string[] FloorNames = ["Floor", "Stair", "Runner", "Rug", "Carpet", "Shell", "Tread", "Step", "Landing", "Top", "Body"];
+    private static readonly string[] FloorNames = ["Floor", "Stair", "Runner", "Rug", "Carpet", "Shell", "Tread", "Step", "Landing", "Top", "Body", "Trim", "Threshold"];
 
     private readonly StepCounter _counter;
     private readonly Dictionary<FloorSurface, AudioStream> _takes = [];
@@ -95,7 +95,9 @@ public partial class Footsteps : Node3D
 
         var at = GlobalPosition;
         Count++;
-        LastSurface = _floor?.At(at.X, at.Y, at.Z) ?? FloorSurface.Parquet;
+
+        // A floor the map has missed sounds like the one she came off.
+        LastSurface = _floor?.At(at.X, at.Y, at.Z) ?? LastSurface;
         var foot = _feet[step.Left ? 0 : 1];
         foot.Stream = _takes[LastSurface];
         foot.VolumeDb = LevelDb[LastSurface] + (SlowDb * (1f - step.Pace));
