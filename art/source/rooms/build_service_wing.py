@@ -1288,8 +1288,8 @@ def upper_east() -> None:
     for i, x in enumerate((11.2, 15.35)):
         p = Vector((x, y1 - 0.02, UP + 1.95))
         R.slot("milk_glass_sconce", p, fwd=(0, 1, 0), lamp=True)
-        R.light(f"Sconce_east_{i + 1}", p + Vector((0, -0.3, 0.15)), energy=1.0, rng=5.0, color=HALL_WARM, specular=0.5)
-    for i, (x, y, e) in enumerate(((13.3, 8.8, 0.35), (17.4, 8.8, 0.3), (18.0, 7.2, 0.25))):  # light thrown back low, on to the dado and the baize
+        R.light(f"Sconce_east_{i + 1}", p + Vector((0, -0.3, 0.15)), energy=1.6, rng=5.0, color=HALL_WARM, specular=0.5)
+    for i, (x, y, e) in enumerate(((13.3, 8.8, 0.9), (17.4, 8.8, 0.9), (18.0, 7.2, 0.5))):  # light thrown back low, on to the dado and the baize
         R.light(f"Bounce_east_{i + 1}", (x, y, UP + 1.1), energy=e, rng=3.6, color=HALL_WARM, specular=0.0, fog=0.0, attenuation=0.7)
     R.light("Storm_east", (x1 + 2.8, 9.2, UP + 3.1), kind="spot", fwd=(-1.0, 0.0, -0.4), angle=26, energy=2.6, rng=10.0, color=(0.6, 0.7, 0.92), fog=1.4,
             projector="rain_projector.png")

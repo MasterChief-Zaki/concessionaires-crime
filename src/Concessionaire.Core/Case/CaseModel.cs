@@ -40,4 +40,12 @@ public sealed record GeneratedCase(
     IReadOnlyList<TopicIdea> Ideas,
     IReadOnlyList<SlotContent> Slots,
     IReadOnlyList<NpcTopicLine> NpcLines,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt)
+{
+    /// <summary>
+    /// The topic's field, one of <see cref="TopicField.All"/>, or null when nobody named it; it only decides the rooms
+    /// (<see cref="RoomMix.FieldOf"/>).
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Field { get; init; }
+}

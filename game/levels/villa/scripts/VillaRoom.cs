@@ -22,7 +22,8 @@ public partial class VillaRoom : Node3D
     /// </summary>
     private const uint ShellLayer = 1u << 10;
 
-    private const string RoomGroup = "villa_rooms";
+    /// <summary>Group every room of the villa is in.</summary>
+    public const string RoomGroup = "villa_rooms";
 
     /// <summary>Start of each shelf row, on the shelf's front edge.</summary>
     [Export]

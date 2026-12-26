@@ -97,16 +97,18 @@ public sealed class MysteryGenerator(IChatModel model, Random random, TimeProvid
         var topic = PromptText.Quote(request.Topic);
 
         IReadOnlyList<TopicIdea> ideas;
+        string? field;
         if (resumeFrom is not null)
         {
             ideas = resumeFrom.Ideas;
+            field = resumeFrom.Field;
         }
         else
         {
             progress?.Report(GenerationStage.AnalyzingTopic);
-            ideas = await new TopicAnalyzer(_model)
+            (ideas, field) = await new TopicAnalyzer(_model)
                 .AnalyzeAsync(request.Topic, request.Locale, template.Slots.Count, ct).ConfigureAwait(false);
-            reached?.Invoke(new GenerationCheckpoint(request, killer, ideas, null));
+            reached?.Invoke(new GenerationCheckpoint(request, killer, ideas, null) { Field = field });
         }
 
         var draft = new GeneratedCase(
@@ -118,7 +120,10 @@ public sealed class MysteryGenerator(IChatModel model, Random random, TimeProvid
             ideas,
             Array.Empty<SlotContent>(),
             Array.Empty<NpcTopicLine>(),
-            _time.GetUtcNow());
+            _time.GetUtcNow())
+        {
+            Field = field,
+        };
 
         IReadOnlyList<SlotContent> slots;
         if (resumeFrom?.Slots is { } kept)
@@ -136,7 +141,7 @@ public sealed class MysteryGenerator(IChatModel model, Random random, TimeProvid
                 json => ParseSlots(json, template, ideas, _random),
                 s => Messages(CaseValidator.ValidateSlots(draft with { Slots = s }, template)),
                 ct).ConfigureAwait(false);
-            reached?.Invoke(new GenerationCheckpoint(request, killer, ideas, slots));
+            reached?.Invoke(new GenerationCheckpoint(request, killer, ideas, slots) { Field = field });
         }
 
         draft = draft with { Slots = slots };

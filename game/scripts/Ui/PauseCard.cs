@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Concessionaire.Core.Settings;
 using Concessionaire.Game.Core;
 using Godot;
@@ -41,7 +42,13 @@ public partial class PauseCard : Control
 
     public MenuItemButton OptionsButton { get; private set; } = null!;
 
-    /// <summary>Skip prologue, in the prologue of a player who may; otherwise null.</summary>
+    /// <summary>Goes back to the topic, with the case called off; null where there is none to go back to.</summary>
+    public Action? ChangeTopic { get; init; }
+
+    /// <summary>Change the topic, on the arrival; otherwise null.</summary>
+    public MenuItemButton? TopicButton { get; private set; }
+
+    /// <summary>Skip prologue, in the prologue of a player who may, or Skip the walk on the arrival; otherwise null.</summary>
     public MenuItemButton? SkipButton { get; private set; }
 
     /// <summary>Save and return to menu, or Back to menu in the prologue.</summary>
@@ -118,9 +125,16 @@ public partial class PauseCard : Control
         OptionsButton.Pressed += OpenOptions;
         if (!SavesOnQuit && GameFlow.CanSkip)
         {
-            SkipButton = new MenuItemButton("ui.pause.skip_prologue") { Name = "SkipButton" };
+            SkipButton = new MenuItemButton(ChangeTopic is null ? "ui.pause.skip_prologue" : "ui.pause.skip_arrival") { Name = "SkipButton" };
             column.AddChild(Indented(SkipButton));
-            SkipButton.Pressed += SkipPrologue;
+            SkipButton.Pressed += Skip;
+        }
+
+        if (ChangeTopic is not null)
+        {
+            TopicButton = new MenuItemButton("ui.case.change_topic") { Name = "TopicButton" };
+            column.AddChild(Indented(TopicButton));
+            TopicButton.Pressed += BackToTopic;
         }
 
         MenuButton = SavesOnQuit
@@ -249,9 +263,8 @@ public partial class PauseCard : Control
         OptionsButton.GrabFocus();
     }
 
-    private MenuItemButton[] Entries => SkipButton is null
-        ? [ResumeButton, OptionsButton, MenuButton]
-        : [ResumeButton, OptionsButton, SkipButton, MenuButton];
+    private MenuItemButton[] Entries =>
+        [.. new[] { ResumeButton, OptionsButton, SkipButton, TopicButton, MenuButton }.OfType<MenuItemButton>()];
 
     private void SetEntriesEnabled(bool enabled)
     {
@@ -331,10 +344,30 @@ public partial class PauseCard : Control
         SceneFader.Instance.ChangeScene(MenuScene);
     }
 
-    private void SkipPrologue()
+    private void BackToTopic()
     {
         if (_closing || SceneFader.Instance.IsBusy)
         {
+            return;
+        }
+
+        _closing = true;
+        GetTree().Paused = false;
+        ChangeTopic?.Invoke();
+    }
+
+    private void Skip()
+    {
+        if (_closing || SceneFader.Instance.IsBusy)
+        {
+            return;
+        }
+
+        if (ChangeTopic is not null)
+        {
+            // The same scene goes on, under the waiting card.
+            Resume();
+            GameFlow.Skip();
             return;
         }
 

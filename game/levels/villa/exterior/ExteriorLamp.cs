@@ -21,6 +21,8 @@ public partial class ExteriorLamp : Node3D
 
     private static readonly Dictionary<string, Material> Shared = [];
 
+    private bool _lit = true;
+
     [Export]
     public LampKind Kind { get; set; } = LampKind.Post;
 
@@ -71,6 +73,20 @@ public partial class ExteriorLamp : Node3D
     [Export]
     public bool LightsBelow { get; set; }
 
+    /// <summary>
+    /// Whether it burns. Out, it throws no light and has no halo; its own glass is the scene's to darken, and the rain
+    /// and the river follow once <see cref="VillaExterior.PushLights"/> is told.
+    /// </summary>
+    public bool Lit
+    {
+        get => _lit;
+        set
+        {
+            _lit = value;
+            ShowLit();
+        }
+    }
+
     /// <summary>World position of the light.</summary>
     public Vector3 LightPosition => GlobalTransform * new Vector3(0f, Height, 0f);
 
@@ -96,6 +112,19 @@ public partial class ExteriorLamp : Node3D
             card.Position = new Vector3(0f, Height, 0f);
             card.ExtraCullMargin = Halo * 3f;
             AddChild(card);
+        }
+
+        ShowLit();
+    }
+
+    private void ShowLit()
+    {
+        foreach (var name in new[] { "Light", "Halo" })
+        {
+            if (GetNodeOrNull<Node3D>(name) is { } part)
+            {
+                part.Visible = _lit;
+            }
         }
     }
 

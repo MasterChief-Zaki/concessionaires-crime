@@ -1,4 +1,5 @@
 using Concessionaire.Core.Audio;
+using Concessionaire.Game.Arrival;
 using Concessionaire.Game.Investigation;
 using Concessionaire.Game.Prologue;
 using Concessionaire.Game.Ui;
@@ -81,6 +82,11 @@ public partial class RoomSoundscape : Node
         if (DiscoveryScene.Current is not null)
         {
             return RoomSounds.Landing;
+        }
+
+        if (ArrivalScene.Current is not null)
+        {
+            return RoomSounds.Outdoors;
         }
 
         return InvestigationScene.Current is { Session: not null } house ? house.Rooms.Locate(house.Player.GlobalPosition) : string.Empty;

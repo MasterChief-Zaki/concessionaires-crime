@@ -354,7 +354,8 @@ public partial class InvestigationTestDriver : Node
             var walked = (Time.GetTicksMsec() - started) / 1000.0;
             var metres = here.DistanceTo(player.GlobalPosition);
             GD.Print($"[test-drive] walked to {what} in {walked:0.0}s ({metres:0.0} m as the crow flies)");
-            if (first)
+            await Shot($"{slotId}_reached");
+            if (first && DisplayServer.GetName() != "headless") // no mouse there to look with
             {
                 await RealMouseCannotLook();
             }
@@ -715,7 +716,7 @@ public partial class InvestigationTestDriver : Node
         var centre = closeUp.FramedPoints.Aggregate(Vector3.Zero, (a, c) => a + c) / closeUp.FramedPoints.Count;
         GD.Print($"[test-drive] {slotId} prop alone: x {min.X / size.X:0.000}-{max.X / size.X:0.000}, y {min.Y / size.Y:0.000}-{max.Y / size.Y:0.000}, "
             + $"fills {share:0.00}, camera {camera.GlobalPosition.DistanceTo(centre):0.00} m away, "
-            + $"{-Mathf.RadToDeg(Mathf.Asin(-camera.GlobalBasis.Z.Y)):0} degrees down, fov {camera.Fov:0}, {closeUp.HiddenCount} hidden");
+            + $"{-Mathf.RadToDeg(Mathf.Asin(-camera.GlobalBasis.Z.Y)):0} degrees down, fov {camera.Fov:0}, {closeUp.HiddenCount} hidden, corners x {cornerMin.X / size.X:0.000}-{cornerMax.X / size.X:0.000}, y {cornerMin.Y / size.Y:0.000}-{cornerMax.Y / size.Y:0.000}");
         if (Headless)
         {
             // The framing is checked where it is drawn: a headless run only logs it.
@@ -1532,6 +1533,12 @@ public partial class InvestigationTestDriver : Node
 
     private async Task Debrief()
     {
+        if (DisplayServer.GetName() == "headless")
+        {
+            // With no window the canvas is square, and so tall that the whole truth card fits and needs no link.
+            GetTree().Root.ContentScaleAspect = Window.ContentScaleAspectEnum.Keep;
+        }
+
         await WaitFor(() => Screen() is { } d && d.IsNodeReady(), 20, "the debrief did not show");
         await Seconds(3.0);
         await Shot("debrief");
@@ -1578,7 +1585,8 @@ public partial class InvestigationTestDriver : Node
         var aim = InputWalker.ReachCentre(target);
         var noFloor = 0;
         var other = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var distance in new[] { 1.1f, 1.4f, 0.8f, 1.7f, 0.6f })
+        // A spot on the floor where the body fits comes first: from inside a table it is pushed out while the puzzle is up.
+        foreach (var (distance, fits) in from f in new[] { true, false } from d in new[] { 1.1f, 1.4f, 0.8f, 1.7f, 0.6f } select (d, f))
         {
             for (var i = 0; i < 16; i++)
             {
@@ -1597,12 +1605,17 @@ public partial class InvestigationTestDriver : Node
 
                 var feet = hit["position"].AsVector3() + (Vector3.Up * 0.02f);
                 // Stand on a floor, never on the desk or case that holds the object.
-                if (target is InspectableProp && Mathf.Min(Mathf.Abs(feet.Y), Mathf.Abs(feet.Y - 5.4f)) > 0.16f)
+                if ((fits || target is InspectableProp) && Mathf.Min(Mathf.Abs(feet.Y), Mathf.Abs(feet.Y - 5.4f)) > 0.16f)
                 {
                     continue;
                 }
 
                 player.PlaceAt(feet, 0);
+                if (fits && player.TestMove(player.GlobalTransform, Vector3.Up * 0.01f, recoveryAsCollision: true))
+                {
+                    continue;
+                }
+
                 var eye = player.Camera.GlobalPosition;
                 var forward = (aim - eye).Normalized();
                 player.PlaceAt(feet, Mathf.Atan2(-forward.X, -forward.Z), Mathf.Asin(Mathf.Clamp(forward.Y, -1f, 1f)));

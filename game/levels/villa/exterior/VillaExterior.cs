@@ -358,13 +358,14 @@ public partial class VillaExterior : Node3D
     }
 
     /// <summary>Gives the rain, the veils and the river the lamps they catch.</summary>
-    private void PushLights()
+    /// <summary>Tells the rain and the river which lamps burn: once at the start, and again when one is lit or put out.</summary>
+    public void PushLights()
     {
         var positions = new List<Vector4>();
         var colors = new List<Vector4>();
         foreach (var node in FindChildren("*", nameof(ExteriorLamp), true, false))
         {
-            if (node is ExteriorLamp { Glow: > 0f } lamp && positions.Count < MaxLights)
+            if (node is ExteriorLamp { Glow: > 0f, Lit: true } lamp && positions.Count < MaxLights)
             {
                 var p = lamp.LightPosition;
                 positions.Add(new Vector4(p.X, p.Y, p.Z, lamp.Glow));
