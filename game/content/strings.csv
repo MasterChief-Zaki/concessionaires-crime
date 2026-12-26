@@ -291,6 +291,9 @@ ui.room.pantry,pantry,الكرار,garde-manger,despensa,кладовая,食品
 ui.room.kitchen,kitchen,المطبخ,cuisine,cocina,кухня,厨房
 ui.room.archive,secretary’s archive,أرشيف السكرتير,archives du secrétaire,archivo del secretario,архив секретаря,秘书档案室
 ui.room.games,games room,أوضة اللعب,salle de jeux,sala de juegos,игровая комната,游戏室
+ui.room.workshop,workshop,الورشة,atelier,taller,мастерская,工坊
+ui.room.winter_garden,winter garden,الحديقة الشتوية,jardin d’hiver,jardín de invierno,зимний сад,冬季花园
+ui.room.map_room,map room,أوضة الخرايط,cabinet des cartes,sala de mapas,картографическая комната,地图室
 ui.room.upper_east,upper east corridor,الطرقة الشرقية فوق,couloir est de l’étage,pasillo este de arriba,восточный коридор наверху,二楼东侧走廊
 ui.room.salon,music room,أوضة المزيكا,salon de musique,sala de música,музыкальная гостиная,音乐室
 ui.accuse.title,The accusation,الاتهام,L’accusation,La acusación,Обвинение,指控

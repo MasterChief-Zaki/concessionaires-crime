@@ -29,6 +29,9 @@ public static class RoomSounds
     public const string MusicRoom = "salon";
     public const string Archive = "archive";
     public const string Games = "games";
+    public const string Workshop = "workshop";
+    public const string WinterGarden = "winter_garden";
+    public const string MapRoom = "map_room";
 
     /// <summary>Not a room: the street and the garden.</summary>
     public const string Outdoors = "outdoors";
@@ -87,6 +90,15 @@ public static class RoomSounds
 
         // Boards and panelling under a wide street window: the rain is near, and a step knocks.
         [Games] = new RoomSound(-2f, 1f, 0f, 1.08f, 0.08f, 0.38f),
+
+        // Flags, tile and iron under one small window: hard and close, with the yard's rain beside it.
+        [Workshop] = new RoomSound(-3f, 0f, 0.5f, 0.98f, 0.09f, 0.34f),
+
+        // Four openings on the garden: the rain is all round it, and the leaves take the edge off everything else.
+        [WinterGarden] = new RoomSound(0f, 2f, 0f, 1.06f, 0.07f, 0.4f),
+
+        // Rolled paper, a runner and one shuttered window: a small dry study.
+        [MapRoom] = new RoomSound(-4.5f, -3f, 1f, 1.02f, 0.05f, 0.28f),
     };
 
     public static RoomSound For(string? roomId) =>
