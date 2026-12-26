@@ -360,7 +360,7 @@ public partial class SaveService : Node
             return dir["--save-dir=".Length..].TrimEnd('/') + "/";
         }
 
-        var test = args.Any(a => a == "--test-drive" || a == "--tutorial" || a.StartsWith("--case=", StringComparison.Ordinal)
+        var test = args.Any(a => a is "--test-drive" or "--tutorial" || a.StartsWith("--flow-drive=", StringComparison.Ordinal) || a.StartsWith("--case=", StringComparison.Ordinal)
             || a.StartsWith("--offline-case=", StringComparison.Ordinal));
         return test ? DebugSaveDirectory : SaveDirectory;
     }
