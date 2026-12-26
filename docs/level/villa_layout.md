@@ -1,8 +1,8 @@
-# The Sabri villa: layout and flow
+# Metwally's villa: layout and flow
 
 ![Floor plans](villa_plan.svg)
 
-The Sabri villa stands on the Nile side of Zamalek. In this layout the street is to the south
+Metwally's villa stands on the Nile side of Zamalek. In this layout the street is to the south
 and the river to the north, beyond a terrace and a sloping garden. The house is a nineteenth-century Italianate villa
 with Cairene craft inside: mashrabiya, carved and painted wood, geometric tile and brass.
 Its plan is the old Cairene *qa'a* set into a European villa: a tall, top-lit central hall
