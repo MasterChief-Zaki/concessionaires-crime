@@ -31,6 +31,19 @@ public sealed class StoryWordingTests
         }
     }
 
+    /// <summary>The card that clears Samir says who kept each of the two stairs while the glasses could be poisoned.</summary>
+    [Theory]
+    [InlineData("en_GB", "the footman was at the grand stair", "the kitchen boy at the servants' stair")]
+    [InlineData("ar_EG", "السفرجي كان واقف عند السلم الكبير", "المطبخ عند سلم الخدّامين")]
+    [InlineData("fr", "le valet était au grand escalier", "le garçon de cuisine à l'escalier de service")]
+    [InlineData("es", "el lacayo estaba en la escalera principal", "el pinche de cocina en la de servicio")]
+    [InlineData("ru", "лакей был у парадной лестницы", "поварёнок — у чёрной")]
+    [InlineData("zh_CN", "男仆在大楼梯旁", "厨房小厮在仆人楼梯旁")]
+    public void Samirs_alibi_names_both_stairs(string locale, string footman, string kitchenBoy)
+    {
+        AssertSays("case.evidence.gamal-4", locale, footman, kitchenBoy);
+    }
+
     /// <summary>The Campaign greets the investigator by the title the witnesses of the offline cases use.</summary>
     [Theory]
     [InlineData("en_GB", "Inspector")]
@@ -91,8 +104,6 @@ public sealed class StoryWordingTests
                     p.Contains(nadia, System.StringComparison.Ordinal) && confession.Contains(p, System.StringComparison.Ordinal)),
                 $"{phrases.Name}: no caught sentence about Nadia in: {confession}");
         }
-
-        static string Straight(string text) => text.Replace('’', '\'');
     }
 
     /// <summary>The ending is told to a player who may have accused the wrong man, so it gives neither name away.</summary>
@@ -118,4 +129,16 @@ public sealed class StoryWordingTests
             ShippedText.Files.SelectMany(f => ShippedText.Lines(f)),
             line => Assert.DoesNotContain("جثتين", AnswerText.Normalise(line.Value["ar_EG"])));
     }
+
+    /// <summary>Each case's own telling of one card has all of <paramref name="words"/>.</summary>
+    private static void AssertSays(string id, string locale, params string[] words)
+    {
+        foreach (var file in ShippedText.Files)
+        {
+            var line = Straight(ShippedText.Line(file, id, locale));
+            Assert.All(words, w => Assert.True(line.Contains(w, System.StringComparison.Ordinal), $"{file} {id}: no '{w}' in: {line}"));
+        }
+    }
+
+    private static string Straight(string text) => text.Replace('’', '\'');
 }

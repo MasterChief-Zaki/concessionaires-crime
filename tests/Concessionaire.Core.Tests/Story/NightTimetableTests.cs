@@ -77,14 +77,13 @@ public sealed class NightTimetableTests
         Assert.True(alone < NightTimetable.TimeToPoison, $"Gamal has {alone} alone in the office.");
     }
 
-    // Known gap: nothing says where Samir was in the window when Gamal is the killer. Only his motive is explained away.
     [Fact]
-    public void Known_gap_Samir_has_no_alibi_when_Gamal_is_the_killer()
+    public void Samir_cannot_have_gone_up_to_the_glasses_when_Gamal_is_the_killer()
     {
         var alone = NightTimetable.For("gamal").LongestTimeAlone(
             Person.Samir, Place.Office, NightTimetable.GlassesSetOut, NightTimetable.IceCameUp);
 
-        Assert.True(alone >= NightTimetable.TimeToPoison, $"Samir has an alibi now ({alone}): take this gap off the list.");
+        Assert.Equal(TimeSpan.Zero, alone);
     }
 
     // Known gap: the evidence ends the window when the ice comes up, but the office is empty again until Metwally and his

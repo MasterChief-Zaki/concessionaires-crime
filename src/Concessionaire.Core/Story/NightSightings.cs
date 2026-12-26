@@ -175,6 +175,16 @@ internal static class NightSightings
                 .. Offline("q.gamal.slate", "going up at ten to eleven"),
             ],
         },
+        new(Person.Footman, Place.Hall, NightTimetable.GlassesSetOut, NightTimetable.IceCameUp)
+        {
+            DidNotPass = [Person.Samir],
+            Told = EveryCase("case.evidence.gamal-4", "from 10:40 to 11:00 the footman was at the grand stair"),
+        },
+        new(Person.KitchenBoy, Place.ServantsStair, NightTimetable.GlassesSetOut, NightTimetable.IceCameUp)
+        {
+            DidNotPass = [Person.Samir],
+            Told = EveryCase("case.evidence.gamal-4", "the kitchen boy at the servants' stair, and neither saw Samir go up"),
+        },
         new(Person.Footman, Place.Hall, new(22, 50)) { With = [Person.Gamal], Told = EveryCase("case.evidence.gamal-6", "10:50, Ustaz Gamal up") },
         new(Person.Gamal, Place.Hall, new(23, 0)) { With = [Person.Footman], Told = EveryCase("case.evidence.gamal-6", "11:00, down") },
         new(Person.Footman, Place.Hall, new(23, 0)) { With = [Person.Gamal], Told = EveryCase("case.evidence.gamal-6", "11:00, down") },
