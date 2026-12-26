@@ -7,7 +7,8 @@ Run in Blender 5.x from the repo root:
 First run `python art/source/props/make_prop_textures.py` to create props/textures/.
 For each prop this writes game/art/props/<name>/<name>.glb and a wrapper scene
 <name>.tscn (static body, simple collision, lights for lamps), then prints its
-triangle count. Conventions are in propkit.py.
+triangle count. Conventions are in propkit.py. After a new prop's first import in
+Godot run share_textures.py, so it uses the pictures other props already have.
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ import bmesh  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 import propkit as K  # noqa: E402
+import share_textures  # noqa: E402
 from propkit import R, S, T  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -1112,6 +1114,7 @@ def build(name: str) -> int:
         o.data.name = o.name
     lo, hi = K.bounds(objs)
     K.export_glb(os.path.join(OUT, name, f"{name}.glb"), objs)
+    share_textures.refresh(os.path.join(OUT, name, f"{name}.glb"))
     write_scene(name, lo, hi, meta)
     tris = K.tri_count(objs)
     size = hi - lo

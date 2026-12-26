@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://art/props/damask_runner/damask_runner_fringe_diff.png" id="1"]
+
+[resource]
+resource_name = "M_Fringe"
+albedo_texture = ExtResource("1")
+metallic = 0
+roughness = 0.95
+transparency = 2
+alpha_scissor_threshold = 0.5
+cull_mode = 2

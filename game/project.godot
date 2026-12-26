@@ -45,6 +45,15 @@ project/solution_directory="../"
 
 theme/custom="res://ui/theme.tres"
 
+[importer_defaults]
+
+texture={
+"compress/high_quality": true,
+"compress/mode": 2,
+"detect_3d/compress_to": 0,
+"mipmaps/generate": true
+}
+
 [input]
 
 ui_accept={
@@ -137,6 +146,7 @@ anti_aliasing/quality/msaa_3d=1
 anti_aliasing/quality/screen_space_aa=2
 lights_and_shadows/directional_shadow/size=4096
 lights_and_shadows/positional_shadow/atlas_size=4096
+reflections/reflection_atlas/reflection_count=32
 environment/volumetric_fog/volume_size=64
 environment/volumetric_fog/volume_depth=64
 rendering_device/fallback_to_opengl3=true

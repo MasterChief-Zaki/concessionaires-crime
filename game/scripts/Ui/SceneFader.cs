@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Concessionaire.Core.Investigation;
 using Concessionaire.Game.Characters;
 using Concessionaire.Game.Player;
 using Concessionaire.Game.Prologue;
@@ -205,6 +206,7 @@ public partial class SceneFader : CanvasLayer
         _arrived = true;
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ReleaseUnused();
         IsSwapping = false;
         if (card is not null)
         {
@@ -275,6 +277,7 @@ public partial class SceneFader : CanvasLayer
             }
         }
 
+        var letGo = false;
         for (var i = _dropped.Count - 1; i >= 0; i--)
         {
             _dropped[i].Poll();
@@ -282,7 +285,14 @@ public partial class SceneFader : CanvasLayer
             {
                 _dropped[i].Release();
                 _dropped.RemoveAt(i);
+                letGo = true;
             }
+        }
+
+        if (letGo)
+        {
+            // The scene that took its place has often arrived by now, and no other change may come for minutes.
+            _ = ReleaseUnused();
         }
     }
 
@@ -323,12 +333,13 @@ public partial class SceneFader : CanvasLayer
             yield return NadiaController.FirstPersonScene;
         }
 
-        if (path == MainMenu.PrologueScene || path == MainMenu.InvestigationScene || path == DiscoveryScene.ScenePath)
+        IEnumerable<string> people =
+            path == MainMenu.PrologueScene || path == DiscoveryScene.ScenePath ? [.. InvestigationCast.Ids, .. FillerGuest.NamedModels]
+            : path == MainMenu.InvestigationScene ? InvestigationCast.Ids
+            : [];
+        foreach (var character in CharacterActor.ScenePathsOf(people))
         {
-            foreach (var character in CharacterActor.AllScenePaths())
-            {
-                yield return character;
-            }
+            yield return character;
         }
 
         if (path == MainMenu.PrologueScene)
@@ -338,6 +349,26 @@ public partial class SceneFader : CanvasLayer
             {
                 yield return guest;
             }
+        }
+    }
+
+    /// <summary>How often <see cref="ReleaseUnused"/> collects.</summary>
+    private const int ReleaseRounds = 3;
+
+    /// <summary>
+    /// Frees what only the scene just left was using, or a scene that was read and is not wanted. Its nodes are gone, but
+    /// every texture, mesh and material its code touched is held until .NET next collects, which may never happen: the
+    /// menu's hall would stay in memory under the party, and the villa under the menu. What one round frees can hold
+    /// more, so it takes a few, a frame apart. A scene still being read, or read ahead and waiting, is held by its
+    /// <see cref="SceneLoad"/> and stays.
+    /// </summary>
+    private async System.Threading.Tasks.Task ReleaseUnused()
+    {
+        for (var round = 0; round < ReleaseRounds; round++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
     }
 
