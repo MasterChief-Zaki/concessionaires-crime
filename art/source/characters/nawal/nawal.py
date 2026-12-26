@@ -19,7 +19,7 @@ AGE = 65
 HANDS = dict(tris=10400, tendons=1.15, veins=1.0, knuckles=1.05, pads=0.7, slim=0.0003, wrinkles=1.35, blue=0.8, flush=0.35, spots=0.55,
              nail=dict(length=0.0016, point=0.45, rough=0.30))
 
-TEAL, IVORY = "1A5C79", "E9DFC9"  # bluer than it should look: the house's yellow lamps turn 1B5C62 bottle green, and that is Samir's
+TEAL, IVORY = "1A5B72", "E9DFC9"  # bluer than it should look: the house's yellow lamps turn 1B5C62 bottle green, and that is Samir's
 KEEP = ()
 MAPS = "k"
 NECK_SEEN = 0.23  # a long neck, and a gown that closes low on it
@@ -79,9 +79,9 @@ def dress(info, kit):
     covered["covered"] = True
     shoes = kit.kit_shoes(info, dict(style="court", heel=0.018), dict(
         leather=kit.kit_cloth(info, "Shoes", "satin", TEAL), sole=kit.kit_plain(info, "Sole", "2A2018", 0.6, 0.3),
-        lace=kit.kit_plain(info, "Lace", "164E67", 0.8, 0.2), sock=kit.kit_cloth(info, "Stocking", "jersey", "B98F72")))
+        lace=kit.kit_plain(info, "Lace", "164B5E", 0.8, 0.2), sock=kit.kit_cloth(info, "Stocking", "jersey", "B98F72")))
     gown = kit.kit_gown(info, GOWN,
-                        dict(cloth=crepe, button=covered, thread=kit.kit_thread(info, "GownThread", "164E67")))
+                        dict(cloth=crepe, button=covered, thread=kit.kit_thread(info, "GownThread", "164B5E")))
     faille = kit.kit_cloth(info, "Cape", "faille", IVORY, bump=0.42)
     faille["tile"] *= 0.55  # a finer rib than the kit's: dress silk, not upholstery
     cape = kit.kit_cape(info, CAPE, dict(cloth=faille, lining=kit.kit_cloth(info, "CapeLining", "lining", "D3C6AB")))
