@@ -27,7 +27,8 @@ public partial class FallenTray : Node3D
             new GlassDrop(new FallPose(new(0.05f, 1f, 0.75f), NQuaternion.Identity), new(0.02f, 0, 0.27f), 0),
             new GlassDrop(new FallPose(new(0.3f, 1f, 0.6f), NQuaternion.Identity), new(0.31f, 0, 0.09f), 0),
         ],
-        new TrayDrop(new FallPose(new(0.3f, 1f, 0.7f), NQuaternion.Identity), new(0.47f, 0, 0.41f), 0, TrayRadius, 0.5f),
+        // Clear of the door's casing, and short of the rug's fringe.
+        new TrayDrop(new FallPose(new(0.3f, 1f, 0.7f), NQuaternion.Identity), new(0.38f, 0, 0.365f), 0, TrayRadius, 0.5f),
         Seed,
         [(new(Earring.X, 0, Earring.Z), KeepClear)]);
 

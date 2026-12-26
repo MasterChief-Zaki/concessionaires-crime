@@ -56,7 +56,7 @@ public sealed record TrayDrop(FallPose From, Vector3 To, float Toss, float Radiu
 /// The fall of Nadia's tray, worked out rather than simulated: where the tray, the glasses and every piece of them
 /// are is a function of the time since she let go, and of nothing else. The glasses fall under gravity and break
 /// where they land; their pieces hop, slide and lie still; the wine spreads; the tray lands on its rim and rattles
-/// flat. After <see cref="Settled"/> nothing moves, so the end of the fall can be shown without it (reduced motion,
+/// flat, with none of the pieces in it. After <see cref="Settled"/> nothing moves, so the end of the fall can be shown without it (reduced motion,
 /// the card that ends the prologue, the office the investigator finds). The same seed gives the same pieces.
 /// </summary>
 public sealed class GlassFall
@@ -111,11 +111,13 @@ public sealed class GlassFall
         _trayLandsAt = FallSeconds(tray.From.Position.Y - TrayLandingHeight, tray.Toss);
         _landsAt = [.. _glasses.Select(g => FallSeconds(g.From.Position.Y - g.To.Y, g.Toss))];
 
+        // The tray keeps its own place clear too, a finger's breadth round it.
+        (Vector3 Centre, float Radius)[] clear = [.. keepClear ?? [], (tray.To, tray.Radius + 0.01f)];
         var random = new Random(seed);
         _tumble = [.. _glasses.Select(g => Tumble(g, random))];
         for (var i = 0; i < _glasses.Length; i++)
         {
-            Break(i, random, keepClear ?? []);
+            Break(i, random, clear);
         }
 
         Settled = Math.Max(
@@ -316,17 +318,25 @@ public sealed class GlassFall
         }
     }
 
-    /// <summary>A place moved out of the spots that stay clear.</summary>
+    /// <summary>A place moved out of the spots that stay clear: straight outwards, or round the spot if another lies there.</summary>
     private static Vector2 StepAside(Vector2 place, IReadOnlyList<(Vector3 Centre, float Radius)> keepClear)
     {
+        const int Turns = 24;
         foreach (var (centre, radius) in keepClear)
         {
             var middle = new Vector2(centre.X, centre.Z);
             var off = place - middle;
-            if (off.Length() < radius)
+            var far = off.Length();
+            if (far >= radius)
             {
-                place = middle + ((off.LengthSquared() > 1e-8f ? Vector2.Normalize(off) : Vector2.UnitX) * (radius + (0.3f * (radius - off.Length()))));
+                continue;
             }
+
+            var outwards = (far > 1e-4f ? off / far : Vector2.UnitX) * (radius + (0.3f * (radius - far)));
+            place = Enumerable.Range(0, Turns)
+                .Select(turn => middle + Vector2.Transform(outwards, Matrix3x2.CreateRotation(MathF.Tau / Turns * (turn % 2 == 0 ? turn / 2 : -(turn + 1) / 2))))
+                .Where(p => keepClear.All(k => Vector2.Distance(p, new Vector2(k.Centre.X, k.Centre.Z)) >= k.Radius))
+                .FirstOrDefault(middle + outwards);
         }
 
         return place;

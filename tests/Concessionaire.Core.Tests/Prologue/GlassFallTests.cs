@@ -179,4 +179,16 @@ public class GlassFallTests
         Assert.All(fall.Pieces, p => Assert.True(Vector3.Distance(p.Rest.Position, earring) >= 0.16f - 1e-4f));
         Assert.Contains(Fall().Pieces, p => Vector3.Distance(p.Rest.Position, earring) < 0.16f);
     }
+
+    [Theory]
+    [InlineData(7)]
+    [InlineData(11)]
+    [InlineData(23)]
+    public void No_piece_comes_to_rest_in_the_tray(int seed)
+    {
+        var fall = Fall(seed);
+        var tray = fall.Tray(fall.Settled).Position;
+
+        Assert.All(fall.Pieces, p => Assert.True(Vector3.Distance(p.Rest.Position, tray) >= TrayRadius));
+    }
 }
