@@ -45,6 +45,15 @@ project/solution_directory="../"
 
 theme/custom="res://ui/theme.tres"
 
+[importer_defaults]
+
+texture={
+"compress/high_quality": true,
+"compress/mode": 2,
+"detect_3d/compress_to": 0,
+"mipmaps/generate": true
+}
+
 [input]
 
 move_forward={
