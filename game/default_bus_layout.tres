@@ -2,7 +2,8 @@
 
 [sub_resource type="AudioEffectHardLimiter" id="AudioEffectHardLimiter_master"]
 resource_name = "SafetyLimiter"
-ceiling_db = -1.0
+pre_gain_db = 8.0
+ceiling_db = -1.5
 
 [sub_resource type="AudioEffectReverb" id="AudioEffectReverb_room"]
 resource_name = "RoomReverb"

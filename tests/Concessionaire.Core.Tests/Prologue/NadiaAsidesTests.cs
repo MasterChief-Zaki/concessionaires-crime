@@ -261,15 +261,16 @@ public class NadiaAsidesTests
     }
 
     [Fact]
-    public void A_recorded_line_of_hers_lasts_as_long_as_its_clip_and_the_others_keep_their_time()
+    public void A_line_of_hers_with_a_recorded_voice_lasts_as_long_as_its_clip()
     {
-        _nadia.Voices = new Clips(("n1", 2.25));
+        _nadia.Voices = new Clips(("n1", 7.25), ("order", 1.5));
         _nadia.Think(["n1", "n2"]);
-        Run(12);
+        Run(10);
 
-        Assert.Equal(2.25, Hers[0].EndsAt - Hers[0].StartedAt, 1e-9);
-        Assert.True(Hers[1].EndsAt - Hers[1].StartedAt >= PrologueDirector.MinLineSeconds - 1e-9);
-        Assert.Equal(2.25, _nadia.SayNow("n1"));
+        Assert.Equal(["n1", "n2"], Hers.Select(l => l.LineId));
+        Assert.Equal(7.25, Hers[0].EndsAt - Hers[0].StartedAt, 1e-9);
+        Assert.InRange(Hers[1].StartedAt - Hers[0].EndsAt, NadiaAsides.BreathSeconds, NadiaAsides.BreathSeconds + 0.1);
+        Assert.Equal(1.5, _nadia.SayNow("order"), 1e-9);
     }
 
     [Fact]

@@ -37,7 +37,7 @@ public partial class SceneMusic : Node
     private const float BelowHz = 420f;
     private const float BelowDb = -3f;
 
-    // Levels are before the sliders and the ducking; each note gives the track as measured (EBU R128).
+    // Levels are before the sliders, the ducking and the lift on Master (AudioMix); each note gives the track as measured (EBU R128).
     private static readonly Dictionary<MusicCue, Track> Tracks = new()
     {
         // −11.8 LUFS, peak +0.2 dBFS: played near −24 LUFS. After the drone and the reed the oud and hand drum

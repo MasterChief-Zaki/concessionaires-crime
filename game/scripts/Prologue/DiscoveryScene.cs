@@ -945,6 +945,7 @@ public partial class DiscoveryScene : Node3D
     {
         _phase = Phase.Failed;
         Player.InputEnabled = false;
+        AudioMix.Instance?.Voices.Hush();
         _subtitles.Visible = false;
         _progress.Visible = false;
         ShowHandoff();

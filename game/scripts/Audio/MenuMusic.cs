@@ -13,10 +13,11 @@ public partial class MenuMusic : AudioStreamPlayer
 {
     /// <summary>
     /// The track's own level. DarkOud measures −14.4 LUFS integrated (true peak −0.3 dBFS);
-    /// −3.6 dB sits it at about −18 LUFS before the master slider.
+    /// −7.6 dB and the 8 dB lift on Master (<see cref="AudioMix"/>) sit it at about −14 LUFS before the
+    /// sliders: within 2 LU of the reception that follows it, by its quiet opening and as a whole.
     /// </summary>
     [Export]
-    public float LevelDb { get; set; } = -3.6f;
+    public float LevelDb { get; set; } = -7.6f;
 
     [Export]
     public double FadeInSeconds { get; set; } = 2.5;

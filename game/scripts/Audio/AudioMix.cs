@@ -14,6 +14,12 @@ namespace Concessionaire.Game.Audio;
 /// room's reverb).
 /// Murmur carries the wordless voices of the party: it follows the Voice slider, but it is not
 /// speech, so it never ducks the mix.
+/// <para>
+/// The limiter on Master lifts the finished mix by its pre-gain, 8 dB: levels elsewhere are given before it. It comes after
+/// every other bus and before the sliders' master level, so it moves neither the balance nor what a slider does. With the
+/// default settings a walk through the house then reads near −23 LUFS and the reception near −25, and only the hardest
+/// transients (the tray, a glass) reach the ceiling.
+/// </para>
 /// <para>It also keeps what sounds in every scene, as its children: the music, the room, the hands and the voices.</para>
 /// </summary>
 public partial class AudioMix : Node

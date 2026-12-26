@@ -57,7 +57,7 @@ public class ShippedVoicesTests
         Assert.Equal(4, lines.Count);
         Assert.Empty(Manifest.Stale(lines, VoiceCastJson.Parse(json)));
         Assert.All(Locales.All, locale => Assert.All(
-            lines.Select(l => l.LineId).Append("prologue.door.after1"),
+            lines.Select(l => l.LineId).Concat(["prologue.door.after1", NadiaEvening.TwoGlassesLine, NadiaEvening.OrderLine]),
             id => Assert.NotNull(Manifest.Heard(id, locale.Code))));
     }
 

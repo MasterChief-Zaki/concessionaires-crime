@@ -1,6 +1,4 @@
-[gd_scene load_steps=24 format=3]
-
-[ext_resource type="Script" path="res://scripts/Audio/RoomTone.cs" id="tone"]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="PackedScene" path="res://art/rooms/back_stair.glb" id="model"]
 
@@ -361,9 +359,3 @@ occluder = SubResource("occ_9")
 [node name="Occluder10" type="OccluderInstance3D" parent="Occluders"]
 transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 20.5500, 8.6750, -5.7000)
 occluder = SubResource("occ_10")
-
-[node name="Tone_stair" type="Node3D" parent="."]
-transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 20.5500, 4.5000, -5.7000)
-script = ExtResource("tone")
-Kind = 2
-LevelDb = -14.0
