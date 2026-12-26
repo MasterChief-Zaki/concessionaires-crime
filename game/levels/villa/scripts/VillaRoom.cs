@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Concessionaire.Game.World;
 using Godot;
 
@@ -77,6 +78,13 @@ public partial class VillaRoom : Node3D
     public string[] OpenDoors { get; set; } = [];
 
     /// <summary>
+    /// How strongly the lamps that were lit for the guests burn (<c>Pool_*</c>, <c>Pendant_aisle_*</c>, <c>Pendant_narthex_*</c>):
+    /// 1 at the party, less once the house has gone quiet. The other lamps always light the way.
+    /// </summary>
+    [Export(PropertyHint.Range, "0,1")]
+    public float PartyLight { get; set; } = 1f;
+
+    /// <summary>
     /// Render layer (a bit mask) that this room's meshes, props and grime are on instead of the usual ones, for a room that
     /// must be dark when its own lamps are out: the lamps of the other rooms that throw no shadow, and so shine through
     /// walls, no longer reach it. 0 leaves the room on the shared layers.
@@ -150,6 +158,7 @@ public partial class VillaRoom : Node3D
             }
         }
 
+        DimPartyLamps();
         AttachFlicker();
         AddDust();
     }
@@ -284,6 +293,15 @@ public partial class VillaRoom : Node3D
                 Amount = rng.RandfRange(0.03f, 0.06f),
                 Speed = rng.RandfRange(1.1f, 1.7f),
             });
+        }
+    }
+
+    private void DimPartyLamps()
+    {
+        string[] party = ["Pool_*", "Pendant_aisle_*", "Pendant_narthex_*"];
+        foreach (var lamp in PartyLight < 1f && GetNodeOrNull("Lights") is { } lights ? party.SelectMany(p => lights.FindChildren(p, nameof(Light3D), true, false)) : [])
+        {
+            ((Light3D)lamp).LightEnergy *= PartyLight;
         }
     }
 
