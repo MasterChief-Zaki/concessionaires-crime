@@ -37,6 +37,11 @@ HALL_WARM = (1.0, 0.86, 0.68)
 
 
 # ====================================================================== scene additions
+# How far each room's lamps light before they fade out, and over what distance, in metres. Just longer than the longest
+# view of the room, so the hall does not pay for lamps it cannot see. The servery is in view from the hall: it keeps the kit's.
+LAMP_REACH = {"kitchen": (17.0, 4.0), "pantry": (11.0, 2.5), "back_stair": (11.0, 2.5), "service_corridor": (17.0, 3.0), "upper_east": (17.0, 4.0)}
+
+
 class ServiceRoom(K.Room):
     """A Room whose scene also holds puzzle spots with close-up views, and lamps whose shadows fade early."""
 
@@ -71,6 +76,10 @@ class ServiceRoom(K.Room):
         with open(path, encoding="utf-8") as f:
             text = f.read()
         text = text.replace("distance_fade_shadow = 18.0", "distance_fade_shadow = 10.0")
+        if self.key in LAMP_REACH:
+            begin, length = LAMP_REACH[self.key]
+            text = re.sub(r"distance_fade_enabled = true\ndistance_fade_begin = 40\.0\n(distance_fade_shadow = [\d.]+)\ndistance_fade_length = [\d.]+\n", r"\1\n", text)
+            text = re.sub(r"(light_bake_mode = 1\n)", rf"\1distance_fade_enabled = true\ndistance_fade_begin = {begin:.1f}\ndistance_fade_length = {length:.1f}\n", text)
         # The wet patches shine: their second map makes the floor under them smooth.
         wet = re.search(r'path="([^"]*)decal_wet\.png" id="([^"]+)"', text)
         if wet:
