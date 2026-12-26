@@ -42,10 +42,10 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"M_Baize": {
+"M_BaizeDoor": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_Baize.tres",
-"use_external/path": "res://art/rooms/materials/M_Baize.tres"
+"use_external/fallback_path": "res://art/rooms/materials/M_BaizeDoor.tres",
+"use_external/path": "res://art/rooms/materials/M_BaizeDoor.tres"
 },
 "M_Brass": {
 "use_external/enabled": true,

@@ -568,7 +568,7 @@ gizmo_extents = 0.3
 metadata/stand_x = 17.7
 metadata/stand_y = 0.0
 metadata/stand_z = -12.95
-metadata/floor = 0.0
+metadata/floor = "ground"
 
 [node name="Occluders" type="Node3D" parent="."]
 

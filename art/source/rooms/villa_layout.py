@@ -6,6 +6,7 @@ Single source of truth for the plan drawing (make_villa_plan.py) and the room bu
 Coordinates: metres, X east, Y north, Z up (Blender). Godot gets (x, z, -y).
 The street is to the south; the garden, terrace and the Nile are to the north.
 Rectangles are interior faces of walls: (x0, y0, x1, y1). Upper-floor rooms stand on +5.40.
+The library's gallery is the one exception, at +4.86.
 """
 
 from __future__ import annotations
@@ -14,6 +15,13 @@ from dataclasses import dataclass
 
 UPPER_Z = 5.4  # upper floor level (hall galleries, landing, corridor, office)
 OFFICE_SCREEN_Y = 15.3  # the office's mashrabiya window onto the hall's west gallery (both rooms cut it)
+LIBRARY_SOFFIT_Z = 4.56  # underside of the library's gallery and of the low ceiling at its door
+LIBRARY_GALLERY_Z = 4.86  # below the bedroom floor on purpose: reached only from inside the library
+LIBRARY_CEILING_Z = 9.35
+# The library above its gallery, and the edge of the gallery round the open well (both in plan).
+LIBRARY_UPPER = [(-17.5, 0.5), (-7.0, 0.5), (-7.0, 5.3), (-10.5, 5.3), (-10.5, 7.3), (-17.5, 7.3)]
+LIBRARY_EDGE = [(-14.0, 0.5), (-14.0, 1.75), (-14.6, 2.35), (-15.4, 2.35), (-16.0, 2.95), (-16.0, 4.75),
+                (-15.4, 5.35), (-12.33, 5.35), (-11.09, 4.11), (-10.5, 4.11)]
 
 
 @dataclass(frozen=True)
@@ -55,7 +63,7 @@ class Stair:
     z0: float
     z1: float
     built: bool
-    route: str  # public | service
+    route: str  # public | service | private (within one room)
 
 
 ROOMS: list[Room] = [
@@ -63,7 +71,8 @@ ROOMS: list[Room] = [
          note="Double-height hub, imperial stair, U-shaped gallery at +5.4; prologue reception"),
     Room("service_lobby", "Service lobby", (7.0, 14.4, 9.6, 16.6), 3.2, True, "hall",
          note="Swing door from the servery; the waitress starts here"),
-    Room("library", "Library", (-17.5, 0.5, -7.0, 9.5), 5.0, True, "library"),
+    Room("library", "Library", (-17.5, 0.5, -7.0, 9.5), LIBRARY_CEILING_Z, True, "library",
+         note="Two floors: gallery at +4.86 inside the room; north aisle 5.0 high under the landing and corridor"),
     Room("smoking", "Smoking room", (-13.5, 10.0, -7.0, 16.0), 4.6, False, "west"),
     Room("garden_room", "Garden room", (-17.5, 10.0, -13.8, 16.0), 4.6, False, "west"),
     Room("vestibule", "Vestibule", (-3.0, -5.0, 3.0, -0.5), 4.6, False, "entrance"),
@@ -90,8 +99,6 @@ UPPER: list[Room] = [
     Room("office", "Office", (-13.5, 10.3, -7.0, 16.0), 4.2, True, "office", 1,
          note="The concessionaire's private study, over the smoking room"),
     Room("secretary", "Secretary's room", (-17.5, 10.3, -13.8, 16.0), 4.2, False, "office", 1),
-    Room("master_bedroom", "Master bedroom", (-17.5, 0.5, -10.5, 7.3), 3.4, False, "upper", 1),
-    Room("dressing", "Dressing room", (-10.0, 0.5, -7.0, 5.3), 3.4, False, "upper", 1),
     Room("upper_east", "Upper east corridor", (7.0, 7.8, 18.6, 9.8), 3.4, True, "upper", 1,
          note="With UPPER_EAST_LOBBY, the lobby at the head of the servants' stair"),
     Room("bedrooms_east", "Guest bedrooms", (7.0, 0.5, 18.6, 7.3), 3.4, False, "upper", 1,
@@ -150,8 +157,6 @@ DOORS: list[Door] = [
     Door("corridor_secretary", "upper_corridor", "secretary", (-15.6, 10.05), "x", 0.9, 2.5, "door", level=1),
     Door("office_secretary", "office", "secretary", (-13.65, 13.2), "y", 0.9, 2.5, "door", level=1),
     Door("office_balcony", "office", "outside", (-12.2, 16.25), "x", 1.1, 2.9, "window-door", level=1),
-    Door("corridor_master", "upper_corridor", "master_bedroom", (-14.0, 7.55), "x", 1.1, 2.6, "door", level=1),
-    Door("landing_dressing", "upper_landing", "dressing", (-8.5, 5.55), "x", 0.9, 2.5, "door", level=1),
     Door("gallery_east_corridor", "grand_hall", "upper_east", (6.75, 9.0), "y", 1.2, 2.8, "double", level=1),
     Door("upper_backstair", "upper_east", "back_stair", (18.85, 7.2), "y", 1.0, 2.2, "swing", lockable=False,
          open=True, level=1),
@@ -170,6 +175,10 @@ STAIRS: list[Stair] = [
     # One turn round an open well, 30 risers of 0.18: up the west side, then north, east and south.
     Stair("back", "Servants' stair (service, to the upper corridor)", (19.1, 3.5, 22.0, 7.9), 0.0, UPPER_Z,
           True, "service"),
+    Stair("library_1", "Library stair, first flight", (-8.2, 1.66, -7.0, 4.11), 0.0, 1.98, True, "private"),
+    Stair("library_2", "Library stair, short flight", (-9.3, 0.5, -8.2, 1.66), 1.98, 2.88, True, "private"),
+    Stair("library_3", "Library stair, upper flight", (-10.5, 1.66, -9.3, 4.11), 2.88, LIBRARY_GALLERY_Z, True,
+          "private"),
 ]
 
 # Chapter 1 prologue: a dinner reception in the grand hall.
@@ -191,7 +200,7 @@ SIGHT_LINES = [
 
 STREAMING_CELLS = {
     "hall": "Grand hall, its galleries and stair, service lobby",
-    "library": "Library",
+    "library": "Library, its stair and gallery",
     "upper": "West landing, bedroom corridor and upper east corridor (+ bedrooms later)",
     "office": "Office (+ secretary's room later)",
     "west": "Smoking room and garden room",

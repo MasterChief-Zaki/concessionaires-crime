@@ -159,6 +159,7 @@ def building(pl: Plan, level: int) -> None:
         pl.rect(hx0 - 0.5, hy0 - 0.5, hx1 + 0.5, hy1 + 0.5, WALL)
         pl.rect(hx0, hy0, hx1, hy1, "#f3ead6")
         pl.rect(-3.5, 3.6, 3.5, 18.0, "url(#void)")
+        library_upper(pl)
     for r in rooms:
         x0, y0, x1, y1 = r.rect
         fill = (BUILT_HALL if r.key.startswith(("grand", "gallery")) else BUILT) if r.built else FUTURE
@@ -214,21 +215,72 @@ def hall_details(pl: Plan) -> None:
     pl.rect(-1.5, 18.0, 1.5, 18.5, "#9fb6c2", INK, 0.6)
 
 
+def library_flight(pl: Plan, key: str) -> None:
+    """One flight of the library's own stair: treads across its run and an arrow up."""
+    x0, y0, x1, y1 = next(s for s in L.STAIRS if s.key == key).rect
+    pl.rect(x0, y0, x1, y1, "#d9b877", INK, 0.6)
+    n = {"library_1": 10, "library_2": 4, "library_3": 10}[key]
+    xm, ym = (x0 + x1) / 2, (y0 + y1) / 2
+    for i in range(1, n):
+        k = i / n
+        if key == "library_2":
+            pl.line((x0 + (x1 - x0) * k, y0), (x0 + (x1 - x0) * k, y1), stroke=INK, sw=0.4)
+        else:
+            pl.line((x0, y0 + (y1 - y0) * k), (x1, y0 + (y1 - y0) * k), stroke=INK, sw=0.4)
+    a, b = {"library_1": ((xm, y1 - 0.2), (xm, y0 + 0.2)), "library_2": ((x1 - 0.1, ym), (x0 + 0.1, ym)),
+            "library_3": ((xm, y0 + 0.2), (xm, y1 - 0.2))}[key]
+    pl.line(a, b, stroke=INK, sw=1.0, marker="arrow")
+
+
+def library_windows(pl: Plan, west: tuple[float, ...], half: float, south: tuple[tuple[float, float], ...]) -> None:
+    x0, y0, _, _ = L.room("library").rect
+    for y in west:
+        pl.rect(x0 - 0.5, y - half, x0, y + half, "#9fb6c2", INK, 0.5)
+    for x, h in south:
+        pl.rect(x - h, y0 - 0.5, x + h, y0, "#9fb6c2", INK, 0.5)
+
+
 def library_details(pl: Plan) -> None:
     x0, y0, x1, y1 = L.room("library").rect
-    shelf = "#7a5634"
-    for (a, b) in (((x0, y0), (x0 + 0.4, y1)), ((x0, y0), (x1, y0 + 0.4)), ((x0, y1 - 0.4), (x1, y1))):
-        pl.rect(a[0], a[1], b[0], b[1], shelf)
-    for y in (2.9, 7.1):
-        pl.rect(x0 - 0.5, y - 0.7, x0, y + 0.7, "#9fb6c2", INK, 0.5)
-    for x in (-14.4, -10.2):
-        pl.rect(x - 0.7, y0 - 0.5, x + 0.7, y0, "#9fb6c2", INK, 0.5)
-    pl.rect(-13.9, y1 - 0.75, -11.5, y1, "#cfc4ae", INK, 0.6)  # fireplace
-    pl.rect(-13.3, 4.2, -10.9, 5.5, "#8a6644", INK, 0.6)  # map table
-    pl.rect(-16.2, 4.0, -15.5, 5.6, "#c9dbe0", INK, 0.6)  # cases
-    pl.rect(-8.6, 1.6, -7.9, 3.2, "#c9dbe0", INK, 0.6)
-    pl.text((-12.1, 3.7), "map table", 8, italic=True)
-    pl.text((-12.7, 7.5), "reading", 8, italic=True)
+    shelf, wood, glass = "#7a5634", "#8a6644", "#c9dbe0"
+    for a, b in ((x0 + 0.5, -10.37), (-8.63, x1 - 0.12)):  # kit bookcases either side of the smoking room door
+        pl.rect(a, y1 - 0.46, b, y1, shelf)
+    for a, b in ((0.52, 1.59), (3.42, 4.08), (5.92, 6.58), (8.42, 9.38)):
+        pl.rect(x0, a, x0 + 0.36, b, shelf)
+    for a, b in ((-17.0, -16.05), (-14.35, -13.3), (-11.2, -10.62)):
+        pl.rect(a, y0, b, y0 + 0.36, shelf)
+    library_windows(pl, (2.5, 5.0, 7.5), 0.6, ((-15.2, 0.55), (-9.3, 0.55)))
+    pl.rect(-13.25, y0, -11.25, y0 + 0.46, "#cfc4ae", INK, 0.6)  # fireplace
+    pl.rect(-13.55, 4.35, -10.95, 5.75, wood, INK, 0.6)  # map table
+    pl.rect(-16.3, 3.9, -15.4, 6.1, wood, INK, 0.6)  # telephone table
+    pl.circle((-16.05, 2.25), 0.42, "#d8b36a", INK, 0.6)  # globe
+    for x in (-13.9, -10.6):
+        pl.rect(x - 0.8, 7.22, x + 0.8, 7.88, glass, INK, 0.6)
+    pl.rect(x1 - 0.52, 6.55, x1, 9.38, glass, INK, 0.6)  # wall case
+    library_flight(pl, "library_1")
+    library_flight(pl, "library_2")
+    x, y, X, Y = next(s for s in L.STAIRS if s.key == "library_3").rect
+    pl.rect(x, y, X, Y, "none", INK, 0.6, dash="3 2")  # the upper flight, overhead
+    pl.path([*L.LIBRARY_EDGE, (-9.3, 4.11), (x1, 4.11)], stroke=INK, sw=1.0, dash="6 3")
+    pl.text((-12.25, 4.95), "map table", 8, italic=True)
+    pl.text((-12.25, 1.6), "hearth", 8, italic=True)
+    pl.text((-13.4, 2.95), "gallery edge over", 7, italic=True, fill="#5a4d3e")
+
+
+def library_upper(pl: Plan) -> None:
+    """The library's second floor, a gallery of its own lower than the bedroom floor."""
+    x0, y0, x1, _ = L.room("library").rect
+    pl.rect(x0 - 0.5, y0 - 0.5, x1 + 0.5, 7.8, WALL)
+    pl.poly(L.LIBRARY_UPPER, BUILT)
+    well = [*L.LIBRARY_EDGE, (-9.3, 4.11), (x1, 4.11), (x1, y0)]
+    pl.poly(well, "#f3ead6")
+    pl.poly(well, "url(#void)", INK, 1.2)
+    library_flight(pl, "library_3")
+    library_windows(pl, (2.5, 5.0), 0.5, ((-15.2, 0.9), (-9.3, 0.5)))
+    pl.rect(-15.1, 6.94, -11.1, 7.3, "#7a5634")  # tall shelves with the ladder
+    pl.text((-13.1, 6.1), "Library gallery", 9, weight="bold")
+    pl.text((-13.1, 5.62), "+4.86, reached only from the library", 6.5, italic=True, fill="#5a4d3e")
+    pl.text((-13.1, 3.4), "open to the library", 8, italic=True)
 
 
 def service_details(pl: Plan, level: int) -> None:
@@ -308,7 +360,7 @@ def labels(pl: Plan, level: int) -> None:
         if r.key == "grand_hall":
             cx, cy = 0.0, 2.6
         elif r.key == "library":
-            cy = 6.6
+            cy = 6.75
         elif r.key == "office":
             cy = 12.4
         elif r.key.startswith("gallery_") and level == 1:
@@ -324,7 +376,8 @@ def labels(pl: Plan, level: int) -> None:
         else:
             pl.text((cx, cy), r.name, size, weight=weight)
         if level == 0 and not small:
-            tag = f"h {r.height:.1f} m" + ("  ·  built" if r.built else "  ·  future")
+            h = f"{r.height:.1f}" if abs(r.height * 10 - round(r.height * 10)) < 1e-6 else f"{r.height:.2f}"
+            tag = f"h {h} m" + ("  ·  built" if r.built else "  ·  future")
             pl.text((cx, cy - 0.75 * (26 / pl.s)), tag, 8, fill="#5a4d3e", italic=True)
 
 
@@ -441,7 +494,7 @@ def main() -> None:
         f'<text x="40" y="74" font-size="14" fill="#5a4d3e" font-style="italic">Ground floor (+0.00). Built now: '
         'grand hall with its service lobby, library, kitchen wing and servants&#8217; stair.</text>',
         f'<text x="40" y="1128" font-size="16" font-weight="bold" fill="{INK}">Upper floor (+5.40): '
-        'galleries, west landing, bedroom corridor, office and east corridor built; the rest planned</text>',
+        "galleries, west landing, bedroom corridor, office, east corridor and the library's gallery (+4.86) built; the rest planned</text>",
     ]
     body = g.out + u.out + legend(1000, 1170)
     notes = [
@@ -462,7 +515,7 @@ def main() -> None:
         "Green rings: overhearing zones, one per group.",
         "Servants keep to the east: servery, corridor, own stair.",
         "Locked doors (red) are the chapter gates.",
-        "Ceilings: hall 9.0, library 5.0, office 4.2 m.",
+        "Ceilings: hall 9.0, library 9.35 (aisle 5.0), office 4.2 m.",
     ]
     for i, t in enumerate(lines):
         notes.append(f'<text x="0" y="{22 + i * 17}">{escape(t)}</text>')

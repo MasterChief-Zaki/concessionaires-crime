@@ -118,7 +118,7 @@ class Bit:
 
     def rope(self, a, b, r: float = 0.011, segs: int = 7) -> "Bit":
         """A hemp rope whose twist follows its length."""
-        return self.add(P.tube([a, b], r, segs, True, v_scale=math.tau * r), "M_Rope")
+        return self.add(P.tube([a, b], r, segs, True, v_scale=math.tau * r), "M_RopeTwisted")
 
     def quad(self, pts, m: str, uvs=((0, 0), (1, 0), (1, 1), (0, 1))) -> "Bit":
         return self.add(P.quad(pts, uvs), m)

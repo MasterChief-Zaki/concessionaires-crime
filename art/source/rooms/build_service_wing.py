@@ -63,7 +63,7 @@ class ServiceRoom(K.Room):
         key = f"PuzzleSpot_{name}"
         fwd = Vector((stand[0] - at[0], stand[1] - at[1], 0.0)).normalized()
         self.marker("PuzzleSpots", key, at, tuple(fwd), stand_x=round(stand[0], 3), stand_y=round(floor, 3),
-                    stand_z=round(-stand[1], 3), floor=round(floor, 3))
+                    stand_z=round(-stand[1], 3), floor="ground" if floor < 1.0 else "upper")
         parent = basis(at, fwd)
         for suffix, e, to in (("", eye, look or at), *more):
             self.views.append((key, name + suffix, godot(parent.inverted() @ basis(e, Vector(to) - Vector(e)))))
@@ -334,7 +334,7 @@ def shut(r: K.Room, void: Mesh, w: Wall, o: Hole, m: str, planks: bool = False) 
 def folded(r: K.Room, name: str, hinge, along, width: float, height: float, m: str) -> None:
     """A door leaf fixed open, flat along a wall, with its own thin collision."""
     h, a = Vector(hinge), Vector(along)
-    if m == "M_Baize":
+    if m == "M_BaizeDoor":
         K.door_leaf(name, h, a, width, height, 0.0, m)
     else:
         leaf(name, h, a, (-a.y, a.x, 0), width, height, m)
@@ -762,7 +762,7 @@ def lift_parts() -> None:
     path = [Vector((20.30 + r * math.cos(a), y + 0.08, 2.62 + r * math.sin(a))) for a in [math.pi * i / 16 for i in range(17)]]
     path += [Vector((20.30 - r, y + 0.08, 0.86))] + [Vector((20.30 + r * math.cos(a), y + 0.08, 0.86 + 0.26 * math.sin(a))) for a in
                                                     [math.pi + math.pi * i / 10 for i in range(1, 10)]] + [Vector((20.30 + r, y + 0.08, 0.86))]
-    loop.tube(path, 0.011, "M_Rope", 7, closed=True, v_scale=0.069)
+    loop.tube(path, 0.011, "M_RopeTwisted", 7, closed=True, v_scale=0.069)
     low = Bit("Lift_Hatch_Lower", (cx, y + 0.022, 1.60))
     high = Bit("Lift_Hatch_Upper", (cx, 7.878, 6.30))
     for h, z, yy, s in ((low, 1.60, y + 0.022, 1), (high, 6.30, 7.878, -1)):
@@ -890,17 +890,17 @@ def stair_rope() -> None:
     # Turns round the cleat and the spare rope hung on it.
     for dz in (-0.022, 0.0, 0.022):
         fixed.tube([cleat + Vector((0.026 * math.cos(a), -0.05 + 0.02 * math.sin(a), dz + 0.012 * math.sin(a * 2))) for a in [math.tau * i / 14 for i in range(14)]],
-                   0.008, "M_Rope", 6, closed=True, v_scale=0.05)
+                   0.008, "M_RopeTwisted", 6, closed=True, v_scale=0.05)
     for k, (w, h) in enumerate(((0.075, 0.23), (0.092, 0.27), (0.066, 0.20))):
         c = cleat + Vector((0.006 * k, -0.052 - 0.013 * k, 0.02 - h))
         fixed.tube([c + Vector((w * math.sin(a) * (1 - 0.35 * math.cos(a)), 0.006 * math.sin(a * 3), h * math.cos(a))) for a in [math.tau * i / 26 for i in range(26)]],
-                   0.008, "M_Rope", 6, closed=True, v_scale=0.05)
+                   0.008, "M_RopeTwisted", 6, closed=True, v_scale=0.05)
     pulley = Bit("Lift_StairPulley", block)
     wheel(pulley, block, r, 0.03, 4, "M_IronWorn", "M_IronWorn", 22)
     rope = Bit("Lift_Rope_Stair", fall)
-    rope.tube([fall, Vector((fall.x, fall.y, 1.75)), Vector((fall.x, (fall.y + WY1 - 0.05) / 2, 1.42)), Vector((fall.x, WY1 - 0.052, 1.20))], 0.0095, "M_Rope", 8, v_scale=0.06)
+    rope.tube([fall, Vector((fall.x, fall.y, 1.75)), Vector((fall.x, (fall.y + WY1 - 0.05) / 2, 1.42)), Vector((fall.x, WY1 - 0.052, 1.20))], 0.0095, "M_RopeTwisted", 8, v_scale=0.06)
     wrap = [block + lead * r * math.sin(a) + Vector((0, 0, r * math.cos(a))) for a in [math.pi / 2 * i / 8 for i in range(9)]]
-    fixed.tube(wrap, 0.008, "M_Rope", 7, v_scale=0.05)
+    fixed.tube(wrap, 0.008, "M_RopeTwisted", 7, v_scale=0.05)
     obs = [b.done() for b in (fixed, pulley, rope)]
     obs[1].rotation_euler = (0, 0, math.atan2(lead.y, lead.x))
     S.settle(obs)
@@ -1361,7 +1361,7 @@ def lobby(R: ServiceRoom, sh: Mesh, trim: Mesh) -> None:
     flat(trim, (18.6, 6.7, 19.1, 7.7), UP, "M_StoneTread")
     slab(R, (18.6, 6.7, 19.1, 7.7), UP)
     # The baize leaf stands open against the south wall, studded with brass.
-    folded(R, "DoorLeaf_upper_backstair", (x1 - 0.03, y0 + 0.055, UP), (-1, 0, 0), 1.0, 2.2, "M_Baize")
+    folded(R, "DoorLeaf_upper_backstair", (x1 - 0.03, y0 + 0.055, UP), (-1, 0, 0), 1.0, 2.2, "M_BaizeDoor")
     tacks = Mesh("Detail_BaizeTacks")
     y = y0 + 0.055 + 0.0285
     for inset in (0.05, 0.16):

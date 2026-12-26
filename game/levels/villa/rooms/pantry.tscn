@@ -456,7 +456,7 @@ gizmo_extents = 0.3
 metadata/stand_x = 20.95
 metadata/stand_y = 0.0
 metadata/stand_z = -10.2
-metadata/floor = 0.0
+metadata/floor = "ground"
 
 [node name="PuzzleSpot_pantry_jars" type="Marker3D" parent="PuzzleSpots"]
 transform = Transform3D(0.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -1.0000, 0.0000, 0.0000, 21.8600, 1.4200, -9.3000)
@@ -464,7 +464,7 @@ gizmo_extents = 0.3
 metadata/stand_x = 20.95
 metadata/stand_y = 0.0
 metadata/stand_z = -9.3
-metadata/floor = 0.0
+metadata/floor = "ground"
 
 [node name="PuzzleSpot_pantry_icebox" type="Marker3D" parent="PuzzleSpots"]
 transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, 20.9000, 1.1000, -11.3800)
@@ -472,7 +472,7 @@ gizmo_extents = 0.3
 metadata/stand_x = 20.9
 metadata/stand_y = 0.0
 metadata/stand_z = -10.75
-metadata/floor = 0.0
+metadata/floor = "ground"
 
 [node name="PuzzleSpot_pantry_lift" type="Marker3D" parent="PuzzleSpots"]
 transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 19.6000, 1.2400, -8.5000)
@@ -480,7 +480,7 @@ gizmo_extents = 0.3
 metadata/stand_x = 19.6
 metadata/stand_y = 0.0
 metadata/stand_z = -9.3
-metadata/floor = 0.0
+metadata/floor = "ground"
 
 [node name="Occluders" type="Node3D" parent="."]
 

@@ -1321,7 +1321,7 @@ gizmo_extents = 0.3
 metadata/stand_x = 24.62
 metadata/stand_y = 0.0
 metadata/stand_z = -15.45
-metadata/floor = 0.0
+metadata/floor = "ground"
 
 [node name="PuzzleSpot_kitchen_primus" type="Marker3D" parent="PuzzleSpots"]
 transform = Transform3D(0.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -1.0000, 0.0000, 0.0000, 22.0500, 0.9500, -14.4500)
@@ -1329,7 +1329,7 @@ gizmo_extents = 0.3
 metadata/stand_x = 21.2
 metadata/stand_y = 0.0
 metadata/stand_z = -14.45
-metadata/floor = 0.0
+metadata/floor = "ground"
 
 [node name="PuzzleSpot_kitchen_taps" type="Marker3D" parent="PuzzleSpots"]
 transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, 21.0000, 1.0000, -16.3000)
@@ -1337,7 +1337,7 @@ gizmo_extents = 0.3
 metadata/stand_x = 21.0
 metadata/stand_y = 0.0
 metadata/stand_z = -15.43
-metadata/floor = 0.0
+metadata/floor = "ground"
 
 [node name="PuzzleSpot_kitchen_mortar" type="Marker3D" parent="PuzzleSpots"]
 transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, 24.0000, 0.9800, -16.2500)
@@ -1345,7 +1345,7 @@ gizmo_extents = 0.3
 metadata/stand_x = 24.0
 metadata/stand_y = 0.0
 metadata/stand_z = -15.43
-metadata/floor = 0.0
+metadata/floor = "ground"
 
 [node name="PuzzleSpot_kitchen_zir" type="Marker3D" parent="PuzzleSpots"]
 transform = Transform3D(0.6946, 0.0000, 0.7194, -0.0000, 1.0000, -0.0000, -0.7194, 0.0000, 0.6946, 25.3300, 1.0000, -12.8400)
@@ -1353,7 +1353,7 @@ gizmo_extents = 0.3
 metadata/stand_x = 24.75
 metadata/stand_y = 0.0
 metadata/stand_z = -13.4
-metadata/floor = 0.0
+metadata/floor = "ground"
 
 [node name="PuzzleSpot_kitchen_drawers" type="Marker3D" parent="PuzzleSpots"]
 transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 22.0000, 0.7800, -13.0000)
@@ -1361,7 +1361,7 @@ gizmo_extents = 0.3
 metadata/stand_x = 22.0
 metadata/stand_y = 0.0
 metadata/stand_z = -13.55
-metadata/floor = 0.0
+metadata/floor = "ground"
 
 [node name="Occluders" type="Node3D" parent="."]
 

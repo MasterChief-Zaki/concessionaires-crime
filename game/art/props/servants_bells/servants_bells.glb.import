@@ -57,10 +57,10 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_PaintIvory.tres",
 "use_external/path": "res://art/rooms/materials/M_PaintIvory.tres"
 },
-"M_Rope": {
+"M_RopeTwisted": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_Rope.tres",
-"use_external/path": "res://art/rooms/materials/M_Rope.tres"
+"use_external/fallback_path": "res://art/rooms/materials/M_RopeTwisted.tres",
+"use_external/path": "res://art/rooms/materials/M_RopeTwisted.tres"
 },
 "M_WoodScrubbed": {
 "use_external/enabled": true,

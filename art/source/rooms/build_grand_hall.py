@@ -659,7 +659,7 @@ def doors() -> None:
     dark.finish()
     # Service swing door: baize-covered, standing open into the lobby.
     K.door_leaf("DoorLeaf_hall_service", Vector((X1 + 0.5, 15.6 - 0.7, 0)), Vector((0, 1, 0)), 1.4, 2.6,
-              -math.radians(88), "M_Baize", porthole=True)
+              -math.radians(88), "M_BaizeDoor", porthole=True)
 
 
 # ====================================================================== service lobby
@@ -709,7 +709,7 @@ def service_lobby() -> None:
     m.finish()
     # The servery door hangs on its north jamb, so the open leaf stands clear of the walk through the servery.
     K.door_leaf("DoorLeaf_lobby_servery", Vector((lx1 + 0.12, 16.15, 0)), Vector((0, -1, 0)), 1.1, 2.4, 0.0,
-              "M_Baize", porthole=True)
+              "M_BaizeDoor", porthole=True)
     K.void_plane("Void_lobby_servery", (lx1 + 0.24, 15.6), 0.65, 0.0, 2.6)
     R.swing_door("lobby_servery", [("DoorLeaf_lobby_servery", (lx1 + 0.12, 16.15, 0.0), (0, -1, 0), 1.1, 2.4, 90)],
                  ((lx1, 15.05, 0), (lx1 + 0.25, 16.15, 2.4)), ((lx1 + 0.26, 15.05, 0), (lx1 + 0.45, 16.15, 2.4)),

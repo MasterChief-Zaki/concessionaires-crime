@@ -790,7 +790,7 @@ def flour_sack_tied():
         rings.append([V((math.cos(a) * r * (1 + (0.04 + 0.10 * (z > 0.42)) * math.sin((3 if z < 0.42 else 9) * a + z * 5)),
                          math.sin(a) * r * 0.88 * (1 + 0.05 * math.cos(2 * a + z * 7)), z)) for a in [math.tau * k / 30 for k in range(30)]])
     b.add(P.loft(rings, True, True, S.tile("M_Sacking")), S.use("M_Sacking"))
-    b.tube([V((0.05 * math.cos(a), 0.046 * math.sin(a), 0.52)) for a in [math.tau * k / 14 for k in range(14)]], 0.007, "M_Rope", 6,
+    b.tube([V((0.05 * math.cos(a), 0.046 * math.sin(a), 0.52)) for a in [math.tau * k / 14 for k in range(14)]], 0.007, "M_RopeTwisted", 6,
            closed=True, v_scale=0.044)
     return [b.done(60)]
 
@@ -805,7 +805,7 @@ def onion_string():
     """Onions plaited on a string, hung from a nail in the wall."""
     b = Bit("Onions")
     b.lathe([(0.004, 0), (0.004, -0.05), (0.007, -0.052), (0, -0.054)], (0, 0, 0.0), "M_IronWorn", 6, "y")
-    b.tube([V((0, -0.045, 0)), V((0.004, -0.05, -0.2)), V((-0.004, -0.05, -0.45)), V((0, -0.05, -0.62))], 0.006, "M_Rope", 6, v_scale=0.04)
+    b.tube([V((0, -0.045, 0)), V((0.004, -0.05, -0.2)), V((-0.004, -0.05, -0.45)), V((0, -0.05, -0.62))], 0.006, "M_RopeTwisted", 6, v_scale=0.04)
     rng = random.Random(19)
     for i in range(17):
         a = i * 2.4
@@ -1457,7 +1457,7 @@ def servants_bells():
     c = Bit("BellCord_Test", (-0.505, -0.05, 0.255))
     b.rod((-0.42, -0.045, 0.262), (-0.505, -0.045, 0.262), 0.0024, "M_IronWorn", 6)
     b.rod((-0.505, -0.02, 0.262), (-0.505, -0.056, 0.262), 0.0035, "M_IronWorn", 6)
-    c.tube([V((-0.505, -0.05, 0.255)), V((-0.505, -0.05, -0.30))], 0.0034, "M_Rope", 5, v_scale=0.022)
+    c.tube([V((-0.505, -0.05, 0.255)), V((-0.505, -0.05, -0.30))], 0.0034, "M_RopeTwisted", 5, v_scale=0.022)
     c.lathe([(0, 0.022), (0.006, 0.016), (0.0095, 0.0), (0.006, -0.018), (0, -0.022)], (-0.505, -0.05, -0.318), "M_WoodScrubbed", 12)
     objs.append(c)
     return [o.done(50) for o in objs]

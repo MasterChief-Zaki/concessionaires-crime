@@ -6,7 +6,7 @@
 [resource]
 resource_name = "M_Baize"
 shader = ExtResource("1_shader")
-shader_parameter/tint = Color(0.110, 0.220, 0.140, 1)
+shader_parameter/tint = Color(0.070, 0.160, 0.100, 1)
 shader_parameter/roughness = 0.950
 shader_parameter/metallic = 0.000
 shader_parameter/uv_scale = Vector2(1.000, 1.000)
