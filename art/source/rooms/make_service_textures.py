@@ -208,14 +208,42 @@ def sacking() -> None:
     save(load(ph("hessian_230", "nor_gl"), 1024), "sacking_nor.jpg", normal=True)
 
 
-def grains() -> None:
-    """Dry goods in the jars: tight little seeds, tinted by each material."""
+def scatter(n: int, count: int, half: tuple[float, float], seed: int, square: float = 2.0) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Seeds tipped out at random, each lying on those before it: how far each pixel stands up on its seed (0 to 1), every
+    seed's own random value and how far across its width the pixel lies (-1 to 1), all tileable. half: half length and
+    half width in pixels; square: 2 for an ellipse, more for a blunter seed."""
+    rng = np.random.default_rng(seed)
+    dome, own, across = np.zeros((3, n, n), np.float32)
+    r = int(max(half) * 1.15) + 2
+    yy, xx = np.mgrid[-r:r + 1, -r:r + 1].astype(np.float32)
+    for _ in range(count):
+        a, s = rng.uniform(0, np.pi), rng.uniform(0.85, 1.12)
+        cx, cy = rng.integers(0, n, 2)
+        p = (xx * np.cos(a) + yy * np.sin(a)) / (half[0] * s)
+        q = (-xx * np.sin(a) + yy * np.cos(a)) / (half[1] * s)
+        d = np.abs(p) ** square + np.abs(q) ** square
+        rows, cols = np.nonzero(d < 1)
+        ys, xs = (rows + cy - r) % n, (cols + cx - r) % n
+        dome[ys, xs], own[ys, xs], across[ys, xs] = np.sqrt(1 - d[rows, cols]), rng.random(), q[rows, cols]
+    return dome, own, across
+
+
+def dry_goods() -> None:
+    """What the jars hold, each its own size and skin: flat lentils, big smooth beans with a pale eye, long rice, and
+    karkade petals dried to dark crumpled skins. Tints come from the materials."""
     n = 512
-    gap, own = cells(n, 34, 8801)
-    dome = smooth(0.0, 0.5, gap)
-    tone = (0.45 + 0.55 * dome) * (0.72 + 0.4 * own)
-    save(np.dstack([tone] * 3), "grains_diff.jpg")
-    save(normal_from_height(dome * 6, 1.0), "grains_nor.png", normal=True)
+    for name, count, half, square, relief in (("lentil", 2600, (12, 11), 2.0, 4), ("bean", 420, (46, 28), 2.3, 10), ("rice", 2600, (23, 6.5), 2.4, 4)):
+        dome, own, across = scatter(n, count, half, 8811 + count, square)
+        tone = (0.34 + 0.50 * smooth(0.0, 0.75, dome)) * (0.82 + 0.30 * own)
+        if name == "bean":  # the eye
+            tone = tone + 0.45 * np.exp(-((across - 0.70) / 0.12) ** 2) * smooth(0.45, 0.6, own)
+        save(np.dstack([tone] * 3), f"grain_{name}_diff.jpg")
+        save(normal_from_height(dome * relief, 1.0), f"grain_{name}_nor.png", normal=True)
+    dome, own, _ = scatter(n, 620, (44, 19), 8821, 1.5)
+    fold = 1 - np.abs(unit(fbm(n, n, 8822, 6)) - 0.5) * 2
+    tone = (0.22 + 0.60 * smooth(0.0, 0.8, dome)) * (0.55 + 0.5 * own) * (0.35 + 0.8 * fold ** 2)
+    save(np.dstack([tone] * 3), "karkade_diff.jpg")
+    save(normal_from_height(dome * 7 + fold * 9, 1.0), "karkade_nor.png", normal=True)
 
 
 def embers() -> None:
@@ -233,8 +261,8 @@ def embers() -> None:
 
 
 def service_decals() -> None:
-    """A wet patch (its colour only darkens; its roughness map makes it shine), a run of kitchen grease, and the pale
-    patch a picture leaves on old wallpaper."""
+    """A wet patch (its colour only darkens; its roughness map makes it shine), a spill on the floor, a run of kitchen
+    grease, and the pale patch a picture leaves on old wallpaper."""
     n = 512
     u, v = grid(n, n)
     x, y = u - 0.5, v - 0.5
@@ -248,6 +276,17 @@ def service_decals() -> None:
     gloss = np.where(alpha > 0, 0.30 - 0.27 * pool, 0.3)
     save(np.dstack([np.ones((n, n)), gloss, np.zeros((n, n))]), "decal_wet_orm.png")
 
+    # Fat and dishwater trodden about by the range and the sink: dull splashes round a dark middle.
+    rng = np.random.default_rng(9005)
+    splash = np.zeros((n, n), np.float32)
+    for _ in range(110):
+        a, far = rng.uniform(0, 2 * np.pi), 0.10 + 0.36 * rng.random() ** 1.4
+        d = np.hypot(x - np.cos(a) * far, y - np.sin(a) * far) + (fine - 0.5) * 0.006
+        size = 0.0035 + 0.013 * rng.random() ** 4
+        splash = np.maximum(splash, (1 - smooth(size * 0.8, size, d)) * rng.uniform(0.4, 1.0))
+    middle = 1 - smooth(0.25, 0.62, np.hypot(x, y) * 2 + (noise - 0.5) * 1.1)
+    save(M._rgba((0.11, 0.075, 0.035), np.clip(0.62 * middle * (0.55 + 0.6 * fine) + 0.55 * splash, 0, 0.8)), "decal_spill.png")
+
     streak = M._stretched_noise(n, n, 40, 3, 9003) * (0.4 + 0.6 * M._stretched_noise(n, n, 12, 2, 9004))
     fall = smooth(0.02, 0.2, v) * (1 - smooth(0.35 + 0.5 * noise, 1.0, v)) * (1 - smooth(0.34, 0.5, np.abs(x)))
     save(M._rgba((0.30, 0.19, 0.06), np.clip(smooth(0.25, 0.7, streak) * fall * 0.75, 0, 1)), "decal_grease.png")
@@ -258,15 +297,98 @@ def service_decals() -> None:
     save(np.dstack([col, np.clip(inside * 0.30 + ring * 0.55, 0, 1)]), "decal_pale.png")
 
 
+def knife_scars(w: int, h: int, count: int, seed: int, lean: float = 0.5) -> np.ndarray:
+    """Fine straight cuts, tileable, most of them across the grain; 0..1."""
+    rng = np.random.default_rng(seed)
+    out = np.zeros((h, w), np.float32)
+    for _ in range(count):
+        a = np.pi / 2 + rng.normal(0, lean)
+        length, x, y = rng.uniform(0.03, 0.16) * h, rng.uniform(0, w), rng.uniform(0, h)
+        t = np.linspace(0, 1, int(length * 2) + 2)
+        xs, ys = (x + np.cos(a) * length * t).astype(int) % w, (y + np.sin(a) * length * t).astype(int) % h
+        out[ys, xs] = np.maximum(out[ys, xs], np.sin(t * np.pi) ** 0.5 * rng.uniform(0.35, 1.0))
+    return out
+
+
+def grain_tone(w: int, h: int) -> np.ndarray:
+    grey = load(os.path.join(M.OUT, "wood_warm_diff.jpg"), (w, h)).mean(axis=2)
+    return np.clip((grey - np.percentile(grey, 2)) / np.ptp(np.percentile(grey, (2, 98))), 0, 1)
+
+
 def scrubbed_wood() -> None:
-    """Pale deal scrubbed with soda for fifty years: the house's own grain with the stain taken out."""
-    grey = load(os.path.join(M.OUT, "wood_warm_diff.jpg"), 1024).mean(axis=2)
-    grey = np.clip((grey - np.percentile(grey, 2)) / np.ptp(np.percentile(grey, (2, 98))), 0, 1)
-    worn = unit(fbm(1024, 1024, 9101, 4))
-    tone = 0.62 + 0.26 * grey + 0.12 * (worn - 0.5)
-    dark = np.array([0.55, 0.43, 0.30])
-    pale = np.array([0.86, 0.76, 0.60])
-    save(np.clip(dark + (pale - dark) * np.clip((tone - 0.5) / 0.45, 0, 1)[..., None], 0, 1), "wood_scrubbed_diff.jpg")
+    """Deal that has worked for fifty years: brown with smoke and hands, blotched with fat and water, scarred. The board
+    is the same wood where it is scrubbed: pale along the middle, dark in the corners no brush reaches."""
+    n = 1024
+    grey = grain_tone(n, n)
+    worn = unit(fbm(n, n, 9101, 4))
+    tone = np.clip(0.30 + 0.55 * grey + 0.35 * (worn - 0.5), 0, 1)
+    dark, pale = np.array([0.23, 0.155, 0.095]), np.array([0.56, 0.42, 0.275])
+    fat = smooth(0.52, 0.85, unit(fbm(n, n, 9102, 5)))
+    scars = knife_scars(n, n, 90, 9103, 0.9)
+    col = (dark + (pale - dark) * tone[..., None]) * (1 - 0.30 * fat[..., None])
+    save(np.clip(col * (1 - 0.35 * scars[..., None]), 0, 1), "wood_scrubbed_diff.jpg")
+
+    w, h = 2048, 512
+    u, v = grid(w, h)
+    grey = np.tile(grain_tone(1024, 1024)[::2], (1, 2))
+    noise = unit(fbm(w, h, 9111, 5))
+    edge = np.minimum(np.minimum(u, 1 - u) * 5.5, np.minimum(v, 1 - v) * 1.6)
+    scrub = smooth(0.06, 0.42, edge + (noise - 0.5) * 0.30)
+    tone = np.clip(0.30 + 0.5 * grey + 0.3 * (noise - 0.5), 0, 1)[..., None]
+    old = dark + (pale - dark) * tone
+    clean = np.array([0.50, 0.39, 0.27]) + (np.array([0.80, 0.68, 0.50]) - np.array([0.50, 0.39, 0.27])) * tone
+    col = old + (clean - old) * (scrub * 0.9)[..., None]
+    rng = np.random.default_rng(9112)
+    ring = np.zeros((h, w), np.float32)
+    for _ in range(9):  # where wet pots stood
+        cx, cy, r = rng.uniform(0.05, 0.95) * 5.8, rng.uniform(0.15, 0.85), rng.uniform(0.13, 0.24)
+        d = np.abs(np.hypot(u * 5.8 - cx, v - cy) - r)
+        ring = np.maximum(ring, np.exp(-(d / 0.010) ** 2) * rng.uniform(0.2, 0.65) * (0.3 + 0.9 * noise))
+    burn = np.exp(-((np.hypot(u * 5.8 - 4.1, v - 0.42) / 0.12) ** 4)) * 0.55
+    scars = knife_scars(w, h, 520, 9113, 0.6)
+    col = col * (1 - 0.45 * ring[..., None]) * (1 - burn[..., None] * smooth(0.3, 0.6, noise)[..., None]) * (1 - 0.42 * scars[..., None])
+    seam = np.exp(-(np.minimum(np.abs(v - 1 / 3), np.abs(v - 2 / 3)) * h / 1.3) ** 2)  # three boards
+    save(np.clip(col * (1 - 0.6 * seam[..., None]), 0, 1), "board_top_diff.jpg")
+
+
+def worn_paint() -> None:
+    """Oil paint kept up for a lifetime, in greys for a material to tint: brush marks, bright scuffs at hand height, old
+    chips filled with the next coat, fresh ones down to the ground."""
+    n = 1024
+    noise = unit(fbm(n, n, 9401, 6))
+    slow = unit(fbm(n, n, 9402, 3))
+    brush = M._stretched_noise(n, n, 160, 5, 9403)
+    tone = 0.70 + 0.10 * (slow - 0.5) + 0.06 * (noise - 0.5) + 0.035 * (brush - 0.5)
+    rub = smooth(0.60, 0.80, unit(fbm(n, n, 9404, 4))) * (0.4 + 0.6 * noise)
+    tone = tone + 0.10 * rub
+    ragged = unit(sum(M._stretched_noise(n, n, c, c, 9410 + c) * k for c, k in ((26, 1.0), (61, 0.6), (143, 0.35))))
+    chip = smooth(0.90, 0.92, ragged + 0.30 * (unit(fbm(n, n, 9406, 4)) - 0.66))
+    old = smooth(0.78, 0.82, np.roll(ragged, (311, 173), (0, 1)) + 0.40 * (unit(fbm(n, n, 9408, 4)) - 0.60))
+    scratch = np.rot90(knife_scars(n, n, 70, 9407, 0.5))
+    col = np.dstack([tone] * 3) * (1 - 0.10 * old[..., None])
+    ground = np.array([0.97, 0.90, 0.80])
+    col = col * (1 - chip[..., None]) + ground * (0.72 + 0.20 * noise)[..., None] * chip[..., None]
+    col = col + 0.14 * scratch[..., None]
+    save(np.clip(col, 0, 1), "paint_worn_diff.jpg")
+    save(normal_from_height(brush * 0.5 + slow * 3 - chip * 1.6 - old * 0.7, 1.0), "paint_worn_nor.png", normal=True)
+
+
+def dish_cloth() -> None:
+    """Half a metre of plain cotton: a coarse weave, a pair of washed-out blue stripes along one side, old stains."""
+    n = 1024
+    y, x = np.mgrid[0:n, 0:n] / n
+    weave = 0.5 + 0.25 * np.sin(2 * np.pi * 128 * x) + 0.25 * np.sin(2 * np.pi * 128 * y)
+    slub = M._stretched_noise(n, n, 128, 4, 9501) + M._stretched_noise(n, n, 4, 128, 9502)
+    tone = 0.84 + 0.05 * (weave - 0.5) + 0.05 * (unit(slub) - 0.5) + 0.05 * (unit(fbm(n, n, 9503, 4)) - 0.5)
+    col = tone[..., None] * np.array([1.0, 0.97, 0.90])
+    blue = np.zeros((n, n))
+    for a, b in ((0.10, 0.135), (0.155, 0.165), (0.80, 0.835), (0.77, 0.78)):
+        blue = np.maximum(blue, smooth(a - 0.002, a + 0.002, x) * (1 - smooth(b - 0.002, b + 0.002, x)))
+    blue = (blue * (0.62 + 0.25 * weave))[..., None]
+    col = col * (1 - blue) + np.array([0.36, 0.45, 0.60]) * blue
+    stain = smooth(0.62, 0.86, unit(fbm(n, n, 9504, 5)))[..., None]
+    col = col * (1 - 0.35 * stain * np.array([0.5, 0.8, 1.2]))
+    save(np.clip(col, 0, 1), "dish_cloth_diff.jpg")
 
 
 def marble_slab() -> None:
@@ -296,8 +418,8 @@ def limewash() -> None:
     save(normal_from_height(stroke * 2.2 + fine * 1.4, 1.0), "limewash_nor.png", normal=True)
 
 
-STEPS = {f.__name__: f for f in (tile_white, stone_flags, kitchen_metal, brick, clay, rope, gauze, sacking, grains,
-                                 embers, service_decals, scrubbed_wood, marble_slab, limewash)}
+STEPS = {f.__name__: f for f in (tile_white, stone_flags, kitchen_metal, brick, clay, rope, gauze, sacking, dry_goods,
+                                 embers, service_decals, scrubbed_wood, worn_paint, dish_cloth, marble_slab, limewash)}
 
 
 def fetch() -> None:

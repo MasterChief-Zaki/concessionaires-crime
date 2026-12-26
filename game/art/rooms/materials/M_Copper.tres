@@ -8,7 +8,7 @@
 [resource]
 resource_name = "M_Copper"
 shader = ExtResource("1_shader")
-shader_parameter/tint = Color(1.000, 1.000, 1.000, 1)
+shader_parameter/tint = Color(1.000, 1.180, 1.320, 1)
 shader_parameter/albedo_tex = ExtResource("3_albedo")
 shader_parameter/rough_tex = ExtResource("4_rough")
 shader_parameter/roughness = 1.000

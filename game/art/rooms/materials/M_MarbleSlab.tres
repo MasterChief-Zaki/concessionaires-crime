@@ -8,15 +8,15 @@
 [resource]
 resource_name = "M_MarbleSlab"
 shader = ExtResource("1_shader")
-shader_parameter/tint = Color(0.920, 0.910, 0.880, 1)
+shader_parameter/tint = Color(0.800, 0.780, 0.740, 1)
 shader_parameter/albedo_tex = ExtResource("3_albedo")
 shader_parameter/rough_tex = ExtResource("4_rough")
 shader_parameter/roughness = 1.000
 shader_parameter/metallic = 0.000
 shader_parameter/uv_scale = Vector2(1.000, 1.000)
 shader_parameter/grime_tex = ExtResource("2_grime")
-shader_parameter/blotch = 0.150
-shader_parameter/rough_variation = 0.200
+shader_parameter/blotch = 0.300
+shader_parameter/rough_variation = 0.250
 shader_parameter/skirting_dirt = 0.000
 shader_parameter/water_runs = 0.000
 shader_parameter/sheen = 0.000
