@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/exterior/shaders/exterior_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/grime_noise.png" id="2_grime_tex"]
+
+[resource]
+resource_name = "X_Leaf"
+shader = ExtResource("1_shader")
+shader_parameter/grime_tex = ExtResource("2_grime_tex")
+shader_parameter/tint = Color(0.2353, 0.3216, 0.1882, 1)
+shader_parameter/roughness_dry = 0.45
+shader_parameter/wetness = 1
+shader_parameter/soot = 0.3
+shader_parameter/streaks = 0
+shader_parameter/vary = 0.5
+shader_parameter/weather_tint = Color(0.4196, 0.3529, 0.1882, 1)
+shader_parameter/weather_amount = 0.18
+shader_parameter/weather_scale = 9
+shader_parameter/sky_fill = 1.6
+shader_parameter/tint_high = Color(0.2353, 0.3216, 0.1882, 1)

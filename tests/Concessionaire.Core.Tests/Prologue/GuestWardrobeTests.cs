@@ -197,6 +197,17 @@ public class GuestWardrobeTests
     }
 
     [Fact]
+    public void EachWrapAppearsInEveryColour()
+    {
+        var guests = Enumerable.Range(0, 48).Select(i => GuestWardrobe.ForGuest(i, seated: false)).ToList();
+        foreach (var wrap in new[] { GuestWrap.Capelet, GuestWrap.Bolero, GuestWrap.Stole })
+        {
+            var colours = guests.Where(look => look.Wrap == wrap).Select(look => look.Cape).ToList();
+            Assert.All(GuestWardrobe.Capes, colour => Assert.Contains(colour, colours));
+        }
+    }
+
+    [Fact]
     public void HatsSitOnlyOnCutsThatHaveRoomForThem()
     {
         var hats = 0;

@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/villa/exterior/villa_outside.tscn" id="1_outside"]
+[ext_resource type="PackedScene" path="res://levels/villa/villa_ground_floor.tscn" id="2_ground"]
+[ext_resource type="PackedScene" path="res://levels/villa/villa_upper_floor.tscn" id="3_upper"]
+[ext_resource type="Environment" path="res://levels/villa/exterior/villa_outside_environment.tres" id="4_env"]
+[ext_resource type="Shader" path="res://levels/villa/shaders/film_finish.gdshader" id="5_finish"]
+[ext_resource type="Script" path="res://scenes/dev/WalkthroughController.cs" id="6_walk"]
+[ext_resource type="Script" path="res://scenes/dev/OutsideTour.cs" id="7_tour"]
+
+[sub_resource type="ShaderMaterial" id="finish"]
+shader = ExtResource("5_finish")
+
+[sub_resource type="CapsuleShape3D" id="Capsule"]
+radius = 0.3
+height = 1.75
+
+[node name="VillaOutsideWalk" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("4_env")
+
+[node name="FilmFinish" type="CanvasLayer" parent="."]
+layer = 1
+
+[node name="Frame" type="ColorRect" parent="FilmFinish"]
+material = SubResource("finish")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Outside" parent="." instance=ExtResource("1_outside")]
+
+[node name="GroundFloor" parent="." instance=ExtResource("2_ground")]
+
+[node name="UpperFloor" parent="." instance=ExtResource("3_upper")]
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.8, 20.4)
+collision_mask = 3
+floor_max_angle = 0.8
+floor_snap_length = 0.35
+script = ExtResource("6_walk")
+
+[node name="Shape" type="CollisionShape3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+shape = SubResource("Capsule")
+
+[node name="Camera" type="Camera3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+current = true
+fov = 70.0
+near = 0.05
+far = 3000.0
+
+[node name="Tour" type="Node" parent="."]
+script = ExtResource("7_tour")
+
+[node name="RainSpots" type="Node3D" parent="."]
+
+[node name="Basin" type="Marker3D" parent="RainSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 14)
+
+[node name="PorchEaves" type="Marker3D" parent="RainSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 7.4)
+
+[node name="LibraryWindow" type="Marker3D" parent="RainSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.8, 1.8, -5)
+
+[node name="WaterSlab" type="Marker3D" parent="RainSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -18.6)
+
+[node name="Pergola" type="Marker3D" parent="RainSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 2.6, -18.5)
+
+[node name="Kiosk" type="Marker3D" parent="RainSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 1.0, -40.5)
+
+[node name="YardTap" type="Marker3D" parent="RainSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.6, 0.8, -17.6)
+
+[node name="StreetTree" type="Marker3D" parent="RainSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 4, 20.3)

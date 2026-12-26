@@ -237,6 +237,13 @@ public sealed class ToolExecutor
 
     private ToolOutcome AdjustAttitude(AgentScene scene, string? actor, double? trustDelta, double? fearDelta)
     {
+        // The prompt lists people as "Name (id)". Any actor is accepted here, so the whole of it would be kept as one
+        // more person beside the id.
+        if (actor?.TrimEnd() is { } read && read.EndsWith(')') && read.LastIndexOf('(') is >= 0 and var open)
+        {
+            actor = read[(open + 1)..^1].Trim();
+        }
+
         if (string.IsNullOrWhiteSpace(actor) || actor == AgentId)
         {
             return ToolOutcome.Error(
