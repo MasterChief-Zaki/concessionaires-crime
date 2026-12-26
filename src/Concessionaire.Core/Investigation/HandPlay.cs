@@ -2,12 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Concessionaire.Core.Case;
+using Concessionaire.Core.Save;
 
 namespace Concessionaire.Core.Investigation;
 
 /// <summary>
 /// One hand as it is being played, apart from any screen: where the cards lie, the peg, and what working the object
-/// has shown. The object answers only settled or not settled; a miss lets the pegged card show its clue. It solves
+/// has shown. The object answers only settled or not settled; a miss lets one card show its clue. It solves
 /// nothing: only the written answer opens the evidence.
 /// </summary>
 public sealed class HandPlay
@@ -17,7 +18,9 @@ public sealed class HandPlay
 
     private readonly Dictionary<string, string> _places = new(StringComparer.Ordinal);
     private readonly HashSet<string> _failures = new(StringComparer.Ordinal);
-    private readonly List<string> _clues = [];
+    private readonly List<string> _read = [];
+    private readonly Dictionary<string, string> _lines = new(StringComparer.Ordinal);
+    private string? _changed;
     private readonly bool _hasEasier;
 
     public HandPlay(PuzzleHand hand, bool hasEasier = false)
@@ -26,6 +29,11 @@ public sealed class HandPlay
         Mechanic = HandMechanics.Find(hand.Mechanic) ?? throw new ArgumentException($"There is no mechanic '{hand.Mechanic}'.", nameof(hand));
         Places = Mechanic.Places(hand);
         _hasEasier = hasEasier;
+        Cards = Mechanic.Cards(hand);
+        foreach (var (part, place) in Mechanic.Fixed(hand))
+        {
+            _places[part] = place;
+        }
     }
 
     public PuzzleHand Hand { get; }
@@ -33,6 +41,9 @@ public sealed class HandPlay
     public HandMechanic Mechanic { get; }
 
     public IReadOnlyList<string> Places { get; }
+
+    /// <summary>Everything with a text and a clue that can be moved.</summary>
+    public IReadOnlyList<HandPart> Cards { get; }
 
     /// <summary>The card the player doubts most; null until one is pegged.</summary>
     public string? Peg { get; private set; }
@@ -50,13 +61,38 @@ public sealed class HandPlay
 
     public bool IsComplete => Mechanic.IsComplete(Hand, Arrangement);
 
-    /// <summary>Nothing reacts before every card is placed and one is pegged.</summary>
-    public bool CanWork => !Settled && Peg is not null && IsComplete;
+    /// <summary>Nothing reacts before every card is placed and, where there is a peg, one is pegged.</summary>
+    public bool CanWork => !Settled && Mechanic.CanBeWorked && (Peg is not null || !Mechanic.UsesPeg) && IsComplete;
 
-    public bool OffersEasier => _hasEasier && !Settled && _clues.Count > 0 && Failures >= FailuresBeforeEasier;
+    public bool OffersEasier => _hasEasier && !Settled && _read.Count > 0 && Failures >= FailuresBeforeEasier;
 
     /// <summary>The clues read so far.</summary>
-    public IReadOnlyList<string> Clues => _clues;
+    public IReadOnlyList<string> Clues => _read.Select(id => Cards.First(c => c.Id == id).Clue).ToList();
+
+    /// <summary>The player's own lines on cards of ideas still open.</summary>
+    public IReadOnlyDictionary<string, string> Lines => _lines;
+
+    /// <summary>The hand with the player's lines on its cards, as the judge sees it.</summary>
+    public PuzzleHand Written => _lines.Count == 0 ? Hand : Hand with { Parts = [.. Hand.Parts.Select(p => p with { Text = TextOf(p.Id) })] };
+
+    /// <summary>A card's text, with the player's line on it if there is one.</summary>
+    public string TextOf(string partId) => _lines.TryGetValue(partId, out var line) ? $"{Hand.TextOf(partId)}: {line}" : Hand.TextOf(partId);
+
+    /// <summary>Writes the player's own line on a card, or takes it off when blank.</summary>
+    public void Write(string partId, string line)
+    {
+        RequirePart(partId);
+        ArgumentNullException.ThrowIfNull(line);
+        var text = line.Trim();
+        if (text.Length == 0)
+        {
+            _lines.Remove(partId);
+        }
+        else
+        {
+            _lines[partId] = text.Length <= PuzzleHand.MaxText ? text : text[..PuzzleHand.MaxText];
+        }
+    }
 
     public string? PlaceOf(string partId) => _places.GetValueOrDefault(partId);
 
@@ -75,10 +111,12 @@ public sealed class HandPlay
             throw new ArgumentException($"There is no place '{place}'.", nameof(place));
         }
 
-        if (Settled || PlaceOf(partId) == place)
+        if (Settled || PlaceOf(partId) == place || Mechanic.Fixed(Hand).Any(f => f.Part == partId))
         {
             return;
         }
+
+        _changed = partId;
 
         var from = PlaceOf(partId);
         if (place is null)
@@ -87,7 +125,7 @@ public sealed class HandPlay
             return;
         }
 
-        if (Mechanic.OneCardAPlace && PartAt(place) is { } other)
+        if (Mechanic.HoldsOne(place) && PartAt(place) is { } other)
         {
             if (from is null)
             {
@@ -128,14 +166,62 @@ public sealed class HandPlay
         }
 
         _failures.Add(arrangement.Signature);
-        ClueOf = Peg;
-        var clue = Hand.Parts.First(p => p.Id == Peg).Clue;
-        if (!_clues.Contains(clue, StringComparer.Ordinal))
+        ClueOf = Mechanic.UsesPeg ? Peg : _changed;
+        if (ClueOf is not null && !_read.Contains(ClueOf))
         {
-            _clues.Add(clue);
+            _read.Add(ClueOf);
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// The written answer fell short. Where no object can say so, the hand names a useful card still on the table.
+    /// </summary>
+    public void AnswerFellShort()
+    {
+        if (!Mechanic.CanBeWorked)
+        {
+            _failures.Add(Arrangement.Signature);
+            ClueOf = (Hand.Uses ?? []).FirstOrDefault(id => PlaceOf(id) is null && Cards.Any(c => c.Id == id));
+        }
+    }
+
+    /// <summary>The hand as it lies, to be saved; null while it is untouched.</summary>
+    public HandSave? Capture(string slotId, PuzzleVersion version) =>
+        _changed is null && Peg is null && _lines.Count == 0 && Failures == 0 ? null : new HandSave(slotId, version, new Dictionary<string, string>(_places))
+        {
+            Peg = Peg,
+            Changed = _changed,
+            ClueOf = ClueOf,
+            Settled = Settled,
+            Failures = [.. _failures.Order(StringComparer.Ordinal)],
+            Read = [.. _read],
+            Lines = new Dictionary<string, string>(_lines),
+        };
+
+    /// <summary>Lays a fresh hand as it was saved. Cards and places it does not have (the hand has changed since) are passed over.</summary>
+    public void Restore(HandSave save)
+    {
+        ArgumentNullException.ThrowIfNull(save);
+        foreach (var (part, place) in save.Places.Where(p => Known(p.Key) is not null && Places.Contains(p.Value, StringComparer.Ordinal)))
+        {
+            Put(part, place);
+        }
+
+        foreach (var (part, line) in save.Lines.Where(l => Known(l.Key) is not null && l.Value is not null))
+        {
+            Write(part, line);
+        }
+
+        Peg = Known(save.Peg);
+        _changed = Known(save.Changed);
+        ClueOf = Known(save.ClueOf);
+        _failures.UnionWith(save.Failures.OfType<string>());
+        _read.AddRange(save.Read.Where(id => Known(id) is not null).Distinct(StringComparer.Ordinal));
+        Settled = save.Settled && Mechanic.Accepts(Hand, Arrangement);
+
+        string? Known(string? id) => Cards.Any(c => c.Id == id) ? id : null;
     }
 
     /// <summary>After an accepted answer: the cards lie right and the object settles. A sound arrangement of the player's own stays.</summary>
@@ -156,7 +242,7 @@ public sealed class HandPlay
 
     private void RequirePart(string partId)
     {
-        if (Hand.Parts.All(p => p.Id != partId))
+        if (Cards.All(p => p.Id != partId))
         {
             throw new ArgumentException($"There is no card '{partId}'.", nameof(partId));
         }

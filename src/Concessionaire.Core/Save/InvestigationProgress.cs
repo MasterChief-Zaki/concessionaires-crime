@@ -12,6 +12,32 @@ public sealed record SlotSave(string SlotId, PuzzleVersion Version, int HintLeve
 }
 
 /// <summary>
+/// One hand as the player left it. Cards are named by their ids and a clue read by its card's, so it can be continued in
+/// another language. What no longer fits the hand is dropped when it is laid out again.
+/// </summary>
+public sealed record HandSave(string SlotId, PuzzleVersion Version, IReadOnlyDictionary<string, string> Places)
+{
+    public string? Peg { get; init; }
+
+    /// <summary>The card last changed.</summary>
+    public string? Changed { get; init; }
+
+    /// <summary>The card whose clue the last miss turned up.</summary>
+    public string? ClueOf { get; init; }
+
+    public bool Settled { get; init; }
+
+    /// <summary>The different arrangements that failed (<see cref="HandArrangement.Signature"/>).</summary>
+    public IReadOnlyList<string> Failures { get; init; } = [];
+
+    /// <summary>The cards whose clue has been read.</summary>
+    public IReadOnlyList<string> Read { get; init; } = [];
+
+    /// <summary>The player's own lines on cards of ideas still open.</summary>
+    public IReadOnlyDictionary<string, string> Lines { get; init; } = new Dictionary<string, string>();
+}
+
+/// <summary>
 /// The state of an investigation in play, captured by <see cref="Investigation.InvestigationSession.Capture"/> and
 /// loaded by <c>Resume</c>. <see cref="SolvedOrder"/> lists slot ids and <see cref="EvidenceFound"/> evidence ids, both
 /// in the order they happened. <see cref="AgentMemory"/> is empty for an offline case. <see cref="PrologueMemory"/> is
@@ -33,4 +59,7 @@ public sealed record InvestigationProgress(
     /// the order found: an object with several details remembers the ones already turned up. Save version 3 on.
     /// </summary>
     public IReadOnlyList<string> DetailsFound { get; init; } = [];
+
+    /// <summary>The hands of the open slots that the player has touched. Save version 7 on.</summary>
+    public IReadOnlyList<HandSave> Hands { get; init; } = [];
 }

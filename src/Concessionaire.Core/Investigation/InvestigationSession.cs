@@ -58,6 +58,10 @@ public sealed class InvestigationSession : IDisposable
     private readonly Dictionary<string, SlotContent> _slots = new(StringComparer.Ordinal);
     private readonly HashSet<string> _judging = new(StringComparer.Ordinal);
     private readonly HashSet<string> _withdrawn = new(StringComparer.Ordinal);
+    private readonly Dictionary<(string Slot, PuzzleVersion Version), HandPlay> _hands = [];
+
+    /// <summary>Hands as they were loaded, until each is laid out again.</summary>
+    private readonly Dictionary<(string Slot, PuzzleVersion Version), HandSave> _savedHands = [];
     private readonly List<string> _solvedOrder = [];
     private readonly List<string> _members = [];
     private readonly List<string> _details = [];
@@ -394,6 +398,59 @@ public sealed class InvestigationSession : IDisposable
     public PuzzleHand? CurrentHand(string slotId) =>
         _withdrawn.Contains(slotId) ? null : HandChecks.Playable(CurrentPuzzle(slotId), Progress(slotId).Version == PuzzleVersion.Remedial);
 
+    /// <summary>
+    /// The current hand as the player left it, kept while the puzzle is put down and saved with the case; null when the
+    /// slot is played on paper. The closing puzzle's cards follow the sentences accepted so far.
+    /// </summary>
+    public HandPlay? HandInPlay(string slotId)
+    {
+        if (CurrentHand(slotId) is not { } hand)
+        {
+            return null;
+        }
+
+        var key = (slotId, Progress(slotId).Version);
+        if (hand.Mechanic == HandMechanics.Own.Id)
+        {
+            hand = OwnMechanic.Deal(hand, EarlierIdeas(slotId), key.Version == PuzzleVersion.Remedial);
+        }
+
+        var lying = _hands.GetValueOrDefault(key);
+        if (lying is not null && lying.Hand.Parts.SequenceEqual(hand.Parts))
+        {
+            return lying;
+        }
+
+        var play = new HandPlay(hand, HasEasierHand(slotId));
+        if ((lying is null ? _savedHands.GetValueOrDefault(key) : lying.Capture(slotId, key.Version)) is { } save)
+        {
+            play.Restore(save);
+        }
+
+        return _hands[key] = play;
+    }
+
+    /// <summary>Every clue the player has read on the slot's hands, on either version.</summary>
+    internal IEnumerable<string> CluesRead(string slotId)
+    {
+        var slot = Slot(slotId);
+        foreach (var (hand, version) in new[] { (slot.Original.Hand, PuzzleVersion.Original), (slot.Remedial.Hand, PuzzleVersion.Remedial) })
+        {
+            var read = _hands.TryGetValue((slotId, version), out var play) ? play.Clues
+                : hand is not null && _savedHands.TryGetValue((slotId, version), out var save) && HandMechanics.Find(hand.Mechanic) is { } mechanic
+                    ? mechanic.Cards(hand).Where(c => save.Read.Contains(c.Id)).Select(c => c.Clue)
+                    : [];
+            foreach (var clue in read)
+            {
+                yield return clue;
+            }
+        }
+    }
+
+    private List<EarlierIdea> EarlierIdeas(string slotId) => _case.Slots.TakeWhile(s => s.SlotId != slotId)
+        .Select(s => new EarlierIdea(s.SlotId, _case.Ideas.First(i => i.Id == s.IdeaId).Title, Progress(s.SlotId).Answer))
+        .ToList();
+
     /// <summary>Whether the slot, still on its original puzzle, has an easier hand to offer.</summary>
     public bool HasEasierHand(string slotId) =>
         Progress(slotId) is { Solved: false, Version: PuzzleVersion.Original } && HandChecks.Playable(Slot(slotId).Remedial, easier: true) is not null;
@@ -525,6 +582,11 @@ public sealed class InvestigationSession : IDisposable
             _prologueMemory)
         {
             DetailsFound = _details.ToList().AsReadOnly(),
+            Hands = _savedHands.Where(h => !_hands.ContainsKey(h.Key)).Select(h => h.Value)
+                .Concat(_hands.Select(h => h.Value.Capture(h.Key.Slot, h.Key.Version)).OfType<HandSave>())
+                .Where(h => !Progress(h.SlotId).Solved)
+                .OrderBy(h => h.SlotId, StringComparer.Ordinal).ThenBy(h => h.Version)
+                .ToList().AsReadOnly(),
         };
     }
 
@@ -839,6 +901,11 @@ public sealed class InvestigationSession : IDisposable
 
         _solvedOrder.AddRange(progress.SolvedOrder);
         _details.AddRange(progress.DetailsFound);
+        foreach (var hand in progress.Hands)
+        {
+            _savedHands[(hand.SlotId, hand.Version)] = hand;
+        }
+
         foreach (var secret in progress.UnlockedSecrets)
         {
             AgentWorld.Unlock(secret);

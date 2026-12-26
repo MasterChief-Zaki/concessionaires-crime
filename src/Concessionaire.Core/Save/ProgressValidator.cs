@@ -25,7 +25,8 @@ public static class ProgressValidator
             || progress.AgentMemory is null || progress.UnlockedSecrets is null || progress.PrologueMemory is null
             || progress.Slots.Any(s => s?.SlotId is null) || progress.SolvedOrder.Any(id => id is null)
             || progress.EvidenceFound.Any(id => id is null) || progress.PrologueMemory.Any(line => line is null)
-            || progress.AgentMemory.Values.Any(m => m is null) || progress.DetailsFound is null || progress.DetailsFound.Any(id => id is null))
+            || progress.AgentMemory.Values.Any(m => m is null) || progress.DetailsFound is null || progress.DetailsFound.Any(id => id is null)
+            || progress.Hands is null || progress.Hands.Any(h => h?.SlotId is null || h.Places is null || h.Failures is null || h.Read is null || h.Lines is null))
         {
             return ["The saved progress is missing a section."];
         }
@@ -57,6 +58,18 @@ public static class ProgressValidator
             catch (ArgumentOutOfRangeException exception)
             {
                 problems.Add($"Slot '{slot.SlotId}' progress is out of range: {exception.Message}");
+            }
+        }
+
+        foreach (var hand in progress.Hands.GroupBy(h => (h.SlotId, h.Version)))
+        {
+            if (!caseSlots.Contains(hand.Key.SlotId) || !Enum.IsDefined(hand.Key.Version))
+            {
+                problems.Add($"The hand of '{hand.Key.SlotId}' is not in this case.");
+            }
+            else if (hand.Count() > 1)
+            {
+                problems.Add($"The hand of '{hand.Key.SlotId}' is saved twice.");
             }
         }
 
