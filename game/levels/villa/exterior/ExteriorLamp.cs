@@ -31,6 +31,7 @@ public partial class ExteriorLamp : Node3D
     [Export]
     public Color LightColor { get; set; } = new(1f, 0.7f, 0.4f);
 
+    /// <summary>Strength of the light. At 0 it is only a lit lantern, for lamps too far off to light anything one sees.</summary>
     [Export]
     public float Energy { get; set; } = 3f;
 
@@ -66,10 +67,39 @@ public partial class ExteriorLamp : Node3D
     [Export]
     public Texture2D? Projector { get; set; }
 
+    /// <summary>Whether it lights what is below the terrace's edge: for lamps down in the garden and on the quay.</summary>
+    [Export]
+    public bool LightsBelow { get; set; }
+
     /// <summary>World position of the light.</summary>
     public Vector3 LightPosition => GlobalTransform * new Vector3(0f, Height, 0f);
 
     public override void _Ready()
+    {
+        if (Energy > 0f)
+        {
+            AddLight();
+        }
+
+        if (Kind != LampKind.Spill)
+        {
+            AddChild(ExteriorMesh.Instance("Fixture", BuildFixture(), castShadow: false));
+        }
+
+        if (Halo > 0f)
+        {
+            var halo = new ShaderMaterial { Shader = GD.Load<Shader>("res://levels/villa/exterior/shaders/lamp_halo.gdshader") };
+            halo.SetShaderParameter("color", LightColor);
+            halo.SetShaderParameter("size", Halo);
+            halo.SetShaderParameter("intensity", Kind == LampKind.Globe ? 0.7f : 0.9f);
+            var card = ExteriorMesh.Instance("Halo", new QuadMesh { Size = Vector2.One, Material = halo });
+            card.Position = new Vector3(0f, Height, 0f);
+            card.ExtraCullMargin = Halo * 3f;
+            AddChild(card);
+        }
+    }
+
+    private void AddLight()
     {
         Light3D light = SpotAngle > 0f
             ? new SpotLight3D { SpotRange = Reach, SpotAngle = SpotAngle, SpotAttenuation = Falloff, SpotAngleAttenuation = 0.8f }
@@ -78,7 +108,7 @@ public partial class ExteriorLamp : Node3D
         light.Position = new Vector3(0f, Height - (Kind == LampKind.Spill ? 0f : 0.15f), 0f);
         light.LightColor = LightColor;
         light.LightEnergy = Energy;
-        light.LightCullMask = VillaExterior.ExteriorLayer;
+        light.LightCullMask = VillaExterior.ExteriorLayer | (LightsBelow ? VillaExterior.BelowLayer : 0) | (Projector is null ? VillaExterior.FrontsLayer : 0);
         light.ShadowEnabled = CastsShadow;
         light.ShadowCasterMask = VillaExterior.ExteriorLayer;
         light.ShadowBlur = 1.5f;
@@ -97,23 +127,6 @@ public partial class ExteriorLamp : Node3D
         if (SpotAngle > 0f)
         {
             light.LookAt(GlobalTransform * SpotTarget, Vector3.Up);
-        }
-
-        if (Kind != LampKind.Spill)
-        {
-            AddChild(ExteriorMesh.Instance("Fixture", BuildFixture(), castShadow: false));
-        }
-
-        if (Halo > 0f)
-        {
-            var halo = new ShaderMaterial { Shader = GD.Load<Shader>("res://levels/villa/exterior/shaders/lamp_halo.gdshader") };
-            halo.SetShaderParameter("color", LightColor);
-            halo.SetShaderParameter("size", Halo);
-            halo.SetShaderParameter("intensity", Kind == LampKind.Globe ? 0.7f : 0.9f);
-            var card = ExteriorMesh.Instance("Halo", new QuadMesh { Size = Vector2.One, Material = halo });
-            card.Position = new Vector3(0f, Height, 0f);
-            card.ExtraCullMargin = Halo * 3f;
-            AddChild(card);
         }
     }
 

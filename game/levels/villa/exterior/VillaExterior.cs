@@ -22,6 +22,18 @@ public partial class VillaExterior : Node3D
     /// <summary>Render layer of everything outside (layer 18). Only exterior lights light it.</summary>
     public const uint ExteriorLayer = 1u << 17;
 
+    /// <summary>
+    /// Render layer of what stands outside below the terrace's edge (layer 19). The lamps up there cast no
+    /// shadows and would shine through the terrace on to it, so they leave this layer alone.
+    /// </summary>
+    public const uint BelowLayer = 1u << 18;
+
+    /// <summary>
+    /// Render layer of the parts of the rooms that show on the fronts (layer 17). The lamps outside light it, but
+    /// not the beams that throw a room's own light out through its windows: from inside, those would show on it.
+    /// </summary>
+    public const uint FrontsLayer = 1u << 16;
+
     private const string ShaderDir = "res://levels/villa/exterior/shaders/";
     private const int MaxLights = 40;
     private const int MaxBoxes = 12;
@@ -100,6 +112,13 @@ public partial class VillaExterior : Node3D
     [Export]
     public bool ShadesRooms { get; set; } = true;
 
+    /// <summary>
+    /// Parts of the rooms that show on the fronts, by the start of their names: door leaves, window frames, the
+    /// balcony. The lamps outside light them too. Empty where the house is only looked out of.
+    /// </summary>
+    [Export]
+    public string[] LitFromOutside { get; set; } = [];
+
     /// <summary>Strength of the cold light from the clouds on the exterior.</summary>
     [Export]
     public float SkyLightEnergy { get; set; } = 0.12f;
@@ -174,7 +193,7 @@ public partial class VillaExterior : Node3D
         {
             Name = "FlashLight",
             LightColor = new Color(0.72f, 0.82f, 1f),
-            LightCullMask = ExteriorLayer,
+            LightCullMask = ExteriorLayer | BelowLayer,
             LightBakeMode = Light3D.BakeMode.Disabled,
             LightVolumetricFogEnergy = 0f,
             LightSpecular = 0.1f, // a whole cloud of light, with no point to mirror
@@ -215,7 +234,7 @@ public partial class VillaExterior : Node3D
             Name = "SkyLight",
             LightColor = new Color(0.56f, 0.64f, 0.82f),
             LightEnergy = SkyLightEnergy,
-            LightCullMask = ExteriorLayer,
+            LightCullMask = ExteriorLayer | BelowLayer,
             ShadowEnabled = false,
             LightVolumetricFogEnergy = 0f,
             LightBakeMode = Light3D.BakeMode.Disabled,
@@ -407,7 +426,7 @@ public partial class VillaExterior : Node3D
 
         if (node is Light3D light)
         {
-            light.LightCullMask &= ~ExteriorLayer;
+            light.LightCullMask &= ~(ExteriorLayer | BelowLayer);
             if (!ShadesRooms)
             {
                 light.ShadowCasterMask &= ~ExteriorLayer;
@@ -435,6 +454,11 @@ public partial class VillaExterior : Node3D
         }
 
         var name = mesh.Name.ToString();
+        if (System.Array.Exists(LitFromOutside, start => name.StartsWith(start, System.StringComparison.Ordinal)))
+        {
+            mesh.Layers |= FrontsLayer;
+        }
+
         if (name.Contains("Backdrop", System.StringComparison.Ordinal))
         {
             mesh.Visible = false;
