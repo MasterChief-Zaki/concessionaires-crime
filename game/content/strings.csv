@@ -239,6 +239,22 @@ ui.hint.board,Evidence board,لوحة الأدلة,Tableau des indices,Tablero d
 ui.hint.look_at_prop,Look at it,بُص عليها,Regarder l’objet,Mirar el objeto,Рассмотреть,看实物
 ui.hint.back_to_puzzle,Back to the puzzle,ارجع للّغز,Revenir à l’énigme,Volver al enigma,Назад к загадке,回到谜题
 ui.board.title,Evidence board,لوحة الأدلة,Le tableau des indices,Tablero de pruebas,Доска улик,证据板
+ui.board.tie,Tie string,اربط خيط,Nouer,Atar hilo,Связать,连线
+ui.board.move,Move,حرّك,Déplacer,Mover,Переместить,移动
+ui.board.contradict,Contradiction,تناقض,Contradiction,Contradicción,Противоречие,矛盾
+ui.board.cut,Cut string,اقطع الخيط,Couper,Cortar hilo,Разрезать,剪断
+ui.board.add,Pin a card,علّق ورقة,Épingler,Fijar ficha,Приколоть,钉上卡片
+ui.board.person,Portrait,صورة,Portrait,Retrato,Портрет,人物照
+ui.board.heard,Overheard,كلام سمعته,Entendu,De oídas,Подслушано,听到的话
+ui.board.choose,Choose a portrait or a line you overheard.,اختار صورة أو جملة سمعتها.,Choisissez un portrait ou une phrase entendue.,Elija un retrato o una frase que oyó.,Выберите портрет или услышанную фразу.,选择人物照或听到的话。
+ui.board.target,Choose the other pin.,اختار الدبوس التاني.,Choisissez l’autre épingle.,Elija la otra chincheta.,Выберите вторую булавку.,选择另一枚图钉。
+ui.board.place,Choose a space or swap cards.,اختار مكان فاضي أو بدّل ورقتين.,Choisissez une place ou échangez deux fiches.,Elija un hueco o intercambie fichas.,Выберите место или поменяйте карточки местами.,选择空位或交换卡片。
+ui.board.help,Drag a card to move it. Pull a string from its pin.,اسحب الورقة عشان تحرّكها. شدّ خيط من الدبوس.,Déplacez la fiche ou tirez un fil depuis son épingle.,Arrastre la ficha o tire del hilo desde la chincheta.,Тяните карточку для перемещения или нить от булавки.,拖动卡片调整位置。从图钉处拉出线。
+ui.board.connections,Tied to card,مربوطة بورقة,Reliée à la fiche,Unida a la ficha,Связана с карточкой,已连到卡片
+ui.board.untied,No string on this card.,مافيش خيط على الورقة دي.,Aucun fil sur cette fiche.,Esta ficha no tiene hilos.,На этой карточке нет нитей.,这张卡片上没有线。
+ui.board.rows,Rows {0}–{1} / {2},الصفوف {0}–{1} من {2},Rangées {0}–{1} / {2},Filas {0}–{1} / {2},Ряды {0}–{1} / {2},第{0}–{1}行，共{2}行
+ui.board.confirm,Confirm,أكّد,Confirmer,Confirmar,Подтвердить,确认
+ui.board.cancel,Cancel,إلغاء,Annuler,Cancelar,Отмена,取消
 ui.board.other,Other,أدلة تانية,Autres,Otras,Прочее,其他
 ui.board.empty,Nothing pinned yet.,لسّه مافيش حاجة متعلّقة.,Rien d’épinglé pour l’instant.,Aún no hay nada clavado.,Пока ничего не приколото.,还没有钉上任何东西。
 ui.board.none_found,Solve the puzzles in the house to find evidence.,حلّ الألغاز اللي في البيت عشان تلاقي أدلة.,Résolvez les énigmes de la maison pour trouver des indices.,Resuelva los enigmas de la casa para encontrar pruebas.,"Решайте загадки в доме, чтобы находить улики.",解开宅中的谜题，寻找证据。
