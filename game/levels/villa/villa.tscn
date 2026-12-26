@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="PackedScene" path="res://levels/villa/villa_atmosphere.tscn" id="1_atmos"]
 [ext_resource type="PackedScene" path="res://levels/villa/villa_ground_floor.tscn" id="2_ground"]
 [ext_resource type="PackedScene" path="res://levels/villa/villa_upper_floor.tscn" id="3_upper"]
 [ext_resource type="PackedScene" path="res://levels/villa/villa_service_wing.tscn" id="5_service"]
+[ext_resource type="PackedScene" path="res://levels/villa/villa_upper_rooms.tscn" id="6_rooms"]
 [ext_resource type="NavigationMesh" path="res://levels/villa/villa_navmesh.tres" id="4_nav"]
 
 [node name="Villa" type="Node3D"]
@@ -17,4 +18,11 @@ navigation_mesh = ExtResource("4_nav")
 
 [node name="UpperFloor" parent="Navigation" instance=ExtResource("3_upper")]
 
+[node name="UpperLanding" parent="Navigation/UpperFloor" index="0"]
+OpenDoors = PackedStringArray("corridor_secretary")
+
 [node name="ServiceWing" parent="Navigation" instance=ExtResource("5_service")]
+
+[node name="UpperRooms" parent="Navigation" instance=ExtResource("6_rooms")]
+
+[editable path="Navigation/UpperFloor"]
