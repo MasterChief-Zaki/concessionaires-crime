@@ -41,18 +41,25 @@ public sealed class PromptBuilder
 
     /// <param name="setting">The setting whose brief every agent reads.</param>
     /// <param name="maxSentences">The most sentences a spoken line may run to: 2 or 3.</param>
-    public PromptBuilder(AgentSetting setting, int maxSentences = 3)
+    /// <param name="hasInvestigator">
+    /// Whether someone is looking for evidence, so the agents are told how to treat it. False before the crime: they must
+    /// not hear of an investigator then.
+    /// </param>
+    public PromptBuilder(AgentSetting setting, int maxSentences = 3, bool hasInvestigator = true)
     {
         ArgumentNullException.ThrowIfNull(setting);
         ArgumentOutOfRangeException.ThrowIfLessThan(maxSentences, 2);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(maxSentences, 3);
         Setting = setting;
         MaxSentences = maxSentences;
+        HasInvestigator = hasInvestigator;
     }
 
     public AgentSetting Setting { get; }
 
     public int MaxSentences { get; }
+
+    public bool HasInvestigator { get; }
 
     /// <summary>Text that depends only on the profile, so providers can cache it.</summary>
     public string BuildStablePrefix(AgentProfile profile)
@@ -75,7 +82,11 @@ public sealed class PromptBuilder
         b.AppendLine("- Never state a locked secret. Clues listed with a fact id are shared only with reveal, and only when allowed.");
         b.AppendLine("- Draw on what you know when it answers the question or serves your goals, in your own words. Never recite it,");
         b.AppendLine("  and keep back anything that would expose a secret.");
-        b.AppendLine("- Evidence the investigator may find is not found yet. Do not bring it up until it is listed as found.");
+        if (HasInvestigator)
+        {
+            b.AppendLine("- Evidence the investigator may find is not found yet. Do not bring it up until it is listed as found.");
+        }
+
         b.AppendLine();
         b.AppendLine("# Setting");
         b.AppendLine(Setting.Brief);

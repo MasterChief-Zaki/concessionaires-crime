@@ -174,6 +174,8 @@ public sealed class ShippedPromptTests : IDisposable
         Assert.Contains("# Setting\nNew Year's Eve, in Metwally's mansion in Zamalek, Cairo. It is raining.", prompt, StringComparison.Ordinal);
         Assert.Contains("Location: Your table in the grand hall\nThe party goes on around you.\n", prompt, StringComparison.Ordinal);
         Assert.Contains("- player: Nadia, a waitress (the player character)\n", prompt, StringComparison.Ordinal);
+        // Nobody is dead yet, so there is nobody to investigate and nothing to find.
+        Assert.DoesNotContain("investigator", prompt, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("<speech from=\"Guest (filler:hall_guest)\" overheard=\"true\">", prompt, StringComparison.Ordinal);
     }
 
