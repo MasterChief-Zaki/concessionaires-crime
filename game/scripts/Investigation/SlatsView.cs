@@ -19,6 +19,7 @@ public partial class SlatsView : BoardHandView
     private const float SignTop = 34;
     private const float Lane = 40;
     private const float SlatGap = 12;
+    private const float SwingRoom = 16;
     private const float Sag = 0.045f;
 
     private readonly Control _sign = new() { Name = "Sign", MouseFilter = MouseFilterEnum.Ignore };
@@ -42,7 +43,7 @@ public partial class SlatsView : BoardHandView
 
     private float Area => Board.Size.X - SideWidth - Gap;
 
-    private float SignWidth => (Area - Lane) * 0.58f;
+    private float SignWidth => (Area - Lane - SwingRoom) * 0.58f;
 
     private float Step => (BoardHeight - SignTop - 14) / _slats.Count;
 
@@ -75,7 +76,7 @@ public partial class SlatsView : BoardHandView
 
     protected override void Arrange(float width)
     {
-        Set(_sign, 0, 0, SignWidth, BoardHeight);
+        Set(_sign, SwingRoom, 0, SignWidth, BoardHeight);
         _sign.PivotOffset = new Vector2(Rtl ? SignWidth - 40 : 40, BarY);
         for (var i = 0; i < _slats.Count; i++)
         {
@@ -83,11 +84,11 @@ public partial class SlatsView : BoardHandView
             _slats[i].PivotOffset = new Vector2(Rtl ? SignWidth - 40 : 28, 0);
         }
 
-        var room = Area - SignWidth - Lane;
+        var room = Area - SwingRoom - SignWidth - Lane;
         var step = Mathf.Min(Step, 104);
         for (var i = 0; i < _repairs.Count; i++)
         {
-            Set(_repairs[i], SignWidth + Lane, SignTop + 26 + i * (step + 20), room, step - SlatGap);
+            Set(_repairs[i], SwingRoom + SignWidth + Lane, SignTop + 26 + i * (step + 20), room, step - SlatGap);
         }
 
         Set(_release, width - SideWidth, 236, SideWidth, 132);
@@ -137,8 +138,8 @@ public partial class SlatsView : BoardHandView
             // A marked slat hangs a little out of line; settled, it drops from its hooks.
             var falls = Play.PlaceOf(Play.Hand.Parts[i].Id) == SlatsMechanic.Falling;
             var drop = falls ? Mathf.Max(0, Travel) : 0;
-            _slats[i].Position = new Vector2(6 + (falls ? Rtl ? -9 : 9 : 0), SignTop + i * Step + drop * 16);
-            _slats[i].Rotation = drop * (Rtl ? -0.1f : 0.1f);
+            _slats[i].Position = new Vector2(6 + (falls ? Rtl ? -9 : 9 : 0), SignTop + i * Step + drop * 9);
+            _slats[i].Rotation = drop * (Rtl ? -0.05f : 0.05f);
             _slats[i].Modulate = Colors.White with { A = Mathf.Lerp(1, 0.45f, drop) };
         }
 

@@ -216,7 +216,7 @@ ui.run.place,Choose a shelf for this card.,اختار رف للكارت ده.,Ch
 ui.run.turn,Now turn the crank.,دلوقتي لف المانيفيلا.,"Maintenant, tournez la manivelle.",Ahora gire la manivela.,Теперь поверните рукоятку.,现在转动摇柄。
 ui.run.settled,Settled: the lift climbs. Now write your answer.,مظبوط: المصعد طلع. دلوقتي اكتب إجابتك.,En ordre : le monte-charge s’élève. Écrivez maintenant votre réponse.,En orden: el montacargas sube. Ahora escriba su respuesta.,Сошлось: подъёмник идёт вверх. Теперь напишите ответ.,摆对了：升降机上去了。现在写下你的回答。
 ui.run.not_settled,Not settled: the lift sinks. The pegged card has more to say.,لسّه: المصعد نزل. الكارت اللي عليه المشبك عنده كلام تاني.,Pas encore : le monte-charge redescend. La carte pincée en dit plus.,Todavía no: el montacargas baja. La tarjeta con la pinza dice algo más.,Не сошлось: подъёмник опускается. Карточка с прищепкой расскажет больше.,还没摆对：升降机沉了下去。夹着夹子的卡片还有话说。
-ui.trays.lid,Shut the lids,اقفل الغطيان,Fermer,Cerrar,Закрыть,合上盖子
+ui.trays.lid,Shut,اقفل,Fermer,Cerrar,Закрыть,合上
 ui.trays.start,"Work out what divides the two trays, then file every card.",اعرف إيه اللي بيفرق بين الصينيتين، وبعدين حط كل كارت في صينيته.,"Trouvez ce qui sépare les deux plateaux, puis rangez chaque carte.",Averigüe qué separa las dos bandejas y luego coloque cada tarjeta.,"Поймите, что различает два подноса, и разложите все карточки.",想清楚两个托盘是凭什么分开的，再把每张卡片放好。
 ui.trays.place,Choose a tray for this card.,اختار صينية للكارت ده.,Choisissez un plateau pour cette carte.,Elija una bandeja para esta tarjeta.,Выберите поднос для этой карточки.,给这张卡片选一个托盘。
 ui.trays.work,Now shut the lids.,دلوقتي اقفل الغطيان.,"Maintenant, fermez les couvercles.",Ahora cierre las tapas.,Теперь закройте крышки.,现在合上盖子。

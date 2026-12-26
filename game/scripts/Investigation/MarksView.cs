@@ -38,6 +38,9 @@ public abstract partial class MarksView : BoardHandView
 
     protected float Area => Board.Size.X - SideWidth - Gap;
 
+    /// <summary>The sign of a mark: 0 a cross, 1 a half moon, 2 a ring.</summary>
+    protected virtual int SignOf(string mark) => Marks.ToList().IndexOf(mark);
+
     /// <summary>The space the object has above the rows.</summary>
     protected abstract float Top { get; }
 
@@ -66,6 +69,7 @@ public abstract partial class MarksView : BoardHandView
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                ClipText = true, // else its least height is that of a column one letter wide
                 MouseFilter = MouseFilterEnum.Ignore,
             };
             PanelType.Reading(head, -6);
@@ -83,7 +87,7 @@ public abstract partial class MarksView : BoardHandView
             var cells = new List<MarkCell>();
             foreach (var mark in Marks)
             {
-                var cell = new MarkCell(Marks.ToList().IndexOf(mark), given) { Name = $"Mark_{part.Id}_{mark}" };
+                var cell = new MarkCell(Marks.ToList().IndexOf(mark), SignOf(mark), given) { Name = $"Mark_{part.Id}_{mark}" };
                 cell.Pressed += () => Mark(part.Id, mark);
                 cell.FocusEntered += () => ShowClue(part.Id);
                 cells.Add(cell);
@@ -192,17 +196,19 @@ public abstract partial class MarksView : BoardHandView
 public sealed partial class MarkCell : BaseButton
 {
     private readonly int _mark;
+    private readonly int _sign;
     private readonly bool _given;
     private bool _chosen;
 
-    public MarkCell(int mark, bool given)
+    public MarkCell(int mark, int sign, bool given)
     {
         _mark = mark;
+        _sign = sign;
         _given = given;
     }
 
     public MarkCell()
-        : this(0, false)
+        : this(0, 0, false)
     {
     }
 
@@ -248,7 +254,7 @@ public sealed partial class MarkCell : BaseButton
 
         var sign = !Chosen ? ink with { A = 0.35f } : _mark == 2 ? ink : paper;
         const float r = 11;
-        switch (_mark)
+        switch (_sign)
         {
             case 0:
                 DrawLine(middle - new Vector2(r, r), middle + new Vector2(r, r), sign, 5, true);
@@ -273,7 +279,7 @@ public sealed partial class MarkCell : BaseButton
 /// <summary>Take One Away: the outcome hangs from the beam against its causes. Released, the beam floats level or dips.</summary>
 public partial class RemoveView : MarksView
 {
-    private const float Arm = 236;
+    private const float Arm = 208;
     private const float Waiting = 0.07f;
     private const float Dipped = 0.17f;
     private const float PivotY = 46;
@@ -296,7 +302,7 @@ public partial class RemoveView : MarksView
 
     protected override void PlaceAbout()
     {
-        var size = new Vector2(212, 48);
+        var size = new Vector2(256, 52);
         About.Size = size;
         About.Position = OutcomeEnd + new Vector2(-size.X / 2, Hang);
     }
@@ -371,6 +377,9 @@ public partial class SheetsView : MarksView
     }
 
     protected override float Top => 82;
+
+    /// <summary>Here the last mark is the cross: what is gone is struck out, what was kept is ringed.</summary>
+    protected override int SignOf(string mark) => 2 - base.SignOf(mark);
 
     protected override float Margin => 14;
 

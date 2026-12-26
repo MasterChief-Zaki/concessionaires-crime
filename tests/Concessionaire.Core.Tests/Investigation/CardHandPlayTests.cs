@@ -203,6 +203,7 @@ public class CardHandPlayTests
         Assert.False(session.Progress(LastSlot).Solved);
         Assert.Contains(play.ClueOf, play.Hand.Uses!);
         Assert.Null(play.PlaceOf(play.ClueOf!));
+        Assert.NotNull(desk.Hand(LastSlot)!.ClueOf);
 
         await desk.SubmitAsync(LastSlot, desk.Hand(LastSlot)!.Hand.TurnAnswer);
         Assert.True(session.Progress(LastSlot).Solved);

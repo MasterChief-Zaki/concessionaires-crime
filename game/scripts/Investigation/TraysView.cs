@@ -14,7 +14,7 @@ namespace Concessionaire.Game.Investigation;
 public partial class TraysView : BoardHandView
 {
     private const float LidRoom = 40;
-    private const float ShownHeight = 50;
+    private const float ShownHeight = 53;
     private const float RowGap = 6;
     private const float Rim = 8;
     private const float OpenLid = 0.11f;
