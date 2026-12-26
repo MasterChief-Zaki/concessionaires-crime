@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
-using Concessionaire.Core.Agents;
 using Concessionaire.Core.Dialogue;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Prologue;
@@ -14,6 +14,7 @@ using Concessionaire.Game.Player;
 using Concessionaire.Game.Ui;
 using Concessionaire.Llm;
 using Godot;
+using FileAccess = Godot.FileAccess;
 
 namespace Concessionaire.Game.Prologue;
 
@@ -48,6 +49,9 @@ public partial class PrologueScene : Node3D
 
     /// <summary>The agents' prologue profiles, one JSON file per agent, keyed by the speaker ID inside.</summary>
     public const string AgentsDir = "res://content/prologue/agents";
+
+    /// <summary>What the agents' model is told of the reception.</summary>
+    public const string AgentSettingPath = "res://content/prologue/setting.json";
 
     /// <summary>Static NPC dialogue, one JSON file per NPC, loaded when present.</summary>
     public const string DialogueDir = "res://content/dialogue";
@@ -136,9 +140,9 @@ public partial class PrologueScene : Node3D
             text,
             gate is null ? new MissingGate() : new StairGate(gate),
             model,
+            LoadAgents(content, problem => GD.PushError($"[prologue] {problem}")),
             LoadDialogue(),
-            message => GD.Print($"[prologue] {message}"),
-            profiles: LoadProfiles())
+            message => GD.Print($"[prologue] {message}"))
         {
             Locale = SettingsService.Instance.CurrentLocale.Code,
         };
@@ -255,31 +259,26 @@ public partial class PrologueScene : Node3D
         return new GreyboxHall { Name = "GreyboxHall" };
     }
 
-    /// <summary>Reads every agent profile under <see cref="AgentsDir"/>; a broken one is reported and skipped.</summary>
-    public static Dictionary<string, AgentProfile> LoadProfiles()
+    /// <summary>
+    /// The agents' setting and profiles. A missing or broken file is reported as an error and leaves whoever needed it
+    /// to his written lines (see <see cref="PrologueAgents.Load"/>): the prologue always plays.
+    /// </summary>
+    public static PrologueAgents? LoadAgents(PrologueContent content, Action<string> error)
     {
-        var profiles = new Dictionary<string, AgentProfile>(StringComparer.Ordinal);
-        if (!DirAccess.DirExistsAbsolute(AgentsDir))
-        {
-            return profiles;
-        }
+        var files = DirAccess.DirExistsAbsolute(AgentsDir) ? DirAccess.GetFilesAt(AgentsDir) : [];
+        return PrologueAgents.Load(
+            content.Groups.SelectMany(g => g.AgentSpeakers),
+            AgentSettingPath,
+            files.Where(n => n.EndsWith(".json", StringComparison.Ordinal)).Select(n => $"{AgentsDir}/{n}"),
+            ReadText,
+            error);
+    }
 
-        foreach (var name in DirAccess.GetFilesAt(AgentsDir).Where(n => n.EndsWith(".json", StringComparison.Ordinal)))
-        {
-            var path = $"{AgentsDir}/{name}";
-            try
-            {
-                using var file = FileAccess.Open(path, FileAccess.ModeFlags.Read);
-                var profile = AgentProfile.FromJson(file.GetAsText());
-                profiles[profile.Id] = profile;
-            }
-            catch (Exception exception) when (exception is FormatException or System.Text.Json.JsonException)
-            {
-                GD.PushError($"{path}: {exception.Message}");
-            }
-        }
-
-        return profiles;
+    private static string ReadText(string path)
+    {
+        using var file = FileAccess.Open(path, FileAccess.ModeFlags.Read)
+            ?? throw new IOException($"Could not open {path}: {FileAccess.GetOpenError()}");
+        return file.GetAsText();
     }
 
     private static List<StaticNpcDef> LoadDialogue()

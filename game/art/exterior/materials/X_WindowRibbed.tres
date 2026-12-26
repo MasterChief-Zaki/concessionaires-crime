@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/exterior/shaders/exterior_window.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "X_WindowRibbed"
+shader = ExtResource("1_shader")
+shader_parameter/glow = 2.2
+shader_parameter/lamp = Color(1.0000, 0.7020, 0.4039, 1)
+shader_parameter/curtains = 0
+shader_parameter/curtain_color = Color(0.8510, 0.6353, 0.3882, 1)
+shader_parameter/sheer = 0.5
+shader_parameter/wall_color = Color(0.8392, 0.6510, 0.4157, 1)
+shader_parameter/ribs = 1
+shader_parameter/steam = 0.7
+shader_parameter/rain = 0
+shader_parameter/depth = 4

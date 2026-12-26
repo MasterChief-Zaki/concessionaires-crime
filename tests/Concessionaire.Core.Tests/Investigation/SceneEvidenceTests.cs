@@ -93,7 +93,7 @@ public sealed class SceneEvidenceTests : IDisposable
     {
         var c = CaseSamples.ValidCase(SaveSamples.Template);
         var compiled = SaveSamples.Compile(c) with { Text = new CaseText(new Named()) };
-        using var session = new InvestigationSession(c, SaveSamples.Template, compiled, new FakeChatModel(), new ManualClock());
+        using var session = new InvestigationSession(c, SaveSamples.Template, compiled, new FakeChatModel(), Fixtures.Setting, new ManualClock());
 
         session.DiscoverSceneEvidence("earring");
 
@@ -198,7 +198,7 @@ public sealed class SceneEvidenceTests : IDisposable
         };
         var c = CaseSamples.ValidCase(template);
         Assert.Equal("gamal", c.KillerId);
-        using var session = new InvestigationSession(c, template, SaveSamples.Compile(c), new FakeChatModel(), new ManualClock());
+        using var session = new InvestigationSession(c, template, SaveSamples.Compile(c), new FakeChatModel(), Fixtures.Setting, new ManualClock());
         var progress = session.Capture() with { EvidenceFound = ["cufflink"] };
 
         Assert.Equal(["earring"], session.SceneEvidence.Select(p => p.Id));
@@ -235,7 +235,7 @@ public sealed class SceneEvidenceTests : IDisposable
     private static InvestigationSession Campaign(out GeneratedCase c)
     {
         c = CaseSamples.ValidCase(SaveSamples.Template);
-        return new InvestigationSession(c, SaveSamples.Template, SaveSamples.Compile(c), new FakeChatModel(), new ManualClock());
+        return new InvestigationSession(c, SaveSamples.Template, SaveSamples.Compile(c), new FakeChatModel(), Fixtures.Setting, new ManualClock());
     }
 
     private sealed class Named : ILineText

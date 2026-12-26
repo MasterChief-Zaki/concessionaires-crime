@@ -8,9 +8,9 @@ using System.Threading.Tasks;
 namespace Concessionaire.Core.Agents;
 
 /// <summary>
-/// An offline model that needs no network. It delivers the first required beat with say_beat,
-/// answers direct address with placeholder chatter, and otherwise passes. After any tool error
-/// it passes, so a thought always ends. Requests without a turn context get empty text.
+/// An offline model that needs no network. It delivers the first required beat with say_beat and
+/// otherwise passes, even when addressed: it has no words of its own, and players hear what it says.
+/// After any tool error it passes, so a thought always ends. Requests without a turn context get empty text.
 /// </summary>
 public sealed class ScriptedChatModel : IChatModel
 {
@@ -32,24 +32,10 @@ public sealed class ScriptedChatModel : IChatModel
             return Task.FromResult(Call(id, AgentTools.Pass, new { }));
         }
 
-        if (turn.ConversationId is null)
-        {
-            return Task.FromResult(Call(id, AgentTools.Pass, new { }));
-        }
-
-        var beat = turn.Beats.FirstOrDefault(b => b.Required);
-        if (beat is not null)
-        {
-            return Task.FromResult(Call(id, AgentTools.SayBeat, new { beat_id = beat.BeatId, to = turn.AddressedBy }));
-        }
-
-        if (turn.AddressedBy is not null)
-        {
-            var text = $"[PLACEHOLDER scripted chatter {turn.AgentId} #{turn.ThoughtNumber.ToString(CultureInfo.InvariantCulture)}]";
-            return Task.FromResult(Call(id, AgentTools.Say, new { text, to = turn.AddressedBy }));
-        }
-
-        return Task.FromResult(Call(id, AgentTools.Pass, new { }));
+        var beat = turn.ConversationId is null ? null : turn.Beats.FirstOrDefault(b => b.Required);
+        return Task.FromResult(beat is null
+            ? Call(id, AgentTools.Pass, new { })
+            : Call(id, AgentTools.SayBeat, new { beat_id = beat.BeatId, to = turn.AddressedBy }));
     }
 
     private static ChatResult Text(string content) =>
