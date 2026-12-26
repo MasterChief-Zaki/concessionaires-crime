@@ -12,6 +12,12 @@ public sealed record HandPart(string Id, string Text, string Clue);
 /// <summary><see cref="Part"/> cannot happen without <see cref="Needs"/>.</summary>
 public sealed record HandNeed(string Part, string Needs);
 
+/// <summary>The place, tray or mark the key gives <see cref="Part"/>.</summary>
+public sealed record HandValue(string Part, string Value);
+
+/// <summary>A card already lying in <see cref="Tray"/> when the player arrives, which the tempting wrong rule puts in <see cref="Surface"/>.</summary>
+public sealed record HandShown(string Text, string Tray, string Surface);
+
 /// <summary>
 /// What the player may work with their hands before answering: cards in the order they are laid out, the key, and
 /// <see cref="Turn"/>, the new situation the written answer is about, with <see cref="TurnAnswer"/> as its reference.
@@ -32,7 +38,59 @@ public sealed record PuzzleHand(string Mechanic, IReadOnlyList<HandPart> Parts, 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Stray { get; init; }
 
-    public string TextOf(string partId) => Parts.FirstOrDefault(p => p.Id == partId)?.Text ?? partId;
+    /// <summary><c>trays</c>: the cards that lie in the trays from the start.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<HandShown>? Shown { get; init; }
+
+    /// <summary><c>trays</c>: the tray each card truly belongs in.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<HandValue>? Tray { get; init; }
+
+    /// <summary><c>trays</c>: where the tempting wrong rule puts each card.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<HandValue>? Surface { get; init; }
+
+    /// <summary><c>remove</c>, <c>sheets</c>: the outcome or the change every card is marked against.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? About { get; init; }
+
+    /// <summary><c>remove</c>, <c>sheets</c>: the mark each card deserves.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<HandValue>? Value { get; init; }
+
+    /// <summary><c>remove</c>, <c>sheets</c>: a neighbouring mark that can also be argued.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<HandValue>? Also { get; init; }
+
+    /// <summary><c>remove</c>, <c>sheets</c>: the card of an easier hand that is marked from the start.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Given { get; init; }
+
+    /// <summary><c>slats</c>: the false slat.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? BreakId { get; init; }
+
+    /// <summary><c>slats</c>: what could hang in the false one's place.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<HandPart>? Repairs { get; init; }
+
+    /// <summary><c>slats</c>: the one repair that is true.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Fits { get; init; }
+
+    /// <summary><c>slats</c>: the slats that rested on the false one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Falls { get; init; }
+
+    /// <summary><c>own</c>: the earlier slots whose ideas the reference argument uses.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Uses { get; init; }
+
+    /// <summary><c>own</c>: how many cards the panel takes, set when the player's own cards are dealt.</summary>
+    [JsonIgnore]
+    public int Spaces { get; init; }
+
+    public string TextOf(string partId) => Parts.Concat(Repairs ?? []).FirstOrDefault(p => p.Id == partId)?.Text ?? partId;
 }
 
 /// <summary>Which part lies in which place. A part without a place is still on the table.</summary>
@@ -63,6 +121,19 @@ public sealed class HandArrangement
 
         return new HandArrangement(sorted);
     }
+
+    /// <summary>Every way to give each of <paramref name="parts"/> one of <paramref name="places"/>, with <paramref name="given"/> lying as they do.</summary>
+    internal static IEnumerable<HandArrangement> EveryWay(
+        IEnumerable<string> parts, IReadOnlyList<string> places, IReadOnlyList<(string Part, string Place)>? given = null)
+    {
+        IEnumerable<IReadOnlyList<(string, string)>> ways = [given ?? []];
+        foreach (var part in parts)
+        {
+            ways = ways.SelectMany(_ => places, (way, place) => (IReadOnlyList<(string, string)>)[.. way, (part, place)]);
+        }
+
+        return ways.Select(Of);
+    }
 }
 
 /// <summary>
@@ -72,6 +143,9 @@ public sealed class HandArrangement
 public sealed record HandReport(HandArrangement Arrangement, bool Settled, IReadOnlyList<string> Shown)
 {
     public static readonly HandReport Untouched = new(HandArrangement.Empty, false, []);
+
+    /// <summary>The hand as it was dealt, when its cards are not those of the puzzle: the player's own sentences.</summary>
+    public PuzzleHand? Dealt { get; init; }
 
     /// <summary>Whether <paramref name="answer"/> is little more than one of the <see cref="Shown"/> texts, or a piece of one.</summary>
     public bool IsRepeat(string answer)
@@ -108,14 +182,17 @@ public static class HandChecks
             return [$"The hand needs exactly {expected} parts, not {parts.Count}."];
         }
 
-        if (parts.Any(p => p is null || string.IsNullOrWhiteSpace(p.Id) || string.IsNullOrWhiteSpace(p.Text) || string.IsNullOrWhiteSpace(p.Clue)))
+        // Written by a model: any list may be missing or hold nothing.
+        hand = hand with { Parts = parts };
+        var cards = mechanic.Cards(hand);
+        if (cards.Any(p => p is null || string.IsNullOrWhiteSpace(p.Id) || string.IsNullOrWhiteSpace(p.Text) || string.IsNullOrWhiteSpace(p.Clue)))
         {
             return ["Every part needs an id, a text and a clue."];
         }
 
         var faults = new List<string>();
-        CheckTexts(hand, faults);
-        if (parts.Select(p => p.Id).Distinct(StringComparer.Ordinal).Count() != parts.Count)
+        CheckTexts(hand, cards, faults);
+        if (cards.Select(p => p.Id).Distinct(StringComparer.Ordinal).Count() != cards.Count)
         {
             faults.Add("Two parts have the same id.");
             return faults;
@@ -123,7 +200,7 @@ public static class HandChecks
 
         var key = mechanic.KeyFaults(hand, easier).ToList();
         faults.AddRange(key);
-        if (key.Count == 0)
+        if (key.Count == 0 && mechanic.CanBeWorked)
         {
             // Every arrangement is tried: a hand that accepts none cannot be settled, and one that accepts many teaches nothing.
             var accepted = mechanic.Arrangements(hand).Count(a => mechanic.Accepts(hand, a));
@@ -141,19 +218,24 @@ public static class HandChecks
     public static PuzzleHand? Playable(PuzzleContent? puzzle, bool easier) =>
         puzzle?.Hand is { } hand && Faults(hand, easier).Count == 0 ? hand : null;
 
-    private static void CheckTexts(PuzzleHand hand, List<string> faults)
+    /// <summary>What is wrong with a hand beside the other slots: an idea it uses must come earlier in the case.</summary>
+    internal static IReadOnlyList<string> CaseFaults(PuzzleHand hand, IEnumerable<string> earlier) =>
+        (hand.Uses ?? []).Except(earlier, StringComparer.Ordinal).Select(id => $"uses names '{id}', which is no earlier slot.").ToList();
+
+    private static void CheckTexts(PuzzleHand hand, IReadOnlyList<HandPart> cards, List<string> faults)
     {
-        foreach (var part in hand.Parts)
+        foreach (var part in cards)
         {
             TooLong($"The text of part '{part.Id}'", part.Text, PuzzleHand.MaxText, faults);
             TooLong($"The clue of part '{part.Id}'", part.Clue, PuzzleHand.MaxClue, faults);
-            foreach (var other in hand.Parts.Where(p => p != part && Holds(part.Clue, p.Text)))
+            foreach (var other in cards.Where(p => p != part && Holds(part.Clue, p.Text)))
             {
                 faults.Add($"The clue of part '{part.Id}' contains the text of part '{other.Id}'. A clue is one more fact about its own card.");
             }
         }
 
-        if (hand.Parts.Select(p => PhraseLeakGuard.Normalise(p.Text)).Distinct(StringComparer.Ordinal).Count() != hand.Parts.Count)
+        var texts = cards.Select(p => p.Text).Concat((hand.Shown ?? []).Select(s => s?.Text ?? string.Empty)).ToList();
+        if (texts.Select(PhraseLeakGuard.Normalise).Distinct(StringComparer.Ordinal).Count() != texts.Count)
         {
             faults.Add("Two parts have the same text.");
         }
@@ -171,7 +253,7 @@ public static class HandChecks
         }
     }
 
-    private static void TooLong(string what, string text, int limit, List<string> faults)
+    internal static void TooLong(string what, string text, int limit, List<string> faults)
     {
         if (text.Trim().Length > limit)
         {
@@ -180,7 +262,7 @@ public static class HandChecks
     }
 
     /// <summary>Whole words only, except in Chinese, which has no spaces between them.</summary>
-    private static bool Holds(string text, string phrase)
+    internal static bool Holds(string text, string phrase)
     {
         var words = PhraseLeakGuard.Normalise(phrase);
         words = words.Any(c => c is >= '\u4e00' and <= '\u9fff') ? words.Trim() : words;

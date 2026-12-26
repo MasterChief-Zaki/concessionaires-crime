@@ -25,7 +25,7 @@ internal static class HandWriter
 
     public static string Schema(IEnumerable<HandMechanic> mechanics) =>
         """{"type":"object","properties":{"mechanic":{"type":"string"},"parts":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"text":{"type":"string"},"clue":{"type":"string"}},"required":["id","text","clue"]}},"turn":{"type":"string"},"turnAnswer":{"type":"string"},"""
-        + string.Join(',', mechanics.Select(m => m.KeySchema)) + """},"required":["mechanic","parts","turn","turnAnswer"]}""";
+        + string.Join(',', mechanics.Select(m => m.KeySchema).Distinct(StringComparer.Ordinal)) + """},"required":["mechanic","parts","turn","turnAnswer"]}""";
 
     /// <summary>What the writer is told about hands; empty when no slot asks for one.</summary>
     public static string Rules(IReadOnlyCollection<HandMechanic> mechanics) => mechanics.Count == 0 ? string.Empty :
@@ -44,9 +44,10 @@ internal static class HandWriter
     /// Reads one hand and lays its cards out in an order the key does not accept. Returns null, with a draft added when
     /// there was something to repair, if it cannot be played.
     /// </summary>
-    public static PuzzleHand? Read(JsonElement? sent, SlotTemplate slot, bool easier, Random random, List<Draft> drafts)
+    public static PuzzleHand? Read(
+        JsonElement? sent, CaseTemplate template, IReadOnlyList<TopicIdea> ideas, int index, bool easier, Random random, List<Draft> drafts)
     {
-        if (HandMechanics.ForSlot(slot) is not { } mechanic || sent is not { ValueKind: not (JsonValueKind.Null or JsonValueKind.Undefined) } json)
+        if (HandChoice.For(template, ideas)[index] is not { } mechanic || sent is not { ValueKind: not (JsonValueKind.Null or JsonValueKind.Undefined) } json)
         {
             return null;
         }
@@ -61,17 +62,27 @@ internal static class HandWriter
             // Reported below as a hand that could not be read.
         }
 
-        // An empty stray means none.
-        hand = hand is null ? null : hand with { Stray = string.IsNullOrWhiteSpace(hand.Stray) ? null : hand.Stray };
+        // An empty stray or given means none.
+        hand = hand is null ? null : hand with
+        {
+            Parts = hand.Parts ?? [],
+            Stray = string.IsNullOrWhiteSpace(hand.Stray) ? null : hand.Stray,
+            Given = string.IsNullOrWhiteSpace(hand.Given) ? null : hand.Given,
+        };
         IReadOnlyList<string> faults = hand is not null && hand.Mechanic != mechanic.Id
             ? [$"This slot's mechanic is '{mechanic.Id}', not '{hand.Mechanic}'."]
             : HandChecks.Faults(hand, easier);
         if (faults.Count == 0)
         {
+            faults = HandChecks.CaseFaults(hand!, template.Slots.Take(index).Select(s => s.Id));
+        }
+
+        if (faults.Count == 0)
+        {
             return Shuffle(hand!, mechanic, random);
         }
 
-        drafts.Add(new Draft(slot.Id, easier, json.GetRawText(), faults));
+        drafts.Add(new Draft(template.Slots[index].Id, easier, json.GetRawText(), faults));
         return null;
     }
 
@@ -85,7 +96,7 @@ internal static class HandWriter
             return slots;
         }
 
-        var mechanics = Asked(template);
+        var mechanics = Asked(template, ideas);
         var tool = new ToolDefinition(
             RepairTool, "Submit the corrected hands.",
             """{"type":"object","properties":{"hands":{"type":"array","items":{"type":"object","properties":{"slotId":{"type":"string"},"version":{"type":"string","enum":["original","remedial"]},"hand":"""
@@ -119,45 +130,41 @@ internal static class HandWriter
             return slots;
         }
 
-        PuzzleContent Mend(PuzzleContent puzzle, SlotTemplate slot, bool easier)
+        PuzzleContent Mend(PuzzleContent puzzle, int index, bool easier)
         {
-            var entry = drafts.Any(d => d.SlotId == slot.Id && d.Easier == easier)
-                ? entries.FirstOrDefault(e => e?.SlotId == slot.Id && (e.Version == "remedial") == easier)
+            var slotId = template.Slots[index].Id;
+            var entry = drafts.Any(d => d.SlotId == slotId && d.Easier == easier)
+                ? entries.FirstOrDefault(e => e?.SlotId == slotId && (e.Version == "remedial") == easier)
                 : null;
-            return entry is null ? puzzle : puzzle with { Hand = Read(entry.Hand, slot, easier, random, []) };
+            return entry is null ? puzzle : puzzle with { Hand = Read(entry.Hand, template, ideas, index, easier, random, []) };
         }
 
         return slots.Select((s, i) => s with
         {
-            Original = Mend(s.Original, template.Slots[i], easier: false),
-            Remedial = Mend(s.Remedial, template.Slots[i], easier: true),
+            Original = Mend(s.Original, i, easier: false),
+            Remedial = Mend(s.Remedial, i, easier: true),
         }).ToList();
     }
 
-    /// <summary>The mechanics the template's slots ask for.</summary>
-    public static IReadOnlyList<HandMechanic> Asked(CaseTemplate template) =>
-        template.Slots.Select(HandMechanics.ForSlot).OfType<HandMechanic>().Distinct().ToList();
+    /// <summary>The mechanics the case's slots ask for.</summary>
+    public static IReadOnlyList<HandMechanic> Asked(CaseTemplate template, IReadOnlyList<TopicIdea> ideas) =>
+        HandChoice.For(template, ideas).OfType<HandMechanic>().ToList();
 
     /// <summary>Models tend to write the cards in their right order, which must not show in how they are laid out.</summary>
     private static PuzzleHand Shuffle(PuzzleHand hand, HandMechanic mechanic, Random random)
     {
-        var parts = hand.Parts.ToArray();
-        for (var attempt = 0; attempt < 16; attempt++)
+        var laid = mechanic.LayOut(hand, random);
+        for (var attempt = 0; attempt < 16 && ReadsAsTheKey(laid, mechanic); attempt++)
         {
-            random.Shuffle(parts);
-            var laid = hand with { Parts = [.. parts] };
-            if (!ReadsAsTheKey(laid, mechanic))
-            {
-                return laid;
-            }
+            laid = mechanic.LayOut(hand, random);
         }
 
-        return hand with { Parts = [.. parts] };
+        return laid;
     }
 
     /// <summary>Whether putting the cards into the places in the order they are laid out would settle the hand.</summary>
     internal static bool ReadsAsTheKey(PuzzleHand hand, HandMechanic mechanic) =>
-        mechanic.Accepts(hand, HandArrangement.Of(hand.Parts.Where(p => p.Id != hand.Stray).Select(p => p.Id).Zip(mechanic.Places(hand))));
+        mechanic.CanBeWorked && mechanic.Accepts(hand, HandArrangement.Of(hand.Parts.Where(p => p.Id != hand.Stray).Select(p => p.Id).Zip(mechanic.Places(hand))));
 
     private sealed record HandEntry(string? SlotId, string? Version, JsonElement? Hand);
 

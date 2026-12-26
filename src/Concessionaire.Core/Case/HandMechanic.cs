@@ -17,6 +17,41 @@ public abstract class HandMechanic
     /// <summary>Whether a place holds one card only, so that putting a card there sends the other back.</summary>
     public virtual bool OneCardAPlace => true;
 
+    /// <summary>As <see cref="OneCardAPlace"/>, for one place of a mechanic whose places differ.</summary>
+    public virtual bool HoldsOne(string place) => OneCardAPlace;
+
+    /// <summary>Whether the clue comes from the card the player pegged; otherwise from the card last changed.</summary>
+    public virtual bool UsesPeg => false;
+
+    /// <summary>Whether there is an object to work, which settles or does not.</summary>
+    public virtual bool CanBeWorked => true;
+
+    /// <summary>Whether it is a machine that follows rules Core calculates; a case has at most two (<see cref="HandChoice"/>).</summary>
+    public virtual bool IsMachine => false;
+
+    /// <summary>The kind of idea it teaches, as told to the model that names mechanics for ideas; empty: never named, only given by the slot.</summary>
+    public virtual string Suits => string.Empty;
+
+    /// <summary>Everything with a text and a clue that the player moves.</summary>
+    public virtual IReadOnlyList<HandPart> Cards(PuzzleHand hand)
+    {
+        ArgumentNullException.ThrowIfNull(hand);
+        return hand.Parts;
+    }
+
+    /// <summary>What lies in its place from the start and cannot be moved.</summary>
+    public virtual IReadOnlyList<(string Part, string Place)> Fixed(PuzzleHand hand) => [];
+
+    /// <summary>The hand as it goes on the table. Models tend to write the cards in their right order, which must not show.</summary>
+    public virtual PuzzleHand LayOut(PuzzleHand hand, Random random)
+    {
+        ArgumentNullException.ThrowIfNull(hand);
+        ArgumentNullException.ThrowIfNull(random);
+        var parts = hand.Parts.ToArray();
+        random.Shuffle(parts);
+        return hand with { Parts = [.. parts] };
+    }
+
     public abstract int PartCount(bool easier);
 
     /// <summary>The most arrangements the key may accept. Every easier hand accepts exactly one.</summary>
@@ -45,6 +80,12 @@ public abstract class HandMechanic
     /// <summary>The task as put to a model that solves the hand without its key.</summary>
     public abstract string SolverRule { get; }
 
+    /// <summary>What the solving model must see of a hand beside its cards.</summary>
+    public virtual string SolverSetting(PuzzleHand hand) => string.Empty;
+
+    /// <summary>What the judge is told beyond the shared rule for hands.</summary>
+    public virtual string JudgeRule => string.Empty;
+
     /// <summary>The arrangement in words, by the cards' texts, for the judge.</summary>
     public abstract string Describe(PuzzleHand hand, HandArrangement arrangement);
 
@@ -57,16 +98,23 @@ public static class HandMechanics
 {
     public static readonly HandMechanic Run = new RunMechanic();
 
-    public static IReadOnlyList<HandMechanic> All { get; } = [Run];
+    public static readonly HandMechanic Trays = new TraysMechanic();
+    public static readonly HandMechanic Remove = new RemoveMechanic();
+    public static readonly HandMechanic Slats = new SlatsMechanic();
+    public static readonly HandMechanic Sheets = new SheetsMechanic();
+    public static readonly HandMechanic Own = new OwnMechanic();
+
+    public static IReadOnlyList<HandMechanic> All { get; } =
+    [
+        Run,
+        Trays,
+        Remove,
+        Slats,
+        Sheets,
+        Own,
+    ];
 
     public static HandMechanic? Find(string? id) => All.FirstOrDefault(m => m.Id == id);
-
-    /// <summary>The mechanic the case writer is asked for in a slot, or null when the slot stays on paper.</summary>
-    public static HandMechanic? ForSlot(SlotTemplate slot)
-    {
-        ArgumentNullException.ThrowIfNull(slot);
-        return slot.Type == PuzzleType.Sequence ? Run : null;
-    }
 }
 
 /// <summary>
@@ -78,6 +126,8 @@ public sealed class RunMechanic : HandMechanic
     private const int MinNeeds = 3;
 
     public override string Id => "run";
+
+    public override bool UsesPeg => true;
 
     public override string KeySchema => """
         "needs":{"type":"array","items":{"type":"object","properties":{"part":{"type":"string"},"needs":{"type":"string"}},"required":["part","needs"]}},

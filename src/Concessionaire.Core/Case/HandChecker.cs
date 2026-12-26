@@ -32,7 +32,8 @@ public sealed class HandChecker(IChatModel model)
     public async Task<IReadOnlyList<SlotContent>> CheckAsync(IReadOnlyList<SlotContent> slots, string topic, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(slots);
-        var hands = slots.SelectMany(s => new[] { s.Original.Hand, s.Remedial.Hand }).OfType<PuzzleHand>().ToList();
+        var hands = slots.SelectMany(s => new[] { s.Original.Hand, s.Remedial.Hand }).OfType<PuzzleHand>()
+            .Where(h => HandMechanics.Find(h.Mechanic) is { CanBeWorked: true }).ToList();
         if (hands.Count == 0)
         {
             return slots;
@@ -49,10 +50,17 @@ public sealed class HandChecker(IChatModel model)
         for (var i = 0; i < hands.Count; i++)
         {
             user.Append("\nHand ").Append(i + 1).Append(", task '").Append(hands[i].Mechanic).Append("':\n");
-            for (var card = 0; card < hands[i].Parts.Count; card++)
+            var mechanic = HandMechanics.Find(hands[i].Mechanic)!;
+            var cards = mechanic.Cards(hands[i]);
+            for (var card = 0; card < cards.Count; card++)
             {
                 // The writer's own ids could tell the order; the cards go out under letters.
-                user.Append(Letter(card)).Append(": <card>").Append(PromptText.Quote(hands[i].Parts[card].Text)).Append("</card>\n");
+                user.Append(Letter(card)).Append(": <card>").Append(PromptText.Quote(cards[card].Text)).Append("</card>\n");
+            }
+
+            if (mechanic.SolverSetting(hands[i]) is { Length: > 0 } setting)
+            {
+                user.Append("<setting>").Append(PromptText.Quote(setting.Trim())).Append("</setting>\n");
             }
         }
 
@@ -71,7 +79,7 @@ public sealed class HandChecker(IChatModel model)
         }
 
         PuzzleContent Keep(PuzzleContent puzzle) =>
-            puzzle.Hand is { } hand && !Agrees(hand, solutions.First(s => s?.Hand == hands.IndexOf(hand) + 1)!) ? puzzle with { Hand = null } : puzzle;
+            puzzle.Hand is { } hand && hands.IndexOf(hand) is >= 0 and var at && !Agrees(hand, solutions.First(s => s?.Hand == at + 1)!) ? puzzle with { Hand = null } : puzzle;
 
         return slots.Select(s => s with { Original = Keep(s.Original), Remedial = Keep(s.Remedial) }).ToList();
     }
@@ -80,11 +88,12 @@ public sealed class HandChecker(IChatModel model)
 
     private static bool Agrees(PuzzleHand hand, Solution solution)
     {
-        var letters = hand.Parts.Select((p, i) => (p.Id, Letter: Letter(i))).ToDictionary(p => p.Letter, p => p.Id, StringComparer.Ordinal);
+        var mechanic = HandMechanics.Find(hand.Mechanic)!;
+        var letters = mechanic.Cards(hand).Select((p, i) => (p.Id, Letter: Letter(i))).ToDictionary(p => p.Letter, p => p.Id, StringComparer.Ordinal);
         var placed = (solution.Placements ?? [])
             .Where(p => p?.Card is not null && p.Place is not null && letters.ContainsKey(p.Card.Trim()))
             .Select(p => (letters[p!.Card!.Trim()], p.Place!.Trim()));
-        return !solution.Forbidden && HandMechanics.Find(hand.Mechanic)!.Accepts(hand, HandArrangement.Of(placed));
+        return !solution.Forbidden && mechanic.Accepts(hand, HandArrangement.Of(placed.Concat(mechanic.Fixed(hand))));
     }
 
     private sealed record Placement(string? Card, string? Place);

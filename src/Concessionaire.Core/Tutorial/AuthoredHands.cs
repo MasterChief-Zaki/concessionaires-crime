@@ -48,6 +48,16 @@ public static class AuthoredHands
             faults.Add("There is no such slot.");
         }
 
+        if (faults.Count == 0)
+        {
+            faults.AddRange(HandChecks.CaseFaults(hand!, c.Slots.TakeWhile(s => s.SlotId != slotId).Select(s => s.SlotId)));
+            if (hand!.Mechanic is "remove" or "sheets"
+                && c.Slots.SelectMany(s => new[] { s.Original.Hand, s.Remedial.Hand }).Any(h => h?.Mechanic is "remove" or "sheets" && h.Mechanic != hand.Mechanic))
+            {
+                faults.Add("A case has Take One Away or The Three Sheets, never both.");
+            }
+        }
+
         if (faults.Count == 0 && HandWriter.ReadsAsTheKey(hand!, HandMechanics.Find(hand!.Mechanic)!))
         {
             faults.Add("The cards are laid out in their right order.");

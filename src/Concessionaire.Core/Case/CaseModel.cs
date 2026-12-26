@@ -19,7 +19,12 @@ public sealed record TopicIdea(
     string Explanation,
     string Rubric,
     IReadOnlyList<string> Misconceptions,
-    int Difficulty);
+    int Difficulty)
+{
+    /// <summary>The hand puzzles (<see cref="HandMechanic.Id"/>) the model found the idea fit for, best first; null when it named none.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Mechanics { get; init; }
+}
 
 /// <summary>
 /// Puzzle text. <see cref="Items"/> is empty for Document and Contradiction puzzles. For Sequence it holds the steps, shuffled;

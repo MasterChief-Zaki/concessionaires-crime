@@ -104,7 +104,7 @@ public sealed class MysteryGenerator(IChatModel model, Random random, TimeProvid
         {
             progress?.Report(GenerationStage.AnalyzingTopic);
             (ideas, field) = await new TopicAnalyzer(_model)
-                .AnalyzeAsync(request.Topic, request.Locale, template.Slots.Count, ct).ConfigureAwait(false);
+                .AnalyzeAsync(request.Topic, request.Locale, template.Slots.Count, ct, template).ConfigureAwait(false);
             reached?.Invoke(new GenerationCheckpoint(request, killer, ideas, null) { Field = field });
         }
 
@@ -130,7 +130,7 @@ public sealed class MysteryGenerator(IChatModel model, Random random, TimeProvid
         else
         {
             progress?.Report(GenerationStage.WritingPuzzles);
-            var mechanics = HandWriter.Asked(template);
+            var mechanics = HandWriter.Asked(template, ideas);
             var faulty = new List<HandWriter.Draft>();
             slots = await StructuredCall.CallAsync(
                 _model,
@@ -221,12 +221,13 @@ public sealed class MysteryGenerator(IChatModel model, Random random, TimeProvid
     {
         var builder = new StringBuilder();
         builder.Append("Topic: <topic>").Append(topic).Append("</topic>\n\nSlots, from the easiest idea to the deepest:\n");
+        var mechanics = HandChoice.For(template, ideas);
         for (var i = 0; i < template.Slots.Count; i++)
         {
             var slot = template.Slots[i];
             var idea = ideas[i];
             builder.Append("\nSlot id: ").Append(slot.Id).Append("\nPuzzle type: ").Append(slot.Type).Append('\n')
-                .Append(HandMechanics.ForSlot(slot) is { } mechanic ? $"Hand mechanic: {mechanic.Id}\n" : string.Empty)
+                .Append(mechanics[i] is { } mechanic ? $"Hand mechanic: {mechanic.Id}\n" : string.Empty)
                 .Append("<idea>\nTitle: ").Append(PromptText.Quote(idea.Title))
                 .Append("\nExplanation: ").Append(PromptText.Quote(idea.Explanation))
                 .Append("\nWhat correct understanding looks like: ").Append(PromptText.Quote(idea.Rubric))
@@ -308,7 +309,7 @@ public sealed class MysteryGenerator(IChatModel model, Random random, TimeProvid
             var type = index >= 0 ? template.Slots[index].Type : PuzzleType.Document;
             PuzzleContent Read(PuzzlePayload? p, bool easier) => ToPuzzle(p, type, random) with
             {
-                Hand = index >= 0 ? HandWriter.Read(p?.Hand, template.Slots[index], easier, random, faulty) : null,
+                Hand = index >= 0 ? HandWriter.Read(p?.Hand, template, ideas, index, easier, random, faulty) : null,
             };
             return new SlotContent(slotId, ideaId, Read(e?.Original, easier: false), Read(e?.Remedial, easier: true));
         }).ToList();
