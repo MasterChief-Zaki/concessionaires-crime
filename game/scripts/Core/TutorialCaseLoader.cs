@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Concessionaire.Core.Case;
 using Concessionaire.Core.Tutorial;
@@ -24,6 +25,24 @@ public static class TutorialCaseLoader
     /// <summary>The case <paramref name="caseId"/> of the index; throws <see cref="InvalidOperationException"/> if it lists none.</summary>
     public static OfflineCaseInfo Info(string caseId) =>
         Index.Find(caseId) ?? throw new InvalidOperationException($"There is no offline case '{caseId}'.");
+
+    public static IReadOnlyList<PuzzleTryOut> TryOuts(string? caseId)
+    {
+        if (caseId is null)
+        {
+            return [];
+        }
+
+        try
+        {
+            return PuzzleTryOut.Load(Info(caseId), Read);
+        }
+        catch (Exception exception) when (exception is FormatException or InvalidOperationException)
+        {
+            GD.PushWarning($"Skipping optional try-outs: {exception.Message}");
+            return [];
+        }
+    }
 
     /// <summary>A killer for a new run of <paramref name="info"/>, drawn at random among its suspects.</summary>
     public static string ChooseKiller(OfflineCaseInfo info) =>

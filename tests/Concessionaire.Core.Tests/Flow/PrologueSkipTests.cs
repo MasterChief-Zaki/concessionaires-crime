@@ -10,6 +10,7 @@ public class PrologueSkipTests
 
     [Theory]
     [InlineData(SkipMoment.Loading)]
+    [InlineData(SkipMoment.Film)]
     [InlineData(SkipMoment.Playing)]
     public void A_key_held_for_a_second_skips_once(SkipMoment moment)
     {
@@ -166,6 +167,124 @@ public class PrologueSkipTests
     }
 
     [Fact]
+    public void A_tap_over_the_film_is_told_once_as_the_key_comes_up()
+    {
+        Run(3, SkipMoment.Film, key: false);
+        Assert.Equal((0, 0), Film(0.2, key: true));
+
+        Assert.Equal((0, 1), Film(1, key: false));
+
+        Assert.Equal((0, 0), Film(1, key: false));
+    }
+
+    [Fact]
+    public void Every_tap_over_the_film_is_only_a_tap()
+    {
+        Run(0.1, SkipMoment.Film, key: false);
+        for (var i = 0; i < 20; i++)
+        {
+            Assert.Equal((0, 0), Film(0.08, key: true));
+            Assert.Equal((0, 1), Film(0.08, key: false));
+        }
+
+        Assert.False(_skip.Done);
+    }
+
+    [Fact]
+    public void A_hold_over_the_film_skips_and_is_no_tap()
+    {
+        Run(0.1, SkipMoment.Film, key: false);
+
+        Assert.Equal((1, 0), Film(1.1, key: true));
+        Assert.Equal((0, 0), Film(1, key: false));
+    }
+
+    [Fact]
+    public void A_hold_given_up_over_the_film_changes_nothing()
+    {
+        Run(0.1, SkipMoment.Film, key: false);
+
+        Assert.Equal((0, 0), Film(PrologueSkip.TapSeconds + 0.1, key: true));
+        Assert.Equal((0, 0), Film(1, key: false));
+        Assert.Equal(0, _skip.Paint);
+    }
+
+    [Theory]
+    [InlineData(SkipMoment.Loading)]
+    [InlineData(SkipMoment.Frozen)]
+    public void A_press_from_before_the_film_is_no_tap_on_it(SkipMoment before)
+    {
+        Run(0.2, before, key: false);
+        Run(0.1, before, key: true);
+
+        Assert.Equal((0, 0), Film(0.1, key: true));
+        Assert.Equal((0, 0), Film(1, key: false));
+
+        Film(0.1, key: true);
+        Assert.Equal((0, 1), Film(0.1, key: false));
+    }
+
+    [Fact]
+    public void A_hold_that_begins_on_the_loading_card_goes_on_over_the_film()
+    {
+        Run(0.2, SkipMoment.Loading, key: false);
+        Run(0.6, SkipMoment.Loading, key: true);
+
+        Assert.Equal((0, 0), Film(0.3, key: true));
+        Assert.Equal((1, 0), Film(0.2, key: true));
+    }
+
+    [Fact]
+    public void A_key_still_down_from_the_menu_neither_leaves_the_film_nor_skips()
+    {
+        Run(1, SkipMoment.Loading, key: true);
+
+        Assert.Equal((0, 0), Film(3, key: true));
+        Assert.Equal(0, _skip.Paint);
+        Assert.Equal((0, 0), Film(1, key: false));
+    }
+
+    [Fact]
+    public void A_press_goes_on_from_the_film_into_play_and_is_no_tap_there()
+    {
+        Run(0.1, SkipMoment.Film, key: false);
+        Film(0.2, key: true);
+        Run(0.1, SkipMoment.Playing, key: true);
+        Run(Frame, SkipMoment.Playing, key: false);
+        Assert.False(_skip.Tapped);
+
+        Run(0.1, SkipMoment.Film, key: false);
+        Film(0.6, key: true);
+        Assert.Equal(1, Run(0.5, SkipMoment.Playing, key: true));
+    }
+
+    [Fact]
+    public void The_line_shows_through_the_film_and_still_has_its_time_in_play()
+    {
+        Run(30, SkipMoment.Film, key: false);
+        Assert.Equal(SkipLight.Lit, _skip.Light);
+
+        Run(PrologueSkip.ShowSeconds - 0.5, SkipMoment.Playing, key: false);
+        Assert.Equal(SkipLight.Lit, _skip.Light);
+        Run(1, SkipMoment.Playing, key: false);
+        Assert.Equal(SkipLight.Hidden, _skip.Light);
+    }
+
+    [Fact]
+    public void Leaving_the_window_with_the_key_down_is_neither_a_tap_nor_a_hold()
+    {
+        Run(0.1, SkipMoment.Film, key: false);
+        Film(0.2, key: true);
+
+        _skip.Forget();
+
+        Assert.Equal((0, 0), Film(3, key: true));
+        Assert.Equal((0, 0), Film(1, key: false));
+        Film(0.1, key: true);
+        Assert.Equal((0, 1), Film(0.1, key: false));
+    }
+
+    [Fact]
     public void A_new_run_begins_again()
     {
         Run(60, SkipMoment.Playing, key: false);
@@ -199,5 +318,18 @@ public class PrologueSkipTests
         }
 
         return taken;
+    }
+
+    /// <summary>Plays <paramref name="seconds"/> of the film and returns how often the skip was taken and a tap was told.</summary>
+    private (int Taken, int Tapped) Film(double seconds, bool key)
+    {
+        var (taken, tapped) = (0, 0);
+        for (var t = 0.0; t < seconds; t += Frame)
+        {
+            taken += _skip.Tick(Frame, SkipMoment.Film, key) ? 1 : 0;
+            tapped += _skip.Tapped ? 1 : 0;
+        }
+
+        return (taken, tapped);
     }
 }

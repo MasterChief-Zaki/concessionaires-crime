@@ -750,7 +750,7 @@ public partial class InvestigationScene : Node3D
     private void AttachPanels()
     {
         Desk = new PuzzleDesk(Session!);
-        _puzzle.Attach(Session!, Desk);
+        _puzzle.Attach(Session!, Desk, TutorialCaseLoader.TryOuts(_offlineCaseId));
         _talk.Attach(Session!, NameOf);
         _board.Attach(Session!, NameOf, ResumedFrom?.PrologueOverheard
             ?? SaveService.Lines(CaseGenerationService.Instance.PrologueBeats, SettingsService.Instance.CurrentLocale.Code));

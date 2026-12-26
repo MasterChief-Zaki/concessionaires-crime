@@ -996,6 +996,7 @@ class Room:
         self.decals: list[dict] = []
         self.swings: list[dict] = []
         self.counters: dict[str, int] = {}
+        self.root: dict[str, int] = {}  # further exported properties of the room's VillaRoom script
         self.overrides: dict[str, dict[str, dict]] = {}  # prop slot: {node in its model: {property: value}}
 
     # ---------------------------------------------------------------- authoring
@@ -1157,6 +1158,7 @@ class Room:
             ext.append('[ext_resource type="Material" path="res://art/rooms/materials/M_Brass.tres" id="brass"]')
             ext.append('[ext_resource type="Material" path="res://art/rooms/materials/M_Velvet.tres" id="velvet"]')
         root = [f'[node name="{self.node_name}" type="Node3D"]', 'script = ExtResource("room")']
+        root += [f"{k} = {v}" for k, v in self.root.items()]
         if self.book_rows:
             root.append("BookRowStarts = PackedVector3Array(" + ", ".join(
                 f"{v:.4f}" for r in self.book_rows for v in g(r[0])) + ")")
