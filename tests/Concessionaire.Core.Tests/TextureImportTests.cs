@@ -39,6 +39,13 @@ public sealed partial class TextureImportTests
         "art/exterior/textures/grounds_leaves_nor.jpg",
     };
 
+    /// <summary>The grain of the skin, finer than a pixel in most views: smaller copies of it would average it away.</summary>
+    private static readonly HashSet<string> WithoutMipmaps = new(StringComparer.Ordinal)
+    {
+        "art/characters/common/skin_detail_alb.png",
+        "art/characters/common/skin_detail_nor.png",
+    };
+
     private static string Game { get; } = Path.Combine(RepoPaths.Root, "game");
 
     [Fact]
@@ -143,7 +150,7 @@ public sealed partial class TextureImportTests
             return "is not compressed for the graphics card (compress/mode=2)";
         }
 
-        if (Setting(settings, "mipmaps/generate") != "true")
+        if (Setting(settings, "mipmaps/generate") != "true" && !WithoutMipmaps.Contains(path))
         {
             return "has no mipmaps (mipmaps/generate=true)";
         }
