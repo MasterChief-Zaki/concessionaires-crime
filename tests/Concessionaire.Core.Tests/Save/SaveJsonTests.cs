@@ -45,7 +45,7 @@ public sealed class SaveJsonTests
         var envelope = JsonNode.Parse(SaveJson.Serialize(SaveSamples.TutorialGame()))!.AsObject();
 
         Assert.Equal(SaveJson.Format, envelope["format"]!.GetValue<string>());
-        Assert.Equal(3, envelope["version"]!.GetValue<int>());
+        Assert.Equal(4, envelope["version"]!.GetValue<int>());
         Assert.Equal("game-development", envelope["payload"]!["offlineCaseId"]!.GetValue<string>());
         Assert.Equal("samir", envelope["payload"]!["killerId"]!.GetValue<string>());
         Assert.Equal(64, envelope["sha256"]!.GetValue<string>().Length);
@@ -191,6 +191,44 @@ public sealed class SaveJsonTests
         payload["killerId"] = killerId;
 
         Assert.Equal(SaveLoadStatus.Corrupt, SaveJson.Deserialize(Envelope(payload, SaveJson.CurrentVersion)).Status);
+    }
+
+    [Fact]
+    public void Version_three_keeps_its_pins_and_starts_without_strings()
+    {
+        var original = SaveSamples.TutorialGame();
+        var payload = JsonNode.Parse(SaveJson.Serialize(original))!["payload"]!.DeepClone().AsObject();
+        payload.Remove("extraPins");
+        payload.Remove("links");
+        var game = SaveJson.Deserialize(Envelope(payload, 3)).Game!;
+        Assert.Equal(original.Pins, game.Pins);
+        Assert.Empty(game.ExtraPins);
+        Assert.Empty(game.Links);
+    }
+
+    [Theory]
+    [InlineData("null")]
+    [InlineData("\"torn\"")]
+    [InlineData("[null, 7, {}, {\"evidenceId\": null, \"x\": 0, \"y\": 0}, {\"from\": \"a\"}, {\"from\": \"a\", \"to\": null, \"contradiction\": true}]")]
+    public void A_damaged_board_never_costs_the_save(string block)
+    {
+        var original = SaveSamples.TutorialGame();
+        var payload = JsonNode.Parse(SaveJson.Serialize(original))!["payload"]!.DeepClone().AsObject();
+        foreach (var name in new[] { "pins", "extraPins", "links" })
+        {
+            payload[name] = JsonNode.Parse(block);
+        }
+
+        var load = SaveJson.Deserialize(Envelope(payload, SaveJson.CurrentVersion));
+        Assert.Equal(SaveLoadStatus.Ok, load.Status);
+        Assert.Equal(original.Progress.EvidenceFound, load.Game!.Progress.EvidenceFound);
+        Assert.Empty(load.Game.Pins);
+        Assert.Empty(load.Game.ExtraPins);
+        Assert.Empty(load.Game.Links);
+
+        payload = payload.DeepClone().AsObject();
+        payload.Remove("links");
+        Assert.Equal(SaveLoadStatus.Ok, SaveJson.Deserialize(Envelope(payload, SaveJson.CurrentVersion)).Status);
     }
 
     private static string Envelope(JsonObject payload, int version)

@@ -17,7 +17,7 @@ public sealed class SaveValidatorTests
     }
 
     [Fact]
-    public void Validator_flags_unknown_slot_foreign_evidence_hint_over_3_and_pin_for_unfound_evidence()
+    public void Validator_flags_unknown_slot_foreign_evidence_and_hint_over_3_but_lets_a_stray_pin_go()
     {
         var tutorial = SaveSamples.Tutorial;
         var save = SaveSamples.TutorialGame();
@@ -37,8 +37,7 @@ public sealed class SaveValidatorTests
         Assert.Contains(problems, p => p.Contains("slot99", StringComparison.Ordinal));
         Assert.Contains(problems, p => p.Contains("gamal-1", StringComparison.Ordinal));
         Assert.Contains(problems, p => p.Contains("slot2", StringComparison.Ordinal) && p.Contains("hint", StringComparison.OrdinalIgnoreCase));
-        Assert.Contains(problems, p => p.Contains("samir-6", StringComparison.Ordinal) && p.Contains("pin", StringComparison.OrdinalIgnoreCase));
-        Assert.Equal(4, problems.Count);
+        Assert.Equal(3, problems.Count);
     }
 
     [Fact]
