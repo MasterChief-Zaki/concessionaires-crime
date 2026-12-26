@@ -2,7 +2,24 @@
 
 [sub_resource type="AudioEffectHardLimiter" id="AudioEffectHardLimiter_master"]
 resource_name = "SafetyLimiter"
-ceiling_db = -1.0
+pre_gain_db = 8.0
+ceiling_db = -1.5
+
+[sub_resource type="AudioEffectReverb" id="AudioEffectReverb_room"]
+resource_name = "RoomReverb"
+predelay_msec = 22.0
+predelay_feedback = 0.0
+room_size = 0.4
+damping = 0.62
+spread = 0.9
+hipass = 0.12
+wet = 0.07
+
+[sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_floor"]
+resource_name = "ThroughTheFloor"
+cutoff_hz = 20500.0
+resonance = 0.4
+db = 1
 
 [resource]
 bus/0/effect/0/effect = SubResource("AudioEffectHardLimiter_master")
@@ -37,3 +54,19 @@ bus/5/mute = false
 bus/5/bypass_fx = false
 bus/5/volume_db = 0.0
 bus/5/send = &"Master"
+bus/6/name = &"Room"
+bus/6/solo = false
+bus/6/mute = false
+bus/6/bypass_fx = false
+bus/6/volume_db = 0.0
+bus/6/send = &"SFX"
+bus/6/effect/0/effect = SubResource("AudioEffectReverb_room")
+bus/6/effect/0/enabled = true
+bus/7/name = &"Party"
+bus/7/solo = false
+bus/7/mute = false
+bus/7/bypass_fx = false
+bus/7/volume_db = 0.0
+bus/7/send = &"Music"
+bus/7/effect/0/effect = SubResource("AudioEffectLowPassFilter_floor")
+bus/7/effect/0/enabled = true

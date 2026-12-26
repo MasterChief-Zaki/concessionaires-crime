@@ -18,8 +18,11 @@
 [ext_resource type="PackedScene" path="res://art/props/wall_telephone/wall_telephone.tscn" id="24_wall_telephone"]
 [ext_resource type="PackedScene" path="res://art/props/wallcase_antiquities/wallcase_antiquities.tscn" id="25_wallcase_antiquities"]
 [ext_resource type="PackedScene" path="res://art/props/waste_basket/waste_basket.tscn" id="26_waste_basket"]
+[ext_resource type="PackedScene" path="res://levels/villa/story/office_aftermath.tscn" id="27_office_aftermath"]
 
 [node name="StoryEvidence" type="Node3D"]
+
+[node name="OfficeAftermath" parent="." instance=ExtResource("27_office_aftermath")]
 
 [node name="CoupeCabinet" parent="." instance=ExtResource("3_coupe_cabinet")]
 position = Vector3(-7.0200, 5.4000, -13.4000)

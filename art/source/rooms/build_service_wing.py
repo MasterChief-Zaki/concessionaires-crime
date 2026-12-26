@@ -859,7 +859,6 @@ def stair() -> None:
     R.decal("decal_grime.png", (x0 + 0.001, 5.6, 1.9), (1, 0, 0), (2.0, 0.7), alpha=0.7)
     R.decal("decal_grime.png", (x1 - 0.001, 5.9, 4.9), (-1, 0, 0), (2.2, 0.7), alpha=0.7)
     R.marker("Rain", "RainEmitter_stair", (20.5, y0 + 0.1, 7.3), (0, 1, 0))
-    R.tone("Tone_stair", "2", (20.55, 5.7, 4.5), -14.0)
     for name, p, f, meta in (("NpcSpot_stair_foot", (20.6, 5.2, 0), (0, -1, 0), {}), ("NpcSpot_stair_table", (21.3, 5.5, 0.46), (-1, -0.3, 0), {"seated": True}),
                              ("NpcSpot_stair_top", (19.6, 6.0, UP), (0, 1, 0), {}), ("Entry_stair_from_corridor", (19.6, 4.0, 0), (1, 0, 0), {}),
                              ("Entry_stair_from_upper", (19.6, 7.2, UP), (1, 0, 0), {})):

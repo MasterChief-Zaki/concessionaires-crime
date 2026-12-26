@@ -57,6 +57,26 @@ public class PrologueDirectorTests
     }
 
     [Fact]
+    public void ALineWithAVoiceLastsAsLongAsItsClipAndTheOthersKeepTheirTime()
+    {
+        var director = Create();
+        director.Voices = new Clips(("b1", 3.5));
+        var spoken = new List<OverheardLine>();
+        director.LineSpoken += spoken.Add;
+        director.PlayerEnteredZone("Z1");
+
+        RunTo(director, 3.25);
+        Assert.Empty(_heard);
+        RunTo(director, 9);
+
+        // b1 0 to 3.5 by its clip, the usual second between lines, then c1 for the content's own 2 s.
+        var g1 = spoken.Where(l => l.GroupId == "g1").ToList();
+        Assert.Equal((0, 3.5), (g1[0].StartedAt, g1[0].EndsAt));
+        Assert.Equal((4.5, 6.5), (g1[1].StartedAt, g1[1].EndsAt));
+        Assert.Contains(_heard, h => h.Beat.LineId == "b1");
+    }
+
+    [Fact]
     public void Line_spoken_is_raised_for_unfocused_groups()
     {
         var director = Create();

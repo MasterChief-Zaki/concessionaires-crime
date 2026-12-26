@@ -11,6 +11,7 @@
     "static:S2": "npc.static_s2.name",
     "static:S3": "npc.static_s3.name",
     "scripted:elegant_lady": "npc.elegant_lady.name",
+    "scripted:nadia": "npc.nadia.name",
     "filler:g1_guest": "npc.filler.name",
     "filler:g2_guest": "npc.filler.name",
     "filler:g3_friend": "npc.filler.name",
@@ -42,7 +43,7 @@
       "startOffset": 2.0,
       "seats": {
         "agent:B": "NpcSeat_t2_a",
-        "static:S2": "NpcSeat_t2_b",
+        "static:S2": "NpcSeat_t2_d",
         "filler:g2_guest": "NpcSeat_t2_c"
       },
       "beats": [
