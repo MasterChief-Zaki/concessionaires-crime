@@ -131,6 +131,7 @@ Warnings are treated as errors.
 - The party music, `game/audio/prologue/party_oud.mp3`, is the team's own work and is covered by the project licence.
 - The discovery music, `game/audio/prologue/discovery_dread.mp3`, is the team's own work and is covered by the project licence.
 - The investigation music, `game/audio/investigation/suspense_underscore.mp3`, is the team's own work and is covered by the project licence.
+- The debrief music, `game/audio/investigation/closing.ogg`, is the team's own, AI-generated with [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5).
 
 ## Licence
 
