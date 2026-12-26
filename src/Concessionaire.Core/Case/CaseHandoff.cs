@@ -1,6 +1,6 @@
 namespace Concessionaire.Core.Case;
 
-/// <summary>Where the prologue goes once the house is sealed.</summary>
+/// <summary>Where the run goes once its topic is chosen.</summary>
 public enum HandoffStep
 {
     /// <summary>The case is ready: on to the investigation.</summary>
@@ -13,11 +13,14 @@ public enum HandoffStep
     Fail,
 }
 
-/// <summary>The end of the prologue's decision about the background case, and how its progress reads on the waiting card.</summary>
+/// <summary>The decision about the case being written, and how its progress reads on the waiting card.</summary>
 public static class CaseHandoff
 {
-    /// <summary>Steps the waiting card counts: analysing the topic, writing puzzles, writing testimony, validating.</summary>
-    public const int StageSteps = 4;
+    /// <summary>Steps the waiting card counts: reading up on the topic, the puzzles, the testimony. The rest takes no time.</summary>
+    public const int StageSteps = 3;
+
+    /// <summary>From here on the waiting card says the case is slower than usual. A case takes one to three minutes.</summary>
+    public const double SlowAfterSeconds = 180;
 
     /// <summary>
     /// Ready goes on, Running waits, anything else fails: a failed or cancelled job, a job that
@@ -45,8 +48,10 @@ public static class CaseHandoff
     {
         GenerationStage.WritingPuzzles => 1,
         GenerationStage.WritingTestimony => 2,
-        GenerationStage.Validating => 3,
-        GenerationStage.Done => StageSteps,
+        GenerationStage.Validating or GenerationStage.Done => StageSteps,
         _ => 0,
     };
+
+    /// <summary>What the waiting card says about the wait itself, after <paramref name="seconds"/> of it.</summary>
+    public static string WaitKey(double seconds) => seconds < SlowAfterSeconds ? "ui.case.wait_note" : "ui.case.wait_slow";
 }

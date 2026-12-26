@@ -1,0 +1,405 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://art/rooms/archive/archive.glb" id="model"]
+
+[ext_resource type="Script" path="res://levels/villa/scripts/VillaRoom.cs" id="room"]
+
+[ext_resource type="PackedScene" path="res://art/props/banker_lamp/banker_lamp.glb" id="prop_banker_lamp"]
+
+[ext_resource type="PackedScene" path="res://art/props/book_stack/book_stack.glb" id="prop_book_stack"]
+
+[ext_resource type="PackedScene" path="res://art/props/desk_chair/desk_chair.glb" id="prop_desk_chair"]
+
+[ext_resource type="PackedScene" path="res://art/props/book_row_a/book_row_a.glb" id="prop_book_row_a"]
+
+[node name="Archive" type="Node3D"]
+script = ExtResource("room")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Archive_IndoorGlass" parent="Model"]
+layers = 16385
+
+[node name="Archive_Shell" parent="Model"]
+layers = 17409
+
+[node name="Archive_Trim" parent="Model"]
+layers = 16385
+
+[node name="BalanceBed" parent="Model"]
+layers = 16385
+
+[node name="CarbonBed" parent="Model"]
+layers = 16385
+
+[node name="ClauseRod_1" parent="Model"]
+layers = 16385
+
+[node name="ClauseRod_2" parent="Model"]
+layers = 16385
+
+[node name="ClauseRod_3" parent="Model"]
+layers = 16385
+
+[node name="CopyCounter" parent="Model"]
+layers = 16385
+
+[node name="OpalDrop" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Copy0_1" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Copy0_2" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Copy0_3" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Copy0_4" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Copy0_5" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Copy1_1" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Copy1_2" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Copy1_3" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Copy1_4" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Copy1_5" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Desk0_1" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Desk0_2" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Desk0_3" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Desk1_1" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Desk1_2" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Desk1_3" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Knee" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Seal_1" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Seal_2" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Seal_3" parent="Model"]
+layers = 16385
+
+[node name="PlanDrawer_Seal_4" parent="Model"]
+layers = 16385
+
+[node name="ReckoningDesk" parent="Model"]
+layers = 16385
+
+[node name="Registry" parent="Model"]
+layers = 16385
+
+[node name="ReturnPress" parent="Model"]
+layers = 16385
+
+[node name="SealCarriage" parent="Model"]
+layers = 16385
+
+[node name="SealHalf_Left" parent="Model"]
+layers = 16385
+
+[node name="SealHalf_Right" parent="Model"]
+layers = 16385
+
+[node name="SealPlaten" parent="Model"]
+layers = 16385
+
+[node name="SealScrew" parent="Model"]
+layers = 16385
+
+[node name="Slide_Credit" parent="Model"]
+layers = 16385
+
+[node name="Slide_Debit" parent="Model"]
+layers = 16385
+
+[node name="Slide_Duplicate" parent="Model"]
+layers = 16385
+
+[node name="Slide_Original" parent="Model"]
+layers = 16385
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Carbon_rake" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -17.1400, 6.6120, -12.4300)
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 0.780
+light_size = 0.070
+light_volumetric_fog_energy = 0.15
+light_specular = 0.14
+light_bake_mode = 1
+shadow_enabled = false
+light_cull_mask = 16384
+omni_range = 2.350
+omni_attenuation = 1.20
+
+[node name="Ledger_rake" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -15.0200, 6.4970, -15.5720)
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 0.780
+light_size = 0.070
+light_volumetric_fog_energy = 0.15
+light_specular = 0.14
+light_bake_mode = 1
+shadow_enabled = false
+light_cull_mask = 16384
+omni_range = 2.350
+omni_attenuation = 1.20
+
+[node name="Opal" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -15.6400, 7.8920, -12.9400)
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 1.800
+light_size = 0.140
+light_volumetric_fog_energy = 0.60
+light_specular = 0.90
+light_bake_mode = 1
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+shadow_blur = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_shadow = 18.0
+distance_fade_length = 6.0
+light_cull_mask = 16384
+omni_range = 6.000
+omni_attenuation = 0.72
+
+[node name="Parquet_bounce" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -15.6400, 5.8900, -12.9400)
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 0.460
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.04
+light_bake_mode = 1
+shadow_enabled = false
+light_cull_mask = 16384
+omni_range = 4.100
+omni_attenuation = 0.65
+
+[node name="Upper_bounce" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -15.6400, 8.6800, -12.9400)
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 0.660
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+shadow_enabled = false
+light_cull_mask = 16384
+omni_range = 4.200
+omni_attenuation = 0.67
+
+[node name="PropSlots" type="Node3D" parent="."]
+
+[node name="PropSlot_banker_lamp_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.4439, 0.0000, 0.8961, 0.0000, 1.0000, -0.0000, -0.8961, 0.0000, -0.4439, -17.2240, 6.3340, -12.4300)
+gizmo_extents = 0.15
+metadata/kit_prop = "banker_lamp"
+
+[node name="Prop" parent="PropSlots/PropSlot_banker_lamp_01" instance=ExtResource("prop_banker_lamp")]
+
+[node name="banker_lamp" parent="PropSlots/PropSlot_banker_lamp_01/Prop"]
+layers = 16385
+
+[node name="Glow" parent="PropSlots/PropSlot_banker_lamp_01/Prop"]
+layers = 16385
+
+[node name="PropSlot_banker_lamp_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.8727, -0.0000, -0.4882, 0.0000, 1.0000, -0.0000, 0.4882, 0.0000, 0.8727, -15.0200, 6.2190, -15.6560)
+gizmo_extents = 0.15
+metadata/kit_prop = "banker_lamp"
+
+[node name="Prop" parent="PropSlots/PropSlot_banker_lamp_02" instance=ExtResource("prop_banker_lamp")]
+
+[node name="banker_lamp" parent="PropSlots/PropSlot_banker_lamp_02/Prop"]
+layers = 16385
+
+[node name="Glow" parent="PropSlots/PropSlot_banker_lamp_02/Prop"]
+layers = 16385
+
+[node name="PropSlot_book_stack_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.9856, -0.0000, -0.1692, 0.0000, 1.0000, -0.0000, 0.1692, 0.0000, 0.9856, -16.3060, 6.2190, -15.6430)
+gizmo_extents = 0.15
+metadata/kit_prop = "book_stack"
+
+[node name="Prop" parent="PropSlots/PropSlot_book_stack_01" instance=ExtResource("prop_book_stack")]
+
+[node name="book_stack" parent="PropSlots/PropSlot_book_stack_01/Prop"]
+layers = 16385
+
+[node name="PropSlot_desk_chair_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.9394, 0.0000, 0.3429, 0.0000, 1.0000, -0.0000, -0.3429, 0.0000, -0.9394, -16.4040, 5.4040, -14.6600)
+gizmo_extents = 0.15
+metadata/kit_prop = "desk_chair"
+
+[node name="Prop" parent="PropSlots/PropSlot_desk_chair_01" instance=ExtResource("prop_desk_chair")]
+
+[node name="desk_chair" parent="PropSlots/PropSlot_desk_chair_01/Prop"]
+layers = 16385
+
+[node name="Hide" parent="PropSlots/PropSlot_desk_chair_01/Prop"]
+layers = 16385
+
+[node name="PropSlot_book_row_a_001" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, -0.0000, -0.9400, 0.0000, 0.9400, -0.0000, 0.9400, 0.0000, 0.0000, -14.3130, 7.1790, -14.9130)
+gizmo_extents = 0.15
+metadata/kit_prop = "book_row_a"
+
+[node name="Prop" parent="PropSlots/PropSlot_book_row_a_001" instance=ExtResource("prop_book_row_a")]
+
+[node name="book_row_a" parent="PropSlots/PropSlot_book_row_a_001/Prop"]
+layers = 16385
+
+[node name="PropSlot_book_row_a_002" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, -0.0000, -0.9400, 0.0000, 0.9400, -0.0000, 0.9400, 0.0000, 0.0000, -14.3130, 7.9400, -13.8830)
+gizmo_extents = 0.15
+metadata/kit_prop = "book_row_a"
+
+[node name="Prop" parent="PropSlots/PropSlot_book_row_a_002" instance=ExtResource("prop_book_row_a")]
+
+[node name="book_row_a" parent="PropSlots/PropSlot_book_row_a_002/Prop"]
+layers = 16385
+
+[node name="PropSlot_book_row_a_003" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, -0.0000, -0.9400, 0.0000, 0.9400, -0.0000, 0.9400, 0.0000, 0.0000, -14.3130, 7.5630, -12.8530)
+gizmo_extents = 0.15
+metadata/kit_prop = "book_row_a"
+
+[node name="Prop" parent="PropSlots/PropSlot_book_row_a_003" instance=ExtResource("prop_book_row_a")]
+
+[node name="book_row_a" parent="PropSlots/PropSlot_book_row_a_003/Prop"]
+layers = 16385
+
+[node name="PuzzleSpots" type="Node3D" parent="."]
+
+[node name="PuzzleSpot_archive_carbon" type="Marker3D" parent="PuzzleSpots"]
+transform = Transform3D(0.0000, -0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, 0.0000, 0.0000, -16.9900, 6.3540, -13.0000)
+gizmo_extents = 0.3
+metadata/stand_x = -16.07
+metadata/stand_y = 5.4
+metadata/stand_z = -13.0
+metadata/floor = "upper"
+metadata/slides = "Slide_Original Slide_Duplicate"
+metadata/left_min_z = -0.088
+metadata/left_max_z = 0
+metadata/right_min_z = 0
+metadata/right_max_z = 0.088
+metadata/left_target_z = -0.044
+metadata/right_target_z = 0.044
+metadata/step_m = 0.044
+
+[node name="Placeholders" type="Node3D" parent="."]
+
+[node name="Placeholder_archive_carbon" type="Marker3D" parent="Placeholders"]
+transform = Transform3D(0.0000, -0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, 0.0000, 0.0000, -16.9900, 6.3540, -13.0000)
+gizmo_extents = 0.3
+metadata/needs = "blank practice stock"
+
+[node name="PuzzleSpot_archive_balance" type="Marker3D" parent="PuzzleSpots"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, -15.6500, 6.2390, -15.4500)
+gizmo_extents = 0.3
+metadata/stand_x = -15.65
+metadata/stand_y = 5.4
+metadata/stand_z = -14.53
+metadata/floor = "upper"
+metadata/slides = "Slide_Debit Slide_Credit"
+metadata/left_min_z = -0.088
+metadata/left_max_z = 0
+metadata/right_min_z = 0
+metadata/right_max_z = 0.088
+metadata/left_target_z = -0.044
+metadata/right_target_z = 0.044
+metadata/step_m = 0.044
+
+[node name="Placeholder_archive_balance" type="Marker3D" parent="Placeholders"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, -15.6500, 6.2390, -15.4500)
+gizmo_extents = 0.3
+metadata/needs = "blank practice stock"
+
+[node name="PuzzleSpot_archive_clauses" type="Marker3D" parent="PuzzleSpots"]
+transform = Transform3D(0.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -1.0000, 0.0000, 0.0000, -14.3600, 6.7900, -13.8830)
+gizmo_extents = 0.3
+metadata/stand_x = -15.13
+metadata/stand_y = 5.4
+metadata/stand_z = -13.883
+metadata/floor = "upper"
+metadata/rods = "ClauseRod_1 ClauseRod_2 ClauseRod_3"
+metadata/min_z = -0.224
+metadata/max_z = 0
+metadata/target_z = -0.224
+
+[node name="Placeholder_archive_clauses" type="Marker3D" parent="Placeholders"]
+transform = Transform3D(0.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -1.0000, 0.0000, 0.0000, -14.3600, 6.7900, -13.8830)
+gizmo_extents = 0.3
+metadata/needs = "blank practice stock"
+
+[node name="PuzzleSpot_archive_seal" type="Marker3D" parent="PuzzleSpots"]
+transform = Transform3D(0.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -1.0000, 0.0000, 0.0000, -14.4210, 6.3670, -11.3400)
+gizmo_extents = 0.3
+metadata/stand_x = -15.23
+metadata/stand_y = 5.4
+metadata/stand_z = -11.34
+metadata/floor = "upper"
+metadata/halves = "SealHalf_Left SealHalf_Right"
+metadata/left_min_z = -0.068
+metadata/left_max_z = 0
+metadata/right_min_z = 0
+metadata/right_max_z = 0.068
+metadata/left_target_z = -0.034
+metadata/right_target_z = 0.034
+metadata/step_m = 0.034
+metadata/carriage_z = -0.278
+metadata/stroke_y = -0.041
+metadata/screw_degrees = 656
+
+[node name="Placeholder_archive_seal" type="Marker3D" parent="Placeholders"]
+transform = Transform3D(0.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -1.0000, 0.0000, 0.0000, -14.4210, 6.3670, -11.3400)
+gizmo_extents = 0.3
+metadata/needs = "blank practice stock"
+
+[editable path="PropSlots/PropSlot_banker_lamp_01/Prop"]
+
+[editable path="PropSlots/PropSlot_banker_lamp_02/Prop"]
+
+[editable path="PropSlots/PropSlot_book_stack_01/Prop"]
+
+[editable path="PropSlots/PropSlot_desk_chair_01/Prop"]
+
+[editable path="PropSlots/PropSlot_book_row_a_001/Prop"]
+
+[editable path="PropSlots/PropSlot_book_row_a_002/Prop"]
+
+[editable path="PropSlots/PropSlot_book_row_a_003/Prop"]
+
+[editable path="Model"]

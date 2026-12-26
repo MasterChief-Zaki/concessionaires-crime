@@ -40,6 +40,25 @@ public class VoiceManifestTests
     }
 
     [Fact]
+    public void A_clip_for_every_language_gives_way_to_a_languages_own()
+    {
+        var arabic = new VoiceLine("prologue.door.beat1", "door_guest", "ar_EG", "والقطع يا باشا؟");
+        var french = arabic with { Locale = "fr", Text = "Et les pièces ?" };
+        var manifest = new VoiceManifest();
+        manifest.Put(ClipFor(arabic, Ryan));
+        Assert.Null(manifest.Heard(arabic.LineId, "fr"));
+
+        manifest.Put(ClipFor(arabic, Ryan) with { EveryLocale = true });
+        Assert.Equal("ar_EG", manifest.Heard(arabic.LineId, "fr")?.Locale);
+        Assert.Null(manifest.Heard("prologue.door.beat2", "fr"));
+
+        manifest = VoiceManifest.Parse(manifest.Serialize());
+        manifest.Put(ClipFor(french, Ryan));
+        Assert.Equal("fr", manifest.Heard(arabic.LineId, "fr")?.Locale);
+        Assert.Equal("ar_EG", manifest.Heard(arabic.LineId, "ru")?.Locale);
+    }
+
+    [Fact]
     public void Missing_clip_is_stale()
     {
         var line = new VoiceLine("a.gamal.t1", "gamal", "fr", "Bonsoir.");

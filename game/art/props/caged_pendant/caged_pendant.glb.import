@@ -42,6 +42,16 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"M_Brass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/props/materials/M_Brass.tres",
+"use_external/path": "res://art/props/materials/M_Brass.tres"
+},
+"M_Iron": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/props/materials/M_Iron.tres",
+"use_external/path": "res://art/props/materials/M_Iron.tres"
+},
 "M_MilkGlass": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/props/caged_pendant/caged_pendant_milk_glass_glow.tres",
@@ -50,5 +60,5 @@ _subresources={
 }
 }
 gltf/naming_version=2
-gltf/embedded_image_handling=1
+gltf/embedded_image_handling=0
 gltf/texture_map_mode=1

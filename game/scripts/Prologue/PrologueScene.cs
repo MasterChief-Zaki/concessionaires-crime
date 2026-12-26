@@ -2,14 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Concessionaire.Core.Agents;
 using Concessionaire.Core.Dialogue;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Prologue.Session;
+using Concessionaire.Core.Save;
 using Concessionaire.Core.Settings;
 using Concessionaire.Game.Audio;
 using Concessionaire.Game.Characters;
 using Concessionaire.Game.Core;
+using Concessionaire.Game.Investigation;
 using Concessionaire.Game.Player;
 using Concessionaire.Game.Ui;
 using Concessionaire.Llm;
@@ -35,9 +38,12 @@ namespace Concessionaire.Game.Prologue;
 /// <item>Shows subtitles, the progress card and the stair line; opens
 /// <c>PrologueStairGate</c> when everything is heard; reaching <c>PrologueExit</c> at the head
 /// of the stair fades to the <see cref="DiscoveryScene"/>, at the office door.</item>
+/// <item>Nadia's own lines and the earring at the foot of the stair (<see cref="NadiaEvening"/>): the player may pick
+/// it up with the interact key while there is time, and nothing depends on it.</item>
+/// <item>Opens with the <see cref="OpeningFilm"/>. While it runs the evening's clock stands still and she cannot walk; as
+/// it ends, however it ends, she can. Nothing in it needs the case.</item>
 /// <item>Every beat she hears in full goes into the run's prologue memory on the <c>Cases</c>
-/// autoload. If the case being written in the background fails, the error card stops the
-/// prologue and offers the way back to the menu.</item>
+/// autoload.</item>
 /// </list>
 /// </summary>
 public partial class PrologueScene : Node3D
@@ -62,9 +68,21 @@ public partial class PrologueScene : Node3D
     /// <summary>The hall's marker in the open arch to the library.</summary>
     public const string LibraryArchMarker = "Door_hall_library";
 
+    /// <summary>The hall's marker in the open door from the gallery to the upper landing.</summary>
+    public const string LandingDoorMarker = "Door_gallery_landing";
+
     private const float DefaultZoneRadius = 2.4f;
-    private const float LibraryArchWidth = 1.8f;
-    private const float LibraryStopHeight = 2.4f;
+    private const float OpeningWidth = 1.8f;
+    private const float StopHeight = 2.4f;
+
+    /// <summary>How long past its own length the film may hold the scene before it is stopped, in seconds.</summary>
+    private const double FilmGrace = 5;
+
+    /// <summary>Yassin, who sits facing the foot of the stair and saw her take the earring.</summary>
+    private const string WitnessId = "static:S2";
+
+    /// <summary>How long he looks after her, in seconds.</summary>
+    private const double WitnessLooks = 3.5;
 
     private readonly ManualClock _clock = new();
     private readonly Dictionary<string, (Vector3 Centre, float Radius)> _zones = new(StringComparer.Ordinal);
@@ -72,9 +90,17 @@ public partial class PrologueScene : Node3D
     private CanvasLayer _hud = null!;
     private ProgressCard _progress = null!;
     private SubtitleLayer _subtitles = null!;
+    private InteractPrompt _prompt = null!;
+    private HallEarring? _earring;
+
+    /// <summary>The earring, while she looks at it from within reach and may still take it.</summary>
+    private HallEarring? _reached;
     private Control _hudRoot = null!;
+    private RainAmbience _rain = null!;
+    private HallMurmur _murmur = null!;
+    private double _filmFor;
     private bool _finished;
-    private bool _failed;
+    private bool _left;
     private bool _changePending;
     private bool _sessionStopped;
     private bool _rtl;
@@ -90,6 +116,18 @@ public partial class PrologueScene : Node3D
     /// <summary>The acting: who has a face, and who is speaking.</summary>
     public SpeechActing Acting { get; private set; } = null!;
 
+    /// <summary>Nadia's own lines, and the earring.</summary>
+    public NadiaEvening Evening { get; private set; } = null!;
+
+    /// <summary>The earring while it lies at the foot of the stair, else null.</summary>
+    public HallEarring? Earring => _earring is { } earring && IsInstanceValid(earring) && Evening.EarringOnFloor ? earring : null;
+
+    /// <summary>What the prompt offers now, a <c>ui.interact.*</c> key, or null.</summary>
+    public string? Prompt => _prompt.Verb;
+
+    /// <summary>The opening film: running at first, then null once it and its last words have gone.</summary>
+    public OpeningFilm? Film { get; private set; }
+
     /// <summary>The pause card, while it is up.</summary>
     public PauseCard? Pause { get; private set; }
 
@@ -99,7 +137,7 @@ public partial class PrologueScene : Node3D
     public double Now => _clock.Now;
 
     /// <summary>Whether Esc may pause: she is walking the hall, with no card over it and no fade under way.</summary>
-    private bool CanPause => !_finished && !_failed && Pause is null && Player.InputEnabled && !SceneFader.Instance.IsBusy;
+    private bool CanPause => !_finished && !_left && Pause is null && Player.InputEnabled && !SceneFader.Instance.IsBusy;
 
     public override void _EnterTree() => Current = this;
 
@@ -132,7 +170,10 @@ public partial class PrologueScene : Node3D
             GD.PushError("The level has no PrologueStairGate; the stair is not blocked.");
         }
 
-        var (model, description) = AgentModels.Create(LlmRole.Agents);
+        // The Tutorial plays offline from its first scene: its guests never ask for the network model.
+        var (model, description) = CaseGenerationService.Instance.Mode == SaveMode.Tutorial
+            ? (new ScriptedChatModel(), "scripted remarks (Tutorial)")
+            : AgentModels.Create(LlmRole.Agents);
         GD.Print($"[agents] model: {description}");
         Session = new PrologueSession(
             content,
@@ -147,22 +188,26 @@ public partial class PrologueScene : Node3D
             Locale = SettingsService.Instance.CurrentLocale.Code,
         };
 
-        BuildLibraryStop();
+        StopOpening(this, LibraryArchMarker);
+        StopOpening(this, LandingDoorMarker);
         SpawnPlayer();
         SpawnNpcs(content);
         BindZones();
         BindExit();
         BuildHud(content);
-        AddChild(new RainAmbience(RainAmbience.FindWindows(this)));
-        AddChild(new HallMurmur(
+        BuildEvening(text);
+        _rain = new RainAmbience(RainAmbience.FindWindows(this));
+        AddChild(_rain);
+        _murmur = new HallMurmur(
             Director.Content.Groups.Where(g => _zones.ContainsKey(g.ZoneId)).Select(g => new HallMurmur.Table(g.Id, _zones[g.ZoneId].Centre, _zones[g.ZoneId].Radius)),
             () => Player.GlobalPosition,
             () => Director.FocusedGroupId,
             id => !Director.HasUnheard(id),
-            () => _subtitles.SpeechPresence));
+            () => _subtitles.SpeechPresence);
+        AddChild(_murmur);
         if (AudioMix.Instance is { } mix)
         {
-            mix.SpeechPresence = () => _subtitles.SpeechPresence;
+            mix.SpeechPresence = () => Math.Max(_subtitles.SpeechPresence, Film?.SpeechPresence ?? 0);
         }
 
         Director.BeatHeard += e =>
@@ -173,6 +218,7 @@ public partial class PrologueScene : Node3D
         };
         Director.AllComplete += OnAllComplete;
         SettingsService.Instance.Changed += OnSettingsChanged;
+        OpenWithFilm();
     }
 
     public override void _Process(double delta)
@@ -182,9 +228,15 @@ public partial class PrologueScene : Node3D
             ChangeToDiscovery();
         }
 
-        // Behind the error card the prologue is over: no more conversation, and no more model calls.
-        if (_failed)
+        // Skipped, the prologue is over: no more conversation, and no more model calls.
+        if (_left)
         {
+            return;
+        }
+
+        if (Film is { Running: true } film)
+        {
+            WatchFilm(film, delta);
             return;
         }
 
@@ -192,20 +244,143 @@ public partial class PrologueScene : Node3D
         Session.UpdatePlayerPosition(Player.GlobalPosition.X, Player.GlobalPosition.Z);
         Session.Update(delta);
         Player.Listening = Director.FocusedGroupId is not null;
-        if (!_finished && CaseWaitCard.HasFailed)
+        if (!_finished)
         {
-            ShowCaseFailure();
+            UpdateEvening();
         }
     }
 
-    /// <summary>Esc (or the pad's Start) while she has the walk puts the pause card up.</summary>
+    public override void _PhysicsProcess(double delta)
+    {
+        _reached = !_finished && !_left && Player.InputEnabled && Evening.CanPickUpEarring ? Interactable.Probe(Player.Camera, Player) as HallEarring : null;
+        _prompt.Show(_reached?.VerbKey);
+    }
+
+    /// <summary>The interact key picks up the earring she looks at; Esc (or the pad's Start) while she has the walk puts the pause card up.</summary>
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (@event.IsActionPressed("interact") && Player.InputEnabled && _reached is { } reached && IsInstanceValid(reached))
+        {
+            GetViewport().SetInputAsHandled();
+            reached.Activate();
+            return;
+        }
+
         if (PauseCard.IsRequest(@event) && CanPause)
         {
             GetViewport().SetInputAsHandled();
             OpenPause();
         }
+    }
+
+    /// <summary>Puts the opening film before the evening. If it cannot be made, the evening simply begins.</summary>
+    private void OpenWithFilm()
+    {
+        Player.InputEnabled = false;
+        _hudRoot.Modulate = Colors.Transparent;
+        try
+        {
+            var film = new OpeningFilm(Player, _rain, _murmur);
+            film.Ended += OnFilmEnded;
+            film.TreeExited += () => Film = null;
+            Film = film;
+            AddChild(film);
+        }
+        catch (Exception exception)
+        {
+            GD.PushError($"[prologue] no opening film: {exception}");
+            OnFilmEnded();
+        }
+    }
+
+    /// <summary>Holds the evening while the film runs, and never lets it run past its time.</summary>
+    private void WatchFilm(OpeningFilm film, double delta)
+    {
+        // Counted as the film counts, so a slow machine is not taken for a film that is stuck.
+        _filmFor += SceneFader.Instance.IsBusy ? 0 : Math.Min(delta, OpeningFilm.LongestStep);
+        if (_filmFor > film.Cut.Length + FilmGrace)
+        {
+            GD.PushError($"[prologue] the opening film has not ended after {_filmFor:0.0} s; it is stopped.");
+            film.Stop();
+        }
+    }
+
+    /// <summary>The evening begins: her view, the walk, and the order card fading in.</summary>
+    private void OnFilmEnded()
+    {
+        Player.Camera.MakeCurrent();
+        Player.InputEnabled = true;
+        CreateTween().TweenProperty(_hudRoot, "modulate:a", 1f, 0.6);
+    }
+
+    /// <summary>Her own lines, the earring on the floor, and what becomes of it.</summary>
+    private void BuildEvening(ILineText text)
+    {
+        var asides = new NadiaAsides(_clock, text, _subtitles) { Locale = Session.Locale };
+        asides.BrokeOff += _subtitles.BreakOff;
+        Session.PlayerEars = asides;
+        Evening = new NadiaEvening(Director, asides);
+
+        _earring = new HallEarring { Position = HallEarring.Spot };
+        AddChild(_earring);
+        _earring.Activated += _ => Evening.PickUpEarring();
+        Evening.EarringGone += OnEarringGone;
+    }
+
+    private void UpdateEvening()
+    {
+        Evening.Update(Player.InputEnabled && !SceneFader.Instance.IsBusy && Film?.ShowsTitle is not true);
+        if (!Evening.IsTooLate || Earring is not { } earring)
+        {
+            return;
+        }
+
+        earring.Fade();
+        if (!earring.IsSeenBy(Player.Camera))
+        {
+            Evening.LoseSight();
+        }
+    }
+
+    /// <summary>It is in her apron. If the player put it there, it is seen to go, and Yassin sees it too.</summary>
+    private void OnEarringGone(bool byPlayer)
+    {
+        if (!byPlayer)
+        {
+            _earring?.QueueFree();
+            return;
+        }
+
+        _earring?.Take(Player.Camera);
+        ShowTag("ui.inspect.name.earring");
+        if (Acting.Actor(WitnessId) is { } witness)
+        {
+            witness.LookAt(Player.Camera);
+            GetTree().CreateTimer(WitnessLooks, processAlways: false).Timeout += () =>
+            {
+                if (IsInstanceValid(witness))
+                {
+                    witness.LookAt(null);
+                }
+            };
+        }
+    }
+
+    /// <summary>What she has picked up, on a brush tag for two seconds: above the middle of the view, where no caption reaches.</summary>
+    private void ShowTag(string key)
+    {
+        var holder = new CenterContainer { Name = "PickedUp", MouseFilter = Control.MouseFilterEnum.Ignore, LayoutDirection = Direction(_rtl), Modulate = new Color(1, 1, 1, 0) };
+        _hudRoot.AddChild(holder);
+        holder.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
+        holder.OffsetTop = holder.OffsetBottom = -104;
+        holder.GrowHorizontal = Control.GrowDirection.Both;
+        holder.GrowVertical = Control.GrowDirection.Begin;
+        holder.AddChild(new BrushTag(key, "Tag", 1.2f));
+        var tween = holder.CreateTween();
+        tween.TweenProperty(holder, "modulate:a", 1f, 0.25);
+        tween.TweenInterval(2.0);
+        tween.TweenProperty(holder, "modulate:a", 0f, 0.5);
+        tween.TweenCallback(Callable.From(holder.QueueFree));
     }
 
     /// <summary>Puts the pause card up: the scene stops, she stands still and the mouse is free, until Resume.</summary>
@@ -216,6 +391,8 @@ public partial class PrologueScene : Node3D
             return;
         }
 
+        // The film's last words may be up still; stopped with the scene, they would stay over the card.
+        Film?.QueueFree();
         var walking = Player.InputEnabled;
         Player.InputEnabled = false;
         Pause = new PauseCard();
@@ -233,9 +410,7 @@ public partial class PrologueScene : Node3D
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(heard);
-        var speaker = heard.Beat.SpeakerId;
-        var name = content.SpeakerNames.TryGetValue(speaker, out var key) ? key : speaker;
-        CaseGenerationService.Instance.Memory.Record(new OverheardBeat(heard.GroupId, speaker, name, heard.Beat.LineId));
+        CaseGenerationService.Instance.Memory.Record(OverheardBeat.Of(content, heard.GroupId, heard.Beat));
     }
 
     /// <summary>Where a group's hearing zone is, and how far it reaches.</summary>
@@ -313,26 +488,28 @@ public partial class PrologueScene : Node3D
     }
 
     /// <summary>
-    /// An invisible stop across the open library arch. The prologue loads only the hall, so there is no floor beyond it.
-    /// It is built here, not in the hall, because the investigation loads the library too and lets the player through.
+    /// An invisible stop across one of the hall's open doorways, for a scene that does not load the room behind it: there is
+    /// no floor beyond. It is built by the scene, not in the hall, because the investigation loads those rooms too and
+    /// lets the player through.
     /// </summary>
-    private void BuildLibraryStop()
+    internal static void StopOpening(Node3D scene, string marker)
     {
-        if (FindIn<Node3D>(LibraryArchMarker) is not { } arch)
+        if (scene.FindChild(marker, recursive: true, owned: false) is not Node3D opening)
         {
-            GD.PushError($"The level has no {LibraryArchMarker}; the library arch is not blocked.");
+            GD.PushError($"The level has no {marker}; that doorway is not blocked.");
             return;
         }
 
-        // The marker stands on the floor at the middle of the arch, facing through it; the stop laps the jambs.
-        var stop = new StaticBody3D { Name = "LibraryArchStop" };
+        // The marker stands on the floor at the middle of the opening, facing through it; the stop laps the jambs.
+        var width = opening.HasMeta("width") ? opening.GetMeta("width").AsSingle() : OpeningWidth;
+        var stop = new StaticBody3D { Name = $"Stop_{marker}" };
         stop.AddChild(new CollisionShape3D
         {
-            Shape = new BoxShape3D { Size = new Vector3(LibraryArchWidth + 0.1f, LibraryStopHeight, 0.12f) },
-            Position = new Vector3(0, LibraryStopHeight / 2, 0),
+            Shape = new BoxShape3D { Size = new Vector3(width + 0.1f, StopHeight, 0.12f) },
+            Position = new Vector3(0, StopHeight / 2, 0),
         });
-        AddChild(stop);
-        stop.GlobalTransform = arch.GlobalTransform;
+        scene.AddChild(stop);
+        stop.GlobalTransform = opening.GlobalTransform;
     }
 
     private void SpawnPlayer()
@@ -350,7 +527,19 @@ public partial class PrologueScene : Node3D
         var forward = -start.GlobalBasis.Z;
         Player.GlobalPosition = start.GlobalPosition + new Vector3(0, 0.05f, 0);
         Player.Rotation = new Vector3(0, Mathf.Atan2(-forward.X, -forward.Z), 0);
+        ServeFlutes();
     }
+
+    /// <summary>
+    /// Four full flutes for the reception, on the left of the tray: clear of her hand, and of the middle of the view, where
+    /// the player looks for the earring. Never two: that is the order upstairs, and the trays must be told apart.
+    /// </summary>
+    private void ServeFlutes() => new Glassware().Serve(
+        Player.Tray,
+        ("Flute_1", new Vector2(0.13f, 0.035f)),
+        ("Flute_2", new Vector2(0.07f, 0.115f)),
+        ("Flute_3", new Vector2(0.058f, 0.03f)),
+        ("Flute_4", new Vector2(0.105f, -0.055f)));
 
     private void SpawnNpcs(PrologueContent content)
     {
@@ -534,7 +723,8 @@ public partial class PrologueScene : Node3D
 
         _subtitles = new SubtitleLayer(() => _clock.Now, Audibility, content.SpeakerNames);
         root.AddChild(_subtitles);
-        Session.PlayerEars = _subtitles;
+        _prompt = new InteractPrompt { HasAimDot = false, HangsAbove = true };
+        root.AddChild(_prompt);
 
         _progress = new ProgressCard();
         root.AddChild(_progress);
@@ -552,7 +742,8 @@ public partial class PrologueScene : Node3D
     private void OnSettingsChanged(GameSettings settings)
     {
         var locale = SettingsService.Instance.CurrentLocale;
-        Session.Locale = locale.Code;
+        Session.Locale = Evening.Asides.Locale = locale.Code;
+        Earring?.Still(settings.ReducedMotion);
         if (locale.IsRightToLeft == _rtl)
         {
             return;
@@ -576,6 +767,11 @@ public partial class PrologueScene : Node3D
         if (groupId is null)
         {
             return Director.FocusedGroupId is null ? 0.7f : 0f;
+        }
+
+        if (groupId == NadiaAsides.GroupId)
+        {
+            return 1f;
         }
 
         if (Director.FocusedGroupId != groupId)
@@ -608,7 +804,7 @@ public partial class PrologueScene : Node3D
 
     private void Finish()
     {
-        if (_finished || _failed)
+        if (_finished || _left)
         {
             return;
         }
@@ -616,7 +812,9 @@ public partial class PrologueScene : Node3D
         _finished = true;
         Player.InputEnabled = false;
         _subtitles.Visible = false;
+        _prompt.Visible = false;
         _progress.Visible = false;
+        DiscoveryScene.StillToSay = Evening.LeaveHall();
         Finished?.Invoke();
         _changePending = true;
         ChangeToDiscovery();
@@ -644,17 +842,6 @@ public partial class PrologueScene : Node3D
 
         _sessionStopped = true;
         Session.Dispose();
-    }
-
-    /// <summary>The case being written failed: the prologue stops on the error card.</summary>
-    private void ShowCaseFailure()
-    {
-        _failed = true;
-        StopSession();
-        Player.InputEnabled = false;
-        _subtitles.Visible = false;
-        _progress.Visible = false;
-        _hud.AddChild(new CaseWaitCard());
     }
 
     /// <summary>Used when a level lacks the gate: the stair is then never blocked.</summary>

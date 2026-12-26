@@ -6,7 +6,8 @@
   },
   "speakers": {
     "scripted:metwally": "npc.metwally.name",
-    "scripted:mystery_guest": "npc.mystery_guest.name"
+    "scripted:mystery_guest": "npc.mystery_guest.name",
+    "scripted:nadia": "npc.nadia.name"
   },
   "groups": [
     {

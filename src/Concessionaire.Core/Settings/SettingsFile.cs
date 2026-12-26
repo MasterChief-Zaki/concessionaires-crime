@@ -40,7 +40,7 @@ public static class SettingsFile
             ("ambience_volume", Number(settings.AmbienceVolume)),
             ("voice_volume", Number(settings.VoiceVolume)),
             ("sfx_volume", Number(settings.SfxVolume)));
-        AppendSection(sb, VideoSection, ("window_mode", Quote(ToToken(settings.WindowMode))));
+        AppendSection(sb, VideoSection, ("window_mode", Quote(ToToken(settings.WindowMode))), ("window_view", Quote(settings.WindowView == WindowView.Simple ? "simple" : "full")));
         AppendSection(sb, InputSection, ("mouse_sensitivity", Number(settings.MouseSensitivity)));
         AppendSection(sb, AccessibilitySection, ("reduced_motion", settings.ReducedMotion ? "true" : "false"));
         return sb.ToString();
@@ -88,6 +88,11 @@ public static class SettingsFile
         if (values.TryGetValue((VideoSection, "window_mode"), out var mode) && TryWindowMode(Unquote(mode), out var m))
         {
             settings = settings.WithWindowMode(m);
+        }
+
+        if (values.TryGetValue((VideoSection, "window_view"), out var view) && Enum.TryParse<WindowView>(Unquote(view), ignoreCase: true, out var w))
+        {
+            settings = settings.WithWindowView(w);
         }
 
         if (values.TryGetValue((InputSection, "mouse_sensitivity"), out var sens) && TryNumber(sens, out var s))

@@ -70,9 +70,13 @@ def shell() -> None:
     sh = Mesh("Hall_Shell")
     trim = Mesh("Hall_Trim")
     for k, w in walls.items():
-        build_wall(sh, w, 0.0, H, ops[k], "M_Damask", "M_MarbleDark")
         ground = [o for o in ops[k] if o.zb < 1.0]
         upper = [o for o in ops[k] if o.zb >= GZ]
+        if k == "s":  # the games-room door stands right over the vestibule's: a storey at a time, or each fills the other
+            build_wall(sh, w, 0.0, GZ, ground, "M_Damask", "M_MarbleDark")
+            build_wall(sh, w, GZ, H, upper, "M_Damask", "M_MarbleDark")
+        else:
+            build_wall(sh, w, 0.0, H, ops[k], "M_Damask", "M_MarbleDark")
         for o in ops[k]:
             architrave(trim, w, o, 0.13, 0.06, "M_Gilt" if o.zb >= GZ or k == "n" else "M_MarbleDark")
             if 0.5 < o.zb < GZ:
@@ -187,12 +191,14 @@ def collide_wall(w: K.Wall, ops: list[Opening], closed_keys: str) -> None:
 
 
 OPEN_DOORS = {"hall_library", "hall_service", "gallery_landing"}
+# Hinged doors a scene can open: the wall's collision leaves their openings to the shut door's own stop.
+SWING_DOORS = {"hall_salon", "gallery_east_corridor", "gallery_south_landing"}
 
 
 def is_open(w: K.Wall, o: Opening) -> bool:
     c = w.at(o.s, 0)
     for d in L.DOORS:
-        if d.key in OPEN_DOORS and abs(d.at[0] - c.x) < 0.6 and abs(d.at[1] - c.y) < 0.6 and \
+        if d.key in OPEN_DOORS | SWING_DOORS and abs(d.at[0] - c.x) < 0.6 and abs(d.at[1] - c.y) < 0.6 and \
                 (o.zb >= GZ) == (d.level == 1):
             return True
     return False
@@ -621,26 +627,61 @@ def doors() -> None:
                       Vector((x + side * 0.8, Y1 + 0.25, 0)), Vector((-side, 0, 0)), 0.8, 2.6, 0.0, "M_WoodWarm",
                       glazed=True)
         R.solid((x - 0.8, Y1, 0), (x + 0.8, Y1 + 0.3, 3.4))
-    # Salon and dining: closed double doors (dark beyond the keyholes).
+    # Salon (hinged) and dining: closed double doors (dark beyond the keyholes).
     for y in (5.4, 12.6):
         for side in (-1, 1):
             K.door_leaf(f"DoorLeaf_hall_{'salon' if y < 9 else 'dining'}_{'L' if side < 0 else 'R'}",
                       Vector((X1 + 0.2, y + side * 0.9, 0)), Vector((0, -side, 0)), 0.9, 2.75, 0.0, "M_WoodWarm")
-        R.solid((X1, y - 0.9, 0), (X1 + 0.25, y + 0.9, 3.7))
-        dark.face([(X1 + 0.26, y - 1.0, 0), (X1 + 0.26, y + 1.0, 0), (X1 + 0.26, y + 1.0, 3.7),
-                   (X1 + 0.26, y - 1.0, 3.7)], "M_Void", facing=(-1, 0, 0))
+    R.solid((X1, 12.6 - 0.9, 0), (X1 + 0.25, 12.6 + 0.9, 3.7))
+    dark.face([(X1 + 0.26, 12.6 - 1.0, 0), (X1 + 0.26, 12.6 + 1.0, 0), (X1 + 0.26, 12.6 + 1.0, 3.7),
+               (X1 + 0.26, 12.6 - 1.0, 3.7)], "M_Void", facing=(-1, 0, 0))
+    K.void_plane("Void_hall_salon", (X1 + 0.26, 5.4), 1.0, 0.0, 3.7)
+    # A lattice in the arched head, before the darkness, on a rail over the leaves: it shows whether they are open or shut.
+    head = Mesh("Hall_SalonLattice")
+    arc = [(5.4 + 0.9 * math.cos(math.pi * k / 24), 2.75 + 0.9 * math.sin(math.pi * k / 24)) for k in range(25)]
+    head.face([(X1 + 0.22, y, z) for y, z in arc], "M_Mashrabiya", facing=(-1, 0, 0))
+    head.box((X1 + 0.19, 4.5, 2.76), (X1 + 0.25, 6.3, 2.82), "M_WoodWarm")
+    head.finish()
+    R.swing_door("hall_salon", [(f"DoorLeaf_hall_salon_{'L' if side < 0 else 'R'}", (X1 + 0.2, 5.4 + side * 0.9, 0.0),
+                                 (0, -side, 0), 0.9, 2.75, 90 * side) for side in (-1, 1)],
+                 ((X1, 5.4 - 0.9, 0), (X1 + 0.25, 5.4 + 0.9, 3.7)),
+                 ((X1 + 0.28, 5.4 - 0.9, 0), (X1 + 0.45, 5.4 + 0.9, 3.7)), "Void_hall_salon")
     # Smoking room: closed single door.
     K.door_leaf("DoorLeaf_hall_smoking", Vector((X0 - 0.2, 12.6 - 0.65, 0)), Vector((0, 1, 0)), 1.3, 2.9, 0.0, "M_Wood")
     R.solid((X0 - 0.25, 12.6 - 0.65, 0), (X0, 12.6 + 0.65, 3.0))
-    # Upper doors to the future east corridor and sitting landing.
-    K.door_leaf("DoorLeaf_gallery_east", Vector((X1 + 0.2, 9.0 - 0.6, GZ)), Vector((0, 1, 0)), 1.2, 2.7, 0.0, "M_Wood")
-    R.solid((X1, 9.0 - 0.6, GZ), (X1 + 0.25, 9.0 + 0.6, GZ + 2.75))
-    K.door_leaf("DoorLeaf_gallery_south", Vector((-0.7, Y0 - 0.2, GZ)), Vector((1, 0, 0)), 1.4, 2.7, 0.0, "M_Wood")
-    R.solid((-0.7, Y0 - 0.25, GZ), (0.7, Y0, GZ + 2.75))
+    # Upper doors: a hinged pair to the east corridor, with the threshold between the walls, and
+    # another to the games room over the vestibule.
+    for side in (-1, 1):
+        K.door_leaf(f"DoorLeaf_gallery_east_{'L' if side < 0 else 'R'}", Vector((X1 + 0.2, 9.0 + side * 0.6, GZ)),
+                    Vector((0, -side, 0)), 0.6, 2.7, 0.0, "M_WoodWarmDull")
+    K.void_plane("Void_gallery_east_corridor", (X1 + 0.26, 9.0), 0.7, GZ, GZ + 2.8)
+    R.swing_door("gallery_east_corridor", [(f"DoorLeaf_gallery_east_{'L' if side < 0 else 'R'}",
+                                            (X1 + 0.2, 9.0 + side * 0.6, GZ), (0, -side, 0), 0.6, 2.7, 90 * side)
+                                           for side in (-1, 1)],
+                 ((X1, 9.0 - 0.6, GZ), (X1 + 0.25, 9.0 + 0.6, GZ + 2.75)),
+                 ((X1 + 0.28, 9.0 - 0.6, GZ - 0.05), (X1 + 0.45, 9.0 + 0.6, GZ + 2.75)), "Void_gallery_east_corridor")
+    sill = Mesh("Hall_Thresholds")
+    sill.face([(X1, 8.4, GZ), (X1 + 0.5, 8.4, GZ), (X1 + 0.5, 9.6, GZ), (X1, 9.6, GZ)], "M_MarbleWhite", facing=Z)
+    sill.face([(-0.7, Y0 - 0.25, GZ), (0.7, Y0 - 0.25, GZ), (0.7, Y0, GZ), (-0.7, Y0, GZ)], "M_MarbleWhite", facing=Z)
+    sill.finish()
+    R.solid((X1, 8.4, GZ - 0.35), (X1 + 0.5, 9.6, GZ))
+    R.solid((-0.7, Y0 - 0.25, GZ - 0.35), (0.7, Y0, GZ))
+    for side in (-1, 1):
+        K.door_leaf(f"DoorLeaf_gallery_south_{'L' if side < 0 else 'R'}", Vector((side * 0.7, Y0 - 0.2, GZ)),
+                    Vector((-side, 0, 0)), 0.7, 2.7, 0.0, "M_Wood")
+    behind = Mesh("Void_gallery_south_landing")
+    behind.face([(-0.8, Y0 - 0.26, GZ), (0.8, Y0 - 0.26, GZ), (0.8, Y0 - 0.26, GZ + 2.8), (-0.8, Y0 - 0.26, GZ + 2.8)],
+                "M_Void", facing=(0, 1, 0))
+    behind.finish()
+    R.swing_door("gallery_south_landing", [(f"DoorLeaf_gallery_south_{'L' if side < 0 else 'R'}",
+                                            (side * 0.7, Y0 - 0.2, GZ), (-side, 0, 0), 0.7, 2.7, 90 * side)
+                                           for side in (-1, 1)],
+                 ((-0.7, Y0 - 0.25, GZ), (0.7, Y0, GZ + 2.75)),
+                 ((-0.7, Y0 - 0.45, GZ - 0.05), (0.7, Y0 - 0.28, GZ + 2.7)), "Void_gallery_south_landing")
     dark.finish()
     # Service swing door: baize-covered, standing open into the lobby.
     K.door_leaf("DoorLeaf_hall_service", Vector((X1 + 0.5, 15.6 - 0.7, 0)), Vector((0, 1, 0)), 1.4, 2.6,
-              -math.radians(88), "M_Baize", porthole=True)
+              -math.radians(88), "M_BaizeDoor", porthole=True)
 
 
 # ====================================================================== service lobby
@@ -649,7 +690,7 @@ def service_lobby() -> None:
     lx0, ly0, lx1, ly1 = rect
     h = 3.2
     walls = room_walls(rect)
-    ops = {"w": [Opening(ly1 - 15.6, 0.7, 0.0, 2.6, 0.25)], "e": [Opening(15.6 - ly0, 0.5, 0.0, 2.4, 0.25)],
+    ops = {"w": [Opening(ly1 - 15.6, 0.7, 0.0, 2.6, 0.25)], "e": [Opening(15.6 - ly0, 0.55, 0.0, 2.4, 0.25)],
            "n": [], "s": []}
     m = Mesh("Lobby_Shell")
     for k, w in walls.items():
@@ -661,9 +702,8 @@ def service_lobby() -> None:
             wall_box(m, w, s0, s1, 1.3, 1.34, 0.0, 0.03, "M_Wood")
         for o in ops[k]:
             architrave(m, w, o, 0.09, 0.03, "M_Wood")
-        p, q = w.at(0, 0, 0), w.at(w.length, 0, -0.25)
         if k != "w":
-            R.solid((min(p.x, q.x), min(p.y, q.y), 0), (max(p.x, q.x), max(p.y, q.y), h))
+            K.wall_collision(R, w, h, [(o.s - o.a, o.s + o.a, o.zs) for o in ops[k]])
     for y0_, y1_ in ((ly0, 15.6 - 0.7), (15.6 + 0.7, ly1)):
         R.solid((lx0 - 0.25, y0_, 0), (lx0, y1_, h))
     R.solid((lx0 - 0.25, 15.6 - 0.7, 2.6), (lx0, 15.6 + 0.7, h))
@@ -671,7 +711,9 @@ def service_lobby() -> None:
     m.face([(lx0, ly0, 0), (lx1, ly0, 0), (lx1, ly1, 0), (lx0, ly1, 0)], "M_Terrazzo", facing=Z)
     m.face([(X1, 14.9, 0), (lx0, 14.9, 0), (lx0, 16.3, 0), (X1, 16.3, 0)], "M_MarbleWhite", facing=Z)
     m.face([(lx0, ly0, h), (lx1, ly0, h), (lx1, ly1, h), (lx0, ly1, h)], "M_PlasterWorn", facing=-Z)
+    m.face([(lx1, 15.05, 0), (lx1 + 0.5, 15.05, 0), (lx1 + 0.5, 16.15, 0), (lx1, 16.15, 0)], "M_MarbleWhite", facing=Z)
     R.solid((lx0 - 0.5, ly0, -0.3), (lx1, ly1, 0))
+    R.solid((lx1, 15.05, -0.3), (lx1 + 0.5, 16.15, 0))
     # Dresser on the north wall, zinc-topped servery shelf on the south wall.
     m.box((7.25, ly1 - 0.45, 0), (8.85, ly1, 0.9), "M_Wood")
     m.box((7.22, ly1 - 0.48, 0.9), (8.88, ly1, 0.94), "M_Zinc")
@@ -679,23 +721,24 @@ def service_lobby() -> None:
     for z in (1.35, 1.8):
         m.box((7.3, ly1 - 0.3, z), (8.8, ly1, z + 0.03), "M_Wood")
     R.solid((7.25, ly1 - 0.48, 0), (8.85, ly1, 2.3))
-    m.box((lx1 - 0.4, ly0 + 0.15, 0.95), (lx1, ly0 + 1.05, 0.99), "M_Zinc")
-    m.box((lx1 - 0.38, ly0 + 0.2, 0.0), (lx1 - 0.05, ly0 + 1.0, 0.95), "M_Wood")
-    R.solid((lx1 - 0.4, ly0 + 0.15, 0), (lx1, ly0 + 1.05, 1.0))
+    # The shelf stops short of the servery door.
+    m.box((lx1 - 0.4, ly0 + 0.02, 0.95), (lx1, ly0 + 0.52, 0.99), "M_Zinc")
+    m.box((lx1 - 0.38, ly0 + 0.05, 0.0), (lx1 - 0.05, ly0 + 0.49, 0.95), "M_Wood")
+    R.solid((lx1 - 0.4, ly0 + 0.02, 0), (lx1, ly0 + 0.52, 1.0))
     # Bare bulb on a cord.
     m.cylinder((8.3, 15.5, h), (8.3, 15.5, 2.55), 0.006, "M_Iron", segs=5)
     m.lathe([(0.0, 2.55), (0.03, 2.53), (0.045, 2.47), (0.03, 2.42), (0.0, 2.41)], (8.3, 15.5, 0), "M_Bulb", segs=10)
     m.finish()
-    K.door_leaf("DoorLeaf_lobby_servery", Vector((lx1 + 0.12, 15.6 - 0.5, 0)), Vector((0, 1, 0)), 1.0, 2.4, 0.0,
-              "M_Baize", porthole=True)
-    R.solid((lx1, 15.1, 0), (lx1 + 0.25, 16.1, 2.5))
-    dark = Mesh("Lobby_Void")
-    dark.face([(lx1 + 0.24, 15.0, 0), (lx1 + 0.24, 16.2, 0), (lx1 + 0.24, 16.2, 2.6), (lx1 + 0.24, 15.0, 2.6)], "M_Void",
-              facing=(-1, 0, 0))
-    dark.finish()
+    # The servery door hangs on its north jamb, so the open leaf stands clear of the walk through the servery.
+    K.door_leaf("DoorLeaf_lobby_servery", Vector((lx1 + 0.12, 16.15, 0)), Vector((0, -1, 0)), 1.1, 2.4, 0.0,
+              "M_BaizeDoor", porthole=True)
+    K.void_plane("Void_lobby_servery", (lx1 + 0.24, 15.6), 0.65, 0.0, 2.6)
+    R.swing_door("lobby_servery", [("DoorLeaf_lobby_servery", (lx1 + 0.12, 16.15, 0.0), (0, -1, 0), 1.1, 2.4, 90)],
+                 ((lx1, 15.05, 0), (lx1 + 0.25, 16.15, 2.4)), ((lx1 + 0.26, 15.05, 0), (lx1 + 0.45, 16.15, 2.4)),
+                 "Void_lobby_servery")
     R.light("Lobby_Bulb", (8.3, 15.5, 2.3), energy=3.5, rng=6.5, color=(1.0, 0.78, 0.5), shadow=True,
-            attenuation=1.4)
-    R.slot("serving_trolley", (8.9, 14.85, 0.0), fwd=(-1, 0, 0))
+            attenuation=1.4, specular=0.1)
+    R.slot("serving_trolley", (8.35, ly0 + 0.27, 0.0), fwd=(0, -1, 0))
 
 
 # ====================================================================== furniture
@@ -760,18 +803,21 @@ def dressing() -> None:
     # Pendants: the great lantern pendant, one over each table, one at the landing, one per vault.
     rods = Mesh("Detail_PendantRods")
 
-    def pendant(x, y, top, hook, scale, name, energy=0.0, rng=0.0, shadow=False, fog=0.25):
+    def pendant(x, y, top, hook, scale, name, energy=0.0, rng=0.0, shadow=False, fog=0.25, specular=0.9):
         """A caged milk-glass pendant; energy 0 leaves it as a fixture lit by its neighbours."""
         rods.cylinder((x, y, top), (x, y, hook), 0.012, "M_Iron", segs=6)
         R.slot("caged_pendant", (x, y, hook), lamp=True, scale=scale)
         if energy > 0:
             R.light(name, (x, y, hook - 0.75 * scale), energy=energy, rng=rng, shadow=shadow, color=WARM_WHITE,
-                    size=0.25 if shadow else 0.15, fog=fog)
+                    size=0.25 if shadow else 0.15, fog=fog, specular=specular)
 
     # Light budget: the lamps light the room. The great lantern, every wall sconce and every other
     # aisle pendant wash the cream walls warm white, so corners, gallery and ceiling stay readable;
     # the table pools and the cold street light through the great window are accents on top. A few
     # lamps that shape the room cast soft shadows. Unlit fixtures still glow.
+    # The two lamps outside the service door hardly show in polished things: Nadia comes in under them with a silver
+    # tray before her eyes, and they burnt white in it. The sconce, which casts no shadow, did so through the wall.
+    by_door = COLS_Y[-1]
     cx, cy = (LANTERN[0] + LANTERN[2]) / 2, (LANTERN[1] + LANTERN[3]) / 2
     pendant(cx, cy, LANTERN_TOP - 0.2, 6.7, 1.7, "Pendant_Lantern", 5.5, 16.0, True, fog=0.3)
     for key, ((tx, ty), _) in L.PROLOGUE_TABLES.items():
@@ -784,14 +830,14 @@ def dressing() -> None:
         for i, (a, b) in enumerate(zip([Y0] + COLS_Y, COLS_Y + [Y1])):
             x = side * (ARC_OUT + X1) / 2
             pendant(x, (a + b) / 2, CROWN, CROWN - 0.05, 0.75, f"Pendant_aisle_{'w' if side < 0 else 'e'}_{a:.0f}",
-                    2.6 if i % 2 == 0 else 0.0, 7.0, fog=0.1)
+                    2.6 if i % 2 == 0 else 0.0, 7.0, fog=0.1, specular=0.05 if side > 0 and a == by_door else 0.9)
     for a, b in ((-ARC_IN, -1.2), (-1.2, 1.2), (1.2, ARC_IN)):
         centre = a < 0 < b
         pendant((a + b) / 2, (Y0 + NAR_Y) / 2, CROWN, CROWN - 0.05, 0.75, f"Pendant_narthex_{(a + b) / 2:.0f}",
                 3.0 if centre else 0.0, 8.0, fog=0.1)
     rods.finish()
 
-    def sconce(pos, normal, name, energy=0.0, shadow=False):
+    def sconce(pos, normal, name, energy=0.0, shadow=False, specular=0.5):
         p = Vector(pos)
         nrm = Vector(normal)
         R.slot("milk_glass_sconce", p, fwd=-nrm, lamp=True)
@@ -801,12 +847,13 @@ def dressing() -> None:
             # Held well off the wall with a gentle falloff and soft specular: closer, it burns a hot
             # disc on the wallpaper and the polished pilaster bigger than the globe.
             R.light(name, p + nrm * 0.9 + Z * 0.21, energy=energy * 0.8, rng=5.5, color=WARM_WHITE,
-                    size=0.25 if shadow else 0.15, fog=0.0, attenuation=0.9, shadow=shadow, specular=0.5)
+                    size=0.25 if shadow else 0.15, fog=0.0, attenuation=0.9, shadow=shadow, specular=specular)
 
     for side in (-1, 1):
         x = side * (X1 - 0.12)
         for y in COLS_Y:
-            sconce((x, y, 2.2), (-side, 0, 0), f"Sconce_{'w' if side < 0 else 'e'}_{y:.0f}", 1.5)
+            sconce((x, y, 2.2), (-side, 0, 0), f"Sconce_{'w' if side < 0 else 'e'}_{y:.0f}", 1.5,
+                   specular=0.0 if side > 0 and y == by_door else 0.5)
         for y in COLS_Y:
             sconce((side * (X1 - 0.12), y, GZ + 1.75), (-side, 0, 0), f"Sconce_gallery_{'w' if side < 0 else 'e'}_{y:.0f}",
                    1.5)
@@ -925,11 +972,28 @@ def occluders() -> None:
     R.occluder((X0 - 0.45, 9.7, 0), (X0 - 0.05, Y1, H))
     R.occluder((X0 - 0.45, 4.4, 3.8), (X0 - 0.05, 6.4, H))
     R.occluder((X0 - 0.45, 8.3, 0.0), (X0 - 0.05, 9.7, GZ - 0.1))
-    # East wall: around the service door.
-    R.occluder((X1 + 0.05, Y0, 0), (X1 + 0.45, 14.8, H))
+    # East wall: around the service door and the hinged salon and corridor doors (shut, their own occluders fill the
+    # gaps left here).
+    R.occluder((X1 + 0.05, Y0, 0), (X1 + 0.45, 4.5, H))
+    R.occluder((X1 + 0.05, 4.5, 3.7), (X1 + 0.45, 6.3, H))
+    R.occluder((X1 + 0.05, 6.3, 0), (X1 + 0.45, 8.4, H))
+    R.occluder((X1 + 0.05, 8.4, 0), (X1 + 0.45, 9.6, GZ - 0.05))
+    R.occluder((X1 + 0.05, 8.4, GZ + 2.75), (X1 + 0.45, 9.6, H))
+    R.occluder((X1 + 0.05, 9.6, 0), (X1 + 0.45, 14.8, H))
     R.occluder((X1 + 0.05, 16.4, 0), (X1 + 0.45, Y1, H))
     R.occluder((X1 + 0.05, 14.8, 2.8), (X1 + 0.45, 16.4, H))
-    R.occluder((X0, Y0 - 0.45, 0), (X1, Y0 - 0.05, H))
+    # South wall: around the hinged games-room door over the vestibule.
+    R.occluder((X0, Y0 - 0.45, 0), (-0.7, Y0 - 0.05, H))
+    R.occluder((0.7, Y0 - 0.45, 0), (X1, Y0 - 0.05, H))
+    R.occluder((-0.7, Y0 - 0.45, 0), (0.7, Y0 - 0.05, GZ - 0.05))
+    R.occluder((-0.7, Y0 - 0.45, GZ + 2.7), (0.7, Y0 - 0.05, H))
+    # The service lobby's walls and roof, round the servery door.
+    lx0, ly0, lx1, ly1 = L.room("service_lobby").rect
+    R.occluder((lx1 + 0.05, ly0, 0), (lx1 + 0.45, 15.05, 3.2))
+    R.occluder((lx1 + 0.05, 16.15, 0), (lx1 + 0.45, ly1, 3.2))
+    R.occluder((lx1 + 0.05, 15.05, 2.4), (lx1 + 0.45, 16.15, 3.2))
+    R.occluder((lx0, ly0 - 0.45, 0), (lx1, ly0 - 0.05, 3.2))
+    R.occluder((lx0, ly0, 3.25), (lx1, ly1, 3.6))
 
 
 def main() -> None:

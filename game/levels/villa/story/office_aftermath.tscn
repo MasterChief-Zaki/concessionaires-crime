@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Prologue/FallenTray.cs" id="1_fallen_tray"]
+[ext_resource type="Script" path="res://scripts/Prologue/UsedCoupe.cs" id="2_used_coupe"]
+[ext_resource type="PackedScene" path="res://art/props/champagne_bucket/champagne_bucket.glb" id="3_bucket"]
+[ext_resource type="PackedScene" path="res://art/props/champagne_cork/champagne_cork.glb" id="4_cork"]
+
+[node name="OfficeAftermath" type="Node3D"]
+
+[node name="FallenTray" type="Node3D" parent="."]
+position = Vector3(-8.5, 5.4, -10.05)
+script = ExtResource("1_fallen_tray")
+
+[node name="CoupeDesk" type="Node3D" parent="."]
+position = Vector3(-10.02, 6.183, -14.12)
+script = ExtResource("2_used_coupe")
+Mouthful = true
+
+[node name="CoupeRug" type="Node3D" parent="."]
+position = Vector3(-9.45, 5.405, -12.95)
+rotation = Vector3(0, 0.9, 0)
+script = ExtResource("2_used_coupe")
+Lying = true
+
+[node name="CoupeFloor" type="Node3D" parent="."]
+position = Vector3(-9.35, 5.402, -11.15)
+rotation = Vector3(0, 2.6, 0)
+script = ExtResource("2_used_coupe")
+Lying = true
+
+[node name="MidnightBottle" parent="." instance=ExtResource("3_bucket")]
+position = Vector3(-9.425, 6.183, -14.12)
+
+[node name="Cork" parent="." instance=ExtResource("4_cork")]
+position = Vector3(-9.68, 6.183, -13.98)
+rotation = Vector3(0, 0.7, 0)

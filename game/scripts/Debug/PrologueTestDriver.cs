@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Concessionaire.Core.Case;
+using Concessionaire.Core.Prologue;
 using Concessionaire.Game.Characters;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Investigation;
+using Concessionaire.Game.Levels.Villa;
 using Concessionaire.Game.Prologue;
 using Concessionaire.Game.Ui;
 using Godot;
@@ -16,20 +18,35 @@ namespace Concessionaire.Game.Debug;
 /// TEST TOOL, not gameplay. Verifies the prologue end to end for the debug capture: it plays
 /// as a stand-in player by pressing the same input actions a player would (<c>move_*</c>,
 /// <c>look_*</c>, as a gamepad does), walking Nadia to each conversation group in the grand
-/// hall, waiting until it is heard, pushing her into the open library arch (she must stay on the
+/// hall, waiting until it is heard, pushing her into the open library arch and the shut doors (she must stay on the
 /// floor), then up the stair. It never moves or turns her directly.
 /// Its routes come from the villa's baked navmesh, added to the scene for the run only.
+/// <para>
+/// Before the first table she picks Madame Nawal's earring up with the interact key; with <c>--leave-earring</c> she
+/// passes it by, and it must lie there until it is too late, then be gone once nobody looks. Either way Nadia's own
+/// captions must come after each table, and never while anyone else is being overheard.
+/// </para>
+/// <para>
+/// With <c>--hurry</c> it plays the player who waits for nothing: from table to table, straight up the stair and to the
+/// door. What Nadia says of the earring must still have been read in full before the stumble. That run takes no captures
+/// of the crash, and logs its longest frame instead. <c>--tables=g3,g4,g2,g1</c> sets the order of the tables.
+/// </para>
+/// <para>
+/// The opening film comes first, and is watched; <c>--skip-film</c> leaves it at once, and <c>--film-check</c> checks
+/// every way out of it and plays nothing else (see the film part of this class).
+/// </para>
 /// <para>
 /// Only <see cref="ScreenshotRunner"/> creates it, and only in a debug build started with
 /// <c>--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn</c>. It lives on the
 /// tree's root, so it follows the run from the hall into the discovery scene: it climbs to the
 /// office door, waits in its hearing zone through the conversation, watches the stumble, and
-/// continues through the cards. For the waiting card it holds the case Running
-/// (<see cref="CaseGenerationService.DebugHold"/>), then releases it: into the <c>--case=</c>
-/// case when one was loaded (the hand-off), else into a failure (the error card), where it
-/// presses Try again, sees the waiting card return and fails it once more. It saves
+/// continues through the cards to the topic screen. In the Tutorial it chooses the case it was started with from the
+/// list. In the Campaign it is first refused by a model that does not answer, then, for the waiting card, holds the case
+/// Running (<see cref="CaseGenerationService.DebugHold"/>), goes back to the topic and on again, and releases it: into
+/// the <c>--case=</c> case when one was loaded (the hand-off), else into a failure (the error card), where it
+/// presses Try again, sees the waiting card return, fails it once more and changes the topic. It saves
 /// captures along the way (file names carry the locale), then quits: exit 0 only if the run got
-/// through.
+/// through. With <c>--headless --fixed-fps 60</c> it plays the same evening without captures, faster than life.
 /// </para>
 /// </summary>
 public partial class PrologueTestDriver : Node
@@ -43,6 +60,10 @@ public partial class PrologueTestDriver : Node
     private string _locale = "en_GB";
     private Func<CharacterBody3D> _player = () => throw new InvalidOperationException("No player yet.");
     private Func<double> _now = () => 0;
+
+    /// <summary>How long each line of Nadia's has stood in the captions, in seconds.</summary>
+    private readonly Dictionary<OverheardLine, double> _captioned = [];
+    private readonly bool _hurries = OS.GetCmdlineUserArgs().Contains("--hurry");
 
     public PrologueTestDriver(string shots)
     {
@@ -59,17 +80,27 @@ public partial class PrologueTestDriver : Node
         Name = "PrologueTestDriver";
         ProcessMode = ProcessModeEnum.Always;
         DirAccess.MakeDirRecursiveAbsolute(_shots);
+        GetTree().ProcessFrame += WatchCaptions;
         Callable.From(Start).CallDeferred();
     }
 
     /// <summary>Keeps the real mouse, keyboard and pad out of the run, so it plays the same each time.</summary>
     public override void _Input(InputEvent @event)
     {
+        if (_sending)
+        {
+            return;
+        }
+
         Input.MouseMode = Input.MouseModeEnum.Visible;
         GetViewport().SetInputAsHandled();
     }
 
-    public override void _ExitTree() => ReleaseAll();
+    public override void _ExitTree()
+    {
+        GetTree().ProcessFrame -= WatchCaptions;
+        ReleaseAll();
+    }
 
     private static Vector2 PlanOf(Vector3 world) => new(world.X, -world.Z);
 
@@ -99,9 +130,14 @@ public partial class PrologueTestDriver : Node
 
     private async Task<bool> Run()
     {
+        if (OS.GetCmdlineUserArgs().Contains("--film-check"))
+        {
+            return await CheckFilm();
+        }
+
         if (PrologueScene.Current is { } prologue)
         {
-            if (!await DriveHall(prologue))
+            if (!await PassFilm(prologue) || !await DriveHall(prologue))
             {
                 return false;
             }
@@ -135,14 +171,28 @@ public partial class PrologueTestDriver : Node
             GD.Print("[test-drive] a fault will be injected into the cut-scene.");
         }
 
-        var cases = CaseGenerationService.Instance;
-        var releasesInto = cases.Job is { State: JobState.Ready } ? "the hand-off" : "the error card";
-        cases.DebugHold(GenerationStage.WritingTestimony);
-        GD.Print($"[test-drive] the case is held Running; it will be released into {releasesInto}.");
-
+        var said = new List<string>();
+        scene.Asides.Spoke += line =>
+        {
+            said.Add(line.LineId ?? line.Text);
+            GD.Print($"[test-drive] Nadia says {line.LineId} at {line.StartedAt:0.0}s for {line.EndsAt - line.StartedAt:0.0}s");
+        };
         var map = await AddNavmesh(scene);
-        await Seconds(1.5);
-        await Shot("05_upstairs");
+        if (!_hurries)
+        {
+            if (!await WaitFor(() => said.Contains(NadiaEvening.TwoGlassesLine), 10, "she did not count the glasses upstairs"))
+            {
+                return false;
+            }
+
+            await Seconds(0.8);
+            await Shot("05_upstairs");
+            if (!NadiaCaptioned())
+            {
+                GD.PushError("[test-drive] FAIL: her line upstairs has no caption.");
+                return false;
+            }
+        }
 
         var (centre, _) = scene.Zone;
         await WalkPath(map, centre + new Vector3(0.1f, 0, 0.5f));
@@ -154,19 +204,45 @@ public partial class PrologueTestDriver : Node
 
         await Shot("06_door");
         LogSubtitles("06_door");
+        if (!await WaitFor(() => beats.Contains("order"), 120, "she did not speak up at the door"))
+        {
+            return false;
+        }
+
+        await Seconds(0.8);
+        await Shot("06_order");
         if (!await WaitFor(() => beats.Contains("stumble"), 120, "the door conversation did not end in the stumble"))
         {
             return false;
         }
 
-        await Seconds(0.28);
-        await Shot("07_stumble");
-        if (!await WaitFor(() => beats.Contains("falling"), 10, "the tray did not fall"))
+        if (_hurries)
+        {
+            var unread = new[] { NadiaEvening.NawalLine, NadiaEvening.KeepLine, NadiaEvening.TwoGlassesLine, NadiaEvening.OrderLine }.Where(l => !WasRead(l)).ToArray();
+            if (unread.Length > 0)
+            {
+                GD.PushError($"[test-drive] FAIL: in a hurry the player never got to read {string.Join(", ", unread)}.");
+                return false;
+            }
+
+            GD.Print("[test-drive] in a hurry, all she says of the earring was still read before the stumble");
+            var began = Time.GetTicksUsec();
+            var (last, longest, at) = (began, 0ul, 0ul);
+            while (!beats.Contains("black"))
+            {
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                var now = Time.GetTicksUsec();
+                (longest, at) = now - last > longest ? (now - last, last - began) : (longest, at);
+                last = now;
+            }
+
+            GD.Print($"[test-drive] the crash: longest frame {longest / 1000.0:0.0} ms, {at / 1e6:0.00} s after the stumble");
+        }
+        else if (!await CaptureCrash(beats))
         {
             return false;
         }
 
-        await Shot("08_falling");
         if (fault)
         {
             GD.Print("[test-drive] the cut-scene faulted; the cards should follow on black.");
@@ -187,36 +263,94 @@ public partial class PrologueTestDriver : Node
             return false;
         }
 
-        if (!await WaitFor(() => scene.WaitCard is not null, 10, "the waiting card did not show"))
+        return await DriveTopic();
+    }
+
+    /// <summary>What to learn, asked once the prologue is over, and the case waited for on the same screen.</summary>
+    private async Task<bool> DriveTopic()
+    {
+        if (!await WaitFor(() => TopicScreen.Current is { } t && t.IsNodeReady() && !SceneFader.Instance.IsBusy, 30, "the topic screen did not follow the prologue"))
         {
             return false;
         }
 
-        await Seconds(1.6);
-        await Shot("12_waiting");
-        GD.Print($"[test-drive] prologue memory: {string.Join(" | ", cases.PrologueLines)}");
-        cases.DebugRelease();
-        if (releasesInto == "the hand-off")
+        if (!SaveService.Instance.PrologueFinished)
         {
-            if (!await WaitFor(() => InvestigationScene.Current is { Session: not null }, 20, "the hand-off did not open the investigation"))
-            {
-                return false;
-            }
-
-            await Seconds(2.0);
-            await Shot("13_handoff");
-            GD.Print("[test-drive] handed on to the investigation");
-            return true;
+            GD.PushError("[test-drive] FAIL: the prologue is over but is not remembered as finished");
+            return false;
         }
 
-        if (!await WaitFor(() => scene.WaitCard is { ShowsFailure: true, BackButton: not null, RetryButton: not null }, 10, "the error card did not show, with Try again"))
+        var cases = CaseGenerationService.Instance;
+        GD.Print($"[test-drive] prologue memory: {string.Join(" | ", cases.PrologueLines)}");
+        await Seconds(1.4);
+        await Shot("12_topic");
+        var screen = TopicScreen.Current!;
+        if (screen.Picker is { } picker)
+        {
+            var id = cases.Tutorial?.Info.Id ?? picker.CaseIds[0];
+            GD.Print($"[test-drive] the list holds {string.Join(", ", picker.CaseIds)}; choosing {id}");
+            picker.CaseButtons[picker.CaseIds.IndexOf(id)].EmitSignal(BaseButton.SignalName.Pressed);
+            return await HandedOn();
+        }
+
+        // A model that does not answer: refused here with its reason, and what was written stays.
+        const string topic = "Tides";
+        screen.DebugFill(topic, "Hana");
+        CampaignGate.DebugUnreachable = true;
+        screen.Topic!.DebugBegin();
+        if (!await WaitFor(() => screen.Topic.Status == "ui.topic.model_unreachable", 5, "the topic screen did not say that the model is unreachable"))
+        {
+            return false;
+        }
+
+        CampaignGate.DebugUnreachable = false;
+        await Seconds(0.4);
+        await Shot("12_topic_refused");
+
+        // Held Running, the case is waited for; Back asks for the topic again, with the lines kept.
+        var ready = cases.Job is { State: JobState.Ready };
+        cases.DebugHold(GenerationStage.WritingTestimony);
+        GD.Print($"[test-drive] the case is held Running; it will be released into {(ready ? "the hand-off" : "the error card")}.");
+        var heard = cases.PrologueLines.Count;
+        GameFlow.CaseChosen(screen);
+        if (!await Waiting(screen, "12_waiting"))
+        {
+            return false;
+        }
+
+        screen.WaitCard!.BackButton!.EmitSignal(BaseButton.SignalName.Pressed);
+        await Seconds(0.6);
+        if (screen.WaitCard is not null || !screen.Topic.IsVisibleInTree() || screen.Topic.Lines != (topic, "Hana"))
+        {
+            GD.PushError($"[test-drive] FAIL: Back from the waiting card did not bring the topic back as it was: {screen.Topic.Lines}");
+            return false;
+        }
+
+        if (!ready)
+        {
+            cases.DebugHold(GenerationStage.WritingPuzzles);
+        }
+
+        GameFlow.CaseChosen(screen);
+        if (!await Waiting(screen, "12_waiting_again"))
+        {
+            return false;
+        }
+
+        cases.DebugRelease();
+        if (ready)
+        {
+            return await HandedOn();
+        }
+
+        if (!await WaitFor(() => screen.WaitCard is { ShowsFailure: true, BackButton: not null, RetryButton: not null, TopicButton: not null }, 10, "the error card did not show, with Try again and Change the topic"))
         {
             return false;
         }
 
         await Seconds(1.4);
         await Shot("13_error");
-        var card = scene.WaitCard!;
+        var card = screen.WaitCard!;
         if (GetViewport().GuiGetFocusOwner() != card.RetryButton)
         {
             GD.PushError("[test-drive] FAIL: Try again does not have the focus on the error card");
@@ -224,9 +358,8 @@ public partial class PrologueTestDriver : Node
         }
 
         // Try again: the waiting card comes back up, and the run still remembers the prologue.
-        var heard = cases.PrologueLines.Count;
         card.RetryButton!.EmitSignal(BaseButton.SignalName.Pressed);
-        if (!await WaitFor(() => scene.WaitCard is { ShowsFailure: false, BackButton: not null } && cases.Job is { State: JobState.Running }, 10, "Try again did not bring the waiting card back"))
+        if (!await WaitFor(() => screen.WaitCard is { ShowsFailure: false, BackButton: not null } && cases.Job is { State: JobState.Running }, 10, "Try again did not bring the waiting card back"))
         {
             return false;
         }
@@ -241,14 +374,67 @@ public partial class PrologueTestDriver : Node
         await Shot("14_retry_waiting");
         GD.Print("[test-drive] Try again brought the waiting card back");
         cases.DebugRelease();
-        if (!await WaitFor(() => scene.WaitCard is { ShowsFailure: true, BackButton: not null, RetryButton: not null }, 10, "the retried case did not end on the error card"))
+        if (!await WaitFor(() => screen.WaitCard is { ShowsFailure: true, BackButton: not null, RetryButton: not null }, 10, "the retried case did not end on the error card"))
         {
             return false;
         }
 
         await Seconds(1.4);
         await Shot("15_error_again");
-        GD.Print("[test-drive] the failed case ended on the error card");
+        screen.WaitCard!.TopicButton!.EmitSignal(BaseButton.SignalName.Pressed);
+        await Seconds(0.6);
+        if (screen.WaitCard is not null || screen.Topic.Lines != (topic, "Hana") || cases.PrologueLines.Count != heard)
+        {
+            GD.PushError($"[test-drive] FAIL: Change the topic did not bring the topic back as it was: {screen.Topic.Lines}, {cases.PrologueLines.Count} of {heard} lines remembered");
+            return false;
+        }
+
+        GD.Print("[test-drive] the failed case ended on the error card, and the topic can be changed");
+        return true;
+    }
+
+    /// <summary>The waiting card is up, says how it is going, and its clock runs.</summary>
+    private async Task<bool> Waiting(TopicScreen screen, string shot)
+    {
+        if (!await WaitFor(() => screen.WaitCard is { ShowsFailure: false, WaitTime: { Length: > 0 }, WaitNote: "ui.case.wait_note" }, 10, "the waiting card did not show"))
+        {
+            return false;
+        }
+
+        var from = screen.WaitCard!.WaitTime;
+        await Seconds(1.6);
+        await Shot(shot);
+        return await WaitFor(() => screen.WaitCard?.WaitTime != from, 3, "the waiting card's clock does not run");
+    }
+
+    private async Task<bool> HandedOn()
+    {
+        if (!await WaitFor(() => InvestigationScene.Current is { Session: not null }, 40, "the hand-off did not open the investigation"))
+        {
+            return false;
+        }
+
+        await Seconds(2.0);
+        await Shot("13_handoff");
+        GD.Print("[test-drive] handed on to the investigation");
+        return true;
+    }
+
+    /// <summary>The stumble, the first glass breaking, and the glasses broken.</summary>
+    private async Task<bool> CaptureCrash(HashSet<string> beats)
+    {
+        await Seconds(0.28);
+        await Shot("07_stumble");
+        if (!await WaitFor(() => beats.Contains("falling"), 10, "the tray did not fall"))
+        {
+            return false;
+        }
+
+        await Shot("08_falling");
+        await Seconds(0.3);
+        await Shot("08_falling_2");
+        await Seconds(0.3);
+        await Shot("08_falling_3");
         return true;
     }
 
@@ -313,6 +499,33 @@ public partial class PrologueTestDriver : Node
         }
 
         GetTree().ProcessFrame += CheckMouths;
+        var asides = new List<OverheardLine>();
+        var talkedOver = 0;
+        OverheardLine? overheard = null;
+        director.LineSpoken += line =>
+        {
+            // At a table the hall's stray remarks do not reach her.
+            overheard = line.GroupId is null && director.FocusedGroupId is not null ? overheard : line;
+        };
+        scene.Evening.Asides.Spoke += line =>
+        {
+            asides.Add(line);
+            GD.Print($"[test-drive] Nadia says {line.LineId} at {line.StartedAt:0.0}s for {line.EndsAt - line.StartedAt:0.0}s");
+            if (overheard is { } other && scene.Now < other.EndsAt && (other.GroupId is null || other.GroupId == director.FocusedGroupId))
+            {
+                talkedOver++;
+                GD.PushError($"[test-drive] FAIL: {line.LineId} talks over {other.LineId ?? "a line"}.");
+            }
+        };
+        scene.Evening.Asides.BrokeOff += line => GD.Print($"[test-drive] Nadia breaks off {line.LineId} at {scene.Now:0.0}s");
+        var saidGone = false;
+        var goneTooSoon = false;
+        director.BeatHeard += heard => saidGone |= heard.Beat.LineId is NadiaEvening.EarringGoneLine or NadiaEvening.PastNineLine;
+        scene.Evening.EarringGone += byPlayer =>
+        {
+            goneTooSoon |= !byPlayer && !saidGone;
+            GD.Print($"[test-drive] the earring left the floor at {scene.Now:0.0}s, {(byPlayer ? "picked up" : "unseen")}");
+        };
         var map = await AddNavmesh(scene);
 
         await Seconds(2.0);
@@ -322,9 +535,15 @@ public partial class PrologueTestDriver : Node
             return false;
         }
 
+        var leaves = OS.GetCmdlineUserArgs().Contains("--leave-earring");
+        if (!(_hurries && leaves) && !await GoToEarring(scene, map, leaves, asides))
+        {
+            return false;
+        }
+
         var overheardShot = false;
         var progressShot = false;
-        foreach (var group in director.Content.Groups)
+        foreach (var group in TablesInOrder(director))
         {
             var (centre, radius) = scene.Zone(group.Id);
             var others = director.Content.Groups.Where(g => g.Id != group.Id).Select(g => scene.Zone(g.Id)).ToArray();
@@ -345,11 +564,35 @@ public partial class PrologueTestDriver : Node
                 await Frame();
             }
 
+            if (_hurries)
+            {
+                continue;
+            }
+
             if (!progressShot)
             {
                 progressShot = true;
                 await Seconds(0.5);
                 await Shot("03_progress");
+            }
+
+            // What she makes of it, once it is quiet.
+            if (AfterTable(group.Id) is { } expected)
+            {
+                if (!await WaitFor(() => asides.Any(a => a.LineId == expected), 30, $"Nadia did not say {expected} after {group.Id}"))
+                {
+                    return false;
+                }
+
+                await Seconds(0.8);
+                await Shot($"03_nadia_{group.Id}");
+                if (scene.Evening.Asides.IsSpeaking && !NadiaCaptioned())
+                {
+                    GD.PushError($"[test-drive] FAIL: {expected} has no caption.");
+                    return false;
+                }
+
+                await WaitFor(() => !scene.Evening.Asides.IsSpeaking, 15, "Nadia did not finish");
             }
         }
 
@@ -361,13 +604,34 @@ public partial class PrologueTestDriver : Node
             return false;
         }
 
+        if (_hurries)
+        {
+            var done = scene.Now;
+            scene.Finished += () => GD.Print($"[test-drive] up the stair {scene.Now - done:0.0}s after the last table; still to say: {(DiscoveryScene.StillToSay.Count > 0 ? string.Join(", ", DiscoveryScene.StillToSay) : "nothing")}");
+            await WalkPath(map, Marker(scene, "Entry_hall_stair_head_west"));
+            if (talkedOver > 0 || goneTooSoon || scene.Evening.EarringOnFloor)
+            {
+                GD.PushError($"[test-drive] FAIL: Nadia's evening went wrong: talked over {talkedOver}, earring gone too soon {goneTooSoon}, on the floor {scene.Evening.EarringOnFloor}");
+                return false;
+            }
+
+            return true;
+        }
+
+        if (talkedOver > 0 || goneTooSoon || scene.Earring is not null || asides.All(a => a.LineId != NadiaEvening.StartLine)
+            || asides.Any(a => a.LineId == NadiaEvening.EarringLine) == leaves)
+        {
+            GD.PushError($"[test-drive] FAIL: Nadia's evening went wrong: talked over {talkedOver}, earring gone too soon {goneTooSoon}, on the floor {scene.Earring is not null}, said {string.Join(", ", asides.Select(a => a.LineId))}");
+            return false;
+        }
+
         if (!director.IsStairOpen)
         {
             GD.PushError("[test-drive] the stair did not open.");
             return false;
         }
 
-        if (!await PushIntoLibraryArch(scene, map))
+        if (!await PushIntoOpenings(scene, map))
         {
             return false;
         }
@@ -381,15 +645,173 @@ public partial class PrologueTestDriver : Node
         return true;
     }
 
-    /// <summary>
-    /// Holds the forward key into the open library arch for three seconds. The prologue loads only the hall, so there is
-    /// no floor beyond the arch: she must come up against its stop and still be standing in the hall.
-    /// </summary>
-    private async Task<bool> PushIntoLibraryArch(PrologueScene scene, Rid map)
+    /// <summary>The tables as <c>--tables=</c> has them, else as the content does.</summary>
+    private static IEnumerable<ConversationGroupSpec> TablesInOrder(PrologueDirector director)
     {
-        var arch = Marker(scene, PrologueScene.LibraryArchMarker);
-        await WalkPath(map, Marker(scene, "Entry_hall_from_library"));
-        await TurnTo(PlanOf(arch));
+        const string Option = "--tables=";
+        var order = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith(Option, StringComparison.Ordinal))?[Option.Length..].Split(',') ?? [];
+        return director.Content.Groups.OrderBy(g => Array.IndexOf(order, g.Id));
+    }
+
+    /// <summary>The last line of her thought after a table, or null where she says nothing.</summary>
+    private static string? AfterTable(string group) => group switch
+    {
+        NadiaEvening.LadysTable => NadiaEvening.LadyLine,
+        NadiaEvening.SamirsTable => NadiaEvening.SamirLine,
+        NadiaEvening.NawalsTable => NadiaEvening.KeepLine,
+        _ => null,
+    };
+
+    /// <summary>
+    /// Walks to the foot of the stair and looks at the earring: the prompt must offer it, Yassin must have a clear view
+    /// of it from his chair, and the interact key must pick it up, unless she <paramref name="leaves"/> it.
+    /// <paramref name="asides"/> is what Nadia has said so far.
+    /// </summary>
+    private async Task<bool> GoToEarring(PrologueScene scene, Rid map, bool leaves, List<OverheardLine> asides)
+    {
+        var spot = HallEarring.Spot;
+        await WalkPath(map, NavigationServer3D.MapGetClosestPoint(map, spot + new Vector3(0.55f, 0, 2.2f)));
+        await LookAt(scene, spot);
+
+        // Its glint comes and goes: a few looks at it.
+        for (var look = 1; look <= 4; look++)
+        {
+            await Shot($"01_earring_far_{look}");
+            await Seconds(0.45);
+        }
+
+        await WalkPath(map, NavigationServer3D.MapGetClosestPoint(map, spot + new Vector3(0.3f, 0, 0.95f)));
+        await LookAt(scene, spot);
+        if (!await WaitFor(() => scene.Prompt == "ui.interact.pick_up", 5, $"no prompt at the earring, from {scene.Player.GlobalPosition}"))
+        {
+            return false;
+        }
+
+        await Seconds(0.4);
+        await Shot("01_earring_prompt");
+
+        if (scene.Acting.Actor("static:S2") is not { } yassin)
+        {
+            GD.PushError("[test-drive] FAIL: Yassin is not in the hall.");
+            return false;
+        }
+
+        foreach (var (what, at) in new[] { ("the earring", spot + new Vector3(0, 0.12f, 0)), ("Nadia", scene.Player.Camera.GlobalPosition) })
+        {
+            var sight = PhysicsRayQueryParameters3D.Create(yassin.EyePoint, at, Interactable.WorldLayer, [scene.Player.GetRid()]);
+            await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+            var hit = scene.GetWorld3D().DirectSpaceState.IntersectRay(sight);
+            var aside = Mathf.RadToDeg((-yassin.GlobalBasis.Z).AngleTo((at - yassin.EyePoint) with { Y = 0 }));
+            GD.Print($"[test-drive] Yassin sees {what} {yassin.EyePoint.DistanceTo(at):0.0} m away, {aside:0} degrees off straight ahead: {(hit.Count == 0 ? "clear" : $"blocked by {(hit["collider"].AsGodotObject() as Node)?.GetPath()}")}");
+            if (hit.Count > 0)
+            {
+                GD.PushError($"[test-drive] FAIL: Yassin cannot see {what}.");
+                return false;
+            }
+        }
+
+        // What he has before his eyes.
+        var eye = new Camera3D { Name = "YassinView", Fov = 40 };
+        scene.AddChild(eye);
+        eye.GlobalPosition = yassin.EyePoint + ((spot - yassin.EyePoint).Normalized() * 0.25f);
+        eye.LookAt(spot + new Vector3(0, 0.7f, 0));
+        eye.MakeCurrent();
+        await Frame();
+        await Shot("01_yassin_view");
+        scene.Player.Camera.MakeCurrent();
+        eye.QueueFree();
+        await Frame();
+
+        if (leaves)
+        {
+            GD.Print("[test-drive] she leaves the earring where it is.");
+            return true;
+        }
+
+        // The earring lies in earshot of a table. A word about it goes before what she makes of the table, which is then
+        // soon too late to say: this run wants to hear both.
+        if (scene.Director.FocusedGroupId is { } near && AfterTable(near) is { } remark
+            && !await WaitFor(() => asides.Any(a => a.LineId == remark), 60, $"Nadia did not say {remark} at the earring"))
+        {
+            return false;
+        }
+
+        scene._UnhandledInput(new InputEventAction { Action = "interact", Pressed = true });
+        await Seconds(0.22);
+        await Shot("01_earring_taken");
+        if (scene.Earring is not null || scene.Prompt is not null)
+        {
+            GD.PushError("[test-drive] FAIL: the interact key did not pick the earring up.");
+            return false;
+        }
+
+        await Seconds(1.6);
+        await Shot("01_earring_line");
+        return await WaitFor(() => !scene.Evening.Asides.IsSpeaking, 15, "Nadia did not finish");
+    }
+
+    /// <summary>Turns her to a point, then tips the view down or up to it, by the look actions.</summary>
+    private async Task LookAt(PrologueScene scene, Vector3 at)
+    {
+        await TurnTo(PlanOf(at));
+        var started = _now();
+        while (_now() - started < 5)
+        {
+            var to = at - scene.Player.Camera.GlobalPosition;
+            var off = Mathf.Atan2(to.Y, new Vector2(to.X, to.Z).Length()) - scene.Player.Camera.GlobalRotation.X;
+            Input.ActionRelease("look_up");
+            Input.ActionRelease("look_down");
+            if (Mathf.Abs(off) < 0.02f)
+            {
+                break;
+            }
+
+            Input.ActionPress(off > 0 ? "look_up" : "look_down", Mathf.Clamp(Mathf.Abs(off) * 2.5f, 0.15f, 1f));
+            await Frame();
+        }
+
+        ReleaseAll();
+    }
+
+    /// <summary>
+    /// The prologue loads only the hall, so there is no floor beyond its open library arch or its hinged doors. The
+    /// doors must all be shut, and three seconds of the forward key into the arch and into each door on this floor
+    /// must leave her standing in the hall.
+    /// </summary>
+    private async Task<bool> PushIntoOpenings(PrologueScene scene, Rid map)
+    {
+        var doors = scene.FindChildren("Swing_*", nameof(Node3D), recursive: true, owned: false).OfType<VillaDoor>().ToList();
+        var loose = doors.Where(d => d.IsOpen || !d.IsBlocked).Select(d => d.Key).ToList();
+        if (doors.Count == 0 || loose.Count > 0)
+        {
+            GD.PushError($"[test-drive] FAIL: the hall's hinged doors must be shut in the prologue; found {doors.Count}, open: {string.Join(", ", loose)}");
+            return false;
+        }
+
+        if (!await PushInto(scene, map, PrologueScene.LibraryArchMarker, Marker(scene, "Entry_hall_from_library")))
+        {
+            return false;
+        }
+
+        foreach (var name in doors.Select(d => $"Door_{d.Key}"))
+        {
+            // The gallery's door is past the stair head, where the prologue ends. All of them are in east walls.
+            var at = Marker(scene, name);
+            if (at.Y < 1f && !await PushInto(scene, map, name, at + (Vector3.Left * 1.2f)))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Walks to <paramref name="from"/>, then holds the forward key into the opening for three seconds.</summary>
+    private async Task<bool> PushInto(PrologueScene scene, Rid map, string opening, Vector3 from)
+    {
+        var goal = Marker(scene, opening);
+        await WalkPath(map, from);
+        await TurnTo(PlanOf(goal));
 
         var lowest = scene.Player.GlobalPosition.Y;
         var started = scene.Now;
@@ -402,21 +824,21 @@ public partial class PrologueTestDriver : Node
 
         ReleaseAll();
         var at = scene.Player.GlobalPosition;
-        if (lowest < arch.Y - 0.2f || !scene.Player.IsOnFloor())
+        if (lowest < goal.Y - 0.2f || !scene.Player.IsOnFloor())
         {
-            GD.PushError($"[test-drive] FAIL: Nadia left the floor through the library arch: at {at}, {arch.Y - lowest:0.0} m down");
+            GD.PushError($"[test-drive] FAIL: Nadia left the floor through {opening}: at {at}, {goal.Y - lowest:0.0} m down");
             return false;
         }
 
-        // Held up short of the arch, the push would prove nothing.
-        var gap = new Vector2(at.X - arch.X, at.Z - arch.Z).Length();
-        if (gap > 0.6f)
+        // Held up short of the opening, the push would prove nothing; past it, she is out of the hall.
+        var gap = new Vector2(at.X - goal.X, at.Z - goal.Z).Length();
+        if (gap > 0.65f || Mathf.Abs(at.X) > Mathf.Abs(goal.X))
         {
-            GD.PushError($"[test-drive] FAIL: Nadia did not get to the library arch: {gap:0.00} m short, at {at}");
+            GD.PushError($"[test-drive] FAIL: Nadia did not stop at {opening}: {gap:0.00} m from it, at {at}");
             return false;
         }
 
-        GD.Print($"[test-drive] three seconds into the library arch left her on the hall floor, at {at}");
+        GD.Print($"[test-drive] three seconds into {opening} left her on the hall floor, at {at}");
         return true;
     }
 
@@ -486,6 +908,32 @@ public partial class PrologueTestDriver : Node
             ? string.Join("; ", rows.Select(r => $"{r.Line.GroupId}/{r.Line.LineId ?? "free"} alpha {r.Alpha:0.00} at {now - r.Line.StartedAt:0.0} of {r.Line.EndsAt - r.Line.StartedAt:0.0} s"))
             : null;
     }
+
+    /// <summary>Counts how long each line of hers has been there to read.</summary>
+    private void WatchCaptions()
+    {
+        if (GetTree().CurrentScene?.FindChild("Subtitles", recursive: true, owned: false) is not SubtitleLayer layer || !layer.IsVisibleInTree())
+        {
+            return;
+        }
+
+        foreach (var (line, alpha) in layer.Rows)
+        {
+            if (line.SpeakerId == NadiaAsides.SpeakerId && alpha > 0.5f)
+            {
+                _captioned[line] = _captioned.GetValueOrDefault(line) + GetProcessDeltaTime();
+            }
+        }
+    }
+
+    /// <summary>Whether a line of hers once stood in the captions for as long as it takes to be understood.</summary>
+    private bool WasRead(string lineId) =>
+        _captioned.Any(c => c.Key.LineId == lineId && c.Value >= PrologueDirector.HeardFraction * (c.Key.EndsAt - c.Key.StartedAt) - 0.3);
+
+    /// <summary>Whether a line of Nadia's own stands in the captions, fully up.</summary>
+    private bool NadiaCaptioned() =>
+        GetTree().CurrentScene?.FindChild("Subtitles", recursive: true, owned: false) is SubtitleLayer layer
+        && layer.Rows.Any(r => r.Line.SpeakerId == NadiaAsides.SpeakerId && r.Alpha > 0.9f);
 
     private bool SubtitleShowing() =>
         GetTree().CurrentScene?.FindChild("Subtitles", recursive: true, owned: false) is SubtitleLayer { VisibleLines: > 0 } layer &&
@@ -645,6 +1093,12 @@ public partial class PrologueTestDriver : Node
 
     private async Task Shot(string name)
     {
+        if (DisplayServer.GetName() == "headless")
+        {
+            GD.Print($"[test-drive] no window, no capture: {name}");
+            return;
+        }
+
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         var image = GetViewport().GetTexture().GetImage();
         var path = $"{_shots}/prologue_{name}_{_locale}.png";

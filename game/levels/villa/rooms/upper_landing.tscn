@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="PackedScene" path="res://art/rooms/upper_landing.glb" id="model"]
 
@@ -20,10 +20,21 @@
 
 [ext_resource type="Texture2D" path="res://art/rooms/textures/rain_projector.png" id="tex_0"]
 
+[ext_resource type="Script" path="res://levels/villa/scripts/VillaDoor.cs" id="door"]
+
 [sub_resource type="FogMaterial" id="haze_0"]
 density = 0.0200
 albedo = Color(0.800, 0.820, 0.860, 1)
 edge_fade = 0.40
+
+[sub_resource type="BoxShape3D" id="stop_corridor_secretary"]
+size = Vector3(0.9000, 2.5000, 0.2500)
+
+[sub_resource type="BoxOccluder3D" id="shut_corridor_secretary"]
+size = Vector3(0.9000, 2.5500, 0.1900)
+
+[sub_resource type="BoxShape3D" id="leaf_corridor_secretary_1"]
+size = Vector3(0.9000, 2.5000, 0.0800)
 
 [sub_resource type="BoxOccluder3D" id="occ_0"]
 size = Vector3(7.5000, 3.4000, 0.4000)
@@ -32,7 +43,13 @@ size = Vector3(7.5000, 3.4000, 0.4000)
 size = Vector3(3.0000, 3.4000, 0.4000)
 
 [sub_resource type="BoxOccluder3D" id="occ_2"]
-size = Vector3(8.3000, 3.4000, 0.4000)
+size = Vector3(1.4500, 3.4000, 0.4000)
+
+[sub_resource type="BoxOccluder3D" id="occ_3"]
+size = Vector3(5.9500, 3.4000, 0.4000)
+
+[sub_resource type="BoxOccluder3D" id="occ_4"]
+size = Vector3(0.9000, 0.9000, 0.4000)
 
 [node name="UpperLanding" type="Node3D"]
 script = ExtResource("room")
@@ -307,6 +324,32 @@ metadata/locked = true
 metadata/open = false
 metadata/width = 0.9
 
+[node name="Swing_corridor_secretary" type="Node3D" parent="Doors"]
+script = ExtResource("door")
+Key = "corridor_secretary"
+Leaves = [NodePath("../../Model/DoorLeaf_corridor_secretary")]
+OpenDegrees = PackedFloat32Array(-90)
+Dark = NodePath("../../Model/Void_corridor_secretary")
+
+[node name="Stop" type="StaticBody3D" parent="Doors/Swing_corridor_secretary"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -15.6000, 6.6500, -9.9250)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Doors/Swing_corridor_secretary/Stop"]
+shape = SubResource("stop_corridor_secretary")
+
+[node name="Shut" type="OccluderInstance3D" parent="Doors/Swing_corridor_secretary"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -15.6000, 6.6250, -10.1550)
+occluder = SubResource("shut_corridor_secretary")
+
+[node name="Leaf1" type="StaticBody3D" parent="Doors/Swing_corridor_secretary"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -15.1500, 5.4000, -9.9250)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Doors/Swing_corridor_secretary/Leaf1"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -0.4500, 1.2500, -0.0000)
+shape = SubResource("leaf_corridor_secretary_1")
+
 [node name="Occluders" type="Node3D" parent="."]
 
 [node name="Occluder00" type="OccluderInstance3D" parent="Occluders"]
@@ -318,7 +361,15 @@ transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.000
 occluder = SubResource("occ_1")
 
 [node name="Occluder02" type="OccluderInstance3D" parent="Occluders"]
-transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -13.3500, 7.1000, -10.0500)
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -16.7750, 7.1000, -10.0500)
 occluder = SubResource("occ_2")
+
+[node name="Occluder03" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -12.1750, 7.1000, -10.0500)
+occluder = SubResource("occ_3")
+
+[node name="Occluder04" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -15.6000, 8.3500, -10.0500)
+occluder = SubResource("occ_4")
 
 [editable path="PropSlots/PropSlot_caged_pendant_01/Prop"]

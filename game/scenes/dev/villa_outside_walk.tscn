@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://levels/villa/exterior/villa_outside.tscn" id="1_outside"]
 [ext_resource type="PackedScene" path="res://levels/villa/villa_ground_floor.tscn" id="2_ground"]
 [ext_resource type="PackedScene" path="res://levels/villa/villa_upper_floor.tscn" id="3_upper"]
+[ext_resource type="PackedScene" path="res://levels/villa/villa_service_wing.tscn" id="8_service"]
 [ext_resource type="Environment" path="res://levels/villa/exterior/villa_outside_environment.tres" id="4_env"]
 [ext_resource type="Shader" path="res://levels/villa/shaders/film_finish.gdshader" id="5_finish"]
 [ext_resource type="Script" path="res://scenes/dev/WalkthroughController.cs" id="6_walk"]
@@ -37,6 +38,8 @@ mouse_filter = 2
 [node name="GroundFloor" parent="." instance=ExtResource("2_ground")]
 
 [node name="UpperFloor" parent="." instance=ExtResource("3_upper")]
+
+[node name="ServiceWing" parent="." instance=ExtResource("8_service")]
 
 [node name="Player" type="CharacterBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -0.8, 20.4)

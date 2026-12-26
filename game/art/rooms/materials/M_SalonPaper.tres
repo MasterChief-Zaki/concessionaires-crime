@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" load_steps=1 format=3]
+
+[resource]
+resource_name = "M_SalonPaper"
+albedo_color = Color(0.840, 0.780, 0.640, 1.000)
+roughness = 0.950
+texture_filter = 3

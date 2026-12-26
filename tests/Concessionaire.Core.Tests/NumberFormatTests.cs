@@ -69,4 +69,15 @@ public class NumberFormatTests
         Assert.False(NumberFormat.UsesEasternArabicDigits(Locales.EnglishGb));
         Assert.False(NumberFormat.UsesEasternArabicDigits(Locales.French));
     }
+
+    [Theory]
+    [InlineData("en_GB", 0, "0:00")]
+    [InlineData("fr", 9.9, "0:09")]
+    [InlineData("zh_CN", 84, "1:24")]
+    [InlineData("ar_EG", 84, "١:٢٤")]
+    [InlineData("ar_EG", 605, "١٠:٠٥")]
+    public void MinutesSecondsCountsUpInTheLocalesDigits(string code, double seconds, string expected)
+    {
+        Assert.Equal(expected, NumberFormat.MinutesSeconds(seconds, Locales.Resolve(code)));
+    }
 }

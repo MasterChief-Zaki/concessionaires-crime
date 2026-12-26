@@ -27,6 +27,9 @@ public sealed record OfflineCaseInfo(
     /// <summary>The six-slot template the case fills; the shared one unless the case names another.</summary>
     public string Template { get; init; } = DefaultTemplate;
 
+    /// <summary>Optional experiments, separate from the case file identified by a save.</summary>
+    public string? TryOuts { get; init; }
+
     public IReadOnlyList<string> Killers { get; init; } = [];
 
     /// <summary>The case file for a locale; unknown locales resolve to a shipped one.</summary>
@@ -124,6 +127,11 @@ public sealed partial class OfflineCaseIndex
                 {
                     problems.Add($"{at}: {name} '{path}' must hold {token}.");
                 }
+            }
+
+            if (c.TryOuts is not null && !IsContentPath(c.TryOuts))
+            {
+                problems.Add($"{at}: tryOuts must be a relative .json path inside the content folder.");
             }
 
             if (c.Killers is null || c.Killers.Any(string.IsNullOrWhiteSpace) || c.Killers.Distinct(StringComparer.Ordinal).Count() != c.Killers.Count)

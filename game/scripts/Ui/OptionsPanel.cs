@@ -16,6 +16,7 @@ public partial class OptionsPanel : MenuPanel
     private SliderRow _volume = null!;
     private SliderRow[] _busVolumes = null!;
     private ToggleRow _window = null!;
+    private ToggleRow _windowView = null!;
     private SliderRow _sensitivity = null!;
     private ToggleRow _reducedMotion = null!;
     private OpenRouterSection _openRouter = null!;
@@ -50,6 +51,12 @@ public partial class OptionsPanel : MenuPanel
             "ui.options.window_mode.fullscreen",
             () => Settings.Current.WindowMode == CoreWindowMode.Fullscreen ? 1 : 0,
             i => Settings.Update(s => s.WithWindowMode(i == 1 ? CoreWindowMode.Fullscreen : CoreWindowMode.Windowed)));
+        _windowView = new ToggleRow(
+            "ui.options.window_view",
+            "ui.options.window_view.simple",
+            "ui.options.window_view.full",
+            () => (int)Settings.Current.WindowView,
+            i => Settings.Update(s => s.WithWindowView((WindowView)i)));
         _sensitivity = new SliderRow(
             "ui.options.mouse_sensitivity", GameSettings.MinMouseSensitivity, GameSettings.MaxMouseSensitivity, 0.05, 0.1,
             () => Settings.Current.MouseSensitivity,
@@ -70,6 +77,7 @@ public partial class OptionsPanel : MenuPanel
         }
 
         Body.AddChild(_window);
+        Body.AddChild(_windowView);
         Body.AddChild(_sensitivity);
         Body.AddChild(_reducedMotion);
         _openRouter = new OpenRouterSection();
@@ -82,7 +90,8 @@ public partial class OptionsPanel : MenuPanel
         buttons.AddChild(new Control { CustomMinimumSize = new Vector2(2, 0) });
         AddPanelButton(buttons, "ui.options.reset", () => Settings.Update(_ => GameSettings.Defaults
             .WithLocale(Settings.Current.Locale)
-            .WithWindowMode(Settings.Current.WindowMode)));
+            .WithWindowMode(Settings.Current.WindowMode)
+            .WithWindowView(Settings.Current.WindowView)));
         buttons.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
         AddPanelButton(buttons, "ui.common.back", RequestClose);
         buttons.AddChild(new Control { CustomMinimumSize = new Vector2(16, 0) });
@@ -115,6 +124,7 @@ public partial class OptionsPanel : MenuPanel
         }
 
         _window.Refresh();
+        _windowView.Refresh();
         _sensitivity.Refresh();
         _reducedMotion.Refresh();
     }

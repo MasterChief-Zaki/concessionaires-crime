@@ -213,6 +213,30 @@ public partial class InvestigationTestDriver : Node
         }
 
         await Seconds(2.0);
+        if (OS.GetCmdlineUserArgs().Contains("--lever-only"))
+        {
+            Require(_offlineCase == "simple-machines", "--lever-only needs --offline-case=simple-machines");
+            await SolveSlot("slot1", first: true);
+            // Repeat in the same process so each capture uses the actual localised paper and theme.
+            const string repeat = "--lever-repeat=";
+            foreach (var arg in OS.GetCmdlineUserArgs().Where(a => a.StartsWith(repeat, StringComparison.Ordinal)))
+            {
+                _locale = arg[repeat.Length..];
+                SettingsService.Instance.Update(s => s.WithLocale(_locale));
+                cases.StartTutorial(_offlineCase, killerId: killer);
+                Require(GetTree().ReloadCurrentScene() == Error.Ok, "could not reopen the investigation");
+                await WaitFor(() => InvestigationScene.Current is { Session: not null, Desk: not null } next
+                    && next != _scene && next.IsNodeReady(), 40, "the next paper did not open");
+                _scene = InvestigationScene.Current!;
+                await Seconds(2);
+                _shotNumber = 0;
+                await SolveSlot("slot1", first: true);
+            }
+
+            Require(AgentModels.NetworkRequests == 0, "trying the lever made a network request");
+            return;
+        }
+
         await Shot("start");
         if (tutorial)
         {
@@ -579,6 +603,11 @@ public partial class InvestigationTestDriver : Node
         Require(GetViewport().GuiGetFocusOwner() is TextEdit, $"{slotId}: the answer box does not have focus when the puzzle opens");
         Require(GetViewport().GetCamera3D() == _scene.CloseUp.Camera, $"{slotId}: the close-up let go of the view under the cards");
         await Shot($"{slotId}_open");
+        if (_offlineCase == "simple-machines" && slotId == "slot1")
+        {
+            await TryLever();
+        }
+
         if (first)
         {
             await LookAside(slotId);
@@ -604,6 +633,60 @@ public partial class InvestigationTestDriver : Node
         Require(_scene.Pause is null && !GetTree().Paused, $"the Esc that put {slotId} down also put the pause card up");
         CheckViewBack(slotId, before, beforeFov, beforeFeet);
         GD.Print($"[test-drive] solved {slotId}");
+    }
+
+    private async Task TryLever()
+    {
+        var camera = _scene.CloseUp.Camera.GlobalTransform;
+        var feet = _scene.Player.GlobalPosition;
+        var answer = (TextEdit)GetViewport().GuiGetFocusOwner();
+        var attempts = _scene.Session!.Progress("slot1").Attempts;
+        await KeyPresses.Send(this, "padx");
+        var chart = _scene.PuzzlePanel.FindChild("Lever", owned: false) as Control
+            ?? throw new DriveFailure("no lever on the first paper");
+        var lever = chart.GetParent<LeverTryOut>();
+        Require(chart.IsVisibleInTree() && lever.FirstControl.HasFocus(), "X did not give the lever focus");
+        await KeyPresses.Send(this, "enter");
+        await Shot("lever_middle");
+        var rtl = _locale == "ar_EG";
+        await KeyPresses.Send(this, rtl ? "right" : "left");
+        Require(lever.Reading.LoadArm == 100, "arrow moved the block the wrong way");
+
+        // Drag to the stop by the load, then take one step back towards the middle with the pad.
+        var middle = chart.GetGlobalRect().GetCenter();
+        var edge = middle + Vector2.Right * (rtl ? 1 : -1) * chart.Size.X * 0.45f;
+        // Let just these synchronous GUI events hit the paper through the drive's hover shield.
+        var shield = (Control)GetTree().Root.FindChild("MouseShield", owned: false);
+        shield.MouseFilter = Control.MouseFilterEnum.Ignore;
+        GetViewport().PushInput(DriveMouseGuard.Mark(new InputEventMouseButton { Position = middle, ButtonIndex = MouseButton.Left, Pressed = true }), true);
+        GetViewport().PushInput(DriveMouseGuard.Mark(new InputEventMouseMotion { Position = edge, ButtonMask = MouseButtonMask.Left, Relative = edge - middle }), true);
+        GetViewport().PushInput(DriveMouseGuard.Mark(new InputEventMouseButton { Position = edge, ButtonIndex = MouseButton.Left }), true);
+        shield.MouseFilter = Control.MouseFilterEnum.Pass;
+        await Frames(3);
+        Require(lever.Reading.LoadArm == 10, "drag did not reach the load end");
+        foreach (var button in new[] { rtl ? JoyButton.DpadLeft : JoyButton.DpadRight, JoyButton.A })
+        {
+            Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = button, Pressed = true });
+            Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = button, Pressed = false });
+            await Frames(3);
+        }
+
+        await Seconds(0.5);
+        Require(lever.Reading is { LoadArm: 20, LoadTravel: 4, EffortTravel: -40 }
+            && lever.FirstControl is CardButton { Text: "ui.lever.reset" }, "pad did not lift the load");
+        var cards = (Control)_scene.PuzzlePanel.FindChild("Cards", owned: false);
+        var key = (Label)cards.FindChild("TryOutKey", owned: false);
+        Require(key.Text == "F2 / X" && key.TextDirection == Control.TextDirection.Ltr, "shortcut was localised");
+        Require(GetViewport().GetVisibleRect().Encloses(cards.GetGlobalRect()), $"cards overflow in {_locale}");
+        GD.Print($"[test-drive] {_locale}: cards {cards.Size}, lever {chart.Size}");
+        await Shot("lever_lift");
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.F2, Pressed = true });
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.F2, Pressed = false });
+        await Frames(3);
+        Require(answer.HasFocus() && !chart.IsVisibleInTree(), "F2 did not return to the answer");
+        var progress = _scene.Session.Progress("slot1");
+        Require(!progress.Solved && progress.Attempts == attempts, "trying the lever submitted an answer");
+        Require(_scene.CloseUp.Camera.GlobalTransform == camera && _scene.Player.GlobalPosition == feet, "lever moved the view or player");
     }
 
     /// <summary>
@@ -961,7 +1044,7 @@ public partial class InvestigationTestDriver : Node
         if (!tutorial)
         {
             // Continue with a model that does not answer: the card says so, naming Continue, and stays.
-            MainMenu.DebugModelUnreachable = true;
+            CampaignGate.DebugUnreachable = true;
             try
             {
                 await OpenChoice(tutorial);
@@ -974,7 +1057,7 @@ public partial class InvestigationTestDriver : Node
             }
             finally
             {
-                MainMenu.DebugModelUnreachable = false;
+                CampaignGate.DebugUnreachable = false;
             }
 
             await KeyPresses.Send(this, "esc");
@@ -1008,25 +1091,28 @@ public partial class InvestigationTestDriver : Node
             System.IO.File.WriteAllText(caseFile, caseText);
         }
 
-        // New case, from the damaged save's card: a warning first, then on.
+        // New case, from the damaged save's card, on to the prologue. The Campaign warns first; the Tutorial's list of
+        // cases does, after the prologue.
         System.IO.File.WriteAllText(path, good[..(good.Length / 2)]);
         await OpenChoice(tutorial);
         var choice = MainMenu.Current!.Choice;
         Require(FocusName() == "NewCaseButton", $"New case does not have focus on a damaged save's card (focus: {FocusName()})");
-        await KeyPresses.Send(this, "enter");
-        await WaitFor(() => choice.Status == "ui.campaign.replace_warning", 3, "New case did not warn that it replaces the save");
-        await Seconds(0.5);
-        await Shot("new_case_warning");
-        await KeyPresses.Send(this, "enter");
-        if (tutorial)
+        if (!tutorial)
         {
-            await WaitFor(() => GetTree().CurrentScene?.SceneFilePath == MainMenu.PrologueScene, 20, "New case did not start the tutorial's prologue");
-        }
-        else
-        {
-            await WaitFor(() => TopicScreen.Current is not null, 20, "New case did not go to the topic screen");
+            await KeyPresses.Send(this, "enter");
+            await WaitFor(() => choice.Status == "ui.campaign.replace_warning", 3, "New case did not warn that it replaces the save");
+            await Seconds(0.5);
+            await Shot("new_case_warning");
         }
 
+        await KeyPresses.Send(this, "enter");
+        await WaitFor(() => GetTree().CurrentScene?.SceneFilePath == MainMenu.PrologueScene, 40, "New case did not start the prologue");
+        Require(CaseGenerationService.Instance.Mode == mode, $"the prologue belongs to a {CaseGenerationService.Instance.Mode} run");
+        await WaitFor(() => PrologueScene.Current?.Film is { Playing: true, At: > 1.5 }, 40, "a new case did not open with the film");
+        await Shot("new_case_film");
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => PrologueScene.Current is { Player.InputEnabled: true }, 3, "Esc did not leave the opening film");
+        GD.Print("[test-drive] a new case opened with the film, and Esc left it");
         await Seconds(1.5);
         await Shot("new_case");
         saves.Delete(mode, _offlineCase);
@@ -1054,7 +1140,7 @@ public partial class InvestigationTestDriver : Node
     }
 
     /// <summary>
-    /// Campaign (or Tutorial) on the menu, by input: focus to it, then Enter. Tutorial opens the list of offline cases,
+    /// Campaign (or Tutorial) on the menu, by input: focus to it, then Enter. Tutorial opens the list of saved cases,
     /// with the first case focused; Down moves to the case this drive plays, and Enter chooses it.
     /// </summary>
     private async Task OpenChoice(bool tutorial)
@@ -1065,7 +1151,7 @@ public partial class InvestigationTestDriver : Node
         await KeyPresses.Send(this, "enter");
         if (tutorial)
         {
-            await WaitFor(() => menu.PickerOpen, 5, "Tutorial did not open the list of offline cases");
+            await WaitFor(() => menu.PickerOpen, 5, "Tutorial did not open the list of saved cases");
             await Seconds(0.8);
             var picker = menu.Picker;
             var playing = _offlineCase ?? Concessionaire.Core.Tutorial.OfflineCaseIndex.DefaultId;
@@ -1659,7 +1745,19 @@ public partial class InvestigationTestDriver : Node
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         var image = GetViewport().GetTexture().GetImage();
         _shotNumber++;
-        var path = $"{_shots}/{_shotNumber.ToString("00", CultureInfo.InvariantCulture)}_{name}.png";
+        var directory = _shots;
+        if (OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--lever-repeat=", StringComparison.Ordinal)))
+        {
+            if (name is not ("lever_middle" or "lever_lift"))
+            {
+                return;
+            }
+
+            directory += "/" + _locale;
+            DirAccess.MakeDirRecursiveAbsolute(directory);
+        }
+
+        var path = $"{directory}/{_shotNumber.ToString("00", CultureInfo.InvariantCulture)}_{name}.png";
         var error = image.SavePng(path);
         GD.Print(error == Error.Ok ? $"[test-drive] saved {image.GetWidth()}x{image.GetHeight()} {path}" : $"[test-drive] capture failed: {error}");
     }

@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/props/copper_kettle/copper_kettle.glb" id="1_model"]
+
+[node name="CopperKettle" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]

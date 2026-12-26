@@ -42,6 +42,11 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"M_GiltFrame": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/props/ballroom_chair/M_GiltFrame.tres",
+"use_external/path": "res://art/props/ballroom_chair/M_GiltFrame.tres"
+},
 "M_VelvetCrimson": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/props/ballroom_chair/ballroom_chair_velvet.tres",
@@ -50,5 +55,5 @@ _subresources={
 }
 }
 gltf/naming_version=2
-gltf/embedded_image_handling=1
+gltf/embedded_image_handling=0
 gltf/texture_map_mode=1

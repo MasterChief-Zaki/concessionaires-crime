@@ -71,8 +71,9 @@ public partial class SettingsService : Node
     {
         if (!FileAccess.FileExists(FilePath))
         {
-            // First run: follow the system language when we ship it.
-            return GameSettings.Defaults.WithLocale(OS.GetLocale());
+            // First run: follow the system language when we ship it, and spare a graphics card that is not a card.
+            var weak = RenderingServer.GetVideoAdapterType() is RenderingDevice.DeviceType.IntegratedGpu or RenderingDevice.DeviceType.Cpu;
+            return GameSettings.Defaults.WithLocale(OS.GetLocale()).WithWindowView(weak ? WindowView.Simple : WindowView.Full);
         }
 
         using var file = FileAccess.Open(FilePath, FileAccess.ModeFlags.Read);

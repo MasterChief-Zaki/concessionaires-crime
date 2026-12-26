@@ -54,6 +54,34 @@ class Solids:
         self.shapes.append((group, size, "Transform3D(" + ", ".join(f"{v + 0.0:.5g}" for v in (*basis, *o)) + ")"))
 
 
+# The outer walls, as what they hide behind them: face, plane, from, to, foot and head. Only walls with nothing of the
+# house against them; the rooms' own occluders are opened wherever they cross a window.
+SCREENS = [("W", -17.9, 0.1, 16.4, -1.0, 9.5), ("S", 0.1, -17.9, -7.0, -1.0, 9.5), ("N", 16.4, -17.9, -7.0, -1.0, 9.5),
+           ("N", 18.5, -7.0, 7.0, -1.0, 9.3), ("S", -5.6, -3.4, 3.4, -1.0, 9.0), ("E", 19.0, 0.1, 10.2, 3.75, 9.4),
+           ("N", 10.2, 7.0, 19.0, 5.4, 9.4), ("S", 0.1, 7.0, 19.0, 3.75, 9.4), ("E", 22.4, -2.8, 12.1, -1.0, 3.45),
+           ("E", 22.4, 3.1, 8.4, 3.45, 8.8), ("S", 3.1, 19.0, 22.4, 3.75, 8.8), ("N", 17.0, 7.0, 26.4, -1.0, 3.45),
+           ("E", 26.4, 12.1, 17.0, -1.0, 3.85), ("S", 12.1, 22.4, 26.4, -1.0, 3.85), ("S", -2.8, 6.9, 22.4, -1.0, 3.45)]
+
+
+def screens() -> tuple[list, list]:
+    """Corners and triangles of the outer walls between their openings, 0.2 inside the outer face."""
+    points, tris = [], []
+    for face, plane, lo, hi, z0, z1 in SCREENS:
+        holes = [(o.at - o.width / 2 - 0.02, o.at + o.width / 2 + 0.02, o.sill - 0.02, o.apex + 0.02) for o in X.OPENINGS
+                 if o.face == face and abs(o.plane - plane) < 1e-6 and o.at > lo and o.at < hi]
+        cuts = sorted({lo, hi, *(min(max(c, lo), hi) for h in holes for c in h[:2])})
+        at = plane + (0.2 if face in "SW" else -0.2)
+        for a, b in zip(cuts, cuts[1:]):
+            z = z0
+            for h0, h1 in [*sorted((h[2], h[3]) for h in holes if h[0] < (a + b) / 2 < h[1]), (z1, z1)]:
+                if h0 - z > 0.15 and b - a > 0.05:
+                    n = len(points)
+                    points += [X.godot(*((s, at, h) if face in "SN" else (at, s, h))) for s, h in ((a, z), (b, z), (b, h0), (a, h0))]
+                    tris += [n, n + 1, n + 2, n, n + 2, n + 3]
+                z = max(z, h1)
+    return points, tris
+
+
 def path_of(ob) -> str:
     return "." if ob.parent is None else ob.parent.name
 
@@ -63,11 +91,15 @@ def write(objects, solids: Solids) -> None:
     for _, size, _ in solids.shapes:
         key = tuple(round(v, 3) for v in size)
         sizes.setdefault(key, f"Box_{len(sizes) + 1}")
-    out = [f'[gd_scene load_steps={len(sizes) + 3} format=3]', "",
+    out = [f'[gd_scene load_steps={len(sizes) + 4} format=3]', "",
            '[ext_resource type="PackedScene" path="res://art/exterior/villa_house.glb" id="1_house"]',
            '[ext_resource type="Script" path="res://levels/villa/exterior/ExteriorLamp.cs" id="2_lamp"]', ""]
     for size, rid in sizes.items():
         out += [f'[sub_resource type="BoxShape3D" id="{rid}"]', f"size = {E.vec3(size)}", ""]
+    points, tris = screens()
+    out += ['[sub_resource type="ArrayOccluder3D" id="walls"]',
+            "vertices = PackedVector3Array(" + ", ".join(f"{c + 0.0:.5g}" for p in points for c in p) + ")",
+            "indices = PackedInt32Array(" + ", ".join(map(str, tris)) + ")", ""]
     out += ['[node name="VillaHouse" instance=ExtResource("1_house")]', ""]
     # Parents before their children, as the scene format wants.
     order = [o for o in objects if o.parent is None] + [o for o in objects if o.parent is not None]
@@ -95,6 +127,7 @@ def write(objects, solids: Solids) -> None:
         if lamp.key == "porch_lantern":
             out.append("CastsShadow = true")
         out.append("")
+    out += ['[node name="Occluder_Walls" type="OccluderInstance3D" parent="."]', 'occluder = SubResource("walls")', ""]
     out += ['[node name="HouseCollision" type="StaticBody3D" parent="."]', ""]
     count: dict[str, int] = {}
     for group, size, place in solids.shapes:

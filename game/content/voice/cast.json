@@ -1,6 +1,6 @@
 {
   "provisional": true,
-  "note": "Proposed casting (plan decision D4), pending the user's choice of provider (D1) and per-character voices. Provider and voice are data: edit this file to recast. Check every name against the provider's live voice list before rendering.",
+  "note": "Metwally, the guest at the office door, Nadia and the investigator are voiced in Arabic with OmniVoice; their voice names are the speaker names in the list of those recordings. Every other voice is a proposal and has not been rendered. Provider and voice are data: edit this file to recast, and check a name against the provider's live voice list before rendering.",
   "speakers": {
     "gamal": {
       "en_GB": { "provider": "azure", "voiceName": "en-GB-RyanNeural" },
@@ -44,7 +44,7 @@
     },
     "metwally": {
       "en_GB": { "provider": "azure", "voiceName": "en-GB-NoahNeural" },
-      "ar_EG": { "provider": "azure", "voiceName": "ar-EG-ShakirNeural", "rate": 0.9, "pitchSemitones": -2 },
+      "ar_EG": { "provider": "omnivoice", "voiceName": "metwally" },
       "fr": { "provider": "azure", "voiceName": "fr-FR-YvesNeural" },
       "es": { "provider": "azure", "voiceName": "es-ES-EliasNeural", "rate": 0.9, "pitchSemitones": -1 },
       "ru": { "provider": "azure", "voiceName": "ru-RU-DmitryNeural", "rate": 0.9, "pitchSemitones": -2 },
@@ -52,7 +52,7 @@
     },
     "door_guest": {
       "en_GB": { "provider": "azure", "voiceName": "en-GB-EthanNeural" },
-      "ar_EG": { "provider": "azure", "voiceName": "ar-EG-ShakirNeural", "rate": 1.1, "pitchSemitones": -0.5 },
+      "ar_EG": { "provider": "omnivoice", "voiceName": "guest" },
       "fr": { "provider": "azure", "voiceName": "fr-FR-MauriceNeural" },
       "es": { "provider": "azure", "voiceName": "es-ES-TeoNeural" },
       "ru": { "provider": "azure", "voiceName": "ru-RU-DmitryNeural", "rate": 1.1, "pitchSemitones": -0.5 },
@@ -84,11 +84,14 @@
     },
     "nadia": {
       "en_GB": { "provider": "azure", "voiceName": "en-GB-BellaNeural" },
-      "ar_EG": { "provider": "azure", "voiceName": "ar-EG-SalmaNeural", "pitchSemitones": 1 },
+      "ar_EG": { "provider": "omnivoice", "voiceName": "nadia" },
       "fr": { "provider": "azure", "voiceName": "fr-FR-JosephineNeural" },
       "es": { "provider": "azure", "voiceName": "es-ES-TrianaNeural" },
       "ru": { "provider": "azure", "voiceName": "ru-RU-DariyaNeural", "pitchSemitones": 1 },
       "zh_CN": { "provider": "azure", "voiceName": "zh-CN-XiaochenNeural" }
+    },
+    "investigator": {
+      "*": { "provider": "omnivoice", "voiceName": "inspector" }
     }
   },
   "speakerMap": {
@@ -99,11 +102,13 @@
     "static:S3": "nawal",
     "scripted:elegant_lady": "elegant_lady",
     "scripted:metwally": "metwally",
-    "scripted:door_guest": "door_guest",
+    "scripted:mystery_guest": "door_guest",
     "scripted:nadia": "nadia",
+    "scripted:investigator": "investigator",
     "filler:g1_guest": "filler_m",
     "filler:g2_guest": "filler_m",
-    "filler:g3_guest": "filler_f",
+    "filler:g3_friend": "filler_f",
+    "filler:g4_confidante": "filler_f",
     "filler:hall_guest": "filler_f",
     "filler:*": "filler_m"
   }

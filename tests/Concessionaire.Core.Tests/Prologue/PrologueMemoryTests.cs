@@ -38,4 +38,26 @@ public class PrologueMemoryTests
         Assert.Empty(memory.Beats);
         Assert.True(memory.Record(new OverheardBeat("g1", "agent:A", "n.a", "b1")));
     }
+
+    [Fact]
+    public void A_skipped_prologue_leaves_what_a_whole_one_leaves()
+    {
+        var content = PrologueFixtures.TwoGroups();
+        var heard = new PrologueMemory();
+        foreach (var group in content.Groups)
+        {
+            foreach (var beat in group.Beats)
+            {
+                heard.Record(OverheardBeat.Of(content, group.Id, beat));
+            }
+        }
+
+        var skipped = new PrologueMemory();
+        skipped.RecordAll(content);
+        skipped.RecordAll(content);
+
+        Assert.Equal(heard.Beats, skipped.Beats);
+        Assert.Equal(["b1", "b2"], skipped.Beats.Where(b => b.GroupId == "g1").Select(b => b.LineId));
+        Assert.Equal("name.s1", skipped.Beats[0].SpeakerNameKey);
+    }
 }

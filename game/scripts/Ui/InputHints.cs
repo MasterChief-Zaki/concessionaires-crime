@@ -42,6 +42,15 @@ public partial class InputHints : HBoxContainer
         }
     }
 
+    /// <summary>Shows or hides the select key, for a card on which nothing has the focus.</summary>
+    public void ShowSelect(bool shown)
+    {
+        if (_selectKey.GetParent() is Control pair)
+        {
+            pair.Visible = shown;
+        }
+    }
+
     /// <summary>Shows or hides the submit shortcut, for a panel with a step where it does nothing.</summary>
     public void ShowSubmit(bool shown)
     {

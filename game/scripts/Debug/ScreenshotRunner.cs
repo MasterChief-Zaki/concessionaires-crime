@@ -34,6 +34,10 @@ namespace Concessionaire.Game.Debug;
 /// <see cref="DemoReelDriver"/>, which plays one segment of the demo reel at a human pace for recording.
 /// </para>
 /// <para>
+/// <c>--flow-drive=PART,PART --shots=DIR</c> (debug builds only) hands the run to the <see cref="FlowTestDriver"/>, which
+/// plays the order of a run from the menu: the prologue and the ways to skip it, what to learn, the case.
+/// </para>
+/// <para>
 /// Any of these runs also gets a <see cref="DriveMouseGuard"/>, which keeps the real mouse out of it.
 /// </para>
 /// </summary>
@@ -45,7 +49,8 @@ public partial class ScreenshotRunner : Node
         var hasShot = args.TryGetValue("shot", out var path);
         var testDrive = OS.IsDebugBuild() && args.ContainsKey("test-drive") && args.TryGetValue("shots", out var shots) && shots.Length > 0;
         var demo = OS.IsDebugBuild() && args.TryGetValue("demo", out var segment) && segment.Length > 0;
-        if (!hasShot && !testDrive && !demo)
+        var flow = OS.IsDebugBuild() && args.ContainsKey("flow-drive") && args.ContainsKey("shots");
+        if (!hasShot && !testDrive && !demo && !flow)
         {
             QueueFree();
             return;
@@ -101,6 +106,12 @@ public partial class ScreenshotRunner : Node
             return;
         }
 
+        if (flow)
+        {
+            GetTree().Root.CallDeferred(Node.MethodName.AddChild, new FlowTestDriver(args["flow-drive"], args["shots"]));
+            return;
+        }
+
         if (demo)
         {
             var driver = new DemoReelDriver(args["demo"]);
@@ -110,6 +121,13 @@ public partial class ScreenshotRunner : Node
 
         var delay = args.TryGetValue("delay", out var d) && double.TryParse(d, System.Globalization.CultureInfo.InvariantCulture, out var secs) ? secs : 6.0;
         await ToSignal(GetTree().CreateTimer(delay), SceneTreeTimer.SignalName.Timeout);
+
+        // A capture of the prologue is of the reception: its opening film is left first.
+        if (PrologueScene.Current?.Film is { Running: true } film)
+        {
+            film.Skip();
+            await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
+        }
 
         if (args.TryGetValue("hide", out var hide))
         {
@@ -176,7 +194,22 @@ public partial class ScreenshotRunner : Node
 
         if (args.TryGetValue("views", out var views))
         {
-            await CaptureViews(path!, views, args.ContainsKey("fps"));
+            // --window-view=compare: every view twice, with the simple outside and with the full one.
+            var outsides = args.GetValueOrDefault("window-view") switch
+            {
+                "compare" => new WindowView[] { WindowView.Simple, WindowView.Full },
+                "simple" => [WindowView.Simple],
+                _ => [WindowView.Full],
+            };
+            var failed = false;
+            foreach (var outside in outsides)
+            {
+                settings.Update(s => s.WithWindowView(outside));
+                var named = outsides.Length > 1 ? $"{(path!.EndsWith(".png", System.StringComparison.OrdinalIgnoreCase) ? path[..^4] : path)}_{outside}" : path!;
+                failed |= !await CaptureViews(named, views, args.ContainsKey("fps"));
+            }
+
+            GetTree().Quit(failed ? 1 : 0);
             return;
         }
 
@@ -196,13 +229,14 @@ public partial class ScreenshotRunner : Node
         GetTree().Quit(error == Error.Ok ? 0 : 1);
     }
 
-    /// <summary>Saves <c>path_name.png</c> from each of the views (<c>name:x,y,z,yaw,pitch</c>, separated by semicolons), then quits.</summary>
-    private async System.Threading.Tasks.Task CaptureViews(string path, string views, bool measure)
+    /// <summary>Saves <c>path_name.png</c> from each of the views (<c>name:x,y,z,yaw,pitch</c>, separated by semicolons).</summary>
+    private async System.Threading.Tasks.Task<bool> CaptureViews(string path, string views, bool measure)
     {
         var invariant = System.Globalization.CultureInfo.InvariantCulture;
         var stem = path.EndsWith(".png", System.StringComparison.OrdinalIgnoreCase) ? path[..^4] : path;
         var camera = new Camera3D { Fov = 62, Near = 0.05f };
         GetTree().CurrentScene.AddChild(camera);
+        var settingsView = SettingsService.Instance.Current.WindowView;
         var failed = false;
         foreach (var view in views.Split(';', System.StringSplitOptions.RemoveEmptyEntries))
         {
@@ -233,7 +267,10 @@ public partial class ScreenshotRunner : Node
                 await ToSignal(GetTree().CreateTimer(4.0), SceneTreeTimer.SignalName.Timeout);
                 var seconds = (Time.GetTicksUsec() - start) / 1_000_000.0;
                 var fps = (Engine.GetFramesDrawn() - frames) / seconds;
-                GD.Print($"VIEW {named[0]}: {fps:0.0} fps ({1000.0 / fps:0.00} ms)");
+                GD.Print($"VIEW {named[0]} ({settingsView}): {fps:0.0} fps ({1000.0 / fps:0.00} ms), "
+                    + $"{Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame):0} draws, "
+                    + $"{Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame) / 1000:0}k triangles, "
+                    + $"{Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576:0} MB");
             }
 
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
@@ -242,7 +279,8 @@ public partial class ScreenshotRunner : Node
             failed |= error != Error.Ok;
         }
 
-        GetTree().Quit(failed ? 1 : 0);
+        camera.QueueFree();
+        return !failed;
     }
 
     /// <summary>Waits for the prologue (or the discovery) scene, then starts the test driver on the root, so it follows the run across scenes.</summary>

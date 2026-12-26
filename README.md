@@ -24,9 +24,9 @@ This is a prototype. The game plays from the main menu to the debrief on the cur
 | Part | State |
 | --- | --- |
 | Main menu, options (five volume sliders), credits, six languages | Built |
-| Topic and name screen, with a model check before the case starts | Built |
-| Case generation, in the background during the prologue, with a waiting card | Built |
-| Prologue as Nadia (the overheard conversations, the stumble, the discovery, the sealed house) | Built |
+| Prologue as Nadia (the overheard conversations, the stumble, the discovery, the sealed house), which can be skipped once it has been played | Built |
+| Topic and name screen after the prologue, with a model check before both | Built |
+| Case generation from the topic, with a waiting card | Built |
 | Party guests: varied 1940s and 1950s Cairo guests, seated and standing, with idle movement | Built |
 | Talking animation and lip movement for the five household characters | Built |
 | Loading card between chapters | Built |
@@ -43,7 +43,7 @@ This is a prototype. The game plays from the main menu to the debrief on the cur
 
 Not built yet:
 
-- voice acting;
+- voice acting beyond the scene at the office door;
 - the investigator's first-person arms.
 
 ## Features
@@ -87,7 +87,7 @@ For Campaign, open Options and choose Connect with OpenRouter (or paste a key); 
 
 ## How to play
 
-Choose Campaign from the main menu, or Tutorial for the offline case. Walk with WASD or the arrow keys and look with the mouse. In Campaign, type a topic and your investigator's name. The game checks that the model answers, then starts. In the prologue you are Nadia: carry your tray to each table and listen to its conversation. The case is written in the background meanwhile. Then the house is sealed and you play the investigator. Examine clue props (E) and solve their puzzles in your own words to unlock evidence, question the suspects and witnesses, pin evidence on the board (Tab), then accuse once. Esc pauses. The full guide, with controls, is in [docs/how-to-play.md](docs/how-to-play.md).
+Choose Campaign from the main menu, or Tutorial for the offline case. Walk with WASD or the arrow keys and look with the mouse. In the prologue you are Nadia: carry your tray to each table and listen to its conversation, until the house is sealed. Then choose what to learn. In Campaign, type a topic and your investigator's name, and the case is written for you; the Tutorial has a list of cases. You play the investigator. Examine clue props (E) and solve their puzzles in your own words to unlock evidence, question the suspects and witnesses, pin evidence on the board (Tab), then accuse once. Esc pauses. The full guide, with controls, is in [docs/how-to-play.md](docs/how-to-play.md).
 
 ## Languages
 
@@ -128,6 +128,12 @@ Warnings are treated as errors.
 - Third-party art (textures and character base meshes, mostly CC0) keeps its own licences and is listed in [game/art/ASSET_CREDITS.md](game/art/ASSET_CREDITS.md).
 - Fonts are under their own SIL Open Font License; see the folders in `game/fonts/`.
 - The menu music, `game/audio/main_menu/dark_oud.mp3` ("DarkOud"), is the team's own work and is covered by the project licence.
+- The party music, `game/audio/prologue/party_oud.mp3`, is the team's own work and is covered by the project licence.
+- The discovery music, `game/audio/prologue/discovery_dread.mp3`, is the team's own work and is covered by the project licence.
+- The investigation music, `game/audio/investigation/suspense_underscore.mp3`, is the team's own work and is covered by the project licence.
+- The debrief music, `game/audio/investigation/closing.ogg`, is the team's own, AI-generated with [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5).
+- The recorded Arabic voices are the team's own, AI-generated with OmniVoice and VoiceStudio. They are not covered by the project licence; see [game/audio/voice/README.md](game/audio/voice/README.md).
+- The footsteps and handling sounds are made from public domain (CC0) recordings by Kenney and rubberduck; see [game/audio/foley/README.md](game/audio/foley/README.md).
 
 ## Licence
 

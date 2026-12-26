@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Concessionaire.Core.Case;
+using Concessionaire.Core.Flow;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Save;
 using Concessionaire.Game.Investigation;
@@ -25,6 +26,10 @@ namespace Concessionaire.Game.Core;
 /// investigation to resume from.
 /// </para>
 /// <para>
+/// Beside the saves it keeps whether this player has finished the prologue once (<see cref="PrologueProgress"/>), which
+/// is what lets them skip it. A save left by an earlier version of the game is proof enough.
+/// </para>
+/// <para>
 /// Debug builds started for a test (<c>--test-drive</c>, <c>--case=</c> or <c>--tutorial</c>) save to
 /// <c>user://saves-debug/</c> instead, so a test never touches the player's own save; <c>--save-dir=</c> picks another.
 /// </para>
@@ -37,12 +42,16 @@ public partial class SaveService : Node
     private static SaveService? _instance;
     private readonly AutosaveTimer _timer = new();
     private string _directory = SaveDirectory;
+    private PrologueProgress _progress = null!;
 
     public static SaveService Instance =>
         _instance ?? throw new InvalidOperationException("The Saves autoload is not ready yet.");
 
     /// <summary>The save folder, as a Godot path.</summary>
     public string Directory => _directory;
+
+    /// <summary>Whether this player has played the prologue to its end once, in either mode, now or in an earlier session.</summary>
+    public bool PrologueFinished { get; private set; }
 
     /// <summary>A save was written.</summary>
     public event Action? Saved;
@@ -69,6 +78,9 @@ public partial class SaveService : Node
     {
         _instance = this;
         _directory = ChooseDirectory();
+        _progress = new PrologueProgress(ProjectSettings.GlobalizePath(_directory));
+        ReportMarker(_progress.AdoptSaves());
+        PrologueFinished = _progress.Finished;
     }
 
     public override void _ExitTree()
@@ -79,7 +91,8 @@ public partial class SaveService : Node
         }
     }
 
-    public override void _Ready() => GD.Print($"[saves] saving to {_directory}");
+    public override void _Ready() =>
+        GD.Print($"[saves] saving to {_directory}; the prologue has {(PrologueFinished ? string.Empty : "not ")}been finished before");
 
     public override void _Process(double delta)
     {
@@ -101,6 +114,16 @@ public partial class SaveService : Node
         if (what == NotificationWMCloseRequest && InvestigationScene.Current is not null)
         {
             SaveNow("quit");
+        }
+    }
+
+    /// <summary>The prologue was played to its end: from the next new game on, it can be skipped.</summary>
+    public void MarkPrologueFinished()
+    {
+        if (!PrologueFinished)
+        {
+            PrologueFinished = true;
+            ReportMarker(_progress.MarkFinished());
         }
     }
 
@@ -186,6 +209,14 @@ public partial class SaveService : Node
         GD.Print($"[saves] saved ({reason}): {game.Mode}, {game.Progress.SolvedOrder.Count} of {game.Progress.Slots.Count} solved, in {game.Player.RoomId}");
         Saved?.Invoke();
         return true;
+    }
+
+    private static void ReportMarker(string? problem)
+    {
+        if (problem is not null)
+        {
+            GD.PushWarning($"[saves] that the prologue was finished could not be written, and holds for this session only: {problem}");
+        }
     }
 
     private void Fail(string reason, string problem)
@@ -329,7 +360,7 @@ public partial class SaveService : Node
             return dir["--save-dir=".Length..].TrimEnd('/') + "/";
         }
 
-        var test = args.Any(a => a == "--test-drive" || a == "--tutorial" || a.StartsWith("--case=", StringComparison.Ordinal)
+        var test = args.Any(a => a is "--test-drive" or "--tutorial" || a.StartsWith("--flow-drive=", StringComparison.Ordinal) || a.StartsWith("--case=", StringComparison.Ordinal)
             || a.StartsWith("--offline-case=", StringComparison.Ordinal));
         return test ? DebugSaveDirectory : SaveDirectory;
     }

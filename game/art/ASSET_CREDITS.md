@@ -54,6 +54,8 @@ window-light projector) is drawn by that script.
 | Terrazzo 008 | ambientCG | CC0 1.0 | https://ambientcg.com/a/Terrazzo008 | Service lobby floor |
 | Fabric Leather 02 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/fabric_leather_02 | Leather chairs and desk tops |
 | Dark Wood (as above) | Dimitrios Savva, Dario Barresi, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/dark_wood | Room joinery, warm walnut and mashrabiya finishes |
+| Floor Tiles 02 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/floor_tiles_02 | Stone flags of the kitchen, pantry, service corridor and servants' stair |
+| Hessian 230 | Colormass (photography), Rico Cilliers (processing) | CC0 1.0 | https://polyhaven.com/a/hessian_230 | Flour sacks |
 | 1:110m Land, Natural Earth | Tom Patterson, Nathaniel Vaughn Kelso | Public domain | https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/ | Coastlines of the library's globe |
 
 ## Villa exterior, the house (`game/art/exterior/villa_house.glb`, `art/source/exterior/`)
@@ -88,5 +90,19 @@ picture in the basin (`grounds_basin_mirror.jpg`) is a view of the scene itself,
 | Leaf Set 026 | ambientCG | CC0 1.0 | https://ambientcg.com/a/LeafSet026 | Leaves and twigs of the hedges, trees, creepers, borders and litter |
 | Foliage 001 | ambientCG | CC0 1.0 | https://ambientcg.com/a/Foliage001 | Leaves and twigs of the hedges, trees, creepers, borders and litter |
 | Foliage 008 | ambientCG | CC0 1.0 | https://ambientcg.com/a/Foliage008 | Leaves and twigs of the hedges, trees, creepers, borders and litter |
+
+## Sound (`game/audio/`)
+
+Footsteps and handling sounds are layered, filtered and levelled from these two packs; `game/audio/foley/README.md` says how they are named.
+
+| Asset | Author | Licence | Source | Used in |
+| --- | --- | --- | --- | --- |
+| RPG sounds | Kenney Vleugels (kenney.nl) | CC0 1.0 | https://opengameart.org/content/50-rpg-sound-effects | Footsteps; paper, books, lids, metal, cloth and the telephone receiver (`foley/`) |
+| 100 CC0 SFX #2 | rubberduck | CC0 1.0 | https://opengameart.org/content/100-cc0-sfx-2 | Footsteps, glass and the telephone receiver (`foley/`) |
+
+The recorded voices and the music are the team's own, not third-party assets. These tools made them:
+
+- **OmniVoice** (https://github.com/k2-fsa/OmniVoice) in **VoiceStudio** (https://github.com/debpalash/VoiceStudio): the Arabic voices in `voice/`. OmniVoice's model weights are licensed CC BY-NC, so the project's MIT licence does not cover the voices: use them only non-commercially, and credit both tools.
+- **ACE-Step 1.5** (https://github.com/ace-step/ACE-Step-1.5): the debrief music, `investigation/closing.ogg`.
 
 Fonts are credited in their own folders under `game/fonts/` (SIL Open Font License).

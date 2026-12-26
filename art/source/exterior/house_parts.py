@@ -106,6 +106,26 @@ PLAIN = [(0.0, 0.0), (0.0, 0.035), (0.085, 0.04), (0.10, 0.06), (0.15, 0.06), (0
 RICH = [(0.0, 0.0), (0.0, 0.04), (0.06, 0.045), (0.07, 0.03), (0.13, 0.035), (0.15, 0.07), (0.19, 0.075), (0.2, 0.0)]
 
 
+def casement_ring(mesh: XMesh, w: K.Wall, o: K.Opening, deep: float, m: str, width: float = 0.05) -> None:
+    """The outer face of a casement whose bars and pane belong to the room: a flat ring round the hole."""
+    n = arch_steps(o.a)
+
+    def line(g):
+        a, z0 = o.a - g, o.zb + g
+        if o.head == "flat":
+            return [(o.s - a, z0), (o.s - a, o.zs - g), (o.s + a, o.zs - g), (o.s + a, z0), (o.s - a, z0)]
+        head = K.Opening(o.s, a, z0, o.zs, 0.0, o.head, max(o.rise - g, 0.02)).arch(0.0, n)
+        if head[0][0] > head[-1][0]:
+            head = head[::-1]
+        return [(o.s - a, z0), *head, (o.s + a, z0), (o.s - a, z0)]
+    outer, inner = line(0.0), line(width)
+    mid = w.at(o.s, (o.zb + o.zs) / 2, -deep)
+    for a, b, c, d in zip(outer, outer[1:], inner, inner[1:]):
+        mesh.face([w.at(*a, -deep + 0.01), w.at(*b, -deep + 0.01), w.at(*d, -deep + 0.01), w.at(*c, -deep + 0.01)], m, facing=w.n)
+        mesh.face([w.at(*c, -deep + 0.01), w.at(*d, -deep + 0.01), w.at(*d, -deep - 0.04), w.at(*c, -deep - 0.04)], m,
+                  facing=mid - (w.at(*c, -deep) + w.at(*d, -deep)) / 2)
+
+
 def surround(mesh: XMesh, w: K.Wall, o: K.Opening, profile, m: str, zb: float | None = None) -> None:
     """A moulding [(how far out from the hole, how proud), ...] run up one jamb, round the head and down."""
     zb = o.zb if zb is None else zb
@@ -520,14 +540,20 @@ def valance(mesh: XMesh, w: K.Wall, s0: float, s1: float, z: float, out: float, 
 
 # ====================================================================== mashrabiya bays
 def bay(b: X.Box, rows, lit: bool, wood: XMesh, fine: XMesh, bays: int, side_bays: int, corbels, corbel_z: float, canopy: float,
-        patched: tuple[int, int] | None = None) -> None:
+        patched: tuple[int, int] | None = None, hollow: bool = False, clear: bool = False) -> None:
     """A projecting box of turned wood. rows: [(kind, z0, z1), ...] from the floor up, kind one of
-    panel | fine | open | colour. fine: the mesh for the small spindles, which are only drawn from near."""
+    panel | fine | open | colour. fine: the mesh for the small spindles, which are only drawn from near.
+    hollow: a real room looks through it, so its lattice is open and its inside is made too.
+    clear: the room has a lattice of its own, so the open rows have none, only a few spindles."""
     back = copper = glass = wood
     y0, y1 = b.y0, b.y1
     walls = [(K.Wall((b.x0, y0), (1, 0), (0, -1), b.x1 - b.x0), bays), (K.Wall((b.x0, y1), (0, -1), (-1, 0), y1 - y0), side_bays),
              (K.Wall((b.x1, y0), (0, 1), (1, 0), y1 - y0), side_bays)]
-    card = "X_LatticeLit" if lit else "X_LatticeDark"
+    card = "X_LatticeLit" if lit else "X_Lattice" if hollow else "X_LatticeDark"
+
+    def block(m, *args):
+        wall_block(m, *args, skip_back=not hollow)
+
     for wi, (w, n) in enumerate(walls):
         p = w.length / n
         post = 0.045
@@ -536,19 +562,21 @@ def bay(b: X.Box, rows, lit: bool, wood: XMesh, fine: XMesh, bays: int, side_bay
             end = i in (0, n)
             half = 0.06 if end else post
             c = min(max(s, half), w.length - half)
-            wall_block(wood, w, c - half, c + half, b.z0, b.z1, -0.08, 0.0 if end else 0.012, "X_Wood", 0.008)
+            block(wood, w, c - half, c + half, b.z0, b.z1, -0.08, 0.0 if end else 0.012, "X_Wood", 0.008)
             if not end:  # a turned half column on each post
                 for kind, z0, z1 in rows:
                     if kind in ("open", "fine") and z1 - z0 > 0.4:
                         spindle(wood, w.at(c, z0 + 0.06, 0.012), w.at(c, z1 - 0.06, 0.012), 0.032, segs=6)
         for kind, z0, z1 in rows:
             rail = 0.04
-            wall_block(wood, w, 0.0, w.length, z0 - rail, z0 + rail, -0.06, 0.03, "X_Wood", 0.008)
+            block(wood, w, 0.0, w.length, z0 - rail, z0 + rail, -0.06, 0.03, "X_Wood", 0.008)
             for i in range(n):
                 s0, s1 = i * p + post, (i + 1) * p - post
                 a0, a1 = z0 + rail, z1 - rail
                 if kind == "panel":
                     wood.face([w.at(s0, a0, -0.03), w.at(s1, a0, -0.03), w.at(s1, a1, -0.03), w.at(s0, a1, -0.03)], "X_Wood", facing=w.n)
+                    if hollow:
+                        wood.face([w.at(s0, a0, -0.05), w.at(s1, a0, -0.05), w.at(s1, a1, -0.05), w.at(s0, a1, -0.05)], "X_Wood", facing=-w.n)
                     m = min(s1 - s0, a1 - a0)
                     c, cz = (s0 + s1) / 2, (a0 + a1) / 2
                     for q0, q1, h0, h1 in ((s0 + 0.03, c - m * 0.42, a0 + 0.03, a1 - 0.03), (c + m * 0.42, s1 - 0.03, a0 + 0.03, a1 - 0.03)):
@@ -568,7 +596,7 @@ def bay(b: X.Box, rows, lit: bool, wood: XMesh, fine: XMesh, bays: int, side_bay
                         else:
                             lattice_card(back, w, x0, x1, a0, a1, -0.035, card)
                         if j:
-                            wall_block(wood, w, x0 - 0.024, x0, a0, a1, -0.05, -0.005, "X_Wood", 0.004)
+                            block(wood, w, x0 - 0.024, x0, a0, a1, -0.05, -0.005, "X_Wood", 0.004)
                         # A little pointed head over each pane.
                         for sd in (-1, 1):
                             e = x0 if sd < 0 else x1
@@ -578,21 +606,25 @@ def bay(b: X.Box, rows, lit: bool, wood: XMesh, fine: XMesh, bays: int, side_bay
                     for j in range(boards):
                         h0, h1 = a0 + (a1 - a0) * j / boards + 0.006, a0 + (a1 - a0) * (j + 1) / boards - 0.004
                         tip = 0.012 * (j % 3 - 1)
-                        wall_block(wood, w, s0 - 0.03 + tip, s1 + 0.03 + tip * 0.5, h0, h1, 0.0, 0.032, "X_Wood", 0.004)
+                        block(wood, w, s0 - 0.03 + tip, s1 + 0.03 + tip * 0.5, h0, h1, 0.0, 0.032, "X_Wood", 0.004)
                     lattice_card(back, w, s0, s1, a0, a1, -0.04, card)
                 else:
-                    lattice_card(back, w, s0, s1, a0, a1, -0.035, card)
+                    if not (clear and kind == "open"):
+                        lattice_card(back, w, s0, s1, a0, a1, -0.035, card)
                     if kind == "open":
-                        k = max(3, round((s1 - s0) / 0.115))
+                        k = max(3, round((s1 - s0) / (0.23 if clear else 0.115)))
                         for j in range(1, k):
                             s = s0 + (s1 - s0) * j / k
                             spindle(fine, w.at(s, a0, 0.0), w.at(s, a1, 0.0), 0.019, segs=5)
                         for h in (0.33, 0.67):
                             z = a0 + (a1 - a0) * h
-                            wall_block(fine, w, s0, s1, z - 0.012, z + 0.012, -0.012, 0.012, "X_Wood", 0.003)
-        wall_block(wood, w, 0.0, w.length, b.z1 - 0.05, b.z1 + 0.02, -0.06, 0.05, "X_Wood", 0.01)
-        wall_block(wood, w, 0.0, w.length, b.z0 - 0.07, b.z0 + 0.03, -0.06, 0.055, "X_Wood", 0.015)
+                            block(fine, w, s0, s1, z - 0.012, z + 0.012, -0.012, 0.012, "X_Wood", 0.003)
+        block(wood, w, 0.0, w.length, b.z1 - 0.05, b.z1 + 0.02, -0.06, 0.05, "X_Wood", 0.01)
+        block(wood, w, 0.0, w.length, b.z0 - 0.07, b.z0 + 0.03, -0.06, 0.055, "X_Wood", 0.015)
         valance(wood, w, -canopy * 0.8, w.length + canopy * 0.8, b.z1 + 0.05, canopy * 0.8, 0.17, 0.11, "X_Wood")
+    if hollow:
+        for z, up in ((b.z0 + 0.03, Z), (b.z1 - 0.05, -Z)):
+            wood.face([(b.x0, y0, z), (b.x1, y0, z), (b.x1, y1, z), (b.x0, y1, z)], "X_Wood", facing=up)
     # Floor of the box and its carved consoles.
     wood.face([(b.x0, y0, b.z0 - 0.06), (b.x1, y0, b.z0 - 0.06), (b.x1, y1, b.z0 - 0.06), (b.x0, y1, b.z0 - 0.06)], "X_Wood", facing=-Z)
     host = K.Wall((b.x0, y1), (1, 0), (0, -1), b.x1 - b.x0)

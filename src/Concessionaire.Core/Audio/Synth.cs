@@ -419,6 +419,32 @@ public static class Synth
     }
 
     /// <summary>
+    /// A mantel clock, one beat a second: a dry escapement click with a little of the wooden case under it, the tock
+    /// a shade lower and softer than the tick. Mono, two seconds, seamless (each beat has died away long before the next).
+    /// </summary>
+    public static float[] ClockTick()
+    {
+        var samples = new float[SampleRate * 2];
+        for (var beat = 0; beat < 2; beat++)
+        {
+            var pitch = beat == 0 ? 1f : 0.89f;
+            var level = beat == 0 ? 1f : 0.8f;
+            var at = (beat * SampleRate) + (SampleRate / 20);
+
+            // The pallet lands twice, a few milliseconds apart.
+            foreach (var (offset, share) in new[] { (0f, 0.55f), (0.011f, 1f) })
+            {
+                var start = at + (int)(offset * SampleRate);
+                AddRing(samples, start, 2350f * pitch, 0.0035f, 0.5f * level * share, 0);
+                AddRing(samples, start, 4100f * pitch, 0.0022f, 0.35f * level * share, 0);
+                AddRing(samples, start, 430f * pitch, 0.014f, 0.3f * level * share, 0);
+            }
+        }
+
+        return samples;
+    }
+
+    /// <summary>
     /// Makes a buffer loop without a click: the extra <paramref name="crossfadeFrames"/> at the
     /// end are blended into the start with an equal-power curve, then dropped. The result is
     /// <paramref name="crossfadeFrames"/> frames shorter than the input.
