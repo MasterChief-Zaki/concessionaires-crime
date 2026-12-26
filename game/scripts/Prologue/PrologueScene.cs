@@ -52,7 +52,12 @@ public partial class PrologueScene : Node3D
     /// <summary>Static NPC dialogue, one JSON file per NPC, loaded when present.</summary>
     public const string DialogueDir = "res://content/dialogue";
 
+    /// <summary>The hall's marker in the open arch to the library.</summary>
+    public const string LibraryArchMarker = "Door_hall_library";
+
     private const float DefaultZoneRadius = 2.4f;
+    private const float LibraryArchWidth = 1.8f;
+    private const float LibraryStopHeight = 2.4f;
 
     private readonly ManualClock _clock = new();
     private readonly Dictionary<string, (Vector3 Centre, float Radius)> _zones = new(StringComparer.Ordinal);
@@ -135,6 +140,7 @@ public partial class PrologueScene : Node3D
             Locale = SettingsService.Instance.CurrentLocale.Code,
         };
 
+        BuildLibraryStop();
         SpawnPlayer();
         SpawnNpcs(content);
         BindZones();
@@ -301,6 +307,29 @@ public partial class PrologueScene : Node3D
         }
 
         return definitions;
+    }
+
+    /// <summary>
+    /// An invisible stop across the open library arch. The prologue loads only the hall, so there is no floor beyond it.
+    /// It is built here, not in the hall, because the investigation loads the library too and lets the player through.
+    /// </summary>
+    private void BuildLibraryStop()
+    {
+        if (FindIn<Node3D>(LibraryArchMarker) is not { } arch)
+        {
+            GD.PushError($"The level has no {LibraryArchMarker}; the library arch is not blocked.");
+            return;
+        }
+
+        // The marker stands on the floor at the middle of the arch, facing through it; the stop laps the jambs.
+        var stop = new StaticBody3D { Name = "LibraryArchStop" };
+        stop.AddChild(new CollisionShape3D
+        {
+            Shape = new BoxShape3D { Size = new Vector3(LibraryArchWidth + 0.1f, LibraryStopHeight, 0.12f) },
+            Position = new Vector3(0, LibraryStopHeight / 2, 0),
+        });
+        AddChild(stop);
+        stop.GlobalTransform = arch.GlobalTransform;
     }
 
     private void SpawnPlayer()
