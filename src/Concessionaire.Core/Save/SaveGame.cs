@@ -10,7 +10,11 @@ namespace Concessionaire.Core.Save;
 public sealed record PlayerPlace(string RoomId, float X, float Y, float Z, float Yaw, float Pitch);
 
 /// <summary>A piece of evidence pinned to the evidence board, at a position on the board.</summary>
-public sealed record BoardPin(string EvidenceId, float X, float Y);
+public sealed record BoardPin(string EvidenceId, float X, float Y)
+{
+    /// <summary>The number on the card's tag; 0 in saves from before it was kept.</summary>
+    public int Number { get; init; }
+}
 
 /// <summary>
 /// Which game a save continues. The Campaign has one file; the Tutorial one per offline case, so no case overwrites
