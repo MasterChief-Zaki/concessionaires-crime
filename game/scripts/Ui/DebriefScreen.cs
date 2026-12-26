@@ -115,8 +115,7 @@ public partial class DebriefScreen : Control
         page.AddChild(cards);
         _afterLink = new AfterLink();
         _afterLink.Pressed += GoToAfter;
-        // The button keeps 20 px inside its own edge: with 2 px here its letters start where the column's do.
-        _afterFoot = PanelKit.Indent(_afterLink, 2);
+        _afterFoot = AfterFoot(_afterLink);
         _truthScroll = Card(cards, "Truth", "ui.debrief.truth", TruthWidth, column => FillTruth(column, view), _afterFoot);
         var bar = _truthScroll.GetVScrollBar();
         bar.ValueChanged += _ => ShowAfterLink();
@@ -382,6 +381,26 @@ public partial class DebriefScreen : Control
             column.AddChild(text);
             column.AddChild(PanelKit.Spacer(16));
         }
+    }
+
+    /// <summary>
+    /// The truth card's foot while there is more below: a crimson rule closes off the text above it, and "Read on" stands
+    /// before the link, so it does not pass for the card's last heading.
+    /// </summary>
+    private static VBoxContainer AfterFoot(AfterLink link)
+    {
+        var foot = new VBoxContainer { Name = "AfterFoot", MouseFilter = MouseFilterEnum.Ignore };
+        foot.AddThemeConstantOverride("separation", 6);
+        foot.AddChild(PanelKit.Indent(new ColorRect { Color = UiTheme.Palette("accent"), CustomMinimumSize = new Vector2(0, 3), MouseFilter = MouseFilterEnum.Ignore }, 22));
+        var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        row.AddThemeConstantOverride("separation", 0);
+        var readOn = new Label { Name = "ReadOn", Text = "ui.debrief.read_on", SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
+        PanelType.Reading(readOn, -1);
+        readOn.AddThemeColorOverride("font_color", UiTheme.Palette("accent"));
+        row.AddChild(readOn);
+        row.AddChild(link);
+        foot.AddChild(PanelKit.Indent(row, 22));
+        return foot;
     }
 
     /// <summary>

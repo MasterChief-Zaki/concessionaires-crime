@@ -27,6 +27,9 @@ public abstract partial class FirstPersonWalker : CharacterBody3D
     /// <summary>When false it stands still and ignores input (cut-scenes, cards, panels).</summary>
     public bool InputEnabled { get; set; } = true;
 
+    /// <summary>Walking outside in the rain, on wet ground.</summary>
+    public bool Outdoors { get; init; }
+
     public Camera3D Camera => _camera;
 
     /// <summary>Its footsteps, counted from the ground it covers.</summary>
@@ -59,7 +62,7 @@ public abstract partial class FirstPersonWalker : CharacterBody3D
         AddChild(_head);
         _camera = new Camera3D { Name = "Camera", Current = true, Fov = 72f, Near = 0.05f };
         _head.AddChild(_camera);
-        _steps = new Footsteps(WalkSpeed);
+        _steps = new Footsteps(WalkSpeed) { Outdoors = Outdoors };
         AddChild(_steps);
         Input.MouseMode = Input.MouseModeEnum.Captured;
     }

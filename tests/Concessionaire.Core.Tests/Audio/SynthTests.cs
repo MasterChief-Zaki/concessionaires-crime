@@ -26,6 +26,20 @@ public class SynthTests
     }
 
     [Fact]
+    public void StepsInTheRainAndTheLampAreCleanAndRepeatable()
+    {
+        Assert.Equal(Synth.StepGravel(3), Synth.StepGravel(3));
+        Assert.NotEqual(Synth.StepSplash(3), Synth.StepSplash(4));
+        foreach (var sound in new[] { Synth.StepSplash(3), Synth.StepGravel(3), Synth.LampLit() })
+        {
+            Assert.All(sound, s => Assert.True(float.IsFinite(s)));
+            Assert.True(Math.Abs(sound[0]) < 0.01f);
+            Assert.Equal(0f, sound[^1], 0.0001f);
+            Assert.InRange(Synth.Peak(sound), 0.05f, 1.5f);
+        }
+    }
+
+    [Fact]
     public void CrossfadedLoopsHaveNoClickAtTheSeam()
     {
         var rain = Synth.Rain(5, 3f, muffled: false);

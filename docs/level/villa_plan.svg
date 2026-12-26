@@ -10,7 +10,7 @@
 <rect width="1500" height="1960" fill="#efe6d2"/>
 <text x="40" y="46" font-size="28" font-weight="bold" fill="#2a211a">Metwally's villa, Zamalek</text>
 <text x="40" y="74" font-size="14" fill="#5a4d3e" font-style="italic">Ground floor (+0.00). Built now: grand hall with its service lobby, library, kitchen wing and servants&#8217; stair.</text>
-<text x="40" y="1128" font-size="16" font-weight="bold" fill="#2a211a">Upper floor (+5.40): galleries, west landing, bedroom corridor, office, east corridor and the library's gallery (+4.86) built; the rest planned</text>
+<text x="40" y="1128" font-size="16" font-weight="bold" fill="#2a211a">Upper floor (+5.40): galleries, west landing, bedroom corridor, office, archive, games room, east corridor and the library's gallery (+4.86) built; the rest planned</text>
 <rect x="40.0" y="96.0" width="1410.0" height="60.0" fill="#bccbd0" stroke="none" stroke-width="0.0" />
 <text x="745.0" y="135.0" font-size="14" text-anchor="middle" fill="#4e6670" font-weight="bold">THE NILE</text>
 <rect x="40.0" y="1053.0" width="1410.0" height="33.0" fill="#d7cfbd" stroke="none" stroke-width="0.0" />
@@ -488,13 +488,11 @@
 <rect x="238.0" y="1373.4" width="66.0" height="88.0" fill="#e6c98f" stroke="none" stroke-width="0.0" />
 <rect x="73.0" y="1373.4" width="165.0" height="44.0" fill="#e6c98f" stroke="none" stroke-width="0.0" />
 <rect x="161.0" y="1237.0" width="143.0" height="125.4" fill="#e6c98f" stroke="none" stroke-width="0.0" />
-<rect x="73.0" y="1237.0" width="81.4" height="125.4" fill="#f6f0e2" stroke="none" stroke-width="0.0" />
-<rect x="76.3" y="1240.3" width="74.8" height="118.8" fill="none" stroke="#b9ab8e" stroke-width="0.8" stroke-dasharray="5 3" />
+<rect x="73.0" y="1237.0" width="81.4" height="125.4" fill="#e6c98f" stroke="none" stroke-width="0.0" />
 <rect x="612.0" y="1373.4" width="255.2" height="44.0" fill="#e6c98f" stroke="none" stroke-width="0.0" />
 <rect x="612.0" y="1428.4" width="255.2" height="149.6" fill="#f6f0e2" stroke="none" stroke-width="0.0" />
 <rect x="615.3" y="1431.7" width="248.6" height="143.0" fill="none" stroke="#b9ab8e" stroke-width="0.8" stroke-dasharray="5 3" />
-<rect x="392.0" y="1600.0" width="132.0" height="99.0" fill="#f6f0e2" stroke="none" stroke-width="0.0" />
-<rect x="395.3" y="1603.3" width="125.4" height="92.4" fill="none" stroke="#b9ab8e" stroke-width="0.8" stroke-dasharray="5 3" />
+<rect x="392.0" y="1600.0" width="132.0" height="99.0" fill="#e6c98f" stroke="none" stroke-width="0.0" />
 <line x1="381.0" y1="1509.8" x2="381.0" y2="1193.0" stroke="#2a211a" stroke-width="2.0" stroke-linecap="butt"/>
 <line x1="535.0" y1="1509.8" x2="535.0" y2="1193.0" stroke="#2a211a" stroke-width="2.0" stroke-linecap="butt"/>
 <line x1="381.0" y1="1509.8" x2="535.0" y2="1509.8" stroke="#2a211a" stroke-width="2.0" stroke-linecap="butt"/>
@@ -648,10 +646,10 @@
 <text x="271.0" y="1417.4" font-size="9" text-anchor="middle" fill="#2a211a" font-weight="bold">West landing</text>
 <text x="155.5" y="1395.4" font-size="9" text-anchor="middle" fill="#2a211a" font-weight="bold">Bedroom corridor</text>
 <text x="232.5" y="1316.2" font-size="9" text-anchor="middle" fill="#2a211a" font-weight="bold">Office</text>
-<text x="113.7" y="1299.7" font-size="9" text-anchor="middle" fill="#2a211a" font-weight="normal">Secretary's room</text>
+<text x="113.7" y="1299.7" font-size="9" text-anchor="middle" fill="#2a211a" font-weight="bold">Secretary's archive</text>
 <text x="739.6" y="1395.4" font-size="9" text-anchor="middle" fill="#2a211a" font-weight="bold">Upper east corridor</text>
 <text x="739.6" y="1503.2" font-size="9" text-anchor="middle" fill="#2a211a" font-weight="normal">Guest bedrooms</text>
-<text x="458.0" y="1649.5" font-size="9" text-anchor="middle" fill="#2a211a" font-weight="normal">Upper sitting landing</text>
+<text x="458.0" y="1649.5" font-size="9" text-anchor="middle" fill="#2a211a" font-weight="bold">Games room</text>
 <path d="M 398.6,1325.0 L 398.6,1355.8 L 348.0,1369.0 L 348.0,1391.0 L 271.0,1391.0 L 271.0,1336.0 L 238.0,1298.6" fill="none" stroke="#a87a22" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 4" marker-end="url(#arrowgold)"/>
 <text x="458.0" y="1457.0" font-size="9" text-anchor="middle" fill="#2a211a" font-weight="normal" font-style="italic">open to the hall</text>
 <text x="909.0" y="1399.8" font-size="8" text-anchor="middle" fill="#2a211a" font-weight="normal" font-style="italic">servants' stair</text>
@@ -672,8 +670,8 @@
 <text x="0" y="280" font-size="13" font-weight="bold" fill="#2a211a">Streaming cells</text>
 <text x="0" y="298" font-size="10.5" fill="#2a211a"><tspan font-weight="bold">hall</tspan>  Grand hall, its galleries and stair, service lobby</text>
 <text x="0" y="314" font-size="10.5" fill="#2a211a"><tspan font-weight="bold">library</tspan>  Library, its stair and gallery</text>
-<text x="0" y="330" font-size="10.5" fill="#2a211a"><tspan font-weight="bold">upper</tspan>  West landing, bedroom corridor and upper east corridor (+ bedrooms later)</text>
-<text x="0" y="346" font-size="10.5" fill="#2a211a"><tspan font-weight="bold">office</tspan>  Office (+ secretary's room later)</text>
+<text x="0" y="330" font-size="10.5" fill="#2a211a"><tspan font-weight="bold">upper</tspan>  West landing, bedroom corridor, upper east corridor and games room (+ bedrooms later)</text>
+<text x="0" y="346" font-size="10.5" fill="#2a211a"><tspan font-weight="bold">office</tspan>  Office and the secretary's archive</text>
 <text x="0" y="362" font-size="10.5" fill="#2a211a"><tspan font-weight="bold">west</tspan>  Smoking room and garden room</text>
 <text x="0" y="378" font-size="10.5" fill="#2a211a"><tspan font-weight="bold">entrance</tspan>  Vestibule, cloakroom, porter</text>
 <text x="0" y="394" font-size="10.5" fill="#2a211a"><tspan font-weight="bold">east</tspan>  Salon and dining room</text>

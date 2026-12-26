@@ -37,6 +37,9 @@ public partial class RainAmbience : Node3D
     private const float RoomDbPerSecond = 5f;
     private const float TonePitchPerSecond = 0.12f;
 
+    /// <summary>Rain in the open is brighter than through walls, and sounds louder for the same level.</summary>
+    private const float OpenBedDb = -13f;
+
     private readonly IReadOnlyList<Node3D> _windows;
     private readonly List<(Node Player, Part Part, double Period, float DepthDb, int Seed)> _voices = [];
     private readonly Fade _fade = new(FadeInSeconds, fadingIn: true);
@@ -64,6 +67,9 @@ public partial class RainAmbience : Node3D
     {
     }
 
+    /// <summary>Heard standing in it, rather than from inside a house.</summary>
+    public bool Outdoors { get; init; }
+
     private enum Part
     {
         Bed,
@@ -83,7 +89,7 @@ public partial class RainAmbience : Node3D
     public override void _Ready()
     {
         Name = "RainAmbience";
-        var (bed, glass, room) = Render();
+        var (bed, glass, room) = Render(Outdoors);
 
         // Gusts: the bed breathes ±2.5 dB over about ten seconds; the room tone barely moves.
         Add(new AudioStreamPlayer { Name = "RainBed", Stream = bed, Bus = AudioMix.AmbienceBus }, Part.Bed, 9.7, 2.5f, 31);
@@ -182,7 +188,7 @@ public partial class RainAmbience : Node3D
 
     private float LevelDb(Part part) => part switch
     {
-        Part.Bed => BedDb + _bedRoomDb,
+        Part.Bed => (Outdoors ? OpenBedDb : BedDb) + _bedRoomDb,
         Part.Glass => GlassDb + _glassRoomDb,
         _ => RoomToneDb + _toneRoomDb,
     };
@@ -208,9 +214,9 @@ public partial class RainAmbience : Node3D
     private static void Apply(Node player, float db) =>
         player.Set(AudioStreamPlayer.PropertyName.VolumeDb, Math.Max(db, AudioMath.SilenceDb));
 
-    private static (AudioStreamWav, AudioStreamWav, AudioStreamWav) Render()
+    private static (AudioStreamWav, AudioStreamWav, AudioStreamWav) Render(bool outdoors)
     {
-        var bed = Synth.Rain(seed: 21, seconds: 12f, muffled: true);
+        var bed = Synth.Rain(seed: 21, seconds: 12f, muffled: !outdoors);
         Synth.Normalise(bed, RenderRmsDb);
 
         // A point source on glass is mono; Godot pans it by position.
