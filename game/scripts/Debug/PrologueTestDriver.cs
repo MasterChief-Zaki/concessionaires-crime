@@ -6,6 +6,7 @@ using Concessionaire.Core.Case;
 using Concessionaire.Game.Characters;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Investigation;
+using Concessionaire.Game.Levels.Villa;
 using Concessionaire.Game.Prologue;
 using Concessionaire.Game.Ui;
 using Godot;
@@ -16,7 +17,7 @@ namespace Concessionaire.Game.Debug;
 /// TEST TOOL, not gameplay. Verifies the prologue end to end for the debug capture: it plays
 /// as a stand-in player by pressing the same input actions a player would (<c>move_*</c>,
 /// <c>look_*</c>, as a gamepad does), walking Nadia to each conversation group in the grand
-/// hall, waiting until it is heard, pushing her into the open library arch (she must stay on the
+/// hall, waiting until it is heard, pushing her into the open library arch and the shut doors (she must stay on the
 /// floor), then up the stair. It never moves or turns her directly.
 /// Its routes come from the villa's baked navmesh, added to the scene for the run only.
 /// <para>
@@ -455,7 +456,7 @@ public partial class PrologueTestDriver : Node
             return false;
         }
 
-        if (!await PushIntoLibraryArch(scene, map))
+        if (!await PushIntoOpenings(scene, map))
         {
             return false;
         }
@@ -470,14 +471,44 @@ public partial class PrologueTestDriver : Node
     }
 
     /// <summary>
-    /// Holds the forward key into the open library arch for three seconds. The prologue loads only the hall, so there is
-    /// no floor beyond the arch: she must come up against its stop and still be standing in the hall.
+    /// The prologue loads only the hall, so there is no floor beyond its open library arch or its hinged doors. The
+    /// doors must all be shut, and three seconds of the forward key into the arch and into each door on this floor
+    /// must leave her standing in the hall.
     /// </summary>
-    private async Task<bool> PushIntoLibraryArch(PrologueScene scene, Rid map)
+    private async Task<bool> PushIntoOpenings(PrologueScene scene, Rid map)
     {
-        var arch = Marker(scene, PrologueScene.LibraryArchMarker);
-        await WalkPath(map, Marker(scene, "Entry_hall_from_library"));
-        await TurnTo(PlanOf(arch));
+        var doors = scene.FindChildren("Swing_*", nameof(Node3D), recursive: true, owned: false).OfType<VillaDoor>().ToList();
+        var loose = doors.Where(d => d.IsOpen || !d.IsBlocked).Select(d => d.Key).ToList();
+        if (doors.Count == 0 || loose.Count > 0)
+        {
+            GD.PushError($"[test-drive] FAIL: the hall's hinged doors must be shut in the prologue; found {doors.Count}, open: {string.Join(", ", loose)}");
+            return false;
+        }
+
+        if (!await PushInto(scene, map, PrologueScene.LibraryArchMarker, Marker(scene, "Entry_hall_from_library")))
+        {
+            return false;
+        }
+
+        foreach (var name in doors.Select(d => $"Door_{d.Key}"))
+        {
+            // The gallery's door is past the stair head, where the prologue ends. All of them are in east walls.
+            var at = Marker(scene, name);
+            if (at.Y < 1f && !await PushInto(scene, map, name, at + (Vector3.Left * 1.2f)))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Walks to <paramref name="from"/>, then holds the forward key into the opening for three seconds.</summary>
+    private async Task<bool> PushInto(PrologueScene scene, Rid map, string opening, Vector3 from)
+    {
+        var goal = Marker(scene, opening);
+        await WalkPath(map, from);
+        await TurnTo(PlanOf(goal));
 
         var lowest = scene.Player.GlobalPosition.Y;
         var started = scene.Now;
@@ -490,21 +521,21 @@ public partial class PrologueTestDriver : Node
 
         ReleaseAll();
         var at = scene.Player.GlobalPosition;
-        if (lowest < arch.Y - 0.2f || !scene.Player.IsOnFloor())
+        if (lowest < goal.Y - 0.2f || !scene.Player.IsOnFloor())
         {
-            GD.PushError($"[test-drive] FAIL: Nadia left the floor through the library arch: at {at}, {arch.Y - lowest:0.0} m down");
+            GD.PushError($"[test-drive] FAIL: Nadia left the floor through {opening}: at {at}, {goal.Y - lowest:0.0} m down");
             return false;
         }
 
-        // Held up short of the arch, the push would prove nothing.
-        var gap = new Vector2(at.X - arch.X, at.Z - arch.Z).Length();
-        if (gap > 0.6f)
+        // Held up short of the opening, the push would prove nothing; past it, she is out of the hall.
+        var gap = new Vector2(at.X - goal.X, at.Z - goal.Z).Length();
+        if (gap > 0.65f || Mathf.Abs(at.X) > Mathf.Abs(goal.X))
         {
-            GD.PushError($"[test-drive] FAIL: Nadia did not get to the library arch: {gap:0.00} m short, at {at}");
+            GD.PushError($"[test-drive] FAIL: Nadia did not stop at {opening}: {gap:0.00} m from it, at {at}");
             return false;
         }
 
-        GD.Print($"[test-drive] three seconds into the library arch left her on the hall floor, at {at}");
+        GD.Print($"[test-drive] three seconds into {opening} left her on the hall floor, at {at}");
         return true;
     }
 

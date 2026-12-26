@@ -283,6 +283,30 @@ def library_upper(pl: Plan) -> None:
     pl.text((-13.1, 3.4), "open to the library", 8, italic=True)
 
 
+def service_details(pl: Plan, level: int) -> None:
+    """The servants' stair round its open well, the lift beside it, and on the ground floor the kitchen's fittings."""
+    x0, y0, x1, y1 = L.room("back_stair").rect
+    a, b, c, d = x0 + 1.0, y0 + 1.0, x1 - 1.0, y1 - 1.0  # the well
+    pl.rect(x0, y0, x1, y1, "#d9b877", INK, 0.8)
+    pl.rect(a, b, c, d, "url(#void)", INK, 0.6)
+    for i in range(11):
+        y = b + (d - b) * i / 10
+        pl.line((x0, y), (a, y), stroke=INK, sw=0.5)
+        pl.line((c, y), (x1, y), stroke=INK, sw=0.5)
+    for i in range(4):
+        x = a + (c - a) * i / 3
+        pl.line((x, d), (x, y1), stroke=INK, sw=0.5)
+        pl.line((x, y0), (x, b), stroke=INK, sw=0.5)
+    pl.path([(x0 + 0.5, b), (x0 + 0.5, d + 0.5), (c + 0.5, d + 0.5), (c + 0.5, y0 + 0.5), (a - 0.3, y0 + 0.5)], sw=1.2, marker="arrow")
+    pl.rect(19.33, 7.98, 19.87, 8.36, PAPER, INK, 0.8)  # the service lift, in the wall
+    if level == 1:
+        pl.rect(*L.UPPER_EAST_LOBBY, BUILT, INK, 1.2)
+        pl.line((17.2, 7.8), (18.6, 7.8), stroke=BUILT, sw=3.0)
+        return
+    for r in ((20.8, 14.0, 23.3, 14.9), (20.2, 15.9, 25.1, 16.6), (25.25, 13.95, 26.0, 16.6), (20.5, 12.5, 23.4, 13.05), (21.4, 8.5, 22.0, 11.15)):
+        pl.rect(*r, "#e6d6b2", INK, 0.6)
+
+
 def office_details(pl: Plan) -> None:
     pl.rect(-10.9, 13.9, -8.9, 14.9, "#6e4a2c", INK, 0.6)  # desk
     pl.rect(-13.3, 10.5, -12.55, 11.15, "#2f2f2f", INK, 0.6)  # safe
@@ -305,7 +329,7 @@ def routes(pl: Plan) -> None:
     pl.path(waitress, stroke=CRIMSON, sw=1.6, dash="2 3", marker="arrowred")
     service2 = [(17.8, -1.7), (12.0, -1.7), (6.75, -1.7), (5.0, -2.5), (1.5, -2.5)]
     pl.path(service2, stroke=SERVICE, sw=2.2, dash="4 3")
-    pl.path([(17.8, 5.7), (20.5, 5.7)], stroke=SERVICE, sw=2.2, dash="4 3", marker="arrowblue")
+    pl.path([(17.8, 4.0), (19.5, 4.0)], stroke=SERVICE, sw=2.2, dash="4 3", marker="arrowblue")
     pl.path([(-18.8, 13.0), (-15.9, 13.0), (-15.9, 8.4)], stroke=SERVICE, sw=2.2, dash="4 3")
     pl.path([(17.8, 12.0), (16.0, 11.0), (14.0, 11.0)], stroke=SERVICE, sw=2.2, dash="4 3")
     for a, b, _ in L.SIGHT_LINES:
@@ -365,7 +389,7 @@ def ground(pl: Plan) -> None:
     building(pl, 0)
     hall_details(pl)
     library_details(pl)
-    stairs(pl, next(s for s in L.STAIRS if s.key == "back"), False)
+    service_details(pl, 0)
     for d in L.DOORS:
         if d.level == 0:
             door_symbol(pl, d)
@@ -391,8 +415,9 @@ def upper(pl: Plan) -> None:
         pl.line((x, 3.6), (x, 18.0), stroke=INK, sw=2.0)
     pl.line((-3.5, 3.6), (3.5, 3.6), stroke=INK, sw=2.0)
     for s in L.STAIRS:
-        if s.key in ("main_west", "main_east", "back"):
+        if s.key in ("main_west", "main_east"):
             stairs(pl, s, s.built)
+    service_details(pl, 1)
     office_details(pl)
     for d in L.DOORS:
         if d.level == 1:
@@ -402,7 +427,8 @@ def upper(pl: Plan) -> None:
     upstairs = [(-2.7, 12.0), (-2.7, 10.6), (-5.0, 10.0), (-5.0, 9.0), (-8.5, 9.0), (-8.5, 11.5), (-10.0, 13.2)]
     pl.path(upstairs, stroke=GOLD, sw=2.0, dash="9 4", marker="arrowgold")
     pl.text((0.0, 6.0), "open to the hall", 9, italic=True)
-    pl.text((20.5, 8.6), "back stair", 8, italic=True)
+    pl.text((20.5, 8.6), "servants' stair", 8, italic=True)
+    pl.text((17.9, 7.05), "lobby", 7, italic=True)
 
 
 def legend(x: float, y: float) -> list[str]:
@@ -410,7 +436,7 @@ def legend(x: float, y: float) -> list[str]:
          f'<text x="0" y="0" font-size="15" font-weight="bold" fill="{INK}">Legend</text>']
     rows = [
         (f'<rect x="0" y="-10" width="22" height="13" fill="{BUILT}" stroke="{INK}" stroke-width="0.6"/>',
-         "Built now: grand hall, library with its gallery, landing, office"),
+         "Built now"),
         (f'<rect x="0" y="-10" width="22" height="13" fill="{FUTURE}" stroke="#b9ab8e" stroke-dasharray="5 3"/>',
          "Future rooms (planned, not modelled)"),
         (f'<line x1="0" y1="-4" x2="22" y2="-4" stroke="{CRIMSON}" stroke-width="3.2" stroke-dasharray="5 3"/>',
@@ -466,9 +492,9 @@ def main() -> None:
         f'<rect width="{W}" height="{H}" fill="{PAPER}"/>',
         f'<text x="40" y="46" font-size="28" font-weight="bold" fill="{INK}">Metwally\'s villa, Zamalek</text>',
         f'<text x="40" y="74" font-size="14" fill="#5a4d3e" font-style="italic">Ground floor (+0.00). Built now: '
-        'grand hall with its service lobby and library; upstairs the landing, corridor and office.</text>',
+        'grand hall with its service lobby, library, kitchen wing and servants&#8217; stair.</text>',
         f'<text x="40" y="1128" font-size="16" font-weight="bold" fill="{INK}">Upper floor (+5.40): '
-        "galleries, west landing, bedroom corridor, office and the library's gallery (+4.86) built; the rest planned</text>",
+        "galleries, west landing, bedroom corridor, office, east corridor and the library's gallery (+4.86) built; the rest planned</text>",
     ]
     body = g.out + u.out + legend(1000, 1170)
     notes = [
@@ -487,7 +513,7 @@ def main() -> None:
         "and goes up only when the rope at the stair foot drops;",
         "the prologue ends at the stair heads (PrologueExit).",
         "Green rings: overhearing zones, one per group.",
-        "Servants keep to the east corridor, servery, back stair.",
+        "Servants keep to the east: servery, corridor, own stair.",
         "Locked doors (red) are the chapter gates.",
         "Ceilings: hall 9.0, library 9.35 (aisle 5.0), office 4.2 m.",
     ]

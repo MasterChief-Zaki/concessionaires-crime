@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/props/plates_mid_b/plates_mid_b.glb" id="1_model"]
+
+[node name="PlatesMidB" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]

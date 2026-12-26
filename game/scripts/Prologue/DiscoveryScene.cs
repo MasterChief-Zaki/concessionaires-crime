@@ -341,9 +341,13 @@ public partial class DiscoveryScene : Node3D
         AddChild(stop);
     }
 
-    /// <summary>Invisible stops at the top of both return flights: the way down is closed now.</summary>
+    /// <summary>
+    /// Invisible stops at the top of both return flights, for the way down is closed now, and in the library arch below:
+    /// this scene loads the hall for its light and its guests, but not the library behind it.
+    /// </summary>
     private void BuildStops()
     {
+        PrologueScene.StopOpening(this, PrologueScene.LibraryArchMarker);
         foreach (var x in new[] { -2.625f, 2.625f })
         {
             var stop = new StaticBody3D { Name = "StairStop", Position = new Vector3(x, 6.6f, -11.25f) };

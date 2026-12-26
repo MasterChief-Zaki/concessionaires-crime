@@ -250,6 +250,12 @@ ui.room.grand_hall,grand hall,الصالة الكبيرة,grand salon,gran saló
 ui.room.library,library,المكتبة,bibliothèque,biblioteca,библиотека,藏书室
 ui.room.office,office,المكتب,bureau,despacho,кабинет,办公室
 ui.room.upper_landing,upper landing,بسطة السلم فوق,palier de l’étage,rellano superior,верхняя площадка,二楼平台
+ui.room.servery,servery,الأوفيس,office,antecocina,буфетная,备餐间
+ui.room.service_corridor,servants’ corridor,طرقة الخدم,couloir de service,pasillo de servicio,коридор для прислуги,佣人走廊
+ui.room.back_stair,servants’ stair,سلم الخدم,escalier de service,escalera de servicio,чёрная лестница,佣人楼梯
+ui.room.pantry,pantry,الكرار,garde-manger,despensa,кладовая,食品储藏室
+ui.room.kitchen,kitchen,المطبخ,cuisine,cocina,кухня,厨房
+ui.room.upper_east,upper east corridor,الطرقة الشرقية فوق,couloir est de l’étage,pasillo este de arriba,восточный коридор наверху,二楼东侧走廊
 ui.accuse.title,The accusation,الاتهام,L’accusation,La acusación,Обвинение,指控
 ui.accuse.who,Who killed them?,مين اللي قتلهم؟,Qui les a tués ?,¿Quién los mató?,Кто их убил?,谁是凶手？
 ui.accuse.explain,How does the evidence connect?,الأدلة بتوصل لبعض إزاي؟,Comment les indices se tiennent-ils ?,¿Cómo encajan las pruebas?,Как связаны улики?,这些证据如何环环相扣？

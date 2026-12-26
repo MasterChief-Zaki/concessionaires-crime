@@ -24,6 +24,8 @@ func _initialize() -> void:
 	mesh.agent_max_slope = 45.0
 	mesh.region_min_size = 4.0
 	mesh.edge_max_error = 1.0
+	# Layers keep the steep service stair in one piece; the default partition breaks it into islands.
+	mesh.sample_partition_type = NavigationMesh.SAMPLE_PARTITION_LAYERS
 	region.navigation_mesh = mesh
 	region.bake_navigation_mesh(false)
 	print("Baked %d polygons, %d vertices" % [mesh.get_polygon_count(), mesh.get_vertices().size()])
