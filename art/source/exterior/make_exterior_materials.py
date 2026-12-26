@@ -169,7 +169,6 @@ def main() -> None:
         write(name, "exterior_window.gdshader", {}, spec)
     lattice = {"lattice_tex": ROOMS_TEX + "mashrabiya_diff.png"}
     write("X_Lattice", "exterior_lattice_cut.gdshader", lattice, dict(wood="#6E4A2E", lattice_scale=0.44))
-    write("X_LatticeLit", "exterior_lattice.gdshader", lattice, dict(glow=1.45, lamp="#FFA24E", wood="#6E4A2E"))
     write("X_LatticeDark", "exterior_lattice.gdshader", lattice, dict(glow=0.012, lamp="#FFAF5E", wood="#6A5641", sky_fill=4.5))
     for name, spec in GLASS.items():
         write(name, "exterior_glass_colour.gdshader", {"atlas": HOUSE_TEX + "house_qamariyya.png"}, spec)
