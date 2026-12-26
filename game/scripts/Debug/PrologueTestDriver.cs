@@ -16,7 +16,8 @@ namespace Concessionaire.Game.Debug;
 /// TEST TOOL, not gameplay. Verifies the prologue end to end for the debug capture: it plays
 /// as a stand-in player by pressing the same input actions a player would (<c>move_*</c>,
 /// <c>look_*</c>, as a gamepad does), walking Nadia to each conversation group in the grand
-/// hall, waiting until it is heard, then up the stair. It never moves or turns her directly.
+/// hall, waiting until it is heard, pushing her into the open library arch (she must stay on the
+/// floor), then up the stair. It never moves or turns her directly.
 /// Its routes come from the villa's baked navmesh, added to the scene for the run only.
 /// <para>
 /// Only <see cref="ScreenshotRunner"/> creates it, and only in a debug build started with
@@ -366,12 +367,56 @@ public partial class PrologueTestDriver : Node
             return false;
         }
 
+        if (!await PushIntoLibraryArch(scene, map))
+        {
+            return false;
+        }
+
         await WalkPath(map, Marker(scene, "NpcSpot_hall_stair_foot"));
         await TurnTo(PlanOf(Marker(scene, "NpcSpot_hall_landing")));
         await Seconds(0.6);
         await Shot("04_stair_open");
 
         await WalkPath(map, Marker(scene, "Entry_hall_stair_head_west"));
+        return true;
+    }
+
+    /// <summary>
+    /// Holds the forward key into the open library arch for three seconds. The prologue loads only the hall, so there is
+    /// no floor beyond the arch: she must come up against its stop and still be standing in the hall.
+    /// </summary>
+    private async Task<bool> PushIntoLibraryArch(PrologueScene scene, Rid map)
+    {
+        var arch = Marker(scene, PrologueScene.LibraryArchMarker);
+        await WalkPath(map, Marker(scene, "Entry_hall_from_library"));
+        await TurnTo(PlanOf(arch));
+
+        var lowest = scene.Player.GlobalPosition.Y;
+        var started = scene.Now;
+        Input.ActionPress("move_forward");
+        while (scene.Now - started < 3)
+        {
+            await Frame();
+            lowest = Mathf.Min(lowest, scene.Player.GlobalPosition.Y);
+        }
+
+        ReleaseAll();
+        var at = scene.Player.GlobalPosition;
+        if (lowest < arch.Y - 0.2f || !scene.Player.IsOnFloor())
+        {
+            GD.PushError($"[test-drive] FAIL: Nadia left the floor through the library arch: at {at}, {arch.Y - lowest:0.0} m down");
+            return false;
+        }
+
+        // Held up short of the arch, the push would prove nothing.
+        var gap = new Vector2(at.X - arch.X, at.Z - arch.Z).Length();
+        if (gap > 0.6f)
+        {
+            GD.PushError($"[test-drive] FAIL: Nadia did not get to the library arch: {gap:0.00} m short, at {at}");
+            return false;
+        }
+
+        GD.Print($"[test-drive] three seconds into the library arch left her on the hall floor, at {at}");
         return true;
     }
 

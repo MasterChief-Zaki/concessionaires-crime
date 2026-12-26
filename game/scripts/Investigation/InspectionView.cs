@@ -14,8 +14,8 @@ namespace Concessionaire.Game.Investigation;
 /// with its action (<see cref="InspectionAction"/>), as the pure <see cref="InspectionTracker"/> keeps score.
 /// <list type="bullet">
 /// <item>Mouse: drag with the left button. Keys: WASD or the arrows. Pad: either stick.</item>
-/// <item>Reveal (Q, or the pad's Y), held: the detail comes round by itself, for a player who cannot make the fine
-/// movement. The card says so in the player's language.</item>
+/// <item>Reveal (the key in Q's place, or the pad's Y), held: the detail comes round by itself, for a player who cannot
+/// make the fine movement. The card says so in the player's language.</item>
 /// <item>Esc (or the pad's B) puts it down: the object goes back exactly as it lay.</item>
 /// </list>
 /// A detail held on target is found: a crimson ring is painted round it for a moment, its line takes the card, and once
@@ -26,6 +26,9 @@ public partial class InspectionView : Control
 {
     /// <summary>How near the close-up may come to so small a thing, in metres.</summary>
     public const float NearestFraming = 0.07f;
+
+    /// <summary>By its place on a British keyboard, as the walking keys are, so that it never falls on one of them.</summary>
+    private const Key RevealKey = Key.Q;
 
     private const double RingSeconds = 1.6;
     private const double NextDetailSeconds = 1.4;
@@ -74,6 +77,9 @@ public partial class InspectionView : Control
 
     /// <summary>Whether the close-up has arrived and the object can be worked.</summary>
     public bool Started => _started;
+
+    /// <summary>Whether Reveal is held down.</summary>
+    public bool Revealing => _assist;
 
     /// <summary>The line on the card now (translated).</summary>
     public string Line => _line?.Text ?? string.Empty;
@@ -191,6 +197,7 @@ public partial class InspectionView : Control
         _name?.QueueFree();
         _name = new BrushTag(prop.Definition.NameKey, "PanelHeader", 0.8f) { Name = "Name", HugsText = true };
         _nameHolder.AddChild(_name);
+        RefreshKeys();
         _pinned.Visible = false;
         _line.Text = string.Empty;
         _cue.Visible = _assistNote.Visible = false;
@@ -254,7 +261,7 @@ public partial class InspectionView : Control
             GetViewport().SetInputAsHandled();
             Close();
         }
-        else if (@event is InputEventKey { Keycode: Key.Q, Echo: false } key)
+        else if (@event is InputEventKey { PhysicalKeycode: RevealKey, Echo: false } key)
         {
             GetViewport().SetInputAsHandled();
             _assist = key.Pressed;
@@ -678,7 +685,7 @@ public partial class InspectionView : Control
         return (pair, key, verb);
     }
 
-    /// <summary>Key names stay Latin, in capitals; a pad's when a pad was the last thing used.</summary>
+    /// <summary>Key names stay Latin, in capitals, as the player's keyboard has them; a pad's when a pad was the last thing used.</summary>
     private void RefreshKeys()
     {
         if (_steerKey is null)
@@ -686,8 +693,8 @@ public partial class InspectionView : Control
             return;
         }
 
-        _steerKey.Text = _gamepad ? "STICK" : "MOUSE / WASD";
-        _revealKey.Text = _gamepad ? "Y" : "Q";
+        _steerKey.Text = _gamepad ? "STICK" : $"MOUSE / {KeyLetters.At(Key.W, Key.A, Key.S, Key.D)}";
+        _revealKey.Text = _gamepad ? "Y" : KeyLetters.At(RevealKey);
         _backKey.Text = _gamepad ? "B" : Tr("ui.key.esc").ToUpperInvariant();
     }
 }

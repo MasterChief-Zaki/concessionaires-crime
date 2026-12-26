@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://art/shaders/ghost_afterimage.gdshader" id="1_shader"]
+[ext_resource type="Texture3D" path="res://art/props/ghost_glasses/ghost_mottle.png" id="2_mottle"]
+
+[resource]
+resource_name = "M_Afterimage"
+shader = ExtResource("1_shader")
+shader_parameter/mottle = ExtResource("2_mottle")
