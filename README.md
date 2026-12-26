@@ -132,6 +132,8 @@ Warnings are treated as errors.
 - The discovery music, `game/audio/prologue/discovery_dread.mp3`, is the team's own work and is covered by the project licence.
 - The investigation music, `game/audio/investigation/suspense_underscore.mp3`, is the team's own work and is covered by the project licence.
 - The debrief music, `game/audio/investigation/closing.ogg`, is the team's own, AI-generated with [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5).
+- The recorded Arabic voices are the team's own, AI-generated with OmniVoice and VoiceStudio. They are not covered by the project licence; see [game/audio/voice/README.md](game/audio/voice/README.md).
+- The footsteps and handling sounds are made from public domain (CC0) recordings by Kenney and rubberduck; see [game/audio/foley/README.md](game/audio/foley/README.md).
 
 ## Licence
 

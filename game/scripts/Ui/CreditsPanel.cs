@@ -53,6 +53,12 @@ public partial class CreditsPanel : MenuPanel
         Entry("ui.credits.polyhaven", "old_wooden_floor_02 · dark_wood · decrepit_wallpaper · polyhaven.com", "ui.credits.licence_cc0");
         Entry("ui.credits.original", null, null);
 
+        Section("ui.credits.sound");
+        Entry("ui.credits.music", "github.com/ace-step/ACE-Step-1.5", "ui.credits.licence_mit");
+        Entry("ui.credits.voices", "github.com/k2-fsa/OmniVoice · VoiceStudio", null);
+        Entry("Kenney", "RPG sounds · kenney.nl", "ui.credits.licence_cc0");
+        Entry("rubberduck", "100 CC0 SFX #2 · opengameart.org/content/100-cc0-sfx-2", "ui.credits.licence_cc0");
+
         Section("ui.credits.engine");
         Entry("Godot Engine", "© 2014–present Godot Engine contributors · godotengine.org/license", "ui.credits.licence_mit");
         _list.AddChild(new Control { CustomMinimumSize = new Vector2(0, FadeHeight) });
