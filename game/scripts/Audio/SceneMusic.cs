@@ -51,8 +51,8 @@ public partial class SceneMusic : Node
         // whole, and then leaves the house to the rain for a while before it comes again.
         [MusicCue.Underscore] = new Track("res://audio/investigation/suspense_underscore.mp3", -14.4f, 2, Rest: 40),
 
-        // −16.5 LUFS and even throughout: played near −26 LUFS.
-        [MusicCue.Closing] = new Track("res://audio/investigation/closing.ogg", -9.5f, 3, Rest: 6),
+        // −16.5 LUFS and even throughout: played near −23 LUFS, for nothing else sounds in the debrief.
+        [MusicCue.Closing] = new Track("res://audio/investigation/closing.ogg", -6.5f, 3, Rest: 6),
     };
 
     private readonly Dictionary<MusicCue, Voice> _voices = [];
