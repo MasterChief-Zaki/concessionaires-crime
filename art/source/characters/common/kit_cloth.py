@@ -635,6 +635,26 @@ def kit_keep(obj, test):
     obj.data.update()
 
 
+def kit_unfold(obj, fine, rounds=8):
+    """Smooths out the few triangles a collapse has folded over: they face away from the cloth they stand for and look like
+    black specks."""
+    bvh = kit_bvh(fine)
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    for _ in range(rounds):
+        bm.normal_update()
+        bad = [f for f in bm.faces if (lambda h: h[1] is not None and h[1].dot(f.normal) < 0.25)(bvh.find_nearest(f.calc_center_median()))]
+        loose = {v for f in bad for v in f.verts if not v.is_boundary}
+        if not loose:
+            break
+        to = {v: sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges) for v in loose}
+        for v, p in to.items():
+            v.co = bvh.find_nearest(p)[0]
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+
+
 def kit_bury(under, over, reach=0.30, rays=48, keep=0.02, few=0, inside=None, only=None):
     """Deletes from `under` what lies hidden beneath the garments `over`, but for a border of `keep` metres round what shows.
     few: so many of the rays may still find a way out; inside: only points for which inside(co) is true need a border; only: nothing else
@@ -837,6 +857,7 @@ def kit_reduce(obj, tris, guard=None, most=None):
     obj.vertex_groups.remove(obj.vertex_groups["Reduce"])
     if most:
         kit_split(obj, most, fine)
+    kit_unfold(obj, fine)
     kit_lend_uv(fine, obj)
     kit_lend_normals(fine, obj)
     bpy.data.objects.remove(fine)
@@ -1175,6 +1196,23 @@ def kit_posed(info, co, names, W, frames=None):
     return out
 
 
+def kit_inland(obj, near=0.030, far=0.065):
+    """0 at the cloth's open edges, which other pieces are sewn to, 1 well away from them."""
+    cnt = {}
+    for f in obj.data.polygons:
+        for k in f.edge_keys:
+            cnt[k] = cnt.get(k, 0) + 1
+    rim = sorted({i for k, c in cnt.items() if c == 1 for i in k})
+    if not rim:
+        return np.ones(len(obj.data.vertices))
+    co = kit_arrays(obj)[0]
+    tree = mathutils.kdtree.KDTree(len(rim))
+    for i in rim:
+        tree.insert(Vector(co[i]), i)
+    tree.balance()
+    return kit_ramp(near, far, np.array([tree.find(Vector(p))[2] for p in co]))
+
+
 def kit_clear(info, obj, under, gap=0.004, poses=("kit_stand",), most=0.022, rounds=3, lead=None):
     """Moves the points of obj out, at rest, by what they would fall short of clearing the garments `under` in the given
     poses, and evens that out over the cloth. lead: only the first `lead` points are asked, the outside of a lined cloth; the
@@ -1190,6 +1228,7 @@ def kit_clear(info, obj, under, gap=0.004, poses=("kit_stand",), most=0.022, rou
     names, W = kit_weights(obj)
     keep = [i for i, n in enumerate(names) if n in info[poses[0]]]
     names, W = [names[i] for i in keep], W[:, keep]
+    P0, N0 = kit_arrays(obj)
     for pose in poses:
         vs, fs = [], []
         for o in under:
@@ -1216,6 +1255,16 @@ def kit_clear(info, obj, under, gap=0.004, poses=("kit_stand",), most=0.022, rou
             soft = kit_spread(obj, (push if not lead else push[boss])[:, None], 6)[:, 0]
             move = no * np.maximum(push * 0.8, soft)[:, None]
             kit_place(obj, co + (move if not lead else move[boss]))
+    if not lead:  # where little was pushed far, the cloth round it comes along: no step in a smooth back
+        out = ((kit_arrays(obj)[0] - P0) * N0).sum(1)
+        wide, E = out.copy(), np.array([e.vertices[:] for e in obj.data.edges])
+        for _ in range(4):
+            top = wide.copy()
+            np.maximum.at(top, E[:, 0], wide[E[:, 1]])
+            np.maximum.at(top, E[:, 1], wide[E[:, 0]])
+            wide = top
+        more = np.maximum(kit_spread(obj, wide[:, None], 14)[:, 0] - out, 0) * (wide > 0.004) * kit_inland(obj)
+        kit_place(obj, kit_arrays(obj)[0] + N0 * kit_spread(obj, more[:, None], 2))
 
 
 KIT_LEGS = ("Hips", "LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg")
