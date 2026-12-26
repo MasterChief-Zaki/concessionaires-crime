@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/characters/investigator/investigator_investigator_eye_diff.jpg" id="1_albedo"]
+
+[resource]
+resource_name = "Investigator_Eyes"
+albedo_texture = ExtResource("1_albedo")
+albedo_color = Color(0.93, 0.87, 0.81, 1)
+roughness = 0.39
+metallic_specular = 0.32
+texture_filter = 5

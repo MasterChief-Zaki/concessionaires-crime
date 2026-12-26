@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/characters/investigator/investigator_investigator_coatlining_alb.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/investigator/investigator_investigator_coatlining_nor.jpg" id="2_normal"]
+
+[resource]
+resource_name = "Investigator_CoatLining"
+albedo_texture = ExtResource("1_albedo")
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+cull_mode = 0
+vertex_color_use_as_albedo = true
+roughness = 0.55
+metallic_specular = 0.35
+normal_scale = 0.4
+texture_filter = 5
