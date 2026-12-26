@@ -25,7 +25,12 @@ public sealed record TopicIdea(
 /// Puzzle text. <see cref="Items"/> is empty for Document and Contradiction puzzles. For Sequence it holds the steps, shuffled;
 /// for Match the first half is one side in order and the second half the other side, scrambled.
 /// </summary>
-public sealed record PuzzleContent(string PropText, string Question, string ReferenceAnswer, IReadOnlyList<string> Items);
+public sealed record PuzzleContent(string PropText, string Question, string ReferenceAnswer, IReadOnlyList<string> Items)
+{
+    /// <summary>The cards to work on the back of the paper, or null for paper alone, as in every case from before them.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PuzzleHand? Hand { get; init; }
+}
 
 public sealed record SlotContent(string SlotId, string IdeaId, PuzzleContent Original, PuzzleContent Remedial);
 
