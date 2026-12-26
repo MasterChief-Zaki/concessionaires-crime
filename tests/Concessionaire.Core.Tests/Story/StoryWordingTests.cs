@@ -29,6 +29,21 @@ public sealed class StoryWordingTests
         }
     }
 
+    /// <summary>The Campaign greets the investigator by the title the witnesses of the offline cases use.</summary>
+    [Theory]
+    [InlineData("en_GB", "Inspector")]
+    [InlineData("ar_EG", "يا حضرة المفتش")]
+    [InlineData("fr", "Inspecteur")]
+    [InlineData("es", "inspector")]
+    [InlineData("ru", "инспектор")]
+    [InlineData("zh_CN", "探长")]
+    public void The_investigator_has_one_title(string locale, string title)
+    {
+        Assert.Contains(title, ShippedText.Line(ShippedText.Strings, "ui.topic.name", locale), System.StringComparison.Ordinal);
+        Assert.Contains(title, ShippedText.Line(ShippedText.GameDevelopment, "tut.a.nawal.earring", locale), System.StringComparison.Ordinal);
+        Assert.Contains(title, ShippedText.Line(ShippedText.SimpleMachines, "sm.a.nawal.earring", locale), System.StringComparison.Ordinal);
+    }
+
     /// <summary>The Arabic says one word for one thing: Samir's club, and the footman who keeps the slate at the stair.</summary>
     [Theory]
     [InlineData(@"\bclub\b", "نادي", "كلوب", "كلوبه")]
