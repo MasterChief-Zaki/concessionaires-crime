@@ -54,12 +54,39 @@ public class PrologueSkipTests
         Run(0.2, SkipMoment.Playing, key: true);
 
         Assert.False(_skip.Tick(3, SkipMoment.Playing, keyDown: true));
-        Assert.InRange(_skip.Paint, 0.2, 0.3);
+        Assert.InRange(_skip.Paint, 0.2, 0.4);
+    }
+
+    [Fact]
+    public void On_a_slow_machine_a_second_is_still_a_second()
+    {
+        const double slow = 0.125;
+        _skip.Tick(slow, SkipMoment.Playing, keyDown: false);
+
+        var frames = 1;
+        while (!_skip.Tick(slow, SkipMoment.Playing, keyDown: true))
+        {
+            frames++;
+        }
+
+        Assert.Equal(9, frames);
+    }
+
+    [Fact]
+    public void A_press_while_the_scene_is_put_up_counts_from_when_it_moves_again()
+    {
+        Run(1, SkipMoment.Loading, key: false);
+
+        Assert.Equal(0, Run(5, SkipMoment.Frozen, key: true));
+        Assert.Equal(SkipLight.Dimmed, _skip.Light);
+        Assert.Equal(PrologueSkip.Dab, _skip.Paint);
+
+        Assert.Equal(0, Run(0.8, SkipMoment.Playing, key: true));
+        Assert.Equal(1, Run(0.4, SkipMoment.Playing, key: true));
     }
 
     [Theory]
     [InlineData(SkipMoment.Covered)]
-    [InlineData(SkipMoment.Frozen)]
     [InlineData(SkipMoment.None)]
     public void A_card_over_the_prologue_ends_the_hold(SkipMoment moment)
     {

@@ -11,7 +11,7 @@ public enum SkipMoment
     /// <summary>The prologue is loading and the screen is alive.</summary>
     Loading,
 
-    /// <summary>The scene is being put on the screen: frames are long and no key can answer.</summary>
+    /// <summary>The scene is being put on the screen: frames are long and the line cannot move.</summary>
     Frozen,
 
     /// <summary>The prologue is being played.</summary>
@@ -36,7 +36,8 @@ public enum SkipLight
 /// The hold works whether the line shows or not, until the last moment of the prologue.
 /// <para>
 /// Only a press that began while the skip was there counts, so the key that chose New case does nothing. Letting go
-/// takes the paint off. No frame counts for more than <see cref="LongestFrame"/>, so a frozen one cannot finish a hold.
+/// takes the paint off. No frame counts for more than <see cref="LongestFrame"/>, so one that stands still cannot
+/// finish a hold; while the scene is being put up none counts, and a hold goes on once it moves.
 /// </para>
 /// </summary>
 public sealed class PrologueSkip
@@ -44,7 +45,7 @@ public sealed class PrologueSkip
     public const double HoldSeconds = 1.0;
     public const double ShowSeconds = 6.0;
     public const double ReturnSeconds = 3.0;
-    public const double LongestFrame = 0.05;
+    public const double LongestFrame = 0.15;
 
     /// <summary>The paint a press lays at once, so that a tap is seen to have been felt.</summary>
     public const double Dab = 0.1;
@@ -88,8 +89,8 @@ public sealed class PrologueSkip
             return false;
         }
 
-        var step = Math.Clamp(seconds, 0, LongestFrame);
-        var listening = moment is SkipMoment.Loading or SkipMoment.Playing;
+        var step = moment == SkipMoment.Frozen ? 0 : Math.Clamp(seconds, 0, LongestFrame);
+        var listening = moment is SkipMoment.Loading or SkipMoment.Frozen or SkipMoment.Playing;
         if (moment == SkipMoment.Playing)
         {
             _played += step;
