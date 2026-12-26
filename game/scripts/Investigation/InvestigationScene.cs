@@ -791,12 +791,18 @@ public partial class InvestigationScene : Node3D
     private string NameOf(string id) => _npcs.TryGetValue(id, out var npc) ? npc.DisplayName : InvestigationCast.NameKey(id);
 
     /// <summary>
-    /// A panel is up: the walker stands still and lets go of the mouse, and the name tags and the
+    /// A panel is up: the walker stops where they are and lets go of the mouse, and the name tags and the
     /// prompt step aside. Closing it gives the walk and the mouse back.
     /// </summary>
     private void SetPanelOpen(bool open)
     {
         Player.InputEnabled = !open;
+        if (open)
+        {
+            // Coasting on would carry the view off the person or the prop it was opened on.
+            Player.Velocity = Player.Velocity with { X = 0, Z = 0 };
+        }
+
         Input.MouseMode = open ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
         _tags.Visible = !open;
         Prompt.Visible = !open;
