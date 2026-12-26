@@ -77,6 +77,24 @@ public sealed class NightTimetableTests
         Assert.True(alone < NightTimetable.TimeToPoison, $"Gamal has {alone} alone in the office.");
     }
 
+    // The call misses three of the twenty minutes. The slate shuts the grand stair to him in them, and the way round by
+    // the servants' stair is too long, even if the call began late in its minute and he was back late in his.
+    [Fact]
+    public void Gamals_alibi_does_not_hang_on_the_exact_minutes()
+    {
+        var told = NightTimetable.For("samir");
+        var night = new NightTimetable(told.Killer, told.WentUp, told.CameDown, told.Sightings.Select(s => s switch
+        {
+            { Who: Person.Gamal, Where: Place.Library } => s with { From = s.From.AddMinutes(1) },
+            { Who: Person.Gamal, Where: Place.Hall } when s.From == NightTimetable.IceCameUp => s with { From = s.From.AddMinutes(1), To = s.To.AddMinutes(1) },
+            _ => s,
+        }));
+
+        var alone = night.LongestTimeAlone(Person.Gamal, Place.Office, NightTimetable.GlassesSetOut, NightTimetable.IceCameUp.AddMinutes(1));
+
+        Assert.True(alone < NightTimetable.TimeToPoison, $"Gamal has {alone} alone in the office.");
+    }
+
     [Fact]
     public void Samir_cannot_have_gone_up_to_the_glasses_when_Gamal_is_the_killer()
     {

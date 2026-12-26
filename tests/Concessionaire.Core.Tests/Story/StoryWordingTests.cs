@@ -51,6 +51,19 @@ public sealed class StoryWordingTests
         AssertSays("case.evidence.gamal-4", locale, footman, kitchenBoy);
     }
 
+    /// <summary>The call does not cover every minute of the poisoning, so the card that clears Gamal looks at the slate too.</summary>
+    [Theory]
+    [InlineData("en_GB", "the stair footman's slate does not show him going up")]
+    [InlineData("ar_EG", "على السلم مش مكتوب في")]
+    [InlineData("fr", "l'ardoise du valet de l'escalier n'indique pas qu'il soit monté")]
+    [InlineData("es", "en la pizarra del lacayo de la escalera no consta que subiera")]
+    [InlineData("ru", "на грифельной доске лакея у лестницы не отмечено")]
+    [InlineData("zh_CN", "守楼梯的男仆的石板上")]
+    public void Gamals_alibi_rests_on_the_slate_too(string locale, string slate)
+    {
+        AssertSays("case.evidence.samir-4", locale, slate);
+    }
+
     /// <summary>The Campaign greets the investigator by the title the witnesses of the offline cases use.</summary>
     [Theory]
     [InlineData("en_GB", "Inspector")]

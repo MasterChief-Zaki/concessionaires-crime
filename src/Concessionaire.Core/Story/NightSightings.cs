@@ -105,7 +105,7 @@ internal static class NightSightings
             Told = [new(SamirsFile, "knows", "At about ten you saw Gamal speak to Metwally at the foot of the stair")],
         },
         new(Person.Housekeeper, Place.Office, NightTimetable.GlassesSetOut) { Told = Window("10:40, when the housekeeper set them out") },
-        // That the ice went to the office is our reading: the text says only that it came up.
+        // No line says that the ice went to the office; the footman's slate in the hall does, in chalk.
         new(Person.IceCarrier, Place.Office, NightTimetable.IceCameUp) { Told = Window("11:00, when the ice came up") },
         new(Person.Housekeeper, Place.Landing, NightTimetable.IceCameUp, new(23, 15))
         {
@@ -212,6 +212,16 @@ internal static class NightSightings
                 new(Strings, "case.evidence.phone_message", "from 10.41 to 10.58"),
                 new(Strings, "case.inspect.phone_message.message", "Your call of 10:41 to 10:58"),
                 .. Offline("a.gamal.quarrel.cleared", "From 10:41 to 10:58 I was on the library telephone"),
+            ],
+        },
+        new(Person.Footman, Place.Hall, NightTimetable.GlassesSetOut, NightTimetable.IceCameUp)
+        {
+            DidNotPass = [Person.Gamal],
+            Told =
+            [
+                new(Strings, "case.evidence.samir-4", "the stair footman's slate does not show him going up between 10:40 and 11:00"),
+                new(GameDevelopment, "case.evidence.samir-4", "the stair footman's slate does not show him going up in the minutes that are left"),
+                new(SimpleMachines, "case.evidence.samir-4", "the stair footman's slate does not show him going up in the minutes that are left"),
             ],
         },
         new(Person.Samir, Place.ServantsStair, new(22, 45))
