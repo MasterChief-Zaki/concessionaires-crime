@@ -35,6 +35,9 @@ public sealed record GameSettings
 
     public WindowMode WindowMode { get; private init; } = WindowMode.Fullscreen;
 
+    /// <summary>How much of the outside is drawn behind the windows.</summary>
+    public WindowView WindowView { get; private init; } = WindowView.Full;
+
     /// <summary>Multiplier applied to mouse look; 1 is the designed speed.</summary>
     public float MouseSensitivity { get; private init; } = 1f;
 
@@ -72,6 +75,9 @@ public sealed record GameSettings
 
     public GameSettings WithWindowMode(WindowMode mode) =>
         this with { WindowMode = Enum.IsDefined(mode) ? mode : Defaults.WindowMode };
+
+    public GameSettings WithWindowView(WindowView view) =>
+        this with { WindowView = Enum.IsDefined(view) ? view : Defaults.WindowView };
 
     public GameSettings WithMouseSensitivity(float sensitivity) =>
         this with

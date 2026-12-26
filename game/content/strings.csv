@@ -22,6 +22,9 @@ ui.options.sfx_volume,Effects,المؤثرات,Effets,Efectos,Эффекты,音
 ui.options.window_mode,Display mode,وضع الشاشة,Mode d’affichage,Modo de pantalla,Режим экрана,显示模式
 ui.options.window_mode.windowed,Windowed,نافذة,Fenêtré,Ventana,В окне,窗口
 ui.options.window_mode.fullscreen,Fullscreen,ملء الشاشة,Plein écran,Pantalla completa,Полный экран,全屏
+ui.options.window_view,View from the windows,المنظر من الشبابيك,Vue des fenêtres,Vista desde las ventanas,Вид из окон,窗外景色
+ui.options.window_view.simple,Simple,بسيط,Simple,Sencilla,Простой,简单
+ui.options.window_view.full,Full garden,الجنينة كاملة,Jardin complet,Jardín completo,Весь сад,完整花园
 ui.options.mouse_sensitivity,Mouse sensitivity,حساسية الماوس,Sensibilité de la souris,Sensibilidad del ratón,Чувствительность мыши,鼠标灵敏度
 ui.options.reduced_motion,Reduced motion,تقليل الحركة,Animations réduites,Movimiento reducido,Меньше движения,减少动态效果
 ui.options.reduced_motion.off,Off,مقفول,Non,No,Выкл.,关

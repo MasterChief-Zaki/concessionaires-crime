@@ -98,7 +98,7 @@ class XMesh(K.Mesh):
         self.layer = self.bm.faces.layers.float.new("paint")
         self.uv2 = None
 
-    def face(self, pts, m, facing=None, uvs=None, smooth=False, tile=None):
+    def face(self, pts, m, facing=None, uvs=None, smooth=False, tile=None, grain=None, centre=None):
         if uvs is None and m in GRAIN:
             uvs = along_grain(pts)
         f = super().face(pts, m, facing=facing, uvs=uvs, smooth=smooth, tile=tile)
