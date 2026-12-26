@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Concessionaire.Core.Prologue;
@@ -416,24 +417,46 @@ public class PrologueDirectorTests
     }
 
     [Fact]
-    public void AgentChatterComesFromTheAgentHostBetweenBeats()
+    public void AnAgentMayEndTheTalkWithALineOfItsOwn()
     {
         _agent.Ready = true;
         var director = Create(AgentWithTwoBeats());
         director.PlayerEnteredZone("Z2");
-        RunTo(director, 4);
+        RunTo(director, 5.5);
 
+        // Asked as the talk nears its end, while the table goes on by itself.
+        var asked = Assert.Single(_agent.Asked);
+        Assert.Equal(("g2", "agent:A", "en_GB", 0.0), (asked.GroupId, asked.SpeakerId, asked.Locale, asked.Now));
+        Assert.Empty(_agent.Requests);
+        Assert.Equal(["b3@en_GB", "b4@en_GB"], Said(director, "g2"));
+
+        RunTo(director, 6);
         var request = Assert.Single(_agent.Requests);
-        Assert.Equal("g2", request.GroupId);
-        Assert.Equal("agent:A", request.SpeakerId);
-        Assert.Equal("en_GB", request.Locale);
-        Assert.Equal(3, request.Now);
+        Assert.Equal(5 + PrologueDirector.OwnLineGap, request.Now);
         Assert.Equal(director.Conversation("g2").ConversationId, request.ConversationId);
-        Assert.Single(request.Ledger);
+        Assert.Equal(2, request.Ledger.Count);
+        var own = director.Conversation("g2").Ledger[2].Command;
+        Assert.Equal("agent:A", own.SenderId);
+        Assert.Equal(new MessagePayload.Say("free speech 1", "en_GB"), own.Payload);
 
-        var chatter = director.Conversation("g2").Ledger[1].Command;
-        Assert.Equal("agent:A", chatter.SenderId);
-        Assert.Equal(new MessagePayload.Say("free speech 1", "en_GB"), chatter.Payload);
+        // Once only.
+        RunTo(director, 40);
+        Assert.Single(_agent.Asked);
+        Assert.Single(_agent.Requests);
+    }
+
+    [Fact]
+    public void AnAgentIsNotAskedWhileMoreThanOneOfItsTablesBeatsIsStillToBegin()
+    {
+        var content = AgentWithTwoBeats();
+        var g2 = content.Groups[1] with { Beats = [.. content.Groups[1].Beats, new LineSpec("b5", "agent:A")] };
+        var director = Create(content with { Groups = [content.Groups[0], g2] });
+        director.PlayerEnteredZone("Z2");
+
+        RunTo(director, 2.75);
+        Assert.Empty(_agent.Asked);
+        RunTo(director, 3);
+        Assert.Single(_agent.Asked);
     }
 
     [Fact]
@@ -443,49 +466,76 @@ public class PrologueDirectorTests
         var director = Create(AgentWithTwoBeats());
         RunTo(director, 30);
 
+        Assert.Empty(_agent.Asked);
         Assert.Empty(_agent.Requests);
     }
 
     [Fact]
-    public void AgentNotReadyLetsTheNextBeatFollow()
+    public void AnAgentWithNothingReadyIsNotWaitedFor()
     {
-        var director = Create(AgentWithTwoBeats());
-        director.PlayerEnteredZone("Z2");
-        RunTo(director, 4);
+        var silent = Create(AgentWithTwoBeats());
+        silent.PlayerEnteredZone("Z2");
+        RunTo(silent, 5.75);
+        Assert.Single(_agent.Requests);
+
+        // Ready a moment later is too late.
+        _agent.Ready = true;
+        RunTo(silent, 40);
 
         Assert.Single(_agent.Requests);
-        var next = director.Conversation("g2").Ledger[1].Command;
-        Assert.Equal("agent:A", next.SenderId);
-        Assert.Equal(new MessagePayload.Say("b4@en_GB", "en_GB"), next.Payload);
+        Assert.DoesNotContain(Said(silent, "g2"), t => t.StartsWith("free speech", StringComparison.Ordinal));
     }
 
     [Fact]
-    public void SayBeatValidatesTheSpeakerAndTheBeat()
+    public void SheWalksOnAndTheAgentsMomentIsGone()
     {
-        var director = Create();
+        _agent.Ready = true;
+        var director = Create(AgentWithTwoBeats());
+        director.PlayerEnteredZone("Z2");
+        RunTo(director, 5.25);
+        director.PlayerExitedZone("Z2");
+        RunTo(director, 10);
+        director.PlayerEnteredZone("Z2");
+        RunTo(director, 40);
 
-        Assert.Equal(SayBeatStatus.UnknownBeat, director.SayBeat("agent:A", "nope"));
-        Assert.Equal(SayBeatStatus.UnknownBeat, director.SayBeat("agent:A", "c2"));
-        Assert.Equal(SayBeatStatus.NotYourBeat, director.SayBeat("static:S1", "b3"));
-        Assert.Equal(["b3"], director.RemainingBeats("agent:A").Select(b => b.LineId));
-        Assert.Empty(director.RemainingBeats("agent:B"));
+        Assert.True(director.Progress[1].IsComplete);
+        Assert.Empty(_agent.Requests);
     }
 
     [Fact]
-    public void SayBeatNeverTellsABeatToAnEmptyRoomOrTwice()
+    public void SheComesBackForTheRestAndTheAgentIsNotAskedAgain()
     {
-        var director = Create();
-        Assert.Equal(SayBeatStatus.Queued, director.SayBeat("agent:A", "b3"));
-        RunTo(director, 7);
-        Assert.DoesNotContain(director.Conversation("g2").Ledger, m => m.Command.Payload is MessagePayload.Say { Text: "b3@en_GB" });
+        _agent.Ready = true;
+        var director = Create(AgentWithTwoBeats());
+        director.PlayerEnteredZone("Z2");
+        RunTo(director, 2.5);
+        director.PlayerExitedZone("Z2");
+        RunTo(director, 20);
+        Assert.Empty(_agent.Requests);
 
         director.PlayerEnteredZone("Z2");
-        RunTo(director, 12);
-        Assert.Equal(SayBeatStatus.Queued, director.SayBeat("agent:A", "b3"));
-        RunTo(director, 30);
+        RunTo(director, 40);
 
-        Assert.Equal(1, director.Conversation("g2").Ledger.Count(m => m.Command.Payload is MessagePayload.Say { Text: "b3@en_GB" }));
-        Assert.Empty(director.RemainingBeats("agent:A"));
+        Assert.Single(_agent.Asked);
+        var said = Said(director, "g2");
+        Assert.Single(_agent.Requests);
+        Assert.Equal("b4@en_GB", said[said.IndexOf("free speech 1") - 1]);
+    }
+
+    [Fact]
+    public void TheLinesToComeAreThoseTheTableWillStillSay()
+    {
+        var content = AgentWithTwoBeats();
+        var g2 = content.Groups[1] with { Chatter = [new LineSpec("c2", "filler:f2", After: "b3")] };
+        var director = Create(content with { Groups = [content.Groups[0], g2] });
+        Assert.Empty(director.LinesToCome("g2"));
+
+        director.PlayerEnteredZone("Z2");
+        RunTo(director, 1);
+        Assert.Equal(["c2", "b4"], director.LinesToCome("g2").Select(l => l.LineId));
+        Assert.Empty(director.LinesToCome("g1"));
+        RunTo(director, 12);
+        Assert.Empty(director.LinesToCome("g2"));
     }
 
     [Fact]
@@ -508,12 +558,14 @@ public class PrologueDirectorTests
         var seams = new RecordingSeams { RejectText = "free speech 1" };
         var director = new PrologueDirector(AgentWithTwoBeats(), _clock, new Text(), _gate, _agent, _ears, seams);
         director.PlayerEnteredZone("Z2");
-        RunTo(director, 4);
+        RunTo(director, 9);
 
         Assert.Single(_agent.Requests);
-        var next = director.Conversation("g2").Ledger.Last().Command;
-        Assert.Equal(new MessagePayload.Say("b4@en_GB", "en_GB"), next.Payload);
+        Assert.Equal(["b3@en_GB", "b4@en_GB"], Said(director, "g2"));
     }
+
+    private static List<string> Said(PrologueDirector director, string group) =>
+        director.Conversation(group).Ledger.Select(m => ((MessagePayload.Say)m.Command.Payload).Text).ToList();
 
     [Fact]
     public void TheSameClockGivesTheSameConversationsWhateverTheFrameRate()

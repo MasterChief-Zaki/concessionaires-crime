@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Concessionaire.Core.Agents;
 
@@ -40,5 +41,14 @@ public static class AgentTools
         new(MoveTo,
             "Walk to a connected place by location id. Ends your turn.",
             """{"type":"object","properties":{"location":{"type":"string"}},"required":["location"]}"""),
+    ];
+
+    /// <summary>All an agent is offered when it is only asked for a passing remark: to make it, or not.</summary>
+    public static IReadOnlyList<ToolDefinition> Remark { get; } =
+    [
+        new(Say,
+            "Make your remark aloud, in character, in the output locale. Ends your turn.",
+            """{"type":"object","properties":{"text":{"type":"string","description":"The words you say aloud: one short sentence."}},"required":["text"]}"""),
+        All.Single(t => t.Name == Pass),
     ];
 }

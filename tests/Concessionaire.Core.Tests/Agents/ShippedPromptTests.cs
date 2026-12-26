@@ -187,9 +187,13 @@ public sealed class ShippedPromptTests : IDisposable
     {
         using var session = Prologue();
 
-        session.PlayerEnteredZone(session.Director.Content.Groups.Single(g => g.Id == group).ZoneId);
-        for (var i = 0; i < 160; i++)
+        for (var i = 0; i < 320; i++)
         {
+            if (i == 160)
+            {
+                session.PlayerEnteredZone(session.Director.Content.Groups.Single(g => g.Id == group).ZoneId);
+            }
+
             session.Update(0.25);
             _context.RunPending();
         }
@@ -199,6 +203,13 @@ public sealed class ShippedPromptTests : IDisposable
         Assert.Contains("# Setting\nNew Year's Eve, in Metwally's mansion in Zamalek, Cairo. It is raining.", prompt, StringComparison.Ordinal);
         Assert.Contains("Location: Your table in the grand hall\nThe party goes on around you.\n", prompt, StringComparison.Ordinal);
         Assert.Contains("- player: Nadia, a waitress (the player character)\n", prompt, StringComparison.Ordinal);
+        Assert.Contains("(at your table)\n", prompt, StringComparison.Ordinal);
+        Assert.Contains("# Still to be said at your table (written, and said without you)", prompt, StringComparison.Ordinal);
+        // He is asked for small talk, so he is told nothing he could let slip.
+        var profile = AgentProfile.FromJson(Read("prologue", "agents", agent == "agent:A" ? "gamal.json" : "samir.json"));
+        Assert.Contains(profile.Persona, prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain(profile.Background, prompt, StringComparison.Ordinal);
+        Assert.All(profile.Goals.Concat(profile.Knows), told => Assert.DoesNotContain(told, prompt, StringComparison.Ordinal));
         // Nobody is dead yet, so there is nobody to investigate and nothing to find.
         Assert.DoesNotContain("investigator", prompt, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("<speech from=\"Guest (filler:hall_guest)\" overheard=\"true\">", prompt, StringComparison.Ordinal);
@@ -282,6 +293,7 @@ public sealed class ShippedPromptTests : IDisposable
         var agents = PrologueAgents.Load(
             content.Groups.SelectMany(g => g.AgentSpeakers),
             "setting.json",
+            "unsaid.json",
             ["agents/gamal.json", "agents/samir.json"],
             path => Read("prologue", path),
             problem => Assert.Fail(problem));
