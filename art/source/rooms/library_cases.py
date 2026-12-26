@@ -399,6 +399,9 @@ def wall_case(w: Wall, s0: float, s1: float) -> None:
     wall_box(m, w, s0, s1, 0.89, 0.9, 0.0, d - 0.04, "M_Velvet")
     for z in (1.55, 2.25, 2.95):
         g.box(w.at(s0 + 0.04, z, 0.012), w.at(s1 - 0.04, z + 0.012, d - 0.05), "M_Glass")
+        # The brass it rests on, at the back and the sides: a front lip would cross what stands on the shelf.
+        for a, b, o0, o1 in ((s0 + 0.03, s1 - 0.03, 0.012, 0.022), (s0 + 0.03, s0 + 0.038, 0.022, d - 0.05), (s1 - 0.038, s1 - 0.03, 0.022, d - 0.05)):
+            wall_box(m, w, a, b, z - 0.010, z, o0, o1, "M_Brass")
     for s in (s0, s1):
         wall_box(m, w, s - 0.03, s + 0.03, 0.89, 3.6, 0.0, d, "M_Joinery")
     bars = [s0 + (s1 - s0) * k / 3 for k in (1, 2)]  # three doors: two slim bars, nothing behind the glass, the middle clear

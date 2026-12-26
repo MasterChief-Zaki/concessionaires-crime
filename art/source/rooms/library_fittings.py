@@ -816,8 +816,9 @@ def corner_bay() -> None:
     m.chamfer_box((b0, G, 0.0), (b1, G + 0.40, 0.47), "M_Joinery", 0.008, at=at)
     K.star_panel(m, lambda u, z, d: w.at(u, z, 0.47 + d), b0 + 0.04, b1 - 0.04, G + 0.06, G + 0.36, "M_Joinery")
     m.chamfer_box((b0 + 0.01, G + 0.40, 0.01), (b1 - 0.01, G + 0.48, 0.49), "M_Upholstery", 0.024, at=at)
-    for x, y, tilt in ((-15.92, 0.68, 0.35), (-15.76, 0.82, -0.12)):  # two cushions at the near end
-        cushion(m, V(x, y, G + 0.655), 0.36, 0.13, tilt)
+    # Two cushions at the west end, one leaning on the other.
+    cushion(m, V(-15.86, 0.625, G + 0.655), 0.38, 0.14, 0.06)
+    cushion(m, V(-15.77, 0.775, G + 0.635), 0.34, 0.13, -0.22, "M_Khayamiya")
     # The slope's box, on two brackets over the bench.
     ha, hb = -15.55 - X0, -14.85 - X0
     block(m, at, (ha, 5.80, -0.30), (hb, 5.815, 0.22), "M_Joinery")
@@ -864,24 +865,28 @@ def corner_bay() -> None:
     spot("corner_bay", (-15.2, 0.46, 6.3), (-15.2, 1.6, G), "gallery")
 
 
-def cushion(m: Mesh, c, size: float, thick: float, tilt: float) -> None:
-    """A square bolster leaning back a little."""
-    ca, sa = math.cos(tilt), math.sin(tilt)
-    lean = 0.32
+def cushion(m: Mesh, c, size: float, thick: float, turn: float, front: str = "M_Velvet") -> None:
+    """A square cushion with a corded seam, leaning back on the wall: c is its middle, turn its turn about the
+    vertical. A front of the tentmakers' cloth shows one of its rounds."""
+    lean = 0.30
+    ca, sa, cl, sl = math.cos(turn), math.sin(turn), math.cos(lean), math.sin(lean)
 
-    def at(s: float, t: float):
-        lon, lat = math.tau * s, math.pi * (t - 0.5)
-
-        def sup(v: float, p: float) -> float:
-            return math.copysign(abs(v) ** p, v)
-
-        x = size / 2 * sup(math.cos(lat), 0.45) * sup(math.cos(lon), 0.45)
-        z = size / 2 * sup(math.cos(lat), 0.45) * sup(math.sin(lon), 0.45)
-        y = thick / 2 * sup(math.sin(lat), 0.9) * (1 - 0.45 * (2 * abs(x) / size) ** 4) * (1 - 0.45 * (2 * abs(z) / size) ** 4)
-        y, z = y * math.cos(lean) - z * math.sin(lean), y * math.sin(lean) + z * math.cos(lean)
+    def place(x: float, y: float, z: float):
+        y, z = y * cl - z * sl, y * sl + z * cl
         return c + V(x * ca - y * sa, x * sa + y * ca, z)
 
-    m.sheet(at, 16, 8, "M_Velvet", uv=lambda s, t: (s * 1.4, t * 0.5), flip=True)
+    def edge(a: float, b: float) -> tuple[float, float]:  # its sides draw in between the corners
+        return size / 2 * a * (1 - 0.07 * (1 - b * b)), size / 2 * b * (1 - 0.07 * (1 - a * a))
+
+    for side, mat in ((1, front), (-1, "M_Velvet")):
+        def face(s: float, t: float, side=side):
+            a, b = 2 * s - 1, 2 * t - 1
+            x, z = edge(a, b)
+            return place(x, side * thick / 2 * ((1 - a * a) * (1 - b * b)) ** 0.42, z)
+
+        m.sheet(face, 10, 10, mat, uv=(lambda s, t: (0.5 + 0.33 * (1 - 2 * s), 0.5 + 0.136 * (2 * t - 1))) if mat == "M_Khayamiya" else None, flip=side > 0)
+    rim = [(-1 + i / 4, -1) for i in range(8)] + [(1, -1 + i / 4) for i in range(8)] + [(1 - i / 4, 1) for i in range(8)] + [(-1, 1 - i / 4) for i in range(9)]
+    m.pipe([place(x, 0, z) for x, z in (edge(a, b) for a, b in rim)], 0.005, "M_Rope", segs=5)
 
 
 def dressing() -> None:
