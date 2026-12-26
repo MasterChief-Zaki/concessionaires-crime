@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Concessionaire.Core.Localization;
+using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Voice;
 using Xunit;
 
@@ -11,7 +12,7 @@ namespace Concessionaire.Core.Tests.Voice;
 public class VoiceCastTests
 {
     public static readonly string[] VoicedSpeakers =
-        ["gamal", "samir", "nawal", "fouad", "yassin", "metwally", "door_guest", "filler_m", "filler_f", "elegant_lady", "nadia"];
+        ["gamal", "samir", "nawal", "fouad", "yassin", "metwally", "door_guest", "filler_m", "filler_f", "elegant_lady", "nadia", "investigator"];
 
     public static string CastPath => Path.Combine(RepoPaths.Root, "game", "content", "voice", "cast.json");
 
@@ -37,8 +38,22 @@ public class VoiceCastTests
         Assert.Equal("gamal", map["agent:A"]);
         Assert.Equal("nawal", map["static:S3"]);
         Assert.Equal("elegant_lady", map["scripted:elegant_lady"]);
+        Assert.Equal("door_guest", map["scripted:mystery_guest"]);
         Assert.Contains("filler:*", map.Keys);
         Assert.All(map.Values, speaker => Assert.Contains(speaker, cast.BySpeaker.Keys));
+    }
+
+    [Theory]
+    [InlineData("prologue.json")]
+    [InlineData("door.json")]
+    public void Every_speaker_of_the_prologue_is_cast_by_name(string file)
+    {
+        var map = VoiceCastJson.ParseSpeakerMap(ShippedCastJson);
+        var content = PrologueContentParser.Parse(File.ReadAllText(Path.Combine(RepoPaths.Root, "game", "content", "prologue", file), Encoding.UTF8));
+
+        // Not through filler:*, which would give any newcomer a man's voice.
+        var speakers = content.Groups.SelectMany(g => g.Beats.Concat(g.Chatter)).Concat(content.Ambient).Select(l => l.SpeakerId);
+        Assert.All(speakers.Concat(content.AgentChatter.Keys).Distinct(), speaker => Assert.Contains(speaker, map.Keys));
     }
 
     [Fact]
