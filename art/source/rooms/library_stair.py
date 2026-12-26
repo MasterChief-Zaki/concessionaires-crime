@@ -309,13 +309,14 @@ def climb(m: Mesh, p, q, side: int) -> None:
 
 
 def collision() -> None:
-    """Ramps under the steps, each starting one tread early so that the first step is no lip."""
-    y = BALCONY_Y + TREAD
-    R.col.prism([V(STAIR_X, y, 0), V(STAIR_X, STAIR_Y, 0), V(STAIR_X, STAIR_Y, TURN_1)], V(1, 0, 0), X1 - STAIR_X, "M_Collision")
+    """Ramps from the foot of each flight's first riser to the top of its last (39 degrees), so that
+    nothing stands up on a landing to catch whoever turns the corner along the inner rail."""
+    R.col.prism([V(STAIR_X, BALCONY_Y, 0), V(STAIR_X, STAIR_Y, 0), V(STAIR_X, STAIR_Y, TURN_1)], V(1, 0, 0), X1 - STAIR_X, "M_Collision")
     R.solid((STAIR_X, Y0, 0), (X1, STAIR_Y, TURN_1))
-    R.ramp(STAIR_X + TREAD_2, FLIGHT_X1, Y0, STAIR_Y, TURN_1, TURN_2, along="x", thick=0.26)
+    R.solid((STAIR_X + 0.05, Y0, 0), (X1, STAIR_Y - 0.05, 1.0))  # no navmesh in the hollow of the block
+    R.ramp(STAIR_X, FLIGHT_X1, Y0, STAIR_Y, TURN_1, TURN_2, along="x", thick=0.26)
     R.solid((FLIGHT_X0, Y0, TURN_2 - 0.26), (FLIGHT_X1, STAIR_Y, TURN_2))
-    R.ramp(FLIGHT_X0, FLIGHT_X1, STAIR_Y - TREAD, BALCONY_Y, TURN_2, GALLERY, thick=0.26)
+    R.ramp(FLIGHT_X0, FLIGHT_X1, STAIR_Y, BALCONY_Y, TURN_2, GALLERY, thick=0.26)
     R.solid((FLIGHT_X1, Y0, 0), (STAIR_X, STAIR_Y + 0.04, 1.75))  # nobody can stand under the short flight
     R.solid((LIFT[0] - 0.28, LIFT[1] - 0.28, 0), (LIFT[0] + 0.28, LIFT[1] + 0.28, GALLERY + 1.9))
 
