@@ -24,7 +24,8 @@ HEAD_DEFAULTS = dict(
     BEARD=dict(shadow=0.5, dots=0.4, length=0.6, grey=0.0, col="1C1714", hairs=0),  # hairs: real ones along the jaw
     LIPS=dict(col=None, k=0.7, rough=0.5, rim=1.0),  # col None: the skin's own tone, a little redder
     EYES=dict(white="D6C8B8", dull=0.1, veins=0.5, iris_mm=11.7, pupil_mm=4.4),
-    LIDS=dict(top=1.4, low=0.3),  # mm of the iris under the upper and the lower lid; left_top adds to the left eye
+    LIDS=dict(top=1.4, low=0.3),  # mm of the iris under the upper and the lower lid; left_top adds to the left eye; fall: how far above
+    # the lid (degrees) the skin follows a blink, for a brow that lies low
     LASH=dict(col="0E0A09", count=56, lower=0.0, length=7.0, curl=0.9, width=0.30, liner=0.0))
 
 
@@ -83,14 +84,14 @@ HEADS["samir"] = dict(
     SCULPT=[((0.05, 0.03, -0.092), (-0.0045, 0, 0.002), 0.02), ((0, -0.004, -0.112), (0, -0.002, -0.0015), 0.01, False),
         ((0.052, 0.004, -0.022), (0.002, -0.002, 0.001), 0.014)],
     SKIN_TONE="A87552", SKIN=dict(under_eye=0.25, sockets=0.55, marks=0.65, pores=0.7, shine=0.95, mottle=0.8),
-    FEATURES=dict(ear=0.6, folds=0.35, lips=0.7, brow_ridge=0.7, hollow=0.3),
-    LINES=dict(crow=0.25, lid=0.5, under=0.15, fold=0.3),
-    BEARD=dict(shadow=0.75, dots=0.4, length=0.5),
+    FEATURES=dict(ear=0.6, folds=0.35, lips=0.7, brow_ridge=0.7, hollow=0.12),
+    LINES=dict(forehead=(2, 0.18), crow=0.5, lid=0.5, under=0.25, fold=0.55),
+    BEARD=dict(shadow=1.0, dots=0.55, length=0.5),
     LIPS=dict(k=0.75, rough=0.46), IRIS="3F2B1D", EYES=dict(dull=0.1, veins=0.4),
-    LIDS=dict(top=1.7, low=0.6),
-    BROW=dict(inner=0.011, lift=0.018, arch=0.006, length=0.045, thick=0.0082, drop=-0.001, hairs=460, col="150F0C", left_up=0.0016),
+    LIDS=dict(top=1.7, low=0.6, fall=14),
+    BROW=dict(inner=0.011, lift=0.018, arch=0.006, length=0.045, thick=0.0082, drop=-0.001, hairs=560, shade=0.75, col="0B0706", left_up=0.0016),
     HAIR_COLS=("0B0706", "17100D", "2C201A", "17100D"), HAIR=dict(style="quiff"),
-    MOUSTACHE=dict(kind="pencil", width=0.048, height=0.0036, gap=0.0015, col="17100D", count=90, painted=900, length=0.0036, follow=0.45))
+    MOUSTACHE=dict(kind="pencil", width=0.048, height=0.0044, gap=0.0020, col="0D0807", count=300, painted=1500, length=0.0040, follow=0.45, thin=0.60))
 HEADS["nawal"] = dict(
     SEX="female", HEIGHT=1.6, AGE=65, WEIGHT=-0.25, MUSCLE=-0.35, PROPORTIONS=0.3,
     MIX=dict(caucasian=0.88, african=0.08, asian=0.04),
@@ -136,8 +137,8 @@ HEADS["fouad"] = dict(
     LINES=dict(forehead=(3, 0.9), crow=0.4, under=0.6, lid=0.4, fold=0.8, mouth=0.3, neck=0.7),
     BEARD=dict(shadow=0.55, dots=0.4, length=0.6, grey=0.3),
     LIPS=dict(k=0.6, rough=0.5), IRIS="36261C", EYES=dict(dull=0.6, veins=1.1),
-    LIDS=dict(top=1.5, low=0.4),
-    BROW=dict(inner=0.012, lift=0.019, arch=0.001, length=0.04, thick=0.0075, drop=0.005, hairs=420, col="241C17", grey=0.10, grey_col="6A625B", wild=0.8,
+    LIDS=dict(top=1.5, low=0.4, fall=14),
+    BROW=dict(inner=0.012, lift=0.019, arch=0.001, length=0.04, thick=0.0075, drop=0.005, hairs=560, shade=0.80, col="120D0A", grey=0.05, grey_col="6A625B", wild=0.8,
         worry=0.004),
     HAIR_COLS=("1E1916", "3A322C", "5C534B", "8A837B"), HAIR=dict(style="tufts"),
     MOUSTACHE=dict(kind="full", width=0.056, height=0.011, col="241C17", grey=0.16, grey_col="6E675F", count=300, length=0.0095, over=0.002))
@@ -154,14 +155,14 @@ HEADS["yassin"] = dict(
         ("mouth/mouth-scale-horiz-decr", 0.1), *pair("cheek/cheek-bones-incr", 0.5), *pair("cheek/cheek-volume-decr", 0.6),
         ("chin/chin-bones-incr", 0.7), ("chin/chin-width-incr", 0.45), ("chin/chin-prominent-incr", 0.5), ("chin/chin-height-incr", 0.25),
         ("chin/chin-cleft-incr", 0.25), *pair("ears/ear-wing-decr", 0.5), *pair("ears/ear-scale-decr", 0.1), ("neck/neck-scale-vert-incr", 0.25),
-        ("torso/torso-vshape-incr", 0.15)],
+        ("torso/torso-scale-horiz-decr", 0.45)],
     SCULPT=[((0.052, 0.046, -0.09), (0.0065, 0, -0.0025), 0.02), ((0.046, 0.004, -0.056), (-0.0025, 0, 0), 0.014)],
     SKIN_TONE="AE7F5F", SKIN=dict(under_eye=0.15, sockets=0.5, marks=0.55, pores=0.6, shine=0.7, mottle=0.75),
-    FEATURES=dict(ear=0.6, lips=0.8, hollow=0.25, brow_ridge=0.35),
+    FEATURES=dict(ear=0.6, lips=0.8, hollow=0.08, brow_ridge=0.35),
     LINES=dict(lid=0.4),
     BEARD=dict(shadow=0.6, dots=0.35, length=0.4),
     LIPS=dict(k=0.7, rough=0.5), IRIS="32231A", EYES=dict(dull=0.0, veins=0.3),
-    LIDS=dict(top=2.0, low=0.9),
+    LIDS=dict(top=2.0, low=0.9, fall=14),
     BROW=dict(inner=0.01, lift=0.0115, arch=0.0015, length=0.047, thick=0.007, drop=-0.001, hairs=430, col="0E0B0A"),
     HAIR_COLS=("0B0908", "181412", "302823", "181412"), HAIR=dict(style="side_part"))
 HEADS["elegant_lady"] = dict(

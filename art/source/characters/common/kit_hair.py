@@ -1148,17 +1148,15 @@ def grow_moustache(info, spec, mats):
         ln = MO["length"] * rng.uniform(0.75, 1.12, len(P)) * (1 - 0.25 * u)
         short_hairs(mesh, P[ok], N[ok], d[ok], rng, ln[ok], 0.0016 if pencil else 0.0034, lift=lift * (0.45 if pencil else 1.0), segs=1 if pencil else 3,
             grey=MO["grey"], shade=(0.62, 0.85, 1.0)[k] * rng.uniform(0.85, 1.1, ok.sum()), bend=0.75)
-    mat = moustache_material(info, spec, MO, mats)
+    mat = moustache_material(info, MO)
     if mat.get("own_tiles"):
         mesh.UV = [(uv - (0.5, 7 / 8)) * (2.0, 8.0) for uv in mesh.UV]
     info["moustache"] = mesh.obj(f"{info['name']}_Moustache", info["name"], mat, info)
     return info["moustache"]
 
 
-def moustache_material(info, spec, MO, mats):
-    """The hair's own material when the colours are close, else one of its own with the moustache's colours."""
-    if np.abs(hk_lab(hexc(MO["col"])) - hk_lab(hexc(spec.HAIR_COLS[1])))[0] < 6 and MO["kind"] == "pencil":
-        return mats["loose"]
+def moustache_material(info, MO):
+    """A material of its own in the moustache's colours: in the hair's its short tufts would shine grey."""
     c = hk_lab(hexc(MO["col"]))
     cols = ["".join(f"{int(round(q * 255)):02X}" for q in hk_rgb(c + np.array([d, 0, 0]))) for d in (-6, 0, 9)] + [MO["grey_col"]]
     low = info["name"].lower()
@@ -1457,19 +1455,19 @@ HAIR_STYLES["loose"] = dict(
     wiry=0.25, over=0.10, grow=0.14, hairline=dict(within=(0.012, 0.075)), edge=dict(within=(0.010, 0.10)))
 
 HAIR_STYLES["quiff"] = dict(
-    one_sided=True, line=[(0, 0.33), (0.2, 0.38), (0.5, 0.38), (0.85, 0.33), (1.1, 0.24)] + _EARS_M,
-    thick=lambda a, e, z: 0.0065 + 0.032 * _g(z, -0.12, 0.85) * _st(0.26, 0.52, e) * _st(1.45, 0.75, e) + 0.008 * _st(0.6, 1.2, e) + 0.004 * _st(2.2, 3.0,
+    one_sided=True, line=[(0, 0.37), (0.2, 0.42), (0.42, 0.50), (0.64, 0.56), (0.84, 0.48), (1.02, 0.28), (1.14, 0.17)] + _EARS_M[1:],
+    thick=lambda a, e, z: 0.0055 + 0.037 * _g(z, -0.10, 0.62) * _st(0.30, 0.60, e) * _st(1.40, 0.72, e) + 0.007 * _st(0.6, 1.2, e) + 0.003 * _st(2.2, 3.0,
         a) * _st(0.6, -0.3, e) * _st(-0.95, -0.7, e),
-    flow=lambda D, az, el: _back_flow(0.10, 0.45)(D, az, el) + hk_mix((0.55 * _g(az, 0.05, 0.75) * _st(0.35, 0.6, D[..., 2]), (-0.8, 0.1, 0.0)),
+    flow=lambda D, az, el: _back_flow(0.10, 0.45)(D, az, el) + hk_mix((0.75 * _g(az, 0.05, 0.75) * _st(0.35, 0.6, D[..., 2]), (-0.8, 0.1, 0.0)),
         (0.9 * _st(2.1, 2.9, np.abs(az)) * _st(0.4, -0.2, D[..., 2]), np.stack([-1.6 * D[..., 0], 0 * az, 0 * az], -1))),
-    length=lambda a, e: 0.235 + 0 * a,
-    layers=[dict(gap=0.070, width=(0.010, 0.015), frac=0.98, frac_var=0.06, shade=1.0, shade_var=0.10, clump=0.17, gather=0.16, segs=13, stray=0.035,
-                climb=0.024, tilt=0.12, wander=0.06, band=0.24, tip=-0.0022, soften=0.80, taper=0.88, root=0.55),
-            dict(gap=0.120, width=(0.004, 0.006), frac=1.04, frac_var=0.05, shade=1.05, cells="wisp", across=2, segs=12, stray=0.08, climb=0.022, tilt=0.25,
-                band=0.30, length=0.8)],
-    loose=dict(count=100, reach=0.007, stray=0.18, length=0.45), rough=0.45, spec=0.38, shine=0.35, bump=0.7, hairline=dict(length=0.06),
-        edge=dict(length=0.13),
-    over=0.05, grow=0.10)
+    length=lambda a, e: 0.225 + 0 * a,
+    layers=[dict(gap=0.070, width=(0.009, 0.014), frac=0.95, frac_var=0.10, shade=1.0, shade_var=0.13, clump=0.17, gather=0.26, segs=13, stray=0.05,
+                climb=0.022, tilt=0.18, wander=0.08, band=0.24, tip=-0.0014, soften=0.68, taper=0.85, root=0.45, wave=(0.0016, 0.08)),
+            dict(gap=0.120, width=(0.004, 0.006), frac=1.05, frac_var=0.08, shade=1.05, cells="wisp", across=2, segs=12, stray=0.11, climb=0.020, tilt=0.30,
+                band=0.30, length=0.8, wave=(0.0018, 0.08))],
+    loose=dict(count=130, reach=0.010, stray=0.22, length=0.45), rough=0.45, spec=0.36, shine=0.35, bump=0.7,
+    hairline=dict(within=(-0.022, 0.07), gap=0.044, width=(0.0018, 0.0034), length=0.10), edge=dict(within=(-0.010, 0.11), gap=0.046, width=(0.0028, 0.0052), length=0.16),
+    over=0.05, grow=0.13, fade=0.12)
 
 def _set_phase(a, e):
     """How many ridges of the set lie before a place at the side: they run across the combing, 35 mm apart."""
@@ -1509,33 +1507,36 @@ HAIR_STYLES["set_waves"] = dict(
 HAIR_STYLES["tufts"] = dict(
     line=[(0, 1.25), (0.5, 1.1), (0.8, 0.70), (1.0, 0.42)] + _EARS_M[:6] + [(2.2, -0.56), (2.8, -0.64), (math.pi, -0.66)], mask=lambda a,
         e: (e < 0.66 + 0.10 * _st(2.2, 3.1, a)) & (a > 0.98),
-    thick=lambda a, e, z: 0.0045 + 0.0150 * _g(a, 1.72, 0.50) * _st(0.72, 0.38, e) * _st(-0.38, 0.0, e) + 0.0030 * _st(2.2, 3.0, a),
+    thick=lambda a, e, z: (0.0045 + 0.0140 * _g(a, 1.68, 0.42) * _st(0.72, 0.38, e) * _st(-0.38, 0.0, e) + 0.0020 * _st(2.2, 3.0, a)
+                           * _st(-0.2, 0.2, e)) * (1 - 0.4 * _st(1.9, 2.3, a) * _st(-0.1, -0.5, e)),
     flow=lambda D, az, el: hk_mix((np.ones_like(az), (0.0, 0.75, 0.10)), (_st(2.1, 2.8, np.abs(az)), (0.0, 0.0, -1.2))),
-    length=lambda a, e: 0.016 + 0.016 * _g(a, 1.75, 0.55) * _st(-0.35, 0.05, e),
+    length=lambda a, e: 0.013 + 0.017 * _g(a, 1.70, 0.45) * _st(-0.35, 0.05, e),
     layers=[dict(gap=0.105, width=(0.009, 0.013), frac=0.60, shade=0.72, segs=3, stray=0.45, wander=0.5, tip=0.001, across=2, rise=0.7),
-            dict(gap=0.092, width=(0.006, 0.010), frac=1.0, frac_var=0.35, shade=0.92, clump=0.20, gather=0.45, segs=5, stray=0.60, wander=0.7, tip=0.004,
-                wave=(0.0022, 0.016), rise=0.8, tilt=0.7, across=2),
-            dict(gap=0.070, width=(0.005, 0.009), frac=1.2, frac_var=0.40, shade=1.05, cells="wisp", across=2, segs=5, stray=0.80, wander=0.7, tip=0.006,
-                wave=(0.003, 0.015), rise=0.9, tilt=0.8)],
+            dict(gap=0.080, width=(0.0040, 0.0065), frac=1.0, frac_var=0.35, shade=0.92, clump=0.16, gather=0.50, segs=5, stray=0.40, wander=0.5, tip=0.003,
+                wave=(0.0016, 0.022), rise=0.8, tilt=0.6, across=2),
+            dict(gap=0.066, width=(0.0026, 0.0044), frac=1.15, frac_var=0.35, shade=1.05, cells="wisp", across=2, segs=5, stray=0.50, wander=0.5, tip=0.005,
+                wave=(0.0020, 0.020), rise=0.9, tilt=0.7)],
     extras=[_comb_over], grey=lambda a, e: 0.55 + 0 * a, loose=dict(count=150, reach=0.010, stray=0.8, wave=(0.003, 0.018)), rough=0.72, spec=0.22, wiry=1.0,
     over=0.02, shell=dict(frac=0.42, shade=0.8), fade=0.18, paint=0.84, grow=0.10, lip=0.30)
 
 HAIR_STYLES["side_part"] = dict(
-    one_sided=True, line=[(0, 0.33), (0.45, 0.32), (0.8, 0.30), (1.05, 0.24)] + _SHORT_M,
-        part=dict(x=0.040, slant=-0.004, end=0.35, soft=0.010, away=1.6, clear=0.55),
-    thick=lambda a, e, z: 0.0030 + 0.0080 * _st(0.20, 0.55, e) + 0.0035 * _g(z, -0.4, 0.6) * _st(0.3, 0.6, e) - 0.0010 * _st(2.0, 2.8, a) * _st(0.3, -0.1, e),
-    flow=lambda D, az, el: hk_mix((_st(0.35, 0.65, D[..., 2]) * (D[..., 0] < 0.45), np.stack([-0.20 - 0.60 * _st(0.45, 0.80, el), 0 * az + 0.80, 0 * az + 0.20],
+    one_sided=True, line=[(0, 0.385), (0.12, 0.40), (0.26, 0.455), (0.42, 0.535), (0.60, 0.61), (0.76, 0.58), (0.92, 0.44), (1.06, 0.26), (1.18, 0.11), (1.27, 0.00)] + _SHORT_M[1:],
+    part=dict(x=0.040, slant=-0.004, end=0.30, soft=0.012, away=1.5, clear=0.60, low=0.30),
+    thick=lambda a, e, z: (0.0036 + 0.0080 * _st(0.35, 0.80, e) + 0.0105 * _g(z, -0.22, 0.42) * _st(0.40, 0.66, e) * _st(1.45, 0.95, e)
+                           + 0.0030 * _st(2.0, 2.9, a) * _g(e, 0.15, 0.40)) * (1 - 0.45 * _st(1.6, 2.0, a) * _st(-0.15, -0.50, e)),
+    flow=lambda D, az, el: hk_mix((_st(0.35, 0.65, D[..., 2]) * (D[..., 0] < 0.45), np.stack([-0.20 - 0.55 * _st(0.45, 0.80, el), 0 * az + 0.80, 0 * az + 0.20],
         -1)), (_st(0.65, 0.35, D[..., 2]), np.stack([0 * az - 0.15 * _st(0.9, 0.4, np.abs(az)), 0 * az + 0.70, 0.3 - 1.05 * _st(0.55, 1.2, np.abs(az))], -1)),
-        (0.6 * _st(2.2, 2.9, np.abs(az)) * _st(0.7, 0.2, D[..., 2]), (0, 0, -1.0))),
-    length=lambda a, e: 0.018 + 0.110 * _st(0.28, 0.50, e),
-    set=dict(lock=0.0005, where=lambda a, e: _st(0.36, 0.46, e + 0.60 * _st(2.0, 2.6, a))),
-    layers=[dict(gap=0.115, width=(0.0024, 0.0045), frac=1.02, frac_var=0.03, shade=1.0, shade_var=0.06, dark_root=0.9, cells="wisp", across=2, segs=10, stray=0.04,
-                 climb=0.013, tilt=0.10, soften=0.85, length=0.9, where=lambda a, e: e > 0.40),
-            dict(gap=0.056, width=(0.0030, 0.0055), frac=0.80, shade=1.0, cells="wisp", across=2, segs=2, stray=0.16, length=0.55, within=(0.02, 9),
-                where=lambda a, e: (e < 0.46 - 0.6 * _st(2.0, 2.6, a)) & (e > -0.05 - 0.40 * _st(1.9, 2.4, a)))],
-    clipped=lambda a, e: e < 0.40, edge=dict(where=lambda a, e: a < 1.40, length=0.45), fade=lambda a: 0.12 + 0.13 * _st(1.70, 2.05, a),
-    loose=dict(count=40, reach=0.005, stray=0.15, where=lambda a, e: e > 0.6, length=0.6), rough=0.50, spec=0.31, shine=0.15, bump=0.8, groove=4.0,
-    over=0.03, hairline=dict(length=0.45, stray=0.2, where=lambda a, e: a < 1.40), grow=0.09)
+        (0.9 * _st(2.1, 2.9, np.abs(az)) * _st(0.7, 0.2, D[..., 2]), (0, 0, -1.0))),
+    length=lambda a, e: 0.030 + 0.120 * _st(0.30, 0.62, e),
+    layers=[dict(gap=0.098, width=(0.0095, 0.0140), frac=0.95, frac_var=0.09, shade=1.0, shade_var=0.10, clump=0.15, gather=0.22, segs=9, stray=0.05, tilt=0.16,
+                 band=0.26, tip=-0.0010, climb=0.013, taper=0.75, soften=0.70, dark_root=0.80, where=lambda a, e: e > 0.30),
+            dict(gap=0.094, width=(0.0070, 0.0110), frac=0.85, frac_var=0.14, shade=0.96, clump=0.15, gather=0.30, segs=4, stray=0.07, tilt=0.18, climb=0.008, across=2,
+                 taper=0.8, soften=0.70, where=lambda a, e: e < 0.46),
+            dict(gap=0.130, width=(0.0030, 0.0050), frac=1.06, frac_var=0.10, shade=1.05, cells="wisp", across=2, segs=10, stray=0.10, tilt=0.3, band=0.32,
+                 climb=0.014, tip=0.003, length=0.8)],
+    loose=dict(count=110, reach=0.008, stray=0.24, length=0.6), rough=0.50, spec=0.31, shine=0.25, bump=0.8, fade=lambda a: 0.12 + 0.12 * _g(a, 1.05, 0.30) + 0.12 * _st(1.8, 2.1, a), over=0.04, grow=0.18, lip=0.12,
+    shell=dict(frac=0.66, back=0.03), hairline=dict(within=(-0.020, 0.07), gap=0.044, width=(0.0018, 0.0034), length=0.30),
+    edge=dict(within=(-0.010, 0.12), gap=0.046, width=(0.0026, 0.0050), length=0.45, stray=0.12))
 
 HAIR_STYLES["high_coil"] = dict(
     one_sided=True, line=[(0, 0.40), (0.4, 0.36), (0.9, 0.28), (1.1, 0.10)] + _EARS_W, part=dict(x=0.026, slant=0.004, end=0.20, soft=0.010, away=1.8,
