@@ -1574,19 +1574,192 @@ def map_blank() -> None:
     save(np.dstack([cloth * (1 - 0.8 * lines), alpha]), "tracing_cloth_diff.png")
 
 
-def mirror_foxed() -> None:
-    """Old silvering for the library's overmantel glass: brown spots thickest at the edges.
-    Colour, and a roughness that clouds where the silver has gone."""
-    w, h = 512, 1024
+def overmantel() -> None:
+    """The picture over the library's hearth: a temple's colonnade standing in the flood at sundown, in
+    oils gone brown under old varnish. 1.30 x 1.85 m, made for this room, no real place."""
+    w, h = 1024, 1456
+    hz = int(h * 0.640)  # the water line
     u, v = grid(w, h)
-    edge = np.minimum(np.minimum(u, 1 - u) * 1.5, np.minimum(v, 1 - v) * 2.05)
-    field = fbm(w, h, 721, 6) + 0.30 * value_noise(w, h, 128, 722) + 0.42 * np.exp(-edge / 0.10)
-    gone = smooth(0.86, 1.05, field)
-    spots = smooth(0.80, 0.90, value_noise(w, h, 72, 723) * (0.72 + 0.5 * np.exp(-edge / 0.25)))
-    bad = np.clip(gone + spots * 0.8, 0, 1)
-    silver = np.array([0.72, 0.69, 0.60]) * (0.92 + 0.1 * fbm(w, h, 724, 4))[..., None]
-    save(silver * (1 - bad[..., None]) + np.array([0.13, 0.085, 0.05]) * bad[..., None], "mirror_foxed_diff.jpg")
-    save(np.repeat((0.10 + 0.10 * field * 0.5 + 0.6 * bad)[..., None], 3, axis=2), "mirror_foxed_rough.jpg")
+    top, mid, low = np.array([0.150, 0.215, 0.245]), np.array([0.560, 0.420, 0.270]), np.array([0.900, 0.610, 0.300])
+    k = np.clip(v * h / hz, 0, 1)[..., None]
+    sky = np.where(k < 0.62, top + (mid - top) * smooth(0.0, 0.62, k), mid + (low - mid) * smooth(0.62, 1.0, k))
+    streak = np.asarray(Image.fromarray(np.uint8(255 * fbm(w, h, 911, 5))).resize((w * 3, h), Image.BICUBIC).crop((w, 0, 2 * w, h)), np.float32) / 255
+    sky = sky + (np.array([0.95, 0.60, 0.36]) - sky) * (smooth(0.50, 0.72, streak) * smooth(0.12, 0.75, k[..., 0]) * 0.50)[..., None]
+    sun = (0.665, 0.565)
+    glow = np.hypot((u - sun[0]) * 0.70, (v - sun[1]) * 1.0)
+    sky = sky + (np.array([1.0, 0.86, 0.56]) - sky) * (0.75 * np.exp(-(glow / 0.12) ** 2))[..., None]
+    img = Image.fromarray(np.uint8(np.clip(sky, 0, 1) * 255))
+    d = ImageDraw.Draw(img)
+    rng = np.random.default_rng(17)
+
+    def tone(*c: float) -> tuple[int, ...]:
+        return tuple(int(255 * min(1.0, max(0.0, x))) for x in c)
+
+    d.ellipse([w * sun[0] - 34, h * sun[1] - 34, w * sun[0] + 34, h * sun[1] + 34], fill=tone(1.0, 0.90, 0.64))
+    hills = [(0, hz)] + [(x, hz - 26 - 22 * math.sin(x / 170) - 12 * math.sin(x / 61 + 1)) for x in range(0, w + 16, 16)] + [(w, hz)]
+    d.polygon(hills, fill=tone(0.50, 0.37, 0.27))
+    def column(x: float, wide: float, head: float, lit: float) -> None:
+        """One column: x its middle, wide its foot, head the top of its capital."""
+        capital = wide * 1.15
+        n = 26
+        for i in range(n):
+            f0, f1 = i / n - 0.5, (i + 1) / n - 0.5
+            side = 0.5 + 0.5 * math.sin(min(1.0, max(-1.0, (f0 + 0.02) * 2.2)) * 1.45)
+            c = [(a + (b - a) * side) * lit for a, b in ((0.235, 0.93), (0.165, 0.66), (0.120, 0.38))]
+            d.polygon([(x + wide * 0.86 * f0, head + capital), (x + wide * 0.86 * f1 + 1, head + capital), (x + wide * f1 + 1, hz + 3), (x + wide * f0, hz + 3)], fill=tone(*c))
+            for j in range(7):  # the opened flower of its capital
+                g0, g1 = j / 7, (j + 1) / 7
+                k0, k1 = 0.86 + 0.66 * (1 - g0) ** 2.2, 0.86 + 0.66 * (1 - g1) ** 2.2
+                shade = 0.82 + 0.18 * ((i * 3) % n) / n
+                d.polygon([(x + wide * k0 * f0, head + capital * g0), (x + wide * k0 * f1 + 1, head + capital * g0), (x + wide * k1 * f1 + 1, head + capital * g1 + 1),
+                           (x + wide * k1 * f0, head + capital * g1 + 1)], fill=tone(*[q * shade for q in c]))
+        for y in (head + capital + 8, head + capital + 20):
+            d.line([(x - wide * 0.44, y), (x + wide * 0.44, y)], fill=tone(0.20, 0.13, 0.09), width=3)
+        for i in range(3):  # bands of worn carving
+            y = head + capital + (hz - head - capital) * (0.24 + 0.25 * i)
+            d.line([(x - wide * 0.47, y), (x + wide * 0.47, y)], fill=tone(0.28, 0.18, 0.11), width=2)
+
+    rows = [(560, 48, 520, 0.92), (470, 62, 450, 0.95), (352, 84, 352, 0.98), (190, 120, 214, 1.0)]
+    for (xa, wa, ha, _), (xb, wb, hb, _) in zip(rows, rows[1:]):  # the beams they carry, seen from below
+        ta, tb = 1.05 * wa, 1.05 * wb
+        d.polygon([(xa + wa * 0.7, ha - 3), (xb, hb - 3), (xb, hb - tb), (xa + wa * 0.7, ha - ta)], fill=tone(0.42, 0.28, 0.17))
+        d.polygon([(xa + wa * 0.7, ha - 3), (xb, hb - 3), (xb, hb - tb * 0.36), (xa + wa * 0.7, ha - ta * 0.36)], fill=tone(0.25, 0.165, 0.11))
+        d.line([(xa + wa * 0.7, ha - ta), (xb, hb - tb)], fill=tone(0.80, 0.55, 0.32), width=4)
+    d.polygon([(190, 211), (0, 118), (0, -20), (190, 85)], fill=tone(0.40, 0.265, 0.165))
+    d.polygon([(190, 211), (0, 118), (0, 66), (190, 168)], fill=tone(0.24, 0.16, 0.105))
+    for r in rows:
+        column(*r)
+    column(26, 176, -10, 0.80)
+    d.polygon([(560, hz + 5), (572, hz - 22), (632, hz - 27), (644, hz + 5)], fill=tone(0.36, 0.24, 0.155))  # a fallen block
+    base = np.asarray(img, np.float32) / 255
+    # The flood gives it all back, broken by ripples and darker towards us.
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    deep = np.clip((yy - hz) / (h - hz), 0, 1)
+    ripple = (value_noise(w, h, 60, 921) - 0.5) * 34 * deep + 9 * deep * np.sin(yy * (0.55 - 0.35 * deep) + 5 * fbm(w, h, 922, 3))
+    src = np.clip(2 * hz - yy * 0.94 - hz * 0.06 + ripple * 0.7, 0, hz - 1).astype(np.int32)
+    side = np.clip(xx + ripple, 0, w - 1).astype(np.int32)
+    water = base[src, side] * (0.74 - 0.34 * deep)[..., None] + np.array([0.030, 0.050, 0.050])
+    glint = smooth(0.70, 0.90, value_noise(w, h, 150, 923)) * np.exp(-((u - sun[0]) / 0.09) ** 2) * (1 - 0.7 * deep)
+    water = water + (np.array([1.0, 0.80, 0.50]) - water) * (0.6 * glint)[..., None]
+    base = np.where((yy > hz)[..., None], water, base)
+    # Laid on in strokes: long and flat in the sky and the water, upright on the stone.
+    canvas = Image.fromarray(np.uint8(np.clip(base, 0, 1) * 255)).filter(ImageFilter.GaussianBlur(5))
+    pen = ImageDraw.Draw(canvas)
+    plan = np.clip(base, 0, 1)
+    stone = np.zeros((h, w), bool)
+    stone[:hz, :620] = np.abs(plan[:hz, :620] - np.clip(sky, 0, 1)[:hz, :620]).sum(axis=2) > 0.12
+    for count, long, wide in ((9000, 46, 12), (26000, 24, 6), (60000, 11, 3)):
+        px, py = rng.integers(0, w, count), rng.integers(0, h, count)
+        for x, y in zip(px, py):
+            ang = (math.pi / 2 if stone[y, x] else 0.0) + rng.normal(0, 0.22)
+            c = plan[y, x] * (1 + rng.normal(0, 0.055)) + rng.normal(0, 0.010, 3)
+            dx, dy = math.cos(ang) * long / 2, math.sin(ang) * long / 2
+            if stone[y, x]:
+                dx, dy = dx * 0.6, dy * 0.6
+            pen.line([(x - dx, y - dy), (x + dx, y + dy)], fill=tone(*c), width=wide)
+    for x, s in ((900, 1.0), (956, 0.78), (846, 0.60)):  # palms on the far bank, put in last with a small brush
+        for flip in (1, -1):  # and once more in the water
+            def at(px: float, up: float, x=x, s=s, flip=flip) -> tuple[float, float]:
+                sway = 0 if flip > 0 else 5 * math.sin(up * s * 0.16) * s
+                return x + px * s + sway, hz + 2 - flip * up * s * (1.0 if flip > 0 else 0.90)
+
+            dark = tone(0.16, 0.125, 0.085) if flip > 0 else tone(0.23, 0.165, 0.10)
+            for i in range(12):
+                pen.line([at(-7 * math.sin(math.pi * i / 24), 210 * i / 12), at(-7 * math.sin(math.pi * (i + 1) / 24), 210 * (i + 1) / 12)], fill=dark, width=max(3, int((10 - 0.4 * i) * s)))
+            for i in range(15):
+                q = math.pi * (-0.10 + 1.20 * i / 14)
+                spine = [(-7 + 92 * f * math.cos(q), 210 + 62 * f * math.sin(q) - 58 * f * f) for f in [j / 9 for j in range(10)]]
+                for (x0, y0), (x1, y1) in zip(spine, spine[1:]):
+                    pen.line([at(x0, y0), at(x1, y1)], fill=dark, width=max(2, int(4 * s)))
+                    pen.line([at(x1, y1), at(x1 + 5 * math.cos(q), y1 - 15)], fill=dark, width=max(1, int(3 * s)))
+    canvas = canvas.filter(ImageFilter.GaussianBlur(0.8))
+    out = np.asarray(canvas, np.float32) / 255
+    # Varnish and age: browned, dim at the edges, a fine net of cracks.
+    edge = np.minimum(np.minimum(u, 1 - u) * 1.30, np.minimum(v, 1 - v) * 1.85)
+    net = np.abs(value_noise(w, h, 74, 931) - 0.5) + np.abs(value_noise(w, h, 151, 932) - 0.5) * 0.5
+    crack = smooth(0.030, 0.008, net) * (0.25 + 0.75 * smooth(0.45, 0.65, fbm(w, h, 933, 3)))
+    out = out * np.array([0.96, 0.87, 0.70]) * (0.62 + 0.38 * smooth(0.0, 0.34, edge))[..., None] * (1 - 0.20 * crack)[..., None]
+    save(out * 0.80, "overmantel_diff.jpg")
+
+
+def roll_end() -> None:
+    """The end of a rolled sheet: turns of paper round a dark hollow."""
+    n = 256
+    u, v = grid(n, n)
+    x, y = u * 2 - 1, v * 2 - 1
+    r, a = np.hypot(x, y), np.arctan2(y, x) / math.tau
+    turn = np.abs(((r * 6.5 + a) % 1.0) - 0.5) * 2
+    paper = 0.80 + 0.12 * fbm(n, n, 941, 4) - 0.42 * smooth(0.72, 0.98, turn)
+    paper = np.where(r < 0.40, 0.05 + 0.10 * smooth(0.20, 0.40, r), paper)
+    save(np.array([0.60, 0.49, 0.34]) * paper[..., None], "roll_end_diff.jpg")
+
+
+def joinery() -> None:
+    """Walnut for the library's joinery, from the same dark wood scan as the rest of the house but
+    calmer: its black stripes are pulled in, so that a post reads as one piece of timber. 2.4 x 1.2 m,
+    grain along u."""
+    wood = load(os.path.join(MENU_TEX, "dark_wood_diff_2k.jpg"), (2048, 1024))
+    lum = wood.mean(axis=2)
+    tone = lum / lum.mean()
+    fy, fx = np.meshgrid(np.fft.fftfreq(1024), np.fft.rfftfreq(2048), indexing="ij")
+    low = np.fft.irfft2(np.fft.rfft2(tone) * np.exp(-2 * (math.pi * 60) ** 2 * (fx ** 2 + fy ** 2)), s=tone.shape)  # wraps
+    calm = np.clip(1.0 + (tone / low - 1.0) * 0.42 + (low - 1.0) * 0.55, 0.55, 1.5)
+    hue = wood / np.maximum(lum, 1e-3)[..., None]
+    hue = hue / hue.reshape(-1, 3).mean(axis=0)
+    save(np.array([0.385, 0.243, 0.152]) * calm[..., None] * (0.7 + 0.3 * hue), "wood_joinery_diff.jpg")
+
+
+def drawer_front() -> None:
+    """One sheet for the 28 drawers in the library's stair, so that each is drawn in one piece: eight
+    fronts in olive wood with an ebony line and a bone stringing (v above 0.4), and below them plain
+    wood (u to 0.6), brass (to 0.7) and a brass label holder with a blank card in it (to 1.0)."""
+    w = h = 1024
+    scan = load(os.path.join(MENU_TEX, "dark_wood_diff_2k.jpg"), (1024, 1024))
+    lum = scan.mean(axis=2)
+    lum = lum / lum.mean()
+    col = np.zeros((h, w, 3), np.float32)
+    metal, rough = np.zeros((h, w), np.float32), np.full((h, w), 0.46, np.float32)
+    olive, ebony, bone = np.array([0.53, 0.375, 0.205]), np.array([0.13, 0.085, 0.06]), np.array([0.74, 0.66, 0.50])
+    brass, card = np.array([0.72, 0.53, 0.26]), np.array([0.72, 0.64, 0.47])
+    # Rows run down the image; v = 1 is its top.
+    th = int(h * 0.30)
+    for k in range(8):
+        x0, y0 = (k % 4) * 256, (k // 4) * th
+        gx, gy = (k * 211) % 700, (k * 397) % 700
+        grain = 1.0 + (lum[gy:gy + th, gx:gx + 256] - 1.0) * 0.38
+        yy, xx = np.mgrid[0:th, 0:256].astype(np.float32)
+        mx, my = (xx + 0.5) / 256 * 0.217, (yy + 0.5) / th * 0.255  # metres on a middling front
+        edge = np.minimum(np.minimum(mx, 0.217 - mx), np.minimum(my, 0.255 - my))
+        tone = olive * (0.93 + 0.10 * ((k * 5) % 8) / 7) * grain[..., None]
+        tone = tone * (1 - 0.35 * smooth(0.012, 0.0, edge))[..., None]  # dark with hands and wax at the arris
+        for at, half, c in ((0.0225, 0.0022, ebony), (0.0265, 0.0013, bone)):
+            a = smooth(half + 0.0006, half - 0.0004, np.abs(edge - at))[..., None]
+            tone = tone * (1 - a) + c * a
+        for sx in (0.0265, 0.217 - 0.0265):  # a small bone star where the lines meet
+            for sy in (0.0265, 0.255 - 0.0265):
+                d = star8(mx - sx, my - sy, 0.0062)
+                a = smooth(0.0006, -0.0004, d)[..., None]
+                tone = tone * (1 - a) + bone * a
+        col[y0:y0 + th, x0:x0 + 256] = tone
+    y0 = 2 * th
+    n = h - y0
+    col[y0:, :] = np.array([0.40, 0.27, 0.17]) * (1.0 + (lum[:n, :] - 1.0) * 0.4)[..., None]
+    x1, x2 = int(w * 0.6), int(w * 0.7)
+    wear = fbm(w, h, 761, 5)[y0:, x1:]
+    col[y0:, x1:] = brass * (0.80 + 0.34 * wear)[..., None]
+    metal[y0:, x1:], rough[y0:, x1:] = 1.0, 0.30 + 0.25 * wear
+    yy, xx = np.mgrid[0:n, 0:w - x2].astype(np.float32)
+    ex = np.minimum(xx, w - x2 - xx) / (w - x2) * 0.070  # the holder is 70 x 34 mm
+    ey = np.minimum(yy, n - yy) / n * 0.034
+    rim = np.minimum(ex, ey)
+    inside = smooth(0.0046, 0.0054, rim)
+    paper = card * (0.90 + 0.14 * fbm(w, h, 762, 5)[y0:, x2:])[..., None] * (1 - 0.45 * smooth(0.0085, 0.005, rim))[..., None]
+    col[y0:, x2:] = col[y0:, x2:] * (1 - 0.6 * smooth(0.0036, 0.0046, rim))[..., None] * (1 - inside)[..., None] + paper * inside[..., None]
+    metal[y0:, x2:] *= 1 - inside
+    rough[y0:, x2:] = rough[y0:, x2:] * (1 - inside) + 0.9 * inside
+    save(col, "drawer_front_diff.jpg")
+    save(np.repeat(metal[..., None], 3, axis=2), "drawer_front_metal.png")
+    save(np.repeat(rough[..., None], 3, axis=2), "drawer_front_rough.jpg")
 
 
 LAND = os.path.join(PH, "ne_110m_land.geojson")
@@ -1625,7 +1798,8 @@ def globe() -> None:
     save(col, "globe_diff.jpg")
 
 
-LIBRARY_STEPS = (khayamiya, ablaq, lattice_open, painted_band, ceiling_star, boards, map_blank, mirror_foxed, globe)
+LIBRARY_STEPS = (khayamiya, ablaq, lattice_open, painted_band, ceiling_star, boards, map_blank, overmantel, roll_end, globe,
+                 joinery, drawer_front)
 
 
 STEPS = {f.__name__: f for f in (
