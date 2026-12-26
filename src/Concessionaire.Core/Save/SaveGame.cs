@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Concessionaire.Core.Case;
+using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Prologue;
 
 namespace Concessionaire.Core.Save;
@@ -10,7 +11,11 @@ namespace Concessionaire.Core.Save;
 public sealed record PlayerPlace(string RoomId, float X, float Y, float Z, float Yaw, float Pitch);
 
 /// <summary>A piece of evidence pinned to the evidence board, at a position on the board.</summary>
-public sealed record BoardPin(string EvidenceId, float X, float Y);
+public sealed record BoardPin(string EvidenceId, float X, float Y)
+{
+    /// <summary>The number on the card's tag; 0 in saves from before it was kept.</summary>
+    public int Number { get; init; }
+}
 
 /// <summary>
 /// Which game a save continues. The Campaign has one file; the Tutorial one per offline case, so no case overwrites
@@ -48,6 +53,9 @@ public sealed record SaveGame(
     IReadOnlyList<OverheardLine> PrologueOverheard,
     PlayerPlace Player)
 {
+    public IReadOnlyList<BoardPin> ExtraPins { get; init; } = [];
+    public IReadOnlyList<BoardLink> Links { get; init; } = [];
+
     /// <summary>The offline case a Tutorial save continues (an id in the offline case index); null for the Campaign.</summary>
     public string? OfflineCaseId { get; init; }
 

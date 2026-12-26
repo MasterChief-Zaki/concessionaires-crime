@@ -218,7 +218,7 @@ public partial class InvestigationScene : Node3D
         AttachCoach();
         if (ResumedFrom is { } save)
         {
-            _board.RestorePins(save.Pins);
+            _board.RestorePins(save);
             _playSeconds = save.PlaySeconds;
             PlaceSaved(save.Player);
         }
@@ -302,11 +302,13 @@ public partial class InvestigationScene : Node3D
         var feet = Player.GlobalPosition;
         var place = new PlayerPlace(
             Rooms.Locate(feet), feet.X, feet.Y, feet.Z, Mathf.RadToDeg(Player.Yaw), Mathf.RadToDeg(Player.Pitch));
-        var overheard = SaveService.Lines(cases.PrologueBeats, locale);
+        var overheard = ResumedFrom?.PrologueOverheard ?? SaveService.Lines(cases.PrologueBeats, locale);
         game = new SaveGame(
             SaveJson.CurrentVersion, _saveMode, _caseFile, _caseHash, c.Topic, session.InvestigatorName, locale, DateTimeOffset.Now,
             _playSeconds, progress, _board.Pins, overheard, place)
         {
+            ExtraPins = _board.ExtraPins,
+            Links = _board.Links,
             OfflineCaseId = _offlineCaseId,
             KillerId = _offlineCaseId is null ? null : c.KillerId,
             Places = RoomMix.PlacesOf(_template!),
@@ -775,7 +777,8 @@ public partial class InvestigationScene : Node3D
         Desk = new PuzzleDesk(Session!);
         _puzzle.Attach(Session!, Desk, TutorialCaseLoader.TryOuts(_offlineCaseId));
         _talk.Attach(Session!, NameOf);
-        _board.Attach(Session!, NameOf);
+        _board.Attach(Session!, NameOf, ResumedFrom?.PrologueOverheard
+            ?? SaveService.Lines(CaseGenerationService.Instance.PrologueBeats, SettingsService.Instance.CurrentLocale.Code));
         _accuse.Attach(Session!, NameOf);
         ApplyHintDirection();
     }
