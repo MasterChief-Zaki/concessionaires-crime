@@ -2102,6 +2102,18 @@ def kit_shoes(info, cut, mats, guest=False):
                         p, _ = on(t[i], a if s == 0 else 1 - a, 0.0009)
                         P[r, i], Q[r, i] = p, (t[i] * L / 0.1, a * 1.6)
                 kit_sheet(geo, P[::-1], Q[::-1], 0.0020, roll=("top",), out=(P - cen[:rows])[::-1], mat=0, steps=2)
+            # A cap over the toe, in one piece and closed at the tip.
+            c_, r_ = q(15, 11), q(9, 6)
+            T, A = np.meshgrid(np.linspace(0.80, 1.0, r_), np.linspace(0.02, 0.98, c_))
+            P, N = np.zeros((c_, r_, 3)), np.zeros((c_, r_, 3))
+            for i in range(c_):
+                for j in range(r_):
+                    P[i, j], N[i, j] = on(T[i, j] + 0.02 * math.sin(math.pi * A[i, j]) * (1 - j / (r_ - 1)), A[i, j], 0.0020)
+            kit_sheet(geo, P, np.stack([T * L / 0.1 + 0.3, A * 1.6], 2), 0.0014, roll=("left",), out=N, mat=0, steps=2)
+            tip = P[:, -1]
+            F = [(i, (i + 1) % c_, c_) for i in range(c_)]
+            turn = np.cross(tip[1] - tip[0], tip.mean(0) - tip[0]) @ f
+            geo.add(list(tip) + [tip.mean(0) + f * 0.0015], [t_ if turn > 0 else t_[::-1] for t_ in F], [[(0.1 * k, 0.1) for k in range(3)]] * len(F), 0)
         if C["style"] == "derby":
             for s in (-1, 1):
                 R_, c_ = q(9), q(9)

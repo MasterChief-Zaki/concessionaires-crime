@@ -125,6 +125,7 @@ def kit_gown(info, cut, mats, guest=False):
     for side in ("Left", "Right"):
         d += kit_sleeve_folds(sh, co, side, cuts, form)
     kit_place(o, co + no * d[:, None])
+    kit_over_feet(info, o, form.cy)
     surf = KitSurface(o)
     geo = KitGeo()
     if C["wrist_buttons"] and "button" in mats:
@@ -152,6 +153,29 @@ def kit_gown(info, cut, mats, guest=False):
     info["kit_gown_parts"] = parts[1:]
     info["kit_gown"] = dict(obj=o, surface=surf, form=form, sh=sh, cut=C, lend=lend)
     return parts + [rim]
+
+
+def kit_over_feet(info, o, cy, gap=0.004, high=0.17, most=0.075):
+    """Lifts the hem in an arch over each foot, as she stands, so that it lies on the instep and the toe comes out under it."""
+    if "kit_shoes" not in info or "kit_stand" not in info:
+        return
+    shoes = info["kit_shoes"]
+    P = kit_posed(info, kit_arrays(shoes)[0], *kit_weights(shoes), info["kit_stand"])
+    tree = BVHTree.FromPolygons([Vector(p) for p in P], [tuple(p.vertices) for p in shoes.data.polygons])
+    co = kit_arrays(o)[0]
+    Q = kit_posed(info, co, *kit_weights(o), info["kit_stand"])
+    k = np.clip((high - Q[:, 2]) / (high - Q[:, 2].min()), 0, 1)
+    n = 180
+    at = ((np.arctan2(Q[:, 0], -(Q[:, 1] - cy)) / (2 * math.pi) + 0.5) * n).astype(int) % n
+    lift = np.zeros(n)
+    for i in np.nonzero(k > 0.15)[0]:
+        hit = tree.ray_cast(Vector((Q[i, 0], Q[i, 1], high + 0.1)), Vector((0, 0, -1)))
+        if hit[0] is not None:
+            lift[at[i]] = max(lift[at[i]], min((hit[0].z + gap - Q[i, 2]) / k[i], most))
+    lift = np.maximum.reduce([np.roll(lift, r) for r in (-2, -1, 0, 1, 2)])
+    lift = sum(np.roll(lift, r) * w for r, w in zip(range(-4, 5), (0.03, 0.07, 0.12, 0.17, 0.22, 0.17, 0.12, 0.07, 0.03)))
+    a = (np.arctan2(Q[:, 0], -(Q[:, 1] - cy)) / (2 * math.pi) + 0.5) * n - 0.5
+    kit_place(o, co + np.interp(a, np.arange(-1, n + 1), np.concatenate([lift[-1:], lift, lift[:1]]))[:, None] * k[:, None] * (0, 0, 1.0))
 
 
 def kit_gown_folds(info, sh, form, co, C, zj, zw):
@@ -418,6 +442,48 @@ def kit_mantle_weights(info, o, hold=0.86, low=False):
     kit_give(o, names, W)
 
 
+def kit_make_room(info, o, under, m, n, out, gap=0.005, far=0.030, soft=14):
+    """Cuts a wrap wider where the arms would come through it in the gestures of info["kit_poses"]. Its outside is a grid of
+    m by n points, the first of o; they move along `out`, all together in one broad swell, so that no fold is torn. An arm
+    that is more than `far` outside the cloth has gone past its edge and is let through."""
+    if not info.get("kit_poses"):
+        return
+    lead = m * n
+    way = np.asarray(out, float).reshape(-1, 3)
+    way = way / np.linalg.norm(way, axis=1, keepdims=True)
+    names, W = kit_weights(o)
+    keep = [i for i, b in enumerate(names) if b in info["kit_stand"]]
+    names, W = [names[i] for i in keep], W[:, keep]
+    co = kit_arrays(o)[0]
+    tree = mathutils.kdtree.KDTree(lead)
+    for i, p in enumerate(co[:lead]):
+        tree.insert(Vector(p), i)
+    tree.balance()
+    boss = np.array([i if i < lead else tree.find(Vector(p))[1] for i, p in enumerate(co)])
+    room = np.zeros(lead)
+    for pose in info["kit_poses"]:
+        vs = [Vector(p) for p in kit_posed(info, kit_arrays(under)[0], *kit_weights(under), info[pose])]
+        bvh = BVHTree.FromPolygons(vs, [tuple(p.vertices) for p in under.data.polygons])
+        Q = kit_posed(info, co[:lead], names, W[:lead], info[pose])
+        D = kit_unit(kit_posed(info, co[:lead] + way * 0.01, names, W[:lead], info[pose]) - Q)
+        for i in range(lead):
+            # The last of the sleeve that is met on the way out, seen from outside.
+            hit = bvh.ray_cast(Vector(Q[i] + D[i] * far), Vector(-D[i]), far + gap)
+            if hit[0] is not None and hit[1].dot(Vector(D[i])) > 0.2:
+                room[i] = max(room[i], far + gap - hit[3])
+    grid = room.reshape(m, n)
+    wide = grid.copy()
+    for _ in range(3):  # first as wide as what must be cleared, then evened out
+        q = np.pad(wide, 1, "edge")
+        wide = np.maximum.reduce([q[1:-1, 1:-1], q[:-2, 1:-1], q[2:, 1:-1], q[1:-1, :-2], q[1:-1, 2:]])
+    for _ in range(soft):
+        q = np.pad(wide, 1, "edge")
+        wide = 0.5 * wide + 0.125 * (q[:-2, 1:-1] + q[2:, 1:-1] + q[1:-1, :-2] + q[1:-1, 2:])
+    wide *= kit_ramp(0.0, 0.25, np.linspace(0, 1, m))[:, None]  # the neck stays as it is
+    print(f"  room under the wrap: {int((grid > 0).sum())} points, up to {grid.max() * 1000:.0f} mm, given up to {wide.max() * 1000:.0f} mm")
+    kit_place(o, co + (way * wide.reshape(-1, 1))[boss])
+
+
 KIT_CAPE = dict(
     length=0.335, ease=0.012, collar=0.030, lean=0.10,  # neck to hem along the cloth; the collar's height and how far it leans out
     gap=(0.010, 0.055), corner=0.0,       # half the opening in front at the neck and at the hem; corner rounds the front's foot
@@ -460,6 +526,9 @@ def kit_cape(info, cut, mats, guest=False):
     d = f.at(A, v[:, None])
     out = N * (1, 1, 0.25)
     P = P + out * d[..., None]
+    even = P.copy()  # the neck's edge runs true, whatever lies under it, or the collar would stand in waves
+    even[0] = kit_smooth_line(P[0], 40)
+    P = P + (even[0] - P[0])[None] * np.clip(1 - v / 0.12, 0, 1)[:, None, None]
     geo = KitGeo()
     tile = mats["cloth"]["tile"]
     keys = ["cloth", "lining"] + [k for k in ("button",) if k in mats]
@@ -479,6 +548,10 @@ def kit_cape(info, cut, mats, guest=False):
             for k, t in enumerate(np.linspace(1, 0, rows)):
                 K[k, i] = base[i] + np.array((0, 0, 1.0)) * (hi * t) + flat[i] * (0.0012 + C["lean"] * hi * t ** 1.4) - np.array((0, 0, 0.002))
         kit_sheet(geo, K, kit_uv(K, tile) + 0.3, C["thick"] * 1.3, inner=True, mat=0, mat_in=0, roll=("top", "left", "right"), out=np.broadcast_to(flat, K.shape), steps=2 if guest else 3)
+        for a_, b_ in ((0, 1), (-1, -2)):  # its rolled edge is open where it turns the corner and where the seam ends
+            for k in (0, -1):
+                way = kit_unit(K[k, a_] - K[k, b_] + (0.6 * (K[0, a_] - K[1, a_]) if k == 0 else 0))
+                kit_button(geo, K[k, a_] - flat[a_] * C["thick"] * 0.65 - way * 0.0005, way, (0, 0, 1.0), C["thick"] * 0.95, C["thick"] * 0.8, 0, None, "covered", seg=8)
     if C["hook"] and "button" in mats:
         p, q = P[1, 0], P[1, -1]
         mid = 0.5 * (p + q) + np.array((0, -0.004, 0))
@@ -487,9 +560,10 @@ def kit_cape(info, cut, mats, guest=False):
     o = geo.obj(info, "Cape", [mats[k] for k in keys])
     kit_mantle_weights(info, o)
     if "kit_gown" in info:
+        kit_make_room(info, o, info["kit_gown"]["obj"], m, n, out)
         kit_clear(info, o, [info["kit_gown"]["obj"]], 0.004, ("kit_stand", "kit_seat"), most=0.030, lead=n * m)
         kit_tuck(info["kit_gown"]["obj"], [o], kit_neck(info)["cy"], info["kit_gown"]["sh"].N[2] - 0.050, 0.003)
-    info["kit_cape"] = dict(obj=o, mantle=M)
+    info["kit_cape"] = dict(obj=o, mantle=M, down=S, length=L)  # its first points are the outside, by rows down from the neck
     parts = [o]
     if C["fur"]:
         parts += kit_fur(info, "CapeFur", P, uv, N, C["fur"], mats["fur"], guest, src=o)

@@ -1731,7 +1731,7 @@ def kit_finish(info, garments, extra=(), dist=0.09, tint=None):
     multiplied in, for worn edges and the like."""
     ao = kit_shade(garments, dist=dist, extra=extra)
     for o in garments:
-        k = ao[o.name][:, None]
+        k = np.maximum(ao[o.name], o.get("least_shade", 0.0))[:, None]  # least_shade: for cords and braids, too thin to be dark
         if tint and o.name in tint:
             k = k * np.asarray(tint[o.name]).reshape(len(k), -1)
         kit_colour(o, k)
