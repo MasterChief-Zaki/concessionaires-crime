@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json.Nodes;
 
 namespace Concessionaire.Core.Save;
@@ -15,12 +16,26 @@ public static class SaveMigrations
     internal const string Version1Killer = "samir";
 
     /// <summary>Exactly <see cref="SaveJson.CurrentVersion"/> - 1 steps.</summary>
-    private static readonly IReadOnlyList<Func<JsonObject, JsonObject>> Steps = [NameTheOfflineCase, NoDetailsFound, NoStrings];
+    private static readonly IReadOnlyList<Func<JsonObject, JsonObject>> Steps = [NameTheOfflineCase, NoDetailsFound, NoStrings, NoSentences];
 
     private static JsonObject NoStrings(JsonObject payload)
     {
         payload["extraPins"] = new JsonArray();
         payload["links"] = new JsonArray();
+        return payload;
+    }
+
+    /// <summary>4 to 5: a solved slot keeps the sentence that solved it. Older saves never kept one.</summary>
+    private static JsonObject NoSentences(JsonObject payload)
+    {
+        if (payload["progress"]?["slots"] is JsonArray slots)
+        {
+            foreach (var slot in slots.OfType<JsonObject>())
+            {
+                slot["answer"] = null;
+            }
+        }
+
         return payload;
     }
 

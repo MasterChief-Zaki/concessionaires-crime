@@ -5,7 +5,11 @@ using Concessionaire.Core.Case;
 namespace Concessionaire.Core.Save;
 
 /// <summary>One slot's saved <see cref="SlotProgress"/>.</summary>
-public sealed record SlotSave(string SlotId, PuzzleVersion Version, int HintLevel, bool Solved, int Attempts);
+public sealed record SlotSave(string SlotId, PuzzleVersion Version, int HintLevel, bool Solved, int Attempts)
+{
+    /// <summary>The player's sentence that solved the slot; null while it is open, and for one solved before version 5.</summary>
+    public string? Answer { get; init; }
+}
 
 /// <summary>
 /// The state of an investigation in play, captured by <see cref="Investigation.InvestigationSession.Capture"/> and

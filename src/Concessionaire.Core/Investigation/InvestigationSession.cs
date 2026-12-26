@@ -57,6 +57,7 @@ public sealed class InvestigationSession : IDisposable
     private readonly Dictionary<string, SlotProgress> _progress = new(StringComparer.Ordinal);
     private readonly Dictionary<string, SlotContent> _slots = new(StringComparer.Ordinal);
     private readonly HashSet<string> _judging = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _withdrawn = new(StringComparer.Ordinal);
     private readonly List<string> _solvedOrder = [];
     private readonly List<string> _members = [];
     private readonly List<string> _details = [];
@@ -387,13 +388,41 @@ public sealed class InvestigationSession : IDisposable
     }
 
     /// <summary>
+    /// The hand of the slot's current puzzle, whose turn is then the question asked, or null when the slot is played on
+    /// paper: it has none, this game cannot play it, or a sound answer showed its key to be wrong.
+    /// </summary>
+    public PuzzleHand? CurrentHand(string slotId) =>
+        _withdrawn.Contains(slotId) ? null : HandChecks.Playable(CurrentPuzzle(slotId), Progress(slotId).Version == PuzzleVersion.Remedial);
+
+    /// <summary>Whether the slot, still on its original puzzle, has an easier hand to offer.</summary>
+    public bool HasEasierHand(string slotId) =>
+        Progress(slotId) is { Solved: false, Version: PuzzleVersion.Original } && HandChecks.Playable(Slot(slotId).Remedial, easier: true) is not null;
+
+    /// <summary>Turns the slot to its easier puzzle, as a misconception would. False once that cannot be done, or while an answer is weighed.</summary>
+    public bool TakeEasier(string slotId)
+    {
+        if (IsClosed || _judging.Contains(slotId) || !HasEasierHand(slotId))
+        {
+            return false;
+        }
+
+        _progress[slotId].TakeEasier();
+        return true;
+    }
+
+    /// <summary>As <see cref="SubmitAnswerAsync(string, string, HandReport, CancellationToken)"/>, with the hand, if any, untouched.</summary>
+    public Task<AnswerResult> SubmitAnswerAsync(string slotId, string answer, CancellationToken ct) =>
+        SubmitAnswerAsync(slotId, answer, HandReport.Untouched, ct);
+
+    /// <summary>
     /// Judges an answer to the slot's current puzzle. Await it on the main thread. A judged answer counts as an
     /// attempt; a correct one reveals the slot's evidence. Blank or overlong answers and examiner failures are
     /// returned without counting. If <paramref name="ct"/> is cancelled, or the session is disposed, the result is
     /// thrown away and the task is cancelled.
     /// </summary>
-    public async Task<AnswerResult> SubmitAnswerAsync(string slotId, string answer, CancellationToken ct)
+    public async Task<AnswerResult> SubmitAnswerAsync(string slotId, string answer, HandReport hand, CancellationToken ct)
     {
+        ArgumentNullException.ThrowIfNull(hand);
         var slot = Slot(slotId);
         var progress = _progress[slotId];
         if (IsClosed)
@@ -429,7 +458,9 @@ public sealed class InvestigationSession : IDisposable
             Verdict verdict;
             try
             {
-                verdict = await _evaluator.JudgeAsync(idea, puzzle, answer, version, progress.HintLevel, Locale, linked.Token);
+                verdict = CurrentHand(slotId) is not null
+                    ? await _evaluator.JudgeHandAsync(idea, puzzle, hand, answer, version, progress.HintLevel, Locale, linked.Token)
+                    : await _evaluator.JudgeAsync(idea, puzzle, answer, version, progress.HintLevel, Locale, linked.Token);
             }
             catch (Exception exception) when (exception is CaseGenerationException or ChatModelException)
             {
@@ -449,9 +480,14 @@ public sealed class InvestigationSession : IDisposable
                 throw new OperationCanceledException("The slot changed while the answer was judged.");
             }
 
-            progress.Record(verdict.Kind);
+            progress.Record(verdict.Kind, answer);
             if (verdict.Kind == VerdictKind.Correct)
             {
+                if (verdict.KeyWrong)
+                {
+                    _withdrawn.Add(slotId);
+                }
+
                 Solve(slotId);
             }
 
@@ -754,7 +790,7 @@ public sealed class InvestigationSession : IDisposable
     internal StaticNpcDef? StaticDefinition(string npcId) =>
         _statics.TryGetValue(npcId, out var npc) ? npc.Definition : null;
 
-    private static SlotSave Save(string slotId, SlotProgress p) => new(slotId, p.Version, p.HintLevel, p.Solved, p.Attempts);
+    private static SlotSave Save(string slotId, SlotProgress p) => new(slotId, p.Version, p.HintLevel, p.Solved, p.Attempts) { Answer = p.Answer };
 
     private static void Check(InvestigationProgress progress, GeneratedCase c, CaseTemplate t, bool offline)
     {
@@ -798,7 +834,7 @@ public sealed class InvestigationSession : IDisposable
         _evidence.Restore(progress.EvidenceFound);
         foreach (var save in progress.Slots)
         {
-            _progress[save.SlotId] = SlotProgress.Restore(save.Version, save.HintLevel, save.Solved, save.Attempts);
+            _progress[save.SlotId] = SlotProgress.Restore(save.Version, save.HintLevel, save.Solved, save.Attempts, save.Answer);
         }
 
         _solvedOrder.AddRange(progress.SolvedOrder);

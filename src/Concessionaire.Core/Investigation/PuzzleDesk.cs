@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Concessionaire.Core.Case;
@@ -19,6 +20,8 @@ public sealed class PuzzleDesk
     private readonly Dictionary<string, AnswerResult> _unseen = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Verdict> _last = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _drafts = new(StringComparer.Ordinal);
+    private readonly Dictionary<(string Slot, PuzzleVersion Version), HandPlay> _hands = [];
+    private readonly Dictionary<string, List<string>> _hints = new(StringComparer.Ordinal);
 
     public PuzzleDesk(InvestigationSession session)
     {
@@ -42,6 +45,34 @@ public sealed class PuzzleDesk
         _drafts[slotId] = text;
     }
 
+    /// <summary>The slot's hand as the player left it, kept while the puzzle is put down; null when the slot is played on paper.</summary>
+    public HandPlay? Hand(string slotId)
+    {
+        if (_session.CurrentHand(slotId) is not { } hand)
+        {
+            return null;
+        }
+
+        var key = (slotId, _session.Progress(slotId).Version);
+        if (!_hands.TryGetValue(key, out var play))
+        {
+            _hands[key] = play = new HandPlay(hand, _session.HasEasierHand(slotId));
+        }
+
+        return play;
+    }
+
+    /// <summary>Takes the easier hand once it is offered. What the player has written so far stays.</summary>
+    public bool TakeEasier(string slotId) => Hand(slotId) is { OffersEasier: true } && _session.TakeEasier(slotId);
+
+    /// <summary>What the judge is told of the slot's hand: every clue read and hint given, on either version.</summary>
+    private HandReport Report(string slotId) => Hand(slotId) is { } play
+        ? new HandReport(
+            play.Arrangement,
+            play.Settled,
+            [.. _hands.Where(h => h.Key.Slot == slotId).SelectMany(h => h.Value.Clues), .. _hints.GetValueOrDefault(slotId, [])])
+        : HandReport.Untouched;
+
     /// <summary>The slot's verdict (or judge failure) that has not been shown yet, marking it shown; null if none.</summary>
     public AnswerResult? TakeUnseen(string slotId) => _unseen.Remove(slotId, out var result) ? result : null;
 
@@ -64,7 +95,7 @@ public sealed class PuzzleDesk
         try
         {
             // Not tied to a screen: closing the puzzle does not cancel it; only the session's end does.
-            result = await _session.SubmitAnswerAsync(slotId, answer, CancellationToken.None);
+            result = await _session.SubmitAnswerAsync(slotId, answer, Report(slotId), CancellationToken.None);
         }
         catch (OperationCanceledException)
         {
@@ -83,6 +114,11 @@ public sealed class PuzzleDesk
         if (result.Verdict is { } verdict)
         {
             _last[slotId] = verdict;
+            if (verdict.Hint is { } hint)
+            {
+                (_hints.TryGetValue(slotId, out var given) ? given : _hints[slotId] = []).Add(hint);
+            }
+
             if (verdict.Kind == VerdictKind.Correct || _session.Progress(slotId).Version != version)
             {
                 _drafts.Remove(slotId);

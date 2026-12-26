@@ -26,6 +26,20 @@ public interface ILearningJudge
         CancellationToken ct);
 
     /// <summary>
+    /// As <see cref="JudgeAsync"/>, for a puzzle whose <see cref="PuzzleContent.Hand"/> is in play: the answer is about
+    /// the hand's turn. A judge that knows nothing of hands judges the paper.
+    /// </summary>
+    Task<Verdict> JudgeHandAsync(
+        TopicIdea idea,
+        PuzzleContent puzzle,
+        HandReport report,
+        string answer,
+        PuzzleVersion version,
+        int currentHintLevel,
+        string locale,
+        CancellationToken ct) => JudgeAsync(idea, puzzle, answer, version, currentHintLevel, locale, ct);
+
+    /// <summary>
     /// Judges the final accusation: whether <paramref name="accusedId"/> is the case's killer, and whether the
     /// explanation connects the evidence soundly. Only the evidence the player has revealed may count: its text is
     /// <paramref name="revealedEvidenceText"/> and its ids <paramref name="revealedEvidenceIds"/>.
