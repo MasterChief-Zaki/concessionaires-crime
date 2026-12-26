@@ -176,7 +176,14 @@ public partial class AccusationPanel : Control
         _fade?.Kill();
         _fade = CreateTween();
         _fade.TweenProperty(this, "modulate:a", 0f, 0.12);
-        _fade.TweenCallback(Callable.From(() => Visible = false));
+        _fade.TweenCallback(Callable.From(() =>
+        {
+            Visible = false;
+            foreach (var portrait in _portraits.Values)
+            {
+                portrait.Studio.Release();
+            }
+        }));
         GetViewport().GuiReleaseFocus();
         if (withdrawn)
         {
