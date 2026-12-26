@@ -276,20 +276,31 @@ public partial class CaseWaitCard : Control
         var retry = !OpenFailed && CaseGenerationService.Instance.CanRetry;
         _column.AddChild(new BrushTag("ui.case.failed_title", "PanelHeader") { SizeFlagsHorizontal = SizeFlags.ShrinkBegin });
         _column.AddChild(Spacer(30));
-        _column.AddChild(Indented(new Label
+
+        // A refused topic would only be refused again: the card says so and nothing else, and changing it comes first.
+        _refused = kind == Concessionaire.Core.Agents.ChatErrorKind.Moderated && ChangeTopic is not null;
+        if (!_refused)
         {
-            Name = "Body",
-            Text = OpenFailed ? "ui.case.open_failed" : retry ? "ui.case.failed_retry" : "ui.case.failed",
-            ThemeTypeVariation = "Subtitle",
-            AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            CustomMinimumSize = new Vector2(980, 0),
-        }));
+            _column.AddChild(Indented(new Label
+            {
+                Name = "Body",
+                Text = OpenFailed ? "ui.case.open_failed" : retry ? "ui.case.failed_retry" : "ui.case.failed",
+                ThemeTypeVariation = "Subtitle",
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                CustomMinimumSize = new Vector2(980, 0),
+            }));
+        }
+
         if (kind is not null)
         {
             var cases = CaseGenerationService.Instance;
             var wait = cases.Job?.FailureRetryAfter;
             var key = ModelFailureText.KeyFor(kind, noKey: false, cases.UsesFreeModels, wait, cases.UsesOpenRouter);
-            _column.AddChild(Spacer(18));
+            if (!_refused)
+            {
+                _column.AddChild(Spacer(18));
+            }
+
             _column.AddChild(Indented(new Label
             {
                 Name = "Reason",
@@ -300,8 +311,6 @@ public partial class CaseWaitCard : Control
             }));
         }
 
-        // A refused topic would only be refused again: changing it comes first then.
-        _refused = kind == Concessionaire.Core.Agents.ChatErrorKind.Moderated && ChangeTopic is not null;
         _column.AddChild(Spacer(56));
         if (_refused)
         {
