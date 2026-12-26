@@ -2164,67 +2164,67 @@ metadata/kit_prop = "mashrabiya_panel"
 [node name="Prologue" type="Node3D" parent="."]
 
 [node name="NpcSeat_t1_a" type="Marker3D" parent="Prologue"]
-transform = Transform3D(-0.7071, 0.0000, 0.7071, 0.0000, 1.0000, -0.0000, -0.7071, 0.0000, -0.7071, -1.3767, 0.4800, -5.8233)
+transform = Transform3D(-0.7071, 0.0000, 0.7071, 0.0000, 1.0000, -0.0000, -0.7071, 0.0000, -0.7071, -1.3767, 0.4500, -5.8233)
 gizmo_extents = 0.3
 
 [node name="NpcSeat_t1_b" type="Marker3D" parent="Prologue"]
-transform = Transform3D(-0.7071, 0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, -0.0000, -0.7071, -2.4233, 0.4800, -5.8233)
+transform = Transform3D(-0.7071, 0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, -0.0000, -0.7071, -2.4233, 0.4500, -5.8233)
 gizmo_extents = 0.3
 
 [node name="NpcSeat_t1_c" type="Marker3D" parent="Prologue"]
-transform = Transform3D(0.7071, -0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, 0.0000, 0.7071, -2.4233, 0.4800, -4.7767)
+transform = Transform3D(0.7071, -0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, 0.0000, 0.7071, -2.4233, 0.4500, -4.7767)
 gizmo_extents = 0.3
 
 [node name="NpcSeat_t1_d" type="Marker3D" parent="Prologue"]
-transform = Transform3D(0.7071, 0.0000, 0.7071, -0.0000, 1.0000, -0.0000, -0.7071, 0.0000, 0.7071, -1.3767, 0.4800, -4.7767)
+transform = Transform3D(0.7071, 0.0000, 0.7071, -0.0000, 1.0000, -0.0000, -0.7071, 0.0000, 0.7071, -1.3767, 0.4500, -4.7767)
 gizmo_extents = 0.3
 
 [node name="NpcSeat_t2_a" type="Marker3D" parent="Prologue"]
-transform = Transform3D(-0.7071, 0.0000, 0.7071, 0.0000, 1.0000, -0.0000, -0.7071, 0.0000, -0.7071, 2.4233, 0.4800, -5.8233)
+transform = Transform3D(-0.7071, 0.0000, 0.7071, 0.0000, 1.0000, -0.0000, -0.7071, 0.0000, -0.7071, 2.4233, 0.4500, -5.8233)
 gizmo_extents = 0.3
 
 [node name="NpcSeat_t2_b" type="Marker3D" parent="Prologue"]
-transform = Transform3D(-0.7071, 0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, -0.0000, -0.7071, 1.3767, 0.4800, -5.8233)
+transform = Transform3D(-0.7071, 0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, -0.0000, -0.7071, 1.3767, 0.4500, -5.8233)
 gizmo_extents = 0.3
 
 [node name="NpcSeat_t2_c" type="Marker3D" parent="Prologue"]
-transform = Transform3D(0.7071, -0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, 0.0000, 0.7071, 1.3767, 0.4800, -4.7767)
+transform = Transform3D(0.7071, -0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, 0.0000, 0.7071, 1.3767, 0.4500, -4.7767)
 gizmo_extents = 0.3
 
 [node name="NpcSeat_t2_d" type="Marker3D" parent="Prologue"]
-transform = Transform3D(0.7071, 0.0000, 0.7071, -0.0000, 1.0000, -0.0000, -0.7071, 0.0000, 0.7071, 2.4233, 0.4800, -4.7767)
+transform = Transform3D(0.7071, 0.0000, 0.7071, -0.0000, 1.0000, -0.0000, -0.7071, 0.0000, 0.7071, 2.4233, 0.4500, -4.7767)
 gizmo_extents = 0.3
 
 [node name="NpcSeat_t3_a" type="Marker3D" parent="Prologue"]
-transform = Transform3D(-0.7071, 0.0000, 0.7071, 0.0000, 1.0000, -0.0000, -0.7071, 0.0000, -0.7071, -1.3767, 0.4800, -9.6233)
+transform = Transform3D(-0.7071, 0.0000, 0.7071, 0.0000, 1.0000, -0.0000, -0.7071, 0.0000, -0.7071, -1.3767, 0.4500, -9.6233)
 gizmo_extents = 0.3
 
 [node name="NpcSeat_t3_b" type="Marker3D" parent="Prologue"]
-transform = Transform3D(-0.7071, 0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, -0.0000, -0.7071, -2.4233, 0.4800, -9.6233)
+transform = Transform3D(-0.7071, 0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, -0.0000, -0.7071, -2.4233, 0.4500, -9.6233)
 gizmo_extents = 0.3
 
 [node name="NpcSeat_t3_c" type="Marker3D" parent="Prologue"]
-transform = Transform3D(0.7071, -0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, 0.0000, 0.7071, -2.4233, 0.4800, -8.5767)
+transform = Transform3D(0.7071, -0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, 0.0000, 0.7071, -2.4233, 0.4500, -8.5767)
 gizmo_extents = 0.3
 
 [node name="NpcSeat_t3_d" type="Marker3D" parent="Prologue"]
-transform = Transform3D(0.7071, 0.0000, 0.7071, -0.0000, 1.0000, -0.0000, -0.7071, 0.0000, 0.7071, -1.3767, 0.4800, -8.5767)
+transform = Transform3D(0.7071, 0.0000, 0.7071, -0.0000, 1.0000, -0.0000, -0.7071, 0.0000, 0.7071, -1.3767, 0.4500, -8.5767)
 gizmo_extents = 0.3
 
 [node name="NpcSeat_t4_a" type="Marker3D" parent="Prologue"]
-transform = Transform3D(-0.7071, 0.0000, 0.7071, 0.0000, 1.0000, -0.0000, -0.7071, 0.0000, -0.7071, 2.4233, 0.4800, -9.6233)
+transform = Transform3D(-0.7071, 0.0000, 0.7071, 0.0000, 1.0000, -0.0000, -0.7071, 0.0000, -0.7071, 2.4233, 0.4500, -9.6233)
 gizmo_extents = 0.3
 
 [node name="NpcSeat_t4_b" type="Marker3D" parent="Prologue"]
-transform = Transform3D(-0.7071, 0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, -0.0000, -0.7071, 1.3767, 0.4800, -9.6233)
+transform = Transform3D(-0.7071, 0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, -0.0000, -0.7071, 1.3767, 0.4500, -9.6233)
 gizmo_extents = 0.3
 
 [node name="NpcSeat_t4_c" type="Marker3D" parent="Prologue"]
-transform = Transform3D(0.7071, -0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, 0.0000, 0.7071, 1.3767, 0.4800, -8.5767)
+transform = Transform3D(0.7071, -0.0000, -0.7071, 0.0000, 1.0000, -0.0000, 0.7071, 0.0000, 0.7071, 1.3767, 0.4500, -8.5767)
 gizmo_extents = 0.3
 
 [node name="NpcSeat_t4_d" type="Marker3D" parent="Prologue"]
-transform = Transform3D(0.7071, 0.0000, 0.7071, -0.0000, 1.0000, -0.0000, -0.7071, 0.0000, 0.7071, 2.4233, 0.4800, -8.5767)
+transform = Transform3D(0.7071, 0.0000, 0.7071, -0.0000, 1.0000, -0.0000, -0.7071, 0.0000, 0.7071, 2.4233, 0.4500, -8.5767)
 gizmo_extents = 0.3
 
 [node name="NpcStand_buffet_a" type="Marker3D" parent="Prologue"]
