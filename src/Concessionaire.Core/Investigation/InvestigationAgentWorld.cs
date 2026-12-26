@@ -103,7 +103,17 @@ public sealed class InvestigationAgentWorld : IAgentWorldView
     /// <summary>Whether an id is generated topic content (a <c>gen.*</c> question or answer).</summary>
     public static bool IsTopicId(string? id) => id is not null && id.StartsWith(CaseText.Prefix, StringComparison.Ordinal);
 
-    public string ActorName(string actorId) => _session.ReadingName(actorId);
+    /// <summary>
+    /// A name as the agents read it. The player's comes with who they are, since the setting, the rules and the agents'
+    /// goals speak of "the investigator" and only the player knows the name typed at the start.
+    /// </summary>
+    public string ActorName(string actorId)
+    {
+        var name = _session.ReadingName(actorId);
+        return actorId != InvestigationSession.PlayerId ? name
+            : PromptBuilder.PlainName(name) is { Length: > 0 } typed ? $"{typed}, the investigator"
+            : "the investigator";
+    }
 
     public string? OverheardText(Guid conversationId, long sequenceNumber)
     {
