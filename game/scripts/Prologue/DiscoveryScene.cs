@@ -170,6 +170,20 @@ public partial class DiscoveryScene : Node3D
         BuildHud();
         Asides = new NadiaAsides(_clock, text, _subtitles) { Locale = Director.Locale };
         Asides.BrokeOff += _subtitles.BreakOff;
+        if (AudioMix.Instance?.Voices is { } voices)
+        {
+            Asides.Voices = voices;
+            Asides.Spoke += line => voices.Say(line.LineId!, line.Locale);
+            Asides.BrokeOff += line =>
+            {
+                // What broke her off may already be speaking: only her own line is cut.
+                if (voices.Speaking == line.LineId)
+                {
+                    voices.Hush();
+                }
+            };
+        }
+
         (_stillToSay, StillToSay) = (StillToSay, []);
         Director.Listener = Asides;
         Director.BeatHeard += e =>

@@ -261,6 +261,18 @@ public class NadiaAsidesTests
     }
 
     [Fact]
+    public void A_recorded_line_of_hers_lasts_as_long_as_its_clip_and_the_others_keep_their_time()
+    {
+        _nadia.Voices = new Clips(("n1", 2.25));
+        _nadia.Think(["n1", "n2"]);
+        Run(12);
+
+        Assert.Equal(2.25, Hers[0].EndsAt - Hers[0].StartedAt, 1e-9);
+        Assert.True(Hers[1].EndsAt - Hers[1].StartedAt >= PrologueDirector.MinLineSeconds - 1e-9);
+        Assert.Equal(2.25, _nadia.SayNow("n1"));
+    }
+
+    [Fact]
     public void The_hall_is_held_off_only_while_she_speaks()
     {
         Assert.Equal(double.NegativeInfinity, _nadia.HoldsUntil);
