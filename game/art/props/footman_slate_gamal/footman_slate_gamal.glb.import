@@ -40,7 +40,25 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"M_Brass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/props/materials/M_Brass.tres",
+"use_external/path": "res://art/props/materials/M_Brass.tres"
+},
+"M_SlateGamal": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/props/footman_slate_gamal/M_SlateGamal.tres",
+"use_external/path": "res://art/props/footman_slate_gamal/M_SlateGamal.tres"
+},
+"M_WoodBeech": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/props/materials/M_WoodBeech.tres",
+"use_external/path": "res://art/props/materials/M_WoodBeech.tres"
+}
+}
+}
 gltf/naming_version=2
-gltf/embedded_image_handling=1
+gltf/embedded_image_handling=0
 gltf/texture_map_mode=1

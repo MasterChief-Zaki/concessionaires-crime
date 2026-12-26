@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dt1ke0weactve"
-path="res://.godot/imported/nadia_nadia_wool_nor.jpg-24ca94581b68f18f97e82cc394f2c324.ctex"
+path.s3tc="res://.godot/imported/nadia_nadia_wool_nor.jpg-24ca94581b68f18f97e82cc394f2c324.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6c1d9d896397b711f1180a24ed528278"
@@ -14,18 +15,18 @@ generator_parameters={
 [deps]
 
 source_file="res://art/characters/nadia/nadia_nadia_wool_nor.jpg"
-dest_files=["res://.godot/imported/nadia_nadia_wool_nor.jpg-24ca94581b68f18f97e82cc394f2c324.ctex"]
+dest_files=["res://.godot/imported/nadia_nadia_wool_nor.jpg-24ca94581b68f18f97e82cc394f2c324.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -42,5 +43,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+process/size_limit=512
+detect_3d/compress_to=0
