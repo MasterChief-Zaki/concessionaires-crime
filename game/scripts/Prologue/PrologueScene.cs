@@ -674,6 +674,7 @@ public partial class PrologueScene : Node3D
     {
         var locale = SettingsService.Instance.CurrentLocale;
         Session.Locale = Evening.Asides.Locale = locale.Code;
+        Earring?.Still(settings.ReducedMotion);
         if (locale.IsRightToLeft == _rtl)
         {
             return;

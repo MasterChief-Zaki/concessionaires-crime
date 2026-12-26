@@ -21,6 +21,7 @@ public partial class HallEarring : Interactable
 
     private Node3D _model = null!;
     private MeshInstance3D _glint = null!;
+    private ShaderMaterial _shine = null!;
     private StaticBody3D _reach = null!;
 
     /// <inheritdoc/>
@@ -33,12 +34,12 @@ public partial class HallEarring : Interactable
         AddChild(_model);
         _model.Transform = new Transform3D(new Basis(Vector3.Up, 0.7f) * new Basis(Vector3.Right, -Mathf.Pi / 2), new Vector3(0, 0.006f, 0));
 
-        var shine = new ShaderMaterial { Shader = GD.Load<Shader>(GlintShader) };
-        shine.SetShaderParameter("steady", UiTheme.ReducedMotion);
+        _shine = new ShaderMaterial { Shader = GD.Load<Shader>(GlintShader) };
+        Still(UiTheme.ReducedMotion);
         _glint = new MeshInstance3D
         {
             Name = "Glint",
-            Mesh = new QuadMesh { Size = new Vector2(0.05f, 0.05f), Material = shine },
+            Mesh = new QuadMesh { Size = new Vector2(0.05f, 0.05f), Material = _shine },
             Position = new Vector3(0, 0.02f, 0),
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             CustomAabb = new Aabb(new Vector3(-0.3f, -0.3f, -0.3f), new Vector3(0.6f, 0.6f, 0.6f)),
@@ -49,6 +50,9 @@ public partial class HallEarring : Interactable
 
     /// <summary>Whether <paramref name="camera"/> has it in view.</summary>
     public bool IsSeenBy(Camera3D camera) => camera.IsPositionInFrustum(GlobalPosition);
+
+    /// <summary>With reduced motion the glint glows steadily; without, it flashes.</summary>
+    public void Still(bool still) => _shine.SetShaderParameter("steady", still);
 
     /// <summary>It can no longer be picked up: it stops glinting, and lies there until it goes.</summary>
     public void Fade()
