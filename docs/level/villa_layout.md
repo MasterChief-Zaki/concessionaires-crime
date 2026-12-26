@@ -20,7 +20,7 @@ corridors and the back stair meet without steps. The one exception is the librar
 | Floor | Built now | Planned |
 | --- | --- | --- |
 | Ground (+0.00) | Grand hall (13.0 x 18.0 m, 9.0 m high) with its service lobby; library (10.5 x 9.0 m, two floors, 9.35 m high over its well); servery, service corridor, kitchen (6.9 x 4.1 m, 3.6 m high), pantry and servants' stair; music room (9.5 x 7.5 m, 5.0 m high) | Vestibule, cloakroom, porter; dining room; smoking room; garden room; service passage and service entrance; terrace and garden |
-| Upper (+5.40) | U gallery round the hall's void; west landing and bedroom corridor (3.4 m); office (6.5 x 5.7 m, 4.2 m high); upper east corridor (3.4 m) with the lobby at the head of the servants' stair | Secretary's room; guest bedrooms; family bedrooms, to be planned in the east wing; sitting landing over the vestibule |
+| Upper (+5.40) | U gallery round the hall's void; west landing and bedroom corridor (3.4 m); office (6.5 x 5.7 m, 4.2 m high); upper east corridor (3.4 m) with the lobby at the head of the servants' stair; secretary's archive (3.7 x 5.7 m); games room over the vestibule (6 x 4.5 m) | Guest bedrooms; family bedrooms, to be planned in the east wing |
 
 The uses given to future rooms (smoking room, garden room, secretary's room and so on) are
 proposals that suit a house of this kind and size. They are not story facts; rename them freely
@@ -34,7 +34,7 @@ once the story needs those rooms.
   - Its Nile window is raised a storey, over the terrace trees, so it has the best view in the house.
   - Guests reach it only by the main stair and the gallery. The household has a second way: the servants' stair, the upper east corridor and the gallery. From the hall floor a walker is hidden by the lattice unless he keeps to the rail; from the head of either return flight he is in plain view. The prologue ends at the head of that stair.
   - A mashrabiya-screened inner window looks from the office down into the hall's west gallery, so someone in the office can watch the hall unseen.
-  - A secretary's room (future, proposed) adjoins it. It is a second way in, if the story wants one.
+  - The secretary's archive adjoins it, entered from the corridor. The door between the two stays shut and solid.
 - **Library downstairs.** A nineteenth-century library was a public room: guests at a reception were shown into it. It stays on the hall's west cross axis, visible through its open double door, and is the natural place for the villa's antiquities and maps.
 - **Below the office.** The ground-floor room is a future smoking room (proposed use), with a door from the library and one from the hall. The proposed garden room is reached by the library's hidden jib door.
 
@@ -181,7 +181,7 @@ be walked from the street to the river gate. It is a separate scene. The game's 
 ## Streaming
 
 - **One scene per room.** Each room is its own scene (`game/levels/villa/rooms/<room>.tscn`).
-- **Floor assemblies.** `villa_ground_floor.tscn` assembles the ground floor and `villa_upper_floor.tscn` the upper. `villa.tscn` holds both under a single navigation region, so one navmesh runs up the stair.
+- **Floor assemblies.** `villa_ground_floor.tscn` assembles the ground floor and `villa_upper_floor.tscn` the upper. `villa_upper_rooms.tscn` holds the secretary's archive and the games room, which only the investigation opens: their doors (`corridor_secretary`, `gallery_south_landing`) stay shut wherever the scene does not list them. `villa.tscn` holds all of them under a single navigation region, so one navmesh runs up the stair.
 - **Where the hall belongs.** The hall scene owns its galleries and stair, so it belongs to the ground floor.
 - **Cells and boundaries.** Rooms are grouped into streaming cells: hall, library, upper, office, west, entrance, east, service and outside. Cells meet only at doors and stair heads, which are the red dashed lines on the plan.
 - **Door markers.** Every door marker (`Door_<key>`) carries its two cells, so a streamer can load the neighbour when the player nears a boundary. Walls carry occluders, so a closed door also hides what is behind it.

@@ -34,8 +34,7 @@ STUCCO = {"spine": "X_StuccoSpine", "wing": "X_StuccoWing", "service": "X_Stucco
 WALLS = {"spine": "Walls_Spine", "wing": "Walls_Wings", "service": "Walls_Service"}
 BY_KEY = {o.key: o for o in X.OPENINGS}
 MASS = {m.key: m for m in X.MASSES}
-BEHIND_BAYS = ("landing_s",)  # no hole: the bay covers it until that room is built
-INSIDE_BAYS = ("master_s",)  # a hole with nothing round it: the bay stands in front
+INSIDE_BAYS = ("master_s", "landing_s")  # a hole with nothing round it: the bay stands in front
 IN_BLIND_ARCHES = ("passage_1", "passage_2", "passage_3")
 BLIND = 0.08
 KERB = 9.98  # foot of the hall's pierced parapet
@@ -76,7 +75,7 @@ def inside(m: X.Mass, p, top: float) -> bool:
 
 # ====================================================================== walls and roofs
 def face_openings(face: str, plane: float) -> list[X.Outside]:
-    return [o for o in X.OPENINGS if o.face == face and abs(o.plane - plane) < 1e-6 and o.key not in BEHIND_BAYS + IN_BLIND_ARCHES]
+    return [o for o in X.OPENINGS if o.face == face and abs(o.plane - plane) < 1e-6 and o.key not in IN_BLIND_ARCHES]
 
 
 def walls() -> None:
@@ -370,6 +369,8 @@ LININGS = {"hall_terrace_w": (0.195, "X_StonePlain"), "hall_terrace_e": (0.195, 
 # rest of the reveal, and the outer face of the casement, are the house's.
 SERVICE_WING = ("kitchen", "pantry", "back_stair", "servery", "upper_east")
 CASEMENT = 0.27
+# The games room's arcades stand near its own wall face: the reveal in front of them is the house's.
+ARCADES = {"landing_s": (0.48, "X_Wood"), "landing_w": (0.28, "X_Trim"), "landing_e": (0.28, "X_Trim")}
 
 
 def lining(m: XMesh, w: K.Wall, q: K.Opening, deep: float, skin: str) -> None:
@@ -382,11 +383,9 @@ def dressings() -> None:
     iron = mesh("Ironwork")
     own = ("front_door", "yard_outside", "corridor_terrace")
     for i, o in enumerate(X.OPENINGS):
-        if o.key in BEHIND_BAYS:
-            continue
         if o.key in INSIDE_BAYS:
             w = wall_of(o.face, o.plane, o.at - 1.5, o.at + 1.5)
-            lining(mesh("Trim_" + o.face), w, opening(w, o), *LININGS[o.key])
+            lining(mesh("Trim_" + o.face), w, opening(w, o), *(LININGS.get(o.key) or ARCADES[o.key]))
             continue
         plane = o.plane + (BLIND if o.key in IN_BLIND_ARCHES else 0.0)
         half = o.width / 2 + 1.2
@@ -434,6 +433,8 @@ def dressings() -> None:
         elif o.status == "built" and o.room in SERVICE_WING:
             P.reveal(t, w, q, CASEMENT, "X_StuccoService" if o.dress == "service" else "X_Trim")
             P.casement_ring(t, w, q, CASEMENT, "X_Wood" if o.dress == "service" else "X_Shutter")
+        elif o.key in ARCADES:
+            P.reveal(t, w, q, *ARCADES[o.key])
         if o.shutters != "none":
             P.shutters(parents["Shutters"], o, i)
         if o.dress == "service" and o.kind in ("window", "slit"):
@@ -901,7 +902,7 @@ def bays() -> None:
     b = X.BAY_GREAT
     wood = mesh("Bay_Great")
     rows = [("panel", 5.12, 5.86), ("fine", 5.86, 6.50), ("open", 6.50, 7.58), ("fine", 7.58, 8.22), ("colour", 8.22, 8.70)]
-    P.bay(b, rows, True, wood, mesh("Bay_Great_Spindles"), 4, 1, (-1.75, 0.0, 1.75), 4.30, 0.25)
+    P.bay(b, rows, False, wood, mesh("Bay_Great_Spindles"), 4, 1, (-1.75, 0.0, 1.75), 4.30, 0.25, hollow=True)
     c = X.BAY_CORNER
     dark = mesh("Bay_Corner")
     rows = [("panel", 5.52, 6.10), ("fine", 6.10, 6.75), ("open", 6.75, 7.60), ("fine", 7.60, 8.20), ("colour", 8.20, 8.65)]

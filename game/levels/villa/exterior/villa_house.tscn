@@ -330,14 +330,6 @@ cast_shadow = 0
 layers = 131072
 cast_shadow = 0
 
-[node name="landing_w" parent="Windows_Lit"]
-layers = 131072
-cast_shadow = 0
-
-[node name="landing_e" parent="Windows_Lit"]
-layers = 131072
-cast_shadow = 0
-
 [node name="Shutter_dressing_s_L" parent="Shutters"]
 layers = 131072
 cast_shadow = 0

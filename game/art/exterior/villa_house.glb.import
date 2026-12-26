@@ -97,11 +97,6 @@ _subresources={
 "use_external/fallback_path": "res://art/exterior/materials/X_Lattice.tres",
 "use_external/path": "res://art/exterior/materials/X_Lattice.tres"
 },
-"X_LatticeLit": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://art/exterior/materials/X_LatticeLit.tres",
-"use_external/path": "res://art/exterior/materials/X_LatticeLit.tres"
-},
 "X_Leaf": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/exterior/materials/X_Leaf.tres",
