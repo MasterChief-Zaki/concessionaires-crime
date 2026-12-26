@@ -434,7 +434,7 @@ public partial class PrologueTestDriver : Node
         }
 
         var leaves = OS.GetCmdlineUserArgs().Contains("--leave-earring");
-        if (!(_hurries && leaves) && !await GoToEarring(scene, map, leaves))
+        if (!(_hurries && leaves) && !await GoToEarring(scene, map, leaves, asides))
         {
             return false;
         }
@@ -563,8 +563,9 @@ public partial class PrologueTestDriver : Node
     /// <summary>
     /// Walks to the foot of the stair and looks at the earring: the prompt must offer it, Yassin must have a clear view
     /// of it from his chair, and the interact key must pick it up, unless she <paramref name="leaves"/> it.
+    /// <paramref name="asides"/> is what Nadia has said so far.
     /// </summary>
-    private async Task<bool> GoToEarring(PrologueScene scene, Rid map, bool leaves)
+    private async Task<bool> GoToEarring(PrologueScene scene, Rid map, bool leaves, List<OverheardLine> asides)
     {
         var spot = HallEarring.Spot;
         await WalkPath(map, NavigationServer3D.MapGetClosestPoint(map, spot + new Vector3(0.55f, 0, 2.2f)));
@@ -623,6 +624,14 @@ public partial class PrologueTestDriver : Node
         {
             GD.Print("[test-drive] she leaves the earring where it is.");
             return true;
+        }
+
+        // The earring lies in earshot of a table. A word about it goes before what she makes of the table, which is then
+        // soon too late to say: this run wants to hear both.
+        if (scene.Director.FocusedGroupId is { } near && AfterTable(near) is { } remark
+            && !await WaitFor(() => asides.Any(a => a.LineId == remark), 60, $"Nadia did not say {remark} at the earring"))
+        {
+            return false;
         }
 
         scene._UnhandledInput(new InputEventAction { Action = "interact", Pressed = true });
