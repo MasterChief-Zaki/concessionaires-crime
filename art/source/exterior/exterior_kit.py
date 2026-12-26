@@ -15,6 +15,7 @@ move or repeat keep their own origin.
 
 from __future__ import annotations
 
+import itertools
 import math
 import os
 import random
@@ -53,8 +54,10 @@ PREVIEW: dict[str, tuple[float, float, float]] = {
     "X_Trim": (0.69, 0.6, 0.4), "X_Carved": (0.69, 0.6, 0.4), "X_Shutter": (0.06, 0.12, 0.07), "X_Wood": (0.11, 0.05, 0.022),
     "X_Copper": (0.107, 0.23, 0.168), "X_Iron": (0.015, 0.014, 0.012), "X_Brass": (0.43, 0.25, 0.07),
     "X_Clay": (0.32, 0.1, 0.045), "X_Leaf": (0.045, 0.085, 0.03), "X_Brick": (0.25, 0.07, 0.035),
-    "X_Marble": (0.58, 0.53, 0.42), "X_Basalt": (0.024, 0.023, 0.022), "X_SlabWater": (0.45, 0.42, 0.35),
+    "X_Basalt": (0.024, 0.023, 0.022), "X_SlabWater": (0.45, 0.42, 0.35),
     "X_Lattice": (0.1, 0.05, 0.02), "X_Water": (0.02, 0.03, 0.03), "X_Collision": (1.0, 0.0, 1.0),
+    "X_Shaft": (0.58, 0.53, 0.42), "X_Tile": (0.25, 0.09, 0.045), "X_Void": (0.0, 0.0, 0.0),
+    "X_StonePlain": (0.39, 0.32, 0.22), "X_StoneShade": (0.39, 0.32, 0.22), "X_Petal": (0.55, 0.2, 0.2), "X_BasinWater": (0.02, 0.03, 0.03),
 }
 GLOW: dict[str, tuple[tuple[float, float, float], float]] = {  # colour, strength
     "X_GlassColour": ((1.0, 0.5, 0.14), 3.0), "X_GlassCrown": ((1.0, 0.5, 0.14), 4.0), "X_LatticeLit": ((1.0, 0.45, 0.14), 1.2),
@@ -151,6 +154,13 @@ class XMesh(K.Mesh):
                         pts += [p, q] if first else [q, p]
                     self.face(pts, m, facing=sum(pts, Vector()) / 4 - Vector([c[k] if k != ax else (lo[ax] + hi[ax]) / 2
                                                                              for k in range(3)]))
+        if b > 0.014:  # the eight cut corners: open, they show as black specks once the cut is wide enough to see
+            for sx, sy, sz in itertools.product((-1, 1), repeat=3):
+                if any(f"{'-' if s < 0 else '+'}{'xyz'[k]}" in skip for k, s in enumerate((sx, sy, sz))):
+                    continue
+                out = Vector((sx, sy, sz))
+                tip = Vector([hi[k] if out[k] > 0 else lo[k] for k in range(3)])
+                self.face([tip - Vector([0.0 if k == ax else out[k] * b for k in range(3)]) for ax in range(3)], m, facing=out)
         self.paint = paint
 
     def poly_ring(self, inner, outer, m: str, facing) -> None:
@@ -260,7 +270,10 @@ def _hemisphere(count: int) -> list[Vector]:
 
 def bake_form(objects, skip=(), rays: int = 20, reach: float = 2.2, extra=()) -> None:
     """Writes the vertex colour exterior_surface.gdshader reads (see there). `extra` are more objects that
-    shade but get no colour. Materials whose name is in `skip` keep white."""
+    shade but get no colour. Materials whose name is in `skip` keep white.
+
+    A wall runs on behind its mouldings and its plinth. A corner buried there sees nothing, and would draw
+    its black across the whole face: it takes the value of the nearest corners that stand in the open."""
     verts, polys = [], []
     for ob in [*objects, *extra]:
         base = len(verts)
@@ -281,7 +294,9 @@ def bake_form(objects, skip=(), rays: int = 20, reach: float = 2.2, extra=()) ->
         names = [s.name if s else "" for s in me.materials]
         mw = ob.matrix_world
         turn = mw.to_3x3()
-        cache: dict[tuple, tuple[float, float, float]] = {}
+        cache: dict[tuple, tuple[float, float, float] | None] = {}
+        corners: list[tuple[int, tuple, float]] = []
+        near: dict[tuple, set] = {}
         for p in me.polygons:
             name = names[p.material_index] if names else ""
             value = 1.0 - paint.data[p.index].value if paint else 1.0
@@ -294,15 +309,21 @@ def bake_form(objects, skip=(), rays: int = 20, reach: float = 2.2, extra=()) ->
             n = (turn @ p.normal).normalized()
             t = n.orthogonal().normalized()
             s = n.cross(t)
-            for li in p.loop_indices:
-                vi = me.loops[li].vertex_index
-                key = (vi, round(n.x, 1), round(n.y, 1), round(n.z, 1))
-                got = cache.get(key)
-                if got is None:
+            keys = [(me.loops[li].vertex_index, round(n.x, 1), round(n.y, 1), round(n.z, 1)) for li in p.loop_indices]
+            for i, key in enumerate(keys):
+                near.setdefault(key, set()).update((keys[i - 1], keys[(i + 1) % len(keys)]))
+            for li, key in zip(p.loop_indices, keys):
+                vi = key[0]
+                corners.append((li, key, value))
+                if cache.get(key) is None:
                     centre = mw @ p.center
                     at = mw @ me.vertices[vi].co
                     # A hair off the surface and a hair in from its edge, so a corner does not hit itself.
                     q = at.lerp(centre, min(0.12, 0.01 / max((centre - at).length, 0.01))) + n * 0.012
+                    out = tree.ray_cast(at.lerp(centre, min(0.12, 0.01 / max((centre - at).length, 0.01))) + n * 0.001, n, 0.6)
+                    if out[0] is not None and out[1].dot(n) > 0.1:  # the first thing in front is seen from behind
+                        cache[key] = None
+                        continue
                     blocked = 0.0
                     for d in dome:
                         hit = tree.ray_cast(q, (t * d.x + s * d.y + n * d.z).normalized(), reach)
@@ -318,8 +339,20 @@ def bake_form(objects, skip=(), rays: int = 20, reach: float = 2.2, extra=()) ->
                         hit = tree.ray_cast(q + n * 0.035 - Z * 0.01, Z, 3.2)
                         if hit[0] is not None:
                             drip = math.exp(-hit[3] / 1.1) * (0.4 + 0.6 * wet / len(rain))
-                    got = cache[key] = (max(0.0, min(1.0, ao)) ** 1.2, 1.0 - drip, wet / len(rain))
-                attr.data[li].color = (*got, value)
+                    cache[key] = (max(0.0, min(1.0, ao)) ** 1.2, 1.0 - drip, wet / len(rain))
+        lost = {k for k, v in cache.items() if v is None}
+        for _ in range(12):  # hand the open corners' values on to the buried ones, a corner further each time
+            found = {}
+            for k in lost:
+                known = [cache[j] for j in near[k] if cache.get(j)]
+                if known:
+                    found[k] = tuple(sum(c) / len(known) for c in zip(*known))
+            if not found:
+                break
+            cache.update(found)
+            lost -= found.keys()
+        for li, key, value in corners:
+            attr.data[li].color = (*(cache[key] or (0.5, 1.0, 0.0)), value)
 
 
 # ================================================================ the lantern that repeats all over the villa

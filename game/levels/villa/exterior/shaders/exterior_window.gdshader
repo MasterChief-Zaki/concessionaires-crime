@@ -23,6 +23,10 @@ uniform float ribs : hint_range(0.0, 1.0) = 0.0;
 /// How much rain reaches the glass: 0 under the porch.
 uniform float rain : hint_range(0.0, 1.0) = 1.0;
 uniform float depth = 3.2;
+/// How clearly the glass shows the sky: more where no lamp behind it drowns the reflection.
+uniform float mirror = 1.3;
+/// How pale the curtains stand behind the glass in the light from outside.
+uniform float cloth_pale = 0.012;
 uniform float haze = 0.010;
 uniform float flash = 0.0;
 uniform vec3 flash_dir = vec3(0.5, 0.3, -0.8);
@@ -108,13 +112,13 @@ void fragment() {
 	vec3 r = reflect(v, dn);
 	float fres = 0.05 + 0.95 * pow(1.0 - max(dot(-v, dn), 0.0), 5.0);
 	vec3 sky = r.y > -0.05 ? ex_sky(r, t, flash, flash_dir) : EX_HAZE;
-	vec3 cloth_dark = curtain_color * 0.012 * (0.6 + 0.4 * folds) * cloth;
+	vec3 cloth_dark = curtain_color * cloth_pale * (0.6 + 0.4 * folds) * cloth;
 
 	ALBEDO = vec3(0.012) + cloth_dark;
 	ROUGHNESS = 0.07 + 0.25 * mist;
 	SPECULAR = 0.6;
 	NORMAL = normalize((VIEW_MATRIX * vec4(dn, 0.0)).xyz);
-	EMISSION = light + sky * fres * 1.3 + cloth_dark * 0.6;
+	EMISSION = light + sky * fres * mirror + cloth_dark * min(0.6, 0.0072 / cloth_pale);
 	float dist = length(world_pos - eye);
 	FOG = vec4(EX_HAZE, ex_haze_amount(dist, haze) * (1.0 - clamp(glow * 0.3, 0.0, 0.5)));
 }

@@ -65,8 +65,17 @@ SURFACE: dict[str, dict] = {
                     roughness_dry=0.34, metallic=0.9, soot=0.7, streaks=0.3, wetness=0.4),
     "X_Clay": dict(albedo="plaster_worn_diff.jpg", normal="plaster_worn_nor.jpg", tint="#9A5A3C", tex_scale=0.7,
                    normal_strength=0.7, soot=0.6, streaks=0.5, wetness=0.8, weather_tint="#B7A48C", weather_amount=0.18),
-    "X_Marble": dict(albedo="marble_white_diff.jpg", tint="#CDBFAE", tex_scale=1.1, normal_strength=0.0, roughness_dry=0.42,
-                     streaks=0.5, soot=0.7, damp_top=0.0, wetness=0.7),
+    # Stone in one piece: the marble texture's joints would cut a turned shaft or a rim across.
+    "X_Shaft": dict(albedo="plaster_diff.jpg", grey=True, tint="#CDBFAE", tex_scale=2.3, normal="marble_nor.jpg", normal_strength=0.12,
+                    roughness_dry=0.36, streaks=0.35, soot=0.7, wetness=0.55, weather_tint="#A8977F", weather_amount=0.16, weather_edge=0.5,
+                    weather_scale=3.0, sky_fill=0.7),
+    "X_StonePlain": dict(albedo="plaster_worn_diff.jpg", grey=True, normal="terrazzo_nor.jpg", tint="#A8977F", tex_scale=1.3,
+                         normal_strength=0.6, roughness_dry=0.72, streaks=0.5, soot=0.6, wetness=0.8, stripe_b=OXBLOOD),
+    "X_StoneShade": dict(albedo="plaster_worn_diff.jpg", grey=True, normal="plaster_worn_nor.jpg", tint="#A8977F", tex_scale=1.5,
+                         normal_strength=0.9, roughness_dry=0.8, streaks=0.8, soot=0.35, damp_top=-0.9, wetness=0.7, sky_fill=4.6),
+    "X_Tile": dict(albedo="plaster_worn_diff.jpg", grey=True, normal="plaster_nor.jpg", tint="#7A5340", tex_scale=0.5, normal_strength=0.9,
+                   roughness_dry=0.85, soot=0.6, streaks=0.6, wetness=0.55, weather_tint="#A08C78", weather_amount=0.34, weather_scale=9.0),
+    "X_Petal": dict(tint="#C98A86", stripe_b="#A03A1E", roughness_dry=0.6, wetness=0.9, soot=0.0, streaks=0.0, vary=0.4, sky_fill=5.0),
     "X_Basalt": dict(tint="#2B2A29", normal="terrazzo_nor.jpg", tex_scale=1.2, normal_strength=0.5, roughness_dry=0.5,
                      streaks=0.3, soot=0.4, wetness=0.95),
     "X_Leaf": dict(tint="#3C5230", roughness_dry=0.45, wetness=1.0, soot=0.3, streaks=0.0, vary=0.5, weather_tint="#6B5A30",
@@ -78,7 +87,7 @@ LIT = "#FFB367"  # lamplight through a window at about 2200 K, as it looks
 WINDOW: dict[str, dict] = {
     "X_WindowLit": dict(glow=1.8, lamp=LIT, curtains=0.62, curtain_color="#D9A263", sheer=0.5, wall_color="#C49A66"),
     "X_WindowDim": dict(glow=0.95, lamp="#FFB573", curtains=0.94, curtain_color="#CDA673", sheer=0.42, wall_color="#A8794A"),
-    "X_WindowDark": dict(glow=0.0, lamp=LIT, curtains=0.7, curtain_color="#8C7A5E", sheer=0.3, wall_color="#806A50"),
+    "X_WindowDark": dict(glow=0.0, lamp=LIT, curtains=0.7, curtain_color="#B5A488", sheer=0.3, wall_color="#806A50", mirror=4.5, cloth_pale=0.14),
     "X_WindowKitchen": dict(glow=1.7, lamp="#FFD9A8", curtains=0.0, curtain_color="#D9CDB4", sheer=0.5,
                             wall_color="#D8D2BC", steam=0.75, depth=4.0),
     "X_WindowRibbed": dict(glow=2.2, lamp=LIT, curtains=0.0, curtain_color="#D9A263", sheer=0.5, wall_color="#D6A66A",
@@ -164,7 +173,10 @@ def main() -> None:
     write("X_LatticeDark", "exterior_lattice.gdshader", lattice, dict(glow=0.012, lamp="#FFAF5E", wood="#6A5641", sky_fill=4.5))
     for name, spec in GLASS.items():
         write(name, "exterior_glass_colour.gdshader", {"atlas": HOUSE_TEX + "house_qamariyya.png"}, spec)
-    write("X_SlabWater", "exterior_slab_water.gdshader", {}, dict(tint="#A89F90", sky_fill=1.3))
+    write("X_SlabWater", "exterior_slab_water.gdshader", {}, dict(tint="#CFC6B6", sky_fill=2.6))
+    with open(os.path.join(OUT, "X_Void.tres"), "w", encoding="utf-8", newline="\n") as f:
+        f.write('[gd_resource type="StandardMaterial3D" format=3]\n\n[resource]\nresource_name = "X_Void"\nshading_mode = 0\n'
+                "albedo_color = Color(0.004, 0.004, 0.005, 1)\n")
     with open(os.path.join(OUT, "X_Bulb.tres"), "w", encoding="utf-8", newline="\n") as f:
         f.write('[gd_resource type="StandardMaterial3D" format=3]\n\n[resource]\nresource_name = "X_Bulb"\nshading_mode = 0\n'
                 f"albedo_color = {colour('#FFD9A0')}\nemission_enabled = true\nemission = {colour('#FFD9A0')}\n"

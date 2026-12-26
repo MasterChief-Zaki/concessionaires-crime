@@ -363,16 +363,18 @@ LAMPS: list[Lamp] = [
     Lamp("great_window_glow", (0.0, 20.2, 5.0), "HOUSE", "glow", 2300, 1.6, 11.0, "the stair window on eave, slab and terrace"),
     Lamp("yard_bulb", (20.5, -3.35, 2.75), "HOUSE", "bulb", 2700, 2.4, 15.0, "tin shade over the service door", 0.8),
     Lamp("kitchen_glow", (22.5, 18.2, 1.8), "HOUSE", "glow", 3000, 1.0, 6.0, "kitchen windows on the lane"),
+    Lamp("garden_door_lantern", (-18.75, 13.0, 3.02), "HOUSE", "bracket", 2100, 1.7, 8.0, "over the garden room's door and its steps", 1.1),
     Lamp("gate_lantern_w", (-2.25, -18.45, 2.95), "GROUNDS", "lantern", 2100, 2.2, 14.0, falloff=0.9),
     Lamp("gate_lantern_e", (2.25, -18.45, 2.95), "GROUNDS", "lantern", 2100, 2.2, 14.0, falloff=0.9),
     Lamp("walk_lantern", (-10.2, -10.6, 1.35), "GROUNDS", "lantern", 2100, 1.5, 9.0, "seen through the hedge gap: this way"),
     Lamp("steps_lantern", (-18.3, 21.75, 1.55), "GROUNDS", "lantern", 2100, 1.7, 11.0, "head of the terrace's west steps", 1.0),
     Lamp("lane_lantern", (28.8, 17.4, 2.45), "GROUNDS", "bracket", 2300, 1.6, 11.0, "over the lane arch", 1.0),
+    Lamp("kiosk_lantern", (12.5, 38.5, 0.30), "GROUNDS", "lantern", 2000, 0.8, 7.0, "hung in the kiosk, turned low: the one light down in the garden", 1.1),
 ]
 RAIN_BOXES = [  # x0, y0, z0, x1, y1, z1: where rain must not fall (VillaExterior.HouseMin and HouseMax, in Godot axes there)
     (-17.9, -0.5, -1.0, 7.0, 16.4, 10.5), (-7.0, 16.4, -1.0, 7.0, 18.5, 10.5), (7.0, 0.1, -1.0, 19.0, 10.2, 10.5),
     (7.0, 10.2, -1.0, 16.9, 14.3, 5.6), (-3.4, -5.6, -1.0, 3.4, -0.5, 9.2), (-6.9, -5.4, -1.0, 6.9, -0.5, 5.0),
     (-2.9, -8.2, -1.0, 2.9, -5.6, 4.7), (6.9, -2.8, -1.0, 22.4, 12.1, 3.7), (7.0, 12.1, -1.0, 26.4, 17.0, 4.1),
-    (18.7, 3.1, -1.0, 22.4, 8.4, 9.2)]
+    (18.7, 3.1, -1.0, 22.4, 8.4, 9.2), (10.9, 36.9, -3.0, 14.1, 40.1, 1.2)]
 MAX_BOXES = 12  # was 6
-MAX_LIGHTS = 40  # shaders and VillaExterior.cs: 24 existing lamps, 11 new, 5 spare
+MAX_LIGHTS = 40  # shaders and VillaExterior.cs

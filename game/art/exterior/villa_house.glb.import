@@ -107,15 +107,15 @@ _subresources={
 "use_external/fallback_path": "res://art/exterior/materials/X_Leaf.tres",
 "use_external/path": "res://art/exterior/materials/X_Leaf.tres"
 },
-"X_Marble": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://art/exterior/materials/X_Marble.tres",
-"use_external/path": "res://art/exterior/materials/X_Marble.tres"
-},
 "X_Roof": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/exterior/materials/X_Roof.tres",
 "use_external/path": "res://art/exterior/materials/X_Roof.tres"
+},
+"X_Shaft": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Shaft.tres",
+"use_external/path": "res://art/exterior/materials/X_Shaft.tres"
 },
 "X_Shutter": {
 "use_external/enabled": true,
@@ -131,6 +131,11 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/exterior/materials/X_Stone.tres",
 "use_external/path": "res://art/exterior/materials/X_Stone.tres"
+},
+"X_StonePlain": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_StonePlain.tres",
+"use_external/path": "res://art/exterior/materials/X_StonePlain.tres"
 },
 "X_StuccoChimney": {
 "use_external/enabled": true,
@@ -156,6 +161,11 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/exterior/materials/X_Trim.tres",
 "use_external/path": "res://art/exterior/materials/X_Trim.tres"
+},
+"X_Void": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Void.tres",
+"use_external/path": "res://art/exterior/materials/X_Void.tres"
 },
 "X_Water": {
 "use_external/enabled": true,

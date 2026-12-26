@@ -15,13 +15,13 @@ import exterior_layout as X
 
 # How far away the fine things are drawn (metres); the rest always.
 FADE = {"Bay_Great_Spindles": 26.0, "Bay_Corner_Spindles": 24.0, "Porch_Iron": 60.0, "Pots": 55.0, "Roof_Things": 90.0,
-        "Ironwork": 65.0, "Spouts": 60.0, "Fanlight_Front": 70.0, "YardLamp": 60.0, "Service_Doors": 90.0}
+        "Ironwork": 65.0, "Spouts": 60.0, "GardenDoorLantern": 60.0, "Fanlight_Front": 70.0, "YardLamp": 60.0, "Service_Doors": 90.0}
 SHADOWS = ("Porch_Walls", "Porch_Trim", "Porch_Columns", "Porch_Steps", "Porch_Iron", "Pots", "FrontDoor_L", "FrontDoor_R")
 # What only the porch lantern's shadow needs; the lamp stands inside the porch.
 KELVIN = {2000: (1.0, 0.62, 0.3), 2100: (1.0, 0.64, 0.33), 2200: (1.0, 0.66, 0.36), 2300: (1.0, 0.68, 0.39), 2700: (1.0, 0.75, 0.5),
           3000: (1.0, 0.8, 0.58)}
 # Halo and glow (how the rain and the river answer it) of each lamp.
-HALO = {"porch_lantern": (0.9, 1.0), "yard_bulb": (0.7, 0.8)}
+HALO = {"porch_lantern": (0.9, 1.0), "yard_bulb": (0.7, 0.8), "garden_door_lantern": (0.5, 0.6)}
 
 
 class Solids:

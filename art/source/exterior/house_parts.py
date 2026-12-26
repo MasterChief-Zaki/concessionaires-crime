@@ -40,10 +40,15 @@ def arch_steps(a: float) -> int:
 
 
 # ====================================================================== walls
-def breaks(points, lo: float, hi: float, step: float) -> list[float]:
-    """The given cuts within lo..hi, with the gaps between them filled to at most step."""
+def breaks(points, lo: float, hi: float, step: float, wish=()) -> list[float]:
+    """The given cuts within lo..hi, with the gaps between them filled to at most step. A wish is cut only where
+    no other line runs close by."""
     cuts = sorted({round(p, 4) for p in points if lo < p < hi} | {round(lo, 4), round(hi, 4)})
     cuts = [c for i, c in enumerate(cuts) if i == 0 or c - cuts[i - 1] > 0.003]
+    for p in wish:
+        if lo < p < hi and min(abs(p - c) for c in cuts) > 0.05:
+            cuts.append(round(p, 4))
+    cuts.sort()
     out = [cuts[0]]
     for a, b in zip(cuts, cuts[1:]):
         n = max(1, math.ceil((b - a) / step - 1e-6))
@@ -52,14 +57,18 @@ def breaks(points, lo: float, hi: float, step: float) -> list[float]:
 
 
 def skin(mesh: XMesh, w: K.Wall, z_lo: float, z_hi: float, ops: list[K.Opening], m: str, wanted, cuts_s=(), cuts_z=(),
-         step: float = 0.95) -> None:
+         step: float = 0.95, wish_s=()) -> None:
     """The face of a wall with exact holes, cut into a grid whose lines follow the sills and jambs, so stains can.
-    wanted(point just outside) says whether the wall shows there."""
+    wanted(point just outside) says whether the wall shows there. wish_s: more lines worth having along it."""
     ss, zz = list(cuts_s), [*cuts_z]
+    # Close lines round each hole and over the plinth, so that the shade under a moulding stays there.
+    ws, wz = list(wish_s), [X.Z_PLINTH + 0.07, X.Z_PLINTH + 0.28]
     for o in ops:
-        ss += [o.s - o.a, o.s + o.a, o.s - o.a - 0.17, o.s + o.a + 0.17]
-        zz += [o.zb, o.zs, o.apex(), o.zb - 0.12, o.zb - 0.5, o.zb - 1.2]
-    ss, zz = breaks(ss, 0.0, w.length, step), breaks(zz, z_lo, z_hi, step)
+        ss += [o.s - o.a, o.s + o.a]
+        zz += [o.zb, o.zs, o.apex()]
+        ws += [o.s + k * (o.a + e) for e in (0.17, 0.32, 0.6) for k in (-1, 1)]
+        wz += [o.apex() + 0.29, o.apex() + 0.48, o.zb - 0.12, o.zb - 0.26, o.zb - 0.5, o.zb - 1.2]
+    ss, zz = breaks(ss, 0.0, w.length, step, ws), breaks(zz, z_lo, z_hi, step, wz)
     for o in ops:
         o.pts = o.arch(0.0, arch_steps(o.a))
     for s0, s1 in zip(ss, ss[1:]):
@@ -229,7 +238,7 @@ def local_opening(o: X.Outside) -> K.Opening:
 
 
 def window_key(o: X.Outside, pane: str) -> tuple:
-    return ("Window", pane[9:], o.width, round(o.apex - o.sill, 3), o.head, o.dress == "service", o.kind)
+    return ("Window", pane[9:], o.width, round(o.apex - o.sill, 3), o.head, o.dress, o.kind)
 
 
 def window_unit(mesh: XMesh, o: X.Outside, pane: str) -> None:
@@ -239,6 +248,7 @@ def window_unit(mesh: XMesh, o: X.Outside, pane: str) -> None:
     n = arch_steps(q.a)
     deep = GLASS_DEEP
     reveal(mesh, f, q, deep, "X_Trim" if o.dress != "service" else "X_StuccoService")
+    wood = "X_Shutter" if o.dress == "wing" else "X_Wood"  # the wings' joinery is painted like their shutters
     fw = 0.055 if o.width > 0.65 else 0.045
     front, back = -deep + 0.05, -deep + 0.005
 
@@ -251,13 +261,13 @@ def window_unit(mesh: XMesh, o: X.Outside, pane: str) -> None:
     ring_o, ring_i = [f.at(s, z, front) for s, z in outer], [f.at(s, z, front) for s, z in inner]
     ring_o.append(ring_o[0]), ring_i.append(ring_i[0])
     deep_i = [f.at(s, z, back) for s, z in inner] + [f.at(*inner[0], back)]
-    mesh.poly_ring(ring_o, ring_i, "X_Wood", f.n)
+    mesh.poly_ring(ring_o, ring_i, wood, f.n)
     mid = f.at(0, q.zs * 0.5, front)
-    mesh.strip(ring_i, deep_i, "X_Wood", lambda i: mid - (ring_i[i] + ring_i[i + 1]) / 2)
+    mesh.strip(ring_i, deep_i, wood, lambda i: mid - (ring_i[i] + ring_i[i + 1]) / 2)
 
     def bar(s0, s1, z0, z1, out=front):
         a, b = f.at(s0, z0, back), f.at(s1, z1, out)
-        mesh.box(a, b, "X_Wood", skip=("+y",))
+        mesh.box(a, b, wood, skip=("+y",))
 
     g = 0.016
     top = q.apex() - fw
@@ -266,7 +276,7 @@ def window_unit(mesh: XMesh, o: X.Outside, pane: str) -> None:
         bar(-q.a + fw, q.a - fw, fw, 0.62, front + 0.004)  # the solid foot of the leaves
         for s in (-1, 1):
             K.raised_panel(mesh, K.Wall((0, -front - 0.004 + 0.028), (1, 0), (0, -1), 1.0), min(s * 0.09, s * (q.a - fw - 0.05)),
-                           max(s * 0.09, s * (q.a - fw - 0.05)), 0.14, 0.52, "X_Wood")
+                           max(s * 0.09, s * (q.a - fw - 0.05)), 0.14, 0.52, wood)
     elif o.width > 0.72:
         bar(-0.04, 0.04, fw, q.zs, front + 0.01)
     if q.head != "flat":
@@ -274,7 +284,7 @@ def window_unit(mesh: XMesh, o: X.Outside, pane: str) -> None:
         if o.width > 0.72:
             for s in (-0.42, 0.42):  # rays in the lunette
                 e = Vector((s * (q.a - fw) * 1.3, 0, (top - q.zs) * 0.82))
-                mesh.sweep([f.at(0, q.zs, front) + Vector((e.x * 0.05, 0, 0)), f.at(e.x, q.zs + e.z, front)], 0.02, 0.03, "X_Wood",
+                mesh.sweep([f.at(0, q.zs, front) + Vector((e.x * 0.05, 0, 0)), f.at(e.x, q.zs + e.z, front)], 0.02, 0.03, wood,
                            up=f.n)
     lights = max(1, round((q.zs - fw) / 0.5))
     if o.kind != "slit":
@@ -289,6 +299,16 @@ def window_unit(mesh: XMesh, o: X.Outside, pane: str) -> None:
     pts = [f.at(s, z, -deep) for s, z in inner]
     size = (o.width, q.apex())
     mesh.pane(pts, pane, f.n, [(s, z) for s, z in inner], [size] * len(inner))
+
+
+def blind_unit(mesh: XMesh, o: X.Outside) -> None:
+    """What is behind shutters that are shut: nothing. A black board close behind the leaves, so that no lamp
+    outside can find a way in between the slats."""
+    q = local_opening(o)
+    deep = 0.036
+    reveal(mesh, FRAME, q, deep, "X_Trim")
+    line = [(-q.a, 0.0), *K.Opening(0.0, q.a, 0.0, q.zs, 0.0, q.head, q.rise).arch(0.0, arch_steps(q.a)), (q.a, 0.0)]
+    mesh.face([FRAME.at(s, z, -deep) for s, z in line], "X_Void", facing=FRAME.n)
 
 
 def shutter_leaf(mesh: XMesh, a: float, zs: float, side: int, broken: int = 0) -> None:

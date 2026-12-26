@@ -43,6 +43,11 @@ MESHES: dict[str, XMesh] = {}
 SOLIDS = house_scene.Solids()
 
 
+# The wings' dressed corners: where, which way out, the long and the short stone, and the height they start from.
+QUOINS = [((X.W_, 0.1), -1, -1, 0.66, 0.42, 0.5), ((X.W_, 16.4), -1, 1, 0.66, 0.42, 0.5), ((X.E_, 0.1), 1, -1, 0.66, 0.42, 3.72),
+          ((X.E_, 10.2), 1, 1, 0.40, 0.28, 3.72)]
+
+
 def mesh(name: str) -> XMesh:
     if name not in MESHES:
         MESHES[name] = XMesh(name)
@@ -99,7 +104,13 @@ def walls() -> None:
                 return any(inside(m, q, wall_top(m) + 0.01) for m in group) and not any(inside(m, p, m.deck) for m in others)
 
             skin = group[0].skin
-            P.skin(mesh(WALLS[skin]), w, 0.25, max(wall_top(m) for m in group), ops, STUCCO[skin], wanted, cuts_s, cuts_z)
+            # Where the shutters fold back: the wall behind a leaf is dark, and only there.
+            leaves = [P.s_of(w, face, o.at) + k * (o.width + e) for o in face_openings(face, plane) if o.shutters == "open" for e in (0.06, 0.24) for k in (-1, 1)]
+            for (x, y), sx, sy, *ends, _ in QUOINS:  # and the wall next to the corner stones
+                at, out, off = (y, sy, x) if ew else (x, sx, y)
+                if abs(off - plane) < 1e-6:
+                    leaves += [P.s_of(w, face, at - out * (e + g)) for e in ends for g in (0.02, 0.10)]
+            P.skin(mesh(WALLS[skin]), w, 0.25, max(wall_top(m) for m in group), ops, STUCCO[skin], wanted, cuts_s, cuts_z, wish_s=leaves)
     blind_arches()
     chimney()
 
@@ -202,10 +213,11 @@ def roofline() -> None:
     a0, a1 = X.Z_STRING
     prof = [(0.0, a0), (0.03, a0 + 0.005), (0.04, a0 + 0.05), (0.09, a0 + 0.10), (0.09, a0 + 0.16), (0.118, a0 + 0.19), (0.118, a0 + 0.265),
             (0.0, a1)]
-    for path in ([(-2.2, hy1), (-7, hy1), (-7, 16.4), (x0, 16.4), (x0, 0.1), (c.x0, 0.1)],
+    # Beside the stair window it turns back into the wall, next to the marble shafts.
+    for path in ([(-2.2, hy1 - 0.1), (-2.2, hy1), (-7, hy1), (-7, 16.4), (x0, 16.4), (x0, 0.1), (c.x0, 0.1)],
                  [(c.x1, 0.1), (-7, 0.1), (-7, hy0), (-3.4, hy0), (-3.4, -5.6), (-2.2, -5.6)],
                  [(2.2, -5.6), (3.4, -5.6), (3.4, hy0), (7, hy0), (7, 0.1), (x1, 0.1), (x1, 3.1)],
-                 [(x1, 8.4), (x1, 10.2), (16.9, 10.2)], [(7, 14.3), (7, hy1), (2.2, hy1)]):
+                 [(x1, 8.4), (x1, 10.2), (16.9, 10.2)], [(7, 14.3), (7, hy1), (2.2, hy1), (2.2, hy1 - 0.1)]):
         t.moulding(dense(path), prof, "X_Trim")
     # Parapets.
     coping([(-7, 16.4), (x0, 16.4), (x0, 0.1), (-7, 0.1)], 10.55, 9.80, 0.30, "wing")
@@ -219,16 +231,15 @@ def roofline() -> None:
         coping(path, top, deck, 0.22, "service", 0.10, 0.13, stone="X_Stone")
     coping([(18.7, 12.1), (26.4, 12.1), (26.4, 17), (18.7, 17)], 4.20, 3.90, 0.22, "service", 0.10, 0.13, closed=True, stone="X_Stone")
     claustra()
-    for corner, sx, sy, la, lb, z in (((x0, 0.1), -1, -1, 0.66, 0.42, 0.5), ((x0, 16.4), -1, 1, 0.66, 0.42, 0.5),
-                                      ((x1, 0.1), 1, -1, 0.66, 0.42, 3.72), ((x1, 10.2), 1, 1, 0.40, 0.28, 3.72)):
-        quoins(corner, sx, sy, la, lb, z)
+    for corner in QUOINS:
+        quoins(*corner)
 
 
 def quoins(corner, sx: int, sy: int, long: float, short: float, z_from: float) -> None:
     """Dressed corner stones, long and short by turns, in the wing's own render."""
     m = mesh("Trim_Corners")
     x, y = corner
-    o = 0.035
+    o = 0.055
     k = 0
     for z0, z1 in ((z_from, X.Z_STRING[0]), (X.Z_STRING[1], X.Z_CORNICE[0] - 0.13)):
         n = round((z1 - z0) / 0.42)
@@ -236,8 +247,7 @@ def quoins(corner, sx: int, sy: int, long: float, short: float, z_from: float) -
         for i in range(n):
             a, b = (long, short) if k % 2 else (short, long)
             k += 1
-            m.block((x - sx * a, y - sy * b, z0 + i * h + 0.008), (x + sx * o, y + sy * o, z0 + (i + 1) * h - 0.008), "X_StuccoWing", 0.02,
-                    skip=("+x" if sx < 0 else "-x", "+y" if sy < 0 else "-y"))
+            m.block((x - sx * a, y - sy * b, z0 + i * h + 0.012), (x + sx * o, y + sy * o, z0 + (i + 1) * h - 0.012), "X_StuccoWing", 0.02)
 
 
 def claustra() -> None:
@@ -350,6 +360,17 @@ def plinth() -> None:
 
 
 # ====================================================================== openings
+# The rooms bring their own reveals, dark ones that no lamp outside reaches. A skin of the house's stone or
+# timber lies over them, in as far as the frame.
+LININGS = {"hall_terrace_w": (0.195, "X_StonePlain"), "hall_terrace_e": (0.195, "X_StonePlain"), "great_window": (0.150, "X_Wood"),
+           **{k: (0.036, "X_Trim") for k in ("library_w1", "library_w2", "library_w3", "library_s1", "library_s2", "office_balcony",
+                                             "office_window", "corridor_w")}}
+
+
+def lining(m: XMesh, w: K.Wall, q: K.Opening, deep: float, skin: str) -> None:
+    P.reveal(m, w, K.Opening(q.s, q.a - 0.004, q.zb, q.zs, 0.0, q.head, q.rise), deep, skin, sill=False)
+
+
 def dressings() -> None:
     """Surrounds, sills, windows, shutters and grilles."""
     parents = {k: P.group(k) for k in ("Windows_Lit", "Windows_Dim", "Windows_Dark", "Shutters", "Clerestory_Salon", "Clerestory_Dining")}
@@ -389,7 +410,9 @@ def dressings() -> None:
         elif o.dress == "service":
             P.surround(t, w, q, [(0.0, 0.0), (0.0, 0.03), (0.14, 0.03), (0.15, 0.0)], "X_Stone")
         # ---- what fills it, where no room does yet
-        if o.status != "built" and o.key not in own:
+        if o.shutters == "shut":
+            place(o.key, ("Blind", o.width, o.spring - o.sill), lambda m: P.blind_unit(m, o), at, o.face, parent=parents["Windows_Dark"])
+        elif o.status != "built" and o.key not in own:
             pane = {"lit": "X_WindowLit", "dim": "X_WindowDim", "dark": "X_WindowDark"}[o.light]
             if o.key.startswith("vestibule"):
                 pane = "X_WindowRibbed"
@@ -397,6 +420,8 @@ def dressings() -> None:
                 pane = "X_WindowKitchen"
             place(o.key, P.window_key(o, pane), lambda m: P.window_unit(m, o, pane), at, o.face,
                   parent=parents[{"lit": "Windows_Lit", "dim": "Windows_Dim", "dark": "Windows_Dark"}[o.light]])
+        if o.key in LININGS:
+            lining(t, w, q, *LININGS[o.key])
         if o.shutters != "none":
             P.shutters(parents["Shutters"], o, i)
         if o.dress == "service" and o.kind in ("window", "slit"):
@@ -438,6 +463,19 @@ def plank_door(name: str, o: X.Outside, transom: float, pane: str | None, parent
         else:
             m.face([f.at(-a, top, -deep), f.at(a, top, -deep), f.at(a, q.zs, -deep), f.at(-a, q.zs, -deep)], "X_Shutter", facing=f.n)
     place(name, (name,), build, (o.at, o.plane, 0), o.face, parent=parent)
+
+
+def garden_door_lantern() -> None:
+    """A small lantern on an iron arm over the garden room's door."""
+    x, y, z = next(q for q in X.LAMPS if q.key == "garden_door_lantern").at
+    m = mesh("GardenDoorLantern")
+    plane = BY_KEY["garden_room_garden"].plane
+    top = E.fanous(m, m, (x, y, z), 0.27, "X_Copper", "X_GlassColour", high=0.25, hang=0.07) + 0.07
+    m.block((plane - 0.03, y - 0.05, top - 0.22), (plane, y + 0.05, top + 0.10), "X_Iron", 0.006)
+    m.sweep([Vector((plane - 0.01, y, top + 0.02)), Vector((x - 0.05, y, top + 0.02))], 0.022, 0.022, "X_Iron", up=Z)
+    n = 7  # the curl that carries it
+    arc = [Vector((plane - 0.02 - 0.34 * (1 - math.cos(math.pi / 2 * i / n)), y, top - 0.18 + 0.19 * math.sin(math.pi / 2 * i / n))) for i in range(n + 1)]
+    m.sweep(arc, 0.014, 0.014, "X_Iron", up=Vector((0, 1, 0)))
 
 
 def service_doors() -> None:
@@ -572,33 +610,75 @@ def columns() -> None:
     r = 0.17
     for x, y in X.PORCH_COLUMNS:
         z = X.Z_PORCH
-        m.block((x - 0.235, y - 0.235, z), (x + 0.235, y + 0.235, z + 0.12), "X_Marble", 0.012, skip=("-z",))
-        lathe(m, [(0.225, z + 0.12), (0.235, z + 0.15), (0.225, z + 0.18), (0.19, z + 0.195), (0.185, z + 0.22), (0.205, z + 0.24), (0.195, z + 0.265),
-                  (r + 0.004, z + 0.28), (r, z + 0.32), (r, 0.9), (r * 0.965, 1.5), (r * 0.9, 2.05), (r * 0.92, 2.08), (r * 1.04, 2.10), (r * 1.04, 2.125),
-                  (r * 0.92, 2.14)], (x, y, 0), "X_Marble", segs=20)
-        # Cushion capital: round below, square above, a leaf cut on each corner.
-        n = 24
-        rings = []
-        for k in range(7):
-            f = k / 6
-            ring = []
-            for i in range(n):
-                t = 2 * math.pi * i / n + math.pi / 4
-                c, s = math.cos(t), math.sin(t)
-                sq = 0.215 / max(abs(c), abs(s))
-                e = f ** 1.5
-                rad = (r * 0.92) * (1 - e) + sq * e + 0.03 * math.sin(math.pi * f) * (1 - 0.6 * abs(math.sin(2 * t)))
-                ring.append(Vector((x + c * rad, y + s * rad, 2.14 + 0.28 * f)))
-            rings.append(ring)
-        for a, b in zip(rings, rings[1:]):
-            for i in range(n):
-                j = (i + 1) % n
-                q = [a[i], a[j], b[j], b[i]]
-                m.face(q, "X_Marble", facing=(a[i] + a[j]) / 2 - Vector((x, y, a[i].z)) - Z * 0.02)
-        m.block((x - 0.245, y - 0.245, 2.42), (x + 0.245, y + 0.245, cap), "X_Marble", 0.014)
-    for x, y in X.PORCH_PIERS:  # impost and base of the corner piers
-        m.block((x - 0.275, y - 0.275, cap - 0.13), (x + 0.275, y + 0.275, cap), "X_Trim", 0.014)
+        m.block((x - 0.235, y - 0.235, z), (x + 0.235, y + 0.235, z + 0.12), "X_Shaft", 0.012, skip=("-z",))
+        shaft = [(r, z + 0.32), (r, 0.7), (r * 0.985, 1.1), (r * 0.95, 1.5), (r * 0.91, 1.85), (r * 0.885, 2.02)]
+        lathe(m, [(0.225, z + 0.12), (0.234, z + 0.135), (0.236, z + 0.15), (0.232, z + 0.167), (0.222, z + 0.18), (0.19, z + 0.195), (0.185, z + 0.22),
+                  (0.198, z + 0.23), (0.204, z + 0.244), (0.198, z + 0.258), (r + 0.006, z + 0.27), (r + 0.002, z + 0.285), *shaft,
+                  (r * 0.885, 2.05), (r * 1.0, 2.06), (r * 1.05, 2.075), (r * 1.05, 2.09), (r * 1.0, 2.105), (r * 0.9, 2.115), (r * 0.9, 2.14)],
+              (x, y, 0), "X_Shaft", segs=32)
+        muqarnas(m, x, y, 2.13, cap - 0.13, r * 0.9, 0.225)
+        m.block((x - 0.25, y - 0.25, cap - 0.13), (x + 0.25, y + 0.25, cap), "X_Shaft", 0.014)
+    # The corner piers: a base, and at the springing of the arches one moulded band all the way round.
+    b = X.PORCH
+    cy, width = X.PORCH_SIDE_ARCH[:2]
+    band = [(0.0, cap - 0.16), (0.014, cap - 0.155), (0.018, cap - 0.12), (0.034, cap - 0.09), (0.045, cap - 0.055), (0.045, cap - 0.012), (0.033, cap), (0.0, cap)]
+    for sx in (-1, 1):
+        x0, x1 = sorted((sx * b.x1, sx * (b.x1 - 0.5)))
+        for y0, y1 in ((b.y0, cy - width / 2), (cy + width / 2, b.y1 + 0.02)):
+            m.moulding([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], band, "X_Trim", closed=True)
+    for x, y in X.PORCH_PIERS:
         m.block((x - 0.29, y - 0.29, X.Z_PORCH), (x + 0.29, y + 0.29, 0.24), "X_Stone", 0.018, skip=("-z",))
+
+
+def muqarnas(m: XMesh, x: float, y: float, z0: float, z1: float, r: float, half: float, tiers: int = 3, cells: int = 12) -> None:
+    """A Cairene capital: rings of small pointed niches, each ring leaning out over the one below and set half a
+    niche round from it, that carry a round shaft up to a square block of half width `half`."""
+    c = Vector((x, y, 0))
+
+    def rim(k: int, t: float) -> float:
+        e = k / tiers
+        square = min(half / max(abs(math.cos(t)), abs(math.sin(t))), half * 1.27)  # its corners a little rounded
+        return r * (1 - e) + (half * (1 - e * e) + square * e * e) * e
+
+    def at(t: float, rad: float, z: float) -> Vector:
+        return c + Vector((math.cos(t) * rad, math.sin(t) * rad, z))
+
+    steps = 5
+    for k in range(tiers):
+        lo, hi = z0 + (z1 - z0) * k / tiers, z0 + (z1 - z0) * (k + 1) / tiers
+        wide = 2 * math.pi / cells
+        for i in range(cells):
+            mid = wide * (i + 0.5 * (k % 2))
+            arch, spine = [], []
+            for j in range(steps + 1):  # half of the pointed arch, and the hollow behind it
+                f = j / steps
+                arch.append((1 - f ** 1.9, lo + (hi - lo) * 0.93 * math.sin(f * math.pi / 2) ** 0.85))
+                spine.append(lo + (hi - lo) * 0.93 * f)
+            for side in (-1, 1):
+                def edge(j, u=1.0):
+                    t = mid + side * wide / 2 * arch[j][0] * u
+                    return t, arch[j][1] * u + spine[j] * (1 - u)
+
+                def skin(j, u):  # u 1 on the arch's edge, 0 in the middle of the niche
+                    t, z = edge(j, u)
+                    full = rim(k + 1, t)
+                    f = j / steps
+                    return at(t, full - (full - rim(k, t) + 0.004) * (1 - u ** 2.4) * (1 - f ** 2.6), z)
+
+                for j in range(steps):
+                    for u0, u1 in ((0.0, 0.55), (0.55, 1.0)):
+                        q = [skin(j, u0), skin(j, u1), skin(j + 1, u1), skin(j + 1, u0)]
+                        m.face(q, "X_Shaft", facing=at(mid, 1.0, 0) - c - Z * 0.3)
+                    (t0, za), (t1, zb) = edge(j), edge(j + 1)
+                    tb = mid + side * wide / 2
+                    q = [at(t0, rim(k + 1, t0), za), at(tb, rim(k + 1, tb), za), at(tb, rim(k + 1, tb), zb), at(t1, rim(k + 1, t1), zb)]
+                    m.face(q, "X_Shaft", facing=at(mid, 1.0, 0) - c)
+                tb = mid + side * wide / 2
+                m.face([at(mid, rim(k + 1, mid), lo + (hi - lo) * 0.93), at(tb, rim(k + 1, tb), lo + (hi - lo) * 0.93), at(tb, rim(k + 1, tb), hi),
+                        at(mid, rim(k + 1, mid), hi)], "X_Shaft", facing=at(mid, 1.0, 0) - c)
+                # Under the foot of the ring, where it hangs out over the one below.
+                m.face([at(mid, rim(k, mid) - 0.004, lo), at(mid + side * wide / 4, rim(k, mid + side * wide / 4), lo), at(tb, rim(k, tb), lo),
+                        at(tb, rim(k + 1, tb), lo)], "X_Shaft", facing=-Z)
 
 
 def porch_ceiling() -> None:
@@ -666,8 +746,8 @@ def front_door() -> None:
         y = o.plane - 0.045
         m.block((x - 0.10, y - 0.10, X.Z_PORCH), (x + 0.10, y + 0.10, 0.30), "X_Stone", 0.012, skip=("-z",))
         lathe(m, [(0.085, 0.30), (0.092, 0.33), (0.08, 0.36), (0.066, 0.38), (0.062, 0.42), (0.062, 1.4), (0.058, 2.18), (0.07, 2.20), (0.07, 2.215),
-                  (0.058, 2.23), (0.075, 2.32), (0.10, 2.38)], (x, y, 0), "X_Marble", segs=12)
-        m.block((x - 0.115, y - 0.115, 2.38), (x + 0.115, y + 0.115, q.zs), "X_Marble", 0.01)
+                  (0.058, 2.23), (0.075, 2.32), (0.10, 2.38)], (x, y, 0), "X_Shaft", segs=12)
+        m.block((x - 0.115, y - 0.115, 2.38), (x + 0.115, y + 0.115, q.zs), "X_Shaft", 0.01)
         c = q.s + s * 1.52
         wall_block(t, w, c - 0.035, c + 0.035, 0.24, 3.66, 0.0, 0.045, "X_Trim", 0.01)
         # Carved spandrel between ring, frame and ceiling.
@@ -688,8 +768,43 @@ def front_door() -> None:
         door_leaf(name, side, q.a, 2.455, door_y)
 
 
+def star_panel(m: XMesh, f: K.Wall, s: float, z: float, h: float, wood: str) -> None:
+    """A square of half side h with the eight-pointed star of two crossed squares, laid in chamfered battens. The
+    upright square's sides run on to the frame and the turned one's corners stand on the middle of its sides, so
+    no batten ends in the open."""
+    k = h / math.sqrt(2)
+
+    def batten(p, q, wide: float, proud: float) -> None:
+        a, b = Vector(p), Vector(q)
+        d = (b - a).normalized()
+        a, b = a - d * 0.012, b + d * 0.012  # its ends go in under the frame
+        e = Vector((-d.y, d.x))
+        rows = [[f.at(s + u.x + e.x * w, z + u.y + e.y * w, o) for u in (a, b)] for w, o in
+                ((-wide / 2, 0.0), (-wide * 0.27, proud), (wide * 0.27, proud), (wide / 2, 0.0))]
+        for i, side in enumerate((-1, 0, 1)):
+            m.paint = WORN if side == 0 else BASE
+            m.face([*rows[i], *reversed(rows[i + 1])], wood, facing=f.n + (f.d * e.x + Z * e.y) * side * 0.6)
+        m.paint = BASE
+
+    for v in (-k, k):  # heights a hair apart, so that crossings do not flicker
+        batten((v, -h), (v, h), 0.030, 0.0140)
+        batten((-h, v), (h, v), 0.030, 0.0134)
+    for a, b in (((h, 0), (0, h)), ((0, h), (-h, 0)), ((-h, 0), (0, -h)), ((0, -h), (h, 0))):
+        batten(a, b, 0.030, 0.0126)
+    P.star_relief(m, f, s, z, h * 0.40, 0.001, 0.030, wood)
+    c, w = (h + k) / 2, (h - k) / 2 - 0.022  # a cut stud in each corner
+    for su in (-1, 1):
+        for sv in (-1, 1):
+            q = [f.at(s + su * c + du * w, z + sv * c + dv * w, 0.001) for du, dv in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            tip = f.at(s + su * c, z + sv * c, 0.015)
+            for i in range(4):
+                a, b = q[i], q[(i + 1) % 4]
+                m.face([a, b, tip], wood, facing=(a + b) / 2 - f.at(s + su * c, z + sv * c, 0.001) + f.n * w * 2)
+
+
 def door_leaf(name: str, side: int, a: float, high: float, y: float) -> None:
-    """Walnut, with an eight-pointed star let into raised straps, a brass kick plate; the right one has the ring."""
+    """Walnut: two squares with an eight-pointed star over a plain panel, a band of small stars, a brass kick plate;
+    the right leaf has the ring."""
     hinge = Vector((side * a, y, 0.0))
     m = XMesh(name, origin=hinge)
     MESHES[name] = m
@@ -701,39 +816,17 @@ def door_leaf(name: str, side: int, a: float, high: float, y: float) -> None:
     st = 0.115
     p0, p1 = lo + st, hi - st
     fr = 0.016
-    for s0, s1, z0, z1 in ((lo, p0, 0.006, high - 0.006), (p1, hi, 0.006, high - 0.006), (p0, p1, 0.006, 0.36), (p0, p1, 0.90, 1.05),
-                           (p0, p1, 1.98, 2.10), (p0, p1, 2.33, high - 0.006)):
+    c, h = (p0 + p1) / 2, (p1 - p0) / 2
+    r0, r1, r2 = 0.72, 0.80 + 2 * h, 0.87 + 4 * h  # over the plain panel, the first star and the second
+    for s0, s1, z0, z1 in ((lo, p0, 0.006, high - 0.006), (p1, hi, 0.006, high - 0.006), (p0, p1, 0.006, 0.30), (p0, p1, r0 - 0.08, r0),
+                           (p0, p1, r1 - 0.08, r1), (p0, p1, r2 - 0.07, r2), (p0, p1, high - 0.085, high - 0.006)):
         wall_block(m, f, s0, s1, z0, z1, 0.0, fr, wood, 0.006)
-    K.raised_panel(m, f, p0 + 0.02, p1 - 0.02, 0.38, 0.88, wood, base=0.002)
-    # The star panel: straps run from every point of an eight-pointed star to the third point on.
-    c, zc = (p0 + p1) / 2, 1.515
-    hx, hz = (p1 - p0) / 2, 0.465
-    r = hx * 0.98
-    P.star_relief(m, f, c, zc, r * 0.40, 0.001, 0.030, wood)
-    pts = [(r * math.cos(math.pi / 4 * i + math.pi / 8), r * math.sin(math.pi / 4 * i + math.pi / 8)) for i in range(8)]
-
-    def strap(p, q, width=0.020, proud=0.014):
-        d = Vector((q[0] - p[0], q[1] - p[1]))
-        d.normalize()
-        e = Vector((-d.y, d.x)) * width / 2
-        base = [(p[0] + e.x, p[1] + e.y), (q[0] + e.x, q[1] + e.y), (q[0] - e.x, q[1] - e.y), (p[0] - e.x, p[1] - e.y)]
-        top = [f.at(c + u * 1.0, zc + v, proud) for u, v in base]
-        low = [f.at(c + u * 1.0, zc + v, 0.0) for u, v in base]
-        m.face(top, wood, facing=f.n)
-        mid = sum(top, Vector()) / 4
-        for i in (0, 2):
-            q4 = [low[i], low[i + 1], top[i + 1], top[i]]
-            m.face(q4, wood, facing=sum(q4, Vector()) / 4 - mid + f.n * 0.004)
-
-    for i in range(8):
-        strap(pts[i], pts[(i + 3) % 8])
-        strap(pts[i], pts[(i + 1) % 8], 0.016, 0.011)
-    for su in (-1, 1):  # and on into the ends of the panel
-        for sv in (-1, 1):
-            strap((su * hx * 0.41, sv * r * 0.93), (0.0, sv * hz), 0.016, 0.011)
-            strap((su * hx, sv * r * 0.38), (su * hx * 0.35, sv * hz), 0.016, 0.011)
+    K.raised_panel(m, f, p0 + 0.02, p1 - 0.02, 0.32, r0 - 0.10, wood, base=0.002)
+    star_panel(m, f, c, r0 + h, h, wood)
+    star_panel(m, f, c, r1 + h, h, wood)
+    z = (r2 + high - 0.085) / 2
     for i in (-1, 0, 1):
-        P.star_relief(m, f, c + i * hx * 0.66, 2.215, 0.075, 0.001, 0.022, wood)
+        P.star_relief(m, f, c + i * h * 0.66, z, min(0.07, (high - 0.085 - r2) / 2 - 0.012), 0.001, 0.02, wood)
     wall_block(m, f, lo + 0.03, hi - 0.03, 0.03, 0.27, fr, fr + 0.004, "X_Brass", 0.002)
     for sx in (lo + 0.05, (lo + hi) / 2, hi - 0.05):
         for z in (0.05, 0.25):
@@ -834,13 +927,33 @@ def crown() -> None:
             m.face([a[i] + Z * z0, a[j] + Z * z0, b[j] + Z * z1, b[i] + Z * z1], mat, facing=facing, uvs=uvs)
             run += L
 
-    # 1. Eight turned posts round the room's own glass, open between them.
+    # 1. A square kerb round the room's own lantern, a pier at each corner to hide its corners, turned posts between.
     (z0, h), (z1, _) = parts["post ring"]
-    for p in ring(h):
-        lathe(body, [(0.11, z0), (0.11, z0 + 0.04), (0.075, z0 + 0.07), (0.055, z0 + 0.14), (0.08, z0 + 0.30), (0.07, z0 + 0.55), (0.05, z0 + 0.80),
-                     (0.08, z0 + 0.92), (0.10, z0 + 0.98), (0.12, z1)], (p.x, p.y, 0), "X_Trim", segs=8)
-    tier(body, h + 0.16, z0, h + 0.13, z0 + 0.045, "X_Trim")
-    tier(body, h + 0.13, z0 + 0.045, h - 0.16, z0 + 0.047, "X_Trim")
+    ox, oy, t = 1.98, 1.98 + dy, 0.22
+
+    def around(gx, gy=None):
+        gy = gx if gy is None else gy
+        return [(cx - ox - gx, cy - oy - gy), (cx + ox + gx, cy - oy - gy), (cx + ox + gx, cy + oy + gy), (cx - ox - gx, cy + oy + gy)]
+
+    body.moulding(around(0.0), [(0.05, z0 - 0.02), (0.05, z0 + 0.07), (0.03, z0 + 0.10), (0.0, z0 + 0.12), (0.0, z0 + 0.20), (0.03, z0 + 0.22),
+                                (0.03, z0 + 0.25), (0.0, z0 + 0.265), (-t, z0 + 0.265)], "X_Trim", closed=True)
+    top = z1 - 0.13
+    body.moulding(around(0.0), [(-t, top), (0.0, top), (0.02, top + 0.02), (0.02, top + 0.06), (0.05, top + 0.09), (0.05, z1), (-t, z1)], "X_Trim", closed=True)
+    foot = z0 + 0.265
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            # Only the sides that look out: from the hall the lantern is as it was.
+            inner = ("+x" if sx < 0 else "-x", "+y" if sy < 0 else "-y")
+            ax, ay = cx + sx * ox, cy + sy * oy
+            body.block((ax, ay, foot), (ax - sx * 0.40, ay - sy * 0.40, top), "X_Trim", 0.02, skip=(*inner, "-z", "+z"))
+            for face, plane, mid in (("S" if sy < 0 else "N", ay, ax - sx * 0.20), ("W" if sx < 0 else "E", ax, ay - sy * 0.20)):
+                w = wall_of(face, plane, mid - 1, mid + 1)
+                P.star_relief(body, w, 1.0, (foot + top) / 2, 0.13, 0.0, 0.03, "X_Trim")
+            for f in (0.36,):
+                for px, py in ((ax - sx * (0.40 + (ox * 2 - 0.8) * f), ay - sy * 0.09), (ax - sx * 0.09, ay - sy * (0.40 + (oy * 2 - 0.8) * f))):
+                    tall = top - foot
+                    lathe(body, [(0.085, foot), (0.085, foot + 0.03), (0.055, foot + 0.05), (0.045, foot + 0.09), (0.066, foot + 0.24), (0.058, foot + 0.42),
+                                 (0.042, top - 0.12), (0.062, top - 0.09), (0.062, top - 0.06), (0.085, top - 0.03), (0.085, top)], (px, py, 0), "X_Trim", segs=10)
     # 2. The plaster band, its underside, and a copper skirt that throws the rain clear of the posts.
     (z0, h), (z1, _) = parts["band"]
     tier(body, 1.68, z0, h, z0, "X_Trim")
@@ -942,7 +1055,7 @@ def great_window() -> None:
         c = w.at(q.s + s * 1.95, 0, -0.018)
         r = 0.098
         lathe(m, [(0.13, 2.95), (0.135, 3.0), (0.12, 3.06), (0.135, 3.10), (0.13, 3.16), (r + 0.01, 3.20), (r, 3.26), (r, 4.6), (r * 0.94, 6.2), (r * 0.9, 6.26),
-                  (r * 1.12, 6.28), (r * 1.12, 6.31), (r * 0.9, 6.33), (r * 1.05, 6.42), (r * 1.3, 6.54)], (c.x, c.y, 0), "X_Marble", segs=12)
+                  (r * 1.12, 6.28), (r * 1.12, 6.31), (r * 0.9, 6.33), (r * 1.05, 6.42), (r * 1.3, 6.54)], (c.x, c.y, 0), "X_Shaft", segs=12)
         wall_block(m, w, q.s + s * 1.95 - 0.15, q.s + s * 1.95 + 0.15, 6.54, q.zs, -0.05, 0.12, "X_Trim", 0.012)
         wall_block(m, w, q.s + s * 1.95 - 0.16, q.s + s * 1.95 + 0.16, 2.83, 2.95, -0.05, 0.12, "X_Trim", 0.012)
         P.bracket(m, w, q.s + s * 1.95, 0.11, [(0.012, 2.52), (0.04, 2.54), (0.05, 2.62), (0.10, 2.74), (0.115, 2.83)], "X_Trim")
@@ -1015,31 +1128,45 @@ def salsabil() -> None:
     w = wall_of("N", b.y0, -2.0, 2.0)
     deep = 0.14
     o = K.Opening(2.0, b.x1, b.z0 - 0.05, b.z1 + 0.05, 0.0, "flat")
-    P.reveal(m, w, o, deep, "X_Marble")
-    P.surround(m, w, o, [(0.0, 0.0), (0.0, 0.03), (0.05, 0.05), (0.09, 0.05), (0.10, 0.03), (0.17, 0.03), (0.19, 0.06), (0.24, 0.06), (0.25, 0.0)], "X_Marble")
+    P.reveal(m, w, o, deep, "X_Shaft")
+    P.surround(m, w, o, [(0.0, 0.0), (0.0, 0.03), (0.05, 0.05), (0.09, 0.05), (0.10, 0.03), (0.17, 0.03), (0.19, 0.06), (0.24, 0.06), (0.25, 0.0)], "X_Shaft")
     # A shell-headed lip the water comes from.
-    wall_block(m, w, 2.0 - 0.9, 2.0 + 0.9, b.z1 - 0.10, b.z1 + 0.02, -deep, 0.02, "X_Marble", 0.02)
-    # The slab: chevrons, cut deeper towards the middle of each wave. It leans back five degrees.
-    nx, nz = 24, 44
+    wall_block(m, w, 2.0 - 0.9, 2.0 + 0.9, b.z1 - 0.10, b.z1 + 0.02, -deep, 0.02, "X_Shaft", 0.02)
+    # The slab: eleven rows of chevrons with a sharp lip, the long side of each facing up to the water that trips
+    # over it. It leans back five degrees. exterior_slab_water.gdshader finds the lips again from the UVs.
     a = b.x1 - 0.06
     z0, z1 = b.z0 - 0.02, b.z1 - 0.10
+    H = z1 - z0
     lean = math.tan(math.radians(5.0))
+    rows, waves, lip, relief = 11, 1.1, 0.32, 0.030
 
-    def at(i, j):
-        u, v = i / nx * 2 - 1, j / nz
-        zig = abs((u * 2.0 + 10.0) % 1.0 - 0.5) * 2.0
-        phase = (v * 11.0 + zig * 1.1) % 1.0
-        ripple = 0.022 * (1.0 - abs(phase * 2.0 - 1.0)) ** 0.8
-        return w.at(2.0 + u * a, z0 + (z1 - z0) * v, 0.085 - (z1 - z0) * v * lean + ripple)
+    def put(u, z, o):
+        v = (z - z0) / H
+        return w.at(2.0 + u * a, z, 0.08 - (z - z0) * lean + o), (u + 1.0, v * 2.2)
 
-    for j in range(nz):
-        for i in range(nx):
-            m.face([at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], "X_SlabWater", facing=w.n, uvs=[
-                (i / nx * 2, j / nz * 2.2), ((i + 1) / nx * 2, j / nz * 2.2), ((i + 1) / nx * 2, (j + 1) / nz * 2.2), (i / nx * 2, (j + 1) / nz * 2.2)])
-    for s in (-1, 1):
-        j = [(0 if s < 0 else nx, k) for k in range(nz + 1)]
-        for p, q in zip(j, j[1:]):
-            m.face([at(*p), at(*q), at(*q) - w.n * 0.3, at(*p) - w.n * 0.3], "X_Marble", facing=w.d * s)
+    def clip(q, limit, sign):
+        out = []
+        for p, r in zip(q, [*q[1:], q[0]]):
+            dp, dr = sign * (p[1] - limit), sign * (r[1] - limit)
+            if dp >= 0:
+                out.append(p)
+            if dp * dr < 0:
+                out.append(tuple(i + (j - i) * dp / (dp - dr) for i, j in zip(p, r)))
+        return out
+
+    for i in range(8):
+        u0, u1 = i / 4 - 1, (i + 1) / 4 - 1
+        g0, g1 = (0.0, waves) if i % 2 else (waves, 0.0)
+        for k in range(rows + 2):
+            for (f0, o0), (f1, o1) in (((0.0, 0.0), (lip, relief)), ((lip, relief), (1.0, 0.0))):
+                q = [(u, z0 + H * (k + f - g) / rows, o) for u, g, f, o in ((u0, g0, f0, o0), (u1, g1, f0, o0), (u1, g1, f1, o1), (u0, g0, f1, o1))]
+                q = clip(clip(q, z0, 1), z1, -1)
+                if len(q) > 2:
+                    pts = [put(*p) for p in q]
+                    m.face([p for p, _ in pts], "X_SlabWater", facing=w.n, uvs=[uv for _, uv in pts])
+    for s in (-1, 1):  # its sides
+        m.face([w.at(2.0 + s * a, z0, 0.11), w.at(2.0 + s * a, z1, 0.11 - H * lean), w.at(2.0 + s * a, z1, -0.3), w.at(2.0 + s * a, z0, -0.3)], "X_Shaft",
+               facing=w.d * s)
     # The basin: black stone, its outer corners cut, a rolled rim.
     k = 0.45
     line = [(c.x1, c.y0), (c.x1, c.y1 - k), (c.x1 - k, c.y1), (c.x0 + k, c.y1), (c.x0, c.y1 - k), (c.x0, c.y0)]
@@ -1065,6 +1192,7 @@ def small_things() -> None:
         P.bracket(m, w, P.s_of(w, "N", x), 0.10, [(0.03, 4.52), (0.10, 4.54), (0.14, 4.62), (0.11, 4.72), (0.20, 4.82), (0.36, 4.88), (0.42, 4.97), (0.40, 5.04),
                                                   (0.55, 5.12), (0.58, 5.215)], "X_Trim")
     door_steps("Steps_GardenRoom", X.GARDEN_STEPS, "W", 13.0)
+    garden_door_lantern()
     door_steps("Steps_Yard", X.YARD_STEPS, "S", 20.5)
     pipes()
     pigeon_loft()
@@ -1277,7 +1405,7 @@ def main() -> None:
     ground.from_pydata([(-60, -60, X.Z_COURT), (60, -60, X.Z_COURT), (60, 60, X.Z_COURT), (-60, 60, X.Z_COURT)], [], [(0, 1, 2, 3)])
     g = bpy.data.objects.new("ground", ground)
     E.bake_form(meshes, skip=("X_WindowLit", "X_WindowDim", "X_WindowDark", "X_WindowKitchen", "X_WindowRibbed", "X_GlassColour", "X_GlassCrown",
-                              "X_LatticeLit", "X_LatticeDark", "X_Water", "X_Bulb"), extra=[g])
+                              "X_LatticeLit", "X_LatticeDark", "X_Water", "X_Bulb", "X_Void"), extra=[g])
     bpy.data.objects.remove(g, do_unlink=True)
     total = 0
     for o in sorted(meshes, key=E.triangles, reverse=True):

@@ -93,7 +93,8 @@ void fragment() {
 	vec3 n = normalize(world_n);
 	vec3 w = pow(abs(n), vec3(6.0));
 	w /= w.x + w.y + w.z;
-	float ao = COLOR.r;
+	// Never quite black: the corner of a wall still sees the wet ground and the lit cloud.
+	float ao = mix(0.38, 1.0, COLOR.r);
 	float ledge = 1.0 - COLOR.g;
 	float rained = COLOR.b;
 	float worn = 1.0 - clamp(abs(COLOR.a - 0.5) * 4.0, 0.0, 1.0);
