@@ -904,7 +904,7 @@ public partial class InvestigationScene : Node3D
 
         Coach = new OfflineCoach { Name = "OfflineCoach" };
         AddChild(Coach);
-        Coach.Attach(Session, () => _npcs.Keys.Sum(id => Session.MenuFor(id).Count), () => PanelOpen || _pause is not null, () => _puzzle.IsOpen);
+        Coach.Attach(Session, () => _npcs.Keys.Sum(id => Session.MenuFor(id).Count), () => PanelOpen || _pause is not null, () => _puzzle.IsOpen, () => Player.InReach is CaseNpc);
     }
 
     /// <summary>
