@@ -42,9 +42,11 @@ transform = Transform3D(1.0000, 0.0000, -0.0000, -0.0000, 1.0000, -0.0000, 0.000
 
 [node name="NpcSpot_gamal" type="Marker3D" parent="Markers/NpcSpots"]
 transform = Transform3D(-0.9701, 0.0000, -0.2425, 0.0000, 1.0000, -0.0000, 0.2425, -0.0000, -0.9701, -1.7500, 0.0000, -7.2000)
+metadata/talk_fill = 1.0
 
 [node name="NpcSpot_samir" type="Marker3D" parent="Markers/NpcSpots"]
 transform = Transform3D(-1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, -1.0000, 0.0000, 0.0000, -10.3000)
+metadata/talk_fill = 0.25
 
 [node name="NpcSpot_nawal" type="Marker3D" parent="Markers/NpcSpots"]
 transform = Transform3D(-0.8211, 0.0000, -0.5708, 0.0000, 1.0000, 0.0000, 0.5708, 0.0000, -0.8211, -13.4260, 0.4800, -1.8930)

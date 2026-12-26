@@ -73,6 +73,7 @@ public partial class InvestigationScene : Node3D
     private string? _presenting;
     private int _presentToken;
     private ConversationPanel _talk = null!;
+    private readonly TalkLight _talkLight = new();
     private EvidenceBoard _board = null!;
     private AccusationPanel _accuse = null!;
     private InspectionView _inspect = null!;
@@ -658,6 +659,7 @@ public partial class InvestigationScene : Node3D
     {
         var parent = new Node3D { Name = "People" };
         AddChild(parent);
+        parent.AddChild(_talkLight);
         var locale = SettingsService.Instance.CurrentLocale.Code;
         foreach (var id in template.Agents.Concat(template.StaticNpcs.Select(n => n.NpcId)))
         {
@@ -670,6 +672,7 @@ public partial class InvestigationScene : Node3D
             var name = cases.Tutorial is { } tutorial ? tutorial.DisplayName(id, locale) : InvestigationCast.NameKey(id);
             var seated = spot.HasMeta("seated") && spot.GetMeta("seated").AsBool();
             var npc = new CaseNpc(id, name, seated, template.Agents.Contains(id));
+            npc.TalkFill = spot.GetMeta("talk_fill", 0f).AsSingle();
             parent.AddChild(npc);
             npc.GlobalPosition = spot.GlobalPosition;
             npc.Rotation = new Vector3(0, Heading(spot), 0);
@@ -702,6 +705,7 @@ public partial class InvestigationScene : Node3D
         _puzzle.Closed += () => CloseUp.Release(() => SetPanelOpen(false));
         _inspect.Closed += () => CloseUp.Release(() => SetPanelOpen(false));
         _talk.Closed += () => SetPanelOpen(false);
+        _talk.Closed += _talkLight.Leave;
         _board.Closed += () => SetPanelOpen(false);
         _board.AccuseRequested += OpenAccusation;
         _accuse.Closed += withdrawn =>
@@ -953,7 +957,10 @@ public partial class InvestigationScene : Node3D
         if (_talk.OpenNpc is null)
         {
             SetPanelOpen(false);
+            return;
         }
+
+        _talkLight.Shine(_npcs[npcId], Player.Camera);
     }
 
     private void Examine(string slotId)
