@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://levels/villa/exterior/villa_house.tscn" id="10_house"]
 [ext_resource type="PackedScene" path="res://levels/villa/exterior/villa_grounds.tscn" id="11_grounds"]
 [ext_resource type="Texture2D" path="res://art/exterior/textures/house_window_projector.png" id="12_panes"]
+[ext_resource type="Material" path="res://art/exterior/materials/X_StuccoService.tres" id="13_render"]
 
 [sub_resource type="ShaderMaterial" id="mat_grass"]
 render_priority = 0
@@ -47,6 +48,7 @@ shader_parameter/kind = 1
 shader_parameter/color = Color(0.3, 0.3, 0.31, 1)
 shader_parameter/puddles = 0.6
 shader_parameter/paving_size = 0.6
+shader_parameter/lamp_sheen = 0.5
 shader_parameter/haze = 0.01
 
 [sub_resource type="ShaderMaterial" id="mat_pavement"]
@@ -157,14 +159,15 @@ size = Vector3(138.45, 0.67, 0.4)
 
 [node name="VillaOutside" type="Node3D"]
 script = ExtResource("1_VillaExterior")
-HouseMin = PackedVector3Array(-17.9, -1, -16.4, -7, -1, -18.5, 7, -1, -10.2, 7, -1, -14.3, -3.4, -1, 0.5, -6.9, -1, 0.5, -2.9, -1, 5.6, 6.9, -1, -12.1, 7, -1, -17, 18.7, -1, -8.4)
-HouseMax = PackedVector3Array(7, 10.5, 0.5, 7, 10.5, -16.4, 19, 10.5, -0.1, 16.9, 5.6, -10.2, 3.4, 9.2, 5.6, 6.9, 5, 5.4, 2.9, 4.7, 8.2, 22.4, 3.7, 2.8, 26.4, 4.1, -12.1, 22.4, 9.2, -3.1)
+HouseMin = PackedVector3Array(-17.9, -1, -16.4, -7, -1, -18.5, 7, -1, -10.2, 7, -1, -14.3, -3.4, -1, 0.5, -6.9, -1, 0.5, -2.9, -1, 5.6, 6.9, -1, -12.1, 7, -1, -17, 18.7, -1, -8.4, 10.9, -3, -40.1)
+HouseMax = PackedVector3Array(7, 10.5, 0.5, 7, 10.5, -16.4, 19, 10.5, -0.1, 16.9, 5.6, -10.2, 3.4, 9.2, 5.6, 6.9, 5, 5.4, 2.9, 4.7, 8.2, 22.4, 3.7, 2.8, 26.4, 4.1, -12.1, 22.4, 9.2, -3.1, 14.1, 1.2, -36.9)
 ShadesRooms = false
 ClearAirMin = PackedVector3Array(-120, -12, -160, -120, -12, 5.8, -120, -12, -18.6, 26.4, -12, -18.6, -17.95, 12.6, -18.6, -17.95, -12, -18.6, 6.95, -12, -18.6, -17.95, -12, -0.05, 6.95, 4, -0.05, -6.95, 9.3, -18.6, 6.95, -12, 2.9, 22.45, -12, -12)
 ClearAirMax = PackedVector3Array(120, 60, -18.6, 120, 60, 120, -17.95, 60, 5.8, 120, 60, 5.8, 26.4, 60, 5.8, -6.95, 12.6, -16.45, 26.4, 12.6, -17.05, -6.95, 12.6, 5.8, 26.4, 12.6, 5.8, 6.95, 12.6, -16.4, 26.4, 4, 5.8, 26.4, 12.6, 2.9)
 SkyLightEnergy = 0.26
 SkyExposure = 1.45
 LightningOnExterior = 2.4
+LitFromOutside = PackedStringArray("DoorLeaf_terrace", "DoorLeaf_office_balcony", "Hall_WindowFrames", "Library_WindowFrames", "Office_WindowFrames", "Upper_WindowFrames")
 
 [node name="House" parent="." instance=ExtResource("10_house")]
 
@@ -326,6 +329,7 @@ script = ExtResource("6_ExteriorRailing")
 Style = 1
 Points = PackedVector3Array(-60, 0, 18.45, -27.5, 0, 18.45)
 Height = 2.2
+Masonry = ExtResource("13_render")
 
 [node name="NeighbourRailings_east" type="Node3D" parent="Railings"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
@@ -333,6 +337,7 @@ script = ExtResource("6_ExteriorRailing")
 Style = 1
 Points = PackedVector3Array(31.4, 0, 18.45, 60, 0, 18.45)
 Height = 2.2
+Masonry = ExtResource("13_render")
 
 [node name="RiverParapetRailing" type="Node3D" parent="Railings"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.62, 0)
@@ -694,7 +699,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, -2.62, -54.9)
 script = ExtResource("5_ExteriorLamp")
 Kind = 0
 Height = 4.6
-Energy = 2.8
+Energy = 0
 Reach = 13
 Glow = 1
 Halo = 1.6
@@ -705,7 +710,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, -2.62, -54.9)
 script = ExtResource("5_ExteriorLamp")
 Kind = 0
 Height = 4.6
-Energy = 2.8
+Energy = 0
 Reach = 13
 Glow = 1
 Halo = 1.6
@@ -722,6 +727,7 @@ Glow = 1
 Halo = 1.6
 LightColor = Color(1, 0.7, 0.4, 1)
 Falloff = 0.7
+LightsBelow = true
 
 [node name="Quay_4" type="Node3D" parent="Lamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, -2.62, -54.9)
@@ -734,13 +740,14 @@ Glow = 1
 Halo = 1.6
 LightColor = Color(1, 0.7, 0.4, 1)
 Falloff = 0.7
+LightsBelow = true
 
 [node name="Quay_5" type="Node3D" parent="Lamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, -2.62, -54.9)
 script = ExtResource("5_ExteriorLamp")
 Kind = 0
 Height = 4.6
-Energy = 2.8
+Energy = 0
 Reach = 13
 Glow = 1
 Halo = 1.6
@@ -751,7 +758,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, -2.62, -54.9)
 script = ExtResource("5_ExteriorLamp")
 Kind = 0
 Height = 4.6
-Energy = 2.8
+Energy = 0
 Reach = 13
 Glow = 1
 Halo = 1.6
@@ -786,7 +793,7 @@ transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -33.85, 
 script = ExtResource("5_ExteriorLamp")
 Kind = 2
 Height = 2.6
-Energy = 1.6
+Energy = 0
 Reach = 9
 Glow = 0.8
 Halo = 1
@@ -819,7 +826,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -21.6)
 script = ExtResource("5_ExteriorLamp")
 Kind = 3
 Height = 5.2
-Energy = 0.8
+Energy = 0
 Reach = 10
 Glow = 0.35
 Halo = 0
@@ -991,6 +998,20 @@ SpotAngle = 26
 SpotTarget = Vector3(0, -0.1, -5.6)
 Projector = ExtResource("12_panes")
 Falloff = 0.7
+
+[node name="Gate_road" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 18.4)
+script = ExtResource("5_ExteriorLamp")
+Kind = 3
+Height = 3.4
+Energy = 26
+Reach = 15
+Glow = 0.0
+Halo = 0
+LightColor = Color(1, 0.68, 0.38, 1)
+SpotAngle = 48
+SpotTarget = Vector3(0, -0.9, 5.4)
+Falloff = 0.8
 
 [node name="RainEmitters" type="Node3D" parent="."]
 
