@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/shaders/villa_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/grime_noise.png" id="2_grime"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/copper_rough.jpg" id="3_rough"]
+
+[resource]
+resource_name = "M_IronWorn"
+shader = ExtResource("1_shader")
+shader_parameter/tint = Color(0.075, 0.070, 0.066, 1)
+shader_parameter/rough_tex = ExtResource("3_rough")
+shader_parameter/roughness = 1.350
+shader_parameter/metallic = 0.850
+shader_parameter/uv_scale = Vector2(1.000, 1.000)
+shader_parameter/grime_tex = ExtResource("2_grime")
+shader_parameter/blotch = 0.300
+shader_parameter/rough_variation = 0.300
+shader_parameter/skirting_dirt = 0.000
+shader_parameter/water_runs = 0.000
+shader_parameter/sheen = 0.000

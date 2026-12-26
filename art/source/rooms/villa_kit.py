@@ -71,6 +71,13 @@ TILE: dict[str, tuple[float, float]] = {
     "M_Upholstery": (0.5, 0.5), "M_Linen": (0.8, 0.8), "M_Mashrabiya": (0.8, 0.8), "M_PaintGreen": (1.0, 1.0),
     "M_Brass": (0.35, 0.35), "M_Terrazzo": (0.6, 0.6), "M_PlasterWorn": (2.0, 2.0),
 }
+TILE.update({  # the service wing
+    "M_TileWhite": (1.2, 1.2), "M_StoneFlag": (2.0, 2.0), "M_StoneTread": (1.0, 1.0), "M_Limewash": (2.6, 2.6), "M_MarbleSlab": (1.6, 1.6),
+    "M_Brick": (1.0, 0.6), "M_Copper": (0.5, 0.5), "M_Tinned": (0.5, 0.5), "M_IronWorn": (0.5, 0.5),
+    "M_Clay": (0.6, 0.6), "M_ClayDamp": (0.6, 0.6), "M_WoodScrubbed": (1.2, 1.2), "M_Sacking": (0.3, 0.3),
+    "M_Embers": (0.16, 0.16), "M_Gauze": (0.08, 0.08), "M_GrainRed": (0.14, 0.14), "M_GrainOrange": (0.12, 0.12),
+    "M_GrainBrown": (0.18, 0.18), "M_GrainPale": (0.12, 0.12),
+})
 PREVIEW = {  # viewport colours only; Godot uses the shared .tres materials
     "M_Mosaic": (0.85, 0.8, 0.7), "M_Damask": (0.8, 0.7, 0.5), "M_Plaster": (0.85, 0.8, 0.7),
     "M_Gilt": (0.6, 0.45, 0.2), "M_Wood": (0.2, 0.12, 0.07), "M_WoodWarm": (0.35, 0.18, 0.08),

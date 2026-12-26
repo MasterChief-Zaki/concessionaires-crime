@@ -111,6 +111,61 @@ SURFACE: dict[str, dict] = {
     "M_Linen": dict(tint=(0.92, 0.9, 0.86), blotch=0.15, rvar=0.05),
 }
 
+# The service wing (textures from make_service_textures.py): plain, hard, washed down and used every day.
+SPEC.update({
+    "M_TileWhite": dict(albedo="tile_white_diff.jpg", normal="tile_white_nor.png", rough_tex="tile_white_rough.jpg",
+                        rough=1.0),
+    "M_StoneFlag": dict(albedo="stone_flag_diff.jpg", normal="stone_flag_nor.jpg", rough_tex="stone_flag_rough.jpg",
+                        rough=1.0),
+    "M_StoneTread": dict(albedo="stone_tread_diff.jpg", normal="stone_tread_nor.png", rough=0.62),
+    "M_Limewash": dict(albedo="limewash_diff.jpg", normal="limewash_nor.png", nstrength=0.6, rough=0.92),
+    "M_MarbleSlab": dict(albedo="marble_slab_diff.jpg", rough_tex="marble_slab_rough.jpg", rough=1.0),
+    "M_Brick": dict(albedo="brick_diff.jpg", normal="brick_nor.png", rough=0.92),
+    "M_Copper": dict(albedo="copper_diff.jpg", rough_tex="copper_rough.jpg", rough=1.0, metal=1.0),
+    "M_Tinned": dict(albedo="tinned_diff.jpg", rough_tex="copper_rough.jpg", rough=1.1, metal=1.0),
+    "M_IronWorn": dict(color=(0.075, 0.07, 0.066), rough_tex="copper_rough.jpg", rough=1.35, metal=0.85),
+    "M_Clay": dict(albedo="clay_diff.jpg", normal="clay_nor.png", rough=0.95),
+    "M_ClayDamp": dict(albedo="clay_diff.jpg", color=(0.56, 0.52, 0.48), normal="clay_nor.png", rough=0.55),
+    "M_Enamel": dict(color=(0.76, 0.75, 0.70), rough=0.22),
+    "M_EnamelRim": dict(color=(0.025, 0.03, 0.07), rough=0.3),
+    "M_EnamelGreen": dict(color=(0.075, 0.2, 0.145), rough=0.24),
+    "M_China": dict(color=(0.74, 0.72, 0.67), rough=0.14),
+    "M_WoodScrubbed": dict(albedo="wood_scrubbed_diff.jpg", normal="wood_nor.jpg", rough=0.8),
+    "M_Sacking": dict(albedo="sacking_diff.jpg", normal="sacking_nor.jpg", rough=0.95),
+    "M_Rope": dict(albedo="rope_diff.jpg", normal="rope_nor.png", rough=0.95),
+    "M_Gauze": dict(albedo="gauze_diff.png", alpha=1.0, metal=0.4, rough=0.6, clear=True, cull_off=True),
+    "M_Embers": dict(albedo="embers_diff.jpg", rough=0.95, emission=(1.0, 0.72, 0.5), emission_tex="embers_glow.jpg",
+                     eenergy=2.6),
+    "M_Flame": dict(color=(0.02, 0.03, 0.08), alpha=0.35, rough=1.0, emission=(0.12, 0.3, 1.0), eenergy=2.0,
+                    clear=True),
+    "M_Water": dict(color=(0.16, 0.18, 0.17), alpha=0.42, rough=0.03, clear=True),
+    "M_Ice": dict(color=(0.86, 0.93, 0.95), alpha=0.72, rough=0.1, clear=True),
+    "M_GrainRed": dict(albedo="grains_diff.jpg", color=(0.42, 0.05, 0.06), normal="grains_nor.png", rough=0.85),
+    "M_GrainOrange": dict(albedo="grains_diff.jpg", color=(0.86, 0.4, 0.14), normal="grains_nor.png", rough=0.85),
+    "M_GrainBrown": dict(albedo="grains_diff.jpg", color=(0.36, 0.2, 0.1), normal="grains_nor.png", rough=0.8),
+    "M_GrainPale": dict(albedo="grains_diff.jpg", color=(0.92, 0.88, 0.76), normal="grains_nor.png", rough=0.85),
+    "M_Onion": dict(color=(0.58, 0.27, 0.1), rough=0.45),
+    "M_Greens": dict(color=(0.13, 0.22, 0.06), rough=0.75),
+    "M_Bread": dict(color=(0.62, 0.42, 0.2), rough=0.9),
+    "M_Cork": dict(color=(0.52, 0.36, 0.21), rough=0.95),
+    "M_PaperTag": dict(color=(0.8, 0.73, 0.58), rough=0.9),
+})
+SURFACE.update({
+    "M_TileWhite": dict(tint=(0.96, 0.95, 0.92), nstrength=0.8, blotch=0.12, runs=0.18, dirt=0.3, rvar=0.12, spec=0.5),
+    "M_StoneFlag": dict(tint=(0.95, 0.93, 0.88), rough=0.86, nstrength=0.8, blotch=0.35, rvar=0.35, polish=0.5),
+    "M_StoneTread": dict(tint=(1.0, 0.97, 0.9), rough=0.62, nstrength=0.6, blotch=0.35, rvar=0.35),
+    "M_Limewash": dict(tint=(1.0, 0.98, 0.93), nstrength=0.6, blotch=0.35, runs=0.4, dirt=0.45),
+    "M_MarbleSlab": dict(tint=(0.92, 0.91, 0.88), blotch=0.15, rvar=0.2),
+    "M_Brick": dict(blotch=0.35, dirt=0.3),
+    "M_Copper": dict(blotch=0.25, rvar=0.2),
+    "M_Tinned": dict(blotch=0.2, rvar=0.2),
+    "M_IronWorn": dict(blotch=0.3, rvar=0.3),
+    "M_Clay": dict(blotch=0.3, rvar=0.1),
+    "M_ClayDamp": dict(blotch=0.3, rvar=0.2),
+    "M_WoodScrubbed": dict(uv=(1.4, 1.4), rough=0.8, nstrength=0.8, blotch=0.35, rvar=0.2),
+    "M_Sacking": dict(blotch=0.35, rvar=0.05),
+})
+
 
 def surface(name: str, p: dict) -> str:
     q = {**p, **SURFACE[name]}
@@ -198,6 +253,9 @@ def tres(name: str, p: dict) -> str:
             props.append("emission_enabled = true")
             props.append(f"emission = Color({e[0]:.3f}, {e[1]:.3f}, {e[2]:.3f}, 1)")
             props.append(f"emission_energy_multiplier = {p.get('eenergy', 1.0):.3f}")
+            if "emission_tex" in p:
+                props.append("emission_operator = 1")
+                props.append(f'emission_texture = ExtResource("{tex("emission", p["emission_tex"])}")')
     props.append("texture_filter = 5" if "albedo" in p else "texture_filter = 3")
     head = f'[gd_resource type="StandardMaterial3D" load_steps={len(ext) + 1} format=3]\n\n'
     return head + ("\n".join(ext) + "\n\n" if ext else "") + "[resource]\n" + "\n".join(props) + "\n"
