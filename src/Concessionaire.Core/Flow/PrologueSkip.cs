@@ -14,6 +14,9 @@ public enum SkipMoment
     /// <summary>The scene is being put on the screen: frames are long and the line cannot move.</summary>
     Frozen,
 
+    /// <summary>The film the prologue opens with is running.</summary>
+    Film,
+
     /// <summary>The prologue is being played.</summary>
     Playing,
 
@@ -31,9 +34,15 @@ public enum SkipLight
 
 /// <summary>
 /// Skipping the prologue without stopping it: a key held for <see cref="HoldSeconds"/>, and a line at the edge of the
-/// screen that names it. The line shows while the prologue loads and in its first <see cref="ShowSeconds"/>, then goes
-/// by itself; a short press later on answers with a dab of paint and brings it back for <see cref="ReturnSeconds"/>.
-/// The hold works whether the line shows or not, until the last moment of the prologue.
+/// screen that names it. The line shows while the prologue loads, through its film and in the first
+/// <see cref="ShowSeconds"/> of play, then goes by itself; a short press later on answers with a dab of paint and brings
+/// it back for <see cref="ReturnSeconds"/>. The hold works whether the line shows or not, until the last moment of the
+/// prologue.
+/// <para>
+/// Over the film the same key also leaves the film alone, by a tap: a press made and let go there within
+/// <see cref="TapSeconds"/> (<see cref="Tapped"/>). One held longer was meant for the prologue, and let go it changes
+/// nothing.
+/// </para>
 /// <para>
 /// Only a press that began while the skip was there counts, so the key that chose New case does nothing. Letting go
 /// takes the paint off. No frame counts for more than <see cref="LongestFrame"/>, so one that stands still cannot
@@ -47,6 +56,9 @@ public sealed class PrologueSkip
     public const double ReturnSeconds = 3.0;
     public const double LongestFrame = 0.15;
 
+    /// <summary>Let go before this, a press was a tap; after it, a hold that was given up.</summary>
+    public const double TapSeconds = 0.5;
+
     /// <summary>The paint a press lays at once, so that a tap is seen to have been felt.</summary>
     public const double Dab = 0.1;
 
@@ -55,6 +67,7 @@ public sealed class PrologueSkip
     private double _returned;
     private bool _pressed;
     private bool _ready;
+    private bool _overFilm;
 
     /// <summary>How the line is shown now.</summary>
     public SkipLight Light { get; private set; }
@@ -68,6 +81,9 @@ public sealed class PrologueSkip
     /// <summary>The hold is long enough to be meant, and no longer a tap: the paint may be heard.</summary>
     public bool Meant => _pressed && _held >= Dab * HoldSeconds;
 
+    /// <summary>In this frame a tap over the film ended: the film is to go, and nothing else.</summary>
+    public bool Tapped { get; private set; }
+
     /// <summary>The hold was completed. Nothing more happens until <see cref="Reset"/>.</summary>
     public bool Done { get; private set; }
 
@@ -78,19 +94,24 @@ public sealed class PrologueSkip
         _pressed = _ready = false;
         Paint = 0;
         Light = SkipLight.Hidden;
+        Tapped = false;
         Done = false;
     }
+
+    /// <summary>The window is left: a key that was down is no press any more, and counts again once it was let go.</summary>
+    public void Forget() => _pressed = _ready = false;
 
     /// <summary>One frame. True once: in the frame that completes the hold.</summary>
     public bool Tick(double seconds, SkipMoment moment, bool keyDown)
     {
+        Tapped = false;
         if (Done)
         {
             return false;
         }
 
         var step = moment == SkipMoment.Frozen ? 0 : Math.Clamp(seconds, 0, LongestFrame);
-        var listening = moment is SkipMoment.Loading or SkipMoment.Frozen or SkipMoment.Playing;
+        var listening = moment is SkipMoment.Loading or SkipMoment.Frozen or SkipMoment.Film or SkipMoment.Playing;
         if (moment == SkipMoment.Playing)
         {
             _played += step;
@@ -106,6 +127,7 @@ public sealed class PrologueSkip
         {
             if (_pressed)
             {
+                Tapped = _overFilm && moment == SkipMoment.Film && _held < TapSeconds;
                 _returned = ReturnSeconds;
             }
 
@@ -119,6 +141,7 @@ public sealed class PrologueSkip
         else if (_ready)
         {
             _pressed = true;
+            _overFilm = moment == SkipMoment.Film;
             _held = 0;
         }
 
@@ -147,6 +170,7 @@ public sealed class PrologueSkip
         var due = _pressed || _played < ShowSeconds || _returned > 0;
         return moment switch
         {
+            SkipMoment.Film => SkipLight.Lit,
             SkipMoment.Loading or SkipMoment.Playing when due => SkipLight.Lit,
             SkipMoment.Frozen when due => SkipLight.Dimmed,
             _ => SkipLight.Hidden,

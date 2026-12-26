@@ -69,6 +69,9 @@ public partial class SceneMusic : Node
     private double _raiseSeconds = CueSeconds;
     private double _startAt;
     private float _below;
+    private float _liftDb;
+    private double _liftSeconds;
+    private double _lifted;
 
     /// <summary>The music playing, or on its way in.</summary>
     public MusicCue Cue => _cue;
@@ -86,11 +89,18 @@ public partial class SceneMusic : Node
         }
     }
 
-    /// <summary>Lets the reception's music in over <paramref name="seconds"/>, at the oud's groove rather than the slow opening.</summary>
-    public void RaiseParty(double seconds)
+    /// <summary>
+    /// Lets the reception's music in over <paramref name="seconds"/>, at the oud's groove rather than the slow opening.
+    /// With <paramref name="liftDb"/> it comes in that much louder than it plays under the talk, and settles to its place
+    /// over the <paramref name="liftSeconds"/> after that.
+    /// </summary>
+    public void RaiseParty(double seconds, float liftDb = 0, double liftSeconds = 0)
     {
         _held = false;
         _raiseSeconds = Math.Max(seconds, 0);
+        _liftDb = liftDb;
+        _liftSeconds = Math.Max(liftSeconds, 0.01);
+        _lifted = -_raiseSeconds;
         _startAt = Tracks[MusicCue.Party].Loop!.From;
     }
 
@@ -132,9 +142,11 @@ public partial class SceneMusic : Node
         }
 
         SinkThroughTheFloor(delta);
+        _lifted += delta;
+        var party = (BelowDb * _below) + (_liftDb * (1f - Mathf.SmoothStep(0f, 1f, (float)(_lifted / Math.Max(_liftSeconds, 0.01)))));
         foreach (var voice in _voices.Values)
         {
-            voice.Process(delta, MusicCues.SameMusic(voice.Cue, MusicCue.Party) ? BelowDb * _below : 0f);
+            voice.Process(delta, MusicCues.SameMusic(voice.Cue, MusicCue.Party) ? party : 0f);
         }
     }
 
