@@ -45,7 +45,7 @@ HEADS["gamal"] = dict(
         *pair("ears/ear-lobe-incr", 0.4), *pair("ears/ear-wing-incr", 0.15), ("neck/neck-scale-vert-incr", 0.55), ("neck/neck-scale-horiz-decr", 0.45),
         ("torso/torso-scale-horiz-decr", 0.35), ("torso/torso-vshape-decr", 0.3)],
     SCULPT=[((0.054, 0.026, -0.042), (0.0046, -0.0010, 0), 0.017), ((0.052, 0.031, -0.060), (0.0054, 0, 0), 0.016), ((0.056, 0.031, 0.022), (0.0024, 0, 0), 0.018), ((0.026, -0.008, 0.016), (0, -0.0010, -0.0006), 0.015)],
-    SKIN_TONE="98684D", SKIN=dict(under_eye=1.0, sockets=0.8, lids=0.7, hollow=0.05, marks=1.0, pores=1.0, mottle=1.1, shine=0.4),
+    SKIN_TONE="A3765B", SKIN=dict(under_eye=0.75, sockets=0.6, lids=0.6, hollow=0.05, marks=1.0, pores=1.0, mottle=1.1, shine=0.4),
     FEATURES=dict(ear=0.7, folds=0.7, bags=0.6, hollow=0.0, cords=0.35, mouth_lines=0.3, brow_ridge=0.05),
     LINES=dict(forehead=(2, 0.7), frown=0.8, crow=0.45, under=0.8, lid=0.7, fold=0.9, mouth=0.35, cheek=0.3, neck=0.4),
     BEARD=dict(shadow=1.0, dots=1.0, length=1.4, grey=0.12, hairs=200),
@@ -55,9 +55,9 @@ HEADS["gamal"] = dict(
     HAIR_COLS=("120F0D", "241F1B", "40372F", "7C766E"),
     HAIR=dict(style="loose", shell=dict(gap=0.006, back=0.085),
         line=[(0, 0.42), (0.3, 0.46), (0.6, 0.62), (0.85, 0.58), (1.05, 0.34), (1.19, 0.10), (1.33, -0.32), (1.45, -0.30), (1.53, 0.02), (1.70, 0.06),
-              (1.88, -0.04), (1.97, -0.42), (2.2, -0.74), (2.8, -0.92), (3.1416, -0.95)], rough=0.68, spec=0.21, back="0.02, 0.016, 0.014", bump=0.65, groove=3.0, fade=0.15, paint=0.93, edge_hairs=4200,
+              (1.88, -0.04), (1.97, -0.42), (2.2, -0.70), (2.5, -0.80), (2.8, -0.83), (3.1416, -0.83)], rough=0.68, spec=0.21, back="0.02, 0.016, 0.014", bump=0.65, groove=3.0, fade=0.15, paint=0.93, edge_hairs=4200,
         thick=lambda a, e, z: 0.0060 + 0.0070 * _st(0.35, 0.9, e) + 0.004 * _g(z, -0.2, 0.7) * _st(0.4, 0.7, e) * _st(1.3, 0.9, e)
-            + 0.004 * _st(2.1, 3.0, a) * _st(-0.95, -0.5, e) * _st(0.4, -0.2, e),
+            + 0.002 * _st(2.1, 3.0, a) * _st(-0.95, -0.5, e) * _st(0.4, -0.2, e),
         layers=[dict(gap=0.120, width=(0.009, 0.015), frac=0.92, frac_var=0.17, shade=0.97, clump=0.30, gather=0.50, segs=8, stray=0.13, wander=0.26,
                     tip=0.002, wave=(0.0020, 0.075), tilt=0.26, climb=0.030, taper=0.7, within=(0.060, 9.0)),
                 dict(gap=0.165, width=(0.005, 0.009), frac=1.04, frac_var=0.16, shade=1.04, cells="wisp", across=2, segs=7, stray=0.20, wander=0.30, tip=0.007,
@@ -103,14 +103,14 @@ HEADS["nawal"] = dict(
         ("nose/nose-scale-depth-incr", 0.35), ("nose/nose-point-width-decr", 0.3), ("nose/nose-width2-decr", 0.3), ("nose/nose-flaring-decr", 0.15),
         ("mouth/mouth-upperlip-volume-decr", 0.65), ("mouth/mouth-angles-up", 0.12), ("mouth/mouth-laugh-lines-in", 0.5),
         *pair("cheek/cheek-bones-incr", 0.75), *pair("cheek/cheek-volume-decr", 0.32), ("chin/chin-prominent-incr", 0.55),
-        ("chin/chin-width-decr", 0.45), ("chin/chin-height-incr", 0.12), *pair("ears/ear-lobe-incr", 0.45), ("neck/neck-scale-vert-incr", 0.35),
+        ("chin/chin-width-decr", 0.45), ("chin/chin-height-incr", 0.12), *pair("ears/ear-lobe-incr", 0.25), *pair("ears/ear-scale-decr", 0.45), *pair("ears/ear-wing-decr", 0.55), ("neck/neck-scale-vert-incr", 0.35),
         ("neck/neck-scale-horiz-decr", 0.1), ("torso/torso-scale-horiz-decr", 0.35)],
-    SCULPT=[((0.050, 0.030, -0.080), (-0.0045, 0, 0.0005), 0.026), ((0.062, 0.028, 0.02), (-0.002, 0, 0), 0.015), ((0.050, 0.014, -0.050), (0.0014, -0.0004, 0), 0.018),
+    SCULPT=[((0.050, 0.030, -0.080), (-0.0070, 0, 0.0015), 0.026), ((0.020, 0.004, -0.097), (-0.0034, -0.0008, 0), 0.013), ((0.028, 0.040, -0.104), (0, 0.0010, 0.0045), 0.020), ((0.062, 0.028, 0.02), (-0.002, 0, 0), 0.015), ((0.050, 0.014, -0.050), (0.0014, -0.0004, 0), 0.018),
         ((0.046, 0.022, -0.092), (0.0012, 0, -0.0022), 0.014)],
     SKIN_TONE="C29B7E", SKIN=dict(under_eye=0.55, sockets=0.75, lids=0.6, hollow=0.1, marks=1.0, pores=0.55, powder=0.9, shine=0.25, mottle=1.0,
         age_spots=0.35),
-    FEATURES=dict(ear=0.6, folds=0.55, bags=0.35, jowls=0.45, cords=0.9, mouth_lines=0.35),
-    LINES=dict(forehead=(2, 0.35), frown=0.25, crow=0.9, under=1.0, lid=0.8, fold=0.75, mouth=0.45, cheek=0.35, lip=0.8, neck=0.6),
+    FEATURES=dict(ear=0.6, folds=0.5, bags=0.35, jowls=0.12, cords=0.45, mouth_lines=0.35),
+    LINES=dict(forehead=(2, 0.35), frown=0.25, crow=0.9, under=1.0, lid=0.8, fold=0.75, mouth=0.45, cheek=0.35, lip=0.8, neck=0.12),
     LIPS=dict(col="8E3B3A", k=0.9, rough=0.62), IRIS="3E2E22", EYES=dict(dull=0.5, veins=0.6), LASH=dict(count=46, length=6.5, col="2A2320"),
     LIDS=dict(top=2.7, low=0.1, left_top=0.2),
     BROW=dict(inner=0.0145, lift=0.0175, arch=0.0058, length=0.041, thick=0.0036, drop=0.001, hairs=300, col="554B44", grey=0.10, shade=0.85, upright=0.30),
@@ -163,7 +163,7 @@ HEADS["yassin"] = dict(
     LIPS=dict(k=0.7, rough=0.5), IRIS="32231A", EYES=dict(dull=0.0, veins=0.3),
     LIDS=dict(top=2.0, low=0.9),
     BROW=dict(inner=0.01, lift=0.0115, arch=0.0015, length=0.047, thick=0.007, drop=-0.001, hairs=430, col="0E0B0A"),
-    HAIR_COLS=("060504", "0C0A09", "1E1A17", "0C0A09"), HAIR=dict(style="side_part"))
+    HAIR_COLS=("0B0908", "181412", "302823", "181412"), HAIR=dict(style="side_part"))
 HEADS["elegant_lady"] = dict(
     SEX="female", HEIGHT=1.6, AGE=31, WEIGHT=-0.15, MUSCLE=-0.15, PROPORTIONS=0.5,
     MIX=dict(caucasian=0.25, african=0.5, asian=0.25),
@@ -222,7 +222,7 @@ HEADS["filler_woman"] = dict(
     LIPS=dict(col="8C443F", k=0.85, rough=0.5), IRIS="33241A", EYES=dict(dull=0.1, veins=0.3), LASH=dict(count=52, length=8.0, liner=0.4),
     LIDS=dict(top=1.9, low=0.7),
     BROW=dict(inner=0.013, lift=0.0155, arch=0.0055, length=0.042, thick=0.0048, drop=0.001, hairs=330, col="1D1512"),
-    HAIR_COLS=("150D0A", "2B1D16", "4A3529", "8F8A83"), HAIR=dict(style="bob", lod=1.45))
+    HAIR_COLS=("1E130E", "38271E", "5C4434", "8F8A83"), HAIR=dict(style="bob", lod=1.45))
 HEADS["filler_man_tall"] = dict(
     SEX="male", HEIGHT=1.8, AGE=48, WEIGHT=-0.35, MUSCLE=0.05, PROPORTIONS=0.3,
     MIX=dict(caucasian=0.6, african=0.4, asian=0),

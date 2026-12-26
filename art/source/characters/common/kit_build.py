@@ -74,7 +74,10 @@ def build_kit_character(npc_id, spec=None):
         fur = [o for o in objs if "KitTone" in o.data.attributes]  # a fur's layers carry an attribute a join would lose
         plain = [o for o in objs if o not in fur]
         if plain:
-            kit_fewer(info, kit_join(info, name, plain), getattr(spec, "KEEP", ()))
+            whole = kit_join(info, name, plain)
+            kit_fewer(info, whole, getattr(spec, "KEEP", ()))
+            if "kit_trousers" in info and name == "Clothes":  # the seams between the legs, which no single garment could lift
+                kit_on_seat(info, whole)
     for name, objs in more.items():
         o = kit_join(info, name, objs) if len(objs) > 1 else objs[0]
         o.name = o.data.name = f"{info['name']}_{name}"
