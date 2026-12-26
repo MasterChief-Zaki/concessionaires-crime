@@ -63,6 +63,9 @@ public partial class CaseNpc : Interactable
 
     public bool IsAgent { get; }
 
+    /// <summary>How much of the <see cref="TalkLight"/> their place needs for the face to be read, 0 to 1.</summary>
+    public float TalkFill { get; set; }
+
     /// <summary>The living model, or null when a stand-in took its place.</summary>
     public CharacterActor? Actor { get; private set; }
 
