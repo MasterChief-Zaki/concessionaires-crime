@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Concessionaire.Core.Agents;
@@ -18,6 +19,9 @@ public sealed class RunnerAgentChatter : IAgentChatterSource
     private readonly AgentRunner _runner;
     private readonly HeldAgentSpeech _speech;
 
+    /// <summary>The language each agent was asked in. A held line names the game's language when it came, which may be another.</summary>
+    private readonly Dictionary<string, string> _askedIn = new(StringComparer.Ordinal);
+
     public RunnerAgentChatter(AgentRunner runner, HeldAgentSpeech speech)
     {
         ArgumentNullException.ThrowIfNull(runner);
@@ -31,6 +35,7 @@ public sealed class RunnerAgentChatter : IAgentChatterSource
         ArgumentNullException.ThrowIfNull(request);
         if (_runner.Has(request.SpeakerId))
         {
+            _askedIn[request.SpeakerId] = request.Locale;
             _runner.Cue(request.SpeakerId);
         }
     }
@@ -41,7 +46,7 @@ public sealed class RunnerAgentChatter : IAgentChatterSource
         chatter = null;
         if (_speech.TakeHeld(request.SpeakerId) is { Payload: MessagePayload.Say say } held)
         {
-            if (say.Locale == request.Locale && !WasSaid(say.Text, request))
+            if (_askedIn.GetValueOrDefault(request.SpeakerId) == request.Locale && !WasSaid(say.Text, request))
             {
                 chatter = new AgentChatter(say.Text, CommandId: held.CommandId);
             }

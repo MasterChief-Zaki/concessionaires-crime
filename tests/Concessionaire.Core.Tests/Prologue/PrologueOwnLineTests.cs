@@ -146,6 +146,23 @@ public sealed class PrologueOwnLineTests : IDisposable
         Assert.Contains(_spoken, l => l.LineId == Content.Groups[0].Beats[^1].LineId);
     }
 
+    /// <summary>She changes it while he is still thinking in English: French letters are no different, so only the asking tells.</summary>
+    [Fact]
+    public void ALineThoughtOfInOneLanguageIsNotSaidInAnother()
+    {
+        Play(Slow(_ => Say(Remark)), walk: [("g1", 8, 60)], during: (session, _) =>
+        {
+            if (session.Runner.IsBusy("agent:A"))
+            {
+                session.Locale = "fr";
+            }
+        });
+
+        Assert.Single(_calls);
+        Assert.DoesNotContain(_spoken, l => l.LineId is null);
+        Assert.Contains(_spoken, l => l.LineId == Content.Groups[0].Beats[^1].LineId && l.Locale == "fr");
+    }
+
     private static ChatResult Say(string text) => FakeChatModel.Result(Tool(text));
 
     private static ToolCall Tool(string text) => FakeChatModel.Tool(AgentTools.Say, new { text });
