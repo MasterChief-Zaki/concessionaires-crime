@@ -188,7 +188,11 @@ public partial class SceneFader : CanvasLayer
             // reach the screen, so the still frame reads as done rather than stuck.
             card.Complete();
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            if (DisplayServer.GetName() != "headless")
+            {
+                // A headless run draws nothing, and would wait for this for ever.
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            }
         }
         GetTree().ChangeSceneToPacked(scene);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);

@@ -764,6 +764,12 @@ public partial class PrologueTestDriver : Node
 
     private async Task Shot(string name)
     {
+        if (DisplayServer.GetName() == "headless")
+        {
+            // Nothing is drawn, so there is nothing to wait for or to save.
+            return;
+        }
+
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         var image = GetViewport().GetTexture().GetImage();
         var path = $"{_shots}/prologue_{name}_{_locale}.png";
