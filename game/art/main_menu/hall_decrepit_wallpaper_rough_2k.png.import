@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bnu6xh433tjfh"
-path.s3tc="res://.godot/imported/hall_decrepit_wallpaper_rough_2k.png-c4eea6c229e4e66cab0f6734dd970db7.s3tc.ctex"
+path.bptc="res://.godot/imported/hall_decrepit_wallpaper_rough_2k.png-c4eea6c229e4e66cab0f6734dd970db7.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -15,12 +15,12 @@ generator_parameters={
 [deps]
 
 source_file="res://art/main_menu/hall_decrepit_wallpaper_rough_2k.png"
-dest_files=["res://.godot/imported/hall_decrepit_wallpaper_rough_2k.png-c4eea6c229e4e66cab0f6734dd970db7.s3tc.ctex"]
+dest_files=["res://.godot/imported/hall_decrepit_wallpaper_rough_2k.png-c4eea6c229e4e66cab0f6734dd970db7.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
