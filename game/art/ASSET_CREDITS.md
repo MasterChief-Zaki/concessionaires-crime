@@ -100,7 +100,7 @@ Footsteps and handling sounds are layered, filtered and levelled from these two 
 
 The recorded voices and the music are the team's own, not third-party assets. These tools made them:
 
-- **OmniVoice** (https://github.com/k2-fsa/OmniVoice) in **VoiceStudio** (https://github.com/debpalash/VoiceStudio): the Arabic voices in `voice/`, under the terms in `game/audio/voice/README.md`.
+- **OmniVoice** (https://github.com/k2-fsa/OmniVoice) in **VoiceStudio** (https://github.com/debpalash/VoiceStudio): the Arabic voices in `voice/`. OmniVoice's model weights are licensed CC BY-NC, so the project's MIT licence does not cover the voices: use them only non-commercially, and credit both tools.
 - **ACE-Step 1.5** (https://github.com/ace-step/ACE-Step-1.5): the debrief music, `investigation/closing.ogg`.
 
 Fonts are credited in their own folders under `game/fonts/` (SIL Open Font License).

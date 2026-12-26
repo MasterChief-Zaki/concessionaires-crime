@@ -90,7 +90,7 @@ public partial class VoicePlayer : Node, IVoicedLines
             _fader.FadingOut += OnFadingOut;
         }
 
-        Follow();
+        FollowScene();
         if (Speaking is null)
         {
             return;
@@ -133,7 +133,7 @@ public partial class VoicePlayer : Node, IVoicedLines
     /// </summary>
     public bool Say(string lineId, string locale, Vector3? place = null, Func<float>? audible = null)
     {
-        Follow();
+        FollowScene();
         if (_leaving || Clip(lineId, locale) is not { } clip || GD.Load<AudioStream>(Folder + clip.File) is not { } stream)
         {
             return false;
@@ -237,7 +237,7 @@ public partial class VoicePlayer : Node, IVoicedLines
     }
 
     /// <summary>Takes up the running scene when it changes: no line outlives its scene.</summary>
-    private void Follow()
+    private void FollowScene()
     {
         var scene = GetTree().CurrentScene;
         if (scene == _scene)
