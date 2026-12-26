@@ -494,7 +494,7 @@ def main() -> None:
         f'<text x="40" y="74" font-size="14" fill="#5a4d3e" font-style="italic">Ground floor (+0.00). Built now: '
         'grand hall with its service lobby, library, kitchen wing and servants&#8217; stair.</text>',
         f'<text x="40" y="1128" font-size="16" font-weight="bold" fill="{INK}">Upper floor (+5.40): '
-        "galleries, west landing, bedroom corridor, office, east corridor and the library's gallery (+4.86) built; the rest planned</text>",
+        "galleries, west landing, bedroom corridor, office, archive, games room, east corridor and the library's gallery (+4.86) built; the rest planned</text>",
     ]
     body = g.out + u.out + legend(1000, 1170)
     notes = [

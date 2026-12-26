@@ -15,7 +15,8 @@ namespace Concessionaire.Game.Investigation;
 /// question; Accuse, when the evidence first allows it. A card never takes input or focus, so it cannot block play or
 /// a test drive: it fades by itself, and the next one waits its turn. While a panel is up a card waits, hidden and
 /// with its clock stopped, so it never covers a panel's title; the one card about the puzzle shows only over the
-/// puzzle, without its tag, in the strip under the cards that the hint bar leaves free, and goes when the puzzle does. Which cards were seen is kept in <see cref="SeenPath"/>. Mirrors for Arabic.
+/// puzzle, without its tag, in the strip under the cards that the hint bar leaves free, and goes when the puzzle does.
+/// While someone stands in reach to talk to, a card steps aside to the starting corner, clear of their face, and stays there. Which cards were seen is kept in <see cref="SeenPath"/>. Mirrors for Arabic.
 /// </summary>
 public partial class OfflineCoach : CanvasLayer
 {
@@ -28,6 +29,8 @@ public partial class OfflineCoach : CanvasLayer
 
     private const string Section = "seen";
     private const double ShowSeconds = 9;
+    private const float AsideMargin = 24;
+    private const double AsideSeconds = 0.35;
 
     private readonly Queue<string> _waiting = new();
     private readonly ConfigFile _seen = new();
@@ -35,10 +38,13 @@ public partial class OfflineCoach : CanvasLayer
     private Func<int> _questionCount = null!;
     private Func<bool> _panelOpen = null!;
     private Func<bool> _puzzleOpen = null!;
+    private Func<bool> _facingSomeone = null!;
     private PanelContainer? _card;
     private Tween? _tween;
     private int _questions;
     private bool _canAccuse;
+    private bool _stepsAside;
+    private double _aside;
 
     /// <summary>The key of the card on screen, if any.</summary>
     public string? Showing { get; private set; }
@@ -88,20 +94,41 @@ public partial class OfflineCoach : CanvasLayer
             _card.Visible = true;
             _tween.Play();
         }
+
+        if (Showing != Look)
+        {
+            StepAside(delta);
+        }
+    }
+
+    /// <summary>Slides the card from the middle to the starting corner once there is someone to talk to in the middle.</summary>
+    private void StepAside(double delta)
+    {
+        _stepsAside |= _facingSomeone();
+        if (!_stepsAside)
+        {
+            return;
+        }
+
+        _aside = UiTheme.ReducedMotion ? 1 : Math.Min(1, _aside + (delta / AsideSeconds));
+        var room = GetViewport().GetVisibleRect().Size.X - _card!.Size.X;
+        var corner = SettingsService.Instance.CurrentLocale.IsRightToLeft ? room - AsideMargin : AsideMargin;
+        _card.Position = _card.Position with { X = Mathf.Lerp(room / 2, corner, Mathf.SmoothStep(0f, 1f, (float)_aside)) };
     }
 
     /// <summary>
     /// Watches <paramref name="session"/>; <paramref name="questionCount"/> counts the questions now on every
     /// witness's and suspect's menu, so a rise after evidence means evidence opened a question;
     /// <paramref name="panelOpen"/> says whether a panel or the pause card is up, <paramref name="puzzleOpen"/> whether
-    /// the puzzle is.
+    /// the puzzle is, <paramref name="facingSomeone"/> whether the prompt offers to talk to someone.
     /// </summary>
-    public void Attach(InvestigationSession session, Func<int> questionCount, Func<bool> panelOpen, Func<bool> puzzleOpen)
+    public void Attach(InvestigationSession session, Func<int> questionCount, Func<bool> panelOpen, Func<bool> puzzleOpen, Func<bool> facingSomeone)
     {
         _session = session;
         _questionCount = questionCount;
         _panelOpen = panelOpen;
         _puzzleOpen = puzzleOpen;
+        _facingSomeone = facingSomeone;
         _questions = questionCount();
         _canAccuse = session.CanAccuse;
         session.EvidenceFound += _ => Callable.From(AfterEvidence).CallDeferred();
@@ -169,6 +196,8 @@ public partial class OfflineCoach : CanvasLayer
     {
         _card?.QueueFree();
         _card = null;
+        _stepsAside = false;
+        _aside = 0;
         if (!_waiting.TryDequeue(out var key))
         {
             Showing = null;

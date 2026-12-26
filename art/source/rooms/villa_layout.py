@@ -105,12 +105,13 @@ UPPER: list[Room] = [
     Room("upper_corridor", "Bedroom corridor", (-17.5, 7.8, -10.0, 9.8), 3.4, True, "upper", 1),
     Room("office", "Office", (-13.5, 10.3, -7.0, 16.0), 4.2, True, "office", 1,
          note="The concessionaire's private study, over the smoking room"),
-    Room("secretary", "Secretary's room", (-17.5, 10.3, -13.8, 16.0), 4.2, False, "office", 1),
+    Room("secretary", "Secretary's archive", (-17.5, 10.3, -13.8, 16.0), 4.2, True, "office", 1),
     Room("upper_east", "Upper east corridor", (7.0, 7.8, 18.6, 9.8), 3.4, True, "upper", 1,
          note="With UPPER_EAST_LOBBY, the lobby at the head of the servants' stair"),
     Room("bedrooms_east", "Guest bedrooms", (7.0, 0.5, 18.6, 7.3), 3.4, False, "upper", 1,
          note="Less the service lobby at their north-east corner"),
-    Room("upper_south", "Upper sitting landing", (-3.0, -5.0, 3.0, -0.5), 3.4, False, "upper", 1),
+    Room("upper_south", "Games room", (-3.0, -5.0, 3.0, -0.5), 3.4, True, "upper", 1,
+         note="Over the vestibule, with the great bay to the south"),
 ]
 
 # The service lobby at the head of the servants' stair, part of the upper_east scene: its rectangle and height.
@@ -208,8 +209,8 @@ SIGHT_LINES = [
 STREAMING_CELLS = {
     "hall": "Grand hall, its galleries and stair, service lobby",
     "library": "Library, its stair and gallery",
-    "upper": "West landing, bedroom corridor and upper east corridor (+ bedrooms later)",
-    "office": "Office (+ secretary's room later)",
+    "upper": "West landing, bedroom corridor, upper east corridor and games room (+ bedrooms later)",
+    "office": "Office and the secretary's archive",
     "west": "Smoking room and garden room",
     "entrance": "Vestibule, cloakroom, porter",
     "east": "Salon and dining room",

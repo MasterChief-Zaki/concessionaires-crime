@@ -904,11 +904,11 @@ def bays() -> None:
     b = X.BAY_GREAT
     wood = mesh("Bay_Great")
     rows = [("panel", 5.12, 5.86), ("fine", 5.86, 6.50), ("open", 6.50, 7.58), ("fine", 7.58, 8.22), ("colour", 8.22, 8.70)]
-    P.bay(b, rows, False, wood, mesh("Bay_Great_Spindles"), 4, 1, (-1.75, 0.0, 1.75), 4.30, 0.25, hollow=True, clear=True)
+    P.bay(b, rows, wood, mesh("Bay_Great_Spindles"), 4, 1, (-1.75, 0.0, 1.75), 4.30, 0.25, hollow=True, clear=True)
     c = X.BAY_CORNER
     dark = mesh("Bay_Corner")
     rows = [("panel", 5.52, 6.10), ("fine", 6.10, 6.75), ("open", 6.75, 7.60), ("fine", 7.60, 8.20), ("colour", 8.20, 8.65)]
-    P.bay(c, rows, False, dark, mesh("Bay_Corner_Spindles"), 2, 1, (-16.05, -14.35), 4.80, 0.20, patched=(3, 1), hollow=True)
+    P.bay(c, rows, dark, mesh("Bay_Corner_Spindles"), 2, 1, (-16.05, -14.35), 4.80, 0.20, patched=(3, 1), hollow=True)
 
 
 def sag(ob) -> None:
@@ -1420,7 +1420,7 @@ def main() -> None:
     ground.from_pydata([(-60, -60, X.Z_COURT), (60, -60, X.Z_COURT), (60, 60, X.Z_COURT), (-60, 60, X.Z_COURT)], [], [(0, 1, 2, 3)])
     g = bpy.data.objects.new("ground", ground)
     E.bake_form(meshes, skip=("X_WindowLit", "X_WindowDim", "X_WindowDark", "X_WindowKitchen", "X_WindowRibbed", "X_GlassColour", "X_GlassCrown",
-                              "X_LatticeLit", "X_LatticeDark", "X_Water", "X_Bulb", "X_Void"), extra=[g])
+                              "X_LatticeDark", "X_Water", "X_Bulb", "X_Void"), extra=[g])
     bpy.data.objects.remove(g, do_unlink=True)
     total = 0
     for o in sorted(meshes, key=E.triangles, reverse=True):

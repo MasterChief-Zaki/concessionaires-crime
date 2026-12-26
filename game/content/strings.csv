@@ -317,6 +317,7 @@ ui.debrief.killer,The killer was {0}.,القاتل كان {0}.,Le coupable étai
 ui.debrief.chain,The evidence that proves it,الأدلة اللي بتثبت ده,Les preuves,Las pruebas que lo demuestran,Доказательства,定案的证据
 ui.debrief.not_found,You did not find this,مالقيتهاش,Vous ne l’avez pas trouvée,Prueba no encontrada,Вы этого не нашли,这一件你没有找到
 ui.debrief.confession,The confession,الاعتراف,Les aveux,La confesión,Признание,供词
+ui.debrief.read_on,Read on,كمّل قراية,Lire la suite,Siga leyendo,Читайте дальше,继续读
 ui.debrief.after,What came after,اللي حصل بعد كده,Ce qui a suivi,Lo que pasó después,Что было потом,后来的事
 ui.debrief.learned,What you learned,اللي اتعلّمته,Ce que vous avez appris,Lo que ha aprendido,Что вы узнали,你学到了什么
 ui.debrief.unsolved,Left unsolved,ماتحلّش,Non résolue,Sin resolver,Не решено,尚未解开
