@@ -13,16 +13,16 @@ The plan and the room builders share one data file, `art/source/rooms/villa_layo
 
 ## Two floors
 
-The villa has two walkable floors. The upper floor is at +5.40 everywhere, so the galleries,
-the landing, the corridors and the back stair meet without steps.
+The villa has two walkable floors. The upper floor is at +5.40, so the galleries, the landing, the
+corridors and the back stair meet without steps. The one exception is the library's own gallery at
++4.86, which meets none of them.
 
 | Floor | Built now | Planned |
 | --- | --- | --- |
-| Ground (+0.00) | Grand hall (13.0 x 18.0 m, 9.0 m high) with its service lobby; library (10.5 x 9.0 m, 5.0 m high) | Vestibule, cloakroom, porter; salon; dining room; smoking room; garden room; servery, service corridor, pantry, kitchen, back stairs, service entrance; terrace and garden |
-| Upper (+5.40) | U gallery round the hall's void; west landing and bedroom corridor (3.4 m); office (6.5 x 5.7 m, 4.2 m high) | Secretary's room; master bedroom and dressing room; east corridor and guest bedrooms; sitting landing over the vestibule |
+| Ground (+0.00) | Grand hall (13.0 x 18.0 m, 9.0 m high) with its service lobby; library (10.5 x 9.0 m, two floors, 9.35 m high over its well) | Vestibule, cloakroom, porter; salon; dining room; smoking room; garden room; servery, service corridor, pantry, kitchen, back stairs, service entrance; terrace and garden |
+| Upper (+5.40) | U gallery round the hall's void; west landing and bedroom corridor (3.4 m); office (6.5 x 5.7 m, 4.2 m high) | Secretary's room; east corridor and guest bedrooms; family bedrooms, to be planned in the east wing; sitting landing over the vestibule |
 
-The uses given to future rooms (smoking room, garden room, secretary's room, master bedroom and
-so on) are proposals that suit a house of this kind and size. They are not story facts; rename
+The uses given to future rooms (smoking room, garden room, secretary's room and so on) are proposals that suit a house of this kind and size. They are not story facts; rename
 them freely once the story needs those rooms.
 
 ### Why the office is upstairs and the library downstairs
@@ -36,6 +36,31 @@ them freely once the story needs those rooms.
   - A secretary's room (future, proposed) adjoins it. It is a second way in, if the story wants one.
 - **Library downstairs.** A 1920s library was a public room: guests at a reception were shown into it. It stays on the hall's west cross axis, visible through its open double door, and is the natural place for the villa's antiquities and maps.
 - **Below the office.** The ground-floor room is a future smoking room (proposed use), with a door from the library and one from the hall. The proposed garden room is reached by the library's hidden jib door.
+
+### The library's two floors
+
+- **The well.** You come in from the hall under a low timber balcony (4.56 m). Two steps later the room opens to 9.35 m, with two rows of windows on the west and south.
+- **The stair.** It climbs round an open eye beside the door, in three flights, past a hanging lantern and a book lift.
+- **The gallery.** It runs round three sides of the well at +4.86. The fourth side is the chimney wall, sheer for the full height. The corner bay, behind the great mashrabiya window, is seen on entering and reached last.
+- **Shut off from the bedroom floor.** The gallery is reached only from inside the library. No door, hatch or window leads from it to the landing, the corridor or the hall. The only ways upstairs in the house are the main stair and the back stair, and the mystery depends on that. The gallery is 0.54 m lower than the bedroom floor so that nobody expects a way through, and it is a dead end on purpose.
+- **North aisle.** The north side keeps its 5.0 m ceiling, because the landing and the bedroom corridor are above it.
+- **Places for hands-on puzzles.** Each has a `PuzzleSpot_library_<name>` marker (group `PuzzleSpots`) at the object, facing the player. Its metadata gives where the player stands (`stand_x`, `stand_y`, `stand_z`, in Godot axes) and the floor. The moving parts are separate nodes with their pivots in place. Nothing is wired yet.
+
+| Floor | Marker | What moves |
+| --- | --- | --- |
+| Ground | `map_table` | `MapTable_RuleX`, `MapTable_RuleY`, two `MapTable_Drawer_*` |
+| Ground | `drawer_stair` | 28 `StairDrawer_*` in the side of the first flight |
+| Ground | `globe` | `Globe_Ball`, `Globe_Meridian`, `Globe_Ring` |
+| Both | `book_lift` | `BookLift_Basket`, `BookLift_Wheel`, `BookLift_Weight`, `BookLift_Gate` |
+| Ground | `window_chest` | `WindowChest_Lid` |
+| Gallery | `lamp_winch` | `LampWinch_Drum`, `LampWinch_Crank`, `LampWinch_Pawl` |
+| Gallery | `book_press` | `BookPress_Screw`, `BookPress_Plate`, three `BinderBench_Drawer_*` |
+| Gallery | `ladder` | `RollingLadder`, along 4 m of shelves |
+| Gallery | `map_rollers` | three `MapRoller_*` that overlay one another |
+| Gallery | `plan_chest` | four `PlanChest_Drawer_*` |
+| Gallery | `lens` | `LensRest_Lid`, `LensArm` |
+| Gallery | `armillary` | three `Armillary_Ring_*` |
+| Gallery | `corner_bay` | four `Bay_Shutter_*`, `Bay_Slope` |
 
 ## How the spaces connect
 
@@ -89,6 +114,7 @@ No dialogue or story objects are placed; the markers only say where people can b
 
 - **Hall.** The hall is 9.0 m to the coffered ceiling, with an octagonal lantern rising above it. The aisles and narthex are groin-vaulted (crown at 4.75 m) under the gallery floor at +5.40.
 - **Main stair.** 32 risers of 168.75 mm and 300 mm treads, in two runs of 16 split at the landing at +2.70. The centre flight is 3.6 m wide and the return flights 1.3 m. Collision is a ramp under each flight.
+- **Library.** 9.35 m to the ceiling over the well, 5.0 m in the north aisle, 4.56 m under the gallery. Its stair has 27 risers of 180 mm and is about 1.16 m clear, ramped in the same way. The railings are 1.30 m high to the player, more than they look, so nobody can pass or fall over them.
 - **Doors.** 1.8 m double doors to the library, salon and dining room; 1.1 m to 1.4 m single and swing doors elsewhere; every built doorway is at least 2.6 m high.
 
 ## Navigation and route checks
@@ -113,5 +139,6 @@ No story text or story objects are placed. Where text or a story object would go
 - The safe: maker's name and monogram.
 - The ledger on the office desk: blank ruled pages.
 - Book and ledger spines: blank by design.
+- In the library, blank until they are needed: drawer fronts, the pull-down and rolled maps, the globe, the armillary's rings and the folios.
 - Vitrines and the library wall case: empty, for antiquities chosen with the story.
 - Open question: confirm the office upstairs and the library downstairs, and the uses of the future rooms.
