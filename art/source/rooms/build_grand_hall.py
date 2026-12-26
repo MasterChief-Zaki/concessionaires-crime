@@ -781,18 +781,21 @@ def dressing() -> None:
     # Pendants: the great lantern pendant, one over each table, one at the landing, one per vault.
     rods = Mesh("Detail_PendantRods")
 
-    def pendant(x, y, top, hook, scale, name, energy=0.0, rng=0.0, shadow=False, fog=0.25):
+    def pendant(x, y, top, hook, scale, name, energy=0.0, rng=0.0, shadow=False, fog=0.25, specular=0.9):
         """A caged milk-glass pendant; energy 0 leaves it as a fixture lit by its neighbours."""
         rods.cylinder((x, y, top), (x, y, hook), 0.012, "M_Iron", segs=6)
         R.slot("caged_pendant", (x, y, hook), lamp=True, scale=scale)
         if energy > 0:
             R.light(name, (x, y, hook - 0.75 * scale), energy=energy, rng=rng, shadow=shadow, color=WARM_WHITE,
-                    size=0.25 if shadow else 0.15, fog=fog)
+                    size=0.25 if shadow else 0.15, fog=fog, specular=specular)
 
     # Light budget: the lamps light the room. The great lantern, every wall sconce and every other
     # aisle pendant wash the cream walls warm white, so corners, gallery and ceiling stay readable;
     # the table pools and the cold street light through the great window are accents on top. A few
     # lamps that shape the room cast soft shadows. Unlit fixtures still glow.
+    # The two lamps outside the service door shine less in polished things: Nadia comes in under them with a silver
+    # tray before her eyes, and they burnt white in it.
+    by_door = COLS_Y[-1]
     cx, cy = (LANTERN[0] + LANTERN[2]) / 2, (LANTERN[1] + LANTERN[3]) / 2
     pendant(cx, cy, LANTERN_TOP - 0.2, 6.7, 1.7, "Pendant_Lantern", 5.5, 16.0, True, fog=0.3)
     for key, ((tx, ty), _) in L.PROLOGUE_TABLES.items():
@@ -805,14 +808,14 @@ def dressing() -> None:
         for i, (a, b) in enumerate(zip([Y0] + COLS_Y, COLS_Y + [Y1])):
             x = side * (ARC_OUT + X1) / 2
             pendant(x, (a + b) / 2, CROWN, CROWN - 0.05, 0.75, f"Pendant_aisle_{'w' if side < 0 else 'e'}_{a:.0f}",
-                    2.6 if i % 2 == 0 else 0.0, 7.0, fog=0.1)
+                    2.6 if i % 2 == 0 else 0.0, 7.0, fog=0.1, specular=0.25 if side > 0 and a == by_door else 0.9)
     for a, b in ((-ARC_IN, -1.2), (-1.2, 1.2), (1.2, ARC_IN)):
         centre = a < 0 < b
         pendant((a + b) / 2, (Y0 + NAR_Y) / 2, CROWN, CROWN - 0.05, 0.75, f"Pendant_narthex_{(a + b) / 2:.0f}",
                 3.0 if centre else 0.0, 8.0, fog=0.1)
     rods.finish()
 
-    def sconce(pos, normal, name, energy=0.0, shadow=False):
+    def sconce(pos, normal, name, energy=0.0, shadow=False, specular=0.5):
         p = Vector(pos)
         nrm = Vector(normal)
         R.slot("milk_glass_sconce", p, fwd=-nrm, lamp=True)
@@ -822,12 +825,13 @@ def dressing() -> None:
             # Held well off the wall with a gentle falloff and soft specular: closer, it burns a hot
             # disc on the wallpaper and the polished pilaster bigger than the globe.
             R.light(name, p + nrm * 0.9 + Z * 0.21, energy=energy * 0.8, rng=5.5, color=WARM_WHITE,
-                    size=0.25 if shadow else 0.15, fog=0.0, attenuation=0.9, shadow=shadow, specular=0.5)
+                    size=0.25 if shadow else 0.15, fog=0.0, attenuation=0.9, shadow=shadow, specular=specular)
 
     for side in (-1, 1):
         x = side * (X1 - 0.12)
         for y in COLS_Y:
-            sconce((x, y, 2.2), (-side, 0, 0), f"Sconce_{'w' if side < 0 else 'e'}_{y:.0f}", 1.5)
+            sconce((x, y, 2.2), (-side, 0, 0), f"Sconce_{'w' if side < 0 else 'e'}_{y:.0f}", 1.5,
+                   specular=0.1 if side > 0 and y == by_door else 0.5)
         for y in COLS_Y:
             sconce((side * (X1 - 0.12), y, GZ + 1.75), (-side, 0, 0), f"Sconce_gallery_{'w' if side < 0 else 'e'}_{y:.0f}",
                    1.5)
