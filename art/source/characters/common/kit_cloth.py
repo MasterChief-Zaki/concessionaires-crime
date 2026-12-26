@@ -1322,6 +1322,63 @@ def kit_on_seat(info, obj, deep=0.005, rounds=3):
     kit_reweigh(info, obj, raised)
 
 
+def kit_even_weave(obj, off=0.25, rings=7, rounds=400):
+    """Where draping stretched the cloth, its weave was stretched with it: lets the map slide there until every edge has
+    its true length again. Only the cloth most of the mesh is made of, a suit's; the rest of the map and all seams stay."""
+    me = obj.data
+    main = np.bincount([f.material_index for f in me.polygons]).argmax()
+    n = len(me.loops)
+    uv, vi = np.zeros(n * 2, np.float32), np.zeros(n, np.int32)
+    me.uv_layers[0].data.foreach_get("uv", uv)
+    me.loops.foreach_get("vertex_index", vi)
+    uv = uv.reshape(-1, 2).astype(float)
+    co = kit_arrays(obj)[0]
+    _, first, ids = np.unique(np.concatenate([vi[:, None], np.round(uv * 1e4)], 1), axis=0, return_index=True, return_inverse=True)
+    ids = ids.reshape(-1)
+    X, P = uv[first], co[vi[first]]
+    for slot in range(len(me.materials)):
+        if slot != main:
+            continue
+        A, B, bad, dens = [], [], [], []
+        for f in me.polygons:
+            if f.material_index != slot:
+                continue
+            c = ids[list(f.loop_indices)]
+            A += list(c)
+            B += list(np.roll(c, -1))
+            q, w = X[c], P[c]
+            area = 0.5 * abs(sum(q[i, 0] * q[i - 1, 1] - q[i - 1, 0] * q[i, 1] for i in range(len(c))))
+            true = 0.5 * np.linalg.norm(sum(np.cross(w[i - 1], w[i]) for i in range(len(c))))
+            dens.append(math.sqrt(area / max(true, 1e-12)))
+            bad.append(c)
+        if not dens:
+            continue
+        dens, A, B = np.array(dens), np.array(A), np.array(B)
+        mid = np.median(dens)
+        free = np.zeros(len(X), bool)
+        for c, d in zip(bad, dens):
+            if abs(d / mid - 1) > off:
+                free[c] = True
+        if not free.any():
+            continue
+        for _ in range(rings):
+            near = free[A] | free[B]
+            free[A[near]] = free[B[near]] = True
+        use = free[A] | free[B]
+        a, b = A[use], B[use]
+        ln = np.linalg.norm(P[a] - P[b], axis=1) * mid
+        deg = np.maximum(np.bincount(a, minlength=len(X)) + np.bincount(b, minlength=len(X)), 1)[:, None]
+        for _ in range(rounds):
+            d = X[b] - X[a]
+            l = np.maximum(np.linalg.norm(d, axis=1), 1e-9)
+            step = d * (0.5 * (l - ln) / l)[:, None]
+            move = np.zeros_like(X)
+            np.add.at(move, a, step)
+            np.add.at(move, b, -step)
+            X = X + np.where(free[:, None], move / deg * 1.6, 0)
+    me.uv_layers[0].data.foreach_set("uv", X[ids].astype(np.float32).ravel())
+
+
 def kit_reweigh(info, obj, change):
     """Gives obj the weights change(points, bone names, weights, what is no sleeve) returns; a builder's own marks stay."""
     co, _ = kit_arrays(obj)

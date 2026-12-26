@@ -78,6 +78,7 @@ def build_kit_character(npc_id, spec=None):
             kit_fewer(info, whole, getattr(spec, "KEEP", ()))
             if "kit_trousers" in info and name == "Clothes":  # the seams between the legs, which no single garment could lift
                 kit_on_seat(info, whole)
+                kit_even_weave(whole)
     for name, objs in more.items():
         o = kit_join(info, name, objs) if len(objs) > 1 else objs[0]
         o.name = o.data.name = f"{info['name']}_{name}"
