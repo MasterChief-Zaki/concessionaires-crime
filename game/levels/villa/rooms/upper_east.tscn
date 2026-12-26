@@ -1,4 +1,4 @@
-[gd_scene load_steps=36 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="PackedScene" path="res://art/rooms/upper_east.glb" id="model"]
 
@@ -12,7 +12,7 @@
 
 [ext_resource type="PackedScene" path="res://art/props/empty_nail/empty_nail.tscn" id="prop_empty_nail"]
 
-[ext_resource type="PackedScene" path="res://art/props/enamel_pendant/enamel_pendant.glb" id="prop_enamel_pendant"]
+[ext_resource type="PackedScene" path="res://art/props/bare_bulb/bare_bulb.glb" id="prop_bare_bulb"]
 
 [ext_resource type="PackedScene" path="res://art/props/caged_pendant/caged_pendant.glb" id="prop_caged_pendant"]
 
@@ -20,13 +20,11 @@
 
 [ext_resource type="Texture2D" path="res://art/rooms/textures/rain_projector.png" id="tex_0"]
 
-[ext_resource type="Texture2D" path="res://art/rooms/textures/decal_pale.png" id="tex_1"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/decal_damp.png" id="tex_1"]
 
-[ext_resource type="Texture2D" path="res://art/rooms/textures/decal_damp.png" id="tex_2"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/decal_soot.png" id="tex_2"]
 
-[ext_resource type="Texture2D" path="res://art/rooms/textures/decal_soot.png" id="tex_3"]
-
-[ext_resource type="Texture2D" path="res://art/rooms/textures/decal_scuff.png" id="tex_4"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/decal_scuff.png" id="tex_3"]
 
 [sub_resource type="BoxOccluder3D" id="occ_0"]
 size = Vector3(2.4400, 3.4000, 0.0300)
@@ -104,9 +102,9 @@ DustMax = PackedVector3Array(18.3000, 8.5000, -8.1000)
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 17.9500, 7.5000, -7.1500)
 light_color = Color(1.000, 0.760, 0.480, 1)
 light_energy = 1.500
-light_size = 0.040
+light_size = 0.000
 light_volumetric_fog_energy = 0.60
-light_specular = 0.70
+light_specular = 0.35
 light_bake_mode = 1
 distance_fade_enabled = true
 distance_fade_begin = 17.0
@@ -119,17 +117,17 @@ omni_attenuation = 0.90
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 9.6000, 7.5000, -8.8000)
 light_color = Color(1.000, 0.860, 0.680, 1)
 light_energy = 2.400
-light_size = 0.250
+light_size = 0.000
 light_volumetric_fog_energy = 0.60
-light_specular = 0.90
+light_specular = 0.10
 light_bake_mode = 1
 distance_fade_enabled = true
 distance_fade_begin = 17.0
 distance_fade_length = 4.0
 shadow_enabled = true
-shadow_bias = 0.04
-shadow_normal_bias = 1.5
-shadow_blur = 1.5
+shadow_bias = 0.05
+shadow_normal_bias = 1.2
+shadow_blur = 1.6
 distance_fade_shadow = 10.0
 omni_range = 7.000
 omni_attenuation = 1.20
@@ -164,10 +162,40 @@ shadow_enabled = false
 omni_range = 5.000
 omni_attenuation = 1.20
 
-[node name="Bounce_east" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 17.4000, 7.3000, -8.8000)
+[node name="Bounce_east_1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 13.3000, 6.5000, -8.8000)
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 0.350
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+distance_fade_enabled = true
+distance_fade_begin = 17.0
+distance_fade_length = 4.0
+shadow_enabled = false
+omni_range = 3.600
+omni_attenuation = 0.70
+
+[node name="Bounce_east_2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 17.4000, 6.5000, -8.8000)
 light_color = Color(1.000, 0.860, 0.680, 1)
 light_energy = 0.300
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+distance_fade_enabled = true
+distance_fade_begin = 17.0
+distance_fade_length = 4.0
+shadow_enabled = false
+omni_range = 3.600
+omni_attenuation = 0.70
+
+[node name="Bounce_east_3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 18.0000, 6.5000, -7.2000)
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 0.250
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -199,22 +227,9 @@ spot_attenuation = 1.20
 [node name="Decals" type="Node3D" parent="."]
 
 [node name="Decal00" type="Decal" parent="Decals"]
-transform = Transform3D(-1.0000, -0.0000, -0.0000, 0.0000, 0.0000, -1.0000, 0.0000, -1.0000, 0.0000, 14.1800, 7.3500, -7.8010)
-size = Vector3(0.840, 0.300, 1.050)
-texture_albedo = ExtResource("tex_1")
-modulate = Color(1.000, 1.000, 1.000, 1.000)
-albedo_mix = 1.0
-upper_fade = 0.2
-lower_fade = 0.2
-cull_mask = 1024
-distance_fade_enabled = true
-distance_fade_begin = 22.0
-distance_fade_length = 4.0
-
-[node name="Decal01" type="Decal" parent="Decals"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, -0.0000, 0.0000, -1.0000, 0.0000, 1.0000, 0.0000, 17.2000, 8.3000, -9.7990)
 size = Vector3(1.600, 0.300, 0.900)
-texture_albedo = ExtResource("tex_2")
+texture_albedo = ExtResource("tex_1")
 modulate = Color(1.000, 1.000, 1.000, 0.700)
 albedo_mix = 1.0
 upper_fade = 0.2
@@ -224,10 +239,10 @@ distance_fade_enabled = true
 distance_fade_begin = 22.0
 distance_fade_length = 4.0
 
-[node name="Decal02" type="Decal" parent="Decals"]
+[node name="Decal01" type="Decal" parent="Decals"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, -0.0000, 0.0000, -1.0000, 0.0000, 1.0000, 0.0000, 11.2000, 8.1500, -9.7990)
 size = Vector3(0.600, 0.300, 0.900)
-texture_albedo = ExtResource("tex_3")
+texture_albedo = ExtResource("tex_2")
 modulate = Color(1.000, 1.000, 1.000, 0.500)
 albedo_mix = 1.0
 upper_fade = 0.2
@@ -237,10 +252,10 @@ distance_fade_enabled = true
 distance_fade_begin = 22.0
 distance_fade_length = 4.0
 
-[node name="Decal03" type="Decal" parent="Decals"]
+[node name="Decal02" type="Decal" parent="Decals"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, -0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 17.9500, 5.4000, -7.3000)
 size = Vector3(1.000, 0.200, 1.200)
-texture_albedo = ExtResource("tex_4")
+texture_albedo = ExtResource("tex_3")
 modulate = Color(1.000, 1.000, 1.000, 0.800)
 albedo_mix = 1.0
 upper_fade = 0.2
@@ -312,12 +327,12 @@ metadata/kit_prop = "empty_nail"
 
 [node name="Prop" parent="PropSlots/PropSlot_empty_nail_01" instance=ExtResource("prop_empty_nail")]
 
-[node name="PropSlot_enamel_pendant_01" type="Marker3D" parent="PropSlots"]
+[node name="PropSlot_bare_bulb_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 17.9500, 7.5200, -7.1500)
 gizmo_extents = 0.15
-metadata/kit_prop = "enamel_pendant"
+metadata/kit_prop = "bare_bulb"
 
-[node name="Prop" parent="PropSlots/PropSlot_enamel_pendant_01" instance=ExtResource("prop_enamel_pendant")]
+[node name="Prop" parent="PropSlots/PropSlot_bare_bulb_01" instance=ExtResource("prop_bare_bulb")]
 
 [node name="PropSlot_caged_pendant_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(0.8000, -0.0000, -0.0000, 0.0000, 0.8000, -0.0000, 0.0000, 0.0000, 0.8000, 9.6000, 8.1500, -8.8000)

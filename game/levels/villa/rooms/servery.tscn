@@ -1,4 +1,4 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene load_steps=37 format=3]
 
 [ext_resource type="Texture2D" path="res://art/rooms/textures/decal_wet_orm.png" id="wet_orm"]
 
@@ -12,13 +12,21 @@
 
 [ext_resource type="PackedScene" path="res://art/props/plates_mid/plates_mid.tscn" id="prop_plates_mid"]
 
-[ext_resource type="PackedScene" path="res://art/props/plates_low/plates_low.tscn" id="prop_plates_low"]
+[ext_resource type="PackedScene" path="res://art/props/plates_low_b/plates_low_b.tscn" id="prop_plates_low_b"]
 
 [ext_resource type="PackedScene" path="res://art/props/plates_high/plates_high.tscn" id="prop_plates_high"]
 
+[ext_resource type="PackedScene" path="res://art/props/plates_mid_b/plates_mid_b.tscn" id="prop_plates_mid_b"]
+
 [ext_resource type="PackedScene" path="res://art/props/cup_and_saucers/cup_and_saucers.tscn" id="prop_cup_and_saucers"]
 
+[ext_resource type="PackedScene" path="res://art/props/plates_low/plates_low.tscn" id="prop_plates_low"]
+
+[ext_resource type="PackedScene" path="res://art/props/dirty_glasses/dirty_glasses.tscn" id="prop_dirty_glasses"]
+
 [ext_resource type="PackedScene" path="res://art/props/plate_single/plate_single.tscn" id="prop_plate_single"]
+
+[ext_resource type="PackedScene" path="res://art/props/cutlery_heap/cutlery_heap.tscn" id="prop_cutlery_heap"]
 
 [ext_resource type="PackedScene" path="res://art/props/serving_tray/serving_tray.tscn" id="prop_serving_tray"]
 
@@ -86,36 +94,71 @@ script = ExtResource("room")
 
 [node name="Lights" type="Node3D" parent="."]
 
-[node name="Bulb_servery_west" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 12.0000, 2.4300, -15.4000)
-light_color = Color(1.000, 0.860, 0.660, 1)
+[node name="Bulb_servery_west" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, -0.0000, 12.0000, 2.4300, -15.4000)
+light_color = Color(1.000, 0.900, 0.770, 1)
 light_energy = 2.600
-light_size = 0.040
+light_size = 0.000
 light_volumetric_fog_energy = 0.60
-light_specular = 0.70
+light_specular = 0.35
 light_bake_mode = 1
 shadow_enabled = true
-shadow_bias = 0.04
-shadow_normal_bias = 1.5
-shadow_blur = 1.5
+shadow_bias = 0.05
+shadow_normal_bias = 1.2
+shadow_blur = 1.6
 distance_fade_enabled = true
 distance_fade_begin = 40.0
 distance_fade_shadow = 10.0
 distance_fade_length = 6.0
-omni_range = 5.500
-omni_attenuation = 0.90
+spot_range = 5.500
+spot_angle = 68.00
+spot_angle_attenuation = 0.35
+spot_attenuation = 0.90
 
-[node name="Bulb_servery_east" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 15.2000, 2.4300, -15.4000)
-light_color = Color(1.000, 0.860, 0.660, 1)
-light_energy = 2.600
-light_size = 0.040
-light_volumetric_fog_energy = 0.60
-light_specular = 0.70
+[node name="Back_servery_west" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 12.0000, 1.5500, -15.4000)
+light_color = Color(1.000, 0.900, 0.770, 1)
+light_energy = 0.312
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
 omni_range = 5.500
-omni_attenuation = 0.90
+omni_attenuation = 0.80
+
+[node name="Bulb_servery_east" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, -0.0000, 15.2000, 2.4300, -15.4000)
+light_color = Color(1.000, 0.900, 0.770, 1)
+light_energy = 2.600
+light_size = 0.000
+light_volumetric_fog_energy = 0.60
+light_specular = 0.35
+light_bake_mode = 1
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.2
+shadow_blur = 1.6
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_shadow = 10.0
+distance_fade_length = 6.0
+spot_range = 5.500
+spot_angle = 68.00
+spot_angle_attenuation = 0.35
+spot_attenuation = 0.90
+
+[node name="Back_servery_east" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 15.2000, 1.5500, -15.4000)
+light_color = Color(1.000, 0.900, 0.770, 1)
+light_energy = 0.312
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 5.500
+omni_attenuation = 0.80
 
 [node name="Decals" type="Node3D" parent="."]
 
@@ -218,12 +261,12 @@ metadata/kit_prop = "plates_mid"
 
 [node name="Prop" parent="PropSlots/PropSlot_plates_mid_01" instance=ExtResource("prop_plates_mid")]
 
-[node name="PropSlot_plates_low_01" type="Marker3D" parent="PropSlots"]
+[node name="PropSlot_plates_low_b_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(0.9482, 0.0000, -0.3176, 0.0000, 1.0000, 0.0000, 0.3176, -0.0000, 0.9482, 11.6846, 0.9500, -16.3727)
 gizmo_extents = 0.15
-metadata/kit_prop = "plates_low"
+metadata/kit_prop = "plates_low_b"
 
-[node name="Prop" parent="PropSlots/PropSlot_plates_low_01" instance=ExtResource("prop_plates_low")]
+[node name="Prop" parent="PropSlots/PropSlot_plates_low_b_01" instance=ExtResource("prop_plates_low_b")]
 
 [node name="PropSlot_plates_high_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(0.8118, 0.0000, 0.5839, -0.0000, 1.0000, 0.0000, -0.5839, -0.0000, 0.8118, 12.1317, 0.9500, -16.3955)
@@ -232,12 +275,12 @@ metadata/kit_prop = "plates_high"
 
 [node name="Prop" parent="PropSlots/PropSlot_plates_high_01" instance=ExtResource("prop_plates_high")]
 
-[node name="PropSlot_plates_mid_02" type="Marker3D" parent="PropSlots"]
+[node name="PropSlot_plates_mid_b_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(0.9766, 0.0000, -0.2150, 0.0000, 1.0000, 0.0000, 0.2150, -0.0000, 0.9766, 12.5533, 0.9500, -16.3530)
 gizmo_extents = 0.15
-metadata/kit_prop = "plates_mid"
+metadata/kit_prop = "plates_mid_b"
 
-[node name="Prop" parent="PropSlots/PropSlot_plates_mid_02" instance=ExtResource("prop_plates_mid")]
+[node name="Prop" parent="PropSlots/PropSlot_plates_mid_b_01" instance=ExtResource("prop_plates_mid_b")]
 
 [node name="PropSlot_cup_and_saucers_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(0.7136, 0.0000, -0.7005, 0.0000, 1.0000, 0.0000, 0.7005, -0.0000, 0.7136, 12.9592, 0.9500, -16.3955)
@@ -253,26 +296,26 @@ metadata/kit_prop = "plates_high"
 
 [node name="Prop" parent="PropSlots/PropSlot_plates_high_02" instance=ExtResource("prop_plates_high")]
 
-[node name="PropSlot_plates_low_02" type="Marker3D" parent="PropSlots"]
+[node name="PropSlot_plates_low_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(0.9997, 0.0000, 0.0248, -0.0000, 1.0000, 0.0000, -0.0248, -0.0000, 0.9997, 13.8703, 0.9500, -16.3872)
 gizmo_extents = 0.15
 metadata/kit_prop = "plates_low"
 
-[node name="Prop" parent="PropSlots/PropSlot_plates_low_02" instance=ExtResource("prop_plates_low")]
+[node name="Prop" parent="PropSlots/PropSlot_plates_low_01" instance=ExtResource("prop_plates_low")]
 
-[node name="PropSlot_plates_high_03" type="Marker3D" parent="PropSlots"]
+[node name="PropSlot_dirty_glasses_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(0.9805, 0.0000, 0.1967, -0.0000, 1.0000, 0.0000, -0.1967, -0.0000, 0.9805, 14.3045, 0.9500, -16.3812)
 gizmo_extents = 0.15
-metadata/kit_prop = "plates_high"
+metadata/kit_prop = "dirty_glasses"
 
-[node name="Prop" parent="PropSlots/PropSlot_plates_high_03" instance=ExtResource("prop_plates_high")]
+[node name="Prop" parent="PropSlots/PropSlot_dirty_glasses_01" instance=ExtResource("prop_dirty_glasses")]
 
-[node name="PropSlot_plates_mid_03" type="Marker3D" parent="PropSlots"]
+[node name="PropSlot_plates_mid_02" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(0.7217, 0.0000, -0.6922, 0.0000, 1.0000, 0.0000, 0.6922, -0.0000, 0.7217, 14.7087, 0.9500, -16.3611)
 gizmo_extents = 0.15
 metadata/kit_prop = "plates_mid"
 
-[node name="Prop" parent="PropSlots/PropSlot_plates_mid_03" instance=ExtResource("prop_plates_mid")]
+[node name="Prop" parent="PropSlots/PropSlot_plates_mid_02" instance=ExtResource("prop_plates_mid")]
 
 [node name="PropSlot_plate_single_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(0.8888, 0.0000, -0.4583, 0.0000, 1.0000, 0.0000, 0.4583, -0.0000, 0.8888, 15.1853, 0.9500, -16.3606)
@@ -281,19 +324,19 @@ metadata/kit_prop = "plate_single"
 
 [node name="Prop" parent="PropSlots/PropSlot_plate_single_01" instance=ExtResource("prop_plate_single")]
 
-[node name="PropSlot_plates_low_03" type="Marker3D" parent="PropSlots"]
+[node name="PropSlot_cutlery_heap_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(0.8025, 0.0000, -0.5967, 0.0000, 1.0000, 0.0000, 0.5967, -0.0000, 0.8025, 15.6020, 0.9500, -16.4059)
 gizmo_extents = 0.15
-metadata/kit_prop = "plates_low"
+metadata/kit_prop = "cutlery_heap"
 
-[node name="Prop" parent="PropSlots/PropSlot_plates_low_03" instance=ExtResource("prop_plates_low")]
+[node name="Prop" parent="PropSlots/PropSlot_cutlery_heap_01" instance=ExtResource("prop_cutlery_heap")]
 
-[node name="PropSlot_plates_mid_04" type="Marker3D" parent="PropSlots"]
+[node name="PropSlot_plates_mid_b_02" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(0.8604, 0.0000, -0.5097, 0.0000, 1.0000, 0.0000, 0.5097, -0.0000, 0.8604, 16.0922, 0.9500, -16.4032)
 gizmo_extents = 0.15
-metadata/kit_prop = "plates_mid"
+metadata/kit_prop = "plates_mid_b"
 
-[node name="Prop" parent="PropSlots/PropSlot_plates_mid_04" instance=ExtResource("prop_plates_mid")]
+[node name="Prop" parent="PropSlots/PropSlot_plates_mid_b_02" instance=ExtResource("prop_plates_mid_b")]
 
 [node name="PropSlot_cup_and_saucers_02" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(-0.7179, 0.0000, 0.4735, 0.0000, 0.8600, 0.0000, -0.4735, 0.0000, -0.7179, 13.9200, 1.6500, -14.5250)
@@ -302,19 +345,19 @@ metadata/kit_prop = "cup_and_saucers"
 
 [node name="Prop" parent="PropSlots/PropSlot_cup_and_saucers_02" instance=ExtResource("prop_cup_and_saucers")]
 
-[node name="PropSlot_plates_mid_05" type="Marker3D" parent="PropSlots"]
+[node name="PropSlot_plates_high_03" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(-0.7347, 0.0000, -0.4470, 0.0000, 0.8600, 0.0000, 0.4470, 0.0000, -0.7347, 14.2800, 1.2500, -14.5250)
 gizmo_extents = 0.15
-metadata/kit_prop = "plates_mid"
+metadata/kit_prop = "plates_high"
 
-[node name="Prop" parent="PropSlots/PropSlot_plates_mid_05" instance=ExtResource("prop_plates_mid")]
+[node name="Prop" parent="PropSlots/PropSlot_plates_high_03" instance=ExtResource("prop_plates_high")]
 
-[node name="PropSlot_plates_mid_06" type="Marker3D" parent="PropSlots"]
+[node name="PropSlot_plates_high_04" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(-0.8256, 0.0000, 0.2409, 0.0000, 0.8600, 0.0000, -0.2409, 0.0000, -0.8256, 14.6400, 1.6500, -14.5250)
 gizmo_extents = 0.15
-metadata/kit_prop = "plates_mid"
+metadata/kit_prop = "plates_high"
 
-[node name="Prop" parent="PropSlots/PropSlot_plates_mid_06" instance=ExtResource("prop_plates_mid")]
+[node name="Prop" parent="PropSlots/PropSlot_plates_high_04" instance=ExtResource("prop_plates_high")]
 
 [node name="PropSlot_cup_and_saucers_03" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(-0.6860, 0.0000, -0.5186, 0.0000, 0.8600, 0.0000, 0.5186, 0.0000, -0.6860, 15.0000, 1.2500, -14.5250)
@@ -323,19 +366,19 @@ metadata/kit_prop = "cup_and_saucers"
 
 [node name="Prop" parent="PropSlots/PropSlot_cup_and_saucers_03" instance=ExtResource("prop_cup_and_saucers")]
 
-[node name="PropSlot_plates_mid_07" type="Marker3D" parent="PropSlots"]
+[node name="PropSlot_plates_high_05" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(-0.8083, 0.0000, -0.2936, 0.0000, 0.8600, 0.0000, 0.2936, 0.0000, -0.8083, 15.3600, 1.6500, -14.5250)
 gizmo_extents = 0.15
-metadata/kit_prop = "plates_mid"
+metadata/kit_prop = "plates_high"
 
-[node name="Prop" parent="PropSlots/PropSlot_plates_mid_07" instance=ExtResource("prop_plates_mid")]
+[node name="Prop" parent="PropSlots/PropSlot_plates_high_05" instance=ExtResource("prop_plates_high")]
 
-[node name="PropSlot_plates_mid_08" type="Marker3D" parent="PropSlots"]
+[node name="PropSlot_plates_high_06" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(-0.8599, 0.0000, -0.0107, 0.0000, 0.8600, 0.0000, 0.0107, 0.0000, -0.8599, 15.7200, 1.2500, -14.5250)
 gizmo_extents = 0.15
-metadata/kit_prop = "plates_mid"
+metadata/kit_prop = "plates_high"
 
-[node name="Prop" parent="PropSlots/PropSlot_plates_mid_08" instance=ExtResource("prop_plates_mid")]
+[node name="Prop" parent="PropSlots/PropSlot_plates_high_06" instance=ExtResource("prop_plates_high")]
 
 [node name="PropSlot_cup_and_saucers_04" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(-0.8349, 0.0000, -0.2063, 0.0000, 0.8600, 0.0000, 0.2063, 0.0000, -0.8349, 16.0800, 1.6500, -14.5250)
@@ -351,12 +394,12 @@ metadata/kit_prop = "serving_tray"
 
 [node name="Prop" parent="PropSlots/PropSlot_serving_tray_01" instance=ExtResource("prop_serving_tray")]
 
-[node name="PropSlot_plates_low_04" type="Marker3D" parent="PropSlots"]
+[node name="PropSlot_plates_low_02" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(-0.9285, 0.0000, 0.3714, 0.0000, 1.0000, 0.0000, -0.3714, 0.0000, -0.9285, 12.9500, 0.9500, -14.6300)
 gizmo_extents = 0.15
 metadata/kit_prop = "plates_low"
 
-[node name="Prop" parent="PropSlots/PropSlot_plates_low_04" instance=ExtResource("prop_plates_low")]
+[node name="Prop" parent="PropSlots/PropSlot_plates_low_02" instance=ExtResource("prop_plates_low")]
 
 [node name="PropSlot_crystal_glass_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(0.0000, 0.0000, 1.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -0.0000, 12.1800, 0.9750, -14.5800)

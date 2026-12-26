@@ -20,18 +20,20 @@ import random
 import re
 import sys
 
+import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import service_kit as S  # noqa: E402
+import propkit as P  # noqa: E402
 import villa_kit as K  # noqa: E402
 import villa_layout as L  # noqa: E402
 from service_kit import Bit  # noqa: E402
-from villa_kit import Z, Mesh, Opening, Wall, architrave, build_wall, room_walls, wall_box  # noqa: E402
+from villa_kit import Z, Opening, Wall, build_wall, room_walls, wall_box  # noqa: E402
 
 UP = L.UPPER_Z
 OUT = 0.13  # how far a window may reach behind an outside wall's face
-WHITE = (1.0, 0.86, 0.66)  # bulbs in the working rooms: plain and hard beside the hall's gold
+WHITE = (1.0, 0.90, 0.77)  # bulbs in the working rooms: plain and hard beside the hall's gold
 DIM = (1.0, 0.76, 0.48)  # a small bulb at the end of a long wire
 HALL_WARM = (1.0, 0.86, 0.68)
 
@@ -42,25 +44,29 @@ HALL_WARM = (1.0, 0.86, 0.68)
 LAMP_REACH = {"kitchen": (17.0, 4.0), "pantry": (11.0, 2.5), "back_stair": (11.0, 2.5), "service_corridor": (17.0, 3.0), "upper_east": (17.0, 4.0)}
 
 
+SHADE = 68.0  # half the angle of light an enamel shade lets out, in degrees
+
+
 class ServiceRoom(K.Room):
     """A Room whose scene also holds puzzle spots with close-up views, and lamps whose shadows fade early."""
 
     def __init__(self, key: str, node_name: str) -> None:
         super().__init__(key, node_name)
-        self.views: list[tuple[str, str]] = []
+        self.views: list[tuple[str, str, str]] = []
         self.tones: list[tuple[str, str, tuple, float]] = []
         self.steams: list[tuple[str, tuple, float]] = []
 
-    def spot(self, name: str, at, stand, eye, floor: float = 0.0, look=None) -> None:
+    def spot(self, name: str, at, stand, eye, floor: float = 0.0, look=None, more=()) -> None:
         """A place with things to handle: the marker sits on the object at `at` and looks to the player's place at
-        `stand`; its View_ child is a close-up from `eye` towards the object, or towards `look`. Nothing is wired
-        to either."""
+        `stand`; its View_ child is a close-up from `eye` towards the object, or towards `look`; more adds others, each
+        (suffix, eye, look). Nothing is wired to any of them."""
         key = f"PuzzleSpot_{name}"
         fwd = Vector((stand[0] - at[0], stand[1] - at[1], 0.0)).normalized()
         self.marker("PuzzleSpots", key, at, tuple(fwd), stand_x=round(stand[0], 3), stand_y=round(floor, 3),
                     stand_z=round(-stand[1], 3), floor=round(floor, 3))
-        parent, child = basis(at, fwd), basis(eye, Vector(look or at) - Vector(eye))
-        self.views.append((key, godot(parent.inverted() @ child)))
+        parent = basis(at, fwd)
+        for suffix, e, to in (("", eye, look or at), *more):
+            self.views.append((key, name + suffix, godot(parent.inverted() @ basis(e, Vector(to) - Vector(e)))))
 
     def tone(self, name: str, kind: str, at, level: float) -> None:
         """A room's own sound at a point: see RoomTone.cs."""
@@ -76,6 +82,9 @@ class ServiceRoom(K.Room):
         with open(path, encoding="utf-8") as f:
             text = f.read()
         text = text.replace("distance_fade_shadow = 18.0", "distance_fade_shadow = 10.0")
+        # The kit's bias suits lamps in a hall nine metres high. Here a rope hangs a hand's breadth from the wall.
+        text = text.replace("shadow_bias = 0.04\nshadow_normal_bias = 1.5\nshadow_blur = 1.5", "shadow_bias = 0.05\nshadow_normal_bias = 1.2\nshadow_blur = 1.6")
+        text = text.replace(f"spot_angle = {SHADE:.2f}\n", f"spot_angle = {SHADE:.2f}\nspot_angle_attenuation = 0.35\n")
         if self.key in LAMP_REACH:
             begin, length = LAMP_REACH[self.key]
             text = re.sub(r"distance_fade_enabled = true\ndistance_fade_begin = 40\.0\n(distance_fade_shadow = [\d.]+)\ndistance_fade_length = [\d.]+\n", r"\1\n", text)
@@ -88,8 +97,8 @@ class ServiceRoom(K.Room):
             text = text.replace(f'texture_albedo = ExtResource("{wet.group(2)}")',
                                 f'texture_albedo = ExtResource("{wet.group(2)}")\ntexture_orm = ExtResource("wet_orm")')
             text = re.sub(r"load_steps=(\d+)", lambda m: f"load_steps={int(m.group(1)) + 1}", text, count=1)
-        for key, tf in self.views:
-            text += (f'\n[node name="View_{key.removeprefix("PuzzleSpot_")}" type="Marker3D" parent="PuzzleSpots/{key}"]\n'
+        for key, view, tf in self.views:
+            text += (f'\n[node name="View_{view}" type="Marker3D" parent="PuzzleSpots/{key}"]\n'
                      f"transform = {tf}\ngizmo_extents = 0.1\n")
         if self.steams:
             text = re.sub(r"load_steps=(\d+)", lambda m: f"load_steps={int(m.group(1)) + 1}", text, count=1)
@@ -118,6 +127,104 @@ def basis(pos, fwd) -> Matrix:
 def godot(m: Matrix) -> str:
     cells = [m[r][c] for r in range(3) for c in range(3)] + [m[r][3] for r in range(3)]
     return "Transform3D(" + ", ".join(f"{v:.4f}" for v in cells) + ")"
+
+
+# ====================================================================== joinery
+class Mesh(K.Mesh):
+    """The kit's mesh, with the grain of every wooden box running along its longest side."""
+
+    def box(self, mn, mx, m: str, skip: tuple[str, ...] = (), tile=None) -> None:
+        if m not in S.WOODS or tile:
+            super().box(mn, mx, m, skip, tile)
+            return
+        lo, hi = [min(a, b) for a, b in zip(mn, mx)], [max(a, b) for a, b in zip(mn, mx)]
+        size, centre = [b - a for a, b in zip(lo, hi)], [(a + b) / 2 for a, b in zip(lo, hi)]
+        for axis, name in enumerate("xyz"):
+            u, v = (i for i in range(3) if i != axis)
+            for side, at in (("-", lo), ("+", hi)):
+                if side + name in skip:
+                    continue
+                pts = []
+                for a, b in ((lo, lo), (hi, lo), (hi, hi), (lo, hi)):
+                    p = [0.0, 0.0, 0.0]
+                    p[axis], p[u], p[v] = at[axis], a[u], b[v]
+                    pts.append(p)
+                normal = [0.0, 0.0, 0.0]
+                normal[axis] = 1.0 if side == "+" else -1.0
+                self.face(pts, m, facing=normal, uvs=[S.grain(q, size, normal, centre, S.tile(m)) for q in pts])
+
+
+def architrave(mesh: Mesh, w: Wall, o: Opening, width: float, proud: float, m: str, zb: float | None = None) -> None:
+    """The kit's casing round an opening, its grain turning with it."""
+    if m not in S.WOODS:
+        K.architrave(mesh, w, o, width, proud, m, zb)
+        return
+    inner, outer, t = o.outline(0.0, zb), o.outline(width, zb), S.tile(m)
+    run = 0.0
+    for (a, b), (c, d) in zip(zip(inner, inner[1:]), zip(outer, outer[1:])):
+        end = run + math.dist(a, b)
+        middle = w.d * (o.s - (a[0] + b[0]) / 2) + Z * (o.zs - (a[1] + b[1]) / 2 - 0.01)  # down, under a flat head
+        for q, facing, v0, v1 in (([w.at(*a, proud), w.at(*b, proud), w.at(*d, proud), w.at(*c, proud)], w.n, 0.0, width),
+                                  ([w.at(*a, 0), w.at(*b, 0), w.at(*b, proud), w.at(*a, proud)], middle, width, width + proud),
+                                  ([w.at(*c, 0), w.at(*d, 0), w.at(*d, proud), w.at(*c, proud)], -middle, width + proud, width + 2 * proud)):
+            mesh.face(q, m, facing=facing, uvs=[(run / t, v0 / t), (end / t, v0 / t), (end / t, v1 / t), (run / t, v1 / t)])
+        run = end
+
+
+def leaf(name: str, hinge, along, to, width: float, height: float, m: str, planks: bool = False) -> None:
+    """A door leaf 45 mm thick with its origin on the hinge: along points to its free edge, to into the room it is seen
+    from. Framed with four raised panels on both faces, or, for a door to the outside, boards nailed to ledges, with
+    strap hinges, bolts and a rim lock on the room's side."""
+    d, n = Vector(along).normalized(), Vector(to).normalized()
+    xf = Matrix((d, n, Z)).transposed().to_4x4()
+    xf.translation = Vector(hinge)
+    b = Bit(name, hinge)
+    iron = "M_IronWorn"
+
+    def turned(profile, x: float, y: float, z: float, metal: str, segs: int = 14) -> None:
+        """Turned metal standing out of the face at y towards the room (or away from it, for a negative y)."""
+        b.add(P.lathe(profile, segs, 1, S.tile(metal)), S.use(metal), xf @ P.T(x, y, z) @ P.R(-90 if y > 0 else 90, "X"))
+    knob = [(0.024, 0.0), (0.024, 0.004), (0.009, 0.007), (0.008, 0.026), (0.021, 0.034), (0.026, 0.045), (0.021, 0.056), (0.0, 0.060)]
+    if not planks:
+        b.panelled(0.0, width, 0.0, height, -0.0225, m, 0.045, 0.10, 0.11, (0.98,), width > 0.8, 0.012, True, xf)
+        for y in (-0.0225, 0.0225):
+            turned(knob, width - 0.055, y, 1.02, "M_Brass")
+            b.box((width - 0.066, min(y, y * 1.12), 0.86), (width - 0.044, max(y, y * 1.12), 0.94), "M_Brass", 0.001, xf=xf)
+        for z in (0.25, height - 0.25):
+            b.box((-0.006, -0.012, z - 0.05), (0.004, 0.030, z + 0.05), "M_Brass", 0.002, xf=xf)
+        b.done()
+        return
+    count = max(3, round(width / 0.15))
+    for i in range(count):
+        a, c = width * i / count, width * (i + 1) / count
+        back = 0.0016 * math.sin(i * 2.4)
+        b.box((a + 0.0015, -0.024 + back, 0.006), (c - 0.0015, 0.002 + back, height - 0.002), m, 0.004, xf=xf)
+    ledges = (0.24, height * 0.48, height - 0.24)
+    for z in ledges:
+        b.box((0.02, 0.002, z - 0.065), (width - 0.02, 0.026, z + 0.065), m, 0.005, xf=xf)
+        for i in range(count):
+            for dz in (-0.035, 0.035):
+                turned([(0.0055, 0.0), (0.004, 0.0020), (0, 0.0026)], width * (i + 0.5) / count, 0.026, z + dz, iron, 7)
+    for lo, hi in zip(ledges, ledges[1:]):  # braces climb from the hinge side
+        p, q = Vector((0.07, 0.0, lo + 0.065)), Vector((width - 0.07, 0.0, hi - 0.065))
+        length, tilt = (q - p).length, math.degrees(math.atan2(q.z - p.z, q.x - p.x))
+        b.box((0.0, 0.002, -0.05), (length, 0.0235, 0.05), m, 0.004, xf=xf @ P.T(p.x, 0, p.z) @ P.R(-tilt, "Y"))
+    for z in (ledges[0], ledges[2]):
+        b.box((-0.004, 0.026, z - 0.019), (width * 0.62, 0.0315, z + 0.019), iron, 0.0015, xf=xf)
+        b.add(P.tube([(0.0, 0.028, z - 0.04), (0.0, 0.028, z + 0.04)], 0.010, 10, v_scale=0.5), S.use(iron), xf)
+        for x in (0.07, 0.25, 0.43):
+            turned([(0.009, 0.0), (0.007, 0.003), (0, 0.0045)], width * x / 0.55 * 0.6 + 0.02, 0.0315, z, iron, 9)
+    lock = ledges[1]
+    b.box((width - 0.19, 0.026, lock - 0.055), (width - 0.012, 0.052, lock + 0.055), iron, 0.004, 2, xf)
+    turned(knob, width - 0.065, 0.052, lock + 0.012, "M_Brass")
+    turned([(0.010, 0.0), (0.010, 0.003), (0.004, 0.0032), (0.004, 0.0)], width - 0.135, 0.052, lock - 0.012, "M_Brass", 12)
+    for z in (0.62, height - 0.50):  # two bolts shot home
+        b.box((width - 0.17, 0.002, z - 0.022), (width - 0.02, 0.007, z + 0.022), iron, 0.001, xf=xf)
+        b.add(P.tube([(width - 0.19, 0.016, z), (width + 0.015, 0.016, z)], 0.0085, 10, v_scale=0.5), S.use(iron), xf)
+        b.add(P.tube([(width - 0.15, 0.016, z), (width - 0.15, 0.045, z)], 0.006, 8, v_scale=0.5), S.use(iron), xf)
+        for x in (width - 0.12, width - 0.045):
+            b.box((x - 0.009, 0.005, z - 0.014), (x + 0.009, 0.0275, z + 0.014), iron, 0.003, xf=xf)
+    b.done()
 
 
 # ====================================================================== walls
@@ -216,15 +323,21 @@ def doors_of(r: K.Room, *keys: str) -> None:
                      width=d.width)
 
 
-def shut(r: K.Room, void: Mesh, w: Wall, o: Hole, m: str) -> None:
-    K.closed_door(r, void, w, o.s, 2 * o.a, o.zs, f"DoorLeaf_{o.key}", m=m, depth=min(o.depth, 0.25))
+def shut(r: K.Room, void: Mesh, w: Wall, o: Hole, m: str, planks: bool = False) -> None:
+    """A shut door in the reveal, darkness behind it."""
+    leaf(f"DoorLeaf_{o.key}", w.at(o.s - o.a, 0.0, -o.depth / 2), w.d, w.n, 2 * o.a, o.zs, m, planks)
+    void.face([w.at(o.s + s, z, -o.depth + 0.01) for s, z in ((-o.a - 0.1, 0.0), (o.a + 0.1, 0.0), (o.a + 0.1, o.zs + 0.3), (-o.a - 0.1, o.zs + 0.3))],
+              "M_Void", facing=w.n)
     wall_box(void, w, o.s - o.a, o.s + o.a, -0.02, 0.0, -o.depth, 0.0, "M_Wood")  # a threshold, or the recess has no floor
 
 
 def folded(r: K.Room, name: str, hinge, along, width: float, height: float, m: str) -> None:
     """A door leaf fixed open, flat along a wall, with its own thin collision."""
     h, a = Vector(hinge), Vector(along)
-    K.door_leaf(name, h, a, width, height, 0.0, m)
+    if m == "M_Baize":
+        K.door_leaf(name, h, a, width, height, 0.0, m)
+    else:
+        leaf(name, h, a, (-a.y, a.x, 0), width, height, m)
     n = Vector((-a.y, a.x, 0)) * 0.045
     p, q = h - n, h + a * width + n
     r.solid((min(p.x, q.x), min(p.y, q.y), h.z), (max(p.x, q.x), max(p.y, q.y), h.z + height))
@@ -237,13 +350,18 @@ def flex(mesh: Mesh, x: float, y: float, lamp: float, ceiling: float) -> None:
 
 
 def bulb(r: K.Room, cords: Mesh, name: str, at, ceiling: float, energy: float, rng: float, shadow: bool, color=WHITE,
-         shade: bool = True, fall: float = 0.9) -> None:
-    """A hanging bulb with its light just under it."""
+         shade: bool = True, fall: float = 0.9, back: float = 0.12) -> None:
+    """A hanging bulb. Under a shade its light falls in a cone, with crisp shadows, and the room throws a little of it
+    back from below; a bare bulb shines all round."""
     x, y, z = at
     flex(cords, x, y, z, ceiling)
     r.slot("enamel_pendant" if shade else "bare_bulb", at, lamp=True)
-    r.light(name, (x, y, z - 0.02), energy=energy, rng=rng, shadow=shadow, color=color, size=0.04, specular=0.7,
+    if not shade:
+        r.light(name, (x, y, z - 0.02), energy=energy, rng=rng, shadow=shadow, color=color, size=0.0, specular=0.35, attenuation=fall)
+        return
+    r.light(name, (x, y, z - 0.02), kind="spot", fwd=(0, 0, -1), angle=SHADE, energy=energy, rng=rng, shadow=shadow, color=color, size=0.0, specular=0.35,
             attenuation=fall)
+    r.light(name.replace("Bulb", "Back"), (x, y, z - 0.9), energy=energy * back, rng=rng, color=color, specular=0.0, fog=0.0, attenuation=0.8)
 
 
 # ====================================================================== kitchen
@@ -267,9 +385,9 @@ def kitchen() -> None:
         strip(trim, w, holes, 0.0, 0.11, "M_MarbleDark", 0.022)
         strip(trim, w, holes, TILE, TILE + 0.035, "M_EnamelGreen", 0.022)
         for o in holes:
-            architrave(trim, w, o, 0.07, 0.026, "M_PaintCream", zb=o.zb if o.fill == "window" else None)
+            architrave(trim, w, o, 0.07, 0.026, "M_PaintIvory", zb=o.zb if o.fill == "window" else None)
             if o.fill == "window":
-                window(frames, glass, w, o, "M_PaintCream", "M_GlassFrosted", bars=(1, 2))
+                window(frames, glass, w, o, "M_PaintIvory", "M_GlassFrosted", bars=(1, 2))
         block(R, w, holes, H)
         hide(R, w, holes, H, 0.12 if w in (walls["n"][0], walls["e"][0]) else 0.22)
     # Floor of worn flags with a gutter to the drain. The gutter is too shallow to matter to a foot.
@@ -288,7 +406,7 @@ def kitchen() -> None:
     flat(trim, (19.3, 12.0, 20.3, 12.5), 0.0, "M_MarbleSlab")
     slab(R, (19.3, 12.0, 20.3, 12.5), 0.0)
     R.occluder((x0, y0, H + 0.05), (x1, y1, H + 0.3))
-    folded(R, "DoorLeaf_corridor_kitchen", (x0 + 0.05, 15.13, 0.0), (0, 1, 0), 1.2, 2.4, "M_PaintGreen")
+    folded(R, "DoorLeaf_corridor_kitchen", (x0 + 0.05, 15.13, 0.0), (0, 1, 0), 1.2, 2.4, "M_PaintJoinery")
     kitchen_bench(R, sh, trim)
     kitchen_fittings(R, trim)
     kitchen_party(R)
@@ -296,18 +414,20 @@ def kitchen() -> None:
         m.finish()
     # Light: two shaded bulbs over the table, the glow of the coals, steam over the range and the sink.
     cords = Mesh("Detail_KitchenFlex")
-    bulb(R, cords, "Bulb_table_west", (22.05, 14.45, 2.42), H, 2.7, 8.5, True)
-    bulb(R, cords, "Bulb_table_east", (24.05, 14.45, 2.42), H, 2.7, 8.5, True)
+    bulb(R, cords, "Bulb_table_west", (22.05, 14.45, 2.42), H, 2.0, 8.5, True, fall=0.6, back=0.32)
+    bulb(R, cords, "Bulb_table_east", (24.05, 14.45, 2.42), H, 2.0, 8.5, True, fall=0.6, back=0.32)
     cords.finish()
-    R.light("Embers", (25.45, 15.79, 1.12), energy=0.2, rng=1.9, color=(1.0, 0.42, 0.14), specular=0.2, size=0.15, attenuation=0.7)
-    R.light("Fire_mouth", (24.98, 15.10, 0.56), energy=0.45, rng=1.6, color=(1.0, 0.42, 0.14), specular=0.3, size=0.12)
-    R.light("Fill", (22.4, 14.4, 3.2), energy=0.7, rng=6.5, color=(1.0, 0.92, 0.80), specular=0.0, fog=0.0)
+    R.light("Embers", (25.45, 15.79, 1.12), energy=0.11, rng=1.9, color=(1.0, 0.42, 0.14), specular=0.0, size=0.15, attenuation=0.7)
+    R.light("Fire_mouth", (24.98, 15.10, 0.56), energy=0.28, rng=1.6, color=(1.0, 0.42, 0.14), specular=0.0, size=0.12)
+    R.light("Fill", (22.4, 14.4, 3.2), energy=1.2, rng=6.5, color=(1.0, 0.92, 0.80), specular=0.0, fog=0.0)
+    for i, y in enumerate((13.35, 15.45)):  # what the pale floor throws back up, under the tables and on to the cupboards
+        R.light(f"Floor_{i + 1}", (22.7, y, 0.35), energy=0.4, rng=4.0, color=(1.0, 0.89, 0.74), specular=0.0, fog=0.0, attenuation=0.6)
     R.haze("Steam_range", (24.9, 14.9, 1.05), (x1 - 0.05, y1 - 0.05, 2.7), 0.45, albedo=(0.92, 0.92, 0.90), edge_fade=0.7)
     R.haze("Steam_sink", (20.5, 15.6, 0.9), (22.2, y1 - 0.05, 2.4), 0.25, albedo=(0.92, 0.93, 0.93), edge_fade=0.6)
-    R.steam("Steam_stockpot", (25.53, 15.62, 1.06))
-    R.steam("Steam_kettle", (25.20, 14.78, 1.03), 0.45)
-    R.steam("Steam_primus", (22.05, 14.30, 1.13), 0.6)
-    R.steam("Steam_washing", (21.0, 16.25, 0.80), 1.1)
+    R.steam("Steam_stockpot", (25.53, 15.62, 1.06), 1.25)
+    R.steam("Steam_kettle", (25.20, 14.78, 1.03), 0.55)
+    R.steam("Steam_primus", (22.05, 14.30, 1.13), 0.75)
+    R.steam("Steam_washing", (20.72, 16.12, 0.74), 0.9)
     R.probe("Probe_kitchen", (x0, y0, 0.0), (x1, y1, H))
     dirt(R)
     R.tone("Tone_range", "0", (25.4, 15.5, 1.0), -14.0)
@@ -317,11 +437,12 @@ def kitchen() -> None:
                        ("NpcSpot_kitchen_sink", (21.4, 15.45, 0), (0, 1, 0)), ("Entry_kitchen_from_corridor", (19.75, 14.5, 0), (1, 0, 0)),
                        ("Entry_kitchen_from_pantry", (19.8, 13.05, 0), (0, 1, 0))):
         R.marker("Anchors", name, p, f)
-    R.spot("kitchen_range", (25.53, 15.78, 0.85), (24.62, 15.45), (24.98, 15.62, 1.24))
+    R.spot("kitchen_range", (25.53, 15.78, 0.85), (24.62, 15.45), (24.98, 15.62, 1.24),
+           more=[("_front", (24.20, 14.90, 1.22), (25.17, 14.88, 0.55))])
     R.spot("kitchen_primus", (22.05, 14.45, 0.95), (21.2, 14.45), (21.55, 14.45, 1.24))
-    R.spot("kitchen_taps", (21.0, 16.3, 1.0), (21.0, 15.43), (21.0, 15.72, 1.30))
+    R.spot("kitchen_taps", (21.0, 16.3, 1.0), (21.0, 15.43), (21.0, 15.60, 1.42), look=(21.0, 16.34, 0.86))
     R.spot("kitchen_mortar", (24.0, 16.25, 0.98), (24.0, 15.43), (24.0, 15.68, 1.28))
-    R.spot("kitchen_zir", (25.33, 12.84, 1.0), (24.75, 13.4), (24.92, 13.26, 1.32))
+    R.spot("kitchen_zir", (25.33, 12.84, 1.0), (24.75, 13.4), (24.42, 13.62, 1.22), look=(25.42, 12.82, 0.52))
     R.spot("kitchen_drawers", (22.0, 13.0, 0.78), (22.0, 13.55), (22.0, 13.50, 1.18))
     R.export()
 
@@ -376,9 +497,10 @@ def kitchen_bench(R: ServiceRoom, sh: Mesh, trim: Mesh) -> None:
     R.slot("copper_stockpot", (25.53, 15.62, 0.832))
     R.slot("copper_halla", (25.53, 16.33, 0.832), front=(-1, 0.3))
     R.slot("copper_lid", (25.53, 16.33, 1.0), front=(-1, 0))
-    R.slot("copper_saute", (25.41, 15.10, 0.866), front=(0.35, -1))
+    R.slot("copper_saute", (25.44, 15.05, 0.866), front=(-0.15, 1))
     R.slot("copper_kettle", (25.41, 14.62, 0.866), front=(-1, 0.5))
-    R.slot("copper_saucepan", (25.36, 15.41, 0.832), front=(-1, -0.4), scale=0.75)
+    R.slot("copper_saucepan", (25.37, 15.405, 0.832), front=(0.3, 1), scale=0.75)
+    R.slot("range_towel", (25.095, 14.515, 0.765), front=(-1, 0))
     R.slot("copper_lid", (25.86, 15.75, 0.99), front=(-1, 0), up=(-1.0, 0.0, 0.25))
 
 
@@ -388,7 +510,7 @@ SHELF = [  # above the dresser: prop, x, tilt (stood on edge against the wall), 
     (1.79, [("copper_saucepan", 20.70, 0, 1.0), ("copper_saucepan", 20.98, 0, 0.88), ("copper_saucepan", 21.22, 0, 0.76), ("copper_saucepan", 21.44, 0, 0.66),
             ("copper_saute", 22.10, 0, 1.0), ("copper_saute", 22.10, 0.06, 0.9), ("copper_saute", 22.46, 0, 0.8), ("copper_halla", 22.80, 0, 0.8),
             ("copper_halla", 23.16, 0, 0.92)]),
-    (2.17, [("copper_siniyya", 20.80, 1, 1.0), ("copper_siniyya", 21.18, 1, 0.8), ("copper_lid", 21.50, 1, 1.0), ("copper_lid", 21.78, 1, 0.85),
+    (2.17, [("copper_siniyya", 20.77, 1, 1.0), ("copper_siniyya", 21.19, 1, 0.8), ("copper_lid", 21.55, 1, 1.0), ("copper_lid", 21.87, 1, 0.85),
             ("copper_siniyya", 22.30, 1, 0.95), ("copper_lid", 22.62, 1, 0.9), ("copper_siniyya", 23.08, 1, 0.75)]),
 ]
 
@@ -407,8 +529,7 @@ def kitchen_fittings(R: ServiceRoom, trim: Mesh) -> None:
         trim.box((x - 0.08, y1 - 0.60, 0), (x + 0.08, y1, 0.86), "M_TileWhite")
     trim.box((22.9, y1 - 0.56, 0.26), (24.7, y1 - 0.02, 0.285), "M_WoodScrubbed")
     R.solid((22.9, y1 - 0.65, 0), (24.75, y1, 0.90))
-    for prop, x, y, z, s in (("copper_stockpot", 23.28, 16.28, 0.285, 1.35), ("copper_halla", 23.62, 16.25, 0.285, 1.0), ("copper_halla", 24.12, 16.28, 0.285, 1.3),
-                             ("enamel_basin", 24.42, 16.22, 0.285, 0.9)):
+    for prop, x, y, z, s in (("copper_stockpot", 23.22, 16.28, 0.285, 1.2), ("copper_halla", 23.65, 16.25, 0.285, 0.95), ("copper_halla", 24.19, 16.28, 0.285, 1.3)):
         R.slot(prop, (x, y, z), scale=s)
     R.slot("brass_mortar", (23.82, 16.27, 0.90))
     R.slot("stone_mortar", (24.18, 16.25, 0.90))
@@ -429,31 +550,43 @@ def kitchen_fittings(R: ServiceRoom, trim: Mesh) -> None:
     R.slot("zir_stand", (25.52, 12.525, 0.0), front=(0, 1))
     R.slot("fuel_box", (24.05, 12.525, 0.0), front=(0, 1))
     R.slot("enamel_pail", (24.92, 15.62, 0.0), scale=0.9)
+    R.slot("bottle_crate", (25.67, 13.56, 0.0), front=(-1, 0.02))
+    R.slot("enamel_basin", (22.52, 16.24, 0.245), scale=0.9)
+    R.slot("floor_cloth", (21.05, 16.20, 0.0), front=(0.3, -1))
 
 
 def kitchen_party(R: ServiceRoom) -> None:
     """Sixty guests' dishes, still coming back when the evening stopped."""
     t = 0.86
-    for prop, x, y, z, f in (("plates_mid", 23.86, 14.72, t, (0, -1)), ("plates_low", 23.52, 14.70, t, (0.4, -1)), ("plate_single", 23.62, 14.22, t, (1, -0.3)),
-                             ("chopping_board", 22.86, 14.30, t, (0.05, -1)), ("baladi_bread", 22.52, 14.70, t, (0, -1)), ("enamel_basin_peelings", 23.24, 14.70, t, (0, -1)),
-                             ("cup_and_saucers", 23.92, 14.26, t, (0, -1)),
-                             ("plates_high", 22.02, 16.30, 0.876, (0, -1)), ("plates_mid", 22.34, 16.24, 0.876, (1, -1)), ("plates_high", 22.68, 16.33, 0.876, (0, -1)),
-                             ("plates_low", 23.10, 16.30, 0.90, (0, -1)), ("plates_mid", 23.44, 16.36, 0.90, (0, -1)), ("cup_and_saucers", 24.52, 16.30, 0.90, (0, -1)),
+    for prop, x, y, z, f in (("plates_mid", 23.86, 14.70, t, (0, -1)), ("plates_low", 23.52, 14.68, t, (0.4, -1)), ("plate_single_b", 22.50, 14.20, t, (1, -0.3)),
+                             ("platter_remains", 23.22, 14.22, t, (0.15, -1)), ("chopping_board", 22.65, 14.50, t, (0.04, -1)), ("baladi_bread", 22.36, 14.78, t, (0, -1)),
+                             ("enamel_basin_peelings", 23.14, 14.66, t, (0, -1)), ("cup_and_saucers", 22.82, 14.17, t, (0, -1)), ("cutlery_heap", 21.90, 16.10, 0.876, (1, -0.4)),
+                             ("plates_high", 22.02, 16.36, 0.876, (0, -1)), ("plates_mid_b", 22.34, 16.24, 0.876, (1, -1)), ("plates_high", 22.68, 16.33, 0.876, (0, -1)),
+                             ("plates_low_b", 23.12, 16.30, 0.90, (0, -1)), ("plates_mid", 23.46, 16.36, 0.90, (-1, -1)), ("dirty_glasses", 24.50, 16.28, 0.90, (0, -1)),
                              ("enamel_basin", 22.55, 14.50, 0.222, (0, -1)), ("copper_stockpot", 23.2, 14.45, 0.222, (0, -1))):
         R.slot(prop, (x, y, z), front=f)
-    R.slot("plates_mid", (20.95, 12.72, 0.92))
-    R.slot("plates_low", (21.36, 12.74, 0.92), front=(1, 1))
-    R.slot("serving_tray", (22.75, 12.76, 0.92), front=(0, 1))
-    R.slot("kitchen_cloth", (22.70, 14.005, t), front=(0, -1))
-    R.slot("kitchen_stool", (23.55, 13.42, 0.0), front=(0.5, 1))
+    R.slot("plates_mid_b", (20.95, 12.72, 0.921))
+    R.slot("plates_low", (21.36, 12.74, 0.921), front=(1, 1))
+    R.slot("platter_remains", (21.86, 12.74, 0.921), front=(0.1, 1))
+    R.slot("serving_tray", (22.75, 12.76, 0.921), front=(0, 1))
+    R.slot("dirty_glasses", (22.36, 12.72, 0.921), front=(0.6, 1))
+    R.slot("kitchen_cloth", (23.78, 14.0, t), front=(0, -1))
+    R.slot("kitchen_stool", (24.80, 12.76, 0.0), front=(0.5, 1))
     R.slot("waste_basket", (20.36, 15.62, 0.0))
     for i, (x, y) in enumerate(((22.62, 12.70), (22.70, 12.82), (22.84, 12.72), (22.93, 12.81))):
-        R.slot("crystal_glass", (x, y, 0.945), front=(math.cos(i), math.sin(i)), lamp=True)
+        R.slot("crystal_glass", (x, y, 0.946), front=(math.cos(i), math.sin(i)), lamp=True)
 
 
 def dirt(R: ServiceRoom) -> None:
-    for x, y, w, h in ((21.2, 15.55, 1.5, 0.95), (22.75, 15.45, 1.2, 0.8), (25.25, 13.35, 0.95, 0.7), (20.6, 14.85, 0.9, 0.7), (24.2, 15.42, 0.8, 0.5)):
-        R.decal("decal_wet.png", (x, y, 0.0), (0, 0, 1), (w, h), depth=0.2, alpha=0.85, up=(0, 1, 0))
+    for x, y, w, h, up in ((21.2, 15.50, 2.3, 1.45, (0, 1, 0)), (22.75, 15.40, 1.9, 1.2, (0, -1, 0)), (25.05, 13.45, 1.3, 1.0, (1, 0, 0)), (20.55, 14.75, 1.5, 1.1, (1, 0.4, 0)),
+                           (24.2, 15.42, 1.2, 0.8, (0, 1, 0)), (22.0, 13.45, 1.1, 0.7, (0, -1, 0)), (19.9, 13.3, 0.9, 0.8, (0, 1, 0))):
+        R.decal("decal_wet.png", (x, y, 0.0), (0, 0, 1), (w, h), depth=0.2, alpha=0.9, up=up)
+    for x, y, w, up in ((24.72, 14.95, 1.0, (0, 1, 0)), (24.55, 15.85, 0.9, (1, 0, 0)), (23.45, 15.55, 0.8, (0.5, -1, 0)), (21.75, 13.55, 0.9, (-1, 0.3, 0)), (22.9, 14.1, 1.1, (0, 1, 0)),
+                        (24.6, 13.7, 0.7, (0, -1, 0))):
+        R.decal("decal_spill.png", (x, y, 0.0), (0, 0, 1), (w, w), depth=0.2, alpha=0.9, up=up)
+    R.decal("decal_soot.png", (24.05, 13.2, 0.0), (0, 0, 1), (1.1, 0.8), depth=0.2, alpha=0.75, up=(0, -1, 0))  # coal dust before the box
+    R.decal("decal_grime.png", (20.9, 16.599, 1.45), (0, -1, 0), (0.8, 0.9), alpha=0.5)
+    R.decal("decal_grease.png", (23.4, 12.501, 1.2), (0, 1, 0), (0.8, 0.7), alpha=0.55)
     R.decal("decal_soot.png", (25.30, 15.2, 2.75), (-1, 0, 0.27), (2.2, 1.6), depth=0.4, alpha=0.75)
     R.decal("decal_soot.png", (25.999, 15.9, 1.35), (-1, 0, 0), (1.2, 1.2), alpha=0.8)
     for y in (14.15, 15.8):
@@ -484,16 +617,16 @@ def pantry() -> None:
         strip(trim, w, holes, 0.0, 0.11, "M_MarbleDark", 0.022)
         for o in holes:
             if o.fill != "hatch":
-                architrave(trim, w, o, 0.07, 0.026, "M_PaintCream", zb=o.zb if o.fill == "window" else None)
+                architrave(trim, w, o, 0.07, 0.026, "M_PaintIvory", zb=o.zb if o.fill == "window" else None)
             if o.fill == "window":
-                window(frames, glass, w, o, "M_PaintCream", bars=(0, 1))
+                window(frames, glass, w, o, "M_PaintIvory", bars=(0, 1))
         block(R, w, holes, H)
         hide(R, w, holes, H, 0.12 if w is walls["e"][0] else 0.05 if w is walls["s"][0] else 0.22)
     flat(sh, PAN, 0.0, "M_StoneFlag")
     flat(sh, PAN, H, "M_Limewash", up=False)
     slab(R, PAN, 0.0, 0.25)
     R.occluder((x0, y0, H + 0.05), (x1, y1, H + 0.3))
-    folded(R, "DoorLeaf_corridor_pantry", (x0 + 0.05, 10.73, 0.0), (0, 1, 0), 1.0, 2.4, "M_PaintGreen")
+    folded(R, "DoorLeaf_corridor_pantry", (x0 + 0.05, 10.73, 0.0), (0, 1, 0), 1.0, 2.4, "M_PaintJoinery")
     # Marble bench on brick piers, tile behind it, two shelves of jars over it.
     trim.box((21.40, y0, 0.855), (x1, 11.15, 0.90), "M_MarbleSlab")
     for y in (8.62, 9.42, 10.24, 11.04):
@@ -536,6 +669,9 @@ def pantry() -> None:
     R.decal("decal_damp.png", (x1 - 0.001, 9.2, 2.6), (-1, 0, 0), (1.3, 1.0), alpha=0.6)
     R.decal("decal_grime.png", (19.6, y0 + 0.001, 0.72), (0, 1, 0), (0.9, 0.5), alpha=0.6)
     R.decal("decal_scuff.png", (20.2, 10.2, 0.0), (0, 0, 1), (1.6, 1.4), depth=0.2, alpha=0.6, up=(0, 1, 0))
+    R.decal("decal_wet.png", (20.95, 11.05, 0.0), (0, 0, 1), (1.5, 1.0), depth=0.2, alpha=0.9, up=(1, 0.3, 0))
+    R.decal("decal_spill.png", (21.0, 9.2, 0.0), (0, 0, 1), (0.8, 0.8), depth=0.2, alpha=0.6, up=(0, 1, 0))
+    R.slot("floor_cloth", (21.30, 10.94, 0.0), front=(-1, -0.4), scale=0.8)
     R.tone("Tone_ice", "1", (21.05, 11.35, 0.1), -18.0)
     doors_of(R, "corridor_pantry")
     for name, p, f in (("NpcSpot_pantry", (20.75, 10.2, 0), (1, 0, 0)), ("Entry_pantry_from_corridor", (19.7, 10.2, 0), (1, 0, 0))):
@@ -543,7 +679,8 @@ def pantry() -> None:
     R.spot("pantry_scales", (21.70, 10.2, 1.12), (20.95, 10.2), (21.08, 10.2, 1.36))
     R.spot("pantry_jars", (21.86, 9.3, 1.42), (20.95, 9.3), (21.22, 9.3, 1.62))
     R.spot("pantry_icebox", (20.9, 11.38, 1.1), (20.9, 10.75), (20.9, 10.72, 1.78), look=(20.9, 11.4, 1.0))
-    R.spot("pantry_lift", (19.6, 8.5, 1.24), (19.6, 9.3), (19.88, 9.95, 1.62), look=(19.90, 8.5, 1.62))
+    R.spot("pantry_lift", (19.6, 8.5, 1.24), (19.6, 9.3), (19.98, 10.92, 1.60), look=(19.93, 8.5, 1.72),
+           more=[("_hatch", (19.62, 9.42, 1.50), (19.58, 8.45, 1.20))])
     R.export()
 
 
@@ -565,7 +702,7 @@ def lift_shaft(b: Mesh) -> None:
         for mn, mx in (((LX0, y0, 0.5), (wide, y1, lo)), ((LX0, y0, hi), (wide, y1, 8.2)), ((LX1, y0, lo), (wide, y1, hi))):
             b.box(mn, mx, m)
     # Pantry hatch: frame, sill shelf, and the slides the shutter runs up in.
-    f = "M_PaintCream"
+    f = "M_PaintIvory"
     for x in (LX0 - 0.09, LX1):
         b.box((x, y, 0.80), (x + 0.09, y + 0.035, 2.28), f)
     b.box((LX0 - 0.09, y, 1.57), (LX1 + 0.09, y + 0.012, 2.28), f)
@@ -678,7 +815,7 @@ def stair() -> None:
         build_wall(sh, w, 0.0, H, holes, "M_Limewash", "M_Limewash")
         for o in holes:
             if o.fill == "window":
-                window(frames, glass, w, o, "M_PaintCream", bars=(0, 2))
+                window(frames, glass, w, o, "M_PaintIvory", bars=(0, 2))
         hide(R, w, holes, H, 0.12 if side in "es" else 0.03 if side == "n" else 0.22)
         if side != "w":
             K.wall_collision(R, w, H)
@@ -691,7 +828,7 @@ def stair() -> None:
     R.occluder((x0, y0, H + 0.05), (x1, y1, H + 0.3))
     steps(sh, trim, R)
     paint(trim)
-    # The little table under the east flight, where someone sits between errands.
+    # The little table under the east flight, where someone sits between errands with his back to it, facing the last steps.
     trim.box((21.62, 4.9, 0.725), (x1, 6.4, 0.76), "M_WoodScrubbed")
     trim.box((21.66, 4.98, 0.63), (x1, 6.32, 0.725), "M_WoodScrubbed")
     for y in (4.98, 6.26):
@@ -699,17 +836,17 @@ def stair() -> None:
     R.solid((21.62, 4.9, 0), (x1, 6.4, 0.76))
     R.slot("kitchen_stool", (21.30, 5.5, 0.0))
     R.slot("cup_and_saucers", (21.80, 5.75, 0.76), front=(-1, 0))
-    R.slot("plate_single", (21.82, 5.35, 0.76), front=(-1, 0.2))
+    R.slot("plate_single_b", (21.82, 5.35, 0.76), front=(-1, 0.2))
     R.slot("enamel_pail", (20.32, 6.68, 0.0), scale=0.9)
     for m in (sh, trim, frames, glass):
         m.finish()
     stair_rope()
     cords = Mesh("Detail_StairFlex")
-    bulb(R, cords, "Bulb_well", (20.55, 5.7, 3.95), H, 3.0, 7.5, True, DIM, shade=False)
+    bulb(R, cords, "Bulb_well", (20.55, 5.7, 3.95), H, 2.2, 7.5, True, DIM, shade=False)
     bulb(R, cords, "Bulb_landing", (19.55, 5.4, 7.55), H, 1.1, 4.0, False, DIM, shade=False)
     cords.finish()
     # What the bulb throws back off the walls, so the well under the stair is dim and not black.
-    R.light("Bounce_low", (20.6, 5.6, 1.7), energy=0.32, rng=4.2, color=DIM, specular=0.0, fog=0.0, attenuation=0.8)
+    R.light("Bounce_low", (20.7, 5.4, 1.3), energy=0.36, rng=4.2, color=DIM, specular=0.0, fog=0.0, attenuation=0.8)
     R.light("Bounce_high", (20.6, 6.0, 7.2), energy=0.28, rng=4.2, color=DIM, specular=0.0, fog=0.0, attenuation=0.8)
     R.light("Storm_stair", (20.5, 1.2, 8.9), kind="spot", fwd=(0.0, 1.0, -0.55), angle=20, energy=3.0, rng=9.0, color=(0.6, 0.7, 0.92), fog=1.4,
             projector="rain_projector.png")
@@ -723,7 +860,7 @@ def stair() -> None:
     R.decal("decal_grime.png", (x1 - 0.001, 5.9, 4.9), (-1, 0, 0), (2.2, 0.7), alpha=0.7)
     R.marker("Rain", "RainEmitter_stair", (20.5, y0 + 0.1, 7.3), (0, 1, 0))
     R.tone("Tone_stair", "2", (20.55, 5.7, 4.5), -14.0)
-    for name, p, f, meta in (("NpcSpot_stair_foot", (20.6, 5.2, 0), (0, -1, 0), {}), ("NpcSpot_stair_table", (21.3, 5.5, 0.46), (0.4, 1, 0), {"seated": True}),
+    for name, p, f, meta in (("NpcSpot_stair_foot", (20.6, 5.2, 0), (0, -1, 0), {}), ("NpcSpot_stair_table", (21.3, 5.5, 0.46), (-1, -0.3, 0), {"seated": True}),
                              ("NpcSpot_stair_top", (19.6, 6.0, UP), (0, 1, 0), {}), ("Entry_stair_from_corridor", (19.6, 4.0, 0), (1, 0, 0), {}),
                              ("Entry_stair_from_upper", (19.6, 7.2, UP), (1, 0, 0), {})):
         R.marker("Anchors", name, p, f, **meta)
@@ -835,9 +972,9 @@ def steps(sh: Mesh, trim: Mesh, R: ServiceRoom) -> None:
     sh.face([(WX1, WY1, 0), (WX1, y1, 0), (WX1, y1, 2.52), (WX1, WY1, 2.52)], plaster, facing=(1, 0, 0))  # closes the space under the north flight
     # A plank door to the cupboard under the north flight, shut.
     for i in range(4):
-        trim.box((20.43 + i * 0.13, WY1 - 0.028, 0.02), (20.555 + i * 0.13, WY1 - 0.004, 1.62), "M_PaintGreen")
+        trim.box((20.43 + i * 0.13, WY1 - 0.028, 0.02), (20.555 + i * 0.13, WY1 - 0.004, 1.62), "M_PaintJoinery")
     for z in (0.30, 1.28):
-        trim.box((20.43, WY1 - 0.044, z), (20.945, WY1 - 0.026, z + 0.09), "M_PaintGreen")
+        trim.box((20.43, WY1 - 0.044, z), (20.945, WY1 - 0.026, z + 0.09), "M_PaintJoinery")
     trim.lathe([(0.0, -0.075), (0.016, -0.070), (0.018, -0.058), (0.007, -0.045), (0.007, -0.028)], (20.88, WY1, 0.98), "M_Brass", segs=12, axis="y")
     # Collision: ramps under the treads, boxes for the landings and the closed spaces.
     R.ramp(x0, WX0, 4.26, WY1, 0.0, 1.98)
@@ -856,9 +993,10 @@ def steps(sh: Mesh, trim: Mesh, R: ServiceRoom) -> None:
 def rails(trim: Mesh, R: ServiceRoom) -> None:
     """Round wooden rail on plain iron bars round the well, and fences that stop a walker at them."""
     y1 = STR[3]
-    runs = [((WX0 + 0.02, WY0 - 0.02, 0.10), (WX0 + 0.02, WY1, 1.98)), ((WX0, WY1 - 0.02, 2.06), (WX1, WY1 - 0.02, 2.70)),
-            ((WX1 - 0.02, WY1, 2.78), (WX1 - 0.02, WY0, 4.68)), ((WX1, WY0 + 0.02, 4.76), (WX0, WY0 + 0.02, UP)),
-            ((WX0 - 0.03, WY0, UP), (WX0 - 0.03, y1, UP))]
+    e = 0.04  # fixed to the outside of the strings, so a full metre is left between rail and wall
+    runs = [((WX0 + e, WY0 - 0.02, 0.10), (WX0 + e, WY1, 1.98)), ((WX0, WY1 - e, 2.06), (WX1, WY1 - e, 2.70)),
+            ((WX1 - e, WY1, 2.78), (WX1 - e, WY0, 4.68)), ((WX1, WY0 + e, 4.76), (WX0, WY0 + e, UP)),
+            ((WX0 + e, WY0, UP), (WX0 + e, y1, UP))]
     top = 0.95
     for a, b in runs:
         a, b = Vector(a), Vector(b)
@@ -889,7 +1027,7 @@ def paint(m: Mesh) -> None:
             a, b = (tops or {}).get((t0, t1), (z0 + H, z1 + H))
             q = [wall(t0, z0, 0.004), wall(t1, z1, 0.004), wall(t1, b, 0.004), wall(t0, a, 0.004)]
             n = wall(t0, z0, 1.0) - wall(t0, z0, 0.0)
-            m.face(q, "M_PaintGreen", facing=n)
+            m.face(q, "M_PaintService", facing=n)
             m.face([wall(t0, a - 0.004, 0.006), wall(t1, b - 0.004, 0.006), wall(t1, b + 0.018, 0.006), wall(t0, a + 0.018, 0.006)], "M_MarbleDark", facing=n)
 
     west = lambda t, z, o: Vector((x0 + o, t, z))  # noqa: E731
@@ -930,13 +1068,13 @@ def servery() -> None:
     sh, trim, frames, glass = Mesh("Servery_Shell"), Mesh("Servery_Trim"), Mesh("Servery_Windows"), Mesh("Servery_Window_Glass")
     for side, (w, holes) in walls.items():
         build_wall(sh, w, 0.0, H, holes, "M_Limewash", "M_Limewash")
-        band(sh, w, holes, 0.0, DADO, "M_PaintGreen", 0.006)
+        band(sh, w, holes, 0.0, DADO, "M_PaintService", 0.006)
         strip(trim, w, holes, 0.0, 0.14, "M_Wood", 0.022)
         strip(trim, w, holes, DADO, DADO + 0.04, "M_Wood", 0.026)
         for o in holes:
             architrave(trim, w, o, 0.08, 0.03, "M_Wood", zb=o.zb if o.fill == "window" else None)
             if o.fill == "window":
-                window(frames, glass, w, o, "M_PaintCream", bars=(1, 1))
+                window(frames, glass, w, o, "M_PaintIvory", bars=(1, 1))
         block(R, w, holes, H)
         hide(R, w, holes, H, 0.12 if side == "n" else 0.22)
     flat(sh, SRV, 0.0, "M_Terrazzo")
@@ -945,16 +1083,20 @@ def servery() -> None:
     R.occluder((x0, y0, H + 0.05), (x1, y1, H + 0.3))
     # The long counter under the windows, topped with zinc; cupboards below.
     cy = 16.16
-    trim.box((10.97, cy, 0.10), (16.38, y1, 0.92), "M_WoodWarm")
-    trim.box((11.0, cy + 0.05, 0.0), (16.35, y1, 0.10), "M_Wood")
-    trim.box((10.95, cy - 0.04, 0.92), (16.40, y1, 0.95), "M_Zinc")
+    counter = Bit("Servery_Counter", (13.675, y1, 0.0))
+    counter.box((10.97, cy + 0.024, 0.10), (16.38, y1, 0.918), "M_WoodWarm", 0.002)
+    counter.box((11.0, cy + 0.05, 0.0), (16.35, y1, 0.10), "M_Wood", 0.002)
+    counter.box((10.95, cy - 0.04, 0.92), (16.40, y1, 0.95), "M_Zinc", 0.006, 2)
+    for x, m in ((10.97, 0.05), (16.33, 0.05)):
+        counter.box((x, cy + 0.002, 0.10), (x + m, cy + 0.024, 0.918), "M_WoodWarm", 0.002)
+    knob = [(0.0, -0.034), (0.012, -0.031), (0.013, -0.023), (0.005, -0.012), (0.005, 0.0)]
     for i in range(8):
-        a = 11.02 + i * 0.67
-        for z0, z1 in ((0.16, 0.66), (0.70, 0.88)):
-            trim.box((a, cy - 0.016, z0), (a + 0.62, cy, z1), "M_WoodWarm")
-        trim.lathe([(0.0, -0.032), (0.012, -0.029), (0.013, -0.021), (0.005, -0.01), (0.005, 0.0)], (a + 0.31, cy - 0.016, 0.79), "M_Brass", segs=10, axis="y")
-        trim.lathe([(0.0, -0.032), (0.012, -0.029), (0.013, -0.021), (0.005, -0.01), (0.005, 0.0)], (a + (0.55 if i % 2 else 0.07), cy - 0.016, 0.42), "M_Brass",
-                   segs=10, axis="y")
+        a = 11.022 + i * 0.6635
+        counter.panelled(a + 0.002, a + 0.660, 0.112, 0.690, cy, "M_WoodWarm", 0.024, 0.062, 0.07)
+        counter.panelled(a + 0.002, a + 0.660, 0.698, 0.912, cy, "M_WoodWarm", 0.024, 0.045, 0.045, recess=0.009)
+        for x, z in ((a + 0.33, 0.805), (a + (0.625 if i % 2 else 0.035), 0.42)):
+            counter.lathe(knob, (x, cy, z), "M_Brass", 12, "y")
+    S.settle([counter.done()])
     R.solid((10.95, cy - 0.04, 0), (16.40, y1, 0.95))
     # Plate shelves on the south side, hung high enough for the trolley under them.
     for z in (1.25, 1.65):
@@ -967,12 +1109,12 @@ def servery() -> None:
     R.slot("plate_warmer", (12.65, y0 + 0.01, 0.0), front=(0, 1))
     R.slot("serving_trolley", (14.6, y0 + 0.31, 0.0), front=(0, 1))
     rng = random.Random(60)
-    stacks = ["plates_mid", "plates_low", "plates_high", "plates_mid", "cup_and_saucers", "plates_high", "plates_low", "plates_high", "plates_mid", "plate_single",
-              "plates_low", "plates_mid"]
+    stacks = ["plates_mid", "plates_low_b", "plates_high", "plates_mid_b", "cup_and_saucers", "plates_high", "plates_low", "dirty_glasses", "plates_mid", "plate_single",
+              "cutlery_heap", "plates_mid_b"]
     for i, prop in enumerate(stacks):
         R.slot(prop, (11.22 + i * 0.44 + rng.uniform(-0.04, 0.04), 16.38 + rng.uniform(-0.04, 0.03), 0.95), front=(rng.uniform(-1, 1), -1))
     for i in range(7):
-        R.slot("plates_mid" if i % 3 else "cup_and_saucers", (13.92 + i * 0.36, y0 + 0.125, 1.25 if i % 2 else 1.65), front=(rng.uniform(-1, 1), 1), scale=0.86)
+        R.slot("plates_high" if i % 3 else "cup_and_saucers", (13.92 + i * 0.36, y0 + 0.125, 1.25 if i % 2 else 1.65), front=(rng.uniform(-1, 1), 1), scale=0.86)
     R.slot("serving_tray", (12.30, y0 + 0.23, 0.95), front=(0, 1))
     R.slot("plates_low", (12.95, y0 + 0.23, 0.95), front=(0.4, 1))
     for i, (x, y) in enumerate(((12.18, 0.18), (12.27, 0.28), (12.38, 0.17), (12.43, 0.29))):
@@ -981,7 +1123,7 @@ def servery() -> None:
         m.finish()
     cords = Mesh("Detail_ServeryFlex")
     bulb(R, cords, "Bulb_servery_west", (12.0, 15.4, 2.45), H, 2.6, 5.5, True)
-    bulb(R, cords, "Bulb_servery_east", (15.2, 15.4, 2.45), H, 2.6, 5.5, False)
+    bulb(R, cords, "Bulb_servery_east", (15.2, 15.4, 2.45), H, 2.6, 5.5, True)
     cords.finish()
     R.probe("Probe_servery", (x0, y0, 0.0), (x1, y1, H))
     R.decal("decal_scuff.png", (12.2, 15.5, 0.0), (0, 0, 1), (2.6, 1.0), depth=0.2, alpha=0.8, up=(0, 1, 0))
@@ -1013,14 +1155,14 @@ def corridor() -> None:
     sh, trim, void = Mesh("Corridor_Shell"), Mesh("Corridor_Trim"), Mesh("Corridor_Void")
     for side, (w, holes) in walls.items():
         build_wall(sh, w, 0.0, H, holes, "M_Limewash", "M_Limewash")
-        band(sh, w, holes, 0.0, DADO, "M_PaintGreen", 0.006)
+        band(sh, w, holes, 0.0, DADO, "M_PaintService", 0.006)
         strip(sh, w, holes, DADO, DADO + 0.022, "M_MarbleDark", 0.008)
         strip(trim, w, holes, 0.0, 0.12, "M_StoneTread", 0.02)
         for o in holes:
             if o.head == "flat":
-                architrave(trim, w, o, 0.08, 0.03, "M_PaintGreen")
+                architrave(trim, w, o, 0.08, 0.03, "M_PaintJoinery")
             if o.fill == "shut":
-                shut(R, void, w, o, "M_WoodWarm" if o.key == "dining_corridor" else "M_PaintGreen")
+                shut(R, void, w, o, "M_WoodWarm" if o.key == "dining_corridor" else "M_PaintJoinery", o.key in ("corridor_terrace", "corridor_yard"))
         block(R, w, holes, H)
         hide(R, w, holes, H, 0.12 if side == "n" else 0.18 if side == "w" else 0.22)
     flat(sh, COR, 0.0, "M_StoneFlag")
@@ -1039,13 +1181,13 @@ def corridor() -> None:
         for a, b in (((x0, y - 0.15, 0), (x0 + 0.1, y + 0.15, H)), ((x1 - 0.1, y - 0.15, 0), (x1, y + 0.15, H)), ((x0, y - 0.15, 2.52), (x1, y + 0.15, H))):
             R.solid(a, b)
         R.occluder((x0, y - 0.13, 2.55), (x1, y + 0.13, H))
-    # Bench under the aprons, bells opposite the kitchen's end, a crate at the dark south end.
+    # A bench, the aprons on their pegs beyond it, bells opposite the kitchen's end, a crate at the dim south end.
     trim.box((x0, 5.9, 0.405), (x0 + 0.31, 7.4, 0.45), "M_WoodScrubbed")
     for y in (6.02, 7.20):
         trim.box((x0 + 0.02, y, 0.0), (x0 + 0.28, y + 0.05, 0.405), "M_WoodScrubbed")
     trim.box((x0 + 0.13, 6.07, 0.16), (x0 + 0.17, 7.20, 0.22), "M_WoodScrubbed")
     R.solid((x0, 5.9, 0), (x0 + 0.31, 7.4, 0.45))
-    R.slot("cloak_rail", (x0 + 0.005, 6.65, 0.0), front=(1, 0), lamp=True)
+    R.slot("apron_rail", (x0 + 0.004, 9.42, 1.74), front=(1, 0))
     R.slot("servants_bells", (x1 - 0.008, 12.95, 2.10), front=(-1, 0))
     R.slot("wooden_crate", (17.42, -2.08, 0.0), front=(0, 1))
     R.slot("wooden_crate", (17.40, -2.10, 0.40), front=(0.1, 1), scale=0.86)
@@ -1054,11 +1196,12 @@ def corridor() -> None:
     for m in (sh, trim, void):
         m.finish()
     cords = Mesh("Detail_CorridorFlex")
-    bulb(R, cords, "Bulb_corridor_north", (17.8, 14.2, 2.55), H, 1.9, 7.0, True, (1.0, 0.82, 0.58))
-    bulb(R, cords, "Bulb_corridor_south", (17.8, 5.4, 2.55), H, 1.8, 7.5, True, (1.0, 0.80, 0.55))
+    bulb(R, cords, "Bulb_corridor_north", (17.8, 14.2, 2.55), H, 1.9, 7.0, True, (1.0, 0.85, 0.65))
+    bulb(R, cords, "Bulb_corridor_south", (17.8, 5.4, 2.55), H, 1.8, 7.5, True, (1.0, 0.84, 0.63))
     # Light thrown back by the walls: the far bay keeps its dead lamp but nobody has to feel their way.
-    for i, (y, e) in enumerate(((0.1, 0.45), (3.4, 0.2), (10.4, 0.35))):
-        R.light(f"Bounce_{i + 1}", (17.8, y, 1.9), energy=e, rng=3.6, color=(1.0, 0.80, 0.55), specular=0.0, fog=0.0, attenuation=0.7)
+    for i, (y, e) in enumerate(((-0.6, 0.55), (2.3, 0.35), (8.6, 0.3), (11.0, 0.35))):
+        R.light(f"Bounce_{i + 1}", (17.8, y, 1.3), energy=e, rng=3.8, color=(1.0, 0.85, 0.68), specular=0.0, fog=0.0, attenuation=0.7)
+    R.light("Bounce_bells", (17.6, 13.1, 1.75), energy=0.45, rng=2.6, color=(1.0, 0.85, 0.68), specular=0.6, fog=0.0, attenuation=0.7)  # the brass needs something to catch
     flex(cords, 17.8, -0.6, 2.55, H)
     cords.finish()
     R.slot("enamel_pendant_dead", (17.8, -0.6, 2.55), lamp=True)  # nobody has changed this bulb
@@ -1130,7 +1273,6 @@ def upper_east() -> None:
     R.slot("gilded_frame_cairo", (11.32, y0 + 0.02, UP + 1.55), fwd=(0, -1, 0))
     R.slot("gilded_frame_nile", (14.55, y1 - 0.02, UP + 1.55), fwd=(0, 1, 0))
     R.slot("empty_nail", (14.18, y0 + 0.02, UP + 2.3), fwd=(0, -1, 0))
-    R.decal("decal_pale.png", (14.18, y0 + 0.001, UP + 1.95), (0, 1, 0), (0.84, 1.05), alpha=1.0)
     # A plain bench where the west corridor has a marble console.
     trim.box((7.6, y1 - 0.42, UP + 0.40), (8.55, y1 - 0.02, UP + 0.46), "M_WoodWarm")
     for x in (7.64, 8.45):
@@ -1140,15 +1282,16 @@ def upper_east() -> None:
         m.finish()
     rods = Mesh("Detail_EastRods")
     rods.cylinder((9.6, 8.8, UP + H - 0.02), (9.6, 8.8, UP + 2.75), 0.01, "M_Iron", segs=6)
-    bulb(R, rods, "Bulb_lobby", (17.95, 7.15, UP + 2.12), UP + L.UPPER_EAST_LOBBY_H, 1.5, 3.4, False, DIM)
+    bulb(R, rods, "Bulb_lobby", (17.95, 7.15, UP + 2.12), UP + L.UPPER_EAST_LOBBY_H, 1.5, 3.4, False, DIM, shade=False)
     rods.finish()
     R.slot("caged_pendant", (9.6, 8.8, UP + 2.75), lamp=True, scale=0.8)
-    R.light("Pendant_east", (9.6, 8.8, UP + 2.1), energy=2.4, rng=7.0, shadow=True, color=HALL_WARM, size=0.25)
+    R.light("Pendant_east", (9.6, 8.8, UP + 2.1), energy=2.4, rng=7.0, shadow=True, color=HALL_WARM, size=0.0, specular=0.1)
     for i, x in enumerate((11.2, 15.35)):
         p = Vector((x, y1 - 0.02, UP + 1.95))
         R.slot("milk_glass_sconce", p, fwd=(0, 1, 0), lamp=True)
         R.light(f"Sconce_east_{i + 1}", p + Vector((0, -0.3, 0.15)), energy=1.0, rng=5.0, color=HALL_WARM, specular=0.5)
-    R.light("Bounce_east", (17.4, 8.8, UP + 1.9), energy=0.3, rng=3.6, color=HALL_WARM, specular=0.0, fog=0.0, attenuation=0.7)
+    for i, (x, y, e) in enumerate(((13.3, 8.8, 0.35), (17.4, 8.8, 0.3), (18.0, 7.2, 0.25))):  # light thrown back low, on to the dado and the baize
+        R.light(f"Bounce_east_{i + 1}", (x, y, UP + 1.1), energy=e, rng=3.6, color=HALL_WARM, specular=0.0, fog=0.0, attenuation=0.7)
     R.light("Storm_east", (x1 + 2.8, 9.2, UP + 3.1), kind="spot", fwd=(-1.0, 0.0, -0.4), angle=26, energy=2.6, rng=10.0, color=(0.6, 0.7, 0.92), fog=1.4,
             projector="rain_projector.png")
     R.probe("Probe_east_a", (x0, y0, UP), (12.8, y1, UP + H))
@@ -1162,6 +1305,8 @@ def upper_east() -> None:
     for name, p, f in (("NpcSpot_upper_east_mid", (12.75, 8.8, UP), (-1, 0, 0)), ("NpcSpot_upper_east_window", (17.9, 9.2, UP), (1, 0, 0)),
                        ("Entry_upper_east_from_gallery", (7.6, 9.0, UP), (1, 0, 0)), ("Entry_upper_east_from_stair", (18.1, 7.2, UP), (-1, 0, 0))):
         R.marker("Anchors", name, p, f)
+    for polished in ("M_Wood", "M_WoodWarm"):  # nobody waxes the panelling on this side any more
+        bpy.data.materials[polished].name = f"{polished}Dull"
     R.export()
 
 
@@ -1201,7 +1346,7 @@ def lobby(R: ServiceRoom, sh: Mesh, trim: Mesh) -> None:
     for side, (w, holes) in walls.items():
         build_wall(sh, w, 0.0, h, holes, "M_Limewash", "M_Limewash")
         if side != "n":
-            band(sh, w, holes, 0.0, 1.2, "M_PaintGreen", 0.006)
+            band(sh, w, holes, 0.0, 1.2, "M_PaintService", 0.006)
             strip(sh, w, holes, 1.2, 1.222, "M_MarbleDark", 0.008)
             strip(trim, w, holes, 0.0, 0.12, "M_Wood", 0.02)
             block(R, w, holes, h)
@@ -1231,14 +1376,18 @@ def lobby(R: ServiceRoom, sh: Mesh, trim: Mesh) -> None:
     # Linen cupboard along the west side.
     c0, c1, cx = 6.86, 7.70, 17.60
     top = UP + 1.94
-    trim.box((x0, c0, UP), (cx - 0.02, c1, top), "M_WoodWarm")
-    trim.box((x0, c0 - 0.03, top), (cx + 0.02, c1 + 0.0, top + 0.05), "M_WoodWarm")
-    for a, b in ((c0 + 0.02, (c0 + c1) / 2 - 0.004), ((c0 + c1) / 2 + 0.004, c1 - 0.02)):
-        trim.box((cx - 0.02, a, UP + 0.12), (cx, b, top - 0.03), "M_WoodWarm")
-        for z0, z1 in ((0.20, 0.90), (0.98, 1.82)):
-            trim.box((cx, a + 0.06, UP + z0), (cx + 0.010, b - 0.06, UP + z1), "M_WoodWarm")
-    for dy in (-0.035, 0.035):
-        trim.lathe([(0.0, 0.034), (0.012, 0.030), (0.014, 0.021), (0.005, 0.01), (0.005, 0.0)], (cx, (c0 + c1) / 2 + dy, UP + 0.94), "M_Brass", segs=10, axis="x")
+    cup = Bit("LinenCupboard", (x0, (c0 + c1) / 2, UP))
+    cup.box((x0, c0, UP), (cx - 0.024, c1, top), "M_WoodWarm", 0.002)
+    cup.box((x0, c0 - 0.03, top), (cx + 0.02, c1, top + 0.05), "M_WoodWarm", 0.008, 2)
+    cup.box((x0, c0 - 0.012, UP), (cx + 0.006, c1, UP + 0.11), "M_WoodWarm", 0.004)
+    xf = P.T(cx, (c0 + c1) / 2, UP) @ P.R(90, "Z")  # its doors face east
+    half = (c1 - c0) / 2
+    for a, b in ((-half + 0.004, -0.0015), (0.0015, half - 0.004)):
+        cup.panelled(a, b, 0.118, 1.936, 0.0, "M_WoodWarm", 0.024, 0.065, 0.075, (0.94,), recess=0.012, xf=xf)
+    for dy in (-0.034, 0.034):
+        cup.lathe([(0.0, 0.034), (0.012, 0.031), (0.014, 0.022), (0.005, 0.012), (0.005, 0.0)], (cx, (c0 + c1) / 2 + dy, UP + 0.94), "M_Brass", 12, "x")
+    cup.box((cx - 0.001, (c0 + c1) / 2 + 0.022, UP + 0.855), (cx + 0.002, (c0 + c1) / 2 + 0.046, UP + 0.90), "M_Brass", 0.001)
+    S.settle([cup.done()])
     R.solid((x0, c0 - 0.03, UP), (cx + 0.01, c1, top + 0.05))
     for i, (y, n) in enumerate(((7.05, 3), (7.38, 5))):
         for k in range(n):

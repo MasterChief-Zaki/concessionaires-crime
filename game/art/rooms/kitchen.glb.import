@@ -87,15 +87,15 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_MarbleSlab.tres",
 "use_external/path": "res://art/rooms/materials/M_MarbleSlab.tres"
 },
-"M_PaintCream": {
+"M_PaintIvory": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_PaintCream.tres",
-"use_external/path": "res://art/rooms/materials/M_PaintCream.tres"
+"use_external/fallback_path": "res://art/rooms/materials/M_PaintIvory.tres",
+"use_external/path": "res://art/rooms/materials/M_PaintIvory.tres"
 },
-"M_PaintGreen": {
+"M_PaintJoinery": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_PaintGreen.tres",
-"use_external/path": "res://art/rooms/materials/M_PaintGreen.tres"
+"use_external/fallback_path": "res://art/rooms/materials/M_PaintJoinery.tres",
+"use_external/path": "res://art/rooms/materials/M_PaintJoinery.tres"
 },
 "M_PlasterWorn": {
 "use_external/enabled": true,

@@ -6,7 +6,7 @@
 
 [ext_resource type="Script" path="res://levels/villa/scripts/VillaRoom.cs" id="room"]
 
-[ext_resource type="PackedScene" path="res://art/props/cloak_rail/cloak_rail.glb" id="prop_cloak_rail"]
+[ext_resource type="PackedScene" path="res://art/props/apron_rail/apron_rail.tscn" id="prop_apron_rail"]
 
 [ext_resource type="PackedScene" path="res://art/props/servants_bells/servants_bells.tscn" id="prop_servants_bells"]
 
@@ -98,48 +98,31 @@ script = ExtResource("room")
 
 [node name="Lights" type="Node3D" parent="."]
 
-[node name="Bulb_corridor_north" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 17.8000, 2.5300, -14.2000)
-light_color = Color(1.000, 0.820, 0.580, 1)
+[node name="Bulb_corridor_north" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, -0.0000, 17.8000, 2.5300, -14.2000)
+light_color = Color(1.000, 0.850, 0.650, 1)
 light_energy = 1.900
-light_size = 0.040
+light_size = 0.000
 light_volumetric_fog_energy = 0.60
-light_specular = 0.70
+light_specular = 0.35
 light_bake_mode = 1
 distance_fade_enabled = true
 distance_fade_begin = 17.0
 distance_fade_length = 3.0
 shadow_enabled = true
-shadow_bias = 0.04
-shadow_normal_bias = 1.5
-shadow_blur = 1.5
+shadow_bias = 0.05
+shadow_normal_bias = 1.2
+shadow_blur = 1.6
 distance_fade_shadow = 10.0
-omni_range = 7.000
-omni_attenuation = 0.90
+spot_range = 7.000
+spot_angle = 68.00
+spot_angle_attenuation = 0.35
+spot_attenuation = 0.90
 
-[node name="Bulb_corridor_south" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 17.8000, 2.5300, -5.4000)
-light_color = Color(1.000, 0.800, 0.550, 1)
-light_energy = 1.800
-light_size = 0.040
-light_volumetric_fog_energy = 0.60
-light_specular = 0.70
-light_bake_mode = 1
-distance_fade_enabled = true
-distance_fade_begin = 17.0
-distance_fade_length = 3.0
-shadow_enabled = true
-shadow_bias = 0.04
-shadow_normal_bias = 1.5
-shadow_blur = 1.5
-distance_fade_shadow = 10.0
-omni_range = 7.500
-omni_attenuation = 0.90
-
-[node name="Bounce_1" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 17.8000, 1.9000, -0.1000)
-light_color = Color(1.000, 0.800, 0.550, 1)
-light_energy = 0.450
+[node name="Back_corridor_north" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 17.8000, 1.6500, -14.2000)
+light_color = Color(1.000, 0.850, 0.650, 1)
+light_energy = 0.228
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -148,27 +131,63 @@ distance_fade_enabled = true
 distance_fade_begin = 17.0
 distance_fade_length = 3.0
 shadow_enabled = false
-omni_range = 3.600
+omni_range = 7.000
+omni_attenuation = 0.80
+
+[node name="Bulb_corridor_south" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, -0.0000, 17.8000, 2.5300, -5.4000)
+light_color = Color(1.000, 0.840, 0.630, 1)
+light_energy = 1.800
+light_size = 0.000
+light_volumetric_fog_energy = 0.60
+light_specular = 0.35
+light_bake_mode = 1
+distance_fade_enabled = true
+distance_fade_begin = 17.0
+distance_fade_length = 3.0
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.2
+shadow_blur = 1.6
+distance_fade_shadow = 10.0
+spot_range = 7.500
+spot_angle = 68.00
+spot_angle_attenuation = 0.35
+spot_attenuation = 0.90
+
+[node name="Back_corridor_south" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 17.8000, 1.6500, -5.4000)
+light_color = Color(1.000, 0.840, 0.630, 1)
+light_energy = 0.216
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+distance_fade_enabled = true
+distance_fade_begin = 17.0
+distance_fade_length = 3.0
+shadow_enabled = false
+omni_range = 7.500
+omni_attenuation = 0.80
+
+[node name="Bounce_1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 17.8000, 1.3000, 0.6000)
+light_color = Color(1.000, 0.850, 0.680, 1)
+light_energy = 0.550
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+distance_fade_enabled = true
+distance_fade_begin = 17.0
+distance_fade_length = 3.0
+shadow_enabled = false
+omni_range = 3.800
 omni_attenuation = 0.70
 
 [node name="Bounce_2" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 17.8000, 1.9000, -3.4000)
-light_color = Color(1.000, 0.800, 0.550, 1)
-light_energy = 0.200
-light_size = 0.050
-light_volumetric_fog_energy = 0.00
-light_specular = 0.00
-light_bake_mode = 1
-distance_fade_enabled = true
-distance_fade_begin = 17.0
-distance_fade_length = 3.0
-shadow_enabled = false
-omni_range = 3.600
-omni_attenuation = 0.70
-
-[node name="Bounce_3" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 17.8000, 1.9000, -10.4000)
-light_color = Color(1.000, 0.800, 0.550, 1)
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 17.8000, 1.3000, -2.3000)
+light_color = Color(1.000, 0.850, 0.680, 1)
 light_energy = 0.350
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
@@ -178,7 +197,52 @@ distance_fade_enabled = true
 distance_fade_begin = 17.0
 distance_fade_length = 3.0
 shadow_enabled = false
-omni_range = 3.600
+omni_range = 3.800
+omni_attenuation = 0.70
+
+[node name="Bounce_3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 17.8000, 1.3000, -8.6000)
+light_color = Color(1.000, 0.850, 0.680, 1)
+light_energy = 0.300
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+distance_fade_enabled = true
+distance_fade_begin = 17.0
+distance_fade_length = 3.0
+shadow_enabled = false
+omni_range = 3.800
+omni_attenuation = 0.70
+
+[node name="Bounce_4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 17.8000, 1.3000, -11.0000)
+light_color = Color(1.000, 0.850, 0.680, 1)
+light_energy = 0.350
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+distance_fade_enabled = true
+distance_fade_begin = 17.0
+distance_fade_length = 3.0
+shadow_enabled = false
+omni_range = 3.800
+omni_attenuation = 0.70
+
+[node name="Bounce_bells" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 17.6000, 1.7500, -13.1000)
+light_color = Color(1.000, 0.850, 0.680, 1)
+light_energy = 0.450
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.60
+light_bake_mode = 1
+distance_fade_enabled = true
+distance_fade_begin = 17.0
+distance_fade_length = 3.0
+shadow_enabled = false
+omni_range = 2.600
 omni_attenuation = 0.70
 
 [node name="Decals" type="Node3D" parent="."]
@@ -363,12 +427,12 @@ mesh_lod_threshold = 4.0
 
 [node name="PropSlots" type="Node3D" parent="."]
 
-[node name="PropSlot_cloak_rail_01" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.0000, 0.0000, 1.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -0.0000, 17.0050, 0.0000, -6.6500)
+[node name="PropSlot_apron_rail_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, 1.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -0.0000, 17.0040, 1.7400, -9.4200)
 gizmo_extents = 0.15
-metadata/kit_prop = "cloak_rail"
+metadata/kit_prop = "apron_rail"
 
-[node name="Prop" parent="PropSlots/PropSlot_cloak_rail_01" instance=ExtResource("prop_cloak_rail")]
+[node name="Prop" parent="PropSlots/PropSlot_apron_rail_01" instance=ExtResource("prop_apron_rail")]
 
 [node name="PropSlot_servants_bells_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(0.0000, 0.0000, -1.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -0.0000, 18.5920, 2.1000, -12.9500)

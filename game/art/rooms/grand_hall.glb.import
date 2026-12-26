@@ -182,6 +182,11 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_WoodWarm.tres",
 "use_external/path": "res://art/rooms/materials/M_WoodWarm.tres"
 },
+"M_WoodWarmDull": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_WoodWarmDull.tres",
+"use_external/path": "res://art/rooms/materials/M_WoodWarmDull.tres"
+},
 "M_Zinc": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_Zinc.tres",

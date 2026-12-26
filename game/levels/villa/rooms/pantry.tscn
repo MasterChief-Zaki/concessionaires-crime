@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=36 format=3]
 
 [ext_resource type="Script" path="res://scripts/Audio/RoomTone.cs" id="tone"]
 
@@ -40,6 +40,8 @@
 
 [ext_resource type="PackedScene" path="res://art/props/enamel_pendant/enamel_pendant.glb" id="prop_enamel_pendant"]
 
+[ext_resource type="PackedScene" path="res://art/props/floor_cloth/floor_cloth.tscn" id="prop_floor_cloth"]
+
 [ext_resource type="Texture2D" path="res://art/rooms/textures/decal_wet.png" id="tex_0"]
 
 [ext_resource type="Texture2D" path="res://art/rooms/textures/decal_damp.png" id="tex_1"]
@@ -47,6 +49,8 @@
 [ext_resource type="Texture2D" path="res://art/rooms/textures/decal_grime.png" id="tex_2"]
 
 [ext_resource type="Texture2D" path="res://art/rooms/textures/decal_scuff.png" id="tex_3"]
+
+[ext_resource type="Texture2D" path="res://art/rooms/textures/decal_spill.png" id="tex_4"]
 
 [sub_resource type="BoxOccluder3D" id="occ_0"]
 size = Vector3(2.1200, 3.2000, 0.0100)
@@ -82,24 +86,41 @@ script = ExtResource("room")
 
 [node name="Lights" type="Node3D" parent="."]
 
-[node name="Bulb_pantry" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 20.5500, 2.4300, -10.0000)
-light_color = Color(1.000, 0.860, 0.660, 1)
+[node name="Bulb_pantry" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, -0.0000, 20.5500, 2.4300, -10.0000)
+light_color = Color(1.000, 0.900, 0.770, 1)
 light_energy = 2.200
-light_size = 0.040
+light_size = 0.000
 light_volumetric_fog_energy = 0.60
-light_specular = 0.70
+light_specular = 0.35
 light_bake_mode = 1
 distance_fade_enabled = true
 distance_fade_begin = 11.0
 distance_fade_length = 2.5
 shadow_enabled = true
-shadow_bias = 0.04
-shadow_normal_bias = 1.5
-shadow_blur = 1.5
+shadow_bias = 0.05
+shadow_normal_bias = 1.2
+shadow_blur = 1.6
 distance_fade_shadow = 10.0
+spot_range = 5.500
+spot_angle = 68.00
+spot_angle_attenuation = 0.35
+spot_attenuation = 0.90
+
+[node name="Back_pantry" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 20.5500, 1.5500, -10.0000)
+light_color = Color(1.000, 0.900, 0.770, 1)
+light_energy = 0.264
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+distance_fade_enabled = true
+distance_fade_begin = 11.0
+distance_fade_length = 2.5
+shadow_enabled = false
 omni_range = 5.500
-omni_attenuation = 0.90
+omni_attenuation = 0.80
 
 [node name="Fill" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 20.5000, 2.9000, -10.4000)
@@ -162,6 +183,33 @@ distance_fade_length = 4.0
 transform = Transform3D(1.0000, 0.0000, -0.0000, -0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 20.2000, 0.0000, -10.2000)
 size = Vector3(1.600, 0.200, 1.400)
 texture_albedo = ExtResource("tex_3")
+modulate = Color(1.000, 1.000, 1.000, 0.600)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="Decal04" type="Decal" parent="Decals"]
+transform = Transform3D(0.2873, 0.0000, -0.9578, -0.0000, 1.0000, -0.0000, 0.9578, 0.0000, 0.2873, 20.9500, 0.0000, -11.0500)
+size = Vector3(1.500, 0.200, 1.000)
+texture_albedo = ExtResource("tex_0")
+texture_orm = ExtResource("wet_orm")
+modulate = Color(1.000, 1.000, 1.000, 0.900)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="Decal05" type="Decal" parent="Decals"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, -0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 21.0000, 0.0000, -9.2000)
+size = Vector3(0.800, 0.200, 0.800)
+texture_albedo = ExtResource("tex_4")
 modulate = Color(1.000, 1.000, 1.000, 0.600)
 albedo_mix = 1.0
 upper_fade = 0.2
@@ -372,6 +420,13 @@ metadata/kit_prop = "enamel_pendant"
 
 [node name="Prop" parent="PropSlots/PropSlot_enamel_pendant_01" instance=ExtResource("prop_enamel_pendant")]
 
+[node name="PropSlot_floor_cloth_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.2971, 0.0000, -0.7428, 0.0000, 0.8000, 0.0000, 0.7428, -0.0000, 0.2971, 21.3000, 0.0000, -10.9400)
+gizmo_extents = 0.15
+metadata/kit_prop = "floor_cloth"
+
+[node name="Prop" parent="PropSlots/PropSlot_floor_cloth_01" instance=ExtResource("prop_floor_cloth")]
+
 [node name="Doors" type="Node3D" parent="."]
 
 [node name="Door_corridor_pantry" type="Marker3D" parent="Doors"]
@@ -478,7 +533,11 @@ transform = Transform3D(-1.0000, 0.0000, 0.0000, 0.0000, 0.6571, 0.7538, 0.0000,
 gizmo_extents = 0.1
 
 [node name="View_pantry_lift" type="Marker3D" parent="PuzzleSpots/PuzzleSpot_pantry_lift"]
-transform = Transform3D(-0.9999, 0.0000, -0.0138, 0.0000, 1.0000, 0.0000, 0.0138, 0.0000, -0.9999, 0.2800, 0.3800, -1.4500)
+transform = Transform3D(-0.9998, 0.0010, 0.0206, 0.0000, 0.9988, -0.0495, -0.0207, -0.0495, -0.9986, 0.3800, 0.3600, -2.4200)
+gizmo_extents = 0.1
+
+[node name="View_pantry_lift_hatch" type="Marker3D" parent="PuzzleSpots/PuzzleSpot_pantry_lift"]
+transform = Transform3D(-0.9992, -0.0122, 0.0394, 0.0000, 0.9554, 0.2952, -0.0412, 0.2950, -0.9546, 0.0200, 0.2600, -0.9200)
 gizmo_extents = 0.1
 
 [node name="Tone_ice" type="Node3D" parent="."]

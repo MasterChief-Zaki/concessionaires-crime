@@ -92,10 +92,10 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_MarbleSlab.tres",
 "use_external/path": "res://art/rooms/materials/M_MarbleSlab.tres"
 },
-"M_PaintGreen": {
+"M_PaintService": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_PaintGreen.tres",
-"use_external/path": "res://art/rooms/materials/M_PaintGreen.tres"
+"use_external/fallback_path": "res://art/rooms/materials/M_PaintService.tres",
+"use_external/path": "res://art/rooms/materials/M_PaintService.tres"
 },
 "M_Parquet": {
 "use_external/enabled": true,
@@ -122,15 +122,15 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_Void.tres",
 "use_external/path": "res://art/rooms/materials/M_Void.tres"
 },
-"M_Wood": {
+"M_WoodDull": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_Wood.tres",
-"use_external/path": "res://art/rooms/materials/M_Wood.tres"
+"use_external/fallback_path": "res://art/rooms/materials/M_WoodDull.tres",
+"use_external/path": "res://art/rooms/materials/M_WoodDull.tres"
 },
-"M_WoodWarm": {
+"M_WoodWarmDull": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_WoodWarm.tres",
-"use_external/path": "res://art/rooms/materials/M_WoodWarm.tres"
+"use_external/fallback_path": "res://art/rooms/materials/M_WoodWarmDull.tres",
+"use_external/path": "res://art/rooms/materials/M_WoodWarmDull.tres"
 }
 }
 }

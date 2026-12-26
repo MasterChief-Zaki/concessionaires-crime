@@ -643,7 +643,7 @@ def doors() -> None:
     # sitting landing.
     for side in (-1, 1):
         K.door_leaf(f"DoorLeaf_gallery_east_{'L' if side < 0 else 'R'}", Vector((X1 + 0.2, 9.0 + side * 0.6, GZ)),
-                    Vector((0, -side, 0)), 0.6, 2.7, 0.0, "M_WoodWarm")
+                    Vector((0, -side, 0)), 0.6, 2.7, 0.0, "M_WoodWarmDull")
     K.void_plane("Void_gallery_east_corridor", (X1 + 0.26, 9.0), 0.7, GZ, GZ + 2.8)
     R.swing_door("gallery_east_corridor", [(f"DoorLeaf_gallery_east_{'L' if side < 0 else 'R'}",
                                             (X1 + 0.2, 9.0 + side * 0.6, GZ), (0, -side, 0), 0.6, 2.7, 90 * side)
@@ -715,7 +715,7 @@ def service_lobby() -> None:
                  ((lx1, 15.05, 0), (lx1 + 0.25, 16.15, 2.4)), ((lx1 + 0.26, 15.05, 0), (lx1 + 0.45, 16.15, 2.4)),
                  "Void_lobby_servery")
     R.light("Lobby_Bulb", (8.3, 15.5, 2.3), energy=3.5, rng=6.5, color=(1.0, 0.78, 0.5), shadow=True,
-            attenuation=1.4)
+            attenuation=1.4, specular=0.1)
     R.slot("serving_trolley", (8.35, ly0 + 0.27, 0.0), fwd=(0, -1, 0))
 
 

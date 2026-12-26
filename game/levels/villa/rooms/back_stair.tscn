@@ -10,7 +10,7 @@
 
 [ext_resource type="PackedScene" path="res://art/props/cup_and_saucers/cup_and_saucers.tscn" id="prop_cup_and_saucers"]
 
-[ext_resource type="PackedScene" path="res://art/props/plate_single/plate_single.tscn" id="prop_plate_single"]
+[ext_resource type="PackedScene" path="res://art/props/plate_single_b/plate_single_b.tscn" id="prop_plate_single_b"]
 
 [ext_resource type="PackedScene" path="res://art/props/enamel_pail/enamel_pail.tscn" id="prop_enamel_pail"]
 
@@ -69,18 +69,18 @@ DustMax = PackedVector3Array(21.8000, 8.2000, -3.7000)
 [node name="Bulb_well" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 20.5500, 3.9300, -5.7000)
 light_color = Color(1.000, 0.760, 0.480, 1)
-light_energy = 3.000
-light_size = 0.040
+light_energy = 2.200
+light_size = 0.000
 light_volumetric_fog_energy = 0.60
-light_specular = 0.70
+light_specular = 0.35
 light_bake_mode = 1
 distance_fade_enabled = true
 distance_fade_begin = 11.0
 distance_fade_length = 2.5
 shadow_enabled = true
-shadow_bias = 0.04
-shadow_normal_bias = 1.5
-shadow_blur = 1.5
+shadow_bias = 0.05
+shadow_normal_bias = 1.2
+shadow_blur = 1.6
 distance_fade_shadow = 10.0
 omni_range = 7.500
 omni_attenuation = 0.90
@@ -89,9 +89,9 @@ omni_attenuation = 0.90
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 19.5500, 7.5300, -5.4000)
 light_color = Color(1.000, 0.760, 0.480, 1)
 light_energy = 1.100
-light_size = 0.040
+light_size = 0.000
 light_volumetric_fog_energy = 0.60
-light_specular = 0.70
+light_specular = 0.35
 light_bake_mode = 1
 distance_fade_enabled = true
 distance_fade_begin = 11.0
@@ -101,9 +101,9 @@ omni_range = 4.000
 omni_attenuation = 0.90
 
 [node name="Bounce_low" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 20.6000, 1.7000, -5.6000)
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 20.7000, 1.3000, -5.4000)
 light_color = Color(1.000, 0.760, 0.480, 1)
-light_energy = 0.320
+light_energy = 0.360
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -248,12 +248,12 @@ metadata/kit_prop = "cup_and_saucers"
 
 [node name="Prop" parent="PropSlots/PropSlot_cup_and_saucers_01" instance=ExtResource("prop_cup_and_saucers")]
 
-[node name="PropSlot_plate_single_01" type="Marker3D" parent="PropSlots"]
+[node name="PropSlot_plate_single_b_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(-0.1961, 0.0000, -0.9806, 0.0000, 1.0000, 0.0000, 0.9806, 0.0000, -0.1961, 21.8200, 0.7600, -5.3500)
 gizmo_extents = 0.15
-metadata/kit_prop = "plate_single"
+metadata/kit_prop = "plate_single_b"
 
-[node name="Prop" parent="PropSlots/PropSlot_plate_single_01" instance=ExtResource("prop_plate_single")]
+[node name="Prop" parent="PropSlots/PropSlot_plate_single_b_01" instance=ExtResource("prop_plate_single_b")]
 
 [node name="PropSlot_enamel_pail_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(0.9000, -0.0000, -0.0000, 0.0000, 0.9000, -0.0000, 0.0000, 0.0000, 0.9000, 20.3200, 0.0000, -6.6800)
@@ -289,7 +289,7 @@ transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.000
 gizmo_extents = 0.3
 
 [node name="NpcSpot_stair_table" type="Marker3D" parent="Anchors"]
-transform = Transform3D(0.9285, -0.0000, -0.3714, 0.0000, 1.0000, -0.0000, 0.3714, 0.0000, 0.9285, 21.3000, 0.4600, -5.5000)
+transform = Transform3D(-0.2873, 0.0000, 0.9578, 0.0000, 1.0000, -0.0000, -0.9578, 0.0000, -0.2873, 21.3000, 0.4600, -5.5000)
 gizmo_extents = 0.3
 metadata/seated = true
 

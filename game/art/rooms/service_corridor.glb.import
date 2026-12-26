@@ -52,6 +52,11 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_Iron.tres",
 "use_external/path": "res://art/rooms/materials/M_Iron.tres"
 },
+"M_IronWorn": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_IronWorn.tres",
+"use_external/path": "res://art/rooms/materials/M_IronWorn.tres"
+},
 "M_Limewash": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_Limewash.tres",
@@ -62,10 +67,15 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_MarbleDark.tres",
 "use_external/path": "res://art/rooms/materials/M_MarbleDark.tres"
 },
-"M_PaintGreen": {
+"M_PaintJoinery": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_PaintGreen.tres",
-"use_external/path": "res://art/rooms/materials/M_PaintGreen.tres"
+"use_external/fallback_path": "res://art/rooms/materials/M_PaintJoinery.tres",
+"use_external/path": "res://art/rooms/materials/M_PaintJoinery.tres"
+},
+"M_PaintService": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_PaintService.tres",
+"use_external/path": "res://art/rooms/materials/M_PaintService.tres"
 },
 "M_StoneFlag": {
 "use_external/enabled": true,
