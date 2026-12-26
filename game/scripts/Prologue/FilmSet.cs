@@ -116,7 +116,12 @@ public sealed partial class FilmSet : Node3D
         Name = "FilmSet";
         _depth = new ShaderMaterial { Shader = GD.Load<Shader>(GlassDepth), RenderPriority = 100 };
 
-        _office = GD.Load<PackedScene>(OfficeScene).Instantiate<Node3D>();
+        // Let go of at once, or it would stay in memory until the next garbage collection.
+        using (var office = GD.Load<PackedScene>(OfficeScene))
+        {
+            _office = office.Instantiate<Node3D>();
+        }
+
         AddChild(_office);
         foreach (var (name, energy) in AfterMidnight)
         {
