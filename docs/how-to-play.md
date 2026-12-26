@@ -34,7 +34,7 @@ In menus:
 
 ![The main menu: the title over the dark hall, with Campaign, Tutorial, Options, Credits and Quit game, and the Enter and Esc hints](media/menu-en.jpg)
 
-The entries are Campaign, Tutorial, Options, Credits and Quit Game. Options holds the language, five volume sliders (Master volume, Music, Ambience, Voices and Effects), the display mode (windowed or fullscreen) and mouse sensitivity. Options are saved between sessions.
+The entries are Campaign, Tutorial, Options, Credits and Quit Game. Options holds the language, five volume sliders (Master volume, Music, Ambience, Voices and Effects), the display mode (windowed or fullscreen), mouse sensitivity and Reduced motion. With Reduced motion on, the view and the cards cut or fade instead of moving; it is off to begin with. Options are saved between sessions.
 
 ### 2. Campaign
 
@@ -63,7 +63,7 @@ Campaign starts the full case. It needs a language model (see [setup.md](https:/
 
 You play the investigator you named, in first person, in the sealed villa. The villa is lit by its lamps and the window light, and its rooms are finished in marble, brass, terrazzo and old plaster.
 
-**Saving.** The game saves your case as you play: when you find evidence, when an answer is judged, when you close a conversation or the evidence board, and every two minutes while you explore. A small "Saved" tag shows in the corner. Nothing is saved while you make your accusation, and the save is removed once the case is judged. Press Esc to open the pause card: Resume, Options (the same settings as the main menu) and Save and return to menu. If saving fails, the card says so and keeps your case, so you can resume and try again.
+**Saving.** The game saves your case as you play: when you find evidence, when an answer is judged, when you close a conversation or the evidence board, and every two minutes while you explore. A small "Saved" tag shows in the corner. If a save fails, the tag says "Not saved" instead, and the game tries again after half a minute of exploring, and every half minute after that until a save works. The tag does not come back for each failed try. Nothing is saved while you make your accusation, and the save is removed once the case is judged. Press Esc to open the pause card: Resume, Options (the same settings as the main menu) and Save and return to menu. If saving fails, the card says so and keeps your case, so you can resume and try again.
 
 **Continue.** When a saved case exists, Campaign, and each case in the Tutorial's list, open a card with Continue and New case. Continue shows your investigator, the topic, how many puzzles you have solved and when the case was saved, then puts you back where you were. A Campaign case checks the model first. New case asks you to press it again, then replaces the saved case once the new one begins. If a save is damaged, comes from a newer version of the game, or points to a case file that is missing, the card says so and offers New case.
 
@@ -82,7 +82,7 @@ You play the investigator you named, in first person, in the sealed villa. The v
 
 ![From left to right, the two suspects Gamal and Samir, then the three witnesses Nawal, Fouad and Yassin](media/cast.jpg)
 
-Walk up to someone and press **E** (**X** on a gamepad) when the Talk prompt appears.
+Walk up to someone, look them in the face and press **E** (**X** on a gamepad) when the Talk prompt appears. The view stays where you left it while you talk, so the prompt waits until their whole head is in sight.
 
 - **Gamal** and **Samir** are the suspects, on the left. In Campaign, you can ask them questions in your own words. Each case randomly picks one of them as the killer. Both can help, mislead or accuse each other.
 - **Nawal**, **Fouad** and **Yassin** are the witnesses, on the right. Choose a question from the menu. Their answers depend on what you have found, and each witness carries one idea from your topic.

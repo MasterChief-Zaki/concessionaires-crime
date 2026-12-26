@@ -38,6 +38,9 @@ public sealed record GameSettings
     /// <summary>Multiplier applied to mouse look; 1 is the designed speed.</summary>
     public float MouseSensitivity { get; private init; } = 1f;
 
+    /// <summary>Whether the interface and the camera cut or fade instead of moving.</summary>
+    public bool ReducedMotion { get; private init; }
+
     public GameSettings WithLocale(string locale) =>
         this with { Locale = Locales.Resolve(locale).Code };
 
@@ -75,6 +78,8 @@ public sealed record GameSettings
         {
             MouseSensitivity = ClampFinite(sensitivity, MinMouseSensitivity, MaxMouseSensitivity, Defaults.MouseSensitivity),
         };
+
+    public GameSettings WithReducedMotion(bool reduced) => this with { ReducedMotion = reduced };
 
     private static float ClampFinite(float value, float min, float max, float fallback) =>
         float.IsFinite(value) ? Math.Clamp(value, min, max) : fallback;

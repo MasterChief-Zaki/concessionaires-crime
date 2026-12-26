@@ -296,13 +296,22 @@ public partial class CaseGenerationService : Node
         GD.Print($"[cases] resuming \"{c.Topic}\" ({c.Locale}) from {savedPath}");
     }
 
-    /// <summary>Makes a saved Tutorial the case to play, offline, as <see cref="StartTutorial"/> would.</summary>
-    public void ResumeTutorial(TutorialCase tutorial, string caseFile)
+    /// <summary>
+    /// Makes a saved Tutorial the case to play, offline, as <see cref="StartTutorial"/> would, with the prologue's beats
+    /// remembered again.
+    /// </summary>
+    public void ResumeTutorial(TutorialCase tutorial, string caseFile, IReadOnlyList<OverheardBeat> prologue)
     {
         ArgumentNullException.ThrowIfNull(tutorial);
+        ArgumentNullException.ThrowIfNull(prologue);
         var debug = IsDebugCase && OS.IsDebugBuild();
         Cancel(force: true);
         Memory.Clear();
+        foreach (var beat in prologue)
+        {
+            Memory.Record(beat);
+        }
+
         Replace(GenerationJob.Completed(tutorial.Case), null, debug);
         Tutorial = tutorial;
         CaseFile = caseFile;

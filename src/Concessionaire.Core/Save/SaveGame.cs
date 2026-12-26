@@ -24,9 +24,10 @@ public enum SaveMode
 /// <summary>
 /// A saved case. <see cref="CaseFile"/> is the case's Godot path (<c>user://</c> for a generated case, <c>res://</c>
 /// for the tutorial; never an OS path) and <see cref="CaseHash"/> the SHA-256 of its text
-/// (<see cref="SaveJson.Sha256"/>), so an edited or missing case is caught on load. A Tutorial save is offline: no
-/// agent memory and no prologue lines. <see cref="PrologueOverheard"/> holds the prologue lines exactly as the prologue
-/// reported them, for the notebook; what the agents know is <see cref="InvestigationProgress.PrologueMemory"/>.
+/// (<see cref="SaveJson.Sha256"/>), so an edited or missing case is caught on load. <see cref="PrologueOverheard"/>
+/// holds the prologue lines exactly as the prologue reported them, for the notebook, in either mode; what the agents know
+/// is <see cref="InvestigationProgress.PrologueMemory"/>. A Tutorial save is offline: it holds no agent memory, and that
+/// list is empty.
 /// A Tutorial save also names its offline case (<see cref="OfflineCaseId"/>) and the killer drawn for the run
 /// (<see cref="KillerId"/>), since the case file holds no killer of its own; both are null in a Campaign save, whose
 /// case file holds its killer.

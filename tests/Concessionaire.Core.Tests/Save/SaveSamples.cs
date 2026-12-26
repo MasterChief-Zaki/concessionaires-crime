@@ -19,8 +19,8 @@ using CaseSamples = Concessionaire.Core.Tests.Case.CaseSamples;
 namespace Concessionaire.Core.Tests.Save;
 
 /// <summary>
-/// Saves captured from real sessions: an offline Tutorial save (no agent memory, no prologue lines) and a Campaign save
-/// whose agents carry memory of every message kind and the prologue lines they were given.
+/// Saves captured from real sessions: an offline Tutorial save (a line overheard in the prologue, but no agent memory)
+/// and a Campaign save whose agents carry memory of every message kind and the prologue lines they were given.
 /// </summary>
 internal static class SaveSamples
 {
@@ -78,7 +78,7 @@ internal static class SaveSamples
             playSeconds,
             session.Capture(),
             [new BoardPin(session.Evidence[0].EvidenceId, 0.25f, 0.75f)],
-            [],
+            [new OverheardLine("g1", "gamal", "pro.gamal.1", "مساء الخير يا باشا", "ar_EG", true, 12.5, 15.25, 3)],
             new PlayerPlace("study", 1.5f, 0f, -3.25f, 90f, -10f))
         {
             OfflineCaseId = OfflineCaseId,

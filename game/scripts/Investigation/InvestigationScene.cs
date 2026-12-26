@@ -89,6 +89,7 @@ public partial class InvestigationScene : Node3D
     private string? _saveSoon;
     private Control? _savedTag;
     private Tween? _savedTween;
+    private bool _notSavedDue;
 
     public static InvestigationScene? Current { get; private set; }
 
@@ -154,7 +155,7 @@ public partial class InvestigationScene : Node3D
     /// <summary>The save this investigation resumed, or null for a fresh one.</summary>
     public SaveGame? ResumedFrom { get; private set; }
 
-    /// <summary>The "Saved" tag, while it shows.</summary>
+    /// <summary>The "Saved" tag, or the "Not saved" one (<c>NotSavedTag</c>) in its place, while it shows.</summary>
     public Control? SavedTag => _savedTag;
 
     /// <summary>
@@ -165,6 +166,9 @@ public partial class InvestigationScene : Node3D
         Session is { AccusationMade: false, IsAccusing: false } session
         && !PanelOpen && _pause is null && FailureCard is null && !SceneFader.Instance.IsBusy
         && session.Runner.ActiveThoughts == 0 && !(Desk is { } desk && _props.Keys.Any(desk.IsJudging));
+
+    /// <summary>Whether the open case has no file for a save to point to (it could not be written), so that no save can ever be made.</summary>
+    public bool CannotBeSaved => Session is not null && (_caseFile is null || _caseHash is null);
 
     /// <summary>The investigator examined a puzzle's prop (its slot id). The puzzle panel opens on it.</summary>
     public event Action<string>? PropExamined;
@@ -177,6 +181,7 @@ public partial class InvestigationScene : Node3D
     public override void _ExitTree()
     {
         SaveService.Instance.Saved -= ShowSavedTag;
+        SaveService.Instance.NotSaved -= OnNotSaved;
         SettingsService.Instance.Changed -= OnSettingsChanged;
         PlayerKeys.Changed -= OnKeyChanged;
         _notifiers = [];
@@ -250,6 +255,12 @@ public partial class InvestigationScene : Node3D
 
         session.Update(delta);
         _playSeconds += delta;
+        if (_notSavedDue && !SceneFader.Instance.IsBusy)
+        {
+            // Said once, so not under the loading card, where nobody would see it.
+            _notSavedDue = false;
+            ShowTag("ui.save.not_saved", "NotSavedTag", 3);
+        }
     }
 
     /// <summary>
@@ -293,7 +304,7 @@ public partial class InvestigationScene : Node3D
         var feet = Player.GlobalPosition;
         var place = new PlayerPlace(
             Rooms.Locate(feet), feet.X, feet.Y, feet.Z, Mathf.RadToDeg(Player.Yaw), Mathf.RadToDeg(Player.Pitch));
-        IReadOnlyList<OverheardLine> overheard = _saveMode == SaveMode.Tutorial ? [] : SaveService.Lines(cases.PrologueBeats, locale);
+        var overheard = SaveService.Lines(cases.PrologueBeats, locale);
         game = new SaveGame(
             SaveJson.CurrentVersion, _saveMode, _caseFile, _caseHash, c.Topic, session.InvestigatorName, locale, DateTimeOffset.Now,
             _playSeconds, progress, _board.Pins, overheard, place)
@@ -780,12 +791,18 @@ public partial class InvestigationScene : Node3D
     private string NameOf(string id) => _npcs.TryGetValue(id, out var npc) ? npc.DisplayName : InvestigationCast.NameKey(id);
 
     /// <summary>
-    /// A panel is up: the walker stands still and lets go of the mouse, and the name tags and the
+    /// A panel is up: the walker stops where they are and lets go of the mouse, and the name tags and the
     /// prompt step aside. Closing it gives the walk and the mouse back.
     /// </summary>
     private void SetPanelOpen(bool open)
     {
         Player.InputEnabled = !open;
+        if (open)
+        {
+            // Coasting on would carry the view off the person or the prop it was opened on.
+            Player.Velocity = Player.Velocity with { X = 0, Z = 0 };
+        }
+
         Input.MouseMode = open ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
         _tags.Visible = !open;
         Prompt.Visible = !open;
@@ -994,6 +1011,7 @@ public partial class InvestigationScene : Node3D
         _board.Closed += () => SaveSoon("board");
         _inspect.DetailFound += _ => SaveSoon("detail");
         SaveService.Instance.Saved += ShowSavedTag;
+        SaveService.Instance.NotSaved += OnNotSaved;
         SettingsService.Instance.Changed += OnSettingsChanged;
     }
 
@@ -1026,20 +1044,30 @@ public partial class InvestigationScene : Node3D
         }
     }
 
-    /// <summary>"Saved", on a small crimson tag in the top end corner, for a second and a half.</summary>
+    /// <summary>"Saved", for a second and a half.</summary>
     private void ShowSavedTag()
     {
+        _notSavedDue = false;
         if (SaveService.Instance.LastReason is "menu" or "quit" || !IsInsideTree())
         {
             return;
         }
 
+        ShowTag("ui.save.saved", "SavedTag", 1.5);
+    }
+
+    /// <summary>The first failed save of a run: "Not saved" is due. The pause card says so itself for Save and return.</summary>
+    private void OnNotSaved(string reason) => _notSavedDue = reason is not ("menu" or "quit");
+
+    /// <summary>A word about the save, on a small crimson tag in the top end corner, for <paramref name="seconds"/>.</summary>
+    private void ShowTag(string key, string name, double seconds)
+    {
         _savedTween?.Kill();
         _savedTag?.QueueFree();
         var rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
-        var tag = new BrushTag("ui.save.saved", "PanelHeader", 0.6f)
+        var tag = new BrushTag(key, "PanelHeader", 0.6f)
         {
-            Name = "SavedTag",
+            Name = name,
             HugsText = true,
             LayoutDirection = rtl ? Control.LayoutDirectionEnum.Rtl : Control.LayoutDirectionEnum.Ltr,
         };
@@ -1059,7 +1087,8 @@ public partial class InvestigationScene : Node3D
             _savedTween.TweenProperty(tag, "modulate:a", 1f, 0.15).SetTrans(Tween.TransitionType.Sine);
         }
 
-        _savedTween.TweenInterval(UiTheme.ReducedMotion ? 1.5 : 1.1);
+        // Fading in and out takes 0.4 s of it.
+        _savedTween.TweenInterval(UiTheme.ReducedMotion ? seconds : seconds - 0.4);
         if (!UiTheme.ReducedMotion)
         {
             _savedTween.TweenProperty(tag, "modulate:a", 0f, 0.25).SetTrans(Tween.TransitionType.Sine);

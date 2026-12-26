@@ -15,6 +15,7 @@ public class GameSettingsTests
         Assert.InRange(d.MasterVolume, 0f, 1f);
         Assert.Equal(WindowMode.Fullscreen, d.WindowMode);
         Assert.Equal(1f, d.MouseSensitivity);
+        Assert.False(d.ReducedMotion);
     }
 
     [Theory]
