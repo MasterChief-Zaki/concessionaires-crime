@@ -366,6 +366,7 @@ ui.debrief.killer,The killer was {0}.,القاتل كان {0}.,Le coupable étai
 ui.debrief.chain,The evidence that proves it,الأدلة اللي بتثبت ده,Les preuves,Las pruebas que lo demuestran,Доказательства,定案的证据
 ui.debrief.not_found,You did not find this,مالقيتهاش,Vous ne l’avez pas trouvée,Prueba no encontrada,Вы этого не нашли,这一件你没有找到
 ui.debrief.confession,The confession,الاعتراف,Les aveux,La confesión,Признание,供词
+ui.debrief.read_on,Read on,كمّل قراية,Lire la suite,Siga leyendo,Читайте дальше,继续读
 ui.debrief.after,What came after,اللي حصل بعد كده,Ce qui a suivi,Lo que pasó después,Что было потом,后来的事
 ui.debrief.learned,What you learned,اللي اتعلّمته,Ce que vous avez appris,Lo que ha aprendido,Что вы узнали,你学到了什么
 ui.debrief.unsolved,Left unsolved,ماتحلّش,Non résolue,Sin resolver,Не решено,尚未解开
@@ -397,6 +398,12 @@ ui.tut.accuse,"You have enough to accuse. Open the evidence board and choose Acc
 ui.pause.options,Options,الإعدادات,Options,Opciones,Настройки,选项
 ui.pause.save_quit,Save and return to menu,احفظ وارجع للقائمة,Sauvegarder et revenir au menu,Guardar y volver al menú,Сохранить и выйти в меню,保存并返回菜单
 ui.pause.skip_prologue,Skip prologue,تخطّي المقدّمة,Passer le prologue,Saltar el prólogo,Пропустить пролог,跳过序章
+ui.pause.skip_arrival,Skip the walk,تخطّي المشوار,Passer la marche,Saltar el paseo,Пропустить прогулку,跳过步行
+ui.hint.skip_arrival,Hold to skip the walk,خلّيك دايس عشان تتخطّى المشوار,Maintenir pour passer la marche,Mantener para saltar el paseo,"Удерживайте, чтобы пропустить прогулку",按住跳过步行
+ui.loading.arrival,At the gate,عند البوابة,Devant la grille,Ante la verja,У ворот,大门前
+ui.interact.enter,Go in,ادخل,Entrer,Entrar,Войти,进去
+ui.arrival.not_yet,The house is not ready yet. {stage}: {time},البيت لسه مش جاهز. {stage}: {time},La maison n’est pas encore prête. {stage} : {time},La casa aún no está lista. {stage}: {time},Дом ещё не готов. {stage}: {time},宅邸尚未就绪。{stage}：{time}
+ui.arrival.failed,"The case could not be finished. See to it at the door, or pause the game.",ماقدرناش نكمّل القضية. شوفها عند الباب، أو وقّف اللعبة.,"L’affaire n’a pas pu être terminée. Voyez à la porte, ou mettez le jeu en pause.",No se ha podido terminar el caso. Vaya a la puerta o ponga el juego en pausa.,Дело не удалось закончить. Подойдите к двери или поставьте игру на паузу.,案件未能完成。请到门前查看，或暂停游戏。
 ui.hint.skip_prologue,Hold to skip the prologue,خلّيك دايس عشان تتخطّى المقدّمة,Maintenir pour passer le prologue,Mantener para saltar el prólogo,"Удерживайте, чтобы пропустить пролог",按住跳过序章
 ui.case.wait_note,This can take a few minutes. The case opens by itself.,ممكن ياخد كام دقيقة. القضية هتفتح لوحدها.,Cela peut prendre quelques minutes. L’affaire s’ouvrira d’elle-même.,Puede tardar unos minutos. El caso se abrirá solo.,Это может занять несколько минут. Дело откроется само.,可能需要几分钟。案件会自动打开。
 ui.case.wait_slow,Still writing. The model is slower than usual.,لسه بنكتب. النموذج أبطأ من العادي.,Toujours en cours d’écriture. Le modèle est plus lent que d’habitude.,Seguimos escribiendo. El modelo va más lento de lo habitual.,"Всё ещё пишем. Модель работает медленнее, чем обычно.",仍在编写。模型比平时慢。

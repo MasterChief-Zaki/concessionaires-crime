@@ -312,6 +312,9 @@ public partial class PrologueTestDriver : Node
         cases.DebugHold(GenerationStage.WritingTestimony);
         GD.Print($"[test-drive] the case is held Running; it will be released into {(ready ? "the hand-off" : "the error card")}.");
         var heard = cases.PrologueLines.Count;
+
+        // With the simple view there is no house front to walk up to: the wait is on this screen.
+        SettingsService.Instance.Update(s => s.WithWindowView(Concessionaire.Core.Settings.WindowView.Simple));
         GameFlow.CaseChosen(screen);
         if (!await Waiting(screen, "12_waiting"))
         {

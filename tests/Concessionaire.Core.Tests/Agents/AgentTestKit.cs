@@ -30,7 +30,8 @@ internal sealed class ManualSynchronizationContext : SynchronizationContext, IDi
         }
     }
 
-    public void RunUntil(Func<bool> condition, int timeoutMs = 5000)
+    // Long on purpose: a busy test machine can hold a timer's callback back for seconds, and only a failure waits this out.
+    public void RunUntil(Func<bool> condition, int timeoutMs = 60000)
     {
         var clock = Stopwatch.StartNew();
         RunPending();

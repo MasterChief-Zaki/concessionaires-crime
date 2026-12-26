@@ -11,6 +11,7 @@ namespace Concessionaire.Game.Ui;
 /// and a few words in the hint bar's type.
 /// <list type="bullet">
 /// <item>For everyone, while the opening film runs: the key that leaves it.</item>
+/// <item>For everyone, on the arrival: the key to hold to wait for the case on its card instead.</item>
 /// <item>For a player who has finished the prologue once: the key to hold to skip all of it. It keeps its place at the
 /// end of the row from the loading card into the hall; over the film the other stands before it.</item>
 /// </list>
@@ -135,6 +136,11 @@ public partial class SkipLine : Control
     {
         var film = PrologueScene.Current?.Film;
         var moment = Moment(film);
+        if (moment != SkipMoment.None)
+        {
+            _hold.Words.Text = GameFlow.Step == RunStep.Arrival ? "ui.hint.skip_arrival" : "ui.hint.skip_prologue";
+        }
+
         _black = moment == SkipMoment.Loading && SceneFader.Instance.IsDark ? _black + delta : 0;
 
         // A tap between two frames is up again by now, and still counts.
@@ -142,7 +148,7 @@ public partial class SkipLine : Control
         {
             _done = DoneSeconds;
             UiSounds.Stamp();
-            GameFlow.SkipPrologue();
+            GameFlow.Skip();
         }
         else if (_skip.Tapped)
         {
@@ -168,6 +174,12 @@ public partial class SkipLine : Control
         }
 
         var fader = SceneFader.Instance;
+        if (fader.IsBusy && GameFlow.Step == RunStep.Arrival)
+        {
+            // The street is there first: its waiting card is put up in it.
+            return SkipMoment.None;
+        }
+
         if (fader.IsBusy)
         {
             return fader.IsSwapping ? SkipMoment.Frozen : SkipMoment.Loading;
