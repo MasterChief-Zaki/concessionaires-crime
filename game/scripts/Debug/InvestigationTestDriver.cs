@@ -206,6 +206,12 @@ public partial class InvestigationTestDriver : Node
         GD.Print($"[test-drive] {(tutorial ? "tutorial" : "case")} drive, locale {_locale}, killer {killer}{(UiTheme.ReducedMotion ? ", reduced motion" : string.Empty)}");
         Require(AgentModels.NetworkModelsCreated == 0 && (!tutorial || AgentModels.NetworkRequests == 0), "a network model was made before the drive began");
 
+        if (OS.GetCmdlineUserArgs().Contains("--board-sample"))
+        {
+            await BoardSample();
+            return;
+        }
+
         if (OS.GetCmdlineUserArgs().Contains("--save-resume"))
         {
             await SaveResume(tutorial);
@@ -1644,6 +1650,71 @@ public partial class InvestigationTestDriver : Node
 
     /// <summary>The mouse is captured for walking (a headless run cannot capture it, so only the windowed run checks).</summary>
     private static bool MouseCaptured => Headless || Input.MouseMode == Input.MouseModeEnum.Captured;
+
+    private async Task BoardSample()
+    {
+        await Seconds(2);
+        _scene.OpenBoard();
+        Require(_scene.Board.IsOpen, "board did not open");
+        // Keep the investigation in panel mode (including the tutorial coach) during the preview.
+        _scene.Board.Visible = false;
+        _scene.Board.SetProcessInput(false);
+        var board = new EvidenceBoard();
+        _scene.Board.GetParent().AddChild(board);
+        board.Attach(_scene.Session!, Concessionaire.Core.Investigation.InvestigationCast.NameKey, []);
+        foreach (var locale in new[] { "en_GB", "ar_EG" })
+        {
+            SettingsService.Instance.Update(s => s.WithLocale(locale));
+            await Seconds(0.4);
+            board.FillSample(false);
+            await Seconds(1.2);
+            var first = board.FindChild("Card_*earring", recursive: true, owned: false) as Control;
+            Require(first is not null && first.GetGlobalRect().Grow(30).HasPoint(board.SamplePin(0)), "paper separated from its pin");
+            Require(first!.GetChildren().OfType<Label>().All(l => new Rect2(Vector2.Zero, first.Size).Encloses(l.GetRect())), "writing slid off its paper");
+            await Shot(locale + "_few");
+            var next = locale == "ar_EG" ? "left" : "right";
+            await KeyPresses.Send(this, "enter");
+            await KeyPresses.Send(this, next);
+            await KeyPresses.Send(this, "enter");
+            Require(board.Links.Count == 4, "a duplicate string went up");
+            board._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = board.SamplePin(3), Pressed = true });
+            board._Input(new InputEventMouseMotion { Position = board.SamplePin(5) + new Vector2(0, 116) });
+            await Seconds(0.3);
+            await Shot(locale + "_pull");
+            board._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = board.SamplePin(0) });
+            Require(board.Links.Count == 5, "pulling a string did not tie it");
+            board._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = board.SamplePin(3), Pressed = true });
+            board._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = board.SamplePin(5) });
+            await KeyPresses.Send(this, "enter");
+            Require(board.Links.Count == 5, "a string dropped on bare cloth was tied");
+            board.Close(true);
+            board.FillSample(true);
+            Require(board.Pins.Count == 25 && board.Links.Count == 10, "incomplete board sample");
+            await Seconds(0.8);
+            await Shot(locale + "_many");
+            void Pad(JoyButton button) => board._Input(new InputEventJoypadButton { ButtonIndex = button, Pressed = true });
+            var forward = locale == "ar_EG" ? JoyButton.DpadLeft : JoyButton.DpadRight;
+            var reverse = locale == "ar_EG" ? JoyButton.DpadRight : JoyButton.DpadLeft;
+            Pad(JoyButton.Y);
+            Pad(forward);
+            Pad(JoyButton.A);
+            Require(board.Links[0].Contradiction, "the pad did not mark a contradiction");
+            Pad(JoyButton.RightShoulder);
+            Pad(reverse);
+            Pad(JoyButton.A);
+            Require(board.Links.Count == 9, "the pad did not cut the string");
+            Pad(JoyButton.X);
+            Pad(forward);
+            Pad(JoyButton.A);
+            Require(board.Pins[0].X == 1, "the pad did not swap cards");
+            Pad(JoyButton.LeftShoulder);
+            Pad(JoyButton.A);
+            Require(board.ExtraPins.Count == 3, "the pad did not add a portrait");
+            board.Close(true);
+        }
+
+        Require(AgentModels.NetworkRequests == 0, "the board sample made a network request");
+    }
 
     private async Task Shot(string name)
     {
