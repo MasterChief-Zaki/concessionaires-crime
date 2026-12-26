@@ -8,7 +8,7 @@ uniform float spread : hint_range(0.0, 1.0) = 1.0;
 uniform float seed = 0.0;
 uniform vec3 wine : source_color = vec3(0.62, 0.4, 0.14);
 uniform float darken : hint_range(0.0, 1.0) = 0.34;
-uniform float ceiling = 0.75;
+uniform float ceiling = 0.8;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -54,5 +54,7 @@ void light() {
 	vec3 lamp = LIGHT_COLOR / PI * ATTENUATION;
 	DIFFUSE_LIGHT += min(lamp * max(dot(NORMAL, LIGHT), 0.0), vec3(1.5));
 	float facing = max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0);
-	SPECULAR_LIGHT += min(lamp * pow(facing, 420.0) * 1.6 * ALPHA * 3.0, vec3(ceiling));
+	// A small glint in a faint sheen. It nears the ceiling softly: cut off there, a lamp would lie on it as a flat white patch.
+	vec3 shine = lamp * (pow(facing, 2600.0) * 5.0 + pow(facing, 160.0) * 0.045) * ALPHA;
+	SPECULAR_LIGHT += shine * ceiling / (shine + ceiling);
 }
