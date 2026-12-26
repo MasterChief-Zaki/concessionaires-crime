@@ -2,25 +2,25 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bhtbc8g5blc4j"
-path.bptc="res://.godot/imported/gamal_gamal_shirt_nor.jpg-e09833be7dac7259e4dfd768a39f8ed2.bptc.ctex"
+uid="uid://b4krx61e5uyie"
+path.s3tc="res://.godot/imported/gamal_gamal_shirt_nor.jpg-e09833be7dac7259e4dfd768a39f8ed2.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "c74010f738ca003444ac9f7663e99312"
+"md5": "eb6ee9719f50af762ac1ce2663ab86a2"
 }
 
 [deps]
 
 source_file="res://art/characters/gamal/gamal_gamal_shirt_nor.jpg"
-dest_files=["res://.godot/imported/gamal_gamal_shirt_nor.jpg-e09833be7dac7259e4dfd768a39f8ed2.bptc.ctex"]
+dest_files=["res://.godot/imported/gamal_gamal_shirt_nor.jpg-e09833be7dac7259e4dfd768a39f8ed2.s3tc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=true
+compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

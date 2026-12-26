@@ -20,7 +20,7 @@ dest_files=["res://.godot/imported/nawal_nawal_skin_nor.jpg-6181f7fe9340d12d057c
 [params]
 
 compress/mode=2
-compress/high_quality=true
+compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

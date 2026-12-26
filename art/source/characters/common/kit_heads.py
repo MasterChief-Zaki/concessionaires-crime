@@ -59,11 +59,11 @@ HEADS["gamal"] = dict(
         thick=lambda a, e, z: 0.0060 + 0.0070 * _st(0.35, 0.9, e) + 0.004 * _g(z, -0.2, 0.7) * _st(0.4, 0.7, e) * _st(1.3, 0.9, e)
             + 0.002 * _st(2.1, 3.0, a) * _st(-0.95, -0.5, e) * _st(0.4, -0.2, e),
         layers=[dict(gap=0.120, width=(0.009, 0.015), frac=0.92, frac_var=0.17, shade=0.97, clump=0.30, gather=0.50, segs=8, stray=0.13, wander=0.26,
-                    tip=0.002, wave=(0.0020, 0.075), tilt=0.26, climb=0.030, taper=0.7, within=(0.060, 9.0)),
+                    tip=0.002, wave=(0.0020, 0.075), tilt=0.26, climb=0.030, taper=0.7, within=(0.095, 9.0)),
                 dict(gap=0.165, width=(0.005, 0.009), frac=1.04, frac_var=0.16, shade=1.04, cells="wisp", across=2, segs=7, stray=0.20, wander=0.30, tip=0.007,
                     wave=(0.0025, 0.07), tilt=0.5, climb=0.03)],
         grey=lambda a, e: 0.62 * _g(a, 1.35, 0.55) * _st(0.75, 0.30, e), loose=dict(count=180, reach=0.010, stray=0.32),
-        edge=dict(within=(-0.020, 0.14), gap=0.054, width=(0.0042, 0.0080), stray=0.18, segs=4), hairline=dict(within=(-0.035, 0.09), gap=0.050, length=0.42)))
+        edge=dict(within=(-0.012, 0.15), gap=0.041, width=(0.0022, 0.0042), stray=0.16, segs=4, dark_root=1.0), hairline=dict(within=(-0.030, 0.07), gap=0.040, width=(0.0016, 0.0030), length=0.30)))
 HEADS["samir"] = dict(
     SEX="male", HEIGHT=1.72, AGE=34, WEIGHT=-0.45, MUSCLE=0.2, PROPORTIONS=0.25,
     MIX=dict(caucasian=0.6, african=0.25, asian=0.15),

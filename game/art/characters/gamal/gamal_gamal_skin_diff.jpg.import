@@ -2,14 +2,14 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://buo566ujocvtv"
+uid="uid://bi0oimga01hgh"
 path.bptc="res://.godot/imported/gamal_gamal_skin_diff.jpg-3909b6fadf73ed34f36554ce35d80cef.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "8b5afc086e728195b279ace725db8cc5"
+"md5": "22ad319f1205aa6bb5315d820946dcc1"
 }
 
 [deps]

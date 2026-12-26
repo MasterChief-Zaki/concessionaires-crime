@@ -151,6 +151,7 @@ def kit_motion(rig, objs, actions, step=6):
                 elif seated and o.name.split("_")[-1] not in ("Skin", "Eyes", "Lashes", "Hair", "HairCap", "HairLoose", "Hands"):
                     P = kit_as_posed(o, dg)
                     P = P[(np.abs(P[:, 0]) < SEAT_SIDE) & (P[:, 1] > -SEAT_FRONT) & (P[:, 1] < SEAT_REAR) & (P[:, 2] > -SEAT_THICK)]
+                    P = P[(np.abs(P[:, 0]) > 0.045) | (P[:, 2] < -0.022)]  # the seam between the legs lies hidden in the cushion
                     if len(P):
                         sunk = max(sunk, (float(-P[:, 2].min()), o.name, f))
         said = f"turns at most {most[0]:.0f} deg a frame ({most[1]}, {most[2]})"

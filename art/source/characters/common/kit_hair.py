@@ -1344,9 +1344,9 @@ def _waved(flow, turn=0.55, phase=None):
 # --- 1. loose: dry, long on top, pushed back with the hand
 def _forelock(hair, under, scalp, info, spec, rng):
     """One lock that has slipped over the right temple and a thinner one beside it; the rest of the brow stays free."""
-    for pts, n, sp, wd in (([(0.02, 0.84, 0.012), (-0.16, 0.78, 0.019), (-0.33, 0.64, 0.021), (-0.46, 0.46, 0.015), (-0.53, 0.29, 0.007),
-                             (-0.55, 0.13, 0.003)], 7, 0.0052, (0.006, 0.010)),
-                           ([(-0.02, 0.80, 0.011), (-0.17, 0.70, 0.017), (-0.29, 0.55, 0.014), (-0.35, 0.40, 0.007), (-0.36, 0.29, 0.003)], 3, 0.0032, (0.004, 0.007))):
+    for pts, n, sp, wd in (([(0.02, 0.84, 0.012), (-0.16, 0.78, 0.019), (-0.33, 0.64, 0.021), (-0.46, 0.46, 0.015), (-0.52, 0.28, 0.007),
+                             (-0.52, 0.09, 0.003)], 7, 0.0046, (0.005, 0.009)),
+                           ([(-0.12, 0.80, 0.011), (-0.33, 0.70, 0.016), (-0.52, 0.54, 0.013), (-0.62, 0.38, 0.006), (-0.64, 0.26, 0.003)], 3, 0.0032, (0.004, 0.007))):
         P, N = hk_path(scalp, pts, 12)
         bundle(hair, P, N, rng, n, sp, wd, shade=0.98, cells="dense", close=0.9)
         bundle(hair, P + N * 0.001, N, rng, 2, sp * 1.4, (0.003, 0.005), shade=1.05, cells="wisp", close=0.5, jitter=0.002)

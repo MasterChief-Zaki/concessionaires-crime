@@ -2,14 +2,14 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cs1a3llr6m7ht"
+uid="uid://7i5k0bvgct1g"
 path.bptc="res://.godot/imported/gamal_gamal_skin_rough.png-c0e0f4acd02839e6316b53032b2763ff.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "b01008da645072824c147f2f49a9b6f2"
+"md5": "f604dc8665d82fc9dc698de59afcdbcb"
 }
 
 [deps]
@@ -43,5 +43,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=0
