@@ -14,7 +14,7 @@ namespace Concessionaire.Game.Audio;
 /// room's reverb).
 /// Murmur carries the wordless voices of the party: it follows the Voice slider, but it is not
 /// speech, so it never ducks the mix.
-/// <para>It also keeps what sounds in every scene, as its children: the music, the room and the hands.</para>
+/// <para>It also keeps what sounds in every scene, as its children: the music, the room, the hands and the voices.</para>
 /// </summary>
 public partial class AudioMix : Node
 {
@@ -60,6 +60,9 @@ public partial class AudioMix : Node
 
     /// <summary>Things picked up and worked.</summary>
     public HandlingFoley Handling { get; } = new();
+
+    /// <summary>The recorded lines.</summary>
+    public VoicePlayer Voices { get; } = new();
 
     /// <summary>A scene that shows speech sets this to report how present it is, 0 to 1; clear it on exit.</summary>
     public Func<float>? SpeechPresence { get; set; }
@@ -126,6 +129,7 @@ public partial class AudioMix : Node
         AddChild(Music);
         AddChild(Room);
         AddChild(Handling);
+        AddChild(Voices);
     }
 
     public override void _Process(double delta)

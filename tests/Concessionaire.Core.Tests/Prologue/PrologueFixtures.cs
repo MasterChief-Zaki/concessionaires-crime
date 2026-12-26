@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Concessionaire.Core.Prologue;
+using Concessionaire.Core.Voice;
 
 namespace Concessionaire.Core.Tests.Prologue;
 
@@ -64,6 +65,23 @@ internal static class PrologueFixtures
     public sealed class Text : ILineText
     {
         public string Resolve(string lineId, string locale) => $"{lineId}@{locale}";
+    }
+
+    /// <summary>Recorded lines, by line ID, in every locale.</summary>
+    public sealed class Clips(params (string LineId, double Seconds)[] clips) : IVoicedLines
+    {
+        public double? SecondsFor(string lineId, string locale)
+        {
+            foreach (var clip in clips)
+            {
+                if (clip.LineId == lineId)
+                {
+                    return clip.Seconds;
+                }
+            }
+
+            return null;
+        }
     }
 
     public sealed class Gate : IStairGate

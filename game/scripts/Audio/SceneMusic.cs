@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Concessionaire.Core.Audio;
+using Concessionaire.Game.Core;
 using Concessionaire.Game.Investigation;
 using Concessionaire.Game.Prologue;
 using Concessionaire.Game.Ui;
@@ -29,7 +30,7 @@ public partial class SceneMusic : Node
 
     private const double CueSeconds = 1.6;
 
-    /// <summary>How long the voice in the dark takes.</summary>
+    /// <summary>How long the voice in the dark takes, if it is not recorded.</summary>
     private const double VoiceSeconds = 5.0;
 
     private const float OpenHz = 20500f;
@@ -218,7 +219,7 @@ public partial class SceneMusic : Node
                 break;
             case "voice":
                 // The track's blast comes a few seconds in: it starts as his line ends, and lands as the black lifts.
-                _foundIn = VoiceSeconds;
+                _foundIn = AudioMix.Instance?.Voices.SecondsFor(DiscoveryScene.AfterLine, SettingsService.Instance.CurrentLocale.Code) ?? VoiceSeconds;
                 break;
         }
     }
