@@ -214,6 +214,11 @@ public partial class MainMenu : Control
 
     public override void _Input(InputEvent @event)
     {
+        if (SceneFader.Instance.IsBusy)
+        {
+            return;
+        }
+
         // Right-click backs out, wherever the pointer is.
         if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true })
         {
@@ -224,6 +229,12 @@ public partial class MainMenu : Control
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        // Behind the black the menu is still there: the key that skips the prologue must not sound its entries.
+        if (SceneFader.Instance.IsBusy)
+        {
+            return;
+        }
+
         if (@event.IsActionPressed("ui_cancel"))
         {
             Back();
