@@ -540,10 +540,11 @@ def valance(mesh: XMesh, w: K.Wall, s0: float, s1: float, z: float, out: float, 
 
 # ====================================================================== mashrabiya bays
 def bay(b: X.Box, rows, lit: bool, wood: XMesh, fine: XMesh, bays: int, side_bays: int, corbels, corbel_z: float, canopy: float,
-        patched: tuple[int, int] | None = None, hollow: bool = False) -> None:
+        patched: tuple[int, int] | None = None, hollow: bool = False, clear: bool = False) -> None:
     """A projecting box of turned wood. rows: [(kind, z0, z1), ...] from the floor up, kind one of
     panel | fine | open | colour. fine: the mesh for the small spindles, which are only drawn from near.
-    hollow: a real room looks through it, so its lattice is open and its inside is made too."""
+    hollow: a real room looks through it, so its lattice is open and its inside is made too.
+    clear: the room has a lattice of its own, so the open rows have none, only a few spindles."""
     back = copper = glass = wood
     y0, y1 = b.y0, b.y1
     walls = [(K.Wall((b.x0, y0), (1, 0), (0, -1), b.x1 - b.x0), bays), (K.Wall((b.x0, y1), (0, -1), (-1, 0), y1 - y0), side_bays),
@@ -608,9 +609,10 @@ def bay(b: X.Box, rows, lit: bool, wood: XMesh, fine: XMesh, bays: int, side_bay
                         block(wood, w, s0 - 0.03 + tip, s1 + 0.03 + tip * 0.5, h0, h1, 0.0, 0.032, "X_Wood", 0.004)
                     lattice_card(back, w, s0, s1, a0, a1, -0.04, card)
                 else:
-                    lattice_card(back, w, s0, s1, a0, a1, -0.035, card)
+                    if not (clear and kind == "open"):
+                        lattice_card(back, w, s0, s1, a0, a1, -0.035, card)
                     if kind == "open":
-                        k = max(3, round((s1 - s0) / 0.115))
+                        k = max(3, round((s1 - s0) / (0.23 if clear else 0.115)))
                         for j in range(1, k):
                             s = s0 + (s1 - s0) * j / k
                             spindle(fine, w.at(s, a0, 0.0), w.at(s, a1, 0.0), 0.019, segs=5)

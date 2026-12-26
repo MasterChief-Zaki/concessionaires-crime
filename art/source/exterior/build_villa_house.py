@@ -46,6 +46,7 @@ SOLIDS = house_scene.Solids()
 # The wings' dressed corners: where, which way out, the long and the short stone, and the height they start from.
 QUOINS = [((X.W_, 0.1), -1, -1, 0.66, 0.42, 0.5), ((X.W_, 16.4), -1, 1, 0.66, 0.42, 0.5), ((X.E_, 0.1), 1, -1, 0.66, 0.42, 3.72),
           ((X.E_, 10.2), 1, 1, 0.40, 0.28, 3.72)]
+LEG = 0.28  # how deep a corner stone goes: less than the wall
 
 
 def mesh(name: str) -> XMesh:
@@ -247,7 +248,8 @@ def quoins(corner, sx: int, sy: int, long: float, short: float, z_from: float) -
         for i in range(n):
             a, b = (long, short) if k % 2 else (short, long)
             k += 1
-            m.block((x - sx * a, y - sy * b, z0 + i * h + 0.012), (x + sx * o, y + sy * o, z0 + (i + 1) * h - 0.012), "X_StuccoWing", 0.02)
+            for u, v in ((a, min(b, LEG)), (min(a, LEG), b)):  # an L: a square stone would show in the corner of the room inside
+                m.block((x - sx * u, y - sy * v, z0 + i * h + 0.012), (x + sx * o, y + sy * o, z0 + (i + 1) * h - 0.012), "X_StuccoWing", 0.02)
 
 
 def claustra() -> None:
@@ -902,7 +904,7 @@ def bays() -> None:
     b = X.BAY_GREAT
     wood = mesh("Bay_Great")
     rows = [("panel", 5.12, 5.86), ("fine", 5.86, 6.50), ("open", 6.50, 7.58), ("fine", 7.58, 8.22), ("colour", 8.22, 8.70)]
-    P.bay(b, rows, False, wood, mesh("Bay_Great_Spindles"), 4, 1, (-1.75, 0.0, 1.75), 4.30, 0.25, hollow=True)
+    P.bay(b, rows, False, wood, mesh("Bay_Great_Spindles"), 4, 1, (-1.75, 0.0, 1.75), 4.30, 0.25, hollow=True, clear=True)
     c = X.BAY_CORNER
     dark = mesh("Bay_Corner")
     rows = [("panel", 5.52, 6.10), ("fine", 6.10, 6.75), ("open", 6.75, 7.60), ("fine", 7.60, 8.20), ("colour", 8.20, 8.65)]
