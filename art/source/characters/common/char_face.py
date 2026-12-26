@@ -98,7 +98,7 @@ def margin_at(rows, dx):
     return rows[-1][1], rows[-1][2]
 
 
-def blink_offsets(coords, c, r, rows, lashes=False):
+def blink_offsets(coords, c, r, rows, lashes=False, fall=LID_FALL):
     """Per-vertex offsets closing one eye: points around the eye turn about its horizontal axis, the upper lid down
     to where the lids meet, the lower lid up to it, both fading away from the margins, the corners and the eyeball."""
     out = {}
@@ -113,7 +113,7 @@ def blink_offsets(coords, c, r, rows, lashes=False):
         corner = 1.0 - _smooth(width * 0.85, width * 1.6, abs(d.x))
         radial = 1.0 if lashes else 1.0 - _smooth(r + 0.003, r + 0.013, d.length)
         if e >= (up + lo) * 0.5:
-            k = 1.0 - _smooth(up, up + LID_FALL, e) if e > up else 1.0
+            k = 1.0 - _smooth(up, up + fall, e) if e > up else 1.0
             turn = -(up - meet) * k
         else:
             k = 1.0 - _smooth(-lo, -lo + LOWER_FALL, -e) if e < lo else 1.0
@@ -308,7 +308,7 @@ def add_face_shapes(info):
             raise RuntimeError(f"{info['name']}: could not find the {side} lid margins")
         report[side] = (math.degrees(min(u for _, u, _ in rows)), math.degrees(max(u for _, u, _ in rows)),
                         math.degrees(min(lo for _, _, lo in rows)))
-        _key(body, f"Blink_{side}", blink_offsets(coords, c, r, rows))
+        _key(body, f"Blink_{side}", blink_offsets(coords, c, r, rows, fall=info.get("lid_fall", LID_FALL)))
         if lashes is not None:
             lc = [(v.index, v.co.copy()) for v in lashes.data.vertices if (v.co.x > 0) == (side == "L")]
             _key(lashes, f"Blink_{side}", blink_offsets(lc, c, r, rows, lashes=True))

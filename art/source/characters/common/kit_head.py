@@ -621,6 +621,8 @@ def finish_head(info, spec, seen=None, neck=0.175):
     build_npc_face_materials(info, spec)
     paint_eyeballs(info, spec)
     make_lashes(info, spec)
+    if "fall" in spec.LIDS:
+        info["lid_fall"] = math.radians(spec.LIDS["fall"])
     face_rig_on_lips(info)
     blink_lashes(info)
     for k in ("moustache", "beard"):
