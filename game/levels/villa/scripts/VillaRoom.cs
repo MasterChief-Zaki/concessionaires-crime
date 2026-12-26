@@ -106,12 +106,15 @@ public partial class VillaRoom : Node3D
         }
 
         // Window and vitrine glass lets the cold light from outside and the lamps through. Window panes
-        // (*_Glass) also ignore the room lamps, which would otherwise flare on them like a moon.
+        // (*_Glass) also ignore the room lamps, which would otherwise flare on them like a moon; so do
+        // the panes and mirrors a room asks for by name (*_IndoorGlass, which get no rain).
         foreach (var node in model.FindChildren("*Glass*", "MeshInstance3D", true, false))
         {
             var glass = (MeshInstance3D)node;
             glass.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
-            if (glass.Name.ToString().EndsWith("_Glass", System.StringComparison.Ordinal))
+            var name = glass.Name.ToString();
+            if (name.EndsWith("_Glass", System.StringComparison.Ordinal)
+                || name.EndsWith("_IndoorGlass", System.StringComparison.Ordinal))
             {
                 glass.Layers = LampGlassLayer;
             }
