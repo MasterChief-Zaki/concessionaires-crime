@@ -71,7 +71,7 @@ def shell(room):
     assert WEST.at == (18.85,.3) and WEST.width == 1 and WEST.height == 2.4
     assert SOUTH.at == (YARD.at,-2.65) and SOUTH.width == YARD.width and SOUTH.height == YARD.spring
     assert abs(YARD.plane+YARD.depth-y0)<1e-5 and abs(WIN.plane-WIN.depth-x1)<1e-5
-    assert WIN.light == YARD.light == "lit" and WIN.shutters == "none"
+    assert (WIN.light, YARD.light) == ("real", "lit") and WIN.shutters == "none"
     walls = S.shell(ROOM.rect,0,h,{
         "w":[(WEST.key,"way",WEST.at[1],WEST.width/2,0,WEST.height,x0-WEST.at[0])],
         "s":[(SOUTH.key,"shut",YARD.at,YARD.width/2,0,YARD.spring,S.OUT,YARD.head)],
@@ -399,8 +399,11 @@ def bench(room):
             m.cylinder((21.173,a+.19,.536),(21.232,a+.19,.536),.017,B,12)
             m.cylinder((21.166,a+.19,.536),(21.186,a+.19,.536),.031,IR,14)
     m.finish()
-    room.solid((21.149,-1.99,0),(21.964,2.185,1.42))
-    room.solid((19.254,2.19,0),(21.96,2.967,1.55))
+    # The bench tops are solid by themselves, so that things can lie between the machines.
+    for a,b in (((21.149,-1.99,0),(21.99,2.185,.878)),((19.254,2.19,0),(21.99,2.967,.878)),
+                ((21.31,-1.53,.878),(21.99,-.36,1.42)),((21.31,.76,.878),(21.99,1.79,1.5)),((21.2,.12,.878),(21.63,.41,1.17)),
+                ((19.74,2.32,.878),(20.42,2.99,1.45)),((20.43,2.32,.878),(21.56,2.99,1.8)),((19.24,2.68,1.547),(20.48,2.99,2.4))):
+        room.solid(a,b)
 
 
 def vice():
@@ -505,10 +508,10 @@ def lighting(room):
             (19.121,-1.433,2.014)],.009,IR,10)
     m.finish()
     room.light("Enamel",(x,y,2.066),"spot",energy=4.05,rng=4.25,shadow=True,angle=71,
-               color=(1,.805,.536),size=.086,cull=MASK)
-    room.light("Bounce",(20.464,.89,2.436),energy=2.04,rng=4.62,color=(1,.814,.617),cull=MASK)
-    room.light("YardEnd",(20.558,-1.189,2.04),energy=1.24,rng=3.83,color=(1,.77,.53),cull=MASK)
-    room.light("Return",(20.253,1.977,1.966),energy=.83,rng=2.96,color=(1,.792,.565),cull=MASK)
+               color=(1,.86,.66),size=.086,cull=MASK|1)
+    room.light("Bounce",(20.464,.89,2.436),energy=1.4,rng=4.4,color=(1,.86,.68),specular=0,fog=0,cull=MASK)
+    room.light("YardEnd",(20.558,-1.189,2.04),energy=.7,rng=3.4,color=(1,.82,.62),specular=0,fog=0,cull=MASK)
+    room.light("Return",(20.253,1.977,1.966),energy=.6,rng=2.96,color=(1,.82,.62),specular=0,fog=0,cull=MASK)
     room.light("Window",(21.941,.3,1.946),"spot",energy=1.73,rng=3.39,angle=65,
                color=(.51,.702,1),fwd=tuple(Vector((-1,0,-.879)).normalized()),size=.23,cull=MASK)
     for a,b in ((19.62,.31),(20.61,-.832),(20.49,1.487),(20.566,-2.01)):

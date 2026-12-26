@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://art/rooms/winter_garden/winter_garden.glb" id="model"]
 
@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://art/props/pantry_jar_stoneware/pantry_jar_stoneware.glb" id="prop_pantry_jar_stoneware"]
 
 [ext_resource type="PackedScene" path="res://art/props/rubber_plant/rubber_plant.glb" id="prop_rubber_plant"]
+
+[ext_resource type="PackedScene" path="res://art/props/tripod_table/tripod_table.tscn" id="prop_tripod_table"]
 
 [ext_resource type="PackedScene" path="res://art/props/marble_side_table/marble_side_table.tscn" id="prop_marble_side_table"]
 
@@ -27,7 +29,7 @@ script = ExtResource("room")
 
 [node name="Pendant" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -15.6500, 2.4740, -12.9940)
-light_color = Color(1.000, 0.791, 0.536, 1)
+light_color = Color(1.000, 0.820, 0.600, 1)
 light_energy = 3.700
 light_size = 0.116
 light_volumetric_fog_energy = 0.60
@@ -41,35 +43,35 @@ distance_fade_enabled = true
 distance_fade_begin = 40.0
 distance_fade_shadow = 10.0
 distance_fade_length = 6.0
-light_cull_mask = 16384
+light_cull_mask = 32769
 spot_range = 4.600
 spot_angle = 72.00
 spot_attenuation = 1.20
 
 [node name="Bounce" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -15.6500, 2.7730, -12.9940)
-light_color = Color(1.000, 0.805, 0.599, 1)
-light_energy = 3.400
+light_color = Color(1.000, 0.830, 0.640, 1)
+light_energy = 1.400
 light_size = 0.050
-light_volumetric_fog_energy = 0.60
-light_specular = 0.90
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
-light_cull_mask = 16384
-omni_range = 5.700
+light_cull_mask = 32768
+omni_range = 4.600
 omni_attenuation = 1.20
 
 [node name="Reading" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -14.5800, 1.3610, -12.4600)
-light_color = Color(1.000, 0.765, 0.431, 1)
-light_energy = 1.350
+light_color = Color(1.000, 0.820, 0.550, 1)
+light_energy = 1.200
 light_size = 0.050
 light_volumetric_fog_energy = 0.60
-light_specular = 0.90
+light_specular = 0.10
 light_bake_mode = 1
 shadow_enabled = false
-light_cull_mask = 16384
-omni_range = 3.220
+light_cull_mask = 32768
+omni_range = 3.200
 omni_attenuation = 1.20
 
 [node name="Arch" type="OmniLight3D" parent="Lights"]
@@ -81,7 +83,7 @@ light_volumetric_fog_energy = 0.60
 light_specular = 0.08
 light_bake_mode = 1
 shadow_enabled = false
-light_cull_mask = 16384
+light_cull_mask = 32768
 omni_range = 3.370
 omni_attenuation = 1.20
 
@@ -94,21 +96,21 @@ light_volumetric_fog_energy = 0.60
 light_specular = 0.08
 light_bake_mode = 1
 shadow_enabled = false
-light_cull_mask = 16384
+light_cull_mask = 32768
 omni_range = 3.240
 omni_attenuation = 1.20
 
 [node name="Reflected" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -15.1040, 2.1740, -11.4100)
-light_color = Color(1.000, 0.810, 0.586, 1)
-light_energy = 1.700
+light_color = Color(1.000, 0.830, 0.640, 1)
+light_energy = 0.800
 light_size = 0.050
-light_volumetric_fog_energy = 0.60
-light_specular = 0.90
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
-light_cull_mask = 16384
-omni_range = 4.220
+light_cull_mask = 32768
+omni_range = 3.800
 omni_attenuation = 1.20
 
 [node name="Decals" type="Node3D" parent="."]
@@ -188,14 +190,14 @@ metadata/kit_prop = "banker_lamp"
 [node name="Prop" parent="PropSlots/PropSlot_banker_lamp_01" instance=ExtResource("prop_banker_lamp")]
 
 [node name="PropSlot_pantry_jar_white_01" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(-0.2842, 0.0000, -0.7478, 0.0000, 0.8000, 0.0000, 0.7478, 0.0000, -0.2842, -14.1350, 0.9450, -14.1850)
+transform = Transform3D(-0.2842, 0.0000, -0.7478, 0.0000, 0.8000, 0.0000, 0.7478, 0.0000, -0.2842, -14.0290, 0.9450, -14.0200)
 gizmo_extents = 0.15
 metadata/kit_prop = "pantry_jar_white"
 
 [node name="Prop" parent="PropSlots/PropSlot_pantry_jar_white_01" instance=ExtResource("prop_pantry_jar_white")]
 
 [node name="PropSlot_pantry_jar_stoneware_01" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.2575, 0.0000, -0.7574, 0.0000, 0.8000, 0.0000, 0.7574, -0.0000, 0.2575, -14.3290, 0.9450, -14.2370)
+transform = Transform3D(0.2575, 0.0000, -0.7574, 0.0000, 0.8000, 0.0000, 0.7574, -0.0000, 0.2575, -14.0410, 0.9450, -14.1900)
 gizmo_extents = 0.15
 metadata/kit_prop = "pantry_jar_stoneware"
 
@@ -221,6 +223,13 @@ gizmo_extents = 0.15
 metadata/kit_prop = "rubber_plant"
 
 [node name="Prop" parent="PropSlots/PropSlot_rubber_plant_03" instance=ExtResource("prop_rubber_plant")]
+
+[node name="PropSlot_tripod_table_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -14.2000, 0.0010, -11.5000)
+gizmo_extents = 0.15
+metadata/kit_prop = "tripod_table"
+
+[node name="Prop" parent="PropSlots/PropSlot_tripod_table_01" instance=ExtResource("prop_tripod_table")]
 
 [node name="PropSlot_marble_side_table_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -17.0730, 0.0010, -12.5730)
@@ -294,133 +303,136 @@ transform = Transform3D(-1.0000, -0.0010, 0.0075, 0.0000, 0.9904, 0.1381, -0.007
 gizmo_extents = 0.1
 
 [node name="Winter_Card_1" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_Card_2" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_Card_3" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_Herbarium" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="WinterGarden_Shell" parent="Model"]
-layers = 17409
+layers = 33793
 
 [node name="WinterGarden_Joinery" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="WinterGarden_Window_Glass" parent="Model"]
 layers = 1
 
 [node name="WinterGarden_Ceiling" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_Sections" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_LensArm" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_SectionStage" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_CaseLid" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_Bulb" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_Bead" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_Valve_1" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_Valve_2" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_Valve_3" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_TravellingCase" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_Sepals" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_Petals" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_Crown" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_FlowerRest" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_Planting" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_Pendant" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_Tending" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_TrailingVines" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="Winter_Apron" parent="Model"]
-layers = 16385
+layers = 32769
 
 [node name="banker_lamp" parent="PropSlots/PropSlot_banker_lamp_01/Prop"]
-layers = 16385
+layers = 32769
 
 [node name="Glow" parent="PropSlots/PropSlot_banker_lamp_01/Prop"]
-layers = 16385
+layers = 32769
 
 [node name="Jar" parent="PropSlots/PropSlot_pantry_jar_white_01/Prop"]
-layers = 16385
+layers = 32769
 
 [node name="Stopper" parent="PropSlots/PropSlot_pantry_jar_white_01/Prop"]
-layers = 16385
+layers = 32769
 
 [node name="Tag" parent="PropSlots/PropSlot_pantry_jar_white_01/Prop"]
-layers = 16385
+layers = 32769
 
 [node name="Jar" parent="PropSlots/PropSlot_pantry_jar_stoneware_01/Prop"]
-layers = 16385
+layers = 32769
 
 [node name="Stopper" parent="PropSlots/PropSlot_pantry_jar_stoneware_01/Prop"]
-layers = 16385
+layers = 32769
 
 [node name="Tag" parent="PropSlots/PropSlot_pantry_jar_stoneware_01/Prop"]
-layers = 16385
+layers = 32769
 
 [node name="rubber_plant" parent="PropSlots/PropSlot_rubber_plant_01/Prop"]
-layers = 16385
+layers = 32769
 
 [node name="Leaves" parent="PropSlots/PropSlot_rubber_plant_01/Prop"]
-layers = 16385
+layers = 32769
 
 [node name="rubber_plant" parent="PropSlots/PropSlot_rubber_plant_02/Prop"]
-layers = 16385
+layers = 32769
 
 [node name="Leaves" parent="PropSlots/PropSlot_rubber_plant_02/Prop"]
-layers = 16385
+layers = 32769
 
 [node name="rubber_plant" parent="PropSlots/PropSlot_rubber_plant_03/Prop"]
-layers = 16385
+layers = 32769
 
 [node name="Leaves" parent="PropSlots/PropSlot_rubber_plant_03/Prop"]
-layers = 16385
+layers = 32769
+
+[node name="tripod_table" parent="PropSlots/PropSlot_tripod_table_01/Prop/Model"]
+layers = 32769
 
 [node name="marble_side_table" parent="PropSlots/PropSlot_marble_side_table_01/Prop/Model"]
-layers = 16385
+layers = 32769
 
 [node name="rubber_plant" parent="PropSlots/PropSlot_rubber_plant_04/Prop"]
-layers = 16385
+layers = 32769
 
 [node name="Leaves" parent="PropSlots/PropSlot_rubber_plant_04/Prop"]
-layers = 16385
+layers = 32769

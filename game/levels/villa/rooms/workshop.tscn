@@ -23,7 +23,7 @@ script = ExtResource("room")
 
 [node name="Enamel" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 21.1920, 2.0660, -1.1690)
-light_color = Color(1.000, 0.805, 0.536, 1)
+light_color = Color(1.000, 0.860, 0.660, 1)
 light_energy = 4.050
 light_size = 0.086
 light_volumetric_fog_energy = 0.60
@@ -37,44 +37,44 @@ distance_fade_enabled = true
 distance_fade_begin = 40.0
 distance_fade_shadow = 10.0
 distance_fade_length = 6.0
-light_cull_mask = 16384
+light_cull_mask = 16385
 spot_range = 4.250
 spot_angle = 71.00
 spot_attenuation = 1.20
 
 [node name="Bounce" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 20.4640, 2.4360, -0.8900)
-light_color = Color(1.000, 0.814, 0.617, 1)
-light_energy = 2.040
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 1.400
 light_size = 0.050
-light_volumetric_fog_energy = 0.60
-light_specular = 0.90
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
 light_cull_mask = 16384
-omni_range = 4.620
+omni_range = 4.400
 omni_attenuation = 1.20
 
 [node name="YardEnd" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 20.5580, 2.0400, 1.1890)
-light_color = Color(1.000, 0.770, 0.530, 1)
-light_energy = 1.240
+light_color = Color(1.000, 0.820, 0.620, 1)
+light_energy = 0.700
 light_size = 0.050
-light_volumetric_fog_energy = 0.60
-light_specular = 0.90
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
 light_cull_mask = 16384
-omni_range = 3.830
+omni_range = 3.400
 omni_attenuation = 1.20
 
 [node name="Return" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 20.2530, 1.9660, -1.9770)
-light_color = Color(1.000, 0.792, 0.565, 1)
-light_energy = 0.830
+light_color = Color(1.000, 0.820, 0.620, 1)
+light_energy = 0.600
 light_size = 0.050
-light_volumetric_fog_energy = 0.60
-light_specular = 0.90
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
 light_cull_mask = 16384

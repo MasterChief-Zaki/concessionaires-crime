@@ -279,7 +279,7 @@ def strip(mesh: Mesh, w: Wall, holes, z0: float, z1: float, m: str, proud: float
 
 def block(r: K.Room, w: Wall, holes, h: float) -> None:
     """The wall's collision, open only at the ways through."""
-    K.wall_collision(r, w, h, [(o.s - o.a, o.s + o.a, o.apex()) for o in holes if o.fill == "way"])
+    K.wall_collision(r, w, h, [(o.s - o.a, o.s + o.a, o.apex()) for o in holes if o.fill in ("way", "hinged")])
 
 
 def hide(r: K.Room, w: Wall, holes, h: float, far: float = 0.22) -> None:
@@ -329,6 +329,22 @@ def shut(r: K.Room, void: Mesh, w: Wall, o: Hole, m: str, planks: bool = False) 
     void.face([w.at(o.s + s, z, -o.depth + 0.01) for s, z in ((-o.a - 0.1, 0.0), (o.a + 0.1, 0.0), (o.a + 0.1, o.zs + 0.3), (-o.a - 0.1, o.zs + 0.3))],
               "M_Void", facing=w.n)
     wall_box(void, w, o.s - o.a, o.s + o.a, -0.02, 0.0, -o.depth, 0.0, "M_Wood")  # a threshold, or the recess has no floor
+
+
+def hinged(r: K.Room, w: Wall, o: Hole, m: str, planks: bool = False) -> None:
+    """A door a scene can open, turning away from this room: shut in its reveal, darkness behind it, until it does."""
+    hinge, along = w.at(o.s - o.a, 0.0, -o.depth / 2), w.d
+    leaf(f"DoorLeaf_{o.key}", hinge, along, w.n, 2 * o.a, o.zs, m, planks)
+    void = Mesh(f"Void_{o.key}")
+    void.face([w.at(o.s + s, z, -o.depth + 0.01) for s, z in ((-o.a - 0.1, 0.0), (o.a + 0.1, 0.0), (o.a + 0.1, o.zs + 0.1), (-o.a - 0.1, o.zs + 0.1))],
+              "M_Void", facing=w.n)
+    void.finish()
+
+    def box(z0, z1, d0, d1):
+        p, q = w.at(o.s - o.a, z0, -d0), w.at(o.s + o.a, z1, -d1)
+        return (min(p.x, q.x), min(p.y, q.y), p.z), (max(p.x, q.x), max(p.y, q.y), q.z)
+    r.swing_door(o.key, [(f"DoorLeaf_{o.key}", tuple(hinge), tuple(along), 2 * o.a, o.zs, 90 if along.cross(-w.n).z > 0 else -90)],
+                 box(0.0, o.zs, 0.0, o.depth), box(0.0, o.zs, o.depth / 2 + 0.035, o.depth - 0.02), f"Void_{o.key}")
 
 
 def folded(r: K.Room, name: str, hinge, along, width: float, height: float, m: str) -> None:
@@ -1148,7 +1164,7 @@ def corridor() -> None:
         "w": [("servery_corridor", "way", 15.5, 0.6, 0, 2.25, 0.2, "ellip", 0.2), ("dining_corridor", "shut", 11.0, 0.45, 0, 2.4, 0.25),
               ("passage_corridor", "shut", -1.7, 0.5, 0, 2.4, 0.2)],
         "e": [("corridor_kitchen", "way", 14.5, 0.6, 0, 2.4, 0.25), ("corridor_pantry", "way", 10.2, 0.5, 0, 2.4, 0.25),
-              ("corridor_backstair", "way", 4.0, 0.5, 0, 2.2, 0.25, "ellip", 0.2), ("corridor_yard", "shut", 0.3, 0.5, 0, 2.4, 0.25)],
+              ("corridor_backstair", "way", 4.0, 0.5, 0, 2.2, 0.25, "ellip", 0.2), ("corridor_yard", "hinged", 0.3, 0.5, 0, 2.4, 0.25)],
         "n": [("corridor_terrace", "shut", 17.8, 0.5, 0, 2.4, OUT)],
     })
     sh, trim, void = Mesh("Corridor_Shell"), Mesh("Corridor_Trim"), Mesh("Corridor_Void")
@@ -1161,7 +1177,9 @@ def corridor() -> None:
             if o.head == "flat":
                 architrave(trim, w, o, 0.08, 0.03, "M_PaintJoinery")
             if o.fill == "shut":
-                shut(R, void, w, o, "M_WoodWarm" if o.key == "dining_corridor" else "M_PaintJoinery", o.key in ("corridor_terrace", "corridor_yard"))
+                shut(R, void, w, o, "M_WoodWarm" if o.key == "dining_corridor" else "M_PaintJoinery", o.key == "corridor_terrace")
+            if o.fill == "hinged":
+                hinged(R, w, o, "M_PaintJoinery", True)
         block(R, w, holes, H)
         hide(R, w, holes, H, 0.12 if side == "n" else 0.18 if side == "w" else 0.22)
     flat(sh, COR, 0.0, "M_StoneFlag")
@@ -1169,7 +1187,7 @@ def corridor() -> None:
     slab(R, COR, 0.0, 0.25)
     R.occluder((x0, y0, H + 0.05), (x1, y1, H + 0.3))
     # Thresholds of all its open ways.
-    for rect in ((16.6, 14.9, 17.0, 16.1), (18.6, 13.9, 19.1, 15.1), (18.6, 9.7, 19.1, 10.7), (18.6, 3.5, 19.1, 4.5)):
+    for rect in ((16.6, 14.9, 17.0, 16.1), (18.6, 13.9, 19.1, 15.1), (18.6, 9.7, 19.1, 10.7), (18.6, 3.5, 19.1, 4.5), (18.6, -0.2, 18.85, 0.8)):  # the workshop has the rest of its own
         flat(trim, rect, 0.0, "M_StoneTread")
         slab(R, rect, 0.0)
     # Three plaster arches break the length.
@@ -1238,7 +1256,7 @@ def upper_east() -> None:
         "e": [("upper_east_e", "window", 9.2, 0.4, 0.8, 2.45, OUT, "round")],
         "n": [("upper_east_n1", "window", 9.3, 0.5, 0.8, 2.45, OUT, "round"), ("upper_east_door", "terrace", 12.75, 0.55, 0, 2.3, OUT, "round"),
               ("upper_east_n2", "window", 16.2, 0.5, 0.8, 2.45, OUT, "round")],
-        "s": [(f"corridor_guest_{i + 1}", "shut", x, 0.45, 0, 2.5, 0.25) for i, x in enumerate((9.9, 12.75, 15.6))] + [arch],
+        "s": [(f"corridor_guest_{i + 1}", "hinged" if i == 1 else "shut", x, 0.45, 0, 2.5, 0.25) for i, x in enumerate((9.9, 12.75, 15.6))] + [arch],
     })
     sh, trim, void = Mesh("East_Shell"), Mesh("East_Trim"), Mesh("East_Void")
     frames, glass = Mesh("East_Windows"), Mesh("East_Window_Glass")
@@ -1249,6 +1267,9 @@ def upper_east() -> None:
                 architrave(trim, w, o, 0.1, 0.04, "M_WoodWarm", zb=o.zb if o.fill == "window" else None)
             if o.fill == "shut":
                 shut(R, void, w, o, "M_Wood")
+            if o.fill == "hinged":  # the map room's
+                hinged(R, w, o, "M_Wood")
+                flat(sh, (x0 + o.s - o.a, y0 - o.depth, x0 + o.s + o.a, y0), UP, "M_MarbleWhite")
             if o.fill == "window":
                 window(frames, glass, w, o, "M_WoodWarm", bars=(1, 2))
         for a, b in K.spans_without(w, 0.0, w.length, holes, below=1.2):
@@ -1312,8 +1333,10 @@ def upper_east() -> None:
 def south_collision(R: ServiceRoom, w: Wall, holes, h: float) -> None:
     """The south wall is thick by the guest rooms and a thin partition by the lobby."""
     arch = next(o for o in holes if o.fill == "arch")
-    p, q = w.at(0.0, 0.0), w.at(arch.s - arch.a, h)
-    R.solid((p.x, p.y - 0.25, p.z), (q.x, q.y, q.z))
+    door = next(o for o in holes if o.fill == "hinged")
+    for s0, s1, z0 in ((0.0, door.s - door.a, 0.0), (door.s - door.a, door.s + door.a, door.zs), (door.s + door.a, arch.s - arch.a, 0.0)):
+        p, q = w.at(s0, z0), w.at(s1, h)
+        R.solid((p.x, p.y - 0.25, p.z), (q.x, q.y, q.z))
     p, q = w.at(arch.s - arch.a, arch.apex()), w.at(w.length, h)
     R.solid((p.x, p.y - 0.08, p.z), (q.x, q.y, q.z))
 

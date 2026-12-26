@@ -14,7 +14,9 @@ import villa_kit as K
 import villa_layout as L
 import exterior_layout as E
 from build_service_wing import ServiceRoom
-from build_games import glb_data, triangles, millwork, MASK
+from build_games import glb_data, triangles, millwork
+
+MASK = 1 << 15  # render layer 16: the archive overhead has 15, and neither has a floor its lamps would stop at
 
 ROOM = L.room("garden_room")
 DOORS = {d.key: d for d in L.doors_of(ROOM.key)}
@@ -68,7 +70,7 @@ class WinterGarden(ServiceRoom):
         print("Winter total", count, "model", triangles(data), "props", len(self.props),
               "lamps", len(self.lights), "shadows", shadows)
         assert count < 105000 and len(self.lights) <= 6 and shadows <= 1
-        assert all(l["cull"] == MASK for l in self.lights)
+        assert all(l["cull"] & ~1 == MASK for l in self.lights)
 
     def write_import(self, glb, mats):
         for mat in mats:
@@ -220,7 +222,7 @@ def shell(room):
         for e in OPENINGS:
             if e.face.lower() != side:
                 continue
-            assert e.light == "dark" and e.shutters == "none"
+            assert e.light == "real" and e.shutters == "none"
             u = w.s_of(*e.blender[:2])
             o = K.Opening(u,e.width/2,e.sill,e.spring,.16,e.head,e.rise)
             assert abs(o.apex()-e.apex)<.0001
@@ -411,11 +413,11 @@ def flower(room):
     room.slot("banker_lamp",(x,y-.882,h+.001),front=(-1,.3),scale=1.29,lamp=True)
     for j in range(2):
         room.slot(("pantry_jar_white","pantry_jar_stoneware")[j],
-                  (x+.09-.194*j,y+.965+.052*j,h+.001),front=(-1,.38-j*.72),scale=.8,lamp=True)
+                  (x+.196-.012*j,y+.80+.17*j,h+.001),front=(-1,.38-j*.72),scale=.8,lamp=True)
     room.marker("Placeholders","Placeholder_WinterGarden_Tags",(x,y+.98,1.09),
                 needs="Leave the specimen tags blank")
     m.finish()
-    room.solid((x-.22,y-.567,h),(x+.193,y+.83,1.58))
+    room.solid((x-.22,y-.567,h),(x+.193,y+.76,1.58))
     room.spot("winter_garden_flower",p-X*.083,(-15.34,y),(-15.04,y+.006,1.47))
 
 
@@ -458,21 +460,25 @@ def palm(m, p, r, height, count, seed):
 
 def planting(room):
     m = K.Mesh("Winter_Planting")
-    for x,y,r,h,n,seed in ((-16.918,15.44,.251,2.36,12,3),
-                           (-17.061,13.91,.162,1.21,8,2),(-14.29,14.87,.166,1.49,8,5)):
+    for x,y,r,h,n,seed in ((-16.918,15.44,.262,2.75,14,3),
+                           (-17.061,13.91,.162,1.21,8,2),(-14.29,14.87,.2,2.15,11,5),
+                           (-14.21,10.45,.2,1.86,10,7)):
         palm(m,v(x,y,0),r,h,n,seed)
         room.solid((x-r,y-r,0),(x+r,y+r,h*.66))
     for x,y,sz,a in ((-14.34,15.49,1.04,.5),(-17.04,10.54,.91,1.7),
                      (-17.035,14.697,.96,2.4)):
         room.slot("rubber_plant",(x,y,.001),front=(cos(a),sin(a)),scale=sz,lamp=True)
         room.solid((x-.24*sz,y-.24*sz,0),(x+.24*sz,y+.24*sz,sz*1.28))
+    # A small table by the apron, where a visitor sets things down.
+    room.slot("tripod_table",(-14.2,11.5,.001))
+    room.solid((-14.5,11.2,0),(-13.9,11.8,.64))
     # One moved up onto a marble stand, with two empty pots waiting below.
     x,y = -17.073,12.573
     room.slot("marble_side_table",(x,y,.001))
     room.slot("rubber_plant",(x,y,.647),scale=.73,front=(1,-.43),lamp=True)
     room.solid((x-.158,y-.158,.645),(x+.158,y+.158,1.52))
     pot(m,v(-15.289,15.54,.202),.127)
-    for x,y,seed in ((-16.873,14.25,9),(-14.366,15.367,13),(-14.201,11.164,18)):
+    for x,y,seed in ((-16.873,14.25,9),(-14.366,15.367,13),(-14.201,11.164,18),(-17.02,13.0,24)):
         p = v(x,y,2.21 if seed!=13 else 2.373)
         palm(m,p,.154,.79,8,seed)
         m.lathe([(.001,0),(.126,.005),(.134,.036)],p,C,16)
@@ -499,12 +505,12 @@ def lighting(room):
     m.lathe([(0,-.102),(.037,-.072),(.021,-.039),(.054,-.02),(.049,.019)],p,B,12)
     m.finish()
     room.light("Pendant",p-Z*.156,"spot",energy=3.7,rng=4.6,angle=72,shadow=True,
-               color=(1,.791,.536),size=.116,cull=MASK)
-    room.light("Bounce",p+Z*.143,energy=3.4,rng=5.7,color=(1,.805,.599),cull=MASK)
-    room.light("Reading",(-14.58,12.46,1.361),energy=1.35,rng=3.22,color=(1,.765,.431),cull=MASK)
+               color=(1,.82,.6),size=.116,cull=MASK|1)
+    room.light("Bounce",p+Z*.143,energy=1.4,rng=4.6,color=(1,.83,.64),specular=0,fog=0,cull=MASK)
+    room.light("Reading",(-14.58,12.46,1.361),energy=1.2,rng=3.2,color=(1,.82,.55),specular=.1,cull=MASK)
     room.light("Arch",(CX,15.883,1.973),energy=2.22,rng=3.37,color=(.46,.702,1),specular=.08,cull=MASK)
     room.light("Sill",(-17.381,11.618,1.702),energy=1.48,rng=3.24,color=(.48,.683,1),specular=.08,cull=MASK)
-    room.light("Reflected",(-15.104,11.41,2.174),energy=1.7,rng=4.22,color=(1,.81,.586),cull=MASK)
+    room.light("Reflected",(-15.104,11.41,2.174),energy=.8,rng=3.8,color=(1,.83,.64),specular=0,fog=0,cull=MASK)
 
 
 def tending(room):
@@ -571,7 +577,7 @@ def cuttings():
         m.cylinder(p,blade(.5,.56)+n*.002,.0017,"M_Greens",4)
 
     for x,y,z,u,depth in ((-16.873,14.25,2.21,Y,1),(-14.366,15.367,2.373,X,.85),
-                           (-14.201,11.164,2.21,Y,.89)):
+                           (-14.201,11.164,2.21,Y,.89),(-17.02,13.0,2.21,Y,.7)):
         p = v(x,y,z)
         front = X if x < -16 else -Y if y>15 else -X
         for i in (-1,0,1):
@@ -583,7 +589,7 @@ def cuttings():
                 f = (j+.16)/9
                 t = (-Z+u*((-1)**j)*rng.uniform(.4,2)+front*.52).normalized()
                 leaf(stem(f),t.cross(front).normalized(),t,(.186-.097*f)*rng.uniform(.81,1.25),
-                     rng.choice(("M_Greens","M_SalonSlideGreen","M_PaintGreen")))
+                     rng.choice(("M_Greens","M_LeatherGreen","M_PaintGreen")))
     for i in range(6):
         a = i*2.37
         leaf(v(-16.68+.093*cos(a),14.27+.382*sin(a),.005),

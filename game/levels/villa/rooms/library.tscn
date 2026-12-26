@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3]
+[gd_scene load_steps=41 format=3]
 
 [ext_resource type="PackedScene" path="res://art/rooms/library.glb" id="model"]
 
@@ -48,10 +48,21 @@
 
 [ext_resource type="Texture2D" path="res://art/rooms/textures/decal_scuff.png" id="tex_4"]
 
+[ext_resource type="Script" path="res://levels/villa/scripts/VillaDoor.cs" id="door"]
+
 [sub_resource type="FogMaterial" id="haze_0"]
 density = 0.0200
 albedo = Color(0.800, 0.820, 0.860, 1)
 edge_fade = 0.40
+
+[sub_resource type="BoxShape3D" id="stop_library_garden_room"]
+size = Vector3(0.9200, 2.3000, 0.7100)
+
+[sub_resource type="BoxOccluder3D" id="shut_library_garden_room"]
+size = Vector3(0.9200, 2.4394, 0.4280)
+
+[sub_resource type="BoxShape3D" id="leaf_library_garden_room_1"]
+size = Vector3(0.9200, 2.4394, 0.0800)
 
 [sub_resource type="BoxOccluder3D" id="occ_0"]
 size = Vector3(0.4000, 9.3500, 6.8000)
@@ -60,24 +71,30 @@ size = Vector3(0.4000, 9.3500, 6.8000)
 size = Vector3(10.5000, 9.3500, 0.4000)
 
 [sub_resource type="BoxOccluder3D" id="occ_2"]
-size = Vector3(10.5000, 5.0000, 0.4000)
+size = Vector3(1.1500, 5.0000, 0.4000)
 
 [sub_resource type="BoxOccluder3D" id="occ_3"]
-size = Vector3(0.4000, 9.3500, 3.8000)
+size = Vector3(8.4500, 5.0000, 0.4000)
 
 [sub_resource type="BoxOccluder3D" id="occ_4"]
-size = Vector3(0.4000, 4.7500, 1.0000)
+size = Vector3(0.9000, 2.6500, 0.4000)
 
 [sub_resource type="BoxOccluder3D" id="occ_5"]
-size = Vector3(0.4000, 5.0000, 3.0000)
+size = Vector3(0.4000, 9.3500, 3.8000)
 
 [sub_resource type="BoxOccluder3D" id="occ_6"]
-size = Vector3(0.4000, 3.4000, 2.3000)
+size = Vector3(0.4000, 4.7500, 1.0000)
 
 [sub_resource type="BoxOccluder3D" id="occ_7"]
-size = Vector3(10.4000, 0.3000, 1.6000)
+size = Vector3(0.4000, 5.0000, 3.0000)
 
 [sub_resource type="BoxOccluder3D" id="occ_8"]
+size = Vector3(0.4000, 3.4000, 2.3000)
+
+[sub_resource type="BoxOccluder3D" id="occ_9"]
+size = Vector3(10.4000, 0.3000, 1.6000)
+
+[sub_resource type="BoxOccluder3D" id="occ_10"]
 size = Vector3(2.9000, 0.3000, 2.1000)
 
 [node name="Library" type="Node3D"]
@@ -958,6 +975,31 @@ transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.000
 gizmo_extents = 0.3
 metadata/needs = "spine titles if any shelf needs readable books (spines are blank by design)"
 
+[node name="Swing_library_garden_room" type="Node3D" parent="Doors"]
+script = ExtResource("door")
+Key = "library_garden_room"
+Leaves = [NodePath("../../Model/DoorLeaf_library_garden_room")]
+OpenDegrees = PackedFloat32Array(-100)
+
+[node name="Stop" type="StaticBody3D" parent="Doors/Swing_library_garden_room"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -15.9000, 1.1500, -9.3950)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Doors/Swing_library_garden_room/Stop"]
+shape = SubResource("stop_library_garden_room")
+
+[node name="Shut" type="OccluderInstance3D" parent="Doors/Swing_library_garden_room"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -15.9000, 1.2197, -9.4860)
+occluder = SubResource("shut_library_garden_room")
+
+[node name="Leaf1" type="StaticBody3D" parent="Doors/Swing_library_garden_room"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -16.3600, 0.0000, -9.1000)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Doors/Swing_library_garden_room/Leaf1"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.4600, 1.2197, 0.0000)
+shape = SubResource("leaf_library_garden_room_1")
+
 [node name="Occluders" type="Node3D" parent="."]
 
 [node name="Occluder00" type="OccluderInstance3D" parent="Occluders"]
@@ -969,32 +1011,40 @@ transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.000
 occluder = SubResource("occ_1")
 
 [node name="Occluder02" type="OccluderInstance3D" parent="Occluders"]
-transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -12.2500, 2.5000, -9.7500)
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -16.9250, 2.5000, -9.7500)
 occluder = SubResource("occ_2")
 
 [node name="Occluder03" type="OccluderInstance3D" parent="Occluders"]
-transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -6.7500, 4.6750, -2.4000)
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -11.2250, 2.5000, -9.7500)
 occluder = SubResource("occ_3")
 
 [node name="Occluder04" type="OccluderInstance3D" parent="Occluders"]
-transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -6.7500, 6.9750, -4.8000)
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -15.9000, 3.6750, -9.7500)
 occluder = SubResource("occ_4")
 
 [node name="Occluder05" type="OccluderInstance3D" parent="Occluders"]
-transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -6.7500, 2.5000, -8.0000)
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -6.7500, 4.6750, -2.4000)
 occluder = SubResource("occ_5")
 
 [node name="Occluder06" type="OccluderInstance3D" parent="Occluders"]
-transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -10.2500, 7.1000, -6.5500)
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -6.7500, 6.9750, -4.8000)
 occluder = SubResource("occ_6")
 
 [node name="Occluder07" type="OccluderInstance3D" parent="Occluders"]
-transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -12.2000, 5.2000, -8.7000)
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -6.7500, 2.5000, -8.0000)
 occluder = SubResource("occ_7")
 
 [node name="Occluder08" type="OccluderInstance3D" parent="Occluders"]
-transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -8.4500, 5.2000, -6.8500)
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -10.2500, 7.1000, -6.5500)
 occluder = SubResource("occ_8")
+
+[node name="Occluder09" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -12.2000, 5.2000, -8.7000)
+occluder = SubResource("occ_9")
+
+[node name="Occluder10" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -8.4500, 5.2000, -6.8500)
+occluder = SubResource("occ_10")
 
 [editable path="PropSlots/PropSlot_banker_lamp_01/Prop"]
 

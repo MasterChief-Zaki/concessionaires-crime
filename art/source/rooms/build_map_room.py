@@ -280,7 +280,7 @@ def furniture(room):
     m.finish()
     room.slot("side_chair",(11.78,1.97,F+.004),front=(.28,-1))
     room.slot("damask_runner",(12.74,4.32,F+.002),scale=1.26)
-    for x,y,z in [(11.635,4.64,F+.872),(13.81,.86,T+.002),(11.681,.858,T+.002)]:
+    for x,y,z in [(13.81,.86,T+.002),(11.681,.858,T+.002)]:
         room.slot("book_stack",(x,y,z),fwd=(.19,1,0),lamp=True)
     room.decal("decal_scuff.png",(X,1.93,F),Z,(1.45,.75),depth=.11,alpha=.72,up=(0,1,0))
     room.decal("decal_scuff.png",(X,6.86,F),Z,(1.04,.7),depth=.11,alpha=.58,up=(0,1,0))
@@ -475,10 +475,10 @@ def lamps(room):
     room.slot("caged_pendant",(X,3.63,F+H-.002),lamp=True)
     room.slot("banker_lamp",(12.166,.774,T+.003),front=(.36,1),lamp=True)
     room.light("Survey",(X,3.63,F+2.215),"spot",energy=4.3,rng=5.06,angle=73,
-               shadow=True,size=.12,color=(1,.818,.59),cull=MASK)
-    for name,y,z,e,r in [("Canopy",3.73,2.61,2.45,5.22),("DoorReturn",6.012,1.97,1.16,3.95),
-                          ("ChartBounce",1.79,1.94,1.32,3.89)]:
-        room.light(name,(X,y,F+z),energy=e,rng=r,size=.21,color=(1,.815,.608),cull=MASK,fade=(12,3))
+               shadow=True,size=.12,color=(1,.86,.68),cull=MASK|1)
+    for name,y,z,e,r in [("Canopy",3.73,2.61,1.4,4.4),("DoorReturn",6.012,1.97,.8,3.6),
+                          ("ChartBounce",1.79,1.94,.9,3.4)]:
+        room.light(name,(X,y,F+z),energy=e,rng=r,size=.21,color=(1,.84,.65),specular=0,fog=0,cull=MASK,fade=(12,3))
     room.light("GreenShade",(12.261,.954,T+.277),energy=.78,rng=2.41,
                color=(1,.791,.493),size=.086,cull=MASK,fade=(10,3))
 
@@ -488,13 +488,7 @@ class MapRoom(ServiceRoom):
         super().write_scene()
         path = Path(K.SCENE_DIR)/"map_room.tscn"
         text = path.read_text(encoding="utf8").replace("rooms/map_room.glb","rooms/map_room/map_room.glb")
-        roof = "res://art/rooms/map_room/map_terrace.glb"
-        text = text.replace("[ext_resource ",f'[ext_resource type="PackedScene" path="{roof}" id="deck"]\n\n[ext_resource ',1)
-        text = text.replace('[node name="Lights"', '[node name="Terrace" parent="." instance=ExtResource("deck")]\n\n[node name="Lights"',1)
-        steps = int(text.split("load_steps=")[1].split()[0])
-        text = text.replace(f"load_steps={steps}",f"load_steps={steps+1}",1)
-        count = triangles(glb_data(Path(K.GLB_DIR)/"map_terrace.glb"))
-        print("Roof including collision",count)
+        count = 0
 
         def light_layers(asset,root):
             nonlocal text
@@ -512,7 +506,7 @@ class MapRoom(ServiceRoom):
                 walk(i,root)
             return triangles(data)
         count += light_layers(Path(K.GLB_DIR)/"map_room.glb","Model")
-        print("Room and terrace before props",count)
+        print("Room before props",count)
         for slot,prop,tf,bare in self.props:
             count += light_layers(Path(K.PROPS_DIR)/prop/(prop+".glb"),f"PropSlots/{slot}/Prop"+("" if bare else "/Model"))
         shadows = sum(l["shadow"] for l in self.lights)
