@@ -856,7 +856,7 @@ def dressing() -> None:
                    specular=0.0 if side > 0 and y == by_door else 0.5)
         for y in COLS_Y:
             sconce((side * (X1 - 0.12), y, GZ + 1.75), (-side, 0, 0), f"Sconce_gallery_{'w' if side < 0 else 'e'}_{y:.0f}",
-                   1.5)
+                   1.5, specular=0.0 if side < 0 and y == COLS_Y[-1] else 0.5)  # it shone through the office wall
     for x in (-1.7, 1.7):
         sconce((x, Y0, 2.2), (0, 1, 0), f"Sconce_narthex_{x:.0f}", 1.8)
     # Soft fill over the gallery walks (no highlights, no haze): the wall lamps alone leave its dark

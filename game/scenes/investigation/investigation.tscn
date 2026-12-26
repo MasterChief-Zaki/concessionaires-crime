@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/Investigation/InvestigationScene.cs" id="1_scene"]
 [ext_resource type="PackedScene" path="res://levels/villa/villa.tscn" id="2_villa"]
 [ext_resource type="PackedScene" path="res://levels/villa/story/story_evidence.tscn" id="3_story"]
+[ext_resource type="PackedScene" path="res://levels/villa/dressing/room_dressing.tscn" id="4_dressing"]
 
 [node name="Investigation" type="Node3D"]
 script = ExtResource("1_scene")
@@ -10,6 +11,8 @@ script = ExtResource("1_scene")
 [node name="Villa" parent="." instance=ExtResource("2_villa")]
 
 [node name="StoryEvidence" parent="." instance=ExtResource("3_story")]
+
+[node name="RoomDressing" parent="." instance=ExtResource("4_dressing")]
 
 [node name="Markers" type="Node3D" parent="."]
 

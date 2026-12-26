@@ -74,6 +74,7 @@ public partial class LoadingCard : Control
         return path switch
         {
             MainMenu.PrologueScene => cases.Mode == SaveMode.Tutorial ? "ui.menu.tutorial" : "ui.loading.prologue",
+            Arrival.ArrivalScene.ScenePath => "ui.loading.arrival",
             MainMenu.InvestigationScene => cases.Tutorial is not null ? "ui.menu.tutorial" : "ui.case.investigation",
             Prologue.CaseWaitCard.MenuScene => "ui.loading.menu",
             _ => null,

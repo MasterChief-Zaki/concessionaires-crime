@@ -6,6 +6,24 @@ namespace Concessionaire.Core.Tests.Audio;
 public class FloorTests
 {
     [Theory]
+    [InlineData("XG_Flags", FloorSurface.WetStone)]
+    [InlineData("X_Setts", FloorSurface.WetStone)]
+    [InlineData("X_Stone", FloorSurface.WetStone)]
+    [InlineData(null, FloorSurface.WetStone)]
+    [InlineData("XG_Garden", FloorSurface.Gravel)]
+    [InlineData("XG_Iron", null)]
+    [InlineData("X_Water", null)]
+    public void Ground_in_the_rain_is_known_by_its_material(string? material, FloorSurface? surface) =>
+        Assert.Equal(surface, FloorSurfaces.FromOutdoorMaterial(material));
+
+    [Fact]
+    public void The_garden_is_gravel_where_it_is_painted_so()
+    {
+        Assert.Equal(FloorSurface.Gravel, FloorSurfaces.GardenAt(0.9f));
+        Assert.Equal(FloorSurface.WetGrass, FloorSurfaces.GardenAt(0.1f));
+    }
+
+    [Theory]
     [InlineData("M_Mosaic", FloorSurface.Stone)]
     [InlineData("M_MarbleWhite", FloorSurface.Stone)]
     [InlineData("M_StoneFlag", FloorSurface.Stone)]
