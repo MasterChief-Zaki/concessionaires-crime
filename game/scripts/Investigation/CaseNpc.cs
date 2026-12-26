@@ -19,6 +19,10 @@ namespace Concessionaire.Game.Investigation;
 /// subtitles. The tag lives on the HUD (<see cref="Tag"/>, for the scene to add): it follows the
 /// head on screen, fades out with distance, and hides when a wall stands between.
 /// </para>
+/// <para>
+/// They are spoken to from a view that shows their face (<see cref="CanUseFrom"/>): the conversation leaves the view
+/// where the player had it, so one that was on their middle, close to, would leave a tall person's head off the top.
+/// </para>
 /// </summary>
 public partial class CaseNpc : Interactable
 {
@@ -72,6 +76,23 @@ public partial class CaseNpc : Interactable
 
     /// <summary>Where the name tag hangs, in the world.</summary>
     public Vector3 TagAnchor => GlobalPosition + (Vector3.Up * (Seated ? SeatedHead : StandingHead));
+
+    /// <summary>Between the eyes, in the world; about where a stand-in's would be when there is no living model.</summary>
+    public Vector3 FacePoint =>
+        Actor is { } actor && actor.HeadAnchor != actor ? actor.EyePoint : TagAnchor + (Vector3.Down * 0.25f);
+
+    /// <summary>
+    /// Only while their whole face is on the screen, where the conversation card will leave it clear. Which way they are
+    /// turned is not asked: they may be spoken to from behind.
+    /// </summary>
+    public override bool CanUseFrom(Camera3D camera, bool held)
+    {
+        ArgumentNullException.ThrowIfNull(camera);
+        var eyes = camera.GlobalTransform.AffineInverse() * FacePoint;
+        var view = camera.GetViewport().GetVisibleRect().Size;
+        return TalkFraming.ShowsFace(
+            new System.Numerics.Vector3(eyes.X, eyes.Y, eyes.Z), camera.Fov, view.Aspect(), ConversationPanel.ClearOf(view), held);
+    }
 
     public override void _Ready()
     {

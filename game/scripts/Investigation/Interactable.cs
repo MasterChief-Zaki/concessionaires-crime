@@ -62,6 +62,13 @@ public abstract partial class Interactable : Node3D
         return merged ?? new Aabb(new Vector3(-0.15f, 0, -0.15f), new Vector3(0.3f, 0.3f, 0.3f));
     }
 
+    /// <summary>
+    /// Whether it may be used from the view <paramref name="camera"/> has, which the interact ray says is on it. A person
+    /// may not be spoken to from a view that does not show their face. <paramref name="held"/>: it already could be a
+    /// moment ago.
+    /// </summary>
+    public virtual bool CanUseFrom(Camera3D camera, bool held) => true;
+
     /// <summary>The investigator uses it.</summary>
     public void Activate() => Activated?.Invoke(this);
 

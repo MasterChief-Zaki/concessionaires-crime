@@ -26,13 +26,17 @@ public partial class InvestigatorController : FirstPersonWalker
     public override void _PhysicsProcess(double delta)
     {
         base._PhysicsProcess(delta);
-        var focus = InputEnabled ? Interactable.Probe(Camera, this) : null;
+        var focus = InputEnabled ? Reached() : null;
         if (focus != Focus)
         {
             Focus = focus;
             FocusChanged?.Invoke(focus);
         }
     }
+
+    /// <summary>What the investigator could use, looking as they look now. Must be called from the physics step.</summary>
+    public Interactable? Reached() =>
+        Interactable.Probe(Camera, this) is { } met && met.CanUseFrom(Camera, held: ReferenceEquals(met, Focus)) ? met : null;
 
     public override void _UnhandledInput(InputEvent @event)
     {
