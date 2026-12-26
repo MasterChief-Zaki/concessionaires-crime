@@ -12,6 +12,9 @@ public sealed record GenerationCheckpoint(
     IReadOnlyList<TopicIdea> Ideas,
     IReadOnlyList<SlotContent>? Slots)
 {
+    /// <summary>The topic's field, when the model named one.</summary>
+    public string? Field { get; init; }
+
     /// <summary>The stage a run resumed from this checkpoint starts at.</summary>
     public GenerationStage ResumesAt => Slots is null ? GenerationStage.WritingPuzzles : GenerationStage.WritingTestimony;
 }
