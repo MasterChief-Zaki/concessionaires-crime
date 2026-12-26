@@ -890,12 +890,17 @@ import story_props  # noqa: E402
 
 story_props.register(prop, Light, GLOW)
 
+import night_props  # noqa: E402
+
+night_props.register(prop)
+
 
 # ================================================================== pipeline
 def kit_materials() -> None:
     K.std_materials()
     furniture.materials()
     story_props.materials()
+    night_props.materials()
     # Double-sided: the thin sheets seen from both sides (pierced and latticed panels, the lantern's
     # glass seen through them, the gramophone's horn, leaves, the record, the fringe). Every other
     # material is single-sided.
