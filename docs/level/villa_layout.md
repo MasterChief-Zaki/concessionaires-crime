@@ -1,8 +1,8 @@
-# The Sabri villa: layout and flow
+# Metwally's villa: layout and flow
 
 ![Floor plans](villa_plan.svg)
 
-The Sabri villa stands on the Nile side of Zamalek. In this layout the street is to the south
+Metwally's villa stands on the Nile side of Zamalek. In this layout the street is to the south
 and the river to the north, beyond a terrace and a sloping garden. The house is a nineteenth-century
 Italianate villa, added to since, with Cairene craft inside: mashrabiya, carved and painted wood, geometric tile and brass.
 Its plan is the old Cairene *qa'a* set into a European villa: a tall, top-lit central hall
@@ -66,11 +66,12 @@ them freely once the story needs those rooms.
 `build_service_props.py`. Behind the hall's gold is a working house: white tile, copper, limewash and a wet stone floor.
 
 - **The way round.** Hall, service lobby, servery, service corridor, servants' stair, upper lobby, upper east corridor, east gallery. The kitchen and pantry open off the corridor and into each other, so there is always a second way out.
-- **Servants' stair.** One turn round an open well: 30 risers of 180 mm, 1.0 m wide, at least 2.2 m of headroom, a ramp under each flight. It joins the two floors and nothing else; there is no cellar.
-- **Service lift.** A hand-hauled dumbwaiter in the wall between pantry and stair, from the pantry to the stair's upper landing. Its cage is 0.46 m wide and solid boxes fill the shaft, so nobody can ride or climb it. A second rope runs over a block at the ceiling and hangs down the well to a cleat at the foot of the stair.
+- **Servants' stair.** One turn round an open well: 30 risers of 180 mm, 1.0 m clear between wall and rail, at least 2.2 m of headroom, a ramp under each flight. It joins the two floors and nothing else; there is no cellar.
+- **Service lift.** A hand-hauled dumbwaiter in the wall between pantry and stair, from the pantry to the stair's upper landing. Its cage is 0.46 m wide and solid boxes fill the shaft, so nobody can ride or climb it. A second rope runs over a block at the ceiling and hangs down the well to a cleat at the foot of the stair, in view from the small table under the last flight.
 - **Doors shut for now.** Service passage, service entrance, dining room, terrace, the flat roof and three guest rooms.
+- **Way in and out of part-loaded scenes.** The prologue and the discovery load the hall without the rooms behind its open doorways. Each puts an invisible stop in those doorways (`PrologueScene.StopOpening`), because there is no floor beyond them.
 - **Hall doors.** The hall's doors to the servery, the upper east corridor and the salon are hinged leaves, shut and solid unless the scene that holds the hall lists them in `OpenDoors`. `villa_ground_floor.tscn` opens the first two. The prologue lists none.
-- **Places for puzzles.** Eleven `PuzzleSpot_*` markers (group `PuzzleSpots`) sit on the object and look towards the player's place, which `stand_x`, `stand_y` and `stand_z` give in Godot axes. Each has a `View_*` child for a close-up. Nothing is wired to them.
+- **Places for puzzles.** Eleven `PuzzleSpot_*` markers (group `PuzzleSpots`) sit on the object and look towards the player's place, which `stand_x`, `stand_y` and `stand_z` give in Godot axes. Each has a `View_*` child for a close-up; the range (`_front`) and the lift (`_hatch`) have a second. Nothing is wired to them.
 
 | Marker | What moves |
 | --- | --- |
@@ -84,7 +85,7 @@ them freely once the story needs those rooms.
 | `pantry_jars` | each jar's `Stopper` |
 | `pantry_icebox` | `IceChest_Lid`, `IceChest_Door`, `IceChest_Tap`, `Ice_Block`, `Ice_Tongs` |
 | `pantry_lift` | `Lift_Cage`, `Lift_Counterweight`, `Lift_Sheave`, `Lift_HandWheel`, `Lift_Brake`, two `Lift_Hatch_*`, the ropes; at the stair `Lift_StairPulley` and `Lift_Rope_Stair` |
-| `corridor_bells` | seven `Bell_*` and `BellCord_*` |
+| `corridor_bells` | seven `Bell_*`, pulled from the rooms by wires through the wall, and `BellCord_Test`, a short cord on the first |
 
 ## Chapter 1 prologue: dinner in the grand hall
 
@@ -127,7 +128,7 @@ No dialogue or story objects are placed; the markers only say where people can b
 
 ## Lighting budget
 
-- Real-time lights for now: about 25 in the hall, 14 in the library, 8 in the office and 6 on the landing. Each room has two shadow casters. The service wing has 25 more, 8 of them with shadows: 5 in the kitchen, 2 in the pantry, 2 in the servery, 5 in the service corridor, 5 on the servants' stair and 6 in the upper east corridor and lobby. Most fixtures are emissive props with no light of their own; their neighbours light them.
+- Real-time lights for now: about 25 in the hall, 14 in the library, 8 in the office and 6 on the landing. Each room has two shadow casters. The service wing has 38 more, 9 of them with shadows: 9 in the kitchen, 3 in the pantry, 4 in the servery, 9 in the service corridor, 5 on the servants' stair and 8 in the upper east corridor and lobby. A lamp under an enamel shade is a spot light pointing down, for crisp shadows, with a weak shadowless light below it for what the room throws back. All of them fade out with distance. Most fixtures are emissive props with no light of their own; their neighbours light them.
 - Static room geometry is imported with UV2 and set to baked lighting, ready for a `LightmapGI` bake. None is baked yet.
 
 ## Placeholders and open questions
