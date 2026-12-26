@@ -193,12 +193,12 @@ internal static class NightSightings
         new(Person.Footman, Place.Hall, NightTimetable.GlassesSetOut, NightTimetable.IceCameUp)
         {
             DidNotPass = [Person.Samir],
-            Told = EveryCase("case.evidence.gamal-4", "from 10:40 to 11:00 the footman was at the grand stair"),
+            Told = SamirsAlibi("from 10:40 to 11:00 the footman was at the grand stair"),
         },
         new(Person.KitchenBoy, Place.ServantsStair, NightTimetable.GlassesSetOut, NightTimetable.IceCameUp)
         {
             DidNotPass = [Person.Samir],
-            Told = EveryCase("case.evidence.gamal-4", "the kitchen boy at the servants' stair, and neither saw Samir go up"),
+            Told = SamirsAlibi("the kitchen boy at the servants' stair, and neither saw Samir go up"),
         },
         new(Person.Footman, Place.Hall, new(22, 50)) { With = [Person.Gamal], Told = EveryCase("case.evidence.gamal-6", "10:50, Ustaz Gamal up") },
         new(Person.Gamal, Place.Hall, new(23, 0)) { With = [Person.Footman], Told = EveryCase("case.evidence.gamal-6", "11:00, down") },
@@ -261,6 +261,10 @@ internal static class NightSightings
     /// <summary>The same words in the Campaign and in both offline cases.</summary>
     private static StoryWords[] EveryCase(string id, string words) =>
         [new(Strings, id, words), new(GameDevelopment, id, words), new(SimpleMachines, id, words)];
+
+    /// <summary>Who kept the stairs. Game Development does not say it: nobody there says that Samir left the hall.</summary>
+    private static StoryWords[] SamirsAlibi(string words) =>
+        [new(Strings, "case.evidence.gamal-4", words), new(SimpleMachines, "case.evidence.gamal-4", words)];
 
     /// <summary>The same words in both offline cases, whose own lines start with <c>tut.</c> and <c>sm.</c></summary>
     private static StoryWords[] Offline(string id, string words) =>

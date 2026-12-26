@@ -38,7 +38,10 @@ public sealed class StoryWordingTests
         AssertSays("case.evidence.samir-3", locale, housekeeper, nobody);
     }
 
-    /// <summary>The card that clears Samir says who kept each of the two stairs while the glasses could be poisoned.</summary>
+    /// <summary>
+    /// The card that clears Samir says who kept each of the two stairs while the glasses could be poisoned. In Game
+    /// Development nobody says that he left the hall, so its card has nothing to answer.
+    /// </summary>
     [Theory]
     [InlineData("en_GB", "the footman was at the grand stair", "the kitchen boy at the servants' stair")]
     [InlineData("ar_EG", "السفرجي كان واقف عند السلم الكبير", "المطبخ عند سلم الخدّامين")]
@@ -48,7 +51,8 @@ public sealed class StoryWordingTests
     [InlineData("zh_CN", "男仆在大楼梯旁", "厨房小厮在仆人楼梯旁")]
     public void Samirs_alibi_names_both_stairs(string locale, string footman, string kitchenBoy)
     {
-        AssertSays("case.evidence.gamal-4", locale, footman, kitchenBoy);
+        AssertSays([ShippedText.Strings, ShippedText.SimpleMachines], "case.evidence.gamal-4", locale, footman, kitchenBoy);
+        Assert.DoesNotContain(footman, Straight(ShippedText.Line(ShippedText.GameDevelopment, "case.evidence.gamal-4", locale)), System.StringComparison.Ordinal);
     }
 
     /// <summary>The call does not cover every minute of the poisoning, so the card that clears Gamal looks at the slate too.</summary>
@@ -151,9 +155,12 @@ public sealed class StoryWordingTests
     }
 
     /// <summary>Each case's own telling of one card has all of <paramref name="words"/>.</summary>
-    private static void AssertSays(string id, string locale, params string[] words)
+    private static void AssertSays(string id, string locale, params string[] words) =>
+        AssertSays(ShippedText.Files, id, locale, words);
+
+    private static void AssertSays(string[] files, string id, string locale, params string[] words)
     {
-        foreach (var file in ShippedText.Files)
+        foreach (var file in files)
         {
             var line = Straight(ShippedText.Line(file, id, locale));
             Assert.All(words, w => Assert.True(line.Contains(w, System.StringComparison.Ordinal), $"{file} {id}: no '{w}' in: {line}"));
