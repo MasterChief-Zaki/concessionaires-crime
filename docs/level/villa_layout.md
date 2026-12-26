@@ -166,11 +166,11 @@ be walked from the street to the river gate. It is a separate scene. The game's 
 - **Hall.** The hall is 9.0 m to the coffered ceiling, with an octagonal lantern rising above it. The aisles and narthex are groin-vaulted (crown at 4.75 m) under the gallery floor at +5.40.
 - **Main stair.** 32 risers of 168.75 mm and 300 mm treads, in two runs of 16 split at the landing at +2.70. The centre flight is 3.6 m wide and the return flights 1.3 m. Collision is a ramp under each flight.
 - **Library.** 9.35 m to the ceiling over the well, 5.0 m in the north aisle, 4.56 m under the gallery. Its stair has 27 risers of 180 mm and is about 1.16 m clear, ramped in the same way. The railings are 1.30 m high to the player, more than they look, so nobody can pass or fall over them.
-- **Doors.** 1.8 m double doors to the library, salon and dining room; 1.1 m to 1.4 m single and swing doors elsewhere; every built doorway is at least 2.6 m high.
+- **Doors.** 1.8 m double doors to the library, salon and dining room; 1.1 m to 1.4 m single and swing doors elsewhere; every built doorway is at least 2.6 m high, in the service wing 2.2 m.
 
 ## Navigation and route checks
 
-- **Navmesh.** One `NavigationRegion3D` in `villa.tscn` covers both floors and both stairs. It is partitioned in layers: with the default partition the servants' stair breaks into islands. It is baked headless from static colliders on layer 1 (agent radius 0.3 m, height 1.75 m, climb 0.3 m, slope 45 degrees):
+- **Navmesh.** One `NavigationRegion3D` in `villa.tscn` covers both floors, the library's gallery and all three stairs. It is partitioned in layers: with the default partition the servants' stair breaks into islands. It is baked headless from static colliders on layer 1 (agent radius 0.3 m, height 1.75 m, climb 0.3 m, slope 45 degrees):
   `godot --headless --path game --script res://levels/villa/tools/bake_navmesh.gd`
 - **Route check.** `godot --headless --path game res://levels/villa/tools/nav_check.tscn` paths from `PlayerStart_prologue` to every standing `NpcSpot_*` and `Entry_*` marker. Seated spots (`metadata/seated`) sit inside chair collision and are skipped.
 - **Walked route.** `villa_walkthrough.tscn` with `-- --tour --spawn=PlayerStart_prologue` walks the dev controller through every built doorway and up the stair, and prints frame times.
