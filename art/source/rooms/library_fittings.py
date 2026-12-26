@@ -17,6 +17,7 @@ from villa_kit import Z, Mesh, wall_box
 
 FIRE_S = -12.25 - X0
 G = GALLERY
+SOFT = {"Light": {"light_specular": 0.06}}  # a desk lamp whose reflection does not hide what lies under it
 
 
 def drawer(name: str, at, u0: float, u1: float, z0: float, z1: float, depth: float, m: str = "M_Joinery", pull: str = "knob") -> None:
@@ -185,7 +186,7 @@ def map_table() -> None:
     for x in (-12.9, -11.6):
         R.slot("side_chair", (x, my0 - 0.30, 0.0), front=facing(90))
         R.solid((x - 0.24, my0 - 0.54, 0), (x + 0.24, my0, 0.95))
-    R.slot("banker_lamp", (-12.25, my1 - 0.2, top + 0.011), front=(0, -1))
+    R.slot("banker_lamp", (-12.25, my1 - 0.2, top + 0.011), front=(0, -1), over=SOFT)
     R.marker("Placeholders", "Placeholder_library_map_table", (-12.25, 5.05, 0.87), (0, -1, 0),
              needs="nothing: the map (texture map_table_diff) has its title and place names")
     # Two brass rules slide over the glass, parked along its edges, clear of the map's title.
@@ -223,7 +224,7 @@ def furniture() -> None:
     R.slot("reading_table", (-15.85, 5.0, 0.0), front=(1, 0))
     R.solid((-16.3, 3.9, 0), (-15.4, 6.1, 0.78))
     for y in (4.35, 5.65):
-        R.slot("banker_lamp", (-16.05, y, 0.781), front=(1, 0))
+        R.slot("banker_lamp", (-16.05, y, 0.781), front=(1, 0), over=SOFT)
     for y in (4.55, 5.45):
         R.slot("side_chair", (-14.95, y, 0.0), front=(-1, 0))
         R.solid((-15.19, y - 0.24, 0), (-14.71, y + 0.24, 0.95))
