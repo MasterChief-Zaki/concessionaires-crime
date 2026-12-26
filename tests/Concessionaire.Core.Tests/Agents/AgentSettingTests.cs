@@ -62,6 +62,18 @@ public sealed class AgentSettingTests
         Assert.All(texts, t => Assert.DoesNotContain("Sabri", t, StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>The story is set in the mid-twentieth century and gives no year, so no agent may be told of another time.</summary>
+    [Theory]
+    [InlineData("investigation")]
+    [InlineData("prologue")]
+    public void The_shipped_agent_texts_name_no_year_or_decade(string chapter)
+    {
+        foreach (var file in new[] { "setting.json", "agents/gamal.json", "agents/samir.json" })
+        {
+            Assert.DoesNotMatch(@"\b1[0-9]{3}", Shipped(chapter, file));
+        }
+    }
+
     private static string Shipped(params string[] parts) =>
         File.ReadAllText(Path.Combine([RepoPaths.Root, "game", "content", .. parts]), Encoding.UTF8);
 }
