@@ -102,11 +102,11 @@ public partial class InspectableProp : Interactable
             Name = "Key",
             Position = new Vector3(centre.X + 0.05f, bounds.End.Y + 0.25f, centre.Z + 0.12f),
             LightColor = new Color(1f, 0.85f, 0.62f),
-            LightEnergy = 0.35f,
-            OmniRange = 0.6f,
-            OmniAttenuation = 1.8f,
+            LightEnergy = 0.15f,
+            OmniRange = 0.7f,
+            OmniAttenuation = 1.0f,
             ShadowEnabled = false,
-            LightSpecular = 0.8f,
+            LightSpecular = 0.05f,
         });
     }
 

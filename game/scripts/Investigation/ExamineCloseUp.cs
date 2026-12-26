@@ -50,7 +50,7 @@ public partial class ExamineCloseUp : Node3D
     /// The fill that rides with the camera: faint, warm, with no shadows or highlights, up and to the left of the lens
     /// and well back from the prop, so it lifts the shadow side without flattening the room's own light.
     /// </summary>
-    private const float FillEnergy = 0.18f;
+    private const float FillEnergy = 0.26f;
 
     /// <summary>The close-up's exposure, against the room's.</summary>
     private const float CloseUpExposure = 0.8f;

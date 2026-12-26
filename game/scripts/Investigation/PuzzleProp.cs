@@ -1,3 +1,4 @@
+using System.Linq;
 using Concessionaire.Core.Case;
 using Concessionaire.Core.Investigation;
 using Godot;
@@ -21,6 +22,9 @@ public partial class PuzzleProp : Interactable
     private const float KeyForward = 0.3f;
     private const float KeyEnergy = 0.6f;
     private const float KeyRange = 1.3f;
+
+    /// <summary>Render layer (21) the prop is on as well, for its key light alone: what stands behind the prop is not lit with it.</summary>
+    private const uint KeyLayer = 1u << 20;
 
     private int _waitFrames = 2;
 
@@ -75,6 +79,14 @@ public partial class PuzzleProp : Interactable
         AddChild(Model);
         AddReach(Bounds(this), 0.12f);
 
+        foreach (var node in Model.FindChildren("*", nameof(GeometryInstance3D), true, false).Append(Model))
+        {
+            if (node is GeometryInstance3D geometry)
+            {
+                geometry.Layers |= KeyLayer;
+            }
+        }
+
         // A faint warm key, so the prop reads in a dim room without looking spot-lit.
         var top = Bounds(this).End.Y;
         AddChild(new OmniLight3D
@@ -87,6 +99,7 @@ public partial class PuzzleProp : Interactable
             OmniAttenuation = 1.6f,
             ShadowEnabled = false,
             LightSpecular = 0.2f,
+            LightCullMask = KeyLayer,
         });
     }
 
