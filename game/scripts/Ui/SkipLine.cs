@@ -146,6 +146,11 @@ public partial class SkipLine : Control
 
         ShowPaint();
         ShowLine(moment, delta);
+        if (moment == SkipMoment.None && _skip.Done && Shown <= 0)
+        {
+            // Skipped, and the prologue is behind: ready for the next one.
+            Restart();
+        }
     }
 
     /// <summary>What is on the screen now.</summary>
