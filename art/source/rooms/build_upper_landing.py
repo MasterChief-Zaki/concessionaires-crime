@@ -5,7 +5,8 @@
 Writes game/art/rooms/upper_landing.glb (+ .import) and game/levels/villa/rooms/upper_landing.tscn.
 
 The landing opens off the hall's west gallery and leads north to the office; the corridor runs
-west past the (future) bedroom and secretary's doors to a garden window.
+west past the (future) secretary's door to a garden window. Their south walls are blank: the
+library's upper floor lies behind them, and nothing leads from one to the other.
 """
 
 from __future__ import annotations
@@ -37,18 +38,16 @@ def shell() -> None:
     cx0, cy0, cx1, cy1 = COR
     gallery = Opening(9.0 - ly0, 0.6, 0.0, 2.7, 0.25)
     to_office = Opening(lx1 - (-8.5), 0.6, 0.0, 2.7, 0.25)
-    dressing = Opening(-8.5 - lx0, 0.45, 0.0, 2.5, 0.25)
     to_corridor = Opening(ly1 - (cy0 + cy1) / 2, (cy1 - cy0) / 2, 0.0, 2.85, 0.0)
     secretary = Opening(cx1 - (-15.6), 0.45, 0.0, 2.5, 0.25)
-    master = Opening(-14.0 - cx0, 0.55, 0.0, 2.6, 0.25)
     window = Opening(cy1 - 8.8, 0.5, 0.8, 2.45, 0.4, "round")
-    walls = [(lw["e"], [gallery]), (lw["n"], [to_office]), (lw["s"], [dressing]), (lw["w"], [to_corridor]),
-             (cw["n"], [secretary]), (cw["s"], [master]), (cw["w"], [window])]
+    walls = [(lw["e"], [gallery]), (lw["n"], [to_office]), (lw["s"], []), (lw["w"], [to_corridor]),
+             (cw["n"], [secretary]), (cw["s"], []), (cw["w"], [window])]
     sh = Mesh("Upper_Shell")
     trim = Mesh("Upper_Trim")
     void = Mesh("Upper_Void")
     for w, ops in walls:
-        build_wall(sh, w, 0.0, H, ops, "M_Damask", "M_WoodWarm", reveal=ops[0].depth > 0)
+        build_wall(sh, w, 0.0, H, ops, "M_Damask", "M_WoodWarm", reveal=bool(ops) and ops[0].depth > 0)
         for o in ops:
             if o.depth > 0:
                 architrave(trim, w, o, 0.1, 0.04, "M_WoodWarm")
@@ -64,9 +63,7 @@ def shell() -> None:
     K.wall_collision(R, cw["n"], H)
     K.wall_collision(R, cw["s"], H)
     K.wall_collision(R, cw["w"], H)
-    K.closed_door(R, void, lw["s"], dressing.s, 0.9, 2.5, "DoorLeaf_landing_dressing")
     K.closed_door(R, void, cw["n"], secretary.s, 0.9, 2.5, "DoorLeaf_corridor_secretary")
-    K.closed_door(R, void, cw["s"], master.s, 1.1, 2.6, "DoorLeaf_corridor_master", m="M_WoodWarm")
     # Header beam where the landing meets the corridor.
     trim.box((lx0 - 0.12, cy0, GZ + 2.85), (lx0 + 0.12, cy1, GZ + H), "M_WoodWarm")
     trim.box((lx0 - 0.14, cy0, GZ + 2.83), (lx0 + 0.14, cy1, GZ + 2.87), "M_Gilt")
@@ -130,13 +127,16 @@ def furnish() -> None:
     for x in (-15.6, -12.4):
         R.slot("damask_runner", (x, (cy0 + cy1) / 2, GZ), fwd=(1, 0, 0))
     R.slot("damask_runner", (-8.5, 7.9, GZ))
-    R.slot("gilded_frame_nile", (-12.0, cy1 - 0.02, GZ + 1.7), fwd=(0, 1, 0))
-    R.slot("gilded_frame_cairo", (-12.0, cy0 + 0.02, GZ + 1.7), fwd=(0, -1, 0))
+    R.slot("gilded_frame_nile", (-14.6, cy1 - 0.02, GZ + 1.7), fwd=(0, 1, 0))
+    # A steady row along the blank south wall, over an unbroken dado.
+    for x, frame in ((-15.6, "gilded_frame_cairo"), (-13.8, "gilded_frame_nile"), (-12.0, "gilded_frame_cairo")):
+        R.slot(frame, (x, cy0 + 0.02, GZ + 1.7), fwd=(0, -1, 0))
     # Lights: a caged pendant on the landing, sconces down the corridor.
     rods = Mesh("Detail_PendantRods")
     rods.cylinder(((lx0 + lx1) / 2, 7.8, GZ + H - 0.08), ((lx0 + lx1) / 2, 7.8, GZ + 2.75), 0.01, "M_Iron", segs=6)
     rods.finish()
-    R.slot("caged_pendant", ((lx0 + lx1) / 2, 7.8, GZ + 2.75), lamp=True, scale=0.85)
+    # Its cage throws no shadow: hanging right over the light, it drew a black stripe down the picture.
+    R.slot("caged_pendant", ((lx0 + lx1) / 2, 7.8, GZ + 2.75), lamp=True, scale=0.85, over={"caged_pendant": {"cast_shadow": 0}})
     R.light("Pendant_landing", ((lx0 + lx1) / 2, 7.8, GZ + 2.1), energy=4.0, rng=9.0, shadow=True, color=WARM,
             size=0.25)
     for i, x in enumerate((-16.0, -13.2, -10.8)):

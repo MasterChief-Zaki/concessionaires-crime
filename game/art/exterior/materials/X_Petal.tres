@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/exterior/shaders/exterior_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/grime_noise.png" id="2_grime_tex"]
+
+[resource]
+resource_name = "X_Petal"
+shader = ExtResource("1_shader")
+shader_parameter/grime_tex = ExtResource("2_grime_tex")
+shader_parameter/tint = Color(0.7882, 0.5412, 0.5255, 1)
+shader_parameter/stripe_b = Color(0.6275, 0.2275, 0.1176, 1)
+shader_parameter/roughness_dry = 0.6
+shader_parameter/wetness = 0.9
+shader_parameter/soot = 0
+shader_parameter/streaks = 0
+shader_parameter/vary = 0.4
+shader_parameter/sky_fill = 5
+shader_parameter/tint_high = Color(0.7882, 0.5412, 0.5255, 1)

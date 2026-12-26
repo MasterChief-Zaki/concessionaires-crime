@@ -23,16 +23,16 @@ public sealed class InvestigationAgentWorld : IAgentWorldView
     /// <summary>The locale agents read authored content in.</summary>
     public const string ReadingLocale = "en_GB";
 
-    private static readonly SceneLocation House = new(InvestigationSession.HouseLocation.Value, "[PLACEHOLDER location house]");
-
     private readonly InvestigationSession _session;
     private readonly ILineText _text;
+    private readonly AgentSetting? _setting;
     private readonly HashSet<string> _unlocked = new(StringComparer.Ordinal);
 
-    internal InvestigationAgentWorld(InvestigationSession session, ILineText text)
+    internal InvestigationAgentWorld(InvestigationSession session, ILineText text, AgentSetting? setting)
     {
         _session = session;
         _text = text;
+        _setting = setting;
     }
 
     /// <summary>The secret ids the leak guard no longer blocks. A secret's policy still decides whether it is told.</summary>
@@ -40,6 +40,7 @@ public sealed class InvestigationAgentWorld : IAgentWorldView
 
     public AgentScene GetScene(string agentId)
     {
+        var setting = _setting ?? throw new InvalidOperationException("This session has no agents, so it was given no setting to show one.");
         var conversation = _session.CurrentConversation;
         var members = _session.CurrentMembers;
         var inConversation = conversation is not null && members.Contains(agentId, StringComparer.Ordinal);
@@ -73,8 +74,8 @@ public sealed class InvestigationAgentWorld : IAgentWorldView
         }
 
         return new AgentScene(
-            House,
-            House.Name,
+            new SceneLocation(InvestigationSession.HouseLocation.Value, setting.LocationName),
+            setting.LocationDescription,
             present,
             inConversation ? conversation!.ConversationId : null,
             _session.Locale,
@@ -102,7 +103,17 @@ public sealed class InvestigationAgentWorld : IAgentWorldView
     /// <summary>Whether an id is generated topic content (a <c>gen.*</c> question or answer).</summary>
     public static bool IsTopicId(string? id) => id is not null && id.StartsWith(CaseText.Prefix, StringComparison.Ordinal);
 
-    public string ActorName(string actorId) => _session.DisplayName(actorId);
+    /// <summary>
+    /// A name as the agents read it. The player's comes with who they are, since the setting, the rules and the agents'
+    /// goals speak of "the investigator" and only the player knows the name typed at the start.
+    /// </summary>
+    public string ActorName(string actorId)
+    {
+        var name = _session.ReadingName(actorId);
+        return actorId != InvestigationSession.PlayerId ? name
+            : PromptBuilder.PlainName(name) is { Length: > 0 } typed ? $"{typed}, the investigator"
+            : "the investigator";
+    }
 
     public string? OverheardText(Guid conversationId, long sequenceNumber)
     {

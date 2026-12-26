@@ -18,7 +18,8 @@ namespace Concessionaire.Core.Prologue.Session;
 /// fillers and Nadia start in the hall. Nadia's location follows the group she is hearing.</item>
 /// <item>Group seams check the floor (handed to the director before each scripted line), the
 /// speaker's location and static question menus.</item>
-/// <item><c>agent:*</c> speakers are <see cref="AgentNpc"/> participants driven by the runner;
+/// <item><c>agent:*</c> speakers with a profile are <see cref="AgentNpc"/> participants driven by the runner; without
+/// one they are silent seats, as below. No agent is ever given a made-up profile or setting.
 /// <c>static:*</c> speakers are <see cref="StaticNpc"/> participants whose prologue lines stay
 /// director-driven; <c>scripted:*</c> speakers and fillers are silent seats whose lines the director says.</item>
 /// <item>What Nadia overhears reaches her as <see cref="MessagePayload.Observe"/> messages on the
@@ -37,13 +38,6 @@ public sealed class PrologueSession : IDisposable
 
     /// <summary>Where the fillers mill about and Nadia walks between tables.</summary>
     public static readonly LocationId HallLocation = new("l.prologue.hall");
-
-    /// <summary>
-    /// What every prologue agent is told of the scene, from the opening scenario's facts only.
-    /// </summary>
-    public const string Setting =
-        "New Year's Eve, in Metwally's mansion in Zamalek, Cairo. It is raining. The party began at seven. " +
-        "You are at your table in the grand hall among the guests, and the waiting staff move between the tables.";
 
     /// <summary>Conversation ID of the perception seam that carries observations.</summary>
     public static readonly Guid PerceptionConversationId = new("50726f6c-6f67-7565-0000-0000000000ff");
@@ -69,22 +63,25 @@ public sealed class PrologueSession : IDisposable
     /// <param name="text">Resolves line IDs.</param>
     /// <param name="gate">The stair gate.</param>
     /// <param name="model">The agents' model, such as the offline <see cref="ScriptedChatModel"/>.</param>
+    /// <param name="agents">
+    /// The agents' setting and profiles (see <see cref="PrologueAgents.Load"/>). Whoever has no profile, or everyone when
+    /// this is null, keeps to his written lines, and nothing is sent to the model for him.
+    /// </param>
     /// <param name="dialogue">Static NPC dialogue; a static speaker without one has an empty menu.</param>
     /// <param name="log">Receives notes about agent actions the prologue ignores.</param>
     /// <param name="runnerOptions">Agent runner limits.</param>
     /// <param name="tickSeconds">Seconds between idle ticks of the runner.</param>
-    /// <param name="profiles">The agents' prologue profiles, by speaker ID; an agent without one gets a placeholder profile, logged.</param>
     public PrologueSession(
         PrologueContent content,
         ManualClock clock,
         ILineText text,
         IStairGate gate,
         IChatModel model,
+        PrologueAgents? agents,
         IEnumerable<StaticNpcDef>? dialogue = null,
         Action<string>? log = null,
         AgentRunnerOptions? runnerOptions = null,
-        double tickSeconds = 45,
-        IReadOnlyDictionary<string, AgentProfile>? profiles = null)
+        double tickSeconds = 45)
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(clock);
@@ -111,20 +108,16 @@ public sealed class PrologueSession : IDisposable
         World = new WorldState();
         PlaceActors(content);
 
-        AgentWorld = new PrologueAgentWorld(this, text, _dialogue);
+        AgentWorld = new PrologueAgentWorld(this, text, _dialogue, agents?.Setting);
         _speech = new HeldAgentSpeech(_registry, id => _floors.ContainsKey(id));
-        Runner = new AgentRunner(
-            model, AgentWorld, _speech, new Gateway(this), runnerOptions, new PromptBuilder(Setting, PrologueLineLimit.MaxSentences));
+        var prompts = agents is null ? null : new PromptBuilder(agents.Setting, PrologueLineLimit.MaxSentences, hasInvestigator: false);
+        Runner = new AgentRunner(model, AgentWorld, _speech, new Gateway(this), prompts, runnerOptions);
         foreach (var agent in content.Groups.SelectMany(g => g.AgentSpeakers).Distinct(StringComparer.Ordinal))
         {
-            if (profiles?.GetValueOrDefault(agent) is not { } profile)
+            if (agents?.Profiles.GetValueOrDefault(agent) is { } profile)
             {
-                var name = content.SpeakerNames.TryGetValue(agent, out var key) ? text.Resolve(key, PrologueAgentWorld.ReadingLocale) : agent;
-                profile = PlaceholderProfile(agent, name);
-                _log($"No prologue profile for {agent}; it speaks from a placeholder persona.");
+                _agents.Add(agent, Runner.Register(profile));
             }
-
-            _agents.Add(agent, Runner.Register(profile));
         }
 
         _player = new PlayerPerception(this);
@@ -151,7 +144,7 @@ public sealed class PrologueSession : IDisposable
     /// <summary>Observations delivered to Nadia, in order.</summary>
     public IReadOnlyList<ConversationMessage> PlayerObservations => _player.Observed;
 
-    /// <summary>The agent participants, by speaker ID.</summary>
+    /// <summary>The agent participants, by speaker ID: the agent speakers who have a profile.</summary>
     public IReadOnlyDictionary<string, AgentNpc> Agents => _agents;
 
     /// <summary>The static NPC participants, by speaker ID.</summary>
@@ -217,16 +210,6 @@ public sealed class PrologueSession : IDisposable
 
     public void Dispose() => Runner.Dispose();
 
-    private static AgentProfile PlaceholderProfile(string id, string name) => new(
-        id,
-        name,
-        $"[PLACEHOLDER persona {id}]",
-        $"[PLACEHOLDER background {id}]",
-        [],
-        [$"[PLACEHOLDER goal {id}]"],
-        [],
-        new Dictionary<string, string>());
-
     private void PlaceActors(PrologueContent content)
     {
         World.Apply(new MoveActor(new ActorId(PlayerId), HallLocation));
@@ -254,7 +237,7 @@ public sealed class PrologueSession : IDisposable
         }
 
         // Nadia has come within earshot of a table with more to tell: its agents may speak now.
-        foreach (var agent in Director.Content.Groups.First(g => g.Id == focus).AgentSpeakers)
+        foreach (var agent in Director.Content.Groups.First(g => g.Id == focus).AgentSpeakers.Where(_agents.ContainsKey))
         {
             Runner.Cue(agent);
         }

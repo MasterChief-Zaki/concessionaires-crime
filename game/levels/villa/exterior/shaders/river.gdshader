@@ -6,7 +6,7 @@ render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 
 #include "res://levels/villa/exterior/shaders/far_bank.gdshaderinc"
 
-const int MAX_LIGHTS = 24;
+const int MAX_LIGHTS = 40;
 
 uniform vec4 lights[MAX_LIGHTS];
 uniform vec4 light_colors[MAX_LIGHTS];

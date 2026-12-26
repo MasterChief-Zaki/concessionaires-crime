@@ -1369,6 +1369,7 @@ public partial class InvestigationTestDriver : Node
         await KeyPresses.Send(this, "down,down,down");
         await Seconds(0.5);
         await Shot("debrief_scrolled");
+        await ReadWhatCameAfter(screen);
 
         await FocusUntil(() => GetViewport().GuiGetFocusOwner() is MenuItemButton, "focus did not reach the Back to menu button", "down", "right", "left");
         await KeyPresses.Send(this, "enter");
@@ -1376,6 +1377,21 @@ public partial class InvestigationTestDriver : Node
         await Seconds(2.0);
         await Shot("menu");
         GD.Print("[test-drive] back at the menu");
+    }
+
+    /// <summary>The ending stands at the end of the long truth card: the link at the card's foot must lead to it, then go.</summary>
+    private async Task ReadWhatCameAfter(DebriefScreen screen)
+    {
+        await FocusUntil(() => FocusName() == "ui_debrief_after", "focus did not reach the link to what came after", "right", "up");
+        await KeyPresses.Send(this, "enter");
+        await Seconds(0.5);
+        await Shot("debrief_after");
+        var page = screen.GetNode<Control>("Page").FindChild("Scroll_Truth", recursive: true, owned: false) as Control;
+        var heading = screen.FindChild("AfterHeading", recursive: true, owned: false) as Control;
+        Require(page is not null && heading is not null, "the debrief does not tell what came after");
+        Require(page!.GetGlobalRect().Encloses(heading!.GetGlobalRect()), "the link did not lead to what came after");
+        Require(page.HasFocus(), "the keys are not on the truth card after the link");
+        Require(screen.FindChild("ui_debrief_after", recursive: true, owned: false) is Control { } link && !link.IsVisibleInTree(), "the link still shows beside its heading");
     }
 
     /// <summary>

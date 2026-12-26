@@ -9,6 +9,7 @@ using Concessionaire.Core.Agents;
 using Concessionaire.Core.Case;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Tutorial;
+using Concessionaire.Game.Investigation;
 using Concessionaire.Game.Prologue;
 using Concessionaire.Llm;
 using Godot;
@@ -34,7 +35,6 @@ namespace Concessionaire.Game.Core;
 /// </summary>
 public partial class CaseGenerationService : Node
 {
-    public const string TemplatePath = "res://content/investigation/case_template.json";
     public const string CaseDirectory = "user://cases/";
 
     /// <summary>Generation writes every puzzle in one reply, far more than an agent's turn.</summary>
@@ -178,7 +178,8 @@ public partial class CaseGenerationService : Node
 
     /// <summary>
     /// Cancels any earlier job and starts generating a case on <paramref name="topic"/> in the
-    /// current language. False, with nothing started, when no network model is configured.
+    /// current language. False, with nothing started, when no network model is configured. Throws, with nothing started
+    /// either, when a file the investigation will need is missing or broken.
     /// </summary>
     public bool StartCase(string topic, string investigatorName)
     {
@@ -195,7 +196,7 @@ public partial class CaseGenerationService : Node
             return false;
         }
 
-        var template = CaseJson.DeserializeTemplate(Godot.FileAccess.GetFileAsString(TemplatePath));
+        var template = InvestigationScene.LoadContent().Template;
         var request = new CaseRequest(topic.Trim(), SettingsService.Instance.CurrentLocale.Code, investigatorName.Trim());
 
         Cancel(force: true);

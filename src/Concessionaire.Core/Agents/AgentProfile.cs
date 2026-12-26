@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -51,7 +52,10 @@ public sealed record AgentProfile(
         AllowTrailingCommas = true,
     };
 
-    /// <summary>Parses and validates a profile from JSON (camelCase keys, string enums).</summary>
+    /// <summary>
+    /// Parses and validates a profile from JSON (camelCase keys, string enums). Text that was never written (a
+    /// placeholder) is refused: the model would play it.
+    /// </summary>
     public static AgentProfile FromJson(string json)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(json);
@@ -68,9 +72,18 @@ public sealed record AgentProfile(
             throw new FormatException("An agent profile needs an id, a name and a persona.");
         }
 
-        if (Secrets is null || Goals is null || Knows is null || VoiceNotes is null)
+        if (Secrets is null || Goals is null || Knows is null || VoiceNotes is null || Secrets.Any(s => s is null))
         {
             throw new FormatException($"Agent profile '{Id}' needs secrets, goals, knows and voiceNotes.");
+        }
+
+        string?[] texts =
+        [
+            Name, Persona, Background, .. Goals, .. Knows, .. VoiceNotes.Values, .. Secrets.SelectMany(s => new[] { s.Text, s.Cover }),
+        ];
+        if (Array.Find(texts, t => t?.Contains(AgentSetting.Placeholder, StringComparison.OrdinalIgnoreCase) == true) is { } unwritten)
+        {
+            throw new FormatException($"Agent profile '{Id}' still has placeholder text: {unwritten}");
         }
 
         var ids = new HashSet<string>(StringComparer.Ordinal);

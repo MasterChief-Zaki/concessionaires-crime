@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/exterior/shaders/grounds_bark.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/exterior/textures/grounds_bark_ficus_diff.jpg" id="2_bark_tex"]
+[ext_resource type="Texture2D" path="res://art/exterior/textures/grounds_bark_ficus_nh.jpg" id="3_bark_nh"]
+
+[resource]
+resource_name = "XG_Stem"
+shader = ExtResource("1_shader")
+shader_parameter/bark_tex = ExtResource("2_bark_tex")
+shader_parameter/bark_nh = ExtResource("3_bark_nh")
+shader_parameter/scale = Vector2(0.5, 0.5)
+shader_parameter/relief = 1
+shader_parameter/tint = Color(0.8039, 0.7333, 0.6431, 1)
+shader_parameter/moss = 0.3

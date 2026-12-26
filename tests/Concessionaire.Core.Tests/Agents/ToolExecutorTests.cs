@@ -237,6 +237,18 @@ public class ToolExecutorTests
     }
 
     [Fact]
+    public void AnAttitudeTowardsSomeoneNamedAsThePromptNamesThemIsKeptUnderTheirId()
+    {
+        Run(AgentTools.AdjustAttitude, new { actor = "player", trust_delta = 0.5, fear_delta = 0 });
+        Run(AgentTools.AdjustAttitude, new { actor = "Name-player (player)", trust_delta = 0.25, fear_delta = 0 });
+
+        Assert.Equal(new Attitude(0.75, 0), Assert.Single(_memory.Attitudes).Value);
+        Assert.Contains("another actor id", Run(AgentTools.AdjustAttitude, new { actor = "Test agent-a (agent-a)", trust_delta = 1, fear_delta = 0 }).Content);
+        Assert.Contains("another actor id", Run(AgentTools.AdjustAttitude, new { actor = "Nobody ()", trust_delta = 1, fear_delta = 0 }).Content);
+        Assert.Single(_memory.Attitudes);
+    }
+
+    [Fact]
     public void PassOutsideAConversationEndsTheThoughtQuietly()
     {
         _world.Scenes["agent-a"] = Fixtures.Scene(inConversation: false);

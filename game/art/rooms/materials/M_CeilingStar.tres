@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/shaders/villa_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/grime_noise.png" id="2_grime"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/ceiling_star_diff.jpg" id="3_albedo"]
+
+[resource]
+resource_name = "M_CeilingStar"
+shader = ExtResource("1_shader")
+shader_parameter/tint = Color(1.000, 0.950, 0.900, 1)
+shader_parameter/albedo_tex = ExtResource("3_albedo")
+shader_parameter/roughness = 0.750
+shader_parameter/metallic = 0.000
+shader_parameter/specular = 0.250
+shader_parameter/uv_scale = Vector2(1.000, 1.000)
+shader_parameter/grime_tex = ExtResource("2_grime")
+shader_parameter/blotch = 0.250
+shader_parameter/rough_variation = 0.100
+shader_parameter/skirting_dirt = 0.000
+shader_parameter/water_runs = 0.000
+shader_parameter/sheen = 0.000

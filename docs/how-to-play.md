@@ -103,7 +103,10 @@ You have one accusation. Choose a suspect, then explain in your own words how th
 
 ### 5. The debrief
 
-Either ending ends with the debrief: the verdict, the truth, the evidence that proves it, and a recap of the ideas from your topic.
+Either ending ends with the debrief: the verdict, then two cards, "The truth" and "What you learned".
+
+- **The truth** names the killer and shows the evidence that proves it, marked where you did not find it. In the Campaign the killer's confession follows. Last comes "What came after": what became of the hidden pieces, of Dr Fouad and of the old report on the quarry. The card is long, so scroll it, or press "What came after" at its foot to go straight there.
+- **What you learned** is a recap of the ideas from your topic, with the ones you left unsolved marked.
 
 ## Tutorial
 

@@ -22,8 +22,10 @@ namespace Concessionaire.Game.Debug;
 /// <item><c>topic</c>: Campaign, then a topic and a name typed in. Begin is never pressed.</item>
 /// <item><c>story</c>: Tutorial from the menu, the whole prologue as Nadia, the door, the stumble, the cards and the
 /// hand-off into the Tutorial investigation. Started from the menu, with no <c>--tutorial</c>: it is the player's path.</item>
-/// <item><c>investigate</c> (with <c>--scene=res://scenes/investigation/investigation.tscn --tutorial</c>): a walk to a
-/// clue, its puzzle answered by typing, a question put to a suspect, the evidence board, the accusation and the debrief.</item>
+/// <item><c>investigate</c> (with <c>--scene=res://scenes/investigation/investigation.tscn --tutorial</c>, and
+/// <c>--killer=ID</c> to fix the killer): a walk to a clue, its puzzle answered by typing, a question put to a suspect,
+/// Accuse refused as too early, the paper that clears the false lead, the killer's objects examined in the office until
+/// the accusation opens, the evidence board, the accusation and the debrief.</item>
 /// <item><c>answer</c> (with <c>--scene=res://scenes/investigation/investigation.tscn --tutorial</c>, and
 /// <c>--npc=ID</c>, default <c>samir</c>): a walk up to a suspect, then a close camera on their face beside the panel
 /// while they answer the first question, and the conversation left. <c>--player-view</c> keeps the player's own camera.</item>
@@ -227,9 +229,15 @@ public partial class DemoReelDriver : Node
         await Seconds(1.0);
         await Press(Godot.Key.Enter);
 
-        // Tutorial lists the offline cases; the first, Game Development, has focus.
+        // Tutorial lists the offline cases; the first, Game Development, has focus. Show the other, then come back to it.
         await WaitFor(() => MainMenu.Current is { PickerOpen: true }, 5, "Tutorial did not open the list of offline cases");
-        await Seconds(1.6);
+        GD.Print("[demo] MARK picker");
+        await Seconds(2.4);
+        await Press(Godot.Key.Down);
+        await Seconds(1.8);
+        await Press(Godot.Key.Up);
+        await Seconds(1.4);
+        Require(GetViewport().GuiGetFocusOwner() == MainMenu.Current!.Picker.CaseButtons[0], $"focus is not back on the first case ({FocusName()})");
         await Press(Godot.Key.Enter);
         await WaitFor(() => PrologueScene.Current is { } p && p.IsNodeReady(), 20, "choosing the case did not open the prologue");
         var cases = CaseGenerationService.Instance;
@@ -245,11 +253,23 @@ public partial class DemoReelDriver : Node
         await Seconds(4.0);
     }
 
+    /// <summary>
+    /// An accusation for each killer of the offline Game Development case, naming only what this segment finds: the
+    /// killer's two pieces of physical evidence in the office.
+    /// </summary>
+    private static readonly Dictionary<string, string> Explanations = new(StringComparer.Ordinal)
+    {
+        ["gamal"] = "In the blotter's mirror I read Gamal's notes about the Alexandrian, and the Tura report shows his father died in Metwally's quarry, paid off with twenty pounds.",
+        ["samir"] = "A thread of Samir's green velvet was caught on the cabinet hinge, and the ledger shows Metwally paid him for silence until tonight.",
+    };
+
     private async Task Investigate()
     {
         await WaitFor(() => InvestigationScene.Current is { Session: not null, Desk: not null } s && s.IsNodeReady(), 40, "the investigation did not open");
         var scene = InvestigationScene.Current!;
         var session = scene.Session!;
+        var killer = CaseGenerationService.Instance.ActiveCase!.KillerId;
+        GD.Print($"[demo] killer {killer}");
         var heard = new List<string>();
         session.PlayerHeard += m => heard.Add(m.Command.SenderId);
         _view = () => new FirstPersonWalkerView(scene.Player, scene.Player.Camera);
@@ -263,7 +283,8 @@ public partial class DemoReelDriver : Node
         await Approach(map, prop, $"the prop of {slot}", "DebugView_prop");
         await Seconds(0.9);
         await Press(Godot.Key.E);
-        await WaitFor(() => scene.PuzzlePanel.OpenSlot == slot, 5, "E did not pick the prop up");
+        GD.Print("[demo] MARK prop_closeup");
+        await WaitFor(() => scene.PuzzlePanel.OpenSlot == slot, 8, "E did not bring up the puzzle");
         GD.Print("[demo] MARK puzzle_open");
         await Seconds(5.0);
         Require(GetViewport().GuiGetFocusOwner() is TextEdit, "the answer box does not have focus");
@@ -287,7 +308,7 @@ public partial class DemoReelDriver : Node
                 box.SetCaretColumn(box.GetLine(box.GetLineCount() - 1).Length);
             }
 
-            await Type(" Then the lamp shows their new places on the glass, and it repeats all the time so the game keeps answering the players.");
+            await Type(" Then it works out their new places by its rules, the lamp shows them on the glass, and it repeats all the time so the game keeps answering the players.");
             await Seconds(0.6);
             await Press(Godot.Key.Enter, ctrl: true);
             GD.Print("[demo] MARK second_answer");
@@ -318,6 +339,53 @@ public partial class DemoReelDriver : Node
         await WaitFor(() => !scene.PanelOpen, 5, "Esc did not end the conversation");
         await Seconds(1.0);
 
+        // Too early: one puzzle is not a case, and the board says so without using the accusation up.
+        await Press(Godot.Key.Tab);
+        await WaitFor(() => scene.Board.IsOpen, 5, "Tab did not open the board");
+        GD.Print("[demo] MARK board_early");
+        await Seconds(2.5);
+        await FocusUntil(() => FocusName() == "ui_board_accuse", "focus did not reach Accuse", Godot.Key.Down, Godot.Key.Right);
+        await Press(Godot.Key.Enter);
+        await WaitFor(() => scene.Board.Note is not null, 3, "Accuse too early did not say so");
+        Require(!scene.AccusationPanel.IsOpen && !session.AccusationMade, "Accuse too early opened the accusation");
+        GD.Print("[demo] MARK accuse_early");
+        await Seconds(4.0);
+        await Press(Godot.Key.Escape);
+        await WaitFor(() => !scene.PanelOpen, 5, "Esc did not put the board down");
+        await Seconds(0.6);
+
+        // Upstairs: the paper that explains the false lead away, then the killer's physical evidence in the office.
+        const string clears = "slot4";
+        GD.Print($"[demo] MARK walk_to_{clears}");
+        await Approach(map, scene.Props[clears], $"the prop of {clears}", "DebugView_slot4");
+        await Seconds(0.7);
+        await Press(Godot.Key.E);
+        await WaitFor(() => scene.PuzzlePanel.OpenSlot == clears, 8, $"E did not bring up the puzzle of {clears}");
+        GD.Print($"[demo] MARK {clears}_open");
+        await Seconds(3.0);
+        Require(GetViewport().GuiGetFocusOwner() is TextEdit, $"the answer box of {clears} does not have focus");
+        await Type(session.CurrentPuzzle(clears).ReferenceAnswer);
+        await Seconds(0.6);
+        await Press(Godot.Key.Enter, ctrl: true);
+        GD.Print($"[demo] MARK {clears}_answer");
+        await WaitFor(() => session.Progress(clears).Solved, 30, $"the reference answer did not solve {clears}");
+        GD.Print($"[demo] MARK {clears}_solved");
+        await WaitFor(() => scene.PuzzlePanel.OpenSlot is null, 15, $"the solved puzzle of {clears} did not put itself down");
+        await Seconds(0.8);
+
+        var objects = scene.Inspectables.Values
+            .Where(o => session.SceneEvidence.Any(e => e.Id == o.Definition.Evidence && e.Implicates == killer))
+            .ToList();
+        Require(objects.Count >= 2, $"only {objects.Count} objects point at {killer}");
+        while (!session.CanAccuse)
+        {
+            var here = scene.Player.GlobalPosition;
+            var next = objects.Where(o => !session.Evidence.Any(e => e.EvidenceId == o.Definition.Evidence))
+                .OrderBy(o => PathLength(map, here, o.GlobalPosition)).FirstOrDefault()
+                ?? throw new DemoFailure("every object was examined and the accusation is still closed");
+            await Examine(map, scene, next);
+        }
+
         // The evidence board, and the accusation from it.
         await Press(Godot.Key.Tab);
         await WaitFor(() => scene.Board.IsOpen, 5, "Tab did not open the board");
@@ -330,15 +398,15 @@ public partial class DemoReelDriver : Node
         GD.Print("[demo] MARK accuse_open");
         await Seconds(2.0);
 
-        var killer = CaseGenerationService.Instance.ActiveCase!.KillerId;
         var row = panel.FindChild("Suspects", recursive: true, owned: false) ?? throw new DemoFailure("the accusation has no row of suspects");
         var want = session.Suspects.ToList().IndexOf(killer);
         await FocusUntil(() => row.GetChildren().IndexOf(GetViewport().GuiGetFocusOwner()) == want, $"focus did not reach {killer}", Godot.Key.Right);
         await Seconds(0.5);
         await Press(Godot.Key.Enter);
         await Seconds(0.6);
-        await FocusUntil(() => GetViewport().GuiGetFocusOwner() is TextEdit, "focus did not reach the explanation", Godot.Key.Right, Godot.Key.Down);
-        await Type("Samir owed the moneylender, and the champagne on his cuff shows he lied when he said he never left the hall.");
+        // Along the row past the other portraits; the explanation box is the next stop to the right.
+        await FocusUntil(() => GetViewport().GuiGetFocusOwner() is TextEdit, "focus did not reach the explanation", Godot.Key.Right);
+        await Type(Explanations.TryGetValue(killer, out var why) ? why : throw new DemoFailure($"no explanation for {killer}"));
         await Seconds(0.8);
         await Press(Godot.Key.Enter, ctrl: true);
         await WaitFor(() => FocusName() is "ui_accuse_back" or "ui_accuse_confirm", 5, "Accuse did not go on to the confirm step");
@@ -363,6 +431,50 @@ public partial class DemoReelDriver : Node
         await Seconds(0.8);
         await Press(Godot.Key.Down);
         await Seconds(4.0);
+    }
+
+    /// <summary>
+    /// Walks up to an object lying in the house, picks it up with E, turns it a little with an arrow key, holds Reveal
+    /// (Q) until its detail is found, reads the line and puts it down.
+    /// </summary>
+    private async Task Examine(Rid map, InvestigationScene scene, InspectableProp prop)
+    {
+        var id = prop.Definition.Evidence;
+        GD.Print($"[demo] MARK walk_to_{id}");
+        await _walker.Approach(map, prop, id, aimAt: InputWalker.ReachCentre(prop));
+        await Seconds(0.8);
+        await Press(Godot.Key.E);
+        var view = scene.Inspection;
+        await WaitFor(() => view.Started && scene.CloseUp.Arrived, 5, $"E did not pick up {id}");
+        GD.Print($"[demo] MARK examine_{id}");
+        await Seconds(1.6);
+        await Hold(Godot.Key.Right, 0.7);
+        await Seconds(0.6);
+        Send(new InputEventKey { Keycode = Godot.Key.Q, PhysicalKeycode = Godot.Key.Q, Pressed = true });
+        try
+        {
+            await WaitFor(() => view.Tracker is { Found: true }, 12, $"holding Reveal did not find the detail of {id}");
+        }
+        finally
+        {
+            Send(new InputEventKey { Keycode = Godot.Key.Q, PhysicalKeycode = Godot.Key.Q, Pressed = false });
+        }
+
+        GD.Print($"[demo] MARK found_{id}");
+        await WaitFor(() => view.Pinned, 5, $"{id} was not pinned");
+        await Seconds(5.5);
+        await Press(Godot.Key.Escape);
+        await WaitFor(() => !scene.PanelOpen, 5, $"Esc did not put {id} down");
+        await Seconds(0.6);
+    }
+
+    /// <summary>Holds one key down for <paramref name="seconds"/>, then lets it go.</summary>
+    private async Task Hold(Key key, double seconds)
+    {
+        Send(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = true });
+        await Seconds(seconds);
+        Send(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = false });
+        await ProcessFrame();
     }
 
     /// <summary>A suspect answering, filmed close beside the panel so the face can be seen.</summary>

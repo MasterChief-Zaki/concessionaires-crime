@@ -1,0 +1,3432 @@
+[gd_scene load_steps=108 format=3]
+
+[ext_resource type="PackedScene" path="res://art/exterior/villa_grounds.glb" id="1_grounds"]
+[ext_resource type="Script" path="res://levels/villa/exterior/ExteriorLamp.cs" id="2_lamp"]
+
+[sub_resource type="BoxShape3D" id="Shape_1"]
+size = Vector3(17.9, 0.83, 4.21)
+
+[sub_resource type="BoxShape3D" id="Shape_2"]
+size = Vector3(17.9, 0.25, 8.6405)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(2.15, 0.83, 5.56)
+
+[sub_resource type="BoxShape3D" id="Shape_4"]
+size = Vector3(2.15, 0.83, 2.66)
+
+[sub_resource type="BoxShape3D" id="Shape_5"]
+size = Vector3(3.6, 0.25, 0.75107)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(18.2, 0.83, 18.57)
+
+[sub_resource type="BoxShape3D" id="Shape_7"]
+size = Vector3(9.3, 0.83, 23.78)
+
+[sub_resource type="BoxShape3D" id="Shape_8"]
+size = Vector3(10.45, 0.83, 15.7)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(11.6, 0.83, 15.7)
+
+[sub_resource type="BoxShape3D" id="Shape_10"]
+size = Vector3(8.6, 0.83, 14.9)
+
+[sub_resource type="BoxShape3D" id="Shape_11"]
+size = Vector3(4.6, 0.83, 4.85)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(12.1, 0.83, 6.9)
+
+[sub_resource type="BoxShape3D" id="Shape_13"]
+size = Vector3(10.8, 1.5, 2.1)
+
+[sub_resource type="BoxShape3D" id="Shape_14"]
+size = Vector3(11.9, 1.5, 1.5)
+
+[sub_resource type="BoxShape3D" id="Shape_15"]
+size = Vector3(36.7, 1.5, 5.4)
+
+[sub_resource type="BoxShape3D" id="Shape_16"]
+size = Vector3(7.2688, 0.4, 5.9818)
+
+[sub_resource type="BoxShape3D" id="Shape_17"]
+size = Vector3(7.2687, 0.4, 5.9818)
+
+[sub_resource type="BoxShape3D" id="Shape_18"]
+size = Vector3(3.2, 0.25, 2.4881)
+
+[sub_resource type="BoxShape3D" id="Shape_19"]
+size = Vector3(1.4714, 0.25, 2.4)
+
+[sub_resource type="BoxShape3D" id="Shape_20"]
+size = Vector3(1.4714, 0.25, 1.8)
+
+[sub_resource type="BoxShape3D" id="Shape_21"]
+size = Vector3(2, 0.25, 1.5519)
+
+[sub_resource type="BoxShape3D" id="Shape_22"]
+size = Vector3(1.15, 1.6, 0.26)
+
+[sub_resource type="BoxShape3D" id="Shape_23"]
+size = Vector3(0.26, 1.1, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_24"]
+size = Vector3(24.45, 3.15, 0.35)
+
+[sub_resource type="BoxShape3D" id="Shape_25"]
+size = Vector3(16.7, 3.15, 0.35)
+
+[sub_resource type="BoxShape3D" id="Shape_26"]
+size = Vector3(0.9, 4, 0.9)
+
+[sub_resource type="BoxShape3D" id="Shape_27"]
+size = Vector3(11.75, 3.45, 0.35)
+
+[sub_resource type="BoxShape3D" id="Shape_28"]
+size = Vector3(0.3, 5, 66.35)
+
+[sub_resource type="BoxShape3D" id="Shape_29"]
+size = Vector3(0.4, 3.45, 15.35)
+
+[sub_resource type="BoxShape3D" id="Shape_30"]
+size = Vector3(1.7, 3.7, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_31"]
+size = Vector3(1.5, 3.7, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_32"]
+size = Vector3(1.4, 0.45, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_33"]
+size = Vector3(58.15, 2.4, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_34"]
+size = Vector3(0.4, 2.65, 2.35)
+
+[sub_resource type="BoxShape3D" id="Shape_35"]
+size = Vector3(0.4, 2.65, 2.45)
+
+[sub_resource type="BoxShape3D" id="Shape_36"]
+size = Vector3(16.5, 2.65, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_37"]
+size = Vector3(17.6, 2.65, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_38"]
+size = Vector3(0.4, 2.65, 0.85)
+
+[sub_resource type="BoxShape3D" id="Shape_39"]
+size = Vector3(0.4, 2.65, 4)
+
+[sub_resource type="BoxShape3D" id="Shape_40"]
+size = Vector3(0.95, 1.9, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_41"]
+size = Vector3(6.4, 1.9, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_42"]
+size = Vector3(12.1, 1.9, 0.4)
+
+[sub_resource type="CylinderShape3D" id="Shape_43"]
+height = 1.2048
+radius = 1.66
+
+[sub_resource type="BoxShape3D" id="Shape_44"]
+size = Vector3(0.9, 3.3, 8.6)
+
+[sub_resource type="BoxShape3D" id="Shape_45"]
+size = Vector3(0.9, 3.3, 1.5)
+
+[sub_resource type="BoxShape3D" id="Shape_46"]
+size = Vector3(1.35, 3.3, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_47"]
+size = Vector3(0.9, 3.3, 12.3)
+
+[sub_resource type="BoxShape3D" id="Shape_48"]
+size = Vector3(17.95, 2.9, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_49"]
+size = Vector3(10.25, 2.9, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_50"]
+size = Vector3(0.5, 1.8, 9.1)
+
+[sub_resource type="BoxShape3D" id="Shape_51"]
+size = Vector3(0.5, 1.2, 10.2)
+
+[sub_resource type="BoxShape3D" id="Shape_52"]
+size = Vector3(21.85, 1.5, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_53"]
+size = Vector3(8.35, 1.5, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_54"]
+size = Vector3(1.3, 1.8, 11.78)
+
+[sub_resource type="BoxShape3D" id="Shape_55"]
+size = Vector3(1.3, 1.8, 2.3)
+
+[sub_resource type="BoxShape3D" id="Shape_56"]
+size = Vector3(10.9, 1.8, 1.45)
+
+[sub_resource type="CylinderShape3D" id="Shape_57"]
+height = 0.7
+radius = 1.72
+
+[sub_resource type="BoxShape3D" id="Shape_58"]
+size = Vector3(1.2758, 1.2, 0.1)
+
+[sub_resource type="BoxShape3D" id="Shape_59"]
+size = Vector3(0.26, 4.2, 0.26)
+
+[sub_resource type="CylinderShape3D" id="Shape_60"]
+height = 1
+radius = 0.95
+
+[sub_resource type="BoxShape3D" id="Shape_61"]
+size = Vector3(0.8, 0.6, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_62"]
+size = Vector3(1.2, 1.8, 2.65)
+
+[sub_resource type="BoxShape3D" id="Shape_63"]
+size = Vector3(1.45, 1.7, 2.2)
+
+[sub_resource type="BoxShape3D" id="Shape_64"]
+size = Vector3(1.3, 1.8, 1.7)
+
+[sub_resource type="BoxShape3D" id="Shape_65"]
+size = Vector3(0.7, 1.3, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_66"]
+size = Vector3(0.55, 1.2, 0.8)
+
+[sub_resource type="CylinderShape3D" id="Shape_67"]
+height = 1.85
+radius = 0.36
+
+[sub_resource type="CylinderShape3D" id="Shape_68"]
+height = 3.1
+radius = 0.07
+
+[sub_resource type="CylinderShape3D" id="Shape_69"]
+height = 3.25
+radius = 0.12
+
+[sub_resource type="CylinderShape3D" id="Shape_70"]
+height = 3.45
+radius = 0.12
+
+[sub_resource type="CylinderShape3D" id="Shape_71"]
+height = 2.5
+radius = 0.33
+
+[sub_resource type="CylinderShape3D" id="Shape_72"]
+height = 2.5
+radius = 0.3
+
+[sub_resource type="CylinderShape3D" id="Shape_73"]
+height = 2.5
+radius = 0.36
+
+[sub_resource type="CylinderShape3D" id="Shape_74"]
+height = 2.5
+radius = 0.38
+
+[sub_resource type="CylinderShape3D" id="Shape_75"]
+height = 2.5
+radius = 0.42
+
+[sub_resource type="CylinderShape3D" id="Shape_76"]
+height = 2.5
+radius = 0.22
+
+[sub_resource type="CylinderShape3D" id="Shape_77"]
+height = 2.5
+radius = 0.6
+
+[sub_resource type="CylinderShape3D" id="Shape_78"]
+height = 2.5
+radius = 0.75
+
+[sub_resource type="CylinderShape3D" id="Shape_79"]
+height = 2.5
+radius = 0.66
+
+[sub_resource type="CylinderShape3D" id="Shape_80"]
+height = 2.5
+radius = 0.55
+
+[sub_resource type="CylinderShape3D" id="Shape_81"]
+height = 2.5
+radius = 0.605
+
+[sub_resource type="CylinderShape3D" id="Shape_82"]
+height = 2.5
+radius = 0.495
+
+[sub_resource type="CylinderShape3D" id="Shape_83"]
+height = 2.5
+radius = 0.5775
+
+[sub_resource type="CylinderShape3D" id="Shape_84"]
+height = 2.5
+radius = 0.4675
+
+[sub_resource type="CylinderShape3D" id="Shape_85"]
+height = 2.5
+radius = 0.5225
+
+[sub_resource type="BoxShape3D" id="Shape_86"]
+size = Vector3(120, 0.7, 2.85)
+
+[sub_resource type="BoxShape3D" id="Shape_87"]
+size = Vector3(120, 0.55, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_88"]
+size = Vector3(120, 0.25, 0.47434)
+
+[sub_resource type="BoxShape3D" id="Shape_89"]
+size = Vector3(56, 0.25, 0.47434)
+
+[sub_resource type="BoxShape3D" id="Shape_90"]
+size = Vector3(51, 0.25, 0.47434)
+
+[sub_resource type="BoxShape3D" id="Shape_91"]
+size = Vector3(56, 0.7, 2.7)
+
+[sub_resource type="BoxShape3D" id="Shape_92"]
+size = Vector3(51, 0.7, 2.7)
+
+[sub_resource type="BoxShape3D" id="Shape_93"]
+size = Vector3(13, 0.55, 73.7)
+
+[sub_resource type="BoxShape3D" id="Shape_94"]
+size = Vector3(56, 4.6, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_95"]
+size = Vector3(51, 4.6, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_96"]
+size = Vector3(1, 4.6, 72)
+
+[sub_resource type="BoxShape3D" id="Shape_97"]
+size = Vector3(0.7, 4.6, 14.7)
+
+[sub_resource type="BoxShape3D" id="Shape_98"]
+size = Vector3(13.9, 4.6, 0.7)
+
+[sub_resource type="CylinderShape3D" id="Shape_99"]
+height = 3.3
+radius = 0.16
+
+[sub_resource type="BoxShape3D" id="Shape_100"]
+size = Vector3(32.85, 4.6, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_101"]
+size = Vector3(29, 4.6, 0.3)
+
+[sub_resource type="CylinderShape3D" id="Shape_102"]
+height = 3.2
+radius = 0.55
+
+[sub_resource type="CylinderShape3D" id="Shape_103"]
+height = 3.2
+radius = 0.5
+
+[sub_resource type="BoxShape3D" id="Shape_104"]
+size = Vector3(1.74, 2.6, 0.08)
+
+[sub_resource type="BoxShape3D" id="Shape_105"]
+size = Vector3(3.6, 3, 0.2)
+
+[node name="VillaGrounds" instance=ExtResource("1_grounds")]
+
+[node name="Court" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Terrace" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="BasinWater" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Ground_West" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Ground_East" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Ground_NorthEast" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Ground_Lower" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="WestWalk" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="PathEdges" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 60
+visibility_range_end_margin = 9
+visibility_range_fade_mode = 1
+
+[node name="Yard" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="YardDrain" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 55
+visibility_range_end_margin = 8.25
+visibility_range_fade_mode = 1
+
+[node name="TroughWater" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 45
+visibility_range_end_margin = 6.75
+visibility_range_fade_mode = 1
+
+[node name="ButtWater" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 45
+visibility_range_end_margin = 6.75
+visibility_range_fade_mode = 1
+
+[node name="RoadBarrierGlass" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Hedges" parent="."]
+layers = 131072
+
+[node name="Hedges_Near_01" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Hedges_Near_02" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Hedges_Near_03" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Hedges_Near_04" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Hedges_Near_05" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Hedges_Near_06" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Hedges_Near_07" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Hedges_Near_08" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Hedges_Near_09" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Hedges_Near_10" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Hedges_Near_11" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="BoxEdging_01" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="BoxEdging_02" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="BoxEdging_03" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="BoxEdging_04" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="BoxEdging_05" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="BoxEdging_06" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="BoxEdging_07" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="BoxEdging_Near_01" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="BoxEdging_Near_02" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="BoxEdging_Near_03" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="BoxEdging_Near_04" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="BoxEdging_Near_05" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="BoxEdging_Near_06" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="BoxEdging_Near_07" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="BoxEdging_Near_08" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="BoxEdging_Near_09" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="BoxEdging_Near_10" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="BoxEdging_Near_11" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="BoxEdging_Near_12" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="BoxEdging_Near_13" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="BoxEdging_Near_14" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="BoxEdging_Near_15" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="BoxEdging_Near_16" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Palm_side_garden_1" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Palm_side_garden_2" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Palm_terrace_w" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Palm_garden_mid" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Palm_terrace_e" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Palm_lower_w" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Palm_lower_e" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Palm_front_garden" parent="."]
+layers = 131072
+
+[node name="Palm_front_garden_e" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Poinciana_side" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Poinciana_garden" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Mango_garden_e" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="BitterOrange" parent="."]
+layers = 131072
+
+[node name="Ficus_side_garden" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Ficus_garden_w" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Ficus_street_1" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Ficus_street_2" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Borders" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Creepers" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Grass_West_Near_01" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_West_Near_02" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_West_Near_03" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_West_Near_04" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_West_Near_05" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_West_Near_06" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_West_Near_07" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_West_Near_08" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_West_Near_09" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_West_Near_10" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_West_Near_11" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_West_Near_12" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_West_Near_13" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_West_Near_14" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_West_Near_15" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_West_Near_16" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_West_Near_17" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_NorthEast_Near_01" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_NorthEast_Near_02" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_NorthEast_Near_03" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_NorthEast_Near_04" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_NorthEast_Near_05" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_NorthEast_Near_06" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_01" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_02" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_03" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_04" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_05" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_06" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_07" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_08" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_09" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_10" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_11" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_12" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_13" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_14" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_15" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_16" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_17" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_18" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_19" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_20" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_21" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_22" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_23" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_24" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_25" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_26" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_27" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_28" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_29" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_30" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_31" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_32" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_33" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_34" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_35" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Lower_Near_36" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Yard_Near_01" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Yard_Near_02" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Yard_Near_03" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Yard_Near_04" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Yard_Near_05" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Yard_Near_06" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Yard_Near_07" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Yard_Near_08" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Yard_Near_09" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Grass_Yard_Near_10" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Court_Near_01" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Court_Near_02" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Court_Near_03" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Court_Near_04" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Court_Near_05" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Court_Near_06" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Court_Near_07" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Court_Near_08" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Court_Near_09" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Court_Near_10" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Court_Near_11" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Court_Near_12" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_West_Near_01" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_West_Near_02" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_West_Near_03" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_West_Near_04" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_West_Near_05" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_West_Near_06" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_West_Near_07" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_West_Near_08" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_West_Near_09" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_West_Near_10" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_West_Near_11" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_West_Near_12" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_West_Near_13" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_West_Near_14" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Terrace_Near_01" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Terrace_Near_02" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Terrace_Near_03" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Terrace_Near_04" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Terrace_Near_05" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Terrace_Near_06" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Terrace_Near_07" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Terrace_Near_08" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Terrace_Near_09" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Terrace_Near_10" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Lower_Near_01" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Lower_Near_02" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Lower_Near_03" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Lower_Near_04" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Lower_Near_05" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Lower_Near_06" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Lower_Near_07" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Lower_Near_08" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Lower_Near_09" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Lower_Near_10" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Lower_Near_11" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Lower_Near_12" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Lower_Near_13" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Lower_Near_14" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Lower_Near_15" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Lower_Near_16" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Lower_Near_17" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Yard_Near_01" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Yard_Near_02" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Yard_Near_03" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Yard_Near_04" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Yard_Near_05" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Yard_Near_06" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Yard_Near_07" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Yard_Near_08" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Yard_Near_09" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Yard_Near_10" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Yard_Near_11" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Litter_Yard_Near_12" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 21
+visibility_range_end_margin = 3.15
+visibility_range_fade_mode = 1
+
+[node name="Basin" parent="."]
+layers = 131072
+
+[node name="YardGrate" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 40
+visibility_range_end_margin = 6
+visibility_range_fade_mode = 1
+
+[node name="TerraceSteps_N" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="TerraceSteps_W" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="TerraceSteps_E" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="LowerSteps_W" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Gate_L" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Gate_R" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="GatePiers" parent="."]
+layers = 131072
+
+[node name="GateLantern_W" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="GateLantern_E" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Railing_W01" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W02" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W03" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W04" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W05" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W06" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W07" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W08" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W09" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W10" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W01_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W02_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W03_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W04_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W05_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W06_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W07_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W08_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W09_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W10_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E01" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E02" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E03" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E04" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E05" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E06" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E07" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E01_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E02_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E03_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E04_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E05_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E06_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E07_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="StreetWall" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="BoundaryWalls" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="ServiceGate" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="YardWall" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="LaneArch" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="LaneLantern" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Balustrade_Rail" parent="."]
+layers = 131072
+
+[node name="Balusters_01" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_01_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_02" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_02_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_03" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_03_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_04" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_04_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_05" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_05_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_06" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_06_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_07" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_07_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_08" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_08_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_09" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_09_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_10" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_10_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_11" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_11_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_12" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_12_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RetainingWall" parent="."]
+layers = 262144
+cast_shadow = 0
+
+[node name="Pergola" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="GardenTable" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 60
+visibility_range_end_margin = 9
+visibility_range_fade_mode = 1
+
+[node name="GardenChair_1" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 45
+visibility_range_end_margin = 6.75
+visibility_range_fade_mode = 1
+
+[node name="GardenChair_2" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 45
+visibility_range_end_margin = 6.75
+visibility_range_fade_mode = 1
+
+[node name="GardenChair_3" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 45
+visibility_range_end_margin = 6.75
+visibility_range_fade_mode = 1
+
+[node name="GardenChair_4" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 45
+visibility_range_end_margin = 6.75
+visibility_range_fade_mode = 1
+
+[node name="RiverGate" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="RiverRailing_W01" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W02" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W03" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W04" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W05" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W06" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W07" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W08" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W09" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W10" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E01" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E02" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E03" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E04" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E05" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E06" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E07" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E08" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E09" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E10" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E11" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E12" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W01_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W02_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W03_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W04_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W05_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W06_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W07_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W08_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W09_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W10_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E01_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E02_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E03_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E04_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E05_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E06_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E07_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E08_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E09_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E10_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E11_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E12_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Kiosk" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="KioskLattice" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 80
+visibility_range_end_margin = 12
+visibility_range_fade_mode = 1
+
+[node name="KioskLantern" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 60
+visibility_range_end_margin = 9
+visibility_range_fade_mode = 1
+
+[node name="Handcart" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 70
+visibility_range_end_margin = 10.5
+visibility_range_fade_mode = 1
+
+[node name="YardCrates" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 60
+visibility_range_end_margin = 9
+visibility_range_fade_mode = 1
+
+[node name="CoalBin" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="YardTap" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 45
+visibility_range_end_margin = 6.75
+visibility_range_fade_mode = 1
+
+[node name="WaterButt" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="WashingPosts" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 70
+visibility_range_end_margin = 10.5
+visibility_range_fade_mode = 1
+
+[node name="RoadBarriers" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="ClayPots" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 60
+visibility_range_end_margin = 9
+visibility_range_fade_mode = 1
+
+[node name="WalkLantern" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="StepsLantern" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Body" type="StaticBody3D" parent="Gate_L"]
+
+[node name="Shape" type="CollisionShape3D" parent="Gate_L/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.88, 0.5, 0)
+shape = SubResource("Shape_104")
+
+[node name="Body" type="StaticBody3D" parent="Gate_R"]
+
+[node name="Shape" type="CollisionShape3D" parent="Gate_R/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.88, 0.5, 0)
+shape = SubResource("Shape_104")
+
+[node name="GateBlocker" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 18.45)
+
+[node name="Shape" type="CollisionShape3D" parent="GateBlocker"]
+shape = SubResource("Shape_105")
+disabled = true
+
+[node name="GroundsLamps" type="Node3D" parent="."]
+
+[node name="GateLanternW" type="Node3D" parent="GroundsLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 2.95, 18.45)
+script = ExtResource("2_lamp")
+Kind = 3
+Height = 0.0
+LightColor = Color(1, 0.64, 0.33, 1)
+Energy = 2.2
+Reach = 14
+Falloff = 0.9
+Glow = 1
+Halo = 0.9
+
+[node name="GateLanternE" type="Node3D" parent="GroundsLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 2.95, 18.45)
+script = ExtResource("2_lamp")
+Kind = 3
+Height = 0.0
+LightColor = Color(1, 0.64, 0.33, 1)
+Energy = 2.2
+Reach = 14
+Falloff = 0.9
+Glow = 1
+Halo = 0.9
+
+[node name="WalkLantern" type="Node3D" parent="GroundsLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 1.35, 10.6)
+script = ExtResource("2_lamp")
+Kind = 3
+Height = 0.0
+LightColor = Color(1, 0.64, 0.33, 1)
+Energy = 1.5
+Reach = 9
+Falloff = 1.3
+Glow = 0.6
+Halo = 0.6
+
+[node name="StepsLantern" type="Node3D" parent="GroundsLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.3, 1.55, -21.75)
+script = ExtResource("2_lamp")
+Kind = 3
+Height = 0.0
+LightColor = Color(1, 0.64, 0.33, 1)
+Energy = 1.7
+Reach = 11
+Falloff = 1
+Glow = 0.6
+Halo = 0.6
+
+[node name="LaneLantern" type="Node3D" parent="GroundsLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.8, 2.45, -17.4)
+script = ExtResource("2_lamp")
+Kind = 3
+Height = 0.0
+LightColor = Color(1, 0.68, 0.39, 1)
+Energy = 1.6
+Reach = 11
+Falloff = 1
+Glow = 0.6
+Halo = 0.6
+
+[node name="KioskLantern" type="Node3D" parent="GroundsLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0.3, -38.5)
+script = ExtResource("2_lamp")
+Kind = 3
+Height = 0.0
+LightColor = Color(1, 0.62, 0.3, 1)
+Energy = 0.8
+Reach = 7
+Falloff = 1.1
+Glow = 0.6
+Halo = 0.6
+
+[node name="Barrier_1" type="Node3D" parent="GroundsLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0.02, 23.508)
+script = ExtResource("2_lamp")
+Kind = 3
+Height = 0.0
+LightColor = Color(1, 0.16, 0.06, 1)
+Energy = 1.3
+Reach = 6.0
+Falloff = 1.0
+Glow = 0.0
+Halo = 0.35
+
+[node name="Barrier_2" type="Node3D" parent="GroundsLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0.02, 27.604)
+script = ExtResource("2_lamp")
+Kind = 3
+Height = 0.0
+LightColor = Color(1, 0.16, 0.06, 1)
+Energy = 0
+Reach = 6.0
+Falloff = 1.0
+Glow = 0.0
+Halo = 0.35
+
+[node name="Barrier_3" type="Node3D" parent="GroundsLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 0.02, 23.508)
+script = ExtResource("2_lamp")
+Kind = 3
+Height = 0.0
+LightColor = Color(1, 0.16, 0.06, 1)
+Energy = 1.3
+Reach = 6.0
+Falloff = 1.0
+Glow = 0.0
+Halo = 0.35
+
+[node name="Barrier_4" type="Node3D" parent="GroundsLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 0.02, 27.604)
+script = ExtResource("2_lamp")
+Kind = 3
+Height = 0.0
+LightColor = Color(1, 0.16, 0.06, 1)
+Energy = 0
+Reach = 6.0
+Falloff = 1.0
+Glow = 0.0
+Halo = 0.35
+
+[node name="Barrier_5" type="Node3D" parent="GroundsLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.764, 0.02, 71)
+script = ExtResource("2_lamp")
+Kind = 3
+Height = 0.0
+LightColor = Color(1, 0.16, 0.06, 1)
+Energy = 1.3
+Reach = 6.0
+Falloff = 1.0
+Glow = 0.0
+Halo = 0.35
+
+[node name="Barrier_6" type="Node3D" parent="GroundsLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.732, 0.02, 71)
+script = ExtResource("2_lamp")
+Kind = 3
+Height = 0.0
+LightColor = Color(1, 0.16, 0.06, 1)
+Energy = 0
+Reach = 6.0
+Falloff = 1.0
+Glow = 0.0
+Halo = 0.35
+
+[node name="PlayerStart_gate" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8475, 17)
+
+[node name="GroundsCollision" type="StaticBody3D" parent="."]
+
+[node name="Ground_1" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.185, 7.455)
+shape = SubResource("Shape_1")
+
+[node name="Ground_2" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99995, -0.010416, 0, 0.010416, 0.99995, 0, -0.93999, 13.879)
+shape = SubResource("Shape_2")
+
+[node name="Ground_3" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.875, -1.185, 2.58)
+shape = SubResource("Shape_3")
+
+[node name="Ground_4" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.875, -1.185, 4.03)
+shape = SubResource("Shape_4")
+
+[node name="Ground_5" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99858, -0.053258, 0, 0.053258, 0.99858, 0, -1.0048, 18.568)
+shape = SubResource("Shape_5")
+
+[node name="Ground_6" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.05, -1.185, 9.165)
+shape = SubResource("Shape_6")
+
+[node name="Ground_7" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, -1.185, -12.01)
+shape = SubResource("Shape_7")
+
+[node name="Ground_8" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.175, -1.185, 10.6)
+shape = SubResource("Shape_8")
+
+[node name="Ground_9" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.2, -1.185, 10.6)
+shape = SubResource("Shape_9")
+
+[node name="Ground_10" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.7, -1.185, -4.7)
+shape = SubResource("Shape_10")
+
+[node name="Ground_11" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.7, -1.185, -14.575)
+shape = SubResource("Shape_11")
+
+[node name="Ground_12" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.95, -1.185, -20.45)
+shape = SubResource("Shape_12")
+
+[node name="Ground_13" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, -0.85, -17.45)
+shape = SubResource("Shape_13")
+
+[node name="Ground_14" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.95, -0.85, -17.75)
+shape = SubResource("Shape_14")
+
+[node name="Ground_15" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, -0.85, -21.2)
+shape = SubResource("Shape_15")
+
+[node name="Ground_16" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, -23.516, -1.7473, -26.878)
+shape = SubResource("Shape_16")
+
+[node name="Ground_17" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, -23.516, -2.0323, -32.853)
+shape = SubResource("Shape_16")
+
+[node name="Ground_18" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, -23.516, -2.3173, -38.828)
+shape = SubResource("Shape_16")
+
+[node name="Ground_19" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, -23.516, -2.6023, -44.803)
+shape = SubResource("Shape_16")
+
+[node name="Ground_20" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, -16.247, -1.7473, -26.878)
+shape = SubResource("Shape_17")
+
+[node name="Ground_21" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, -16.247, -2.0323, -32.853)
+shape = SubResource("Shape_17")
+
+[node name="Ground_22" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, -16.247, -2.3173, -38.828)
+shape = SubResource("Shape_17")
+
+[node name="Ground_23" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, -16.247, -2.6023, -44.803)
+shape = SubResource("Shape_17")
+
+[node name="Ground_24" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, -8.9781, -1.7473, -26.878)
+shape = SubResource("Shape_17")
+
+[node name="Ground_25" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, -8.9781, -2.0323, -32.853)
+shape = SubResource("Shape_17")
+
+[node name="Ground_26" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, -8.9781, -2.3173, -38.828)
+shape = SubResource("Shape_17")
+
+[node name="Ground_27" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, -8.9781, -2.6023, -44.803)
+shape = SubResource("Shape_17")
+
+[node name="Ground_28" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, -1.7094, -1.7473, -26.878)
+shape = SubResource("Shape_16")
+
+[node name="Ground_29" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, -1.7094, -2.0323, -32.853)
+shape = SubResource("Shape_16")
+
+[node name="Ground_30" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, -1.7094, -2.3173, -38.828)
+shape = SubResource("Shape_16")
+
+[node name="Ground_31" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, -1.7094, -2.6023, -44.803)
+shape = SubResource("Shape_16")
+
+[node name="Ground_32" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, 5.5594, -1.7473, -26.878)
+shape = SubResource("Shape_16")
+
+[node name="Ground_33" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, 5.5594, -2.0323, -32.853)
+shape = SubResource("Shape_16")
+
+[node name="Ground_34" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, 5.5594, -2.3173, -38.828)
+shape = SubResource("Shape_16")
+
+[node name="Ground_35" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, 5.5594, -2.6023, -44.803)
+shape = SubResource("Shape_16")
+
+[node name="Ground_36" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, 12.828, -1.7473, -26.878)
+shape = SubResource("Shape_17")
+
+[node name="Ground_37" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, 12.828, -2.0323, -32.853)
+shape = SubResource("Shape_17")
+
+[node name="Ground_38" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, 12.828, -2.3173, -38.828)
+shape = SubResource("Shape_17")
+
+[node name="Ground_39" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, 12.828, -2.6023, -44.803)
+shape = SubResource("Shape_17")
+
+[node name="Ground_40" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, 20.097, -1.7473, -26.878)
+shape = SubResource("Shape_16")
+
+[node name="Ground_41" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, 20.097, -2.0323, -32.853)
+shape = SubResource("Shape_16")
+
+[node name="Ground_42" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, 20.097, -2.3173, -38.828)
+shape = SubResource("Shape_16")
+
+[node name="Ground_43" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, 20.097, -2.6023, -44.803)
+shape = SubResource("Shape_16")
+
+[node name="Ground_44" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, 27.366, -1.7473, -26.878)
+shape = SubResource("Shape_17")
+
+[node name="Ground_45" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, 27.366, -2.0323, -32.853)
+shape = SubResource("Shape_17")
+
+[node name="Ground_46" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, 27.366, -2.3173, -38.828)
+shape = SubResource("Shape_17")
+
+[node name="Ground_47" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.99886, 0.047646, 0, -0.047646, 0.99886, 27.366, -2.6023, -44.803)
+shape = SubResource("Shape_17")
+
+[node name="Steps_1" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.82392, 0.5667, 0, -0.5667, 0.82392, 0, -0.90799, -24.834)
+shape = SubResource("Shape_18")
+
+[node name="Steps_2" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(0.89031, -0.45535, 0, 0.45535, 0.89031, 0, 0, 0, 1, -18.378, -0.54629, -20)
+shape = SubResource("Shape_19")
+
+[node name="Steps_3" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(0.89031, 0.45535, 0, -0.45535, 0.89031, 0, 0, 0, 1, 19.478, -0.54629, -21.9)
+shape = SubResource("Shape_20")
+
+[node name="Steps_4" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.88921, 0.45749, 0, -0.45749, 0.88921, -25.2, -1.2362, -24.513)
+shape = SubResource("Shape_21")
+
+[node name="Steps_5" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.375, -0.8, -18.67)
+shape = SubResource("Shape_22")
+
+[node name="Steps_6" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.375, -0.8, -21.33)
+shape = SubResource("Shape_22")
+
+[node name="Steps_7" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.475, -0.8, -20.87)
+shape = SubResource("Shape_22")
+
+[node name="Steps_8" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.475, -0.8, -22.93)
+shape = SubResource("Shape_22")
+
+[node name="Steps_9" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.33, -1.05, -24.5)
+shape = SubResource("Shape_23")
+
+[node name="Steps_10" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.07, -1.05, -24.5)
+shape = SubResource("Shape_23")
+
+[node name="Walls_1" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.925, -0.025, 18.45)
+shape = SubResource("Shape_24")
+
+[node name="Walls_2" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.05, -0.025, 18.45)
+shape = SubResource("Shape_25")
+
+[node name="Walls_3" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.4, 18.45)
+shape = SubResource("Shape_26")
+
+[node name="Walls_4" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 0.4, 18.45)
+shape = SubResource("Shape_26")
+
+[node name="Walls_5" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.275, 0.125, 18.45)
+shape = SubResource("Shape_27")
+
+[node name="Walls_6" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.15, -0.5, -14.725)
+shape = SubResource("Shape_28")
+
+[node name="Walls_7" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, -0.5, -14.725)
+shape = SubResource("Shape_28")
+
+[node name="Walls_8" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.4, 0.125, 10.575)
+shape = SubResource("Shape_29")
+
+[node name="Walls_9" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.25, 0.25, -17)
+shape = SubResource("Shape_30")
+
+[node name="Walls_10" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.25, 0.25, -17)
+shape = SubResource("Shape_31")
+
+[node name="Walls_11" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.8, 1.875, -17)
+shape = SubResource("Shape_32")
+
+[node name="Walls_12" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.925, -1.8, -47.8)
+shape = SubResource("Shape_33")
+
+[node name="Balustrade_1" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.8, -0.275, -17.625)
+shape = SubResource("Shape_34")
+
+[node name="Balustrade_2" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.8, -0.275, -22.425)
+shape = SubResource("Shape_35")
+
+[node name="Balustrade_3" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, -0.275, -23.45)
+shape = SubResource("Shape_36")
+
+[node name="Balustrade_4" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3, -0.275, -23.45)
+shape = SubResource("Shape_37")
+
+[node name="Balustrade_5" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.9, -0.275, -23.225)
+shape = SubResource("Shape_38")
+
+[node name="Balustrade_6" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.9, -0.275, -19)
+shape = SubResource("Shape_39")
+
+[node name="Balustrade_7" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.675, -0.65, -23.7)
+shape = SubResource("Shape_40")
+
+[node name="Balustrade_8" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, -0.65, -23.7)
+shape = SubResource("Shape_41")
+
+[node name="Balustrade_9" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.95, -0.65, -23.7)
+shape = SubResource("Shape_42")
+
+[node name="Basin_1" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9976, 13.9)
+shape = SubResource("Shape_43")
+
+[node name="Hedges_1" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0.05, 13.6)
+shape = SubResource("Shape_44")
+
+[node name="Hedges_2" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0.05, 6.35)
+shape = SubResource("Shape_45")
+
+[node name="Hedges_3" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.375, 0.05, 6)
+shape = SubResource("Shape_46")
+
+[node name="Hedges_4" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.05, 11.75)
+shape = SubResource("Shape_47")
+
+[node name="Hedges_5" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.375, 0.05, 6)
+shape = SubResource("Shape_46")
+
+[node name="Hedges_6" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.925, -0.15, 17.5)
+shape = SubResource("Shape_48")
+
+[node name="Hedges_7" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.075, -0.15, 17.5)
+shape = SubResource("Shape_49")
+
+[node name="Hedges_8" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, -1.9, -30.45)
+shape = SubResource("Shape_50")
+
+[node name="Hedges_9" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, -2.2, -42.1)
+shape = SubResource("Shape_51")
+
+[node name="Hedges_10" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, -1.9, -30.45)
+shape = SubResource("Shape_50")
+
+[node name="Hedges_11" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, -2.2, -42.1)
+shape = SubResource("Shape_51")
+
+[node name="Hedges_12" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.975, -2.05, -34.86)
+shape = SubResource("Shape_52")
+
+[node name="Hedges_13" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.225, -2.05, -34.86)
+shape = SubResource("Shape_53")
+
+[node name="Hedges_14" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.975, -2.05, -37.14)
+shape = SubResource("Shape_52")
+
+[node name="Hedges_15" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.225, -2.05, -37.14)
+shape = SubResource("Shape_53")
+
+[node name="Beds_1" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.55, -0.7, -6.01)
+shape = SubResource("Shape_54")
+
+[node name="Beds_2" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.55, -0.7, -15.25)
+shape = SubResource("Shape_55")
+
+[node name="Beds_3" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.45, -0.7, 0.625)
+shape = SubResource("Shape_56")
+
+[node name="Kiosk_1" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, -2.35, -38.5)
+shape = SubResource("Shape_57")
+
+[node name="Kiosk_2" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, 14.04, -1.6, -38.5)
+shape = SubResource("Shape_58")
+
+[node name="Kiosk_3" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(-0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, -0.70711, 13.589, -1.6, -39.589)
+shape = SubResource("Shape_58")
+
+[node name="Kiosk_4" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 12.5, -1.6, -40.04)
+shape = SubResource("Shape_58")
+
+[node name="Kiosk_5" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(-0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, -0.70711, 11.411, -1.6, -39.589)
+shape = SubResource("Shape_58")
+
+[node name="Kiosk_6" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(-1.837e-16, 0, -1, 0, 1, 0, 1, 0, -1.837e-16, 10.96, -1.6, -38.5)
+shape = SubResource("Shape_58")
+
+[node name="Kiosk_7" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, 0.70711, 11.411, -1.6, -37.411)
+shape = SubResource("Shape_58")
+
+[node name="Kiosk_8" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 13.589, -1.6, -37.411)
+shape = SubResource("Shape_58")
+
+[node name="Pergola_1" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.5, -19.75)
+shape = SubResource("Shape_59")
+
+[node name="Pergola_2" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.5, -17.18)
+shape = SubResource("Shape_59")
+
+[node name="Pergola_3" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3, 0.5, -19.75)
+shape = SubResource("Shape_59")
+
+[node name="Pergola_4" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3, 0.5, -17.18)
+shape = SubResource("Shape_59")
+
+[node name="Pergola_5" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.5, -19.75)
+shape = SubResource("Shape_59")
+
+[node name="Pergola_6" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.5, -17.18)
+shape = SubResource("Shape_59")
+
+[node name="Pergola_7" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.7, 0.5, -19.75)
+shape = SubResource("Shape_59")
+
+[node name="Pergola_8" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.7, 0.5, -17.18)
+shape = SubResource("Shape_59")
+
+[node name="Things_1" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 0.3, -18.55)
+shape = SubResource("Shape_60")
+
+[node name="Things_2" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.4, 0.1, -18)
+shape = SubResource("Shape_61")
+
+[node name="Things_3" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.75, -0.7, 9.275)
+shape = SubResource("Shape_62")
+
+[node name="Things_4" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.125, -0.75, -8.2)
+shape = SubResource("Shape_63")
+
+[node name="Things_5" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.05, -0.7, -2.4)
+shape = SubResource("Shape_64")
+
+[node name="Things_6" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.45, -0.95, 12.8)
+shape = SubResource("Shape_65")
+
+[node name="Things_7" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.875, -1, 6.2)
+shape = SubResource("Shape_66")
+
+[node name="Things_8" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.6, -0.675, -17.62)
+shape = SubResource("Shape_67")
+
+[node name="Things_9" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, -0.05, -19.4)
+shape = SubResource("Shape_68")
+
+[node name="Things_10" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.6, -0.05, -21.2)
+shape = SubResource("Shape_68")
+
+[node name="Things_11" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 0.025, 10.6)
+shape = SubResource("Shape_69")
+
+[node name="Things_12" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.3, 0.125, -21.75)
+shape = SubResource("Shape_70")
+
+[node name="Trunks_1" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.6, 0.18, -3.2)
+shape = SubResource("Shape_71")
+
+[node name="Trunks_2" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.2, 0.18, -12.5)
+shape = SubResource("Shape_71")
+
+[node name="Trunks_3" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, -0.68942, -28.5)
+shape = SubResource("Shape_71")
+
+[node name="Trunks_4" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, -0.90407, -33)
+shape = SubResource("Shape_71")
+
+[node name="Trunks_5" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, -0.73712, -29.5)
+shape = SubResource("Shape_71")
+
+[node name="Trunks_6" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, -1.2857, -41)
+shape = SubResource("Shape_71")
+
+[node name="Trunks_7" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, -1.3334, -42)
+shape = SubResource("Shape_71")
+
+[node name="Trunks_8" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.7, 0.18, 4.2)
+shape = SubResource("Shape_72")
+
+[node name="Trunks_9" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.18, 5.6)
+shape = SubResource("Shape_72")
+
+[node name="Trunks_10" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.7, 0.18, -19.5)
+shape = SubResource("Shape_73")
+
+[node name="Trunks_11" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, -1.4288, -44)
+shape = SubResource("Shape_74")
+
+[node name="Trunks_12" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, -0.71327, -29)
+shape = SubResource("Shape_75")
+
+[node name="Trunks_13" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.9, 0.18, 13)
+shape = SubResource("Shape_76")
+
+[node name="Trunks_14" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 0.18, 5.5)
+shape = SubResource("Shape_77")
+
+[node name="Trunks_15" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, -0.85637, -32)
+shape = SubResource("Shape_78")
+
+[node name="Trunks_16" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 0.18, 12.6)
+shape = SubResource("Shape_79")
+
+[node name="Trunks_17" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.2, 0.18, 14.4)
+shape = SubResource("Shape_80")
+
+[node name="Trunks_18" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.3, 0.18, 13.4)
+shape = SubResource("Shape_80")
+
+[node name="Trunks_19" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.6, 0.18, 9.2)
+shape = SubResource("Shape_81")
+
+[node name="Trunks_20" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.9, 0.18, 0.4)
+shape = SubResource("Shape_82")
+
+[node name="Trunks_21" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.6, 0.18, -8.6)
+shape = SubResource("Shape_83")
+
+[node name="Trunks_22" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.4, 0.18, -15.2)
+shape = SubResource("Shape_84")
+
+[node name="Trunks_23" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.8, 0.18, 6.6)
+shape = SubResource("Shape_82")
+
+[node name="Trunks_24" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.6, 0.18, 5.4)
+shape = SubResource("Shape_80")
+
+[node name="Trunks_25" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.4, 0.18, 11.6)
+shape = SubResource("Shape_81")
+
+[node name="Trunks_26" type="CollisionShape3D" parent="GroundsCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3, 0.18, 14.4)
+shape = SubResource("Shape_85")
+
+[node name="StreetCollision" type="StaticBody3D" parent="."]
+
+[node name="Pavement_1" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.25, 19.875)
+shape = SubResource("Shape_86")
+
+[node name="Road_1" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.325, 25.3)
+shape = SubResource("Shape_87")
+
+[node name="Kerb_1" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.94868, -0.31623, 0, 0.31623, 0.94868, 0, -1.0936, 21.485)
+shape = SubResource("Shape_88")
+
+[node name="Kerb_2" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.94868, 0.31623, 0, -0.31623, 0.94868, -32, -1.0936, 29.115)
+shape = SubResource("Shape_89")
+
+[node name="Kerb_3" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.94868, 0.31623, 0, -0.31623, 0.94868, 34.5, -1.0936, 29.115)
+shape = SubResource("Shape_90")
+
+[node name="Pavement_2" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, -1.25, 30.65)
+shape = SubResource("Shape_91")
+
+[node name="Pavement_3" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, -1.25, 30.65)
+shape = SubResource("Shape_92")
+
+[node name="Road_2" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -1.325, 66.15)
+shape = SubResource("Shape_93")
+
+[node name="Fronts_1" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 0.7, 32.5)
+shape = SubResource("Shape_94")
+
+[node name="Fronts_2" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0.7, 32.5)
+shape = SubResource("Shape_95")
+
+[node name="Fronts_3" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.7, 68)
+shape = SubResource("Shape_96")
+
+[node name="Fronts_4" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.7, 68)
+shape = SubResource("Shape_96")
+
+[node name="Barriers_1" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0.7, 25.3)
+shape = SubResource("Shape_97")
+
+[node name="Barriers_2" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 0.7, 25.3)
+shape = SubResource("Shape_97")
+
+[node name="Barriers_3" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.7, 71)
+shape = SubResource("Shape_98")
+
+[node name="Posts_1" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 0.35, 21)
+shape = SubResource("Shape_99")
+
+[node name="Posts_2" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.35, 21)
+shape = SubResource("Shape_99")
+
+[node name="Posts_3" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.35, 21)
+shape = SubResource("Shape_99")
+
+[node name="Posts_4" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0.35, 21)
+shape = SubResource("Shape_99")
+
+[node name="Posts_5" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0.35, 29.6)
+shape = SubResource("Shape_99")
+
+[node name="Posts_6" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.35, 29.6)
+shape = SubResource("Shape_99")
+
+[node name="Posts_7" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.35, 46)
+shape = SubResource("Shape_99")
+
+[node name="Ends_1" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.575, 0.7, 18.45)
+shape = SubResource("Shape_100")
+
+[node name="Ends_2" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.5, 0.7, 18.45)
+shape = SubResource("Shape_101")
+
+[node name="Trees_1" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0.4, 20.3)
+shape = SubResource("Shape_102")
+
+[node name="Trees_2" type="CollisionShape3D" parent="StreetCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.5, 0.4, 20.3)
+shape = SubResource("Shape_103")

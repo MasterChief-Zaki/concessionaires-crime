@@ -28,7 +28,7 @@ public sealed class InvestigationSessionTests : IDisposable
     {
         // The killer is gamal: his chain is gamal-2, -3, -5 and -6 (slots 2, 3, 5 and 6).
         _case = CaseSamples.ValidCase(_template);
-        _session = new InvestigationSession(_case, _template, Compile(_case), _model, new ManualClock(), ["A line Gamal said at the reception."]);
+        _session = new InvestigationSession(_case, _template, Compile(_case), _model, Fixtures.Setting, new ManualClock(), ["A line Gamal said at the reception."]);
     }
 
     public void Dispose()
@@ -60,7 +60,7 @@ public sealed class InvestigationSessionTests : IDisposable
     public async Task Injected_judge_decides_answers_without_the_model()
     {
         var judge = new FixedJudge();
-        using var session = new InvestigationSession(_case, _template, Compile(_case), _model, judge, new ManualClock());
+        using var session = new InvestigationSession(_case, _template, Compile(_case), _model, judge, Fixtures.Setting, new ManualClock());
 
         var result = await session.SubmitAnswerAsync("slot1", "The moon pulls the sea.", CancellationToken.None);
 
@@ -192,7 +192,7 @@ public sealed class InvestigationSessionTests : IDisposable
             Assert.DoesNotContain(found, line => line.Contains("gamal-3", StringComparison.Ordinal));
         }
 
-        var prompt = new PromptBuilder().BuildDynamicSuffix(
+        var prompt = new PromptBuilder(Fixtures.Setting).BuildDynamicSuffix(
             _session.Agents["samir"].Profile, new AgentMemory(), _session.AgentWorld.GetScene("samir"), _session.AgentWorld, StimulusKind.Idle, null);
         Assert.Contains("[PLACEHOLDER case.evidence.gamal-2]", prompt, StringComparison.Ordinal);
         Assert.DoesNotContain("[PLACEHOLDER case.evidence.gamal-3]", prompt, StringComparison.Ordinal);
@@ -206,7 +206,7 @@ public sealed class InvestigationSessionTests : IDisposable
             await Solve(slot);
         }
 
-        var prompt = new PromptBuilder().BuildDynamicSuffix(
+        var prompt = new PromptBuilder(Fixtures.Setting).BuildDynamicSuffix(
             _session.Agents["gamal"].Profile, new AgentMemory(), _session.AgentWorld.GetScene("gamal"), _session.AgentWorld, StimulusKind.Idle, null);
 
         Assert.Contains($"{CaseCompiler.KillerSecretId}: the evidence now points at this", prompt, StringComparison.Ordinal);
@@ -502,7 +502,16 @@ public sealed class InvestigationSessionTests : IDisposable
         bySlot["slot1"] = "samir-1";
 
         Assert.Throws<ArgumentException>(() =>
-            new InvestigationSession(_case, _template, compiled with { EvidenceBySlot = bySlot }, _model, new ManualClock()));
+            new InvestigationSession(_case, _template, compiled with { EvidenceBySlot = bySlot }, _model, Fixtures.Setting, new ManualClock()));
+    }
+
+    [Fact]
+    public void Suspects_on_a_model_need_a_setting()
+    {
+        var error = Assert.Throws<ArgumentNullException>(() =>
+            new InvestigationSession(_case, _template, Compile(_case), _model, null, new ManualClock()));
+
+        Assert.Equal("setting", error.ParamName);
     }
 
     [Fact]

@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/exterior/shaders/exterior_window.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "X_WindowKitchen"
+shader = ExtResource("1_shader")
+shader_parameter/glow = 1.7
+shader_parameter/lamp = Color(1.0000, 0.8510, 0.6588, 1)
+shader_parameter/curtains = 0
+shader_parameter/curtain_color = Color(0.8510, 0.8039, 0.7059, 1)
+shader_parameter/sheer = 0.5
+shader_parameter/wall_color = Color(0.8471, 0.8235, 0.7373, 1)
+shader_parameter/steam = 0.75
+shader_parameter/depth = 4

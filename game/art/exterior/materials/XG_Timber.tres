@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/exterior/shaders/exterior_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/grime_noise.png" id="2_grime_tex"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/wood_dark_diff.jpg" id="3_albedo_tex"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/wood_nor.jpg" id="4_normal_tex"]
+
+[resource]
+resource_name = "XG_Timber"
+shader = ExtResource("1_shader")
+shader_parameter/grime_tex = ExtResource("2_grime_tex")
+shader_parameter/streaks = 0.3
+shader_parameter/soot = 0.25
+shader_parameter/wetness = 0.9
+shader_parameter/sky_fill = 5
+shader_parameter/albedo_tex = ExtResource("3_albedo_tex")
+shader_parameter/normal_tex = ExtResource("4_normal_tex")
+shader_parameter/use_uv = true
+shader_parameter/tex_grey = 1
+shader_parameter/tex_gain = 15.335
+shader_parameter/tint = Color(0.4902, 0.4157, 0.3294, 1)
+shader_parameter/tint_high = Color(0.4902, 0.4157, 0.3294, 1)
+shader_parameter/normal_strength = 1
+shader_parameter/roughness_dry = 0.62
+shader_parameter/weather_tint = Color(0.5843, 0.5451, 0.4784, 1)
+shader_parameter/weather_amount = 0.5
+shader_parameter/weather_edge = 0.5
+shader_parameter/vary = 0.45

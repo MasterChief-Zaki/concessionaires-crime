@@ -40,6 +40,7 @@ public partial class ExteriorBuilding : Node3D
     private const float Railing = 0.75f;
 
     private static ShaderMaterial? _material;
+    private static ShaderMaterial? _closeMaterial;
 
     [Export]
     public BuildingStyle Style { get; set; } = BuildingStyle.BelleEpoque;
@@ -60,6 +61,13 @@ public partial class ExteriorBuilding : Node3D
     [Export(PropertyHint.Range, "0,255,1")]
     public int Seed { get; set; } = 1;
 
+    /// <summary>
+    /// For buildings one can walk up to: every shop on the ground floor is shut, and the ground floor has the
+    /// texture, joints and ribbed shutters that show from close by.
+    /// </summary>
+    [Export]
+    public bool ShopsShut { get; set; }
+
     /// <summary>A domed cupola on the street corner (belle-époque corner blocks): the front corner on
     /// the windowed side, the right unless only the left side has windows.</summary>
     [Export]
@@ -67,7 +75,8 @@ public partial class ExteriorBuilding : Node3D
 
     public override void _Ready()
     {
-        _material ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://levels/villa/exterior/shaders/facade.gdshader") };
+        var shader = GD.Load<Shader>("res://levels/villa/exterior/shaders/facade.gdshader");
+        var material = ShopsShut ? _closeMaterial ??= Close(shader) : _material ??= new ShaderMaterial { Shader = shader };
         var deco = Style == BuildingStyle.ArtDeco;
         var bay = deco ? DecoBay : BelleBay;
         var groundH = deco ? DecoGround : BelleGround;
@@ -152,13 +161,30 @@ public partial class ExteriorBuilding : Node3D
             m.Box(new Vector3(hx, h, hz - 2.5f), new Vector3(hx + rng.RandfRange(2f, 3.5f), h + rng.RandfRange(2f, 2.8f), hz), K(Plain));
         }
 
-        var mesh = m.Commit(_material);
+        var mesh = m.Commit(material);
         if (Cupola && !deco)
         {
-            mesh = AddCupola(mesh, w, h, K(Plain));
+            mesh = AddCupola(mesh, material, w, h, K(Plain));
         }
 
-        AddChild(ExteriorMesh.Instance("Building", mesh));
+        var building = ExteriorMesh.Instance("Building", mesh);
+        if (ShopsShut)
+        {
+            building.SetInstanceShaderParameter("open_shops", 0f);
+        }
+
+        AddChild(building);
+    }
+
+    private static ShaderMaterial Close(Shader shader)
+    {
+        const string textures = "res://art/rooms/textures/";
+        var m = new ShaderMaterial { Shader = shader };
+        m.SetShaderParameter("close_by", 1f);
+        m.SetShaderParameter("plaster_tex", GD.Load<Texture2D>(textures + "plaster_worn_diff.jpg"));
+        m.SetShaderParameter("plaster_nor", GD.Load<Texture2D>(textures + "plaster_worn_nor.jpg"));
+        m.SetShaderParameter("grime_tex", GD.Load<Texture2D>(textures + "grime_noise.png"));
+        return m;
     }
 
     private static void Rail(ExteriorMesh m, Vector3 a, Vector3 b, Color c)
@@ -168,7 +194,7 @@ public partial class ExteriorBuilding : Node3D
         m.Quad(a, b, b + up, a + up, new Vector2(0, 0), new Vector2(len, 0), new Vector2(len, 1f), new Vector2(0, 1f), c);
     }
 
-    private ArrayMesh AddCupola(ArrayMesh mesh, float w, float h, Color c)
+    private ArrayMesh AddCupola(ArrayMesh mesh, Material material, float w, float h, Color c)
     {
         var m = new ExteriorMesh();
         var left = Windows.HasFlag(Faces.Left) && !Windows.HasFlag(Faces.Right);
@@ -186,6 +212,6 @@ public partial class ExteriorBuilding : Node3D
         path.Add(centre + new Vector3(0, 6.4f, 0));
         radii.Add(0.05f);
         m.Tube(path, radii, 16, c);
-        return m.Commit(_material, mesh);
+        return m.Commit(material, mesh);
     }
 }

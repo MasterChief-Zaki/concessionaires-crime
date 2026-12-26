@@ -152,7 +152,10 @@ internal sealed class FakeWorld : IAgentWorldView
 
     public string? AnswerText(string questionId, string answerId) => $"text of {answerId}";
 
-    public string ActorName(string actorId) => $"Name-{actorId}";
+    /// <summary>Names that are not the usual <c>Name-ID</c>.</summary>
+    public Dictionary<string, string> Names { get; } = new();
+
+    public string ActorName(string actorId) => Names.GetValueOrDefault(actorId, $"Name-{actorId}");
 
     public Dictionary<(Guid Conversation, long Sequence), string> Overheard { get; } = new();
 
@@ -205,6 +208,8 @@ internal sealed class SwitchRule : IMessageRule
 internal static class Fixtures
 {
     public static readonly Guid ConversationId = new("1d3c5b9e-0f4a-4a51-9a1b-2c3d4e5f6071");
+
+    public static AgentSetting Setting { get; } = new("test setting brief", "Test Place", "test place description");
 
     public static AgentProfile Profile(string id = "agent-a") => new(
         id,

@@ -22,8 +22,21 @@ public partial class VillaExterior : Node3D
     /// <summary>Render layer of everything outside (layer 18). Only exterior lights light it.</summary>
     public const uint ExteriorLayer = 1u << 17;
 
+    /// <summary>
+    /// Render layer of what stands outside below the terrace's edge (layer 19). The lamps up there cast no
+    /// shadows and would shine through the terrace on to it, so they leave this layer alone.
+    /// </summary>
+    public const uint BelowLayer = 1u << 18;
+
+    /// <summary>
+    /// Render layer of the parts of the rooms that show on the fronts (layer 17). The lamps outside light it, but
+    /// not the beams that throw a room's own light out through its windows: from inside, those would show on it.
+    /// </summary>
+    public const uint FrontsLayer = 1u << 16;
+
     private const string ShaderDir = "res://levels/villa/exterior/shaders/";
-    private const int MaxLights = 24;
+    private const int MaxLights = 40;
+    private const int MaxBoxes = 12;
 
     private readonly List<ShaderMaterial> _flashMaterials = [];
     private readonly List<ShaderMaterial> _lightMaterials = [];
@@ -40,6 +53,7 @@ public partial class VillaExterior : Node3D
     private double _flashTime = -1;
     private readonly List<(double At, float Strength)> _pulses = [];
     private Vector3 _flashDir = new(0.4f, 0.25f, -0.9f);
+    private DirectionalLight3D? _flashLight;
 
     /// <summary>Raised as lightning flashes, with its strength (0..1) and direction.</summary>
     [Signal]
@@ -65,6 +79,10 @@ public partial class VillaExterior : Node3D
     [Export(PropertyHint.Range, "0,4,0.05")]
     public float LightningOnInterior { get; set; } = 0.6f;
 
+    /// <summary>How strongly a flash lights the fronts and the ground outside; 0 leaves it in the sky, for looking out of a window.</summary>
+    [Export(PropertyHint.Range, "0,4,0.05")]
+    public float LightningOnExterior { get; set; }
+
     /// <summary>How much rain runs on the window glass (0 dry, 1 a downpour).</summary>
     [Export(PropertyHint.Range, "0,1,0.01")]
     public float RainOnGlass { get; set; } = 0.85f;
@@ -87,9 +105,27 @@ public partial class VillaExterior : Node3D
         new(-6.95f, 12.6f, 5.8f), new(26.4f, 12.6f, 5.8f), new(6.95f, 12.6f, -16.4f),
     ];
 
+    /// <summary>
+    /// Whether what stands outside throws shadows in the rooms' own lights, the storm keys at the
+    /// windows among them. Off where the house has shutters and eaves that would dim the rooms.
+    /// </summary>
+    [Export]
+    public bool ShadesRooms { get; set; } = true;
+
+    /// <summary>
+    /// Parts of the rooms that show on the fronts, by the start of their names: door leaves, window frames, the
+    /// balcony. The lamps outside light them too. Empty where the house is only looked out of.
+    /// </summary>
+    [Export]
+    public string[] LitFromOutside { get; set; } = [];
+
     /// <summary>Strength of the cold light from the clouds on the exterior.</summary>
     [Export]
     public float SkyLightEnergy { get; set; } = 0.12f;
+
+    /// <summary>Brightness of the sky dome. The rooms' windows keep it at 1; outdoors roofs need to stand out against it.</summary>
+    [Export]
+    public float SkyExposure { get; set; } = 1f;
 
     public override void _Ready()
     {
@@ -100,6 +136,7 @@ public partial class VillaExterior : Node3D
 
         AddSky();
         AddSkyLight();
+        AddFlashLight();
         AddClearAir();
         AddRain();
         CollectMaterials(this);
@@ -133,6 +170,7 @@ public partial class VillaExterior : Node3D
     private void AddSky()
     {
         var material = new ShaderMaterial { Shader = GD.Load<Shader>(ShaderDir + "night_sky.gdshader") };
+        material.SetShaderParameter("exposure", SkyExposure);
         _sky = new MeshInstance3D
         {
             Name = "SkyDome",
@@ -142,6 +180,27 @@ public partial class VillaExterior : Node3D
             CustomAabb = new Aabb(new Vector3(-1e5f, -1e5f, -1e5f), new Vector3(2e5f, 2e5f, 2e5f)),
         };
         AddChild(_sky);
+    }
+
+    private void AddFlashLight()
+    {
+        if (LightningOnExterior <= 0f)
+        {
+            return;
+        }
+
+        _flashLight = new DirectionalLight3D
+        {
+            Name = "FlashLight",
+            LightColor = new Color(0.72f, 0.82f, 1f),
+            LightCullMask = ExteriorLayer | BelowLayer,
+            LightBakeMode = Light3D.BakeMode.Disabled,
+            LightVolumetricFogEnergy = 0f,
+            LightSpecular = 0.1f, // a whole cloud of light, with no point to mirror
+            SkyMode = DirectionalLight3D.SkyModeEnum.LightOnly,
+            Visible = false,
+        };
+        AddChild(_flashLight);
     }
 
     /// <summary>
@@ -175,7 +234,7 @@ public partial class VillaExterior : Node3D
             Name = "SkyLight",
             LightColor = new Color(0.56f, 0.64f, 0.82f),
             LightEnergy = SkyLightEnergy,
-            LightCullMask = ExteriorLayer,
+            LightCullMask = ExteriorLayer | BelowLayer,
             ShadowEnabled = false,
             LightVolumetricFogEnergy = 0f,
             LightBakeMode = Light3D.BakeMode.Disabled,
@@ -298,7 +357,7 @@ public partial class VillaExterior : Node3D
         var colors = new List<Vector4>();
         foreach (var node in FindChildren("*", nameof(ExteriorLamp), true, false))
         {
-            if (node is ExteriorLamp lamp && positions.Count < MaxLights)
+            if (node is ExteriorLamp { Glow: > 0f } lamp && positions.Count < MaxLights)
             {
                 var p = lamp.LightPosition;
                 positions.Add(new Vector4(p.X, p.Y, p.Z, lamp.Glow));
@@ -306,6 +365,7 @@ public partial class VillaExterior : Node3D
             }
         }
 
+        var count = positions.Count;
         while (positions.Count < MaxLights)
         {
             positions.Add(Vector4.Zero);
@@ -316,15 +376,15 @@ public partial class VillaExterior : Node3D
         {
             m.SetShaderParameter("lights", positions.ToArray());
             m.SetShaderParameter("light_colors", colors.ToArray());
-            m.SetShaderParameter("light_count", Mathf.Min(MaxLights, FindChildren("*", nameof(ExteriorLamp), true, false).Count));
+            m.SetShaderParameter("light_count", count);
         }
     }
 
     private void PushHouse()
     {
-        var count = Mathf.Min(6, Mathf.Min(HouseMin.Length, HouseMax.Length));
-        var min = new Vector4[6];
-        var max = new Vector4[6];
+        var count = Mathf.Min(MaxBoxes, Mathf.Min(HouseMin.Length, HouseMax.Length));
+        var min = new Vector4[MaxBoxes];
+        var max = new Vector4[MaxBoxes];
         for (var i = 0; i < count; i++)
         {
             min[i] = new Vector4(HouseMin[i].X, HouseMin[i].Y, HouseMin[i].Z, 0f);
@@ -366,7 +426,12 @@ public partial class VillaExterior : Node3D
 
         if (node is Light3D light)
         {
-            light.LightCullMask &= ~ExteriorLayer;
+            light.LightCullMask &= ~(ExteriorLayer | BelowLayer);
+            if (!ShadesRooms)
+            {
+                light.ShadowCasterMask &= ~ExteriorLayer;
+            }
+
             var c = light.LightColor;
             if (c.B > c.R * 1.3f && light.LightEnergy > 0f)
             {
@@ -389,6 +454,11 @@ public partial class VillaExterior : Node3D
         }
 
         var name = mesh.Name.ToString();
+        if (System.Array.Exists(LitFromOutside, start => name.StartsWith(start, System.StringComparison.Ordinal)))
+        {
+            mesh.Layers |= FrontsLayer;
+        }
+
         if (name.Contains("Backdrop", System.StringComparison.Ordinal))
         {
             mesh.Visible = false;
@@ -448,27 +518,32 @@ public partial class VillaExterior : Node3D
         }
     }
 
+    /// <summary>Lightning now: a soft flicker of two to four pulses inside the cloud, somewhere off over the town or the river.</summary>
+    public void Strike()
+    {
+        _flashTime = 0;
+        _pulses.Clear();
+        var count = _rng.RandiRange(2, 4);
+        var at = 0.0;
+        var strength = _rng.RandfRange(0.45f, 1f);
+        for (var i = 0; i < count; i++)
+        {
+            _pulses.Add((at, strength * _rng.RandfRange(0.5f, 1f)));
+            at += _rng.RandfRange(0.07f, 0.22f);
+        }
+
+        var angle = _rng.RandfRange(-Mathf.Pi, Mathf.Pi);
+        _flashDir = new Vector3(Mathf.Cos(angle), _rng.RandfRange(0.12f, 0.35f), Mathf.Sin(angle)).Normalized();
+        EmitSignal(SignalName.Lightning, strength, _flashDir);
+    }
+
     private void UpdateLightning(double delta)
     {
         _nextFlash -= delta;
         if (_nextFlash <= 0 && LightningInterval.Y > 0)
         {
             _nextFlash = _rng.RandfRange(LightningInterval.X, LightningInterval.Y);
-            _flashTime = 0;
-            _pulses.Clear();
-            // A soft flicker of two to four pulses inside the cloud, somewhere off over the town or the river.
-            var count = _rng.RandiRange(2, 4);
-            var at = 0.0;
-            var strength = _rng.RandfRange(0.45f, 1f);
-            for (var i = 0; i < count; i++)
-            {
-                _pulses.Add((at, strength * _rng.RandfRange(0.5f, 1f)));
-                at += _rng.RandfRange(0.07f, 0.22f);
-            }
-
-            var angle = _rng.RandfRange(-Mathf.Pi, Mathf.Pi);
-            _flashDir = new Vector3(Mathf.Cos(angle), _rng.RandfRange(0.12f, 0.35f), Mathf.Sin(angle)).Normalized();
-            EmitSignal(SignalName.Lightning, strength, _flashDir);
+            Strike();
         }
 
         if (_flashTime < 0)
@@ -499,6 +574,14 @@ public partial class VillaExterior : Node3D
         {
             m.SetShaderParameter("flash", flash);
             m.SetShaderParameter("flash_dir", _flashDir);
+        }
+
+        if (_flashLight is not null)
+        {
+            // It comes from the lit cloud, which hangs higher than the horizon the sky shows it on.
+            _flashLight.Visible = flash > 0.002f;
+            _flashLight.LightEnergy = flash * LightningOnExterior;
+            _flashLight.LookAt(_flashLight.GlobalPosition - (_flashDir + (Vector3.Up * 0.45f)), Vector3.Up);
         }
 
         foreach (var (light, energy) in _skyKeys)

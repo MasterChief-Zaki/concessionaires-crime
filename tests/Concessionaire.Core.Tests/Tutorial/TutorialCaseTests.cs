@@ -588,7 +588,7 @@ public sealed class TutorialCaseTests : IDisposable
         var p = TutorialContent.LinePrefix(caseId);
         var model = new ThrowingChatModel();
         using var session = new InvestigationSession(
-            tutorial.Case, tutorial.Template, tutorial.Compiled, model, tutorial.Judge, new ManualClock());
+            tutorial.Case, tutorial.Template, tutorial.Compiled, model, tutorial.Judge, null, new ManualClock());
         var found = new List<EvidenceEntry>();
         session.EvidenceFound += found.Add;
 
@@ -895,7 +895,7 @@ public sealed class TutorialCaseTests : IDisposable
     }
 
     private static InvestigationSession Offline(TutorialCase tutorial) =>
-        new(tutorial.Case, tutorial.Template, tutorial.Compiled, new ThrowingChatModel(), tutorial.Judge, new ManualClock());
+        new(tutorial.Case, tutorial.Template, tutorial.Compiled, new ThrowingChatModel(), tutorial.Judge, null, new ManualClock());
 
     private static async Task Solve(InvestigationSession session, TutorialCase tutorial, params string[] slotIds)
     {

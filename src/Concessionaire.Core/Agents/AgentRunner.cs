@@ -50,20 +50,31 @@ public sealed class AgentRunner : IDisposable
     private readonly ISeamSender _seam;
     private readonly IActionGateway _gateway;
     private readonly ILeakGuard _leakGuard;
-    private readonly PromptBuilder _prompts;
+    private readonly PromptBuilder? _prompts;
     private readonly Func<Guid> _newId;
     private readonly AgentRunnerOptions _options;
     private readonly Dictionary<string, AgentState> _agents = new(StringComparer.Ordinal);
     private readonly CancellationTokenSource _stopping = new();
     private long _stimulusOrder;
 
+    /// <param name="model">The model the agents think with.</param>
+    /// <param name="world">What each agent perceives.</param>
+    /// <param name="seam">Where the agents' messages go.</param>
+    /// <param name="gateway">Applies the agents' world actions.</param>
+    /// <param name="prompts">
+    /// Builds the agents' prompts, with their setting. Null only for a runner that will have no agents, such as an
+    /// offline case's: <see cref="Register"/> then throws.
+    /// </param>
+    /// <param name="options">Runner limits.</param>
+    /// <param name="leakGuard">Checks speech for locked secrets.</param>
+    /// <param name="newId">Makes command IDs.</param>
     public AgentRunner(
         IChatModel model,
         IAgentWorldView world,
         ISeamSender seam,
         IActionGateway gateway,
+        PromptBuilder? prompts,
         AgentRunnerOptions? options = null,
-        PromptBuilder? prompts = null,
         ILeakGuard? leakGuard = null,
         Func<Guid>? newId = null)
     {
@@ -74,7 +85,7 @@ public sealed class AgentRunner : IDisposable
         _options = options ?? new AgentRunnerOptions();
         ArgumentOutOfRangeException.ThrowIfLessThan(_options.MaxConcurrent, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(_options.MaxStepsPerThought, 1);
-        _prompts = prompts ?? new PromptBuilder();
+        _prompts = prompts;
         _leakGuard = leakGuard ?? new PhraseLeakGuard();
         _newId = newId ?? Guid.NewGuid;
     }
@@ -87,13 +98,18 @@ public sealed class AgentRunner : IDisposable
     public AgentNpc Register(AgentProfile profile, AgentMemory? memory = null)
     {
         ArgumentNullException.ThrowIfNull(profile);
+        var prompts = _prompts ?? throw new InvalidOperationException(
+            $"Agent '{profile.Id}' needs a prompt builder with a setting, and this runner was made without one.");
         memory ??= new AgentMemory();
         var executor = new ToolExecutor(profile, memory, _world, _seam, _gateway, _leakGuard, _newId);
-        var state = new AgentState(profile, memory, executor);
+        var state = new AgentState(profile, memory, executor, prompts);
         _agents.Add(profile.Id, state);
         state.Npc = new AgentNpc(this, profile, memory);
         return state.Npc;
     }
+
+    /// <summary>Whether the agent is registered here.</summary>
+    public bool Has(string agentId) => _agents.ContainsKey(agentId);
 
     public bool IsBusy(string agentId) => Get(agentId).Busy;
 
@@ -215,7 +231,7 @@ public sealed class AgentRunner : IDisposable
         {
             var kind = stimuli.Max(s => s.Kind);
             var addressedBy = stimuli.LastOrDefault(s => s.Kind == StimulusKind.Addressed)?.From;
-            var messages = _prompts.Build(state.Profile, state.Memory, scene, _world, kind, addressedBy).ToList();
+            var messages = state.Prompts.Build(state.Profile, state.Memory, scene, _world, kind, addressedBy).ToList();
             var turn = new AgentTurnContext(
                 agentId, scene.Locale, scene.ConversationId, addressedBy, scene.Beats, state.ThoughtCount);
 
@@ -335,7 +351,7 @@ public sealed class AgentRunner : IDisposable
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_stopping.Token);
             timeout.CancelAfter(_options.ThoughtTimeout);
-            var messages = _prompts.BuildCompaction(state.Profile, memory.Summary, entries, _world);
+            var messages = state.Prompts.BuildCompaction(state.Profile, memory.Summary, entries, _world);
             var result = await _model.CompleteAsync(new ChatRequest(messages, Array.Empty<ToolDefinition>()), timeout.Token);
             summary = result.Message.Content?.Trim();
         }
@@ -372,13 +388,15 @@ public sealed class AgentRunner : IDisposable
 
     private sealed record Stimulus(StimulusKind Kind, string? From, long Order);
 
-    private sealed class AgentState(AgentProfile profile, AgentMemory memory, ToolExecutor executor)
+    private sealed class AgentState(AgentProfile profile, AgentMemory memory, ToolExecutor executor, PromptBuilder prompts)
     {
         public AgentProfile Profile { get; } = profile;
 
         public AgentMemory Memory { get; } = memory;
 
         public ToolExecutor Executor { get; } = executor;
+
+        public PromptBuilder Prompts { get; } = prompts;
 
         public AgentNpc? Npc { get; set; }
 

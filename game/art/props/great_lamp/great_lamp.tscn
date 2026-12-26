@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/props/great_lamp/great_lamp.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/World/LampFlicker.cs" id="2_flicker"]
+
+[sub_resource type="BoxShape3D" id="Shape_body"]
+size = Vector3(1.4521, 1.3010, 1.4521)
+
+[node name="GreatLamp" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0000, -0.6445, -0.0000)
+shape = SubResource("Shape_body")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, -1.5700, -0.0000)
+light_color = Color(1.0, 0.86, 0.68, 1)
+light_energy = 9.0
+light_volumetric_fog_energy = 0.8
+light_size = 0.04
+shadow_enabled = true
+shadow_blur = 1.5
+omni_range = 13.0
+omni_attenuation = 1.4
+
+[node name="Flicker" type="Node" parent="."]
+script = ExtResource("2_flicker")
+Light = NodePath("../Light")
+GlowMesh = "Glow"
+Amount = 0.05
+Speed = 1.4

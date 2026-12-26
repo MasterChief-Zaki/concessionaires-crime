@@ -15,7 +15,8 @@ public partial class WalkthroughTour : Node
     private static readonly string[] Route =
     [
         "Entry_hall_from_service", "Entry_hall_from_library", "Entry_library_from_hall",
-        "NpcSpot_library_map_table", "NpcSpot_library_window", "Entry_hall_from_library",
+        "NpcSpot_library_map_table", "NpcSpot_library_window", "NpcSpot_library_stair_head",
+        "NpcSpot_library_ladder", "NpcSpot_library_corner_bay", "Entry_hall_from_library",
         "NpcSpot_hall_stair_foot", "NpcSpot_hall_landing", "Entry_hall_stair_head_west",
         "NpcSpot_hall_gallery_west", "Entry_upper_from_gallery", "NpcSpot_upper_corridor_window",
         "Entry_office_from_landing", "NpcSpot_office_window",

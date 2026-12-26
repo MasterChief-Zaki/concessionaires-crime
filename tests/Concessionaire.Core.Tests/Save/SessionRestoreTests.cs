@@ -34,7 +34,7 @@ public sealed class SessionRestoreTests : IDisposable
         // The killer is gamal: his chain is gamal-2, -3, -5 and -6 (slots 2, 3, 5 and 6).
         _case = CaseSamples.ValidCase(_template);
         _compiled = Compile(_case);
-        _session = new InvestigationSession(_case, _template, _compiled, _model, new ManualClock(), Prologue);
+        _session = new InvestigationSession(_case, _template, _compiled, _model, Fixtures.Setting, new ManualClock(), Prologue);
     }
 
     public void Dispose()
@@ -93,7 +93,7 @@ public sealed class SessionRestoreTests : IDisposable
     {
         await PlayHalfTheCase();
         var model = new FakeChatModel();
-        using var resumed = InvestigationSession.Resume(_case, _template, _compiled, model, new ManualClock(), Prologue, _session.Capture());
+        using var resumed = InvestigationSession.Resume(_case, _template, _compiled, model, Fixtures.Setting, new ManualClock(), Prologue, _session.Capture());
         var found = new List<EvidenceEntry>();
         resumed.EvidenceFound += found.Add;
 
@@ -132,7 +132,7 @@ public sealed class SessionRestoreTests : IDisposable
     {
         await PlayHalfTheCase();
         var model = new FakeChatModel();
-        using var resumed = InvestigationSession.Resume(_case, _template, _compiled, model, new ManualClock(), Prologue, _session.Capture());
+        using var resumed = InvestigationSession.Resume(_case, _template, _compiled, model, Fixtures.Setting, new ManualClock(), Prologue, _session.Capture());
         model.Calls(FakeChatModel.Tool("submit_accusation_verdict", new { reasoningSound = true, feedback = "The court listens." }));
 
         var result = await resumed.AccuseAsync("gamal", "The ledger and the cuff point to him.", CancellationToken.None);
@@ -216,7 +216,7 @@ public sealed class SessionRestoreTests : IDisposable
         var progress = _session.Capture();
 
         using var resumed = InvestigationSession.Resume(
-            _case, _template, _compiled, new FakeChatModel(), new ManualClock(), null, progress, locale: "ar_EG");
+            _case, _template, _compiled, new FakeChatModel(), Fixtures.Setting, new ManualClock(), null, progress, locale: "ar_EG");
 
         Assert.Equal(Prologue, progress.PrologueMemory);
         Assert.All(resumed.Agents.Values, a => Assert.Equal(_session.Agents[a.Id].Profile.Knows, a.Profile.Knows));
@@ -284,7 +284,7 @@ public sealed class SessionRestoreTests : IDisposable
             Assert.Empty(SaveValidator.Validate(game, c, SaveSamples.Template));
 
             using var resumed = InvestigationSession.Resume(
-                c, SaveSamples.Template, SaveSamples.Compile(c), new FakeChatModel(), new ManualClock(), null, game.Progress, locale: game.Locale);
+                c, SaveSamples.Template, SaveSamples.Compile(c), new FakeChatModel(), Fixtures.Setting, new ManualClock(), null, game.Progress, locale: game.Locale);
 
             Assert.Equal("fr", resumed.Locale);
             Assert.Equal(["gamal-3", "gamal-2", "gamal-6", "gamal-5"], resumed.Evidence.Select(e => e.EvidenceId));
@@ -322,7 +322,7 @@ public sealed class SessionRestoreTests : IDisposable
     {
         var judge = new HeldAccusationJudge();
         using var resumed = InvestigationSession.Resume(
-            _case, _template, _compiled, new FakeChatModel(), new ManualClock(), Prologue, _session.Capture(), judge: judge);
+            _case, _template, _compiled, new FakeChatModel(), Fixtures.Setting, new ManualClock(), Prologue, _session.Capture(), judge: judge);
 
         var accusing = resumed.AccuseAsync("gamal", "The evidence points to him.", CancellationToken.None);
 
@@ -336,7 +336,7 @@ public sealed class SessionRestoreTests : IDisposable
     }
 
     private InvestigationSession Resume(InvestigationProgress progress) =>
-        InvestigationSession.Resume(_case, _template, _compiled, new FakeChatModel(), new ManualClock(), Prologue, progress);
+        InvestigationSession.Resume(_case, _template, _compiled, new FakeChatModel(), Fixtures.Setting, new ManualClock(), Prologue, progress);
 
     /// <summary>Partial on slot1, a misconception on slot4, the killer's chain solved, a static ask and an agent exchange.</summary>
     private async Task PlayHalfTheCase()

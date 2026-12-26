@@ -1,0 +1,997 @@
+[gd_scene load_steps=37 format=3]
+
+[ext_resource type="PackedScene" path="res://art/exterior/villa_house.glb" id="1_house"]
+[ext_resource type="Script" path="res://levels/villa/exterior/ExteriorLamp.cs" id="2_lamp"]
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(3.5, 6.1, 0.15)
+
+[sub_resource type="BoxShape3D" id="Box_2"]
+size = Vector3(6.8, 10.2, 0.15)
+
+[sub_resource type="BoxShape3D" id="Box_3"]
+size = Vector3(0.15, 6.1, 5.5)
+
+[sub_resource type="BoxShape3D" id="Box_4"]
+size = Vector3(0.15, 6.1, 2.6)
+
+[sub_resource type="BoxShape3D" id="Box_5"]
+size = Vector3(0.15, 11.55, 16.3)
+
+[sub_resource type="BoxShape3D" id="Box_6"]
+size = Vector3(11, 11.55, 0.15)
+
+[sub_resource type="BoxShape3D" id="Box_7"]
+size = Vector3(1.6, 10.5, 0.25)
+
+[sub_resource type="BoxShape3D" id="Box_8"]
+size = Vector3(10.9, 6.4, 0.15)
+
+[sub_resource type="BoxShape3D" id="Box_9"]
+size = Vector3(5.1, 5.15, 0.15)
+
+[sub_resource type="BoxShape3D" id="Box_10"]
+size = Vector3(4.6, 5.15, 0.15)
+
+[sub_resource type="BoxShape3D" id="Box_11"]
+size = Vector3(0.15, 11.55, 2.1)
+
+[sub_resource type="BoxShape3D" id="Box_12"]
+size = Vector3(0.15, 11.55, 1.5)
+
+[sub_resource type="BoxShape3D" id="Box_13"]
+size = Vector3(1.2, 4.4, 0.15)
+
+[sub_resource type="BoxShape3D" id="Box_14"]
+size = Vector3(8.4, 4.4, 0.15)
+
+[sub_resource type="BoxShape3D" id="Box_15"]
+size = Vector3(14, 7.15, 0.15)
+
+[sub_resource type="BoxShape3D" id="Box_16"]
+size = Vector3(15.5, 4.7, 0.15)
+
+[sub_resource type="BoxShape3D" id="Box_17"]
+size = Vector3(0.15, 4.7, 14.9)
+
+[sub_resource type="BoxShape3D" id="Box_18"]
+size = Vector3(4, 5.2, 0.15)
+
+[sub_resource type="BoxShape3D" id="Box_19"]
+size = Vector3(0.15, 5.2, 4.9)
+
+[sub_resource type="BoxShape3D" id="Box_20"]
+size = Vector3(19.4, 4.7, 0.15)
+
+[sub_resource type="BoxShape3D" id="Box_21"]
+size = Vector3(5.8, 0.98, 2.6)
+
+[sub_resource type="BoxShape3D" id="Box_22"]
+size = Vector3(0.5, 4.12, 0.5)
+
+[sub_resource type="BoxShape3D" id="Box_23"]
+size = Vector3(0.38, 2.62, 0.38)
+
+[sub_resource type="BoxShape3D" id="Box_24"]
+size = Vector3(0.3, 1.02, 2.1)
+
+[sub_resource type="BoxShape3D" id="Box_25"]
+size = Vector3(0.5, 1.12, 1.7)
+
+[sub_resource type="BoxShape3D" id="Box_26"]
+size = Vector3(0.44, 0.9, 0.44)
+
+[sub_resource type="BoxShape3D" id="Box_27"]
+size = Vector3(1.8, 3.4, 0.08)
+
+[sub_resource type="BoxShape3D" id="Box_28"]
+size = Vector3(5.8, 0.2, 1.858)
+
+[sub_resource type="BoxShape3D" id="Box_29"]
+size = Vector3(1.554, 0.2, 1.4)
+
+[sub_resource type="BoxShape3D" id="Box_30"]
+size = Vector3(0.35, 1, 1.4)
+
+[sub_resource type="BoxShape3D" id="Box_31"]
+size = Vector3(1.4, 0.2, 1.554)
+
+[sub_resource type="BoxShape3D" id="Box_32"]
+size = Vector3(1.4, 1, 0.35)
+
+[sub_resource type="BoxShape3D" id="Box_33"]
+size = Vector3(3.2, 0.72, 0.95)
+
+[sub_resource type="BoxShape3D" id="Box_34"]
+size = Vector3(2.3, 0.72, 0.45)
+
+[node name="VillaHouse" instance=ExtResource("1_house")]
+
+[node name="Walls_Spine" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Walls_Wings" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Walls_Service" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Chimney" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Roofs" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="PorchLantern" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="FrontDoor_L" parent="."]
+layers = 131072
+
+[node name="FrontDoor_R" parent="."]
+layers = 131072
+
+[node name="Bay_Great" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Bay_Great_Spindles" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 26
+visibility_range_end_margin = 3.12
+visibility_range_fade_mode = 1
+
+[node name="Bay_Corner" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Bay_Corner_Spindles" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 2.88
+visibility_range_fade_mode = 1
+
+[node name="GreatWindow" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Fanlight_Terrace_W" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Fanlight_Terrace_E" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Rafraf_Great" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Salsabil" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Salsabil_Water" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Balcony_Corbels" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Steps_GardenRoom" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="GardenDoorLantern" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 60
+visibility_range_end_margin = 7.2
+visibility_range_fade_mode = 1
+
+[node name="Steps_Yard" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="PigeonLoft" parent="."]
+layers = 131072
+cast_shadow = 0
+
+[node name="Claustra_S" parent="Parapet_Hall"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Claustra_N" parent="Parapet_Hall"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Claustra_W" parent="Parapet_Hall"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Claustra_E" parent="Parapet_Hall"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_library_w1_L" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_library_w1_R" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_library_w2_L" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_library_w2_R" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_library_w3_L" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_library_w3_R" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_library_s1_L" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_library_s1_R" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_library_s2_L" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_library_s2_R" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_office_balcony_L" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_office_balcony_R" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_office_window_L" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_office_window_R" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_corridor_w_L" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_corridor_w_R" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="smoking_terrace" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_smoking_terrace_L" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_smoking_terrace_R" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="garden_room_garden" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="vestibule_l" parent="Windows_Lit"]
+layers = 131072
+cast_shadow = 0
+
+[node name="vestibule_r" parent="Windows_Lit"]
+layers = 131072
+cast_shadow = 0
+
+[node name="cloak_s" parent="Windows_Dim"]
+layers = 131072
+cast_shadow = 0
+
+[node name="porter_s" parent="Windows_Lit"]
+layers = 131072
+cast_shadow = 0
+
+[node name="cloak_w" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="porter_e" parent="Windows_Lit"]
+layers = 131072
+cast_shadow = 0
+
+[node name="landing_w" parent="Windows_Lit"]
+layers = 131072
+cast_shadow = 0
+
+[node name="landing_e" parent="Windows_Lit"]
+layers = 131072
+cast_shadow = 0
+
+[node name="dressing_s" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_dressing_s_L" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_dressing_s_R" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="master_w1" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_master_w1_L" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_master_w1_R" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="master_w2" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_master_w2_L" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_master_w2_R" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="secretary_w1" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_secretary_w1_L" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_secretary_w1_R" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="secretary_w2" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_secretary_w2_L" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_secretary_w2_R" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="garden_room_w1" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="garden_room_w2" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="garden_room_n" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="secretary_n" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_secretary_n_L" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_secretary_n_R" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="smoking_n" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_smoking_n_L" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_smoking_n_R" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="guest_s1" parent="Windows_Dim"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_guest_s1_L" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_guest_s1_R" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="guest_s2" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_guest_s2_L" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_guest_s2_R" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="guest_s3" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_guest_s3_L" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_guest_s3_R" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="guest_e" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_guest_e_L" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Shutter_guest_e_R" parent="Shutters"]
+layers = 131072
+cast_shadow = 0
+
+[node name="upper_east_e" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="upper_east_n1" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="upper_east_door" parent="Windows_Dim"]
+layers = 131072
+cast_shadow = 0
+
+[node name="upper_east_n2" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="passage_1" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="passage_2" parent="Windows_Dim"]
+layers = 131072
+cast_shadow = 0
+
+[node name="passage_3" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="yard_room_e" parent="Windows_Lit"]
+layers = 131072
+cast_shadow = 0
+
+[node name="servery_1" parent="Windows_Lit"]
+layers = 131072
+cast_shadow = 0
+
+[node name="servery_2" parent="Windows_Lit"]
+layers = 131072
+cast_shadow = 0
+
+[node name="servery_3" parent="Windows_Dim"]
+layers = 131072
+cast_shadow = 0
+
+[node name="kitchen_n1" parent="Windows_Lit"]
+layers = 131072
+cast_shadow = 0
+
+[node name="kitchen_n2" parent="Windows_Lit"]
+layers = 131072
+cast_shadow = 0
+
+[node name="kitchen_e" parent="Windows_Lit"]
+layers = 131072
+cast_shadow = 0
+
+[node name="kitchen_s" parent="Windows_Lit"]
+layers = 131072
+cast_shadow = 0
+
+[node name="pantry_e" parent="Windows_Dark"]
+layers = 131072
+cast_shadow = 0
+
+[node name="stair_1" parent="Windows_Dim"]
+layers = 131072
+cast_shadow = 0
+
+[node name="stair_2" parent="Windows_Dim"]
+layers = 131072
+cast_shadow = 0
+
+[node name="stair_3" parent="Windows_Dim"]
+layers = 131072
+cast_shadow = 0
+
+[node name="stair_s" parent="Windows_Dim"]
+layers = 131072
+cast_shadow = 0
+
+[node name="salon_clerestory_1" parent="Clerestory_Salon"]
+layers = 131072
+cast_shadow = 0
+
+[node name="dining_clerestory_1" parent="Clerestory_Dining"]
+layers = 131072
+cast_shadow = 0
+
+[node name="salon_clerestory_2" parent="Clerestory_Salon"]
+layers = 131072
+cast_shadow = 0
+
+[node name="dining_clerestory_2" parent="Clerestory_Dining"]
+layers = 131072
+cast_shadow = 0
+
+[node name="salon_clerestory_3" parent="Clerestory_Salon"]
+layers = 131072
+cast_shadow = 0
+
+[node name="dining_clerestory_3" parent="Clerestory_Dining"]
+layers = 131072
+cast_shadow = 0
+
+[node name="salon_clerestory_4" parent="Clerestory_Salon"]
+layers = 131072
+cast_shadow = 0
+
+[node name="dining_clerestory_4" parent="Clerestory_Dining"]
+layers = 131072
+cast_shadow = 0
+
+[node name="salon_clerestory_5" parent="Clerestory_Salon"]
+layers = 131072
+cast_shadow = 0
+
+[node name="dining_clerestory_5" parent="Clerestory_Dining"]
+layers = 131072
+cast_shadow = 0
+
+[node name="salon_clerestory_6" parent="Clerestory_Salon"]
+layers = 131072
+cast_shadow = 0
+
+[node name="dining_clerestory_6" parent="Clerestory_Dining"]
+layers = 131072
+cast_shadow = 0
+
+[node name="salon_clerestory_7" parent="Clerestory_Salon"]
+layers = 131072
+cast_shadow = 0
+
+[node name="dining_clerestory_7" parent="Clerestory_Dining"]
+layers = 131072
+cast_shadow = 0
+
+[node name="YardDoor" parent="Service_Doors"]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 90
+visibility_range_end_margin = 10.8
+visibility_range_fade_mode = 1
+
+[node name="TerraceServiceDoor" parent="Service_Doors"]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 90
+visibility_range_end_margin = 10.8
+visibility_range_fade_mode = 1
+
+[node name="Trim_Roofline" parent="Trim"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Trim_Corners" parent="Trim"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Ironwork" parent="Details"]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 65
+visibility_range_end_margin = 7.8
+visibility_range_fade_mode = 1
+
+[node name="Roof_Things" parent="Details"]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 90
+visibility_range_end_margin = 10.8
+visibility_range_fade_mode = 1
+
+[node name="Trim_Plinth" parent="Trim"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Trim_N" parent="Trim"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Trim_W" parent="Trim"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Trim_S" parent="Trim"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Trim_E" parent="Trim"]
+layers = 131072
+cast_shadow = 0
+
+[node name="YardLamp" parent="Details"]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 60
+visibility_range_end_margin = 7.2
+visibility_range_fade_mode = 1
+
+[node name="Porch_Walls" parent="Porch"]
+layers = 131072
+
+[node name="Porch_Trim" parent="Porch"]
+layers = 131072
+
+[node name="Porch_Iron" parent="Porch"]
+layers = 131072
+visibility_range_end = 60
+visibility_range_end_margin = 7.2
+visibility_range_fade_mode = 1
+
+[node name="Porch_Columns" parent="Porch"]
+layers = 131072
+
+[node name="Porch_Floor" parent="Porch"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Porch_Ceiling" parent="Porch"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Porch_Steps" parent="Porch"]
+layers = 131072
+
+[node name="Pots" parent="Details"]
+layers = 131072
+visibility_range_end = 55
+visibility_range_end_margin = 6.6
+visibility_range_fade_mode = 1
+
+[node name="Portal" parent="Porch"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Fanlight_Front" parent="Porch"]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 70
+visibility_range_end_margin = 8.4
+visibility_range_fade_mode = 1
+
+[node name="Crown_Body" parent="Crown"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Crown_Glass" parent="Crown"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Crown_Finial" parent="Crown"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Downpipes" parent="Details"]
+layers = 131072
+cast_shadow = 0
+
+[node name="Spouts" parent="Details"]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 60
+visibility_range_end_margin = 7.2
+visibility_range_fade_mode = 1
+
+[node name="HouseLamps" type="Node3D" parent="."]
+
+[node name="PorchLantern" type="Node3D" parent="HouseLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.95, 6.9)
+script = ExtResource("2_lamp")
+Kind = 3
+Height = 0.0
+LightColor = Color(1, 0.64, 0.33, 1)
+Energy = 2.7
+Reach = 15
+Falloff = 0.7
+Glow = 1
+Halo = 0.9
+CastsShadow = true
+
+[node name="BayGlow" type="Node3D" parent="HouseLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.9, 7.6)
+script = ExtResource("2_lamp")
+Kind = 3
+Height = 0.0
+LightColor = Color(1, 0.66, 0.36, 1)
+Energy = 1.4
+Reach = 9
+Falloff = 1.3
+Glow = 0.35
+Halo = 0
+
+[node name="CrownLamp" type="Node3D" parent="HouseLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.85, -7.2)
+script = ExtResource("2_lamp")
+Kind = 3
+Height = 0.0
+LightColor = Color(1, 0.62, 0.3, 1)
+Energy = 2.4
+Reach = 12
+Falloff = 1.3
+Glow = 0.35
+Halo = 0
+
+[node name="GreatWindowGlow" type="Node3D" parent="HouseLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -20.2)
+script = ExtResource("2_lamp")
+Kind = 3
+Height = 0.0
+LightColor = Color(1, 0.68, 0.39, 1)
+Energy = 1.6
+Reach = 11
+Falloff = 1.3
+Glow = 0.35
+Halo = 0
+
+[node name="YardBulb" type="Node3D" parent="HouseLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 2.75, 3.35)
+script = ExtResource("2_lamp")
+Kind = 3
+Height = 0.0
+LightColor = Color(1, 0.75, 0.5, 1)
+Energy = 2.4
+Reach = 15
+Falloff = 0.8
+Glow = 0.8
+Halo = 0.7
+
+[node name="KitchenGlow" type="Node3D" parent="HouseLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 1.8, -18.2)
+script = ExtResource("2_lamp")
+Kind = 3
+Height = 0.0
+LightColor = Color(1, 0.8, 0.58, 1)
+Energy = 1
+Reach = 6
+Falloff = 1.3
+Glow = 0.35
+Halo = 0
+
+[node name="GardenDoorLantern" type="Node3D" parent="HouseLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.75, 3.02, -13)
+script = ExtResource("2_lamp")
+Kind = 3
+Height = 0.0
+LightColor = Color(1, 0.64, 0.33, 1)
+Energy = 1.7
+Reach = 8
+Falloff = 1.1
+Glow = 0.6
+Halo = 0.5
+
+[node name="HouseCollision" type="StaticBody3D" parent="."]
+
+[node name="S_1" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.15, 2.05, 5.325)
+shape = SubResource("Box_1")
+
+[node name="S_2" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.15, 2.05, 5.325)
+shape = SubResource("Box_1")
+
+[node name="S_3" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 5.525)
+shape = SubResource("Box_2")
+
+[node name="S_4" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.825, 2.05, 2.65)
+shape = SubResource("Box_3")
+
+[node name="S_5" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.825, 2.05, 4.1)
+shape = SubResource("Box_4")
+
+[node name="W_1" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.825, 4.775, -8.25)
+shape = SubResource("Box_5")
+
+[node name="W_2" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 4.775, -0.175)
+shape = SubResource("Box_6")
+
+[node name="W_3" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.25, 4.25, 0.025)
+shape = SubResource("Box_7")
+
+[node name="N_1" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.45, 2.2, -16.325)
+shape = SubResource("Box_8")
+
+[node name="N_2" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.35, 7.975, -16.325)
+shape = SubResource("Box_9")
+
+[node name="N_3" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.3, 7.975, -16.325)
+shape = SubResource("Box_10")
+
+[node name="N_4" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.925, 4.775, -17.45)
+shape = SubResource("Box_11")
+
+[node name="N_5" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.925, 4.775, -17.75)
+shape = SubResource("Box_12")
+
+[node name="N_6" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 1.2, -18.425)
+shape = SubResource("Box_13")
+
+[node name="N_7" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -18.425)
+shape = SubResource("Box_14")
+
+[node name="N_8" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 1.2, -18.425)
+shape = SubResource("Box_13")
+
+[node name="N_9" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.975, -18.425)
+shape = SubResource("Box_15")
+
+[node name="Service_1" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.65, 1.35, 2.725)
+shape = SubResource("Box_16")
+
+[node name="Service_2" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.325, 1.35, -4.65)
+shape = SubResource("Box_17")
+
+[node name="Service_3" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.4, 1.6, -12.175)
+shape = SubResource("Box_18")
+
+[node name="Service_4" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.325, 1.6, -14.55)
+shape = SubResource("Box_19")
+
+[node name="Service_5" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.7, 1.35, -16.925)
+shape = SubResource("Box_20")
+
+[node name="Porch_1" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.51, 6.9)
+shape = SubResource("Box_21")
+
+[node name="Porch_2" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.65, 2.04, 7.95)
+shape = SubResource("Box_22")
+
+[node name="Porch_3" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.65, 2.04, 7.95)
+shape = SubResource("Box_22")
+
+[node name="Porch_4" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 1.29, 7.95)
+shape = SubResource("Box_23")
+
+[node name="Porch_5" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 1.29, 7.95)
+shape = SubResource("Box_23")
+
+[node name="Porch_6" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 0.49, 6.65)
+shape = SubResource("Box_24")
+
+[node name="Porch_7" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 0.49, 6.65)
+shape = SubResource("Box_24")
+
+[node name="Porch_8" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.15, -0.44, 9.05)
+shape = SubResource("Box_25")
+
+[node name="Porch_9" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.15, 0.57, 9.54)
+shape = SubResource("Box_26")
+
+[node name="Porch_10" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.15, -0.44, 9.05)
+shape = SubResource("Box_25")
+
+[node name="Porch_11" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.15, 0.57, 9.54)
+shape = SubResource("Box_26")
+
+[node name="Porch_12" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 5.32)
+shape = SubResource("Box_27")
+
+[node name="Porch_13" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.91492, -0.40364, 0, 0.40364, 0.91492, 0, -0.48649, 8.9896)
+shape = SubResource("Box_28")
+
+[node name="Steps_1" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(0.86864, -0.49545, 0, 0.49545, 0.86864, 0, 0, 0, 1, -18.875, -0.47186, -13)
+shape = SubResource("Box_29")
+
+[node name="Steps_2" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.075, -0.5, -13)
+shape = SubResource("Box_30")
+
+[node name="Steps_3" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 0.86864, -0.49545, 0, 0.49545, 0.86864, 20.5, -0.47186, 3.7755)
+shape = SubResource("Box_31")
+
+[node name="Steps_4" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, -0.5, 2.975)
+shape = SubResource("Box_32")
+
+[node name="Salsabil_1" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -18.975)
+shape = SubResource("Box_33")
+
+[node name="Salsabil_2" type="CollisionShape3D" parent="HouseCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -19.675)
+shape = SubResource("Box_34")

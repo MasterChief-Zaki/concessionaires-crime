@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/exterior/shaders/exterior_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/grime_noise.png" id="2_grime_tex"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/plaster_diff.jpg" id="3_albedo_tex"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/plaster_nor.jpg" id="4_normal_tex"]
+
+[resource]
+resource_name = "X_StuccoService"
+shader = ExtResource("1_shader")
+shader_parameter/grime_tex = ExtResource("2_grime_tex")
+shader_parameter/albedo_tex = ExtResource("3_albedo_tex")
+shader_parameter/normal_tex = ExtResource("4_normal_tex")
+shader_parameter/tint = Color(0.6588, 0.5922, 0.4784, 1)
+shader_parameter/tint_high = Color(0.7176, 0.6588, 0.5490, 1)
+shader_parameter/high_range = Vector2(3, 8)
+shader_parameter/tex_scale = 2.4
+shader_parameter/normal_strength = 0.9
+shader_parameter/streaks = 0.65
+shader_parameter/soot = 0.6
+shader_parameter/damp_top = 1.2
+shader_parameter/patch_amount = 0.32
+shader_parameter/patch_tint = Color(0.5569, 0.5137, 0.4431, 1)
+shader_parameter/loss = 0.42
+shader_parameter/wetness = 0.65
+shader_parameter/tex_gain = 2.456
+shader_parameter/sky_fill = 2.2

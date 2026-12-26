@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/exterior/shaders/grounds_bark.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "XG_Grass"
+shader = ExtResource("1_shader")
+shader_parameter/frond = true
+shader_parameter/tint = Color(0.3922, 0.4471, 0.2902, 1)
+shader_parameter/second = Color(0.5490, 0.4980, 0.3451, 1)
+shader_parameter/flutter = 0.035

@@ -204,7 +204,8 @@ public sealed class PrologueSessionTests : IDisposable
     private void Start(PrologueContent? content = null, IChatModel? model = null, IEnumerable<StaticNpcDef>? dialogue = null)
     {
         var profiles = new Dictionary<string, AgentProfile> { ["agent:A"] = Concessionaire.Core.Tests.Agents.Fixtures.Profile("agent:A") };
-        _session = new PrologueSession(content ?? TwoGroups(), _clock, new Text(), _gate, model ?? new ScriptedChatModel(), dialogue, _log.Add, profiles: profiles)
+        var agents = new PrologueAgents(Concessionaire.Core.Tests.Agents.Fixtures.Setting, profiles);
+        _session = new PrologueSession(content ?? TwoGroups(), _clock, new Text(), _gate, model ?? new ScriptedChatModel(), agents, dialogue, _log.Add)
         {
             PlayerEars = _ears,
         };

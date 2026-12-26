@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/exterior/shaders/exterior_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/grime_noise.png" id="2_grime_tex"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/plaster_worn_diff.jpg" id="3_albedo_tex"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/plaster_worn_nor.jpg" id="4_normal_tex"]
+
+[resource]
+resource_name = "X_StuccoSpine"
+shader = ExtResource("1_shader")
+shader_parameter/grime_tex = ExtResource("2_grime_tex")
+shader_parameter/albedo_tex = ExtResource("3_albedo_tex")
+shader_parameter/normal_tex = ExtResource("4_normal_tex")
+shader_parameter/tint = Color(0.8392, 0.7686, 0.6235, 1)
+shader_parameter/tex_scale = 2.6
+shader_parameter/normal_strength = 0.8
+shader_parameter/stripes_on = true
+shader_parameter/stripe_a = Color(0.8392, 0.7686, 0.6235, 1)
+shader_parameter/stripe_b = Color(0.5098, 0.2824, 0.2235, 1)
+shader_parameter/streaks = 0.65
+shader_parameter/soot = 0.5
+shader_parameter/damp_top = 0.7
+shader_parameter/loss = 0.16
+shader_parameter/wetness = 0.6
+shader_parameter/tex_gain = 2.465
+shader_parameter/tint_high = Color(0.8392, 0.7686, 0.6235, 1)
+shader_parameter/sky_fill = 2.2

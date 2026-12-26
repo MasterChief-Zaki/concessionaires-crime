@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/exterior/shaders/exterior_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/grime_noise.png" id="2_grime_tex"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/plaster_nor.jpg" id="3_normal_tex"]
+
+[resource]
+resource_name = "X_Brick"
+shader = ExtResource("1_shader")
+shader_parameter/grime_tex = ExtResource("2_grime_tex")
+shader_parameter/normal_tex = ExtResource("3_normal_tex")
+shader_parameter/tint = Color(0.5412, 0.2941, 0.2039, 1)
+shader_parameter/brick = true
+shader_parameter/tex_scale = 1.2
+shader_parameter/normal_strength = 0.8
+shader_parameter/soot = 0.8
+shader_parameter/streaks = 0.7
+shader_parameter/wetness = 0.55
+shader_parameter/tint_high = Color(0.5412, 0.2941, 0.2039, 1)
+shader_parameter/sky_fill = 2.2

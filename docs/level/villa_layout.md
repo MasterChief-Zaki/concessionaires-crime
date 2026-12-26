@@ -1,9 +1,9 @@
-# The Sabri villa: layout and flow
+# Metwally's villa: layout and flow
 
 ![Floor plans](villa_plan.svg)
 
-The Sabri villa stands on the Nile side of Zamalek. In this layout the street is to the south
-and the river to the north, beyond a terrace and a sloping garden. The house is a 1920s Italianate villa
+Metwally's villa stands on the Nile side of Zamalek. In this layout the street is to the south
+and the river to the north, beyond a terrace and a sloping garden. The house is a nineteenth-century Italianate villa
 with Cairene craft inside: mashrabiya, carved and painted wood, geometric tile and brass.
 Its plan is the old Cairene *qa'a* set into a European villa: a tall, top-lit central hall
 with every public room opening off it.
@@ -13,17 +13,18 @@ The plan and the room builders share one data file, `art/source/rooms/villa_layo
 
 ## Two floors
 
-The villa has two walkable floors. The upper floor is at +5.40 everywhere, so the galleries,
-the landing, the corridors and the back stair meet without steps.
+The villa has two walkable floors. The upper floor is at +5.40, so the galleries, the landing, the
+corridors and the back stair meet without steps. The one exception is the library's own gallery at
++4.86, which meets none of them.
 
 | Floor | Built now | Planned |
 | --- | --- | --- |
-| Ground (+0.00) | Grand hall (13.0 x 18.0 m, 9.0 m high) with its service lobby; library (10.5 x 9.0 m, 5.0 m high) | Vestibule, cloakroom, porter; salon; dining room; smoking room; garden room; servery, service corridor, pantry, kitchen, back stairs, service entrance; terrace and garden |
-| Upper (+5.40) | U gallery round the hall's void; west landing and bedroom corridor (3.4 m); office (6.5 x 5.7 m, 4.2 m high) | Secretary's room; master bedroom and dressing room; east corridor and guest bedrooms; sitting landing over the vestibule |
+| Ground (+0.00) | Grand hall (13.0 x 18.0 m, 9.0 m high) with its service lobby; library (10.5 x 9.0 m, two floors, 9.35 m high over its well) | Vestibule, cloakroom, porter; salon; dining room; smoking room; garden room; servery, service corridor, pantry, kitchen, back stairs, service entrance; terrace and garden |
+| Upper (+5.40) | U gallery round the hall's void; west landing and bedroom corridor (3.4 m); office (6.5 x 5.7 m, 4.2 m high) | Secretary's room; east corridor and guest bedrooms; family bedrooms, to be planned in the east wing; sitting landing over the vestibule |
 
-The uses given to future rooms (smoking room, garden room, secretary's room, master bedroom and
-so on) are proposals that suit a house of this kind and size. They are not story facts; rename
-them freely once the story needs those rooms.
+The uses given to future rooms (smoking room, garden room, secretary's room and so on) are
+proposals that suit a house of this kind and size. They are not story facts; rename them freely
+once the story needs those rooms.
 
 ### Why the office is upstairs and the library downstairs
 
@@ -34,8 +35,33 @@ them freely once the story needs those rooms.
   - It is reached only by the main stair and the gallery, which is a stage the whole hall can watch. The prologue ends at the head of that stair.
   - A mashrabiya-screened inner window looks from the office down into the hall's west gallery, so someone in the office can watch the hall unseen.
   - A secretary's room (future, proposed) adjoins it. It is a second way in, if the story wants one.
-- **Library downstairs.** A 1920s library was a public room: guests at a reception were shown into it. It stays on the hall's west cross axis, visible through its open double door, and is the natural place for the villa's antiquities and maps.
+- **Library downstairs.** A nineteenth-century library was a public room: guests at a reception were shown into it. It stays on the hall's west cross axis, visible through its open double door, and is the natural place for the villa's antiquities and maps.
 - **Below the office.** The ground-floor room is a future smoking room (proposed use), with a door from the library and one from the hall. The proposed garden room is reached by the library's hidden jib door.
+
+### The library's two floors
+
+- **The well.** You come in from the hall under a low timber balcony (4.56 m). Two steps later the room opens to 9.35 m, with two rows of windows on the west and south.
+- **The stair.** It climbs round an open eye beside the door, in three flights, past a hanging lantern and a book lift.
+- **The gallery.** It runs round three sides of the well at +4.86. The fourth side is the chimney wall, sheer for the full height. The corner bay, behind the great mashrabiya window, is seen on entering and reached last.
+- **Shut off from the bedroom floor.** The gallery is reached only from inside the library. No door, hatch or window leads from it to the landing, the corridor or the hall. The only ways upstairs in the house are the main stair and the back stair, and the mystery depends on that. The gallery is 0.54 m lower than the bedroom floor so that nobody expects a way through, and it is a dead end on purpose.
+- **North aisle.** The north side keeps its 5.0 m ceiling, because the landing and the bedroom corridor are above it.
+- **Places for hands-on puzzles.** Each has a `PuzzleSpot_library_<name>` marker (group `PuzzleSpots`) at the object, facing the player. Its metadata gives where the player stands (`stand_x`, `stand_y`, `stand_z`, in Godot axes) and the floor. The moving parts are separate nodes with their pivots in place. Nothing is wired yet.
+
+| Floor | Marker | What moves |
+| --- | --- | --- |
+| Ground | `map_table` | `MapTable_RuleX`, `MapTable_RuleY`, two `MapTable_Drawer_*` |
+| Ground | `drawer_stair` | 28 `StairDrawer_*` in the side of the first flight |
+| Ground | `globe` | `Globe_Ball`, `Globe_Meridian`, `Globe_Ring` |
+| Both | `book_lift` | `BookLift_Basket`, `BookLift_Wheel`, `BookLift_Weight`, `BookLift_Gate` |
+| Ground | `window_chest` | `WindowChest_Lid` |
+| Gallery | `lamp_winch` | `LampWinch_Drum`, `LampWinch_Crank`, `LampWinch_Pawl` |
+| Gallery | `book_press` | `BookPress_Screw`, `BookPress_Plate`, three `BinderBench_Drawer_*` |
+| Gallery | `ladder` | `RollingLadder`, along 4 m of shelves |
+| Gallery | `map_rollers` | three `MapRoller_*` that overlay one another |
+| Gallery | `plan_chest` | four `PlanChest_Drawer_*` |
+| Gallery | `lens` | `LensRest_Lid`, `LensArm` |
+| Gallery | `armillary` | three `Armillary_Ring_*` |
+| Gallery | `corner_bay` | four `Bay_Shutter_*`, `Bay_Slope` |
 
 ## How the spaces connect
 
@@ -77,6 +103,27 @@ The prologue is a dinner reception in the grand hall. The player is a waitress c
 
 No dialogue or story objects are placed; the markers only say where people can be.
 
+## The outside
+
+The house is modelled on all four sides, with its forecourt, gardens, terrace and service yard, and can
+be walked from the street to the river gate. It is a separate scene. The game's rooms still look out on
+`villa_exterior.tscn`, which has no house and only a rough plot.
+
+- **Scenes** (`game/levels/villa/exterior/`).
+  - `villa_house.tscn`: the shell, its doors, lamps and collision. The openings of built rooms are left open, so it needs the floor scenes inside it.
+  - `villa_grounds.tscn`: everything between the street and the river, with its lamps and collision.
+  - `villa_outside.tscn`: both, with the sky, rain, river, streets, neighbours and lamps round them. It has the same root script as `villa_exterior.tscn` and the same coordinates, so it can take that scene's place.
+  - `villa_outside_environment.tres`: exposure, glow and grade for a camera out of doors.
+- **Sources.** `art/source/exterior/exterior_layout.py` holds the measurements and takes the plan from `villa_layout.py`. `build_villa_house.py` and `build_villa_grounds.py`, run in Blender, write the models and the two scenes. Change the scripts, not those scenes; `villa_outside.tscn` is edited by hand.
+- **Main line.** The side street, gate, basin, porch, front door, stair window, terrace steps and river gate lie on x 0. What is on this line is striped, arched and lit; the wings beside it are plain stucco and mostly dark.
+- **Levels.** The road is at -1.05, the forecourt and west garden at about -0.77, the terrace at -0.10 and the lower garden slopes from -1.45 to about -2.5. Steps carry ramps as collision.
+- **Way round.** Gate, forecourt, gap in the west hedge, west garden, terrace, then either the north steps to the lower garden and kiosk, or the east steps to the service yard. The service gate, the river gate and all the house doors are shut.
+- **Edges.** Road-menders' barriers with red lamps close the street at x -36 and x 41 and the side street at y -71. Walls, railings and hedges close the rest. The street gate stands open; to shut it, set the rotation of `Gate_L` and `Gate_R` to zero and enable the shape in `GateBlocker`.
+- **Light.** Lamps are `ExteriorLamp` nodes and light only the exterior's own render layer. Lamps with `Glow` above 0 also light the rain and shine back from wet ground; there is room for 40 of them. Only the porch lantern and the street lamp behind the leaves cast shadows. The panes of light on the lawn, walk and terrace are spots with a projector. A lamp with `Energy` 0 is only a lit lantern, for those too far off to light anything one sees. The wall below the terrace is on a layer of its own (`VillaExterior.BelowLayer`), which only lamps with `LightsBelow` reach. `LitFromOutside` on the scene's root names the parts of the rooms that show on the fronts, so that the lamps outside light them too (`VillaExterior.FrontsLayer`).
+- **Basin.** The water shows a picture of the front, taken from the basin itself. Take it again with `art/source/exterior/make_basin_mirror.py` when the front or its lamps change.
+- **Lightning.** `LightningOnExterior` lets a flash light the fronts; `Strike()` calls one.
+- **Walk it.** `game/scenes/dev/villa_outside_walk.tscn` starts at the street gate. With `-- --tour` it walks the whole way round, tries the barriers, and prints each leg, anything that stopped it and the frame times. `-- --tour=arrival` walks only from the side street to the front door.
+
 ## Streaming
 
 - **One scene per room.** Each room is its own scene (`game/levels/villa/rooms/<room>.tscn`).
@@ -89,6 +136,7 @@ No dialogue or story objects are placed; the markers only say where people can b
 
 - **Hall.** The hall is 9.0 m to the coffered ceiling, with an octagonal lantern rising above it. The aisles and narthex are groin-vaulted (crown at 4.75 m) under the gallery floor at +5.40.
 - **Main stair.** 32 risers of 168.75 mm and 300 mm treads, in two runs of 16 split at the landing at +2.70. The centre flight is 3.6 m wide and the return flights 1.3 m. Collision is a ramp under each flight.
+- **Library.** 9.35 m to the ceiling over the well, 5.0 m in the north aisle, 4.56 m under the gallery. Its stair has 27 risers of 180 mm and is about 1.16 m clear, ramped in the same way. The railings are 1.30 m high to the player, more than they look, so nobody can pass or fall over them.
 - **Doors.** 1.8 m double doors to the library, salon and dining room; 1.1 m to 1.4 m single and swing doors elsewhere; every built doorway is at least 2.6 m high.
 
 ## Navigation and route checks
@@ -109,9 +157,11 @@ No story text or story objects are placed. Where text or a story object would go
 `[PLACEHOLDER ...]` on the texture or a blank surface, and a `Placeholder_*` marker (group
 `Placeholders`) whose `needs` metadata says what is missing.
 
-- Framed maps in the office and the map table in the library: titles, legends and place names.
+- Framed maps in the office: titles, legends and place names. The map on the library's table has its own.
 - The safe: maker's name and monogram.
 - The ledger on the office desk: blank ruled pages.
 - Book and ledger spines: blank by design.
+- In the library, blank until they are needed: the label holders on the stair's drawers, the pull-down and rolled maps, the globe, the armillary's rings and the folios. The picture over the hearth has no title or signature, and shows no real place.
 - Vitrines and the library wall case: empty, for antiquities chosen with the story.
+- Outside: the two plate recesses on the gate piers are blank. No house number, bell plate, name plate or street sign is modelled.
 - Open question: confirm the office upstairs and the library downstairs, and the uses of the future rooms.

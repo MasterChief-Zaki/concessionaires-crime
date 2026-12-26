@@ -21,25 +21,31 @@ public sealed class PrologueAgentWorld : IAgentWorldView
     /// <summary>The locale agents read authored content in.</summary>
     public const string ReadingLocale = "en_GB";
 
+    /// <summary>Who the agents see when the player comes by.</summary>
+    public const string PlayerName = "Nadia, a waitress";
+
     private readonly PrologueSession _session;
     private readonly ILineText _text;
     private readonly IReadOnlyDictionary<ActorId, StaticNpcDef> _dialogue;
+    private readonly AgentSetting? _setting;
 
-    internal PrologueAgentWorld(PrologueSession session, ILineText text, IReadOnlyDictionary<ActorId, StaticNpcDef> dialogue)
+    internal PrologueAgentWorld(
+        PrologueSession session, ILineText text, IReadOnlyDictionary<ActorId, StaticNpcDef> dialogue, AgentSetting? setting)
     {
         _session = session;
         _text = text;
         _dialogue = dialogue;
+        _setting = setting;
     }
 
     public AgentScene GetScene(string agentId)
     {
+        var setting = _setting ?? throw new InvalidOperationException("This session has no agents, so it was given no setting to show one.");
         var director = _session.Director;
         var group = _session.GroupOf(agentId);
         var world = _session.World;
         var self = new ActorId(agentId);
         var location = world.LocationOf(self);
-        var here = location is { } at ? new SceneLocation(at.Value, at.Value) : new SceneLocation(string.Empty, string.Empty);
         var present = new List<SceneActor>();
         if (group is not null)
         {
@@ -68,8 +74,8 @@ public sealed class PrologueAgentWorld : IAgentWorldView
             : [];
 
         return new AgentScene(
-            here,
-            location is { } l ? $"[PLACEHOLDER location {l.Value}]" : string.Empty,
+            new SceneLocation(location?.Value ?? string.Empty, setting.LocationName),
+            setting.LocationDescription,
             present,
             group is null ? null : director.Conversation(group.Id).ConversationId,
             director.Locale,
@@ -87,7 +93,8 @@ public sealed class PrologueAgentWorld : IAgentWorldView
     public string? AnswerText(string questionId, string answerId) => _text.Resolve(answerId, ReadingLocale);
 
     public string ActorName(string actorId) =>
-        _session.Director.Content.SpeakerNames.TryGetValue(actorId, out var key) ? _text.Resolve(key, ReadingLocale) : actorId;
+        actorId == PrologueSession.PlayerId ? PlayerName
+        : _session.Director.Content.SpeakerNames.TryGetValue(actorId, out var key) ? _text.Resolve(key, ReadingLocale) : actorId;
 
     public string? OverheardText(Guid conversationId, long sequenceNumber)
     {

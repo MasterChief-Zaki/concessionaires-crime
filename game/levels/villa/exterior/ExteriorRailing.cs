@@ -32,6 +32,10 @@ public partial class ExteriorRailing : Node3D
     [Export]
     public Vector2[] Gaps { get; set; } = [];
 
+    /// <summary>What the wall and its piers are made of; unset, a plain wet stone good enough from a window.</summary>
+    [Export]
+    public Material? Masonry { get; set; }
+
     public override void _Ready()
     {
         _stone ??= Stone();
@@ -94,7 +98,7 @@ public partial class ExteriorRailing : Node3D
             run += len;
         }
 
-        var mesh = stone.Commit(_stone);
+        var mesh = stone.Commit(Masonry ?? _stone);
         iron.Commit(_iron, mesh);
         AddChild(ExteriorMesh.Instance("Railing", mesh, castShadow: true));
     }

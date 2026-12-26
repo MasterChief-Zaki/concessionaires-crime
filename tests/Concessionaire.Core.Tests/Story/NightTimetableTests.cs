@@ -14,20 +14,6 @@ public sealed class NightTimetableTests
 {
     private static readonly string[] Killers = ["gamal", "samir"];
 
-    /// <summary>
-    /// The contradictions the text still holds. Mending one is a plot decision: take it off this list with the change.
-    /// </summary>
-    private static readonly Dictionary<string, Contradiction[]> KnownGaps = new(StringComparer.Ordinal)
-    {
-        // Two lines in each offline case have Gamal run up at the crash. He would find both men alive: Metwally is still
-        // talking to Nadia and pouring for her. No one says Gamal was there.
-        ["Gamal runs up at the crash and meets no one"] =
-        [
-            new(ContradictionKind.UntoldMeeting, Person.Metwally, Person.Gamal, Place.Office, new(23, 42)),
-            new(ContradictionKind.UntoldMeeting, Person.Alexandrian, Person.Gamal, Place.Office, new(23, 42)),
-        ],
-    };
-
     /// <summary>Times the timetable leaves out on purpose: the file, the text ID, some of its words, and why.</summary>
     private static readonly (string File, string Id, string Words, string Why)[] LeftOut =
     [
@@ -48,11 +34,23 @@ public sealed class NightTimetableTests
     [Theory]
     [InlineData("gamal")]
     [InlineData("samir")]
-    public void The_night_holds_together_but_for_the_known_gaps(string killer)
+    public void The_night_holds_together(string killer)
     {
-        var found = NightTimetable.For(killer).Contradictions();
+        Assert.Empty(NightTimetable.For(killer).Contradictions());
+    }
 
-        Assert.Equal(KnownGaps.Values.SelectMany(g => g).ToHashSet(), found.ToHashSet());
+    [Theory]
+    [InlineData("gamal")]
+    [InlineData("samir")]
+    public void Gamal_goes_up_only_when_the_three_are_past_help(string killer)
+    {
+        var night = NightTimetable.For(killer);
+        var lastAlive = night.Sightings.Where(s => s is { Who: Person.Nadia, Where: Place.Office }).Max(s => s.To);
+
+        var after = night.Sightings.Where(s => s is { Who: Person.Gamal, Where: Place.Office } && s.From > new TimeOnly(23, 0)).ToList();
+
+        Assert.All(after, s => Assert.True(s.From > lastAlive, $"Gamal is in the office at {s.From}, with Nadia alive until {lastAlive}."));
+        Assert.Single(after);
     }
 
     [Theory]

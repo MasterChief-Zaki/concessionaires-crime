@@ -10,7 +10,8 @@ namespace Concessionaire.Core.Prologue.Session;
 /// asks only while Nadia is at the table and it still has beats for her. A line the agent already
 /// said (held by <see cref="HeldAgentSpeech"/>) is used at once, under the agent's own command ID.
 /// Otherwise an idle agent is cued to think and nothing is said this time: the table goes on with
-/// its authored lines, so its scripted replies are always heard.
+/// its authored lines, so its scripted replies are always heard. An agent speaker who is not on the
+/// runner never has a line of his own.
 /// </summary>
 public sealed class RunnerAgentChatter : IAgentChatterSource
 {
@@ -34,7 +35,7 @@ public sealed class RunnerAgentChatter : IAgentChatterSource
             return true;
         }
 
-        if (!_runner.IsBusy(request.SpeakerId) && !_runner.HasPending(request.SpeakerId))
+        if (_runner.Has(request.SpeakerId) && !_runner.IsBusy(request.SpeakerId) && !_runner.HasPending(request.SpeakerId))
         {
             _runner.Cue(request.SpeakerId);
         }

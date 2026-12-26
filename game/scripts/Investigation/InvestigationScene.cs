@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using Concessionaire.Core.Agents;
 using Concessionaire.Core.Case;
-using Concessionaire.Core.Dialogue;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Localization;
 using Concessionaire.Core.Prologue;
@@ -50,7 +49,6 @@ namespace Concessionaire.Game.Investigation;
 public partial class InvestigationScene : Node3D
 {
     public const string ScenePath = "res://scenes/investigation/investigation.tscn";
-    public const string AgentsFolder = "res://content/investigation/agents/";
     public const string MenuScene = "res://scenes/main_menu.tscn";
     public const string InspectablesPath = "res://content/investigation/inspectables.json";
 
@@ -402,8 +400,10 @@ public partial class InvestigationScene : Node3D
             }
             else
             {
-                template = CaseJson.DeserializeTemplate(ReadText(CaseGenerationService.TemplatePath));
-                var compiled = Compile(c, template);
+                var content = LoadContent();
+                template = content.Template;
+                var setting = content.Setting;
+                var compiled = content.Compile(c, new GodotLineText());
                 if (Models(cases, OnModelFailure) is not ({ } model, { } judge))
                 {
                     GD.PushError("[investigation] there is no model to play the case on.");
@@ -414,12 +414,12 @@ public partial class InvestigationScene : Node3D
                 _offlineCaseId = null;
                 if (save is null)
                 {
-                    Session = new InvestigationSession(c, template, compiled, model, judge, _clock, cases.PrologueLines, log: Log);
+                    Session = new InvestigationSession(c, template, compiled, model, judge, setting, _clock, cases.PrologueLines, log: Log);
                     GD.Print($"[investigation] \"{c.Topic}\" ({c.Locale}), {cases.PrologueLines.Count} prologue lines remembered");
                 }
                 else if (Fits(save, c, template))
                 {
-                    Session = InvestigationSession.Resume(c, template, compiled, model, _clock, null, save.Progress, log: Log, locale: locale, judge: judge);
+                    Session = InvestigationSession.Resume(c, template, compiled, model, setting, _clock, null, save.Progress, log: Log, locale: locale, judge: judge);
                     GD.Print($"[investigation] \"{c.Topic}\" ({c.Locale}) resumed, {save.Progress.SolvedOrder.Count} solved");
                 }
                 else
@@ -460,14 +460,8 @@ public partial class InvestigationScene : Node3D
         return problems.Count == 0;
     }
 
-    private static CompiledCase Compile(GeneratedCase c, CaseTemplate template)
-    {
-        var testimony = template.StaticNpcs.ToDictionary(
-            n => n.NpcId, n => StaticDialogueLoader.Parse(ReadText(n.TestimonyDialoguePath)), StringComparer.Ordinal);
-        var profiles = template.Agents.ToDictionary(
-            id => id, id => AgentProfile.FromJson(ReadText(AgentsFolder + id + ".json")), StringComparer.Ordinal);
-        return CaseCompiler.Compile(c, template, testimony, profiles, new GodotLineText());
-    }
+    /// <summary>The files a Campaign case is played on. Throws, naming the file, when one is missing or broken.</summary>
+    public static CampaignContent LoadContent() => CampaignContent.Load(ReadText);
 
     /// <summary>
     /// The agents' model and the judge: for a debug case, the offline debug model; else fresh network models with
