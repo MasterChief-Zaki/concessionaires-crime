@@ -1,3 +1,4 @@
+using System;
 using Concessionaire.Core.Case;
 using Concessionaire.Core.Localization;
 using Concessionaire.Game.Core;
@@ -7,18 +8,20 @@ using Godot;
 namespace Concessionaire.Game.Prologue;
 
 /// <summary>
-/// The prologue's hand-off to the investigation, decided by the case being written in the
-/// background (<see cref="CaseHandoff"/>):
+/// The hand-off to the investigation once the topic is chosen, decided by the case being written
+/// (<see cref="CaseHandoff"/>):
 /// <list type="bullet">
 /// <item>Ready: straight on to <see cref="InvestigationScene"/>. Should that scene be missing, the
 /// chapter placeholder card stands in for it and returns to the menu.</item>
-/// <item>Still being written: "Preparing the case…" with the current stage on a row of pips; it
-/// goes on by itself the moment the case is ready. A slow model can take minutes, so Back to
-/// menu (or Esc) is offered here too: it stops the case and abandons the run.</item>
+/// <item>Still being written: "Preparing the case…" with the current stage, a row of pips and the time waited, and a
+/// line that says it can take minutes and goes on by itself, which it does the moment the case is ready. The
+/// investigation is read meanwhile, so it opens the sooner. Back (or Esc) stops the case and returns to the topic, or
+/// to the menu when there is no topic to return to.</item>
 /// <item>Failed, or no case at all: the error card and Back to menu (or Esc), which abandons the run. When a
 /// model call failed it, a second line says why (no credit, a rate limit and how long to wait...). When the case can
 /// be tried again (<see cref="CaseGenerationService.CanRetry"/>), Try again comes first and has the focus: it resumes
-/// the generation from its last checkpoint, keeping what was already written, and the waiting card returns.</item>
+/// the generation from its last checkpoint, keeping what was already written, and the waiting card returns. With
+/// <see cref="ChangeTopic"/>, the topic can be changed too, and that comes first when the provider refused it.</item>
 /// <item>With <see cref="OpenFailed"/>, the investigation could not open the case it was handed: the error card,
 /// saying so, whatever the case's state.</item>
 /// </list>
@@ -32,20 +35,37 @@ public partial class CaseWaitCard : Control
     public const string MenuScene = "res://scenes/main_menu.tscn";
 
     private VBoxContainer _column = null!;
+    private InputHints _hints = null!;
     private Label? _stage;
+    private Label? _time;
+    private Label? _note;
     private PipRow? _pips;
+    private double _waited;
     private Tween? _pulse;
     private HandoffStep? _shown;
     private bool _leaving;
-
-    /// <summary>True when the run's case was being written and failed or gave up.</summary>
-    public static bool HasFailed => CaseGenerationService.Instance.Job is { State: JobState.Failed or JobState.Cancelled };
+    private bool _refused;
 
     /// <summary>The investigation could not open its case: only the error card is shown, and it never hands on.</summary>
     public bool OpenFailed { get; init; }
 
-    /// <summary>Back to menu, on the waiting card and the error card alike.</summary>
+    /// <summary>
+    /// Goes back to the topic, with this card taken down and the case called off; null where there is no topic to go
+    /// back to (the investigation).
+    /// </summary>
+    public Action? ChangeTopic { get; init; }
+
+    /// <summary>The last button: on the waiting card Back (to the topic, when there is one), on the error card Back to menu.</summary>
     public MenuItemButton? BackButton { get; private set; }
+
+    /// <summary>Change the topic, on the error card when there is one to go back to; otherwise null.</summary>
+    public MenuItemButton? TopicButton { get; private set; }
+
+    /// <summary>What the card says about the wait: a translation key, or null when it is not waiting.</summary>
+    public string? WaitNote => _note?.Text;
+
+    /// <summary>The time waited, as the card shows it, or null when it is not waiting.</summary>
+    public string? WaitTime => _time?.Text;
 
     /// <summary>Try again, on the error card when the case can be tried again; otherwise null.</summary>
     public MenuItemButton? RetryButton { get; private set; }
@@ -74,7 +94,7 @@ public partial class CaseWaitCard : Control
         _column.OffsetLeft = _column.OffsetRight = 150f - 34f;
         _column.OffsetTop = _column.OffsetBottom = -40f;
 
-        var hints = new InputHints { Name = "Hints", LayoutDirection = _column.LayoutDirection };
+        var hints = _hints = new InputHints { Name = "Hints", LayoutDirection = _column.LayoutDirection };
         AddChild(hints);
         hints.AnchorLeft = hints.AnchorRight = 1f;
         hints.AnchorTop = hints.AnchorBottom = 1f;
@@ -89,7 +109,19 @@ public partial class CaseWaitCard : Control
         Refresh();
     }
 
-    public override void _Process(double delta) => Refresh();
+    public override void _ExitTree()
+    {
+        if (!_leaving)
+        {
+            SceneFader.Instance.DropPreload();
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        _waited += delta;
+        Refresh();
+    }
 
     public override void _UnhandledInput(InputEvent @event)
     {
@@ -100,16 +132,18 @@ public partial class CaseWaitCard : Control
 
         if (@event.IsActionPressed("ui_cancel"))
         {
-            BackToMenu();
+            GoBack();
             GetViewport().SetInputAsHandled();
         }
         else if (ShowsFailure && GetViewport().GuiGetFocusOwner() is null && @event is InputEventKey or InputEventJoypadButton)
         {
             // Only on the error card, where Back is the one way on. While waiting, a stray
             // Enter left over from the cards before must not abandon a case about to be ready.
-            (RetryButton ?? back).GrabFocus();
+            FocusFirst(back);
         }
     }
+
+    private void FocusFirst(Control back) => ((_refused ? TopicButton : RetryButton) ?? TopicButton ?? back).GrabFocus();
 
     private static Control Spacer(float height) => new() { CustomMinimumSize = new Vector2(0, height), MouseFilter = MouseFilterEnum.Ignore };
 
@@ -151,6 +185,8 @@ public partial class CaseWaitCard : Control
         {
             _stage.Text = CaseHandoff.StageKey(cases.LastStage);
             _pips.Set(CaseHandoff.StageStep(cases.LastStage), CaseHandoff.StageSteps);
+            _time!.Text = NumberFormat.MinutesSeconds(_waited, SettingsService.Instance.CurrentLocale);
+            _note!.Text = CaseHandoff.WaitKey(_waited);
         }
     }
 
@@ -159,7 +195,10 @@ public partial class CaseWaitCard : Control
         _pulse?.Kill();
         _pulse = null;
         _stage = null;
+        _time = null;
+        _note = null;
         _pips = null;
+        TopicButton = null;
         BackButton = null;
         RetryButton = null;
         foreach (var child in _column.GetChildren())
@@ -172,14 +211,33 @@ public partial class CaseWaitCard : Control
     {
         Clear();
         _shown = HandoffStep.Wait;
+        _waited = 0;
+        _hints.ShowSelect(false);
+        SceneFader.Instance.Preload(InvestigationScene);
         _column.AddChild(new BrushTag("ui.case.waiting", "PanelHeader") { SizeFlagsHorizontal = SizeFlags.ShrinkBegin });
         _column.AddChild(Spacer(30));
         var line = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         line.AddThemeConstantOverride("separation", 18);
         _stage = new Label { Name = "Stage", ThemeTypeVariation = "Subtitle", MouseFilter = MouseFilterEnum.Ignore };
         line.AddChild(_stage);
-        _pips = new PipRow { Name = "Pips", RingColour = "text", SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
-        line.AddChild(_pips);
+        var progress = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        progress.AddThemeConstantOverride("separation", 26);
+        _pips = new PipRow { Name = "Pips", RingColour = "text", SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        progress.AddChild(_pips);
+
+        // The clock moves with reduced motion too, so a long wait never looks like a game that has stopped.
+        _time = new Label
+        {
+            Name = "Time",
+            ThemeTypeVariation = "HintLabel",
+            AutoTranslateMode = AutoTranslateModeEnum.Disabled,
+            TextDirection = TextDirection.Ltr,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        progress.AddChild(_time);
+        line.AddChild(progress);
+        _note = new Label { Name = "Note", ThemeTypeVariation = "HintLabel", MouseFilter = MouseFilterEnum.Ignore };
+        line.AddChild(_note);
         _column.AddChild(Indented(line));
 
         if (!UiTheme.ReducedMotion)
@@ -192,40 +250,54 @@ public partial class CaseWaitCard : Control
 
         // The way out, should the wait be too long; the card still goes on by itself when the case is ready.
         _column.AddChild(Spacer(56));
-        AddBack();
+        BackButton = AddButton(ChangeTopic is null ? "ui.case.back_to_menu" : "ui.common.back", "BackButton", GoBack);
     }
 
-    private void AddBack()
+    private MenuItemButton AddButton(string key, string name, Action pressed)
     {
-        var back = BackButton = new MenuItemButton("ui.case.back_to_menu") { Name = "BackButton" };
-        _column.AddChild(Indented(back));
-        back.Pressed += BackToMenu;
+        var button = new MenuItemButton(key) { Name = name };
+        _column.AddChild(Indented(button));
+        button.Pressed += pressed;
+        return button;
     }
 
     private void ShowFailure(string? detail, Concessionaire.Core.Agents.ChatErrorKind? kind)
     {
         Clear();
         _shown = HandoffStep.Fail;
+        _hints.ShowSelect(true);
+        SceneFader.Instance.DropPreload();
         GD.PushWarning(OpenFailed
             ? "[investigation] the error card is up: the case could not be opened"
-            : $"[cases] the prologue cannot hand on: {detail ?? "there is no case"}");
+            : $"[cases] the case cannot be handed on: {detail ?? "there is no case"}");
         var retry = !OpenFailed && CaseGenerationService.Instance.CanRetry;
         _column.AddChild(new BrushTag("ui.case.failed_title", "PanelHeader") { SizeFlagsHorizontal = SizeFlags.ShrinkBegin });
         _column.AddChild(Spacer(30));
-        _column.AddChild(Indented(new Label
+
+        // A refused topic would only be refused again: the card says so and nothing else, and changing it comes first.
+        _refused = kind == Concessionaire.Core.Agents.ChatErrorKind.Moderated && ChangeTopic is not null;
+        if (!_refused)
         {
-            Name = "Body",
-            Text = OpenFailed ? "ui.case.open_failed" : retry ? "ui.case.failed_retry" : "ui.case.failed",
-            ThemeTypeVariation = "Subtitle",
-            AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            CustomMinimumSize = new Vector2(980, 0),
-        }));
+            _column.AddChild(Indented(new Label
+            {
+                Name = "Body",
+                Text = OpenFailed ? "ui.case.open_failed" : retry ? "ui.case.failed_retry" : "ui.case.failed",
+                ThemeTypeVariation = "Subtitle",
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                CustomMinimumSize = new Vector2(980, 0),
+            }));
+        }
+
         if (kind is not null)
         {
             var cases = CaseGenerationService.Instance;
             var wait = cases.Job?.FailureRetryAfter;
             var key = ModelFailureText.KeyFor(kind, noKey: false, cases.UsesFreeModels, wait, cases.UsesOpenRouter);
-            _column.AddChild(Spacer(18));
+            if (!_refused)
+            {
+                _column.AddChild(Spacer(18));
+            }
+
             _column.AddChild(Indented(new Label
             {
                 Name = "Reason",
@@ -237,15 +309,29 @@ public partial class CaseWaitCard : Control
         }
 
         _column.AddChild(Spacer(56));
-        if (retry)
+        if (_refused)
         {
-            var again = RetryButton = new MenuItemButton("ui.case.retry") { Name = "RetryButton" };
-            _column.AddChild(Indented(again));
-            again.Pressed += Retry;
+            TopicButton = AddButton("ui.case.change_topic", "TopicButton", BackToTopic);
         }
 
-        AddBack();
-        Callable.From(() => (RetryButton ?? BackButton)?.GrabFocus()).CallDeferred();
+        if (retry)
+        {
+            RetryButton = AddButton("ui.case.retry", "RetryButton", Retry);
+        }
+
+        if (!_refused && ChangeTopic is not null)
+        {
+            TopicButton = AddButton("ui.case.change_topic", "TopicButton", BackToTopic);
+        }
+
+        var back = BackButton = AddButton("ui.case.back_to_menu", "BackButton", BackToMenu);
+        Callable.From(() =>
+        {
+            if (BackButton == back)
+            {
+                FocusFirst(back);
+            }
+        }).CallDeferred();
     }
 
     private void Retry()
@@ -281,6 +367,30 @@ public partial class CaseWaitCard : Control
         SceneFader.Instance.ChangeScene(MainMenu.PlaceholderScene);
     }
 
+    /// <summary>One step back: to the topic when there is one, else to the menu.</summary>
+    private void GoBack()
+    {
+        if (ChangeTopic is null)
+        {
+            BackToMenu();
+        }
+        else
+        {
+            BackToTopic();
+        }
+    }
+
+    private void BackToTopic()
+    {
+        if (_leaving || SceneFader.Instance.IsBusy)
+        {
+            return;
+        }
+
+        CaseGenerationService.Instance.Cancel();
+        ChangeTopic?.Invoke();
+    }
+
     private void BackToMenu()
     {
         if (SceneFader.Instance.IsBusy)
@@ -289,6 +399,7 @@ public partial class CaseWaitCard : Control
         }
 
         _leaving = true;
+        SceneFader.Instance.DropPreload();
         CaseGenerationService.Instance.Cancel();
         SceneFader.Instance.ChangeScene(MenuScene);
     }

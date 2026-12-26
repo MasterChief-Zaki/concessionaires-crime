@@ -34,6 +34,10 @@ namespace Concessionaire.Game.Debug;
 /// <see cref="DemoReelDriver"/>, which plays one segment of the demo reel at a human pace for recording.
 /// </para>
 /// <para>
+/// <c>--flow-drive=PART,PART --shots=DIR</c> (debug builds only) hands the run to the <see cref="FlowTestDriver"/>, which
+/// plays the order of a run from the menu: the prologue and the ways to skip it, what to learn, the case.
+/// </para>
+/// <para>
 /// Any of these runs also gets a <see cref="DriveMouseGuard"/>, which keeps the real mouse out of it.
 /// </para>
 /// </summary>
@@ -45,7 +49,8 @@ public partial class ScreenshotRunner : Node
         var hasShot = args.TryGetValue("shot", out var path);
         var testDrive = OS.IsDebugBuild() && args.ContainsKey("test-drive") && args.TryGetValue("shots", out var shots) && shots.Length > 0;
         var demo = OS.IsDebugBuild() && args.TryGetValue("demo", out var segment) && segment.Length > 0;
-        if (!hasShot && !testDrive && !demo)
+        var flow = OS.IsDebugBuild() && args.ContainsKey("flow-drive") && args.ContainsKey("shots");
+        if (!hasShot && !testDrive && !demo && !flow)
         {
             QueueFree();
             return;
@@ -98,6 +103,12 @@ public partial class ScreenshotRunner : Node
         if (testDrive)
         {
             await StartTestDrive(args["shots"]);
+            return;
+        }
+
+        if (flow)
+        {
+            GetTree().Root.CallDeferred(Node.MethodName.AddChild, new FlowTestDriver(args["flow-drive"], args["shots"]));
             return;
         }
 

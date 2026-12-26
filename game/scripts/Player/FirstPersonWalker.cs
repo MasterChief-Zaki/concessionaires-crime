@@ -78,7 +78,7 @@ public abstract partial class FirstPersonWalker : CharacterBody3D
             var scale = MouseRadiansPerPixel * Sensitivity;
             Look(-motion.ScreenRelative.X * scale, -motion.ScreenRelative.Y * scale);
         }
-        else if (@event.IsActionPressed("ui_cancel"))
+        else if (@event is InputEventKey && @event.IsActionPressed("ui_cancel"))
         {
             Input.MouseMode = Input.MouseModeEnum.Visible;
         }

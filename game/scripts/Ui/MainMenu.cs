@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using Concessionaire.Core.Localization;
+using System.Threading.Tasks;
 using Concessionaire.Core.Save;
 using Concessionaire.Core.Settings;
+using Concessionaire.Core.Tutorial;
 using Concessionaire.Game.Core;
 using Godot;
 
@@ -14,10 +15,11 @@ namespace Concessionaire.Game.Ui;
 /// strapline tag, the five menu entries with the cream brush selection, the hint bar, and
 /// the Options and Credits cards. Mirrors to the right for RTL locales.
 /// <para>
-/// Campaign goes straight in when no save of its own is waiting. Tutorial opens the <see cref="OfflineCasePicker"/>,
-/// the offline cases listed in the content's index; a case goes straight in when no save of its own is waiting.
-/// When one is, they open the <see cref="CampaignChoiceCard"/>: Continue (a Campaign case checks the model answers
-/// first) or New case. Back from an offline case's card returns to the picker.
+/// Campaign and Tutorial begin with the prologue at once when no save of their own is waiting; what to learn is asked
+/// after it. When one is waiting, Campaign opens the <see cref="CampaignChoiceCard"/>, Continue or New case, and
+/// Tutorial the <see cref="OfflineCasePicker"/> with the saved cases first, each with such a card of its own. The
+/// Campaign checks that the model answers before it leaves the menu, for a new case and for Continue alike; when that
+/// takes a moment or fails with no card open, the <see cref="ModelCheckCard"/> says so.
 /// </para>
 /// </summary>
 public partial class MainMenu : Control
@@ -32,6 +34,9 @@ public partial class MainMenu : Control
     private const float MenuColumn = 560f;
     private const int FrenchFallbackSize = 38;
 
+    /// <summary>A check quicker than this never shows its card, so it can't flash up and away.</summary>
+    private const double CheckCardDelay = 0.4;
+
     private readonly List<MenuItemButton> _items = [];
     private Scrim _scrimLayer = null!;
     private TitleLockup _title = null!;
@@ -43,8 +48,8 @@ public partial class MainMenu : Control
     private CreditsPanel _credits = null!;
     private CampaignChoiceCard _choice = null!;
     private OfflineCasePicker _picker = null!;
+    private ModelCheckCard _checkCard = null!;
     private SaveLoad? _choiceLoad;
-    private string? _choiceCaseId;
     private CancellationTokenSource? _check;
     private MenuPanel? _openPanel;
     private MenuItemButton? _selected;
@@ -53,20 +58,23 @@ public partial class MainMenu : Control
 
     public static MainMenu? Current { get; private set; }
 
-    /// <summary>TEST TOOL (debug builds): Continue's model check fails at once, as if the model did not answer.</summary>
-    public static bool DebugModelUnreachable { get; set; }
-
     /// <summary>The Continue / New case card (shown only while it is the open panel).</summary>
     public CampaignChoiceCard Choice => _choice;
 
     /// <summary>Whether the Continue / New case card is up.</summary>
     public bool ChoiceOpen => _openPanel == _choice;
 
-    /// <summary>The Tutorial's list of offline cases (shown only while it is the open panel).</summary>
+    /// <summary>The Tutorial's list of saved cases (shown only while it is the open panel).</summary>
     public OfflineCasePicker Picker => _picker;
 
-    /// <summary>Whether the list of offline cases is up.</summary>
+    /// <summary>Whether the list of saved cases is up.</summary>
     public bool PickerOpen => _openPanel == _picker;
+
+    /// <summary>The card of the model check for a new Campaign (shown only while it is the open panel).</summary>
+    public ModelCheckCard CheckCard => _checkCard;
+
+    /// <summary>Whether the model check's card is up.</summary>
+    public bool CheckCardOpen => _openPanel == _checkCard;
 
     public override void _EnterTree() => Current = this;
 
@@ -92,6 +100,8 @@ public partial class MainMenu : Control
         {
             cases.Cancel();
         }
+
+        CampaignGate.ForgetWarning();
         SetAnchorsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Ignore;
         LayoutDirection = LayoutDirectionEnum.Ltr;
@@ -106,8 +116,8 @@ public partial class MainMenu : Control
         _menu = new VBoxContainer { Name = "Menu" };
         _menu.AddThemeConstantOverride("separation", 0);
         AddChild(_menu);
-        AddItem("ui.menu.campaign", () => OpenSaved(SaveMode.Campaign));
-        AddItem("ui.menu.tutorial", OpenPicker);
+        AddItem("ui.menu.campaign", OpenCampaign);
+        AddItem("ui.menu.tutorial", OpenTutorial);
         AddItem("ui.menu.options", () => OpenPanel(_options));
         AddItem("ui.menu.credits", () => OpenPanel(_credits));
         AddItem("ui.menu.quit", () => SceneFader.Instance.QuitGame());
@@ -146,17 +156,23 @@ public partial class MainMenu : Control
         _credits = new CreditsPanel();
         _choice = new CampaignChoiceCard { Name = "CampaignChoice" };
         _picker = new OfflineCasePicker { Name = "OfflineCasePicker" };
+        _checkCard = new ModelCheckCard { Name = "ModelCheck" };
         AddChild(_options);
         AddChild(_credits);
         AddChild(_choice);
         AddChild(_picker);
+        AddChild(_checkCard);
         _options.CloseRequested += ClosePanel;
         _credits.CloseRequested += ClosePanel;
         _choice.CloseRequested += BackFromChoice;
         _picker.CloseRequested += ClosePanel;
         _picker.CaseChosen += OpenOfflineCase;
+        _picker.NewCaseRequested += NewTutorial;
+        _checkCard.CloseRequested += ClosePanel;
+        _checkCard.RetryRequested += NewCampaign;
+        _checkCard.OptionsRequested += () => OpenPanel(_options);
         _choice.ContinueRequested += Continue;
-        _choice.NewCaseRequested += NewCase;
+        _choice.NewCaseRequested += () => New(_choice.Mode);
 
         AddChild(new UiFlicker { Name = "Flicker" });
 
@@ -166,7 +182,7 @@ public partial class MainMenu : Control
         PlayIntro();
     }
 
-    /// <summary>Opens a panel by name ("options" or "credits"); used by the debug capture path.</summary>
+    /// <summary>Opens a panel by name ("options", "credits", or "tutorial" as its entry does); used by the debug capture path.</summary>
     public void OpenPanelByName(string name)
     {
         switch (name)
@@ -181,7 +197,7 @@ public partial class MainMenu : Control
                 break;
             case "tutorial":
                 _items[1].GrabFocus();
-                OpenPicker();
+                OpenTutorial();
                 break;
             default:
                 break;
@@ -198,6 +214,11 @@ public partial class MainMenu : Control
 
     public override void _Input(InputEvent @event)
     {
+        if (SceneFader.Instance.IsBusy)
+        {
+            return;
+        }
+
         // Right-click backs out, wherever the pointer is.
         if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true })
         {
@@ -208,6 +229,12 @@ public partial class MainMenu : Control
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        // Behind the black the menu is still there: the key that skips the prologue must not sound its entries.
+        if (SceneFader.Instance.IsBusy)
+        {
+            return;
+        }
+
         if (@event.IsActionPressed("ui_cancel"))
         {
             Back();
@@ -266,39 +293,52 @@ public partial class MainMenu : Control
     }
 
     /// <summary>
-    /// Campaign or Tutorial: straight in with no save of its own waiting, else the Continue / New case card, which
-    /// also says why a save cannot be read.
+    /// Campaign: the prologue with no save waiting, else the Continue / New case card, which also says why a save cannot
+    /// be read.
     /// </summary>
-    private void OpenSaved(SaveMode mode)
+    private void OpenCampaign()
     {
-        var load = SaveService.Instance.Load(mode);
+        var load = SaveService.Instance.Load(SaveMode.Campaign);
         if (load.Status == SaveLoadStatus.Missing)
         {
-            Begin(mode);
+            NewCampaign();
             return;
         }
 
         _choiceLoad = load;
-        _choiceCaseId = null;
-        _choice.Fill(mode, load);
+        _choice.Fill(SaveMode.Campaign, load);
         OpenPanel(_choice);
     }
 
-    /// <summary>Tutorial: the list of offline cases, read from the content's index.</summary>
-    private void OpenPicker()
+    /// <summary>
+    /// Tutorial: the prologue with no save waiting, else the list of saved cases and New case. A list that cannot be
+    /// read says so here, not after the prologue.
+    /// </summary>
+    private void OpenTutorial()
     {
         if (!TutorialCaseLoader.TryIndex(out var index, out var problem))
         {
             GD.PushError($"[menu] the offline cases could not be read: {problem}");
         }
 
-        _picker.Fill(index);
+        if (index is not null && !OfflineCasePicker.AnySaved(index))
+        {
+            NewTutorial();
+            return;
+        }
+
+        OpenSavedCases(index);
+    }
+
+    private void OpenSavedCases(OfflineCaseIndex? index)
+    {
+        _picker.FillSaved(index);
         OpenPanel(_picker);
     }
 
     /// <summary>
-    /// An offline case was chosen: straight in with no save of its own waiting, else its Continue / New case card.
-    /// Public as a TEST TOOL too, so a drive can choose a case as the picker does.
+    /// A saved offline case was chosen: its Continue / New case card. Public as a TEST TOOL too, so a drive can choose a
+    /// case as the list does.
     /// </summary>
     public void OpenOfflineCase(string caseId)
     {
@@ -310,50 +350,136 @@ public partial class MainMenu : Control
         var load = SaveService.Instance.Load(SaveMode.Tutorial, caseId);
         if (load.Status == SaveLoadStatus.Missing)
         {
-            StartTutorial(caseId);
+            NewTutorial();
             return;
         }
 
         _choiceLoad = load;
-        _choiceCaseId = caseId;
         _choice.Fill(SaveMode.Tutorial, load, TutorialCaseLoader.Index.Find(caseId)?.TitleKey);
         OpenPanel(_choice);
     }
 
-    /// <summary>Back from the Continue / New case card: to the list of offline cases for one of them, else to the menu.</summary>
+    /// <summary>Back from the Continue / New case card: to the list of saved cases for one of them, else to the menu.</summary>
     private void BackFromChoice()
     {
         if (_openPanel == _choice && _choice.Mode == SaveMode.Tutorial)
         {
-            CancelCheck();
-            OpenPicker();
+            OpenSavedCases(TutorialCaseLoader.Index);
             return;
         }
 
         ClosePanel();
     }
 
-    /// <summary>A new case: the topic screen for the Campaign, the prologue for the Tutorial.</summary>
-    private void Begin(SaveMode mode)
+    /// <summary>A new game, from its prologue on.</summary>
+    private void New(SaveMode mode)
     {
         if (mode == SaveMode.Tutorial)
         {
-            StartTutorial(_choiceCaseId);
+            NewTutorial();
         }
         else
         {
-            SceneFader.Instance.ChangeScene(TopicScene);
+            NewCampaign();
         }
     }
 
-    private void NewCase()
+    /// <summary>The Tutorial needs no model and no network, so the whole game can be played without an API key.</summary>
+    private static void NewTutorial() => GameFlow.NewGame(SaveMode.Tutorial);
+
+    /// <summary>
+    /// The Campaign's prologue begins once the model has answered, so nobody plays it only to learn that no case can be
+    /// written. The Continue / New case card speaks for the check when it is up, else the check's own card does, once
+    /// there is something to say.
+    /// </summary>
+    private async void NewCampaign()
     {
         if (SceneFader.Instance.IsBusy || _check is not null)
         {
             return;
         }
 
-        Begin(_choice.Mode);
+        var card = ChoiceOpen ? _choice : null;
+        if (card is null)
+        {
+            if (CheckCardOpen)
+            {
+                _checkCard.ShowChecking();
+            }
+            else
+            {
+                RaiseCheckCard();
+            }
+        }
+
+        if (await CheckModel("ui.campaign.start_unreachable", newCase: true, card) is not { } verdict)
+        {
+            return;
+        }
+
+        if (verdict.Passed)
+        {
+            GameFlow.NewGame(SaveMode.Campaign);
+        }
+        else if (card is null)
+        {
+            _checkCard.ShowProblem(verdict);
+            OpenPanel(_checkCard);
+        }
+        else
+        {
+            card.ShowStatus(verdict.Message, error: true);
+            card.NewCaseButton.GrabFocus();
+        }
+    }
+
+    /// <summary>Puts the check's card up if the check is still under way after a moment.</summary>
+    private async void RaiseCheckCard()
+    {
+        await ToSignal(GetTree().CreateTimer(CheckCardDelay), SceneTreeTimer.SignalName.Timeout);
+        if (IsInstanceValid(this) && IsInsideTree() && _check is not null && _openPanel is null && !SceneFader.Instance.IsBusy)
+        {
+            _checkCard.ShowChecking();
+            OpenPanel(_checkCard);
+        }
+    }
+
+    /// <summary>
+    /// Runs the model check, with <paramref name="card"/> busy meanwhile. Null when it was called off: the player went
+    /// back or opened something else, or left the menu.
+    /// </summary>
+    private async Task<CampaignGate.Verdict?> CheckModel(string unreachableKey, bool newCase, CampaignChoiceCard? card)
+    {
+        card?.SetBusy(true);
+        card?.ShowStatus("ui.topic.checking", error: false);
+        var check = _check = new CancellationTokenSource();
+        CampaignGate.Verdict verdict;
+        try
+        {
+            verdict = await CampaignGate.CheckAsync(unreachableKey, newCase, check.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+        finally
+        {
+            if (_check == check)
+            {
+                _check = null;
+            }
+
+            check.Dispose();
+        }
+
+        var asked = card is not null ? ChoiceOpen : _openPanel is null || CheckCardOpen;
+        if (!IsInstanceValid(this) || !IsInsideTree() || !asked || SceneFader.Instance.IsBusy)
+        {
+            return null;
+        }
+
+        card?.SetBusy(false);
+        return verdict;
     }
 
     /// <summary>
@@ -367,51 +493,16 @@ public partial class MainMenu : Control
             return;
         }
 
-        var mode = _choice.Mode;
-        var unreachable = DebugModelUnreachable && OS.IsDebugBuild();
-        if (mode == SaveMode.Campaign && (!CaseGenerationService.Instance.IsDebugCase || unreachable))
+        if (_choice.Mode == SaveMode.Campaign)
         {
-            _choice.SetBusy(true);
-            _choice.ShowStatus("ui.topic.checking", error: false);
-            var check = _check = new CancellationTokenSource();
-            ModelCheck result;
-            try
-            {
-                result = unreachable
-                    ? new ModelCheck(false, null, false, false, null, "test: the model is unreachable", OpenRouter: false)
-                    : await ModelHealth.CheckAsync(check.Token);
-                GD.Print($"[menu] model check for Continue: {(result.Ok ? "ok" : "failed")}, {result.Detail}");
-            }
-            catch (OperationCanceledException)
-            {
-                return;
-            }
-            finally
-            {
-                if (_check == check)
-                {
-                    _check = null;
-                }
-
-                check.Dispose();
-            }
-
-            // The card may have been put away, or the menu left, while the check ran.
-            if (!IsInstanceValid(this) || !IsInsideTree() || _openPanel != _choice || SceneFader.Instance.IsBusy)
+            if (await CheckModel("ui.campaign.model_unreachable", newCase: false, _choice) is not { } verdict)
             {
                 return;
             }
 
-            _choice.SetBusy(false);
-            if (!result.Ok)
+            if (!verdict.Passed)
             {
-                // A failure the player can name and fix (no key, no credit...) says so; otherwise the general line.
-                var key = ModelFailureText.KeyFor(result.Kind, result.NoKey, result.FreeModels, result.RetryAfter, result.OpenRouter);
-                _choice.ShowStatus(
-                    key == ModelFailureText.Unreachable
-                        ? "ui.campaign.model_unreachable"
-                        : ModelFailureText.Format(Tr(key), result.RetryAfter, SettingsService.Instance.CurrentLocale),
-                    error: true);
+                _choice.ShowStatus(verdict.Message, error: true);
                 _choice.FocusFirst();
                 return;
             }
@@ -435,38 +526,16 @@ public partial class MainMenu : Control
         }
     }
 
-    /// <summary>
-    /// An offline case from the Tutorial's list (the Game Development case when null), played from the prologue on,
-    /// with its killer drawn at random. It needs no model and no network, so the whole game can be played without an
-    /// API key.
-    /// </summary>
-    private void StartTutorial(string? caseId)
-    {
-        if (SceneFader.Instance.IsBusy)
-        {
-            return;
-        }
-
-        try
-        {
-            CaseGenerationService.Instance.StartTutorial(caseId);
-        }
-        catch (Exception e) when (e is Concessionaire.Core.Case.CaseGenerationException or InvalidOperationException or FormatException
-            or ArgumentException or System.Text.Json.JsonException)
-        {
-            GD.PushError($"[menu] the offline case could not be loaded: {e.Message}");
-            return;
-        }
-
-        SceneFader.Instance.ChangeScene(PrologueScene);
-    }
-
-
     private void OpenPanel(MenuPanel panel)
     {
         if (_openPanel == panel)
         {
             return;
+        }
+
+        if (panel != _checkCard)
+        {
+            CancelCheck();
         }
 
         _openPanel?.Close();
@@ -522,7 +591,7 @@ public partial class MainMenu : Control
         var locale = SettingsService.Instance.CurrentLocale;
         _rtl = locale.IsRightToLeft;
         var dir = _rtl ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr;
-        foreach (var c in new Control[] { _menu, _hints, _options, _credits, _choice, _picker })
+        foreach (var c in new Control[] { _menu, _hints, _options, _credits, _choice, _picker, _checkCard })
         {
             c.LayoutDirection = dir;
         }
@@ -547,6 +616,7 @@ public partial class MainMenu : Control
         PinPanel(_credits);
         PinPanel(_choice);
         PinPanel(_picker);
+        PinPanel(_checkCard);
         _title.Layout();
     }
 

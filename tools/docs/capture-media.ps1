@@ -9,7 +9,7 @@
 
       menu-en.jpg          the main menu in English
       menu-ar.jpg          the main menu in Egyptian Arabic (right to left)
-      tutorial-picker.jpg  the Tutorial's list of offline cases, over the dimmed menu
+      tutorial-picker.jpg  the Tutorial's list of offline cases, as it follows the prologue
       loading-card.jpg     the loading card, held part way with --hold-loading
       prologue-hall.jpg    the prologue hall, Nadia's tray and an overheard line
       prologue.mp4         25 s at a table in the grand hall (H.264, 1280x720)
@@ -220,14 +220,14 @@ if ($Selected -contains 'menu') {
 
 if ($Selected -contains 'picker') {
     Write-Step 'Tutorial picker'
-    # Tutorial from the menu opens the list of offline cases.
-    Publish-Still (Save-Still 'tutorial-picker' @('--locale=en_GB', '--delay=7', '--keys=down,accept', '--settle=2')) 'tutorial-picker'
+    # The screen the prologue ends on, opened directly.
+    Publish-Still (Save-Still 'tutorial-picker' @('--locale=en_GB', '--scene=res://scenes/topic_select.tscn', '--tutorial', '--delay=7')) 'tutorial-picker'
 }
 
 if ($Selected -contains 'loading') {
     Write-Step 'Loading card'
-    # Tutorial from the menu, the first case from the picker, then the card held part way through loading.
-    Publish-Still (Save-Still 'loading-card' @('--locale=en_GB', '--delay=7', '--keys=down,accept,accept', '--hold-loading=0.6', '--settle=3')) 'loading-card'
+    # Tutorial from the menu, then the card held part way through loading the prologue.
+    Publish-Still (Save-Still 'loading-card' @('--locale=en_GB', '--delay=7', '--keys=down,accept', '--hold-loading=0.6', '--settle=3')) 'loading-card'
 }
 
 if ($Selected -contains 'prologue') {
