@@ -4,7 +4,7 @@ namespace Concessionaire.Game.Prologue;
 public partial class PrologueScene
 {
     /// <summary>There is nothing left to skip here.</summary>
-    public bool IsOver => _failed;
+    public bool IsOver => _left;
 
     /// <summary>
     /// The prologue is skipped: she stands still and the guests think of nothing more to say, so no model call is made
@@ -13,7 +13,7 @@ public partial class PrologueScene
     /// </summary>
     public void Leave()
     {
-        _failed = true;
+        _left = true;
         Player.InputEnabled = false;
         StopSession();
     }

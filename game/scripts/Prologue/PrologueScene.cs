@@ -79,7 +79,7 @@ public partial class PrologueScene : Node3D
     private SubtitleLayer _subtitles = null!;
     private Control _hudRoot = null!;
     private bool _finished;
-    private bool _failed;
+    private bool _left;
     private bool _changePending;
     private bool _sessionStopped;
     private bool _rtl;
@@ -104,7 +104,7 @@ public partial class PrologueScene : Node3D
     public double Now => _clock.Now;
 
     /// <summary>Whether Esc may pause: she is walking the hall, with no card over it and no fade under way.</summary>
-    private bool CanPause => !_finished && !_failed && Pause is null && Player.InputEnabled && !SceneFader.Instance.IsBusy;
+    private bool CanPause => !_finished && !_left && Pause is null && Player.InputEnabled && !SceneFader.Instance.IsBusy;
 
     public override void _EnterTree() => Current = this;
 
@@ -191,8 +191,8 @@ public partial class PrologueScene : Node3D
             ChangeToDiscovery();
         }
 
-        // Behind the error card the prologue is over: no more conversation, and no more model calls.
-        if (_failed)
+        // Skipped, the prologue is over: no more conversation, and no more model calls.
+        if (_left)
         {
             return;
         }
@@ -201,10 +201,6 @@ public partial class PrologueScene : Node3D
         Session.UpdatePlayerPosition(Player.GlobalPosition.X, Player.GlobalPosition.Z);
         Session.Update(delta);
         Player.Listening = Director.FocusedGroupId is not null;
-        if (!_finished && CaseWaitCard.HasFailed)
-        {
-            ShowCaseFailure();
-        }
     }
 
     /// <summary>Esc (or the pad's Start) while she has the walk puts the pause card up.</summary>
@@ -242,9 +238,7 @@ public partial class PrologueScene : Node3D
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(heard);
-        var speaker = heard.Beat.SpeakerId;
-        var name = content.SpeakerNames.TryGetValue(speaker, out var key) ? key : speaker;
-        CaseGenerationService.Instance.Memory.Record(new OverheardBeat(heard.GroupId, speaker, name, heard.Beat.LineId));
+        CaseGenerationService.Instance.Memory.Record(OverheardBeat.Of(content, heard.GroupId, heard.Beat));
     }
 
     /// <summary>Where a group's hearing zone is, and how far it reaches.</summary>
@@ -619,7 +613,7 @@ public partial class PrologueScene : Node3D
 
     private void Finish()
     {
-        if (_finished || _failed)
+        if (_finished || _left)
         {
             return;
         }
@@ -655,17 +649,6 @@ public partial class PrologueScene : Node3D
 
         _sessionStopped = true;
         Session.Dispose();
-    }
-
-    /// <summary>The case being written failed: the prologue stops on the error card.</summary>
-    private void ShowCaseFailure()
-    {
-        _failed = true;
-        StopSession();
-        Player.InputEnabled = false;
-        _subtitles.Visible = false;
-        _progress.Visible = false;
-        _hud.AddChild(new CaseWaitCard());
     }
 
     /// <summary>Used when a level lacks the gate: the stair is then never blocked.</summary>

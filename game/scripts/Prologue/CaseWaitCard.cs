@@ -46,9 +46,6 @@ public partial class CaseWaitCard : Control
     private bool _leaving;
     private bool _refused;
 
-    /// <summary>True when the run's case was being written and failed or gave up.</summary>
-    public static bool HasFailed => CaseGenerationService.Instance.Job is { State: JobState.Failed or JobState.Cancelled };
-
     /// <summary>The investigation could not open its case: only the error card is shown, and it never hands on.</summary>
     public bool OpenFailed { get; init; }
 
