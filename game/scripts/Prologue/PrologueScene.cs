@@ -391,6 +391,8 @@ public partial class PrologueScene : Node3D
             return;
         }
 
+        // The film's last words may be up still; stopped with the scene, they would stay over the card.
+        Film?.QueueFree();
         var walking = Player.InputEnabled;
         Player.InputEnabled = false;
         Pause = new PauseCard();

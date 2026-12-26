@@ -186,7 +186,7 @@ public partial class FlowTestDriver
         GD.Print($"[flow-drive] held from {where}: skipped after {took:0.00} s, and the topic asked in silence");
     }
 
-    /// <summary>Tapped again and again from the film's first moment on: it goes, and nothing else does.</summary>
+    /// <summary>Tapped again and again from the film's first moment on, or twice in a hurry: it goes, and nothing else does.</summary>
     private async Task ManyTaps()
     {
         foreach (var name in new[] { "Enter", "Space", "E", AClick, "the pad's Y", "the pad's A" })
@@ -207,7 +207,56 @@ public partial class FlowTestDriver
             GD.Print($"[flow-drive] sixteen taps of {name} left the film and nothing else");
         }
 
+        await TwiceInAHurry();
+        await PausedUnderItsLastWords();
         await LeaveByPauseCard();
+    }
+
+    /// <summary>The keys that pause as well: the second of two quick presses is still the film's, and one later on pauses.</summary>
+    private async Task TwiceInAHurry()
+    {
+        foreach (var (name, gap) in new[] { ("Esc", 0.12), ("Esc", 0.3), ("Esc", 0.5), ("the pad's Start", 0.3) })
+        {
+            var @event = WaysOut.Single(w => w.Name == name).Event;
+            var film = await OpenFilm();
+            var hall = PrologueScene.Current!;
+            await Until(film, 2.0);
+            for (var i = 0; i < 2; i++)
+            {
+                Send(@event(true));
+                await Seconds(0.04);
+                Send(@event(false));
+                await Seconds(gap - 0.04);
+            }
+
+            await Seconds(0.6);
+            RequireTheHall(hall, $"{name} twice in {gap:0.00} s");
+            Require(Input.MouseMode == Input.MouseModeEnum.Captured, $"she cannot look round after {name} twice in {gap:0.00} s");
+            Send(@event(true));
+            Send(@event(false));
+            await WaitFor(() => PauseCard.Current is not null, 1, $"{name} did not pause once the film had gone");
+            await Seconds(0.5);
+            await Tap(Key.Escape);
+            GD.Print($"[flow-drive] {name} twice in {gap:0.00} s left the film and nothing else; a third press paused");
+        }
+    }
+
+    /// <summary>Paused as she has the walk: with reduced motion the film's words are up still, and go.</summary>
+    private async Task PausedUnderItsLastWords()
+    {
+        var film = await OpenFilm();
+        var hall = PrologueScene.Current!;
+        await WaitFor(() => hall.Player.InputEnabled, 30, "she did not have the walk after the film");
+        var words = film.ShowsTitle;
+        await Tap(Key.Escape);
+        await Seconds(0.4);
+        Require(PauseCard.Current is not null, "Esc did not pause as the film ended");
+        Require(hall.Film is null, "the film's words stand over the pause card");
+        await Shot("paused_at_its_end");
+        await Tap(Key.Escape);
+        await Seconds(0.4);
+        RequireTheHall(hall, "a pause as the film ended");
+        GD.Print($"[flow-drive] paused as the film ended, its words {(words ? "up still" : "gone already")}: nothing of it lies over the card");
     }
 
     /// <summary>The row of hints over the film in every language: at its corner, whole, apart from the captions, and captured.</summary>

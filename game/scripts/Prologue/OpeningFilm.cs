@@ -193,7 +193,8 @@ public sealed partial class OpeningFilm : Node
 
     /// <summary>
     /// Esc, Enter, Space, the interact key, a click, or any main button of a pad leaves the film at once; but a key that
-    /// can also be held here to skip the prologue says which it was only as it comes up.
+    /// can also be held here to skip the prologue says which it was only as it comes up. Until the black has lifted the
+    /// film keeps such presses, so the second of two in a hurry does not put the pause card up.
     /// </summary>
     public override void _Input(InputEvent @event)
     {
@@ -203,7 +204,8 @@ public sealed partial class OpeningFilm : Node
         }
 
         var onlyReturns = @event is InputEventMouseButton && _returned > 0 && Time.GetTicksMsec() - _returned < ClickReturns;
-        if (_stage is Stage.Playing && !onlyReturns && IsSkip(@event))
+        var lifting = _stage is Stage.Over && _since > 0;
+        if ((lifting || _stage is Stage.Playing or Stage.Leaving) && !onlyReturns && IsSkip(@event))
         {
             GetViewport().SetInputAsHandled();
             Skip();

@@ -794,7 +794,8 @@ public partial class FlowTestDriver : Node
             await (pad ? TapPad(JoyButton.B) : Tap(Key.Escape));
         }
 
-        await WaitFor(() => PrologueScene.Current is { Player.InputEnabled: true, Film: null or { Running: false } }, 3, "the film was not left");
+        // Its black must have lifted too: until then it keeps the presses that leave it.
+        await WaitFor(() => PrologueScene.Current is { Player.InputEnabled: true, Film: null }, 3, "the film was not left");
     }
 
     private async Task SkipInHall()
