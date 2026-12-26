@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Concessionaire.Core.Case;
 using Xunit;
@@ -52,6 +54,45 @@ public sealed class StoryWordingTests
         }
 
         Assert.True(problems.Count == 0, string.Join("\n", problems));
+    }
+
+    /// <summary>
+    /// A suspect who confesses too soon is caught by the sentence about Nadia, so it must stand in his confession word
+    /// for word.
+    /// </summary>
+    [Theory]
+    [InlineData("gamal")]
+    [InlineData("samir")]
+    public void The_confession_says_the_sentence_about_Nadia_that_gives_it_away(string killer)
+    {
+        using var template = JsonDocument.Parse(File.ReadAllText(Path.Combine(RepoPaths.Root, "game", "content", "investigation", "case_template.json")));
+        foreach (var phrases in template.RootElement.GetProperty("killerSecretPhrases").GetProperty(killer).EnumerateObject())
+        {
+            var confession = Straight(ShippedText.Line(ShippedText.Strings, $"case.secret.{killer}", phrases.Name));
+            var nadia = ShippedText.Line(ShippedText.Strings, "npc.nadia.name", phrases.Name);
+
+            Assert.True(
+                phrases.Value.EnumerateArray().Select(p => Straight(p.GetString()!)).Any(p =>
+                    p.Contains(nadia, System.StringComparison.Ordinal) && confession.Contains(p, System.StringComparison.Ordinal)),
+                $"{phrases.Name}: no caught sentence about Nadia in: {confession}");
+        }
+
+        static string Straight(string text) => text.Replace('’', '\'');
+    }
+
+    /// <summary>The ending is told to a player who may have accused the wrong man, so it gives neither name away.</summary>
+    [Fact]
+    public void The_ending_names_neither_suspect()
+    {
+        var problems =
+            from closing in ShippedText.Lines(ShippedText.Strings).Where(l => l.Key.StartsWith("case.closing.", System.StringComparison.Ordinal))
+            from line in closing.Value
+            from suspect in new[] { "npc.agent_a.name", "npc.agent_b.name" }
+            from name in ShippedText.Line(ShippedText.Strings, suspect, line.Key).Split(' ', '·')
+            where line.Value.Contains(name, System.StringComparison.Ordinal)
+            select $"{closing.Key} {line.Key} names {name}";
+
+        Assert.Empty(problems);
     }
 
     [Fact]
