@@ -1,4 +1,4 @@
-"""Paints the two pictures of the investigation's room dressing: the house plan and the stair runner.
+"""Paints the pictures of the investigation's room dressing: the house plan, the stair runner and a half-drawn survey.
 
     python art/source/rooms/make_dressing_textures.py
 
@@ -153,12 +153,59 @@ def runner() -> Image.Image:
     return Image.fromarray((a * (weave * noise)[..., None]).clip(0, 255).astype(np.uint8))
 
 
+def survey() -> Image.Image:
+    """A survey of fields along a canal, inked and washed from the left; the right half is still pencil, then bare."""
+    k = 2
+    w, h = 1024 * k, 720 * k
+    im = Image.new("RGB", (w, h), (226, 210, 172))
+    d = ImageDraw.Draw(im)
+    rng = np.random.default_rng(12)
+    pencil, stop = (150, 138, 116), 0.52
+    washes = ((190, 128, 106), (156, 164, 122), (208, 182, 124), (148, 162, 152), (220, 201, 158))
+
+    def bank(x: float, off: float) -> float:
+        return h * (0.46 + 0.07 * math.sin(x / w * 5.2 + 0.4)) + off * k
+
+    d.rectangle((26 * k, 26 * k, w - 26 * k, h - 26 * k), outline=pencil, width=2 * k)
+    xs = [40 * k]
+    while xs[-1] < w * 0.80:
+        xs.append(xs[-1] + int(rng.integers(52, 92)) * k)
+    for i in range(len(xs) - 1):
+        a, b = xs[i], xs[i + 1]
+        done = b < w * stop
+        for up in (True, False):
+            y0 = bank(a, -24 if up else 24), bank(b, -24 if up else 24)
+            far = 44 * k if up else h - 44 * k
+            cuts = [0.0, 0.3 + 0.12 * rng.random(), 0.62 + 0.1 * rng.random(), 1.0]
+            for j in range(3):
+                q = [(a, y0[0] + (far - y0[0]) * cuts[j]), (b, y0[1] + (far - y0[1]) * cuts[j]),
+                     (b, y0[1] + (far - y0[1]) * cuts[j + 1]), (a, y0[0] + (far - y0[0]) * cuts[j + 1])]
+                if done:
+                    d.polygon(q, fill=washes[int(rng.integers(0, 5))])
+                    d.line([*q, q[0]], fill=INK, width=4 * k)
+                elif b < w * 0.72 or j == 0:
+                    d.line([*q, q[0]], fill=pencil, width=k)
+    canal = [(x, bank(x, 0)) for x in range(30 * k, int(w * 0.80), 8)]
+    inked = [p for p in canal if p[0] < w * (stop + 0.06)]
+    d.line(inked, fill=(92, 128, 136), width=30 * k)
+    for off in (-17, 17):
+        d.line([(x, y + off * k) for x, y in canal], fill=pencil, width=k)
+        d.line([(x, y + off * k) for x, y in inked], fill=INK, width=4 * k)
+    for y in (26 * k, h - 26 * k):  # the border's ink stops short as well
+        d.line((26 * k, y, w * stop, y), fill=INK, width=6 * k)
+    d.line((26 * k, 26 * k, 26 * k, h - 26 * k), fill=INK, width=6 * k)
+    im = im.resize((w // k, h // k), Image.LANCZOS)
+    a = np.asarray(im).astype(float) * paper(w // k, h // k, 9)[..., None]
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+
+
 def main() -> None:
     plan = Image.new("RGB", (2 * W, H))
     plan.paste(leaf(0), (0, 0))
     plan.paste(leaf(1), (W, 0))
     plan.save(os.path.join(OUT, "house_plan_diff.jpg"), quality=92)
     runner().save(os.path.join(OUT, "runner_stair_diff.jpg"), quality=92)
+    survey().save(os.path.join(OUT, "survey_half_diff.jpg"), quality=92)
 
 
 if __name__ == "__main__":

@@ -144,7 +144,7 @@ lamps: day comes only through seven coloured lights, 0.6 m wide, high in the sou
 `build_dressing.py` with pictures from `make_dressing_textures.py`. Only `investigation.tscn` adds them, so the
 prologue, the discovery and the main menu keep the plain rooms. `RoomDressing.cs` hides the few props they stand in for.
 
-- **Office.** A low case of tied ledgers with a half-ruled sheet on a drawing board, papers sliding off the desk's front edge, ledgers on the filing cabinets, a stand of rolled surveys.
+- **Office.** A low case of tied ledgers with a half-ruled sheet on a drawing board, papers sliding off the desk's front edge, ledgers on the filing cabinets, a stand of rolled surveys. By the window, in line with the door, a survey stands half inked on a large drawing board, the stool pushed back and sheets on the floor.
 - **Hall.** Settings, napkins and burnt-down candles as the guests left them, and the sideboard halfway through serving. The near side of the south-east table and the south end of the sideboard stay free for puzzles.
 - **Landing.** A hinged plan of both floors with a sliding pointer, a picture lamp, and a runner bordered with steps. The plan opens only the rooms everyone may use; the rest is one wash, so it gives nothing away.
 - **For later.** `Bundle_*`, `Board_*`, `Desk_Pen`, `Desk_PenCap`, `Roll_*`, `Napkin_*`, `Buffet_*` and `HousePlan_*` are separate meshes with their pivots in place. Nothing is wired, and nothing carries writing.

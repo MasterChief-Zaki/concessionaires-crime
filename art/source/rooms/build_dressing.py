@@ -261,7 +261,80 @@ def office() -> Dressing:
         m.cylinder(q - (q - p) * 0.002, p, rr * 0.8, mat, segs=12)
         m.cylinder(p + (q - p) * 0.55, p + (q - p) * 0.57, rr + 0.0015, "M_Velvet", segs=12, caps=False)
         m.finish()
+    drafting(r)
     return r
+
+
+def drafting(r: Dressing) -> None:
+    """The big drawing board by the window, square to the door: a survey inked halfway, the rest of the sheet bare."""
+    wall = L.room("office").rect[3]
+    foot = Vector((-8.22, wall - 0.42, GZ))
+    a = math.radians(-8)  # turned a little to the desk
+    u = Vector((math.cos(a), math.sin(a), 0))  # the board's left to right as the draughtsman sees it
+    front = Vector((u.y, -u.x, 0))
+    tilt = math.radians(68)
+    v = -front * math.cos(tilt) + Z * math.sin(tilt)
+    at = frame(foot + Z * 0.78 + front * 0.13, u, v)
+    w, h = 1.16, 0.84
+
+    def floor(p, q, z):
+        return foot + u * p + front * q + Z * z
+    m = Mesh("Easel_Frame", foot)
+    for s in (-1, 1):
+        x = s * 0.40
+        m.cylinder(floor(x, 0.27, 0), floor(x, -0.20, 1.52), 0.021, "M_WoodWarm", segs=8)
+        m.cylinder(floor(x, -0.33, 0), floor(x, -0.07, 1.10), 0.018, "M_WoodWarm", segs=8)
+        m.cylinder(floor(x - s * 0.03, 0.02, 0.80), floor(x + s * 0.045, 0.02, 0.80), 0.034, "M_Brass", segs=12)
+    for q, z in ((0.20, 0.22), (-0.28, 0.22)):
+        m.cylinder(floor(-0.40, q, z), floor(0.40, q, z), 0.014, "M_WoodWarm", segs=8)
+    m.finish()
+    m = Mesh("Easel_Board", at(0, 0, 0))
+    m.chamfer_box((-w / 2, 0, -0.024), (w / 2, h, 0), "M_WoodWarm", 0.004, at=at)
+    m.chamfer_box((-w / 2, -0.02, -0.024), (w / 2, 0.0, 0.05), "M_Wood", 0.004, at=at)
+    m.finish()
+    sheet = frame(at(-0.01, 0.43, 0.003), u, v)
+    m = Mesh("Easel_Survey", sheet(0, 0, 0))
+    sw, sh = 1.06, 0.745
+
+    def fn(s, t):  # the bare corner has come off its pin and hangs forward
+        loose = max(0.0, s + t - 1.62)
+        return sheet((s - 0.5) * sw - 0.10 * loose, (t - 0.5) * sh - 0.32 * loose ** 1.5, 0.001 + 0.62 * loose ** 1.4)
+    m.sheet(fn, 16, 16, "M_SurveyHalf")
+    m.sheet(lambda s, t: fn(s, t) - front * 0.0006, 16, 16, "M_PaperTag", flip=True)
+    for s, t in ((0.02, 0.03), (0.02, 0.97), (0.98, 0.03)):
+        p = fn(s, t)
+        m.cylinder(p, p + front * 0.006, 0.008, "M_Brass", segs=8)
+    m.finish()
+    m = Mesh("Easel_TSquare", at(0.06, 0.012, 0.012))  # left standing where the ink stops
+    m.chamfer_box((0.045, 0.0, 0.006), (0.10, 0.83, 0.011), "M_WoodWarm", 0.001, at=at)
+    m.chamfer_box((-0.075, 0.0, 0.004), (0.22, 0.045, 0.02), "M_Wood", 0.002, at=at)
+    m.finish()
+    m = Mesh("Easel_Tools", at(-0.3, 0.0, 0.03))
+    for x, ln, mat in ((-0.36, 0.17, "M_Velvet"), (-0.12, 0.14, "M_SalonEbony"), (0.34, 0.16, "M_WoodWarm")):
+        m.cylinder(at(x, 0.007, 0.034), at(x + ln, 0.007, 0.030), 0.0055, mat, segs=6)
+    m.finish()
+    r.solid((-8.80, wall - 0.76, GZ), (-7.68, wall, GZ + 1.6))
+    # The stool pushed back from it, and what slid to the floor: sheets and a roll let go half open.
+    r.slot("kitchen_stool", floor(-0.12, 0.72, 0), front=(0.8, -0.6))
+    m = Mesh("Easel_FloorSheets", floor(0.45, 0.62, 0))
+    for i, (p, q, yaw) in enumerate(((0.44, 0.56, 24), (0.28, 0.86, -31), (-0.52, 0.60, 63))):
+        c = floor(p, q, 0.004 + 0.002 * i)
+        paper(m, flat(yaw, c), 0.42, 0.30, ("M_MapBlank", "M_PaperTag", "M_PaperTag")[i], curl=0.22, n=8)
+    m.finish()
+    # Reference sheets pinned on the bare wall above, one of them hanging by a corner.
+    for i, (x, z, sx, sz, yaw, mat) in enumerate(((-8.36, 2.14, 0.62, 0.44, 1.5, "M_MapBlank"), (-7.72, 2.05, 0.46, 0.60, -2, "M_PaperTag"),
+                                                  (-7.75, 1.62, 0.40, 0.29, 17, "M_MapBlank"))):
+        c, s2 = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        on = frame((x, wall - 0.006 - 0.003 * i, GZ + z), (c, 0, s2), (-s2, 0, c))
+        m = Mesh(f"Easel_Pinned_{i + 1}", on(0, 0, 0))
+        paper(m, on, sx, sz, mat, curl=0.10, n=8)
+        for px in (-0.46, 0.46):
+            if i < 2 or px < 0:
+                m.cylinder(on(px * sx, 0.46 * sz, 0.0), on(px * sx, 0.46 * sz, 0.008), 0.008, "M_Brass", segs=8)
+        m.finish()
+    lamp = foot + front * 0.95 + u * 0.25 + Z * 2.5
+    r.light("BoardLamp", tuple(lamp), kind="spot", fwd=tuple((at(0, 0.45, 0) - lamp).normalized()), angle=30, energy=1.1,
+            rng=3.2, color=(1.0, 0.86, 0.66), specular=0.0, fog=0.0, attenuation=0.8)
 
 
 # ====================================================================== the grand hall
