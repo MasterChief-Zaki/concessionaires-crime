@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/exterior/shaders/grounds_water.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/exterior/textures/grounds_basin_mirror.jpg" id="2_mirror_tex"]
+
+[resource]
+resource_name = "X_BasinWater"
+shader = ExtResource("1_shader")
+shader_parameter/mirror_tex = ExtResource("2_mirror_tex")
+shader_parameter/mirror_gain = 2.4

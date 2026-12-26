@@ -94,7 +94,7 @@ internal static class SaveSamples
     {
         using var context = new ManualSynchronizationContext();
         var model = new FakeChatModel();
-        using var session = new InvestigationSession(Campaign, Template, Compile(Campaign), model, new ManualClock(), PrologueLines);
+        using var session = new InvestigationSession(Campaign, Template, Compile(Campaign), model, Fixtures.Setting, new ManualClock(), PrologueLines);
         foreach (var (slot, kind) in new[] { ("slot1", "partial"), ("slot4", "misconception"), ("slot3", "correct"), ("slot2", "correct"), ("slot6", "correct"), ("slot5", "correct") })
         {
             model.Calls(FakeChatModel.Tool("submit_verdict", new { kind, feedback = "The ledger answers.", hint = kind == "correct" ? null : "A hint." }));

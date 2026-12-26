@@ -325,7 +325,8 @@ public static class GuestWardrobe
             1 => GuestWrap.Bolero,
             _ => GuestWrap.Stole,
         };
-        var cape = Capes[((j / 3) + j) % Capes.Count];
+        // Three cuts and four colours cycle independently, so every cut gets all four colours.
+        var cape = Capes[j % Capes.Count];
         var pearls = wrap != GuestWrap.Capelet && j % 2 == 1;
         var gloves = j % 4 is 1 or 2 ? GloveColours[(j / 2) % GloveColours.Count] : null;
         var behind = !seated && j % 3 == 1;

@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" load_steps=8 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/exterior/shaders/grounds_ground.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/exterior/textures/grounds_earth_diff.jpg" id="2_earth_tex"]
+[ext_resource type="Texture2D" path="res://art/exterior/textures/grounds_earth_nh.jpg" id="3_earth_nh"]
+[ext_resource type="Texture2D" path="res://art/exterior/textures/grounds_gravel_diff.jpg" id="4_gravel_tex"]
+[ext_resource type="Texture2D" path="res://art/exterior/textures/grounds_gravel_nh.jpg" id="5_gravel_nh"]
+[ext_resource type="Texture2D" path="res://art/exterior/textures/grounds_lawn_diff.jpg" id="6_lawn_tex"]
+[ext_resource type="Texture2D" path="res://art/exterior/textures/grounds_lawn_nh.jpg" id="7_lawn_nh"]
+
+[resource]
+resource_name = "XG_Garden"
+shader = ExtResource("1_shader")
+shader_parameter/earth_tex = ExtResource("2_earth_tex")
+shader_parameter/earth_nh = ExtResource("3_earth_nh")
+shader_parameter/gravel_tex = ExtResource("4_gravel_tex")
+shader_parameter/gravel_nh = ExtResource("5_gravel_nh")
+shader_parameter/lawn_tex = ExtResource("6_lawn_tex")
+shader_parameter/lawn_nh = ExtResource("7_lawn_nh")
+shader_parameter/scale = Vector3(1.6, 1.9, 2)
+shader_parameter/relief = 1.1
+shader_parameter/puddles = 0.45
+shader_parameter/lawn_tint = Color(0.4980, 0.6039, 0.4549, 1)
+shader_parameter/gravel_tint = Color(1.0000, 0.9412, 0.8392, 1)

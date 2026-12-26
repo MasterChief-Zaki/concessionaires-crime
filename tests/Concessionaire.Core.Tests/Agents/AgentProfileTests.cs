@@ -47,4 +47,22 @@ public class AgentProfileTests
     {
         Assert.Throws<FormatException>(() => AgentProfile.FromJson(json));
     }
+
+    [Theory]
+    [InlineData("test-name")]
+    [InlineData("test-persona")]
+    [InlineData("test-background")]
+    [InlineData("test goal")]
+    [InlineData("fact.x")]
+    [InlineData("test voice fr")]
+    [InlineData("secret s1 text")]
+    [InlineData("test cover")]
+    public void RefusesTextThatWasNeverWritten(string text)
+    {
+        var json = Json.Replace($"\"{text}\"", "\"[PLACEHOLDER persona agent-a]\"", StringComparison.Ordinal);
+
+        var error = Assert.Throws<FormatException>(() => AgentProfile.FromJson(json));
+
+        Assert.Contains("[PLACEHOLDER persona agent-a]", error.Message, StringComparison.Ordinal);
+    }
 }

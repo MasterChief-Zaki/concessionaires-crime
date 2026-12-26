@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/exterior/shaders/grounds_ground.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/exterior/textures/grounds_setts_diff.jpg" id="2_earth_tex"]
+[ext_resource type="Texture2D" path="res://art/exterior/textures/grounds_setts_nh.jpg" id="3_earth_nh"]
+
+[resource]
+resource_name = "X_Setts"
+shader = ExtResource("1_shader")
+shader_parameter/earth_tex = ExtResource("2_earth_tex")
+shader_parameter/earth_nh = ExtResource("3_earth_nh")
+shader_parameter/single = true
+shader_parameter/scale = Vector3(1.25, 1, 1)
+shader_parameter/relief = 1.2
+shader_parameter/puddles = 0.6
+shader_parameter/earth_tint = Color(0.8471, 0.8039, 0.7294, 1)

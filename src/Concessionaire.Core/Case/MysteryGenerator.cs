@@ -167,7 +167,7 @@ public sealed class MysteryGenerator(IChatModel model, Random random, TimeProvid
     }
 
     private static string PuzzleSystem(string language) =>
-        "You write puzzles for a learning mystery game set at a party in a Cairo villa in the 1950s and 1960s. " +
+        "You write puzzles for a learning mystery game set at a party in a Cairo villa in the mid-twentieth century. " +
         "Each puzzle locks a piece of evidence: the player opens it only by showing, in their own words, that they understand one idea of a topic. " +
         $"Write every text field in {language}, except slot ids. " +
         "For each slot you receive its id, its puzzle type and the idea it teaches. Write an original puzzle and a remedial puzzle for every slot. " +
@@ -215,7 +215,7 @@ public sealed class MysteryGenerator(IChatModel model, Random random, TimeProvid
     }
 
     private static string LinesSystem(string language) =>
-        "You write short topic exchanges for scripted characters at a party in a Cairo villa in the 1950s and 1960s, in a learning mystery game. " +
+        "You write short topic exchanges for scripted characters at a party in a Cairo villa in the mid-twentieth century, in a learning mystery game. " +
         $"Write every text field in {language}, except character ids. " +
         "For each character you receive its id, a short description of its voice, and the title and common misconceptions of one idea of a topic. " +
         "Write one question the player could ask that character about the idea, and the character's answer, in that character's voice. " +
