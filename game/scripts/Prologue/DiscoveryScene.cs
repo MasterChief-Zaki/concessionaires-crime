@@ -565,7 +565,9 @@ public partial class DiscoveryScene : Node3D
         _subtitles.Overhear(new OverheardLine(null, MetwallyId, AfterLine, text, Director.Locale, false, _clock.Now, _clock.Now + seconds + 1.0, 0));
         AudioMix.Instance?.Voices.Say(AfterLine, Director.Locale);
         Beat?.Invoke("voice");
-        await Seconds(seconds + 1.4);
+
+        // The scene's clock stops at the cards: by then the caption must have faded right out, or its ghost stays on them.
+        await Seconds(seconds + 1.5);
         if (!Alive)
         {
             return;
