@@ -1,6 +1,7 @@
 using Concessionaire.Core.Audio;
 using Concessionaire.Game.Investigation;
 using Concessionaire.Game.Prologue;
+using Concessionaire.Game.Ui;
 using Godot;
 
 namespace Concessionaire.Game.Audio;
@@ -8,7 +9,8 @@ namespace Concessionaire.Game.Audio;
 /// <summary>
 /// Which room the player hears, a child of <see cref="AudioMix"/>: it looks up the room a few times a second and
 /// eases the Room bus's reverb to it, so a footstep rings in the marble hall and is dry among the books. The rain
-/// (<see cref="RainAmbience"/>) takes its room from <see cref="Room"/>. A room with a clock has it ticking.
+/// (<see cref="RainAmbience"/>) takes its room from <see cref="Room"/>. A room with a clock has it ticking, until the
+/// screen fades out on the scene.
 /// </summary>
 public partial class RoomSoundscape : Node
 {
@@ -21,6 +23,7 @@ public partial class RoomSoundscape : Node
     private Node? _scene;
     private Node? _roomScene;
     private AudioStreamPlayer3D? _clock;
+    private SceneFader? _fader;
 
     /// <summary>The room she or he is standing in.</summary>
     public RoomSound Room { get; private set; } = RoomSounds.Plain;
@@ -34,8 +37,23 @@ public partial class RoomSoundscape : Node
         ProcessMode = ProcessModeEnum.Pausable;
     }
 
+    public override void _ExitTree()
+    {
+        if (_fader is not null)
+        {
+            _fader.FadingOut -= OnFadingOut;
+            _fader = null;
+        }
+    }
+
     public override void _Process(double delta)
     {
+        if (_fader is null)
+        {
+            _fader = SceneFader.Instance;
+            _fader.FadingOut += OnFadingOut;
+        }
+
         _look -= delta;
         var scene = GetTree().CurrentScene;
         if (_look <= 0 || scene != _scene)
@@ -110,6 +128,15 @@ public partial class RoomSoundscape : Node
         _scene.AddChild(_clock);
         _clock.GlobalPosition = place;
         _clock.Play();
+    }
+
+    /// <summary>The scene stays up behind the loading card: its clock must not go on ticking there.</summary>
+    private void OnFadingOut(double seconds)
+    {
+        if (_clock is not null && IsInstanceValid(_clock))
+        {
+            _clock.CreateTween().TweenProperty(_clock, "volume_db", AudioMath.SilenceDb, seconds);
+        }
     }
 
     /// <summary>Over the library's chimneypiece, between its two lamps; in the office, on the filing cabinets.</summary>
