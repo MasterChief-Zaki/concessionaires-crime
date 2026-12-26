@@ -255,6 +255,8 @@ ui.room.service_corridor,servants’ corridor,طرقة الخدم,couloir de ser
 ui.room.back_stair,servants’ stair,سلم الخدم,escalier de service,escalera de servicio,чёрная лестница,佣人楼梯
 ui.room.pantry,pantry,الكرار,garde-manger,despensa,кладовая,食品储藏室
 ui.room.kitchen,kitchen,المطبخ,cuisine,cocina,кухня,厨房
+ui.room.archive,secretary’s archive,أرشيف السكرتير,archives du secrétaire,archivo del secretario,архив секретаря,秘书档案室
+ui.room.games,games room,أوضة اللعب,salle de jeux,sala de juegos,игровая комната,游戏室
 ui.room.upper_east,upper east corridor,الطرقة الشرقية فوق,couloir est de l’étage,pasillo este de arriba,восточный коридор наверху,二楼东侧走廊
 ui.accuse.title,The accusation,الاتهام,L’accusation,La acusación,Обвинение,指控
 ui.accuse.who,Who killed them?,مين اللي قتلهم؟,Qui les a tués ?,¿Quién los mató?,Кто их убил?,谁是凶手？

@@ -26,6 +26,8 @@ public static class RoomSounds
     public const string ServiceCorridor = "service_corridor";
     public const string BackStair = "back_stair";
     public const string UpperEast = "upper_east";
+    public const string Archive = "archive";
+    public const string Games = "games";
 
     /// <summary>The tone of a room that has a steady sound of its own: well under anything heard.</summary>
     private const float NoToneDb = -24f;
@@ -67,6 +69,12 @@ public static class RoomSounds
 
         // Damask, boards and a long runner, dry after the stair.
         [UpperEast] = new RoomSound(-3f, 0f, 0f, 1.1f, 0.06f, 0.42f),
+
+        // Paper to the ceiling behind shut shutters: the closest room in the house.
+        [Archive] = new RoomSound(-6.5f, -5f, 2f, 0.98f, 0.045f, 0.24f),
+
+        // Boards and panelling under a wide street window: the rain is near, and a step knocks.
+        [Games] = new RoomSound(-2f, 1f, 0f, 1.08f, 0.08f, 0.38f),
     };
 
     public static RoomSound For(string? roomId) =>
