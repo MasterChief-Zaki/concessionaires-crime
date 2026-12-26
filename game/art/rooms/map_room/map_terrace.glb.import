@@ -1,0 +1,56 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=2
+meshes/lightmap_texel_size=0.25
+meshes/force_disable_compression=false
+animation/import=false
+materials/extract=0
+gltf/naming_version=2
+gltf/embedded_image_handling=0
+_subresources={
+"materials": {
+"M_Ablaq": {
+"use_external/enabled": true,
+"use_external/path": "res://art/rooms/materials/M_Ablaq.tres"
+},
+"M_Iron": {
+"use_external/enabled": true,
+"use_external/path": "res://art/rooms/materials/M_Iron.tres"
+},
+"M_Limewash": {
+"use_external/enabled": true,
+"use_external/path": "res://art/rooms/materials/M_Limewash.tres"
+},
+"M_MarbleWhite": {
+"use_external/enabled": true,
+"use_external/path": "res://art/rooms/materials/M_MarbleWhite.tres"
+},
+"M_Plaster": {
+"use_external/enabled": true,
+"use_external/path": "res://art/rooms/materials/M_Plaster.tres"
+},
+"M_StoneFlag": {
+"use_external/enabled": true,
+"use_external/path": "res://art/rooms/materials/M_StoneFlag.tres"
+},
+"M_StoneTread": {
+"use_external/enabled": true,
+"use_external/path": "res://art/rooms/materials/M_StoneTread.tres"
+}
+}
+}
