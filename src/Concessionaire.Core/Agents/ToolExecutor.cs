@@ -30,6 +30,7 @@ public sealed class ToolExecutor
     private readonly IActionGateway _gateway;
     private readonly ILeakGuard _leakGuard;
     private readonly Func<Guid> _newId;
+    private readonly IReadOnlyList<ToolDefinition> _tools;
     private readonly List<Sent> _awaiting = new();
 
     public ToolExecutor(
@@ -39,7 +40,8 @@ public sealed class ToolExecutor
         ISeamSender seam,
         IActionGateway gateway,
         ILeakGuard? leakGuard = null,
-        Func<Guid>? newId = null)
+        Func<Guid>? newId = null,
+        IReadOnlyList<ToolDefinition>? tools = null)
     {
         _profile = profile ?? throw new ArgumentNullException(nameof(profile));
         _memory = memory ?? throw new ArgumentNullException(nameof(memory));
@@ -48,6 +50,7 @@ public sealed class ToolExecutor
         _gateway = gateway ?? throw new ArgumentNullException(nameof(gateway));
         _leakGuard = leakGuard ?? new PhraseLeakGuard();
         _newId = newId ?? Guid.NewGuid;
+        _tools = tools ?? AgentTools.All;
     }
 
     private string AgentId => _profile.Id;
@@ -71,8 +74,10 @@ public sealed class ToolExecutor
             return ToolOutcome.Error("arguments must be a JSON object.");
         }
 
+        // A model may name a tool it was not offered.
+        var offered = _tools.Any(t => t.Name == call.Name);
         var scene = _world.GetScene(AgentId);
-        return call.Name switch
+        return (offered ? call.Name : null) switch
         {
             AgentTools.Say => Say(scene, Text(args, "text"), Text(args, "to")),
             AgentTools.SayBeat => SayBeat(scene, Text(args, "beat_id"), Text(args, "to")),
@@ -84,7 +89,7 @@ public sealed class ToolExecutor
                 scene, Text(args, "actor"), Number(args, "trust_delta"), Number(args, "fear_delta")),
             AgentTools.MoveTo => MoveTo(scene, Text(args, "location")),
             _ => ToolOutcome.Error(
-                $"unknown tool '{call.Name}'. Use one of: {string.Join(", ", AgentTools.All.Select(t => t.Name))}."),
+                $"unknown tool '{call.Name}'. Use one of: {string.Join(", ", _tools.Select(t => t.Name))}."),
         };
     }
 

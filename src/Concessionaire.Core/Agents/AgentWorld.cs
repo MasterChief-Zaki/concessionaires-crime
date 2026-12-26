@@ -25,6 +25,9 @@ public sealed record StoryBeat(string BeatId, string EnglishText, bool Required)
 
 public sealed record KnownFact(string FactId, string Text);
 
+/// <summary>A written line that will be said whatever the agents do, and who says it.</summary>
+public sealed record WrittenLine(string SpeakerId, string EnglishText);
+
 public sealed record SceneLocation(string LocationId, string Name);
 
 /// <summary>A snapshot of what one agent can perceive now. Built by the game on demand.</summary>
@@ -45,6 +48,12 @@ public sealed record AgentScene(
     /// has none to show.
     /// </summary>
     public IReadOnlyList<string> FoundEvidence { get; init; } = [];
+
+    /// <summary>
+    /// What will be said here next without the agent, its own written lines included. Not for it to say: it is told so that
+    /// it neither repeats them nor gets ahead of them.
+    /// </summary>
+    public IReadOnlyList<WrittenLine> LinesToCome { get; init; } = [];
 }
 
 /// <summary>Read-only game state for agents. Called on the game thread only.</summary>

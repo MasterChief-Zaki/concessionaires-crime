@@ -19,6 +19,9 @@ public sealed record AgentRunnerOptions
 
     /// <summary>Evicted transcript lines that trigger a summary update.</summary>
     public int CompactionThreshold { get; init; } = 8;
+
+    /// <summary>What the agents may do.</summary>
+    public IReadOnlyList<ToolDefinition> Tools { get; init; } = AgentTools.All;
 }
 
 public enum ThoughtOutcome
@@ -101,7 +104,7 @@ public sealed class AgentRunner : IDisposable
         var prompts = _prompts ?? throw new InvalidOperationException(
             $"Agent '{profile.Id}' needs a prompt builder with a setting, and this runner was made without one.");
         memory ??= new AgentMemory();
-        var executor = new ToolExecutor(profile, memory, _world, _seam, _gateway, _leakGuard, _newId);
+        var executor = new ToolExecutor(profile, memory, _world, _seam, _gateway, _leakGuard, _newId, _options.Tools);
         var state = new AgentState(profile, memory, executor, prompts);
         _agents.Add(profile.Id, state);
         state.Npc = new AgentNpc(this, profile, memory);
@@ -245,7 +248,7 @@ public sealed class AgentRunner : IDisposable
                     messages.Add(ChatMessage.User("[game] " + error));
                 }
 
-                var result = await _model.CompleteAsync(new ChatRequest(messages.ToArray(), AgentTools.All, turn, requiredTool), cancellation.Token);
+                var result = await _model.CompleteAsync(new ChatRequest(messages.ToArray(), _options.Tools, turn, requiredTool), cancellation.Token);
                 requiredTool = null;
                 usage = Add(usage, result.Usage);
                 if (IsStale())

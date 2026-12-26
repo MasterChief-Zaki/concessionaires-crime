@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://art/characters/investigator/materials/rained_cloth.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/characters/investigator/investigator_investigator_coat_alb.jpg" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/investigator/investigator_investigator_coat_nor.jpg" id="3_normal"]
+
+[resource]
+resource_name = "Investigator_Coat"
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/albedo_texture = ExtResource("2_albedo")
+shader_parameter/normal_texture = ExtResource("3_normal")
+shader_parameter/normal_scale = 0.75
+shader_parameter/dry_roughness = 0.92
+shader_parameter/wet_roughness = 0.6
+shader_parameter/nap = 0.1
+shader_parameter/dye = Vector3(0.80, 0.80, 0.80)

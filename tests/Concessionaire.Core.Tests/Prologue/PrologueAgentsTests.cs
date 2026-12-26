@@ -13,10 +13,11 @@ namespace Concessionaire.Core.Tests.Prologue;
 public sealed class PrologueAgentsTests
 {
     private const string Setting = "setting.json";
+    private const string Unsaid = "unsaid.json";
     private const string Gamal = "agents/gamal.json";
     private const string Samir = "agents/samir.json";
 
-    private readonly Dictionary<string, string> _files = new[] { Setting, Gamal, Samir }.ToDictionary(f => f, Shipped);
+    private readonly Dictionary<string, string> _files = new[] { Setting, Unsaid, Gamal, Samir }.ToDictionary(f => f, Shipped);
     private readonly List<string> _errors = [];
 
     [Fact]
@@ -64,9 +65,29 @@ public sealed class PrologueAgentsTests
         Assert.Contains(_errors, e => e.Contains("every agent keeps to his written lines", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("null")]
+    [InlineData("{}")]
+    [InlineData("""{"en_GB": []}""")]
+    [InlineData("""{"en_GB": ["tomb"], "fr": null}""")]
+    [InlineData("""{"en_GB": ["tomb", "*"]}""")]
+    [InlineData("""{"en_GB": ["tomb", null]}""")]
+    public void WithoutTheUnsaidWordsNobodyIsPutOnTheModel(string? json)
+    {
+        Put(Unsaid, json);
+
+        Assert.Null(Load(["agent:A", "agent:B"]));
+
+        Assert.Contains(_errors, e => e.StartsWith(Unsaid, StringComparison.Ordinal));
+        Assert.Contains(_errors, e => e.Contains("every agent keeps to his written lines", StringComparison.Ordinal));
+    }
+
     private PrologueAgents? Load(IEnumerable<string> speakers) => PrologueAgents.Load(
         speakers,
         Setting,
+        Unsaid,
         [Gamal, Samir],
         path => _files.TryGetValue(path, out var text) ? text : throw new FileNotFoundException($"Could not open {path}."),
         _errors.Add);

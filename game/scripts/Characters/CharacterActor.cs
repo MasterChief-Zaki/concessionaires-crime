@@ -267,13 +267,16 @@ public partial class CharacterActor : Node3D
     /// <summary>Where a character's model scene lives.</summary>
     public static string ScenePathFor(string characterId) => $"res://art/characters/{characterId}/{characterId}.tscn";
 
-    /// <summary>Every character model in the game, so a loader can read them ahead of the scene that places them.</summary>
+    /// <summary>Models that no scene of the game places yet. Take one out when a scene does.</summary>
+    private static readonly HashSet<string> Unplaced = ["investigator"];
+
+    /// <summary>Every character model the game's scenes place, so a loader can read them ahead of the scene.</summary>
     public static IEnumerable<string> AllScenePaths()
     {
         foreach (var id in DirAccess.GetDirectoriesAt("res://art/characters"))
         {
             var path = ScenePathFor(id);
-            if (ResourceLoader.Exists(path))
+            if (!Unplaced.Contains(id) && ResourceLoader.Exists(path))
             {
                 yield return path;
             }

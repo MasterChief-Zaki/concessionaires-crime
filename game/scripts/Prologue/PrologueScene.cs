@@ -53,6 +53,9 @@ public partial class PrologueScene : Node3D
     /// <summary>What the agents' model is told of the reception.</summary>
     public const string AgentSettingPath = "res://content/prologue/setting.json";
 
+    /// <summary>The words the evening turns on, which no agent may use in a line of its own.</summary>
+    public const string UnsaidPath = "res://content/prologue/unsaid.json";
+
     /// <summary>Static NPC dialogue, one JSON file per NPC, loaded when present.</summary>
     public const string DialogueDir = "res://content/dialogue";
 
@@ -256,8 +259,8 @@ public partial class PrologueScene : Node3D
     }
 
     /// <summary>
-    /// The agents' setting and profiles. A missing or broken file is reported as an error and leaves whoever needed it
-    /// to his written lines (see <see cref="PrologueAgents.Load"/>): the prologue always plays.
+    /// The agents' setting, unsaid words and profiles. A missing or broken file is reported as an error and leaves
+    /// whoever needed it to his written lines (see <see cref="PrologueAgents.Load"/>): the prologue always plays.
     /// </summary>
     public static PrologueAgents? LoadAgents(PrologueContent content, Action<string> error)
     {
@@ -265,6 +268,7 @@ public partial class PrologueScene : Node3D
         return PrologueAgents.Load(
             content.Groups.SelectMany(g => g.AgentSpeakers),
             AgentSettingPath,
+            UnsaidPath,
             files.Where(n => n.EndsWith(".json", StringComparison.Ordinal)).Select(n => $"{AgentsDir}/{n}"),
             ReadText,
             error);

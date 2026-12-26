@@ -124,41 +124,47 @@ public sealed class PrologueSessionTests : IDisposable
     }
 
     [Fact]
-    public void AgentsDeliverTheirBeatWithSayBeatWhenThePlayerIsNear()
+    public void TheTableSaysItsLinesItselfAndTheAgentIsToldWhatIsToCome()
     {
-        Start();
-        Run(4);
-        Assert.Empty(_session.AgentWorld.GetScene("agent:A").Beats);
+        Start(AgentWithTwoBeats());
+        Assert.Empty(_session.AgentWorld.GetScene("agent:A").LinesToCome);
 
         _session.PlayerEnteredZone("Z2");
-        var beat = Assert.Single(_session.AgentWorld.GetScene("agent:A").Beats);
-        Assert.Equal(new StoryBeat("b3", "b3@en_GB", Required: true), beat);
-        Run(9);
+        Run(1);
+        var scene = _session.AgentWorld.GetScene("agent:A");
+        Assert.Empty(scene.Beats);
+        Assert.Equal([new WrittenLine("agent:A", "b4@en_GB")], scene.LinesToCome);
+        Run(20);
 
-        // The table tells the beat once, in its place, whether or not the agent offers it.
-        var ledger = _session.Director.Conversation("g2").Ledger;
-        Assert.Equal(1, ledger.Count(m => m.Command.Payload is MessagePayload.Say { Text: "b3@en_GB" }));
-        Assert.Empty(_session.Director.RemainingBeats("agent:A"));
+        Assert.True(_session.Director.Progress[1].IsComplete);
+        Assert.Empty(_session.AgentWorld.GetScene("agent:A").LinesToCome);
     }
 
     [Fact]
-    public void FreeAgentSpeechIsSaidBetweenBeatsUnderItsOwnCommand()
+    public void AnAgentsOwnLineEndsTheTalkUnderItsOwnCommand()
     {
-        var model = new FakeChatModel
-        {
-            Default = request => request.Turn is null
-                ? FakeChatModel.Result()
-                : FakeChatModel.Result(FakeChatModel.Tool(AgentTools.Say, new { text = "test free line" })),
-        };
+        var model = new FakeChatModel { Default = _ => FakeChatModel.Result(FakeChatModel.Tool(AgentTools.Say, new { text = "test free line" })) };
         Start(AgentWithTwoBeats(), model);
 
         _session.PlayerEnteredZone("Z2");
         Run(12);
 
-        var said = _session.Director.Conversation("g2").Ledger.Select(m => ((MessagePayload.Say)m.Command.Payload).Text).ToList();
-        var free = said.IndexOf("test free line");
-        Assert.InRange(free, said.IndexOf("b3@en_GB") + 1, said.IndexOf("b4@en_GB") - 1);
-        Assert.Equal("agent:A", _session.Director.Conversation("g2").Ledger[free].Command.SenderId);
+        var ledger = _session.Director.Conversation("g2").Ledger;
+        Assert.Equal(["b3@en_GB", "b4@en_GB", "test free line"], ledger.Select(m => ((MessagePayload.Say)m.Command.Payload).Text));
+        Assert.Equal("agent:A", ledger[2].Command.SenderId);
+        Assert.Single(model.Requests);
+        Assert.Equal([AgentTools.Say, AgentTools.Pass], model.Requests[0].Tools.Select(t => t.Name));
+    }
+
+    [Fact]
+    public void AnAgentRemembersWhatIsSaidAtItsTableAndIsNotSetThinkingByIt()
+    {
+        var model = new FakeChatModel();
+        Start(model: model);
+        Run(30);
+
+        Assert.Contains(_session.Agents["agent:A"].Memory.Recent, e => e.Message.Command.Payload is MessagePayload.Say { Text: "c2@en_GB" });
+        Assert.Empty(model.Requests);
     }
 
     [Fact]
@@ -190,7 +196,7 @@ public sealed class PrologueSessionTests : IDisposable
         var model = new FakeChatModel();
         model.Calls(FakeChatModel.Tool(AgentTools.Ask, new { npc = "static:S1", question_id = "q.test" }));
         model.Default = _ => FakeChatModel.Result(FakeChatModel.Tool(AgentTools.Pass, new { }));
-        Start(content, model, [npc]);
+        Start(content, model, [npc], new AgentRunnerOptions());
 
         _session.Runner.Cue("agent:A");
         Run(1);
@@ -201,11 +207,12 @@ public sealed class PrologueSessionTests : IDisposable
         Assert.True(_session.World.HasAsked("q.test", new ActorId("agent:A"), new ActorId("static:S1")));
     }
 
-    private void Start(PrologueContent? content = null, IChatModel? model = null, IEnumerable<StaticNpcDef>? dialogue = null)
+    private void Start(
+        PrologueContent? content = null, IChatModel? model = null, IEnumerable<StaticNpcDef>? dialogue = null, AgentRunnerOptions? options = null)
     {
         var profiles = new Dictionary<string, AgentProfile> { ["agent:A"] = Concessionaire.Core.Tests.Agents.Fixtures.Profile("agent:A") };
-        var agents = new PrologueAgents(Concessionaire.Core.Tests.Agents.Fixtures.Setting, profiles);
-        _session = new PrologueSession(content ?? TwoGroups(), _clock, new Text(), _gate, model ?? new ScriptedChatModel(), agents, dialogue, _log.Add)
+        var agents = new PrologueAgents(Concessionaire.Core.Tests.Agents.Fixtures.Setting, profiles, new UnsaidWords(["unsaid"]));
+        _session = new PrologueSession(content ?? TwoGroups(), _clock, new Text(), _gate, model ?? new ScriptedChatModel(), agents, dialogue, _log.Add, options)
         {
             PlayerEars = _ears,
         };

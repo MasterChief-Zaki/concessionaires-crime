@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/characters/investigator/investigator.glb" id="1_model"]
+[ext_resource type="Material" path="res://art/characters/investigator/materials/investigator_coat.tres" id="2_investigator_coat"]
+[ext_resource type="Material" path="res://art/characters/investigator/materials/investigator_coatlining.tres" id="3_investigator_coatlining"]
+[ext_resource type="Material" path="res://art/characters/investigator/materials/investigator_cornea.tres" id="4_investigator_cornea"]
+[ext_resource type="Material" path="res://art/characters/investigator/materials/investigator_eyes.tres" id="5_investigator_eyes"]
+[ext_resource type="Material" path="res://art/characters/investigator/materials/investigator_hair.tres" id="6_investigator_hair"]
+[ext_resource type="Material" path="res://art/characters/investigator/materials/investigator_haircap.tres" id="7_investigator_haircap"]
+[ext_resource type="Material" path="res://art/characters/investigator/materials/investigator_hands.tres" id="8_investigator_hands"]
+[ext_resource type="Material" path="res://art/characters/investigator/materials/investigator_knit.tres" id="9_investigator_knit"]
+[ext_resource type="Material" path="res://art/characters/investigator/materials/investigator_lashes.tres" id="10_investigator_lashes"]
+[ext_resource type="Material" path="res://art/characters/investigator/materials/investigator_leather.tres" id="11_investigator_leather"]
+[ext_resource type="Material" path="res://art/characters/investigator/materials/investigator_mufflercloth.tres" id="12_investigator_mufflercloth"]
+[ext_resource type="Material" path="res://art/characters/investigator/materials/investigator_shirtcloth.tres" id="13_investigator_shirtcloth"]
+[ext_resource type="Material" path="res://art/characters/investigator/materials/investigator_skin.tres" id="14_investigator_skin"]
+[ext_resource type="Material" path="res://art/characters/investigator/materials/investigator_sole.tres" id="15_investigator_sole"]
+[ext_resource type="Material" path="res://art/characters/investigator/materials/investigator_thread.tres" id="16_investigator_thread"]
+[ext_resource type="Material" path="res://art/characters/investigator/materials/investigator_trousers.tres" id="17_investigator_trousers"]
+
+[node name="Investigator" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="AnimationPlayer" parent="Model"]
+autoplay = &"Idle_Stand"
+
+[node name="Investigator_Coat" parent="Model/Investigator/Skeleton3D"]
+surface_material_override/0 = ExtResource("2_investigator_coat")
+surface_material_override/1 = ExtResource("3_investigator_coatlining")
+surface_material_override/2 = ExtResource("16_investigator_thread")
+
+[node name="Investigator_Cuffs" parent="Model/Investigator/Skeleton3D"]
+surface_material_override/0 = ExtResource("13_investigator_shirtcloth")
+surface_material_override/1 = ExtResource("9_investigator_knit")
+surface_material_override/2 = ExtResource("16_investigator_thread")
+
+[node name="Investigator_Eyes" parent="Model/Investigator/Skeleton3D"]
+surface_material_override/0 = ExtResource("5_investigator_eyes")
+surface_material_override/1 = ExtResource("4_investigator_cornea")
+
+[node name="Investigator_Hair" parent="Model/Investigator/Skeleton3D"]
+surface_material_override/0 = ExtResource("6_investigator_hair")
+
+[node name="Investigator_HairCap" parent="Model/Investigator/Skeleton3D"]
+surface_material_override/0 = ExtResource("7_investigator_haircap")
+
+[node name="Investigator_Hands" parent="Model/Investigator/Skeleton3D"]
+surface_material_override/0 = ExtResource("8_investigator_hands")
+
+[node name="Investigator_Lashes" parent="Model/Investigator/Skeleton3D"]
+surface_material_override/0 = ExtResource("10_investigator_lashes")
+cast_shadow = 0
+
+[node name="Investigator_Muffler" parent="Model/Investigator/Skeleton3D"]
+surface_material_override/0 = ExtResource("12_investigator_mufflercloth")
+
+[node name="Investigator_Pullover" parent="Model/Investigator/Skeleton3D"]
+surface_material_override/0 = ExtResource("9_investigator_knit")
+
+[node name="Investigator_Shirt" parent="Model/Investigator/Skeleton3D"]
+surface_material_override/0 = ExtResource("13_investigator_shirtcloth")
+surface_material_override/1 = ExtResource("16_investigator_thread")
+
+[node name="Investigator_Shoes" parent="Model/Investigator/Skeleton3D"]
+surface_material_override/0 = ExtResource("11_investigator_leather")
+surface_material_override/1 = ExtResource("15_investigator_sole")
+surface_material_override/3 = ExtResource("16_investigator_thread")
+
+[node name="Investigator_Skin" parent="Model/Investigator/Skeleton3D"]
+surface_material_override/0 = ExtResource("14_investigator_skin")
+
+[node name="Investigator_Trousers" parent="Model/Investigator/Skeleton3D"]
+surface_material_override/0 = ExtResource("17_investigator_trousers")
+
+[editable path="Model"]

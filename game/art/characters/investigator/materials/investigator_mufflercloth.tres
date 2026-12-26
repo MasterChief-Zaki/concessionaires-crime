@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/characters/investigator/investigator_investigator_mufflercloth_alb.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/investigator/investigator_investigator_mufflercloth_nor.jpg" id="2_normal"]
+
+[resource]
+resource_name = "Investigator_MufflerCloth"
+albedo_texture = ExtResource("1_albedo")
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+cull_mode = 2
+vertex_color_use_as_albedo = true
+roughness = 0.95
+metallic_specular = 0.2
+normal_scale = 0.7
+rim_enabled = true
+rim = 0.35
+rim_tint = 0.6
+texture_filter = 5

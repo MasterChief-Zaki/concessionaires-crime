@@ -52,7 +52,7 @@ namespace Concessionaire.Game.Debug;
 /// <para>
 /// With <c>--talk-check</c> it only checks conversations (<see cref="TalkCheck"/>), in every window shape: nobody may be
 /// talked to from a view that loses their face, in any place round them, standing or walking, and the view must stay the
-/// player's. A Campaign case (<c>--case=</c>) gives the suspects the card to write on, an offline one the menu: check both.
+/// player's. Looking at them with the face out of view must show the prompt dimmed, with a key that does nothing. A Campaign case (<c>--case=</c>) gives the suspects the card to write on, an offline one the menu: check both.
 /// The full drive makes the same sweep, in its own window, before it talks to each person.
 /// </para>
 /// <para>
@@ -1110,6 +1110,11 @@ public partial class InvestigationTestDriver : Node
                 {
                     faults.Add($"{shape} {npcId}, standing: {standing}");
                 }
+
+                if (window == TalkCheck.Windows[0] && await PromptBeforeTheFace(check, npcId, pad: npcId == "samir") is { } prompt)
+                {
+                    faults.Add($"{shape} {npcId}, the prompt: {prompt}");
+                }
             }
 
             if (await TalkWalkingPast(check, "samir", shape) is { } walking)
@@ -1162,6 +1167,82 @@ public partial class InvestigationTestDriver : Node
             $"the view was turned while talking to {npcId}");
         await LeaveTalk(npcId);
         return fault;
+    }
+
+    /// <summary>
+    /// Looks someone up and down from an arm's length. Below where Talk is offered the prompt must be up but dimmed, and
+    /// the key must do nothing; right at the edge of the offer, held for a few seconds while they breathe and sway, it must
+    /// not come and go. Returns what is wrong, or null.
+    /// </summary>
+    private async Task<string?> PromptBeforeTheFace(TalkCheck check, string npcId, bool pad)
+    {
+        const float Step = 0.01f;
+        const int Settle = 2;
+        var npc = _scene.Npcs[npcId];
+        var player = _scene.Player;
+        var prompt = _scene.Prompt;
+        var feet = await InFrontOf(check, npc);
+        async Task LookUp(float height, int frames = Settle)
+        {
+            TalkCheck.Aim(player, feet, npc.FacePoint with { Y = npc.GlobalPosition.Y + height });
+            await PhysicsFrames(frames);
+        }
+
+        var low = 1.2f;
+        do
+        {
+            low -= 0.05f;
+            await LookUp(low);
+        }
+        while (player.Focus is not null && low > 0.1f);
+        if (player.Focus is not null)
+        {
+            // Someone seated low is all in view at once: there is nothing to dim.
+            GD.Print($"[talk-check] {npcId}: the face is in view however low one looks");
+            return prompt.Dimmed ? "it is dimmed where Talk is offered" : null;
+        }
+
+        if (!ReferenceEquals(player.InReach, npc))
+        {
+            return $"nowhere to look at them without the face (looking {low:0.00} m up, in reach {player.InReach?.Name})";
+        }
+
+        await Seconds(0.4);
+        if (!prompt.Dimmed || prompt.Verb != npc.VerbKey)
+        {
+            return $"it is not up and dimmed looking {low:0.00} m up them ({prompt.Verb ?? "hidden"})";
+        }
+
+        await KeyPresses.Send(this, pad ? "padx" : "e");
+        await Shot($"prompt_{npcId}_dimmed");
+        if (_scene.PanelOpen || _scene.ConversationPanel.OpenNpc is not null || !player.InputEnabled)
+        {
+            return "the key did something while it was dimmed";
+        }
+
+        var edge = low;
+        while (player.Focus is null && edge < 1.8f)
+        {
+            edge += Step;
+            await LookUp(edge);
+        }
+
+        if (!ReferenceEquals(player.Focus, npc) || prompt.Dimmed || prompt.Verb != npc.VerbKey)
+        {
+            return $"it is not lit where Talk is offered, looking {edge:0.00} m up them";
+        }
+
+        await Seconds(0.3);
+        await Shot($"prompt_{npcId}_lit");
+        var changes = 0;
+        void Count() => changes++;
+        await LookUp(low);
+        await LookUp(edge - Step);
+        player.OfferChanged += Count;
+        await Seconds(4);
+        player.OfferChanged -= Count;
+        GD.Print($"[talk-check] {npcId}: the prompt is dimmed looking up to {edge - Step:0.00} m up them and lit from {edge:0.00} m; held at the edge for 4 s it changed {changes} time(s)");
+        return changes > 1 ? $"it flickers at the edge of the offer: {changes} changes in 4 s" : null;
     }
 
     /// <summary>
