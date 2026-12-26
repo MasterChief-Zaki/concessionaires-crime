@@ -208,6 +208,7 @@ public sealed class ShippedPromptTests : IDisposable
         AssertWritten();
         var prompt = LastPrompt(suspect);
         Assert.Contains("# Setting\nIt is a rainy New Year's Eve, now past midnight, in Metwally's old mansion in Zamalek, Cairo", prompt, StringComparison.Ordinal);
+        Assert.Contains("Who found the three, and where they are now, you have not been told.", prompt, StringComparison.Ordinal);
         Assert.Contains(House, prompt, StringComparison.Ordinal);
     }
 
