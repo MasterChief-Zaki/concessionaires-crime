@@ -43,6 +43,7 @@ public partial class VoicePlayer : Node, IVoicedLines
     private SceneFader? _fader;
     private Func<float>? _audible;
     private float _levelDb;
+    private bool _leaving;
 
     /// <summary>The line being said, or null.</summary>
     public string? Speaking { get; private set; }
@@ -89,13 +90,7 @@ public partial class VoicePlayer : Node, IVoicedLines
             _fader.FadingOut += OnFadingOut;
         }
 
-        var scene = GetTree().CurrentScene;
-        if (scene != _scene)
-        {
-            _scene = scene;
-            Stop();
-        }
-
+        Follow();
         if (Speaking is null)
         {
             return;
@@ -133,11 +128,13 @@ public partial class VoicePlayer : Node, IVoicedLines
 
     /// <summary>
     /// Says a line now, if it has a clip in <paramref name="locale"/>: from <paramref name="place"/>, through a door, or
-    /// close by if none is given. Any line still being said gives way to it. Returns whether there was a clip.
+    /// close by if none is given. Any line still being said gives way to it. Returns whether it is heard: false if there
+    /// is no clip, or if the screen has gone dark on the scene, which goes on talking until the next one has loaded.
     /// </summary>
     public bool Say(string lineId, string locale, Vector3? place = null, Func<float>? audible = null)
     {
-        if (Clip(lineId, locale) is not { } clip || GD.Load<AudioStream>(Folder + clip.File) is not { } stream)
+        Follow();
+        if (_leaving || Clip(lineId, locale) is not { } clip || GD.Load<AudioStream>(Folder + clip.File) is not { } stream)
         {
             return false;
         }
@@ -239,6 +236,20 @@ public partial class VoicePlayer : Node, IVoicedLines
         return null;
     }
 
+    /// <summary>Takes up the running scene when it changes: no line outlives its scene.</summary>
+    private void Follow()
+    {
+        var scene = GetTree().CurrentScene;
+        if (scene == _scene)
+        {
+            return;
+        }
+
+        _scene = scene;
+        _leaving = _leaving && scene is null;
+        Stop();
+    }
+
     private void Apply()
     {
         var heard = AudioMath.GainToDb(Math.Clamp(_audible?.Invoke() ?? 1f, 0f, 1f));
@@ -255,5 +266,9 @@ public partial class VoicePlayer : Node, IVoicedLines
         Speaking = null;
     }
 
-    private void OnFadingOut(double seconds) => _fade.Restart(seconds, fadingIn: false);
+    private void OnFadingOut(double seconds)
+    {
+        _leaving = true;
+        _fade.Restart(seconds, fadingIn: false);
+    }
 }

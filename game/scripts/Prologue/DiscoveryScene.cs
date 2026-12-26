@@ -443,6 +443,12 @@ public partial class DiscoveryScene : Node3D
     /// </summary>
     private async void OnConversationOver()
     {
+        // Left for the menu on the last line: the scene runs on until the menu has loaded, but nothing falls any more.
+        if (SceneFader.Instance.IsBusy)
+        {
+            return;
+        }
+
         _progress.Visible = false;
         try
         {
