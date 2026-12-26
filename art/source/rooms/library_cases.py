@@ -255,7 +255,7 @@ def case_run(name: str, w: Wall, s0: float, s1: float, z0: float, z1: float, see
 BAY, BASE_D, TOP, PITCH = 0.92, 0.46, 4.2, 0.4
 ROWS = [0.94 + PITCH * q for q in range(8)]  # the bay's shelf tops
 CORNER = 0.49 + 0.005  # the bay's depth over its plinth, kept clear in the corner
-KIT_RUNS = [(0.12, 2.5 - 0.65 - 0.22, 0), (2.5 + 0.65 + 0.22, X1 - X0 - 0.12, 1)]
+KIT_RUNS = [(0.12, 2.5 - 0.65 - 0.22, 0), (2.5 + 0.65 + 0.22, X1 - X0 - CORNER, 1)]
 
 
 def kit_run(w: Wall, s0: float, s1: float, seed: int) -> None:
@@ -336,7 +336,7 @@ def build() -> None:
     def west(y0: float, y1: float) -> tuple[float, float]:
         return Y1 - y1, Y1 - y0
 
-    for i, (y0, y1, top) in enumerate(((0.52, 1.59, 4.16), (3.42, 4.08, 4.16), (5.92, 6.58, 4.16), (8.42, 8.98, 4.30))):
+    for i, (y0, y1, top) in enumerate(((0.52, 1.59, 4.16), (3.42, 4.08, 4.16), (5.92, 6.58, 4.16), (8.42, 9.38, 4.30))):
         case_run(f"Library_PierW{i + 1}", w, *west(y0, y1), 0.0, top, 20 + i, cupboard=0.82, bare=((0, 4),) if i == 2 else ())
     case_run("Library_PierS1", s, -17.0 - X0, -16.05 - X0, 0.0, 4.16, 31, cupboard=0.82)
     case_run("Library_PierS2", s, -14.35 - X0, -13.30 - X0, 0.0, 4.42, 32, cupboard=0.82, bare=((0, 5),))

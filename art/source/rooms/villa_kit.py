@@ -184,11 +184,11 @@ class Mesh:
         self.face(front, m, facing=axis, uvs=uvs)
         if back:
             self.face(base, side_m or m, facing=-axis, uvs=uvs)
-        c = sum(base, Vector()) / len(base)
+        # Each side looks away from the outline by its winding, so that notched outlines work too.
+        wind = sum((base[i].cross(base[(i + 1) % len(base)]) for i in range(len(base))), Vector())
         for i in range(len(base)):
             a, b = base[i], base[(i + 1) % len(base)]
-            mid = (a + b) / 2
-            self.face([a, b, b + axis * depth, a + axis * depth], side_m or m, facing=mid - c, smooth=smooth_sides)
+            self.face([a, b, b + axis * depth, a + axis * depth], side_m or m, facing=(b - a).cross(wind), smooth=smooth_sides)
 
     def lathe(self, profile, center, m: str, segs: int = 16, axis: str = "z", smooth: bool = True,
               radial=None, cap_top: bool = False, cap_bottom: bool = False) -> None:

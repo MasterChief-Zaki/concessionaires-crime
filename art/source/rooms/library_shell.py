@@ -291,8 +291,24 @@ def windows() -> None:
     bd.finish()
 
 
+def decay() -> None:
+    """Decals: rain has found its way in high on the outer walls, soot over the hearth, and the
+    boards are worn dull where the traffic turns (the hall door, the stair foot and head, the map table)."""
+    for pos, nrm, size in (((X0, 1.15, 8.5), (1, 0, 0), (1.5, 1.7)), ((-16.75, Y0, 8.6), (0, 1, 0), (1.4, 1.5)),
+                           ((-10.2, Y0, 8.5), (0, 1, 0), (1.2, 1.6)), ((X0, 6.6, 8.3), (1, 0, 0), (1.3, 1.9)),
+                           ((X1, 1.3, 8.3), (-1, 0, 0), (1.6, 2.0))):
+        R.decal("decal_damp.png", pos, nrm, size, depth=0.3, alpha=0.9)
+    R.decal("decal_soot.png", (-12.25, Y0 + 0.36, 1.75), (0, 1, 0), (1.5, 1.2), depth=0.3, alpha=0.55)
+    for pos, nrm in (((X1, 4.35, 0.5), (-1, 0, 0)), ((LND_X + 0.35, 5.0, GALLERY + 0.45), (0, -1, 0)), ((X0, 5.95, GALLERY + 0.45), (1, 0, 0))):
+        R.decal("decal_grime.png", pos, nrm, (1.3, 1.0), depth=0.3, alpha=0.8)
+    for pos, size in (((-7.7, 5.4, 0.0), (1.4, 1.9)), ((-7.6, 4.5, 0.0), (1.2, 1.1)), ((-12.9, 6.3, 0.0), (3.0, 1.0)),
+                      ((-9.9, 4.7, GALLERY), (1.3, 1.1)), ((-12.8, 6.1, GALLERY), (2.6, 1.0))):
+        R.decal("decal_scuff.png", pos, (0, 0, 1), size, depth=0.2, alpha=0.7, up=(0, 1, 0))
+
+
 def build() -> None:
     walls()
+    decay()
     floors()
     collision()
     ceilings()

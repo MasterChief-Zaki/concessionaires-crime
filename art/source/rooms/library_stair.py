@@ -316,7 +316,7 @@ def collision() -> None:
     R.ramp(STAIR_X + TREAD_2, FLIGHT_X1, Y0, STAIR_Y, TURN_1, TURN_2, along="x", thick=0.26)
     R.solid((FLIGHT_X0, Y0, TURN_2 - 0.26), (FLIGHT_X1, STAIR_Y, TURN_2))
     R.ramp(FLIGHT_X0, FLIGHT_X1, STAIR_Y - TREAD, BALCONY_Y, TURN_2, GALLERY, thick=0.26)
-    R.solid((FLIGHT_X1, Y0, 0), (STAIR_X, 1.35, 1.75))  # nobody can stand under the short flight
+    R.solid((FLIGHT_X1, Y0, 0), (STAIR_X, STAIR_Y + 0.04, 1.75))  # nobody can stand under the short flight
     R.solid((LIFT[0] - 0.28, LIFT[1] - 0.28, 0), (LIFT[0] + 0.28, LIFT[1] + 0.28, GALLERY + 1.9))
 
 

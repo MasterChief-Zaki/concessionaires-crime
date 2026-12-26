@@ -130,7 +130,7 @@ SURFACE: dict[str, dict] = {
     "M_Linen": dict(tint=(0.92, 0.9, 0.86), blotch=0.15, rvar=0.05),
     "M_Khayamiya": dict(tint=(0.95, 0.92, 0.86), nstrength=0.8, blotch=0.25, sheen=0.12, rvar=0.05),
     "M_Ablaq": dict(tint=(0.92, 0.88, 0.82), nstrength=0.8, blotch=0.3, runs=0.3, rvar=0.15),
-    "M_DistemperOchre": dict(tint=(0.80, 0.63, 0.41), nstrength=0.5, blotch=0.4, runs=0.35, rvar=0.1),
+    "M_DistemperOchre": dict(tint=(0.80, 0.63, 0.41), nstrength=0.28, blotch=0.4, runs=0.35, rvar=0.1),
     "M_PaintedBand": dict(tint=(1.0, 0.96, 0.9), blotch=0.3, rvar=0.15, spec=0.3),
     "M_CeilingStar": dict(tint=(1.0, 0.95, 0.9), blotch=0.25, rvar=0.1, spec=0.25),
     "M_Boards": dict(tint=(1.0, 0.94, 0.88), nstrength=0.9, rough=1.05, blotch=0.3, rvar=0.25, spec=0.35),

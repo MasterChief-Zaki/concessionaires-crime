@@ -17,7 +17,7 @@ def lamps() -> None:
     for i, (x, y, top) in enumerate(((-9.0, 7.6, 4.5), (-12.25, 8.5, AISLE_H), (-15.9, 7.6, 4.5))):
         rods.cylinder((x, y, top), (x, y, 4.38), 0.010, "M_Iron", segs=6)
         R.slot("caged_pendant", (x, y, 4.40), lamp=True)
-        R.light(f"Aisle_{i + 1}", (x, y, 3.65), energy=2.8, rng=7.0, color=WARM, size=0.15, specular=0.15)
+        R.light(f"Aisle_{i + 1}", (x, y, 3.30), energy=2.8, rng=7.0, color=WARM, size=0.15, specular=0.05)
     for x, tag in ((-13.17, "l"), (-11.33, "r")):
         R.slot("milk_glass_sconce", (x, 0.8, 2.15), fwd=(0, -1, 0), lamp=True)
         R.light(f"Hearth_{tag}", (x, 1.4, 2.3), energy=1.5, rng=5.0, color=WARM, size=0.1, specular=0.2)
@@ -33,7 +33,7 @@ def lamps() -> None:
     R.slot("cairene_lantern", (-15.2, 1.25, 8.0), lamp=True, scale=0.8)
     R.light("CornerBay", (-15.2, 1.25, 7.55), energy=1.8, rng=5.5, color=AMBER, size=0.1)
     R.light("Fill_west", (-16.2, 2.6, 3.6), energy=1.1, rng=5.5, color=WARM, specular=0.0, fog=0.0)
-    R.light("Fill_entry", (-8.6, 5.5, 3.2), energy=1.2, rng=5.0, color=WARM, specular=0.0, fog=0.0)
+    R.light("Fill_entry", (-9.6, 3.9, 2.5), energy=1.7, rng=5.0, color=WARM, specular=0.0, fog=0.0)
     rods.finish()
 
 
