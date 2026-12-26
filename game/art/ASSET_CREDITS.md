@@ -89,4 +89,18 @@ picture in the basin (`grounds_basin_mirror.jpg`) is a view of the scene itself,
 | Foliage 001 | ambientCG | CC0 1.0 | https://ambientcg.com/a/Foliage001 | Leaves and twigs of the hedges, trees, creepers, borders and litter |
 | Foliage 008 | ambientCG | CC0 1.0 | https://ambientcg.com/a/Foliage008 | Leaves and twigs of the hedges, trees, creepers, borders and litter |
 
+## Sound (`game/audio/`)
+
+Footsteps and handling sounds are layered, filtered and levelled from these two packs; `game/audio/foley/README.md` says how they are named.
+
+| Asset | Author | Licence | Source | Used in |
+| --- | --- | --- | --- | --- |
+| RPG sounds | Kenney Vleugels (kenney.nl) | CC0 1.0 | https://opengameart.org/content/50-rpg-sound-effects | Footsteps; paper, books, lids, metal, cloth and the telephone receiver (`foley/`) |
+| 100 CC0 SFX #2 | rubberduck | CC0 1.0 | https://opengameart.org/content/100-cc0-sfx-2 | Footsteps, glass and the telephone receiver (`foley/`) |
+
+The recorded voices and the music are the team's own, not third-party assets. These tools made them:
+
+- **OmniVoice** (https://github.com/k2-fsa/OmniVoice) in **VoiceStudio** (https://github.com/debpalash/VoiceStudio): the Arabic voices in `voice/`, under the terms in `game/audio/voice/README.md`.
+- **ACE-Step 1.5** (https://github.com/ace-step/ACE-Step-1.5): the debrief music, `investigation/closing.ogg`.
+
 Fonts are credited in their own folders under `game/fonts/` (SIL Open Font License).
