@@ -53,6 +53,9 @@ public partial class HandSlip : BaseButton
     private readonly Label _label = new()
     {
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
+
+        // Clipped, a label asks for no height of its own: else it keeps the height its text took in a narrower slip.
+        ClipText = true,
         HorizontalAlignment = HorizontalAlignment.Center,
         VerticalAlignment = VerticalAlignment.Center,
         AutoTranslateMode = AutoTranslateModeEnum.Disabled,
@@ -63,6 +66,7 @@ public partial class HandSlip : BaseButton
 
     private bool _held;
     private bool _pegged;
+    private bool _fits = true;
 
     /// <summary>The shelf's place in the hand, or null for a slip on the table.</summary>
     public string? Place { get; init; }
@@ -70,8 +74,10 @@ public partial class HandSlip : BaseButton
     /// <summary>The card lying here; null when the place is empty.</summary>
     public string? Part { get; private set; }
 
-    /// <summary>Whether the whole text shows.</summary>
-    internal bool TextFits { get; private set; } = true;
+    /// <summary>Whether the whole text shows, on the slip.</summary>
+    internal bool TextFits => _fits && new Rect2(Vector2.Zero, Size).Encloses(TextRect);
+
+    internal Rect2 TextRect => _label.GetRect();
 
     public override void _Ready()
     {
@@ -165,7 +171,6 @@ public partial class HandSlip : BaseButton
             return;
         }
 
-        _label.Position = new Vector2(pad, 4);
         var font = _label.GetThemeFont("font");
         var size = MaxSize;
         while (size > MinSize && !Fits(size))
@@ -173,11 +178,14 @@ public partial class HandSlip : BaseButton
             size--;
         }
 
-        TextFits = Fits(size);
+        _fits = Fits(size);
         _label.AddThemeFontSizeOverride("font_size", size);
         _label.AddThemeConstantOverride("line_spacing", 0);
         _label.AddThemeColorOverride("font_color", UiTheme.Palette("ink"));
+
+        // Size before position: in a right-to-left layout a control grows from its right edge.
         _label.Size = room;
+        _label.Position = new Vector2(pad, 4);
 
         bool Fits(int at)
         {

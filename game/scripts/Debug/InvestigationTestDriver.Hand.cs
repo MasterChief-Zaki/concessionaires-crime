@@ -162,7 +162,7 @@ public partial class InvestigationTestDriver
         Require(cards.Size.Y <= 842, $"the cards grew to {cards.Size.Y} in {_locale}");
         foreach (var slip in view.FindChildren("*", owned: false).OfType<HandSlip>().Where(s => s.Part is not null))
         {
-            Require(slip.TextFits, $"the text of {slip.Part} does not fit in {_locale}");
+            Require(slip.TextFits, $"the text of {slip.Part} does not fit in {_locale}: {slip.TextRect} on {slip.Size}");
         }
     }
 
