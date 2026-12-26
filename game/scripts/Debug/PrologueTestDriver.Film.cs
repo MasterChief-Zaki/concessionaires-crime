@@ -76,6 +76,7 @@ public partial class PrologueTestDriver
         var pictures = new Queue<double>(cut.Moves ? [2.2, 4.6, 6.4, 8.8, 10.7, 11.1, 12.2, 13.0] : [2.2, 4.6, 8.8, 10.9]);
         double? hint = null;
         Image? last = null;
+        var step = 0.0;
         while (film.Running)
         {
             if (scene.Player.InputEnabled)
@@ -119,9 +120,10 @@ public partial class PrologueTestDriver
                 }
             }
 
-            if (last is null && film.At >= cut.Length - 0.15)
+            if (film.At >= cut.Length - 0.25 && await Picture() is { } picture)
             {
-                last = await Picture();
+                step = last is null ? step : Math.Max(step, Difference(last, picture));
+                last = picture;
             }
 
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
@@ -134,15 +136,16 @@ public partial class PrologueTestDriver
             problems.Add("the way to skip it did not show in time");
         }
 
-        // The one cut that must not be seen: from the film's camera to hers.
+        // The one cut that must not be seen: from the film's camera to hers. It may change the picture no more than her own
+        // breathing did from one frame to the next just before.
         var first = await Picture();
         if (last is not null && first is not null)
         {
             var change = Difference(last, first);
-            GD.Print($"[test-drive] from the film to her view the picture changed by {change:0.000}");
-            if (change > 0.02)
+            GD.Print($"[test-drive] from the film to her view the picture changed by {change:0.0000}, and by up to {step:0.0000} a frame before that");
+            if (change > (2.5 * step) + 0.004)
             {
-                problems.Add($"the picture jumps as it ends ({change:0.000})");
+                problems.Add($"the picture jumps as it ends ({change:0.0000})");
             }
         }
 
