@@ -29,7 +29,7 @@ public sealed class StoryWordingTests
     [InlineData("en_GB", "she was on the landing outside", "nobody went in")]
     [InlineData("ar_EG", "المدبّرة كانت واقفة على البسطة قدّام المكتب", "ماحدّش دخل")]
     [InlineData("fr", "la gouvernante est restée sur le palier, devant le bureau", "personne n'est entré")]
-    [InlineData("es", "el ama de llaves estuvo en el rellano, delante del despacho", "no entró nadie")]
+    [InlineData("es", "el ama de llaves estuvo en el rellano, ante el despacho", "no entró nadie")]
     [InlineData("ru", "экономка была на площадке перед кабинетом", "внутрь никто не входил")]
     [InlineData("zh_CN", "女管家一直在办公室外的二楼平台上", "没有人进去过")]
     public void The_glasses_were_watched_after_the_ice_came_up(string locale, string housekeeper, string nobody)
