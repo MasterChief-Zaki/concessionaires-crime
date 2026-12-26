@@ -31,6 +31,8 @@ namespace Concessionaire.Game.Debug;
 /// the warning on the list before a save is replaced.</item>
 /// <item><c>campaign</c>: needs a model to answer (a stand-in on this machine will do). The check before the prologue,
 /// the topic, the wait, back to the topic, the investigation, Continue, and New case over the save.</item>
+/// <item><c>slow</c>: needs a model that takes its time. The clock and the line of the waiting card, until it says that
+/// the case is slower than usual; best with <c>--timescale=</c>.</item>
 /// <item><c>refused</c>: what a model that does not answer looks like on the menu and at the topic. With
 /// <c>--refusal=KEY</c>, also what the game says by itself with the settings it was started with (no key, say).</item>
 /// <item><c>failing</c>: needs a model that answers the check and refuses the case.</item>
@@ -146,6 +148,7 @@ public partial class FlowTestDriver : Node
         "door" => AtTheDoor(),
         "tutorial" => Tutorial(),
         "campaign" => Campaign(),
+        "slow" => Slow(),
         "refused" => Refused(),
         "failing" => Failing(),
         _ => throw new DriveFailure($"there is no part called {part}"),
@@ -577,6 +580,21 @@ public partial class FlowTestDriver : Node
         saves.Delete(SaveMode.Campaign);
     }
 
+    private async Task Slow()
+    {
+        SaveService.Instance.MarkPrologueFinished();
+        SaveService.Instance.Delete(SaveMode.Campaign);
+        var screen = await SendTopic();
+        await WaitFor(() => screen.WaitCard is { WaitTime: not null }, 30, $"the topic was not taken ({screen.Topic!.Status})");
+        Require(screen.WaitCard!.WaitNote == "ui.case.wait_note", $"the card first says {screen.WaitCard.WaitNote}");
+        await WaitFor(() => screen.WaitCard?.WaitNote == "ui.case.wait_slow", 200, "the card never said that the case is slow");
+        GD.Print($"[flow-drive] the card calls the wait slow at {screen.WaitCard.WaitTime}");
+        await Shot("card");
+        Require(GetViewport().GuiGetFocusOwner() is null, "something has the focus while there is nothing to choose");
+        await Tap(Key.Escape);
+        await Back();
+    }
+
     private async Task Refused()
     {
         SaveService.Instance.MarkPrologueFinished();
@@ -593,7 +611,7 @@ public partial class FlowTestDriver : Node
             GD.Print($"[flow-drive] the menu says: {said}");
             await Shot("menu_" + refusal.Split('.')[^1]);
             Require(menu.CheckCard.Status == refusal || said == TranslationServer.Translate(refusal), $"the menu does not say {refusal}");
-            Require(GetTree().CurrentScene is MainMenu && !SceneFader.Instance.IsBusy, "the prologue began without a model");
+            Require(MainMenu.Current == menu && !SceneFader.Instance.IsBusy, "the prologue began without a model");
             await Tap(Key.Escape);
             await WaitFor(() => !menu.CheckCardOpen, 3, "Esc did not put the card away");
             await Seconds(0.4);
@@ -610,7 +628,7 @@ public partial class FlowTestDriver : Node
             Require(FocusName() == "RetryButton", $"Try again does not have the focus ({FocusName()})");
             await Tap(Key.Enter);
             await Seconds(0.6);
-            Require(menu.CheckCardOpen && GetTree().CurrentScene is MainMenu, "Try again went on without a model");
+            Require(menu.CheckCardOpen && !SceneFader.Instance.IsBusy, "Try again went on without a model");
         }
         finally
         {
@@ -625,15 +643,7 @@ public partial class FlowTestDriver : Node
     {
         SaveService.Instance.MarkPrologueFinished();
         SaveService.Instance.Delete(SaveMode.Campaign);
-        await FocusEntry("ui_menu_campaign");
-        await Tap(Key.Enter);
-        await InHall();
-        await SkipInHall();
-        var screen = TopicScreen.Current!;
-        await Type("Simple machines");
-        await Tap(Key.Enter);
-        await Type("Hana");
-        await Tap(Key.Enter);
+        var screen = await SendTopic();
         await WaitFor(() => screen.WaitCard is { ShowsFailure: true, TopicButton: not null }, 200, $"the case did not fail ({screen.Topic!.Status})");
         await Seconds(1.4);
         GD.Print($"[flow-drive] the case failed; the focus is on {FocusName()}");
@@ -656,6 +666,20 @@ public partial class FlowTestDriver : Node
         await Accept(pad);
         await WaitFor(() => SceneFader.Instance.IsBusy, 3, "Tutorial did not begin the prologue");
         Require(GetViewport().GuiGetFocusOwner() is null, "the menu's button kept the focus behind the black");
+    }
+
+    /// <summary>From the menu through a skipped prologue to a topic that is sent.</summary>
+    private async Task<TopicScreen> SendTopic()
+    {
+        await FocusEntry("ui_menu_campaign");
+        await Tap(Key.Enter);
+        await InHall();
+        await SkipInHall();
+        await Type("Simple machines");
+        await Tap(Key.Enter);
+        await Type("Hana");
+        await Tap(Key.Enter);
+        return TopicScreen.Current!;
     }
 
     /// <summary>To the Tutorial's prologue, past the list of saved cases when there is one.</summary>
@@ -761,6 +785,12 @@ public partial class FlowTestDriver : Node
     private async Task Back(bool pad = false)
     {
         await (pad ? TapPad(JoyButton.B) : Tap(Key.Escape));
+        if (GetViewport().GuiGetFocusOwner() is LineEdit && !SceneFader.Instance.IsBusy)
+        {
+            // The first press only stops the writing in the topic's line.
+            await (pad ? TapPad(JoyButton.B) : Tap(Key.Escape));
+        }
+
         await AtMenu();
     }
 
