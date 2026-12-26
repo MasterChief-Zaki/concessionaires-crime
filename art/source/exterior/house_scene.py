@@ -63,6 +63,17 @@ SCREENS = [("W", -17.9, 0.1, 16.4, -1.0, 9.5), ("S", 0.1, -17.9, -7.0, -1.0, 9.5
            ("E", 26.4, 12.1, 17.0, -1.0, 3.85), ("S", 12.1, 22.4, 26.4, -1.0, 3.85), ("S", -2.8, 6.9, 22.4, -1.0, 3.45)]
 
 
+# The great bay's lit look from outside: one sheet of soft light just behind its front lattice. It only adds light to what
+# is behind it, it lights nothing, and it has no back, so the games room looks out through it.
+BAY_WARMTH = ['[sub_resource type="Gradient" id="bay_fade"]', "offsets = PackedFloat32Array(0, 0.45, 1)",
+              "colors = PackedColorArray(1, 1, 1, 1, 0.55, 0.5, 0.45, 1, 0, 0, 0, 1)", "",
+              '[sub_resource type="GradientTexture2D" id="bay_light"]', 'gradient = SubResource("bay_fade")', "width = 128", "height = 128",
+              "fill = 1", "fill_from = Vector2(0.5, 0.55)", "fill_to = Vector2(1.02, 0.55)", "",
+              '[sub_resource type="StandardMaterial3D" id="bay_glow"]', "transparency = 1", "blend_mode = 1", "shading_mode = 0",
+              "albedo_color = Color(0.9, 0.5, 0.22, 1)", 'albedo_texture = SubResource("bay_light")', "",
+              '[sub_resource type="QuadMesh" id="bay_warmth"]', 'material = SubResource("bay_glow")', "size = Vector2(4.2, 3)", ""]
+
+
 def screens() -> tuple[list, list]:
     """Corners and triangles of the outer walls between their openings, 0.2 inside the outer face."""
     points, tris = [], []
@@ -100,6 +111,7 @@ def write(objects, solids: Solids) -> None:
     out += ['[sub_resource type="ArrayOccluder3D" id="walls"]',
             "vertices = PackedVector3Array(" + ", ".join(f"{c + 0.0:.5g}" for p in points for c in p) + ")",
             "indices = PackedInt32Array(" + ", ".join(map(str, tris)) + ")", ""]
+    out += BAY_WARMTH
     out += ['[node name="VillaHouse" instance=ExtResource("1_house")]', ""]
     # Parents before their children, as the scene format wants.
     order = [o for o in objects if o.parent is None] + [o for o in objects if o.parent is not None]
@@ -127,6 +139,8 @@ def write(objects, solids: Solids) -> None:
         if lamp.key == "porch_lantern":
             out.append("CastsShadow = true")
         out.append("")
+    out += ['[node name="BayWarmth" type="MeshInstance3D" parent="."]', f"transform = {E.transform((0.0, -6.62, 7.1))}",
+            f"layers = {E.LAYER}", "cast_shadow = 0", 'mesh = SubResource("bay_warmth")', ""]
     out += ['[node name="Occluder_Walls" type="OccluderInstance3D" parent="."]', 'occluder = SubResource("walls")', ""]
     out += ['[node name="HouseCollision" type="StaticBody3D" parent="."]', ""]
     count: dict[str, int] = {}
