@@ -861,5 +861,99 @@
         }
       }
     }
+  ],
+  "hands": [
+    {
+      "ideaId": "feedback",
+      "groups": [
+        {
+          "id": "response",
+          "terms": {
+            "en_GB": ["respon", "react", "answer each", "answer the player", "answers the player", "bell", "=ring", "=rings", "ringing", "light", "lamp", "flash", "sound", "noise", "thunder", "boom", "visible", "audible", "hear", "signal", "feedback", "effect", "immediate", "at once", "instant", "straight away", "same moment", "without delay", "late", "delay", "right away", "an answer", "the answer", "a reply", "nothing told", "nothing tells", "nothing happen", "nothing answer", "silen", "wait", "tell him", "tell them", "tells him", "tells them"],
+            "ar_EG": ["=رد", "رد فعل", "=ترد", "=يرد", "بترد", "جرس", "بيرن", "يرن", "=نور", "النور", "لمبه", "بتنور", "صوت", "رعد", "بيدوي", "يدوي", "باين", "يسمع", "اشاره", "rad fe3l", "=sot", "بيرد", "فورا", "فوري", "في ساعتها", "بسرعه", "متاخر", "اتاخر", "تاخير", "حالا", "الرد", "الاجابه", "مفيش حاجه", "محدش قال", "ساكت", "سكوت", "يستني", "بيستني", "يقوله"],
+            "fr": ["répon", "réagi", "réaction", "sonnette", "retenti", "un son", "sonore", "bruit", "lumière", "lampe", "clignot", "tonnerre", "gronde", "visible", "entend", "signal", "retour", "immédiat", "aussitôt", "tout de suite", "instant", "retard", "sur-le-champ", "rien ne lui", "rien ne se passe", "silence", "muet", "attend", "le lui dire", "lui dit"],
+            "es": ["respond", "respuesta", "reacc", "campan", "timbre", "=luz", "=luces", "lámpara", "lamparilla", "bombilla", "parpade", "destell", "=sonido", "=sonidos", "=suena", "=suene", "=sonar", "ruido", "trueno", "retumb", "visible", "audible", "=oye", "=oír", "=oiga", "señal", "feedback", "retroaliment", "=efecto", "=efectos", "contest", "inmediat", "al instante", "al momento", "enseguida", "en seguida", "en el acto", "mismo instante", "mismo momento", "sin demora", "sin retraso", "a la vez", "=tarde", "retras", "tardío", "nada más golpear", "justo al", "justo después", "al mismo tiempo", "rápid", "sin esperar", "nada le", "no pasa nada", "no ocurre nada", "silencio", "=muda", "=mudo", "espera", "decirle", "le dice", "le diga"],
+            "ru": ["ответ", "отвеч", "отклик", "отзыва", "реакц", "реагир", "среагир", "звон", "звук", "звуч", "озвуч", "ламп", "=свет", "=света", "=светом", "свети", "вспы", "мига", "=гром", "=грома", "=громом", "грохот", "гремит", "громых", "=шум", "видим", "видно", "увиде", "слыш", "сигнал", "обратная связь", "обратной связ", "обратную связ", "фидбек", "эффект", "громов", "грянул", "гремел", "прозвуч", "немедлен", "сразу", "тут же", "мгновен", "моментал", "сейчас же", "в тот же миг", "в тот же момент", "тотчас", "вовремя", "одновремен", "без задерж", "задерж", "опозд", "запозд", "поздно", "ничего не происход", "ничто не", "тишин", "молч", "ждет", "ждать", "сообщ", "подсказ"],
+            "zh_CN": ["反馈", "回应", "响应", "反应", "声音", "铃响", "铃声", "响铃", "响声", "音效", "灯亮", "亮灯", "灯光", "闪亮", "闪光", "闪烁", "信号", "提示", "雷声", "轰响", "看得见", "看得到", "听得见", "听得到", "效果", "亮起", "响起", "响了", "震动", "动静", "立刻", "立即", "马上", "即时", "及时", "当场", "同时", "同一瞬间", "同一时刻", "不能晚", "不能迟", "迟到", "太晚", "晚了", "延迟", "拖延", "回答", "没有动静", "什么也没发生", "安静", "沉默", "等待", "等着", "告诉他"]
+          }
+        },
+        {
+          "id": "understanding",
+          "terms": {
+            "en_GB": ["know", "knew", "understand", "tell whether", "tell if", "can't tell", "cannot tell", "=sure", "register", "counted", "confirm", "confus", "broken", "unsure", "whether", "give up", "gave up", "walk away", "walked away", "repeat", "unnoticed", "doubt", "make sure", "not sure", "thinks it", "think it", "thought it", "missed", "did not work", "didn't work", "does not work", "doesn't work", "failed", "noticed", "went through"],
+            "ar_EG": ["يعرف", "عارف", "يفهم", "فاهم", "اتحسب", "اتسجل", "يتلخبط", "متلخبط", "لخبطه", "يزهق", "يسيب", "يعيد", "عطلان", "بايظ", "متاكد", "=يشك", "ye3raf", "yefham", "بيشك", "فاكر", "يفتكر", "هيفتكر", "ما اشتغلتش", "ما نفعتش", "اخد باله", "ما وصلتش"],
+            "fr": ["sait", "savoir", "sache", "comprend", "compris", "compté", "pris en compte", "enregistr", "confirm", "embrouill", "perdu", "cassé", "abandonn", "recommence", "répète", "inaperçu", "doute", "croit", "croire", "pense que", "raté", "ne marche pas", "n'a pas marché", "remarqu"],
+            "es": ["=sabe", "=saben", "=sepa", "=sepan", "=saber", "=sabía", "entiend", "entend", "comprend", "ha contado", "si contó", "ha servido", "ha funcionado", "darse cuenta", "se da cuenta", "se dé cuenta", "enterar", "se entera", "se entere", "confund", "confus", "=duda", "=dude", "=dudar", "=dudan", "seguro de", "registrad", "abandona", "abandone", "se rinde", "se rinda", "rendirse", "desist", "se cansa", "repite", "repita", "repetir", "desconcert", "desorient", "cree que+está rot", "piensa que+está rot", "cree que+no funciona", "insiste", "=sabría", "=sabrá", "=supiera", "=notar", "=creen", "frustr", "se marcha", "=se va", "=se van", "deja de jugar", "dejan de jugar", "vuelve a golpear", "cree que", "piensa que", "pensar que", "ha fallado", "falló", "no funcion", "se ha fijado", "inadvertid", "nadie lo not"],
+            "ru": ["понима", "понять", "понял", "поймет", "поймут", "непонят", "не понят", "=знает", "=знают", "=знал", "=знать", "узнае", "узнать", "засчит", "посчитал", "учтен", "уверен", "уверит", "сомнева", "сомнен", "подтвер", "запута", "растер", "теряется", "сбит с толк", "сломан", "сломал", "неисправ", "неясн", "=ясно", "повторя", "повторит", "еще раз", "бросает", "бросит", "бросают", "уходит", "уйдет", "уходят", "незамеч", "впустую", "сработал", "думает", "решит", "решает", "подумает", "считает", "не сработ", "промах", "не попал", "заметил", "засчитан"],
+            "zh_CN": ["才知道", "就知道", "知道动作", "知道自己", "知道有没有", "知道是否", "知道是不是", "知道刚才", "知道这一下", "知道那一下", "知道打中", "知道发生", "知道该", "让玩家知道", "告诉玩家", "才明白", "弄明白", "看明白", "确认", "无法确定", "不能确定", "没法确定", "分不清", "弄不清", "搞不清", "不清楚有没有", "不清楚是否", "不清楚刚才", "算不算", "算数", "有没有打中", "是否打中", "有没有生效", "是否生效", "生效", "起作用", "困惑", "糊涂", "迷惑", "疑惑", "怀疑", "放弃", "不玩了", "重复", "以为+坏", "觉得+坏", "认定+坏", "以为没", "不知道+打中", "不知道+有没有", "不知道+是不是", "不知道+是否", "不知道+算", "搞不懂", "不明白", "没把握", "摸不着头脑", "一头雾水", "以为", "觉得没", "没打中", "没成功", "没人注意", "没注意到", "失灵"]
+          }
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "decoration",
+          "terms": {
+            "en_GB": ["decoration", "at the end", "does not need to", "doesn't need to", "no need to tell", "final score"],
+            "ar_EG": ["زينه", "ديكور", "في الاخر", "مش لازم", "النتيجه في الاخر"],
+            "fr": ["décoration", "à la fin", "pas besoin", "inutile", "score final"],
+            "es": ["decoración", "decorativ", "=adorno", "=adornos", "añadir al final", "añade al final", "poner al final", "pone al final", "al final de la partida", "al final del juego", "al terminar la partida", "no hace falta decir", "no hace falta avisar", "no hace falta que el jugador", "no necesita que se lo", "no necesita saber", "puntuación final"],
+            "ru": ["украшени", "декорац", "для красоты", "в самом конце", "в конце игры", "добавить в конце", "добавить потом", "итоговый счет", "финальный счет", "не нужно сообщать", "незачем сообщать", "сообщать незачем", "не обязательно сообщать", "не надо сообщать", "можно не сообщать", "и без сигнал"],
+            "zh_CN": ["只是装饰", "就是装饰", "不过是装饰", "点缀", "最后再加", "最后加上", "没必要告诉", "不需要告诉", "不必告诉", "不用告诉", "最终得分", "最后的得分", "最后得分", "最后的分数", "结束时的分数", "结束时显示的分数"]
+          }
+        }
+      ],
+      "feedback": {
+        "correct": {
+          "en_GB": "A player who is answered plays on. The house answers you in turn, with a new piece of evidence.",
+          "ar_EG": "اللاعب اللي بيلاقي رد بيكمّل لعب. والبيت رد عليك هو كمان، بدليل جديد.",
+          "fr": "Un joueur à qui l'on répond continue de jouer. La maison vous répond à son tour, avec une nouvelle pièce du dossier.",
+          "es": "Un jugador que recibe respuesta sigue jugando. La casa le responde a su vez, con una nueva prueba.",
+          "ru": "Игрок, которому отвечают, играет дальше. Отвечает и дом — новой уликой.",
+          "zh_CN": "得到回应的玩家，才会继续玩下去。这宅子也给了你回应：一件新证据。"
+        },
+        "partial": {
+          "en_GB": "Part of it is there. In that moment, what does the player not know, and what would have told him?",
+          "ar_EG": "جزء منها موجود. في اللحظة دي، إيه اللي اللاعب ما يعرفوش، وإيه اللي كان ممكن يقوله؟",
+          "fr": "Une partie y est. À cet instant, qu'est-ce que le joueur ignore, et qu'est-ce qui aurait pu le lui dire ?",
+          "es": "Una parte está. En ese momento, ¿qué ignora el jugador, y qué se lo habría dicho?",
+          "ru": "Часть уже есть. Чего игрок не знает в эту минуту и что могло бы ему об этом сказать?",
+          "zh_CN": "你说对了一部分。那一刻玩家不知道的是什么？本来有什么能告诉他？"
+        },
+        "misconception": {
+          "en_GB": "The trouble on the page was never the score. Ask yourself what was missing at the very moment of the action.",
+          "ar_EG": "المشكلة اللي في الورقة عمرها ما كانت في النتيجة. اسأل نفسك إيه اللي كان ناقص في لحظة الفعل نفسها.",
+          "fr": "Le problème de la page n'a jamais été le score. Demandez-vous ce qui manquait à l'instant même de l'action.",
+          "es": "El problema de la página nunca fue la puntuación. Pregúntese qué faltaba en el instante mismo de la acción.",
+          "ru": "Беда была вовсе не в счёте. Спросите себя, чего не хватало в самый миг действия.",
+          "zh_CN": "这页纸上的毛病，从来不在分数。问问自己：动作发生的那一瞬间，缺了什么？"
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Picture the person on the page at the moment nothing answered them. What did they believe?",
+          "ar_EG": "تخيّل الشخص اللي في الورقة في اللحظة اللي ما لقاش فيها أي رد. صدّق إيه؟",
+          "fr": "Imaginez la personne de la page à l'instant où rien ne lui a répondu. Qu'a-t-elle cru ?",
+          "es": "Imagine a la persona de la página en el momento en que nada le respondió. ¿Qué creyó?",
+          "ru": "Представьте человека из этой бумаги в ту минуту, когда ему ничто не ответило. Что он подумал?",
+          "zh_CN": "想象纸上的那个人，在什么回应也没有的那一刻，他心里认定了什么？"
+        },
+        {
+          "en_GB": "Underneath, everything was working. The trouble was that nobody could know it. What must happen, and when, for them to know?",
+          "ar_EG": "من جوّه كل حاجة كانت شغّالة. المشكلة إن محدش كان يقدر يعرف. لازم يحصل إيه، وإمتى، علشان يعرفوا؟",
+          "fr": "En dessous, tout fonctionnait. Le problème, c'est que personne ne pouvait le savoir. Que faut-il, et à quel moment, pour qu'on le sache ?",
+          "es": "Por dentro, todo funcionaba. El problema era que nadie podía saberlo. ¿Qué tiene que ocurrir, y cuándo, para que lo sepan?",
+          "ru": "Внутри всё работало. Беда в том, что никто не мог об этом узнать. Что должно произойти и когда, чтобы человек это узнал?",
+          "zh_CN": "内部的一切都运转正常，麻烦在于谁也无从得知。要让人知道，必须发生什么，又该在什么时候发生？"
+        },
+        {
+          "en_GB": "Every action needs an answer the player can see or hear straight away; without it something stays unknown to him, and he acts on a guess. Say what he does not know, and what he does because of it.",
+          "ar_EG": "كل فعل محتاج رد اللاعب يشوفه أو يسمعه في ساعتها؛ من غيره في حاجة بتفضل مجهولة بالنسبة له، فبيتصرف بالتخمين. قول إيه اللي ما يعرفوش، وبيعمل إيه بسببه.",
+          "fr": "Chaque action demande une réponse que le joueur voit ou entend tout de suite ; sans elle, quelque chose lui reste inconnu et il agit au hasard. Dites ce qu'il ignore, et ce qu'il fait à cause de cela.",
+          "es": "Cada acción necesita una respuesta que el jugador vea u oiga al instante; sin ella, algo le queda oculto y actúa a ciegas. Diga qué es lo que no sabe y qué hace por ello.",
+          "ru": "Каждому действию нужен ответ, который игрок сразу увидит или услышит; без него что-то остаётся ему неизвестным, и он действует наугад. Скажите, чего он не знает и что из-за этого делает.",
+          "zh_CN": "每个动作都需要一个玩家立刻看得见或听得到的回应；没有它，有件事玩家就无从得知，只能凭猜测行动。请说出他不知道的是什么，又因此做了什么。"
+        }
+      ]
+    }
   ]
 }

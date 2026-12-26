@@ -1,0 +1,271 @@
+[
+  {
+    "slotId": "slot2",
+    "version": "Original",
+    "mechanic": "run",
+    "parts": [
+      {
+        "id": "aim",
+        "text": {
+          "en_GB": "The player improves his aim",
+          "ar_EG": "اللاعب بيحسّن تنشينته",
+          "fr": "Le joueur améliore sa visée",
+          "es": "El jugador mejora su puntería",
+          "ru": "Игрок целится точнее",
+          "zh_CN": "玩家瞄得更准"
+        },
+        "clue": {
+          "en_GB": "Someone who is only guessing cannot do this; he just hits harder.",
+          "ar_EG": "اللي بيخمّن بس ما يقدرش يعمل كده؛ بيضرب أجمد وخلاص.",
+          "fr": "Qui ne fait que deviner n'y arrive pas ; il frappe seulement plus fort.",
+          "es": "Quien solo adivina no puede hacerlo; golpea más fuerte y ya está.",
+          "ru": "Кто только гадает, тот так не может: он просто бьёт сильнее.",
+          "zh_CN": "光靠猜的人做不到，他只会打得更狠。"
+        }
+      },
+      {
+        "id": "strike",
+        "text": {
+          "en_GB": "The ball strikes a bumper",
+          "ar_EG": "الكورة بتخبط في المصدّ",
+          "fr": "La bille frappe un plot",
+          "es": "La bola golpea un tope",
+          "ru": "Шар ударяет в отбойник",
+          "zh_CN": "球打中弹柱"
+        },
+        "clue": {
+          "en_GB": "The player sends it there. The table only waits for it.",
+          "ar_EG": "اللاعب هو اللي بيبعتها هناك. الطاولة بتستناها بس.",
+          "fr": "C'est le joueur qui l'y envoie. La table, elle, ne fait qu'attendre.",
+          "es": "Es el jugador quien la manda allí. La mesa solo espera.",
+          "ru": "Его посылает туда игрок. Стол только ждёт.",
+          "zh_CN": "是玩家把它送过去的，台子只是等着。"
+        }
+      },
+      {
+        "id": "no-sign",
+        "text": {
+          "en_GB": "The player needs no sign from the table",
+          "ar_EG": "اللاعب مش محتاج أي إشارة من الطاولة",
+          "fr": "Le joueur n'a besoin d'aucun signe",
+          "es": "El jugador no necesita ninguna señal",
+          "ru": "Игроку не нужен никакой сигнал",
+          "zh_CN": "玩家不需要任何信号"
+        },
+        "clue": {
+          "en_GB": "The guests at the club were given none, and they walked away.",
+          "ar_EG": "ضيوف النادي ما جالهمش ولا واحدة، فسابوها ومشيوا.",
+          "fr": "Les invités du cercle n'en ont reçu aucun, et ils sont partis.",
+          "es": "Los invitados del club no recibieron ninguna, y se marcharon.",
+          "ru": "Гости клуба не получили ни одного и ушли.",
+          "zh_CN": "俱乐部的客人一个也没得到，便都走开了。"
+        }
+      },
+      {
+        "id": "know",
+        "text": {
+          "en_GB": "The player knows the shot counted",
+          "ar_EG": "اللاعب يعرف إن ضربته اتحسبت",
+          "fr": "Le joueur sait que son coup a compté",
+          "es": "El jugador sabe que el golpe ha contado",
+          "ru": "Игрок знает, что удар засчитан",
+          "zh_CN": "玩家知道这一下算数"
+        },
+        "clue": {
+          "en_GB": "The guests at the club could not: their table stayed silent.",
+          "ar_EG": "ضيوف النادي ما قدروش: طاولتهم كانت ساكتة.",
+          "fr": "Les invités du cercle ne le pouvaient pas : leur table restait muette.",
+          "es": "Los invitados del club no podían: su mesa seguía muda.",
+          "ru": "Гости клуба этого не могли: их стол молчал.",
+          "zh_CN": "俱乐部的客人做不到：他们那张台子一声不响。"
+        }
+      },
+      {
+        "id": "hammer",
+        "text": {
+          "en_GB": "The little hammer swings at the bell",
+          "ar_EG": "المطرقة الصغيرة بتتحرك ناحية الجرس",
+          "fr": "Le petit marteau part vers la sonnette",
+          "es": "El martillito va hacia la campanilla",
+          "ru": "Молоточек ударяет по звонку",
+          "zh_CN": "小锤敲向铃铛"
+        },
+        "clue": {
+          "en_GB": "It sits behind the bumpers and moves only when one of them is hit.",
+          "ar_EG": "مكانها ورا المصدّات، وما بتتحركش إلا لما حاجة تخبط فيهم.",
+          "fr": "Il se tient derrière les plots et ne bouge que si l'un d'eux est touché.",
+          "es": "Está detrás de los topes y solo se mueve cuando algo da en uno de ellos.",
+          "ru": "Он спрятан за отбойниками и движется, лишь когда по ним попадут.",
+          "zh_CN": "它藏在弹柱后面，弹柱挨了打它才会动。"
+        }
+      },
+      {
+        "id": "ring",
+        "text": {
+          "en_GB": "The bell rings and the lamp flashes",
+          "ar_EG": "الجرس بيرن ولمبة المصدّ بتنوّر",
+          "fr": "La sonnette retentit et la lampe clignote",
+          "es": "Suena la campanilla y parpadea la lámpara",
+          "ru": "Звенит звонок, вспыхивает лампочка",
+          "zh_CN": "铃响，弹柱灯闪亮"
+        },
+        "clue": {
+          "en_GB": "At the club this never came: a loose bell, and wires put in backwards.",
+          "ar_EG": "في النادي ده ما كانش بيحصل: جرس مفكوك، وسلوك متوصّلة بالمقلوب.",
+          "fr": "Au cercle, cela n'arrivait jamais : sonnette détachée, fils à l'envers.",
+          "es": "En el club no ocurría nunca: campanilla suelta y cables al revés.",
+          "ru": "В клубе этого не было: звонок соскочил, провода перепутаны.",
+          "zh_CN": "在俱乐部里从没有过：铃脱了节，线也接反了。"
+        }
+      }
+    ],
+    "needs": [
+      {
+        "part": "hammer",
+        "needs": "strike"
+      },
+      {
+        "part": "ring",
+        "needs": "hammer"
+      },
+      {
+        "part": "know",
+        "needs": "ring"
+      },
+      {
+        "part": "aim",
+        "needs": "know"
+      }
+    ],
+    "stray": "no-sign",
+    "turn": {
+      "en_GB": "Now the bell and lamps work, but five seconds late. What does the player do meanwhile, and why must the answer come at once?",
+      "ar_EG": "دلوقتي الجرس واللمبات شغّالين، بس متأخرين خمس ثواني. اللاعب هيعمل إيه في الوقت ده، وليه الرد لازم ييجي في ساعتها؟",
+      "fr": "La sonnette et les lampes ont cinq secondes de retard. Que fait le joueur en attendant, et pourquoi faut-il lui répondre aussitôt ?",
+      "es": "La campanilla y las lámparas van cinco segundos tarde. ¿Qué hace el jugador mientras tanto y por qué hay que responderle al instante?",
+      "ru": "Звонок и лампочки работают, но опаздывают на пять секунд. Что игрок делает всё это время и почему отвечать ему надо сразу?",
+      "zh_CN": "现在铃和灯都好了，却总晚五秒。这五秒里玩家会怎么做？为什么必须立刻回应他？"
+    },
+    "turnAnswer": {
+      "en_GB": "He strikes the bumper again or walks away, because without an immediate bell and light he cannot tell whether the shot counted. The answer must come at once so that he knows.",
+      "ar_EG": "هيضرب المصدّ تاني أو يسيب الطاولة ويمشي، لأن من غير جرس ونور في ساعتها ما يعرفش ضربته اتحسبت ولا لأ. لازم الرد ييجي فورًا علشان يعرف.",
+      "fr": "Il frappe encore le plot ou s'en va, car sans sonnette ni lumière immédiates il ne sait pas si son coup a compté. Il faut répondre aussitôt pour qu'il le sache.",
+      "es": "Vuelve a golpear el tope o se marcha, porque sin campanilla ni luz inmediatas no sabe si el golpe ha contado. Hay que responderle al instante para que lo sepa.",
+      "ru": "Он снова бьёт в отбойник или уходит: без немедленного звонка и света он не знает, засчитан ли удар. Отвечать надо сразу, чтобы он это понял.",
+      "zh_CN": "他会再打一次，或者干脆走开，因为没有即时的铃声和灯光，他不知道这一下算不算数。必须立刻回应，他才知道打中了。"
+    }
+  },
+  {
+    "slotId": "slot2",
+    "version": "Remedial",
+    "mechanic": "run",
+    "parts": [
+      {
+        "id": "gasp",
+        "text": {
+          "en_GB": "The audience gasps",
+          "ar_EG": "الجمهور بيشهق",
+          "fr": "Le public sursaute",
+          "es": "El público da un respingo",
+          "ru": "Зал ахает",
+          "zh_CN": "观众倒吸一口气"
+        },
+        "clue": {
+          "en_GB": "Last night the house sat silent instead, and laughed in the wrong place.",
+          "ar_EG": "امبارح الصالة سكتت بداله، وضحكت في غير وقتها.",
+          "fr": "Hier, la salle est restée muette et a ri au mauvais moment.",
+          "es": "Anoche la sala se quedó en silencio y se rio donde no debía.",
+          "ru": "Вчера зал сидел в тишине, а засмеялся не там, где надо.",
+          "zh_CN": "昨晚全场一片寂静，又在不该笑的地方笑了。"
+        }
+      },
+      {
+        "id": "carry-on",
+        "text": {
+          "en_GB": "The actor carries on with the scene",
+          "ar_EG": "الممثل بيكمّل المشهد",
+          "fr": "L'acteur poursuit la scène",
+          "es": "El actor continúa la escena",
+          "ru": "Актёр продолжает сцену",
+          "zh_CN": "演员接着往下演"
+        },
+        "clue": {
+          "en_GB": "Last night he could not: he thought nobody had noticed him.",
+          "ar_EG": "امبارح ما قدرش: افتكر إن محدش أخد باله منه.",
+          "fr": "Hier, il n'a pas pu : il croyait que personne ne l'avait remarqué.",
+          "es": "Anoche no pudo: creyó que nadie se había fijado en él.",
+          "ru": "Вчера он не смог: решил, что его никто не заметил.",
+          "zh_CN": "昨晚他没能做到：他以为谁也没注意到他。"
+        }
+      },
+      {
+        "id": "slam",
+        "text": {
+          "en_GB": "The actor slams the door",
+          "ar_EG": "الممثل بيرزع الباب",
+          "fr": "L'acteur claque la porte",
+          "es": "El actor da un portazo",
+          "ru": "Актёр хлопает дверью",
+          "zh_CN": "演员摔门"
+        },
+        "clue": {
+          "en_GB": "Mr Shukri does this himself, in the second act.",
+          "ar_EG": "الأستاذ شكري بيعملها بنفسه، في الفصل التاني.",
+          "fr": "M. Choukri le fait lui-même, au deuxième acte.",
+          "es": "El señor Shukri lo da él mismo, en el segundo acto.",
+          "ru": "Господин Шукри делает это сам, во втором акте.",
+          "zh_CN": "舒克里先生亲自动手，在第二幕。"
+        }
+      },
+      {
+        "id": "thunder",
+        "text": {
+          "en_GB": "The thunder-sheet booms",
+          "ar_EG": "لوح الرعد بيدوّي",
+          "fr": "La tôle à tonnerre gronde",
+          "es": "Retumba la plancha del trueno",
+          "ru": "Гремит громовой лист",
+          "zh_CN": "雷声板轰响"
+        },
+        "clue": {
+          "en_GB": "This is the effects boy's work. Last night he was two seconds late.",
+          "ar_EG": "ده شغل صبي المؤثرات. امبارح اتأخر ثانيتين.",
+          "fr": "C'est le travail du garçon des effets. Hier, il avait deux secondes de retard.",
+          "es": "Es cosa del chico de los efectos. Anoche llegó dos segundos tarde.",
+          "ru": "Это дело мальчика на шумах. Вчера он опоздал на две секунды.",
+          "zh_CN": "这是管效果的新人的活儿。昨晚他晚了两秒。"
+        }
+      }
+    ],
+    "needs": [
+      {
+        "part": "thunder",
+        "needs": "slam"
+      },
+      {
+        "part": "gasp",
+        "needs": "thunder"
+      },
+      {
+        "part": "carry-on",
+        "needs": "gasp"
+      }
+    ],
+    "turn": {
+      "en_GB": "Tonight the thunder is on time, but too soft for anyone to hear. What does the actor do? What would a game's player do, and why?",
+      "ar_EG": "الليلة الرعد جه في وقته، بس واطي ومحدش سمعه. الممثل هيعمل إيه؟ ولاعب في لعبة كان هيعمل إيه؟ وليه؟",
+      "fr": "Ce soir, le tonnerre vient à temps, mais si bas que nul ne l'entend. Que fait l'acteur ? Et que ferait le joueur d'un jeu ? Pourquoi ?",
+      "es": "Esta noche el trueno llega a tiempo, pero tan bajo que nadie lo oye. ¿Qué hace el actor? ¿Y qué haría quien juega a un juego? ¿Por qué?",
+      "ru": "Сегодня гром звучит вовремя, но так тихо, что его никто не слышит. Что сделает актёр? А игрок в игре? И почему?",
+      "zh_CN": "今晚雷声来得准时，却轻得谁也听不见。演员会怎么做？换成游戏里的玩家呢？为什么？"
+    },
+    "turnAnswer": {
+      "en_GB": "He slams the door again, because he thinks nobody noticed. A player would repeat the action too: without a sound or a light he cannot know that it registered.",
+      "ar_EG": "هيرزع الباب تاني، لأنه فاكر إن محدش أخد باله. واللاعب كمان هيعيد الحركة: من غير صوت يسمعه أو نور يشوفه، ما يعرفش إن فعله اتسجل.",
+      "fr": "Il claque la porte une seconde fois, car il croit être passé inaperçu. Un joueur recommencerait aussi : sans un son ou une lumière, il ne sait pas si son action a été prise en compte.",
+      "es": "Da otro portazo, porque cree que ha pasado inadvertido. Quien juega también repetiría la acción: sin un sonido o una luz, no sabe si ha servido.",
+      "ru": "Актёр снова хлопнет дверью: он решит, что его не заметили. Игрок тоже повторит действие: без звука или света он не знает, засчитано ли оно.",
+      "zh_CN": "演员会再摔一次门，因为他以为没人注意到。玩家也会重复同样的动作：听不到声音，看不见灯光，他就不知道动作有没有生效。"
+    }
+  }
+]

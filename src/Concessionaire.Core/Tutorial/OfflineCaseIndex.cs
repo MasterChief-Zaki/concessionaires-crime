@@ -30,6 +30,9 @@ public sealed record OfflineCaseInfo(
     /// <summary>Optional experiments, separate from the case file identified by a save.</summary>
     public string? TryOuts { get; init; }
 
+    /// <summary>The case's hands (<see cref="AuthoredHands"/>), separate for the same reason.</summary>
+    public string? Hands { get; init; }
+
     public IReadOnlyList<string> Killers { get; init; } = [];
 
     /// <summary>The case file for a locale; unknown locales resolve to a shipped one.</summary>
@@ -132,6 +135,11 @@ public sealed partial class OfflineCaseIndex
             if (c.TryOuts is not null && !IsContentPath(c.TryOuts))
             {
                 problems.Add($"{at}: tryOuts must be a relative .json path inside the content folder.");
+            }
+
+            if (c.Hands is not null && !IsContentPath(c.Hands))
+            {
+                problems.Add($"{at}: hands must be a relative .json path inside the content folder.");
             }
 
             if (c.Killers is null || c.Killers.Any(string.IsNullOrWhiteSpace) || c.Killers.Distinct(StringComparer.Ordinal).Count() != c.Killers.Count)
