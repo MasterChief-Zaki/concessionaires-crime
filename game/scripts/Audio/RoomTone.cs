@@ -6,9 +6,9 @@ using Godot;
 namespace Concessionaire.Game.Audio;
 
 /// <summary>
-/// A small steady sound that belongs to one place in a room: the range hissing, water dripping, the hollow quiet of a
-/// stone stair. Synthesised, positioned in 3D and kept short of the next room, on the Ambience bus with the rain. Fades
-/// in with the scene and out with the screen.
+/// A small steady sound that belongs to one place in a room: the range hissing, water dripping. Synthesised, positioned
+/// in 3D and kept short of the next room, on the Ambience bus with the rain. Fades in with the scene and out with the
+/// screen. The quiet of the room itself is not one of these: that is its <see cref="RoomSound"/>.
 /// </summary>
 public partial class RoomTone : Node3D
 {
@@ -20,9 +20,6 @@ public partial class RoomTone : Node3D
 
         /// <summary>Water dripping into water.</summary>
         Drip,
-
-        /// <summary>A tall empty stone shaft: low air, hardly there.</summary>
-        Shaft,
     }
 
     private const float RenderRmsDb = -20f;
@@ -47,12 +44,7 @@ public partial class RoomTone : Node3D
     public override void _Ready()
     {
         var seed = 61 + (int)Kind;
-        var samples = Kind switch
-        {
-            Sound.Stove => HouseSynth.StoveHiss(seed, 6f),
-            Sound.Drip => HouseSynth.Drips(seed, 11f),
-            _ => Synth.RoomTone(seed, 8f),
-        };
+        var samples = Kind == Sound.Stove ? HouseSynth.StoveHiss(seed, 6f) : HouseSynth.Drips(seed, 11f);
         Synth.Normalise(samples, RenderRmsDb);
         _player = new AudioStreamPlayer3D
         {

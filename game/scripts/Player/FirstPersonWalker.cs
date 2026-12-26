@@ -1,3 +1,4 @@
+using Concessionaire.Game.Audio;
 using Concessionaire.Game.Core;
 using Godot;
 
@@ -20,12 +21,16 @@ public abstract partial class FirstPersonWalker : CharacterBody3D
 
     private Node3D _head = null!;
     private Camera3D _camera = null!;
+    private Footsteps _steps = null!;
     private float _pitch;
 
     /// <summary>When false it stands still and ignores input (cut-scenes, cards, panels).</summary>
     public bool InputEnabled { get; set; } = true;
 
     public Camera3D Camera => _camera;
+
+    /// <summary>Its footsteps, counted from the ground it covers.</summary>
+    public Footsteps Steps => _steps;
 
     /// <summary>The heading, in radians, as <see cref="PlaceAt"/> takes it.</summary>
     public float Yaw => Rotation.Y;
@@ -54,6 +59,8 @@ public abstract partial class FirstPersonWalker : CharacterBody3D
         AddChild(_head);
         _camera = new Camera3D { Name = "Camera", Current = true, Fov = 72f, Near = 0.05f };
         _head.AddChild(_camera);
+        _steps = new Footsteps(WalkSpeed);
+        AddChild(_steps);
         Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
@@ -101,7 +108,9 @@ public abstract partial class FirstPersonWalker : CharacterBody3D
         velocity.Z = horizontal.Z;
         velocity.Y = IsOnFloor() ? 0f : velocity.Y - Gravity * dt;
         Velocity = velocity;
+        var from = GlobalPosition;
         MoveAndSlide();
+        _steps.Walked(GlobalPosition - from, delta, IsOnFloor());
 
         Moved(dt, horizontal.Length());
     }

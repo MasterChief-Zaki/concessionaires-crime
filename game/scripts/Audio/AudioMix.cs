@@ -9,9 +9,18 @@ namespace Concessionaire.Game.Audio;
 /// Autoload that runs the mix: applies the master slider on a perceptual curve and ducks the
 /// Music and Ambience buses under speech. Speech is whatever <see cref="SpeechPresence"/>
 /// reports (the prologue's subtitles, 0 to 1) or anything playing on the Voice bus.
-/// Buses are laid out in <c>default_bus_layout.tres</c>: Master ← Music, Ambience, Voice, SFX, Murmur.
+/// Buses are laid out in <c>default_bus_layout.tres</c>: Master ← Music, Ambience, Voice, SFX, Murmur; Music ← Party
+/// (the reception, dulled when it is heard through the floor); SFX ← Room (footsteps and things handled, with the
+/// room's reverb).
 /// Murmur carries the wordless voices of the party: it follows the Voice slider, but it is not
 /// speech, so it never ducks the mix.
+/// <para>
+/// The limiter on Master lifts the finished mix by its pre-gain, 8 dB: levels elsewhere are given before it. It comes after
+/// every other bus and before the sliders' master level, so it moves neither the balance nor what a slider does. With the
+/// default settings a walk through the house then reads near −23 LUFS and the reception near −25, and only the hardest
+/// transients (the tray, a glass) reach the ceiling.
+/// </para>
+/// <para>It also keeps what sounds in every scene, as its children: the music, the room, the hands and the voices.</para>
 /// </summary>
 public partial class AudioMix : Node
 {
@@ -21,6 +30,8 @@ public partial class AudioMix : Node
     public const string VoiceBus = "Voice";
     public const string SfxBus = "SFX";
     public const string MurmurBus = "Murmur";
+    public const string RoomBus = "Room";
+    public const string PartyBus = "Party";
 
     /// <summary>How far music drops under full speech; ambience drops by <see cref="AmbienceDuckDb"/>.</summary>
     public const float MusicDuckDb = -9f;
@@ -46,6 +57,18 @@ public partial class AudioMix : Node
     private static float _baseAmbienceDb;
 
     public static AudioMix? Instance => _instance;
+
+    /// <summary>The music of the scenes in play.</summary>
+    public SceneMusic Music { get; } = new();
+
+    /// <summary>The room the player is standing in, as it sounds.</summary>
+    public RoomSoundscape Room { get; } = new();
+
+    /// <summary>Things picked up and worked.</summary>
+    public HandlingFoley Handling { get; } = new();
+
+    /// <summary>The recorded lines.</summary>
+    public VoicePlayer Voices { get; } = new();
 
     /// <summary>A scene that shows speech sets this to report how present it is, 0 to 1; clear it on exit.</summary>
     public Func<float>? SpeechPresence { get; set; }
@@ -106,7 +129,14 @@ public partial class AudioMix : Node
         }
     }
 
-    public override void _Ready() => ProcessMode = ProcessModeEnum.Always;
+    public override void _Ready()
+    {
+        ProcessMode = ProcessModeEnum.Always;
+        AddChild(Music);
+        AddChild(Room);
+        AddChild(Handling);
+        AddChild(Voices);
+    }
 
     public override void _Process(double delta)
     {

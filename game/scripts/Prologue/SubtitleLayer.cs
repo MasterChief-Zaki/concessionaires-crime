@@ -22,11 +22,15 @@ public partial class SubtitleLayer : Control, IOverhearListener
     private const double FadeOut = 0.45;
     private const float ScrimAlpha = 0.82f;
 
+    /// <summary>Speaker ID of a caption for a sound, which nobody says: it has no name on it.</summary>
+    private const string Sound = "sound";
+
     private readonly List<Entry> _entries = [];
     private readonly Func<double> _now;
     private readonly Func<string?, float> _audibility;
     private readonly IReadOnlyDictionary<string, string> _speakerNames;
     private VBoxContainer _column = null!;
+    private long _sounds;
 
     /// <param name="now">The director's clock.</param>
     /// <param name="audibility">0-1 for a group ID (null: the hall's ambient chatter).</param>
@@ -54,7 +58,7 @@ public partial class SubtitleLayer : Control, IOverhearListener
         get
         {
             var presence = 0f;
-            foreach (var entry in _entries)
+            foreach (var entry in _entries.Where(e => e.Line.SpeakerId != Sound))
             {
                 presence = Math.Max(presence, entry.Row.Modulate.A);
             }
@@ -81,6 +85,20 @@ public partial class SubtitleLayer : Control, IOverhearListener
         _column.GrowVertical = GrowDirection.Begin;
     }
 
+    /// <summary>Captions a sound for <paramref name="seconds"/>: the same band, with no speaker's name.</summary>
+    public void Caption(string key, double seconds) =>
+        Overhear(new OverheardLine(null, Sound, key, key, SettingsService.Instance.CurrentLocale.Code, false, _now(), _now() + seconds, ++_sounds));
+
+    /// <summary>A line was broken off: its row fades out now.</summary>
+    public void BreakOff(OverheardLine line)
+    {
+        var index = _entries.FindIndex(e => e.Line == line);
+        if (index >= 0)
+        {
+            _entries[index] = _entries[index] with { Line = line with { EndsAt = Math.Min(line.EndsAt, _now()) } };
+        }
+    }
+
     public void Overhear(OverheardLine line)
     {
         ArgumentNullException.ThrowIfNull(line);
@@ -102,8 +120,11 @@ public partial class SubtitleLayer : Control, IOverhearListener
             Modulate = new Color(1, 1, 1, 0),
         };
         row.AddThemeConstantOverride("separation", -6);
-        var nameKey = _speakerNames.TryGetValue(line.SpeakerId, out var key) ? key : line.SpeakerId;
-        row.AddChild(new BrushTag(nameKey, "Tag") { SizeFlagsHorizontal = SizeFlags.ShrinkBegin, ZIndex = 1 });
+        if (line.SpeakerId != Sound)
+        {
+            var nameKey = _speakerNames.TryGetValue(line.SpeakerId, out var key) ? key : line.SpeakerId;
+            row.AddChild(new BrushTag(nameKey, "Tag") { SizeFlagsHorizontal = SizeFlags.ShrinkBegin, ZIndex = 1 });
+        }
 
         var band = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.Fill };
         var style = new StyleBoxFlat { BgColor = UiTheme.Palette("scrim") with { A = ScrimAlpha } };
