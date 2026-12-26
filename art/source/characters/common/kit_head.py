@@ -338,6 +338,17 @@ def crisp_ears(info, co, k):
 
 
 # ------------------------------------------------------------------ the eye's opening
+def ball_centre(eyes, c):
+    """The centre of the round of the eyeball whose bounds have their middle at c. The mesh is only the front of a ball, so
+    that middle lies too far forward, and an eye that turned about it would come through the corner of the lids."""
+    s = 1 if c[0] > 0 else -1
+    q = hk_arrays(eyes)[0].astype(float)
+    q = q[q[:, 0] * s > 0] - np.array(c)
+    q = q[np.hypot(q[:, 0], q[:, 2]) > 0.007]  # the white, not the cornea and the iris
+    y = np.linalg.lstsq(np.stack([2 * q[:, 1], np.ones(len(q))], 1), (q ** 2).sum(1), rcond=None)[0][0]
+    return Vector(c) + Vector((0, float(y), 0))
+
+
 def iris_axis(eyes, c):
     """Where the iris sits in front of the eye's centre c, (x, z) in metres: under the peak of the clear shell."""
     s = 1 if c[0] > 0 else -1
@@ -585,6 +596,7 @@ def face_rig_on_lips(info):
         return whole(Vector((co.x, co.y, co.z + (level - seam(co.x)) * near)), about, normal)
     globals()["jaw_weight"] = along
     try:
+        info["eye_pivots"] = {side: ball_centre(info["eyes"], c) for side, (c, r) in eye_centres(info["eyes"]).items()}
         add_face_rig(info)
     finally:
         globals()["jaw_weight"] = whole

@@ -842,9 +842,13 @@ def paint_eyeballs(info, spec):
         # Shade under the lids and in the corners, where they lie at rest.
         t = info["lids"][side]
         du, dl = np.maximum(np.interp(q[:, 0], t[:, 0], t[:, 1]) - q[:, 2], 0) * 1000, np.maximum(q[:, 2] - np.interp(q[:, 0], t[:, 0], t[:, 2]), 0) * 1000
-        shade = 1 - 0.55 * np.exp(-du / 1.9) - 0.20 * np.exp(-dl / 0.8)
         ends = np.minimum(q[:, 0] - t[0, 0], t[-1, 0] - q[:, 0]) * 1000
-        shade *= 0.62 + 0.38 * hk_step(-0.5, 3.6, ends)
+        shade = 1 - 0.55 * np.exp(-du / 1.9) * (0.35 + 0.65 * hk_step(0.0, 4.0, ends)) - 0.20 * np.exp(-dl / 0.8)
+        shade = np.minimum(shade, 0.62 + 0.38 * hk_step(-0.5, 3.6, ends))
+        # Beyond the lids the white is light again: a look to the side turns that part into view.
+        above = (q[:, 2] - np.interp(q[:, 0], t[:, 0], t[:, 1])) * 1000
+        away = hk_step(0.2, 2.8, np.maximum(-ends, above * hk_step(0.0, 4.0, ends)))
+        shade = shade * (1 - away) + 0.80 * away
         col[:, 0] *= np.clip(shade, 0.25, 1)
         col[:, 1:] *= np.clip(0.55 + 0.45 * shade, 0, 1)[:, None]
         lab[me] = col

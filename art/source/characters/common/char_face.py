@@ -163,7 +163,7 @@ def add_face_bones(rig, info):
         for name, side in (("LeftEye", "L"), ("RightEye", "R")):
             c, r = info["eyeballs"][side]
             b = eb.new(name)
-            b.head = c
+            b.head = info.get("eye_pivots", {}).get(side, c)
             b.tail = c + Vector((0, -r * 1.6, 0))
             b.roll = 0.0
             b.parent = head
@@ -360,7 +360,7 @@ def darken_mouth(info):
 
 def add_face_rig(info):
     """Bones, weights and shape keys. info needs name, rig, body, eyes, lashes, brows (or None), face (from
-    face_landmarks) and height."""
+    face_landmarks) and height; eye_pivots, {"L", "R"}: what the eyes turn about, if not the middle of their bounds."""
     eyes = info["eyes"]
     info["eyeballs"] = eye_centres(eyes)
     info["mouth_pts"] = mouth_points(info)
