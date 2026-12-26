@@ -59,7 +59,7 @@ public partial class PauseCard : Control
 
     /// <summary>Whether <paramref name="event"/> asks for the pause card: Esc (ui_cancel) or the pad's Start.</summary>
     public static bool IsRequest(InputEvent @event) =>
-        @event.IsActionPressed("ui_cancel")
+        (@event is InputEventKey && @event.IsActionPressed("ui_cancel"))
         || @event is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Start };
 
     public override void _EnterTree() => Current = this;
