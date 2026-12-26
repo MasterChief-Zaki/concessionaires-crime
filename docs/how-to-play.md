@@ -82,7 +82,7 @@ You play the investigator you named, in first person, in the sealed villa. The v
 
 ![From left to right, the two suspects Gamal and Samir, then the three witnesses Nawal, Fouad and Yassin](media/cast.jpg)
 
-Walk up to someone and press **E** (**X** on a gamepad) when the Talk prompt appears.
+Walk up to someone, look them in the face and press **E** (**X** on a gamepad) when the Talk prompt appears. The view stays where you left it while you talk, so the prompt waits until their whole head is in sight.
 
 - **Gamal** and **Samir** are the suspects, on the left. In Campaign, you can ask them questions in your own words. Each case randomly picks one of them as the killer. Both can help, mislead or accuse each other.
 - **Nawal**, **Fouad** and **Yassin** are the witnesses, on the right. Choose a question from the menu. Their answers depend on what you have found, and each witness carries one idea from your topic.

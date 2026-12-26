@@ -69,6 +69,10 @@ public partial class ConversationPanel : Control
     /// <summary>The card's rectangle on screen, for checks that the speaker's face stays clear of it.</summary>
     public Rect2 CardRect => _card.GetGlobalRect();
 
+    /// <summary>The part of a view <paramref name="view"/> in size that the card leaves clear, for the face of whoever is spoken to.</summary>
+    public static ScreenRect ClearOf(Vector2 view) =>
+        TalkFraming.BesideCard((SideMargin + CardWidth) / view.X, SettingsService.Instance.CurrentLocale.IsRightToLeft);
+
     /// <summary>Who the player is talking to, or null when the panel is closed.</summary>
     public string? OpenNpc => _open ? _npcId : null;
 
