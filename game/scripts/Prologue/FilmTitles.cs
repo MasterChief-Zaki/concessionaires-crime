@@ -77,6 +77,7 @@ public sealed partial class FilmTitles : CanvasLayer
         BuildTitle();
         _captions = new SubtitleLayer(_now, _ => 1f, Speakers);
         _root.AddChild(_captions);
+        _captions.Name = "FilmCaptions";
 
         // Lower than over the tray in play: here there is a bar for them.
         _captions.OffsetTop = _captions.OffsetBottom = CaptionsLower;

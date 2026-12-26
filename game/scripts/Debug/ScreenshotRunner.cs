@@ -111,6 +111,13 @@ public partial class ScreenshotRunner : Node
         var delay = args.TryGetValue("delay", out var d) && double.TryParse(d, System.Globalization.CultureInfo.InvariantCulture, out var secs) ? secs : 6.0;
         await ToSignal(GetTree().CreateTimer(delay), SceneTreeTimer.SignalName.Timeout);
 
+        // A capture of the prologue is of the reception: its opening film is left first.
+        if (PrologueScene.Current?.Film is { Running: true } film)
+        {
+            film.Skip();
+            await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
+        }
+
         if (args.TryGetValue("hide", out var hide))
         {
             foreach (var name in hide.Split(','))

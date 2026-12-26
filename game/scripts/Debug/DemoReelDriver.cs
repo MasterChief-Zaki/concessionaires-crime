@@ -561,6 +561,9 @@ public partial class DemoReelDriver : Node
     {
         await WaitFor(() => PrologueScene.Current is { } p && p.IsNodeReady(), 30, "the prologue did not open");
         var scene = PrologueScene.Current!;
+        await WaitFor(() => scene.Film is null or { Playing: true }, 30, "the opening film did not start");
+        scene.Film?.Skip();
+        await WaitFor(() => scene.Player.InputEnabled, 10, "the opening film did not go");
         var director = scene.Director;
         _view = () => new FirstPersonWalkerView(scene.Player, scene.Player.Camera);
         var map = await AddNavmesh(scene);
@@ -579,6 +582,8 @@ public partial class DemoReelDriver : Node
 
     private async Task Hall(PrologueScene scene)
     {
+        GD.Print("[demo] MARK film");
+        await WaitFor(() => scene.Player.InputEnabled, 60, "the opening film did not end");
         var director = scene.Director;
         _view = () => new FirstPersonWalkerView(scene.Player, scene.Player.Camera);
         director.BeatHeard += e => GD.Print($"[demo] heard {e.GroupId}/{e.Beat.LineId} at {scene.Now:0.0}s");

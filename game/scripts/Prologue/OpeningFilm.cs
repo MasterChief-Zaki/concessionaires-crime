@@ -106,8 +106,11 @@ public sealed partial class OpeningFilm : Node
 
     public FilmTitles Titles => _titles;
 
-    /// <summary>TEST TOOL (debug builds): <c>--film-fault=SECONDS</c> breaks it at that moment, and <c>--film-fault=stall</c> stops its time.</summary>
-    private static string? Fault { get; } = OS.IsDebugBuild() ? Array.Find(OS.GetCmdlineUserArgs(), a => a.StartsWith("--film-fault=", StringComparison.Ordinal))?["--film-fault=".Length..] : null;
+    /// <summary>
+    /// TEST TOOL (debug builds): <c>build</c> breaks the film as it is made, a number of seconds breaks it at that moment,
+    /// and <c>stall</c> stops its time. However it breaks, she must have the walk.
+    /// </summary>
+    public static string? DebugFault { get; set; }
 
     public override void _Ready()
     {
@@ -115,6 +118,11 @@ public sealed partial class OpeningFilm : Node
 
         // After Nadia and her camera, so the last pictures are hers of the same frame.
         ProcessPriority = 10;
+        if (DebugFault == "build")
+        {
+            throw new InvalidOperationException("The film was broken on purpose, as it was made.");
+        }
+
         AddChild(_set);
         AddChild(_titles);
         _below = new AudioStreamPlayer
@@ -247,14 +255,14 @@ public sealed partial class OpeningFilm : Node
 
     private void Play(double delta)
     {
-        if (Fault != "stall")
+        if (DebugFault != "stall")
         {
             _at = _pinned ?? (_at + Math.Min(delta, LongestStep));
         }
 
-        if (Fault is not null && double.TryParse(Fault, NumberStyles.Float, CultureInfo.InvariantCulture, out var breaks) && _at >= breaks)
+        if (double.TryParse(DebugFault, NumberStyles.Float, CultureInfo.InvariantCulture, out var breaks) && _at >= breaks)
         {
-            throw new InvalidOperationException("--film-fault");
+            throw new InvalidOperationException("The film was broken on purpose.");
         }
 
         while (_pinned is null && _cue < _cues.Count && _at >= _cues[_cue].At)

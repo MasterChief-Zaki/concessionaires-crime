@@ -1021,6 +1021,11 @@ public partial class InvestigationTestDriver : Node
         if (tutorial)
         {
             await WaitFor(() => GetTree().CurrentScene?.SceneFilePath == MainMenu.PrologueScene, 20, "New case did not start the tutorial's prologue");
+            await WaitFor(() => PrologueScene.Current?.Film is { Playing: true, At: > 1.5 }, 40, "a new case did not open with the film");
+            await Shot("new_case_film");
+            await KeyPresses.Send(this, "esc");
+            await WaitFor(() => PrologueScene.Current is { Player.InputEnabled: true }, 3, "Esc did not leave the opening film");
+            GD.Print("[test-drive] a new offline case opened with the film, and Esc left it");
         }
         else
         {
