@@ -111,10 +111,20 @@ public partial class HandlingFoley : Node
         }
     }
 
-    /// <summary>The hand reaches it as the eye does.</summary>
-    private void OnArrived()
+    /// <summary>
+    /// The hand reaches it as the eye does. With reduced motion the eye is there at once, before the object is open in
+    /// the hand, so the sound waits for the end of the frame.
+    /// </summary>
+    private void OnArrived() => Callable.From(Reach).CallDeferred();
+
+    private void Reach()
     {
-        var sound = _house!.Inspection is { IsOpen: true, Prop: { } held } ? HandlingSounds.ForEvidence(held.Definition.Model) : _reaching;
+        if (_house is null || !IsInstanceValid(_house))
+        {
+            return;
+        }
+
+        var sound = _house.Inspection is { IsOpen: true, Prop: { } held } ? HandlingSounds.ForEvidence(held.Definition.Model) : _reaching;
         _reaching = null;
         if (sound is { } play)
         {
