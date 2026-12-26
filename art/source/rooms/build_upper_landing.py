@@ -135,7 +135,8 @@ def furnish() -> None:
     rods = Mesh("Detail_PendantRods")
     rods.cylinder(((lx0 + lx1) / 2, 7.8, GZ + H - 0.08), ((lx0 + lx1) / 2, 7.8, GZ + 2.75), 0.01, "M_Iron", segs=6)
     rods.finish()
-    R.slot("caged_pendant", ((lx0 + lx1) / 2, 7.8, GZ + 2.75), lamp=True, scale=0.85)
+    # Its cage throws no shadow: hanging right over the light, it drew a black stripe down the picture.
+    R.slot("caged_pendant", ((lx0 + lx1) / 2, 7.8, GZ + 2.75), lamp=True, scale=0.85, over={"caged_pendant": {"cast_shadow": 0}})
     R.light("Pendant_landing", ((lx0 + lx1) / 2, 7.8, GZ + 2.1), energy=4.0, rng=9.0, shadow=True, color=WARM,
             size=0.25)
     for i, x in enumerate((-16.0, -13.2, -10.8)):

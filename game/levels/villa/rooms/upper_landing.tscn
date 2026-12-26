@@ -228,6 +228,9 @@ metadata/kit_prop = "caged_pendant"
 
 [node name="Prop" parent="PropSlots/PropSlot_caged_pendant_01" instance=ExtResource("prop_caged_pendant")]
 
+[node name="caged_pendant" parent="PropSlots/PropSlot_caged_pendant_01/Prop"]
+cast_shadow = 0
+
 [node name="PropSlot_milk_glass_sconce_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -16.0000, 7.3500, -9.7800)
 gizmo_extents = 0.15
@@ -317,3 +320,5 @@ occluder = SubResource("occ_1")
 [node name="Occluder02" type="OccluderInstance3D" parent="Occluders"]
 transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -13.3500, 7.1000, -10.0500)
 occluder = SubResource("occ_2")
+
+[editable path="PropSlots/PropSlot_caged_pendant_01/Prop"]
