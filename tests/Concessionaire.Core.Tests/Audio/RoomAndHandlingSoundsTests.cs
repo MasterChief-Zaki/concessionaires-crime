@@ -10,7 +10,11 @@ namespace Concessionaire.Core.Tests.Audio;
 
 public class RoomAndHandlingSoundsTests
 {
-    private static readonly string[] Rooms = [RoomSounds.Hall, RoomSounds.Library, RoomSounds.Office, RoomSounds.Landing];
+    private static readonly string[] Rooms =
+    [
+        RoomSounds.Hall, RoomSounds.Library, RoomSounds.Office, RoomSounds.Landing, RoomSounds.Kitchen, RoomSounds.Pantry,
+        RoomSounds.Servery, RoomSounds.ServiceCorridor, RoomSounds.BackStair, RoomSounds.UpperEast,
+    ];
 
     [Fact]
     public void TheRoomsOfTheHouseAreAllDifferentAndNamedAsTheirScenes()
@@ -21,7 +25,7 @@ public class RoomAndHandlingSoundsTests
     }
 
     [Theory]
-    [InlineData("pantry")]
+    [InlineData("cellar")]
     [InlineData("")]
     [InlineData(null)]
     public void ARoomWithNoSoundOfItsOwnIsPlain(string? id) => Assert.Same(RoomSounds.Plain, RoomSounds.For(id));
@@ -31,6 +35,20 @@ public class RoomAndHandlingSoundsTests
     {
         Assert.Equal(RoomSounds.Hall, Rooms.MaxBy(id => RoomSounds.For(id).Reverb));
         Assert.Equal(RoomSounds.Library, Rooms.MinBy(id => RoomSounds.For(id).Reverb));
+    }
+
+    [Fact]
+    public void OnlyTheKitchenHasNoToneOfItsOwnForTheRangeIsItsTone()
+    {
+        Assert.True(RoomSounds.For(RoomSounds.Kitchen).ToneDb <= -20f);
+        Assert.All(Rooms.Where(id => id != RoomSounds.Kitchen), id => Assert.InRange(RoomSounds.For(id).ToneDb, -3f, 3f));
+    }
+
+    [Fact]
+    public void TheStoneStairIsTheMostHollowRoomAfterTheHall()
+    {
+        Assert.Equal(RoomSounds.BackStair, Rooms.Where(id => id != RoomSounds.Hall).MaxBy(id => RoomSounds.For(id).Size));
+        Assert.Equal(RoomSounds.BackStair, Rooms.MinBy(id => RoomSounds.For(id).TonePitch));
     }
 
     [Theory]
