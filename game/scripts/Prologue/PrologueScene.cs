@@ -76,6 +76,9 @@ public partial class PrologueScene : Node3D
     private SubtitleLayer _subtitles = null!;
     private InteractPrompt _prompt = null!;
     private HallEarring? _earring;
+
+    /// <summary>The earring, while she looks at it from within reach and may still take it.</summary>
+    private HallEarring? _reached;
     private Control _hudRoot = null!;
     private bool _finished;
     private bool _failed;
@@ -217,12 +220,16 @@ public partial class PrologueScene : Node3D
         }
     }
 
-    public override void _PhysicsProcess(double delta) => _prompt.Show(Reachable()?.VerbKey);
+    public override void _PhysicsProcess(double delta)
+    {
+        _reached = !_finished && !_failed && Player.InputEnabled && Evening.CanPickUpEarring ? Interactable.Probe(Player.Camera, Player) as HallEarring : null;
+        _prompt.Show(_reached?.VerbKey);
+    }
 
     /// <summary>The interact key picks up the earring she looks at; Esc (or the pad's Start) while she has the walk puts the pause card up.</summary>
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event.IsActionPressed("interact") && Reachable() is { } reached)
+        if (@event.IsActionPressed("interact") && Player.InputEnabled && _reached is { } reached && IsInstanceValid(reached))
         {
             GetViewport().SetInputAsHandled();
             reached.Activate();
@@ -235,10 +242,6 @@ public partial class PrologueScene : Node3D
             OpenPause();
         }
     }
-
-    /// <summary>The earring, while she looks at it from within reach and may still take it.</summary>
-    private HallEarring? Reachable() =>
-        !_finished && !_failed && Player.InputEnabled && Evening.CanPickUpEarring ? Interactable.Probe(Player.Camera, Player) as HallEarring : null;
 
     /// <summary>Her own lines, the earring on the floor, and what becomes of it.</summary>
     private void BuildEvening(ILineText text)
