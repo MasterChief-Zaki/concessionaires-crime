@@ -24,7 +24,7 @@ The key always comes from the environment variable named in `apiKeyEnv`, never f
 **Without a model** (no `llm.json` and no OpenRouter key, or an `llm.json` that names no model or cannot be read) the game still starts. Some of it plays offline and some needs a model:
 
 - **Works offline:** the main menu, **Options**, **Credits**, the six languages, the prologue and the whole **Tutorial** (the offline "Game Development" and "Simple Machines" cases, with their prepared evaluators and scripted suspects). The Tutorial needs no model, no key and no network.
-- **Needs a model:** **Campaign**. Generating the case from your topic, free talk with Gamal and Samir, and the evaluator that judges your answers and your accusation all use it. The topic screen checks the model before the case starts. If the check fails, it shows an error and suggests trying again.
+- **Needs a model:** **Campaign**. Generating the case from your topic, free talk with Gamal and Samir, and the evaluator that judges your answers and your accusation all use it. The game checks the model before the prologue starts, and again when you send your topic. If the check fails, it says why and lets you try again.
 
 ## Playing on Linux (experimental)
 
@@ -112,7 +112,7 @@ A model is needed for Campaign: generating cases from a topic, judging answers a
 
 ### OpenRouter
 
-[OpenRouter](https://openrouter.ai) is one account that reaches many models. With a key from it, Campaign works with no `llm.json`: the game uses a built-in budget model, `openai/gpt-6-luna`, for every role (writing the case, judging answers, the suspects and the model check), with `anthropic/claude-haiku-5.5` as the fallback. With no file and no key, the game stays offline, the topic screen says no key was found, and the Tutorial still plays.
+[OpenRouter](https://openrouter.ai) is one account that reaches many models. With a key from it, Campaign works with no `llm.json`: the game uses a built-in budget model, `openai/gpt-6-luna`, for every role (writing the case, judging answers, the suspects and the model check), with `anthropic/claude-haiku-5.5` as the fallback. With no file and no key, the game stays offline, Campaign says no key was found, and the Tutorial still plays.
 
 **Getting a key into the game.** There are three ways. The key from the environment wins if more than one is present.
 
@@ -124,7 +124,7 @@ A model is needed for Campaign: generating cases from a topic, judging answers a
 
 **Credits and cost.** OpenRouter is prepaid: add credits on openrouter.ai (a card purchase adds a 5.5% fee, with a $0.80 minimum). The budget model costs about $0.13 a case. That is an estimate from the model's published prices and the number of calls the game makes (roughly 270 to 420 requests per case, most of them the two suspects thinking); it is not a measured bill, and it rises with longer play and Arabic, which uses more tokens. Connect lets you set a spending limit on the key, and $5 is plenty.
 
-**Free models (optional).** Free models (ids ending in `:free`) cost nothing, but they are limited to 20 requests a minute and 50 a day, or 1000 a day once you have bought at least 10 credits in total. A case needs hundreds of requests, so at 50 a day you cannot finish one. Quality and uptime vary, and the suspects can fall silent when the rate limit is hit. To try them, copy `llm.openrouter-free.example.json` to `llm.json`. It sets `"dataCollection": "allow"`, because the default `"deny"` excludes most free providers. Keep only `:free` ids in it: a paid fallback bills you without asking. The topic screen shows how many free requests are left today.
+**Free models (optional).** Free models (ids ending in `:free`) cost nothing, but they are limited to 20 requests a minute and 50 a day, or 1000 a day once you have bought at least 10 credits in total. A case needs hundreds of requests, so at 50 a day you cannot finish one. Quality and uptime vary, and the suspects can fall silent when the rate limit is hit. To try them, copy `llm.openrouter-free.example.json` to `llm.json`. It sets `"dataCollection": "allow"`, because the default `"deny"` excludes most free providers. Keep only `:free` ids in it: a paid fallback bills you without asking. Campaign says so before the prologue when fewer free requests are left today than a case needs.
 
 **Tested with free models.** On 2026-12-11 the game was run against OpenRouter with a free-tier key whose spending limit was $0. The key's usage stayed at $0 throughout. In that run:
 
@@ -138,7 +138,7 @@ A model is needed for Campaign: generating cases from a topic, judging answers a
 
 - `"provider": "openrouter"` fills in the base URL, the `OPENROUTER_API_KEY` variable name and the routing settings below.
 - `model` and `fallbackModels` name the model for the suspects and the models tried if it fails.
-- `roles` gives the writing (`generation`), judging (`judge`) and model-check (`probe`) calls their own model, token limit, timeout or reasoning effort. A role field you leave out keeps the top-level value.
+- `roles` gives the writing (`generation`), judging (`judge`) and model-check (`probe`) calls their own model, token limit, timeout or reasoning effort. A role field you leave out keeps the top-level value. When the writing has a model of its own, the check before a new case asks that one too.
 - `openRouter` holds `dataCollection`, `requireParameters`, `forceToolChoice` and `sendAttribution`.
 
 Leave `temperature` out for OpenRouter. OpenAI and Anthropic models do not list it, and with `requireParameters` on (the default) OpenRouter then finds no provider. The same can happen with `reasoningEffort` on a model that does not support it, which gives a 503 "no provider" error. If you see that, remove the setting or turn `requireParameters` off.
@@ -152,7 +152,7 @@ Leave `temperature` out for OpenRouter. OpenAI and Anthropic models do not list 
 | Message or status | Meaning and fix |
 | --- | --- |
 | 401, "OpenRouter refused the key" | The key is wrong, disabled or deleted. Check it in Options, or connect again. |
-| 402, "out of credits" | The account has no credits. Add credits on openrouter.ai, then press Begin again. A negative balance can block free models too. |
+| 402, "out of credits" | The account has no credits. Add credits on openrouter.ai, then try again. A negative balance can block free models too. |
 | 429, "The model is busy" | A rate limit. Wait a minute. On free models, the daily limit may be used up. |
 | 403, "The provider refused this topic" | The provider's moderation refused the request. Word the topic differently. |
 | 503, "No provider offers this model" | No provider supports this model with the settings sent. See the note on `temperature` and `reasoningEffort` above, or choose another model. |
@@ -292,6 +292,7 @@ Arguments after `--` are passed to the game. They are for developers and are rea
 | `--panel=options` | Open a menu panel (`options` or `credits`) before capturing. |
 | `--stage=2` | Show the interface as it looks in a later act (1 to 3). |
 | `--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn` | Debug builds only. A test tool plays the prologue with simulated input, saves captures to DIR, then quits. |
+| `--flow-drive=PART,PART --shots=DIR` | Debug builds only. A test tool plays the order of a run from the menu: the prologue and the ways to skip it, what to learn, the case and its save. The parts are listed in `game/scripts/Debug/FlowTestDriver.cs`. Add `--save-dir=user://NAME` for a clean start. |
 | `--timescale=3` | Run the game that many times faster. |
 | `--demo=SEGMENT` | Debug builds only. Plays one segment of the demo reel (for example `menu_en`, `story` or `investigate`) at a human pace, for recording with Godot's `--write-movie`. |
 | `--hold-loading=0.6` | Debug builds only. Holds the loading card part way through the next scene change, so it can be captured. |
@@ -314,8 +315,8 @@ The captures need a display. There is no supported headless play mode; the unit 
 **The waiting card says the case could not be written.**
 Press Try again. The game keeps what was already written and carries on from there. If it fails again, check the log for the model's error, and see the other entries here.
 
-**The topic screen says the model did not answer, or the log says "offline".**
-A local model may still be starting: wait a moment and press Begin again. Look at the Godot output for lines starting `[agents] model:` or `[cases] model check:`. They say which model is in use, or why the check failed, for example `offline (no llm.json)` or `offline (llm.json names no model)`. Check that `llm.json` is in the user data folder, that it names a model, and that `baseUrl` is correct and ends at the API root (for example `.../v1`, not `.../v1/chat/completions`). For Ollama, check that it is running (`ollama list`).
+**Campaign or the topic screen says the model did not answer, or the log says "offline".**
+A local model may still be starting: wait a moment and try again. Look at the Godot output for lines starting `[agents] model:` or `[cases] model check:`. They say which model is in use, or why the check failed, for example `offline (no llm.json)` or `offline (llm.json names no model)`. Check that `llm.json` is in the user data folder, that it names a model, and that `baseUrl` is correct and ends at the API root (for example `.../v1`, not `.../v1/chat/completions`). For Ollama, check that it is running (`ollama list`).
 
 **"Ignoring ..." in the log.**
 The file could not be read: invalid JSON, a `baseUrl` that is not an absolute http or https URL, or a number out of range (`temperature` must be 0 to 2).

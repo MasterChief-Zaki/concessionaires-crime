@@ -11,7 +11,7 @@ public class CaseHandoffTests
     [InlineData(JobState.Failed, HandoffStep.Fail)]
     [InlineData(JobState.Cancelled, HandoffStep.Fail)]
     [InlineData(JobState.Idle, HandoffStep.Fail)]
-    public void The_job_decides_where_the_prologue_goes(JobState state, HandoffStep step)
+    public void The_job_decides_where_the_run_goes(JobState state, HandoffStep step)
     {
         Assert.Equal(step, CaseHandoff.Next(state));
     }
@@ -28,11 +28,19 @@ public class CaseHandoffTests
     [InlineData(GenerationStage.WritingPuzzles, "ui.case.stage.writing_puzzles", 1)]
     [InlineData(GenerationStage.WritingTestimony, "ui.case.stage.writing_testimony", 2)]
     [InlineData(GenerationStage.Validating, "ui.case.stage.validating", 3)]
-    [InlineData(GenerationStage.Done, "ui.case.stage.done", 4)]
+    [InlineData(GenerationStage.Done, "ui.case.stage.done", 3)]
     public void Each_stage_has_a_line_and_a_step(GenerationStage? stage, string key, int step)
     {
         Assert.Equal(key, CaseHandoff.StageKey(stage));
         Assert.Equal(step, CaseHandoff.StageStep(stage));
-        Assert.Equal(4, CaseHandoff.StageSteps);
+        Assert.Equal(3, CaseHandoff.StageSteps);
+    }
+
+    [Fact]
+    public void The_wait_is_called_slow_only_once_it_is()
+    {
+        Assert.Equal("ui.case.wait_note", CaseHandoff.WaitKey(0));
+        Assert.Equal("ui.case.wait_note", CaseHandoff.WaitKey(CaseHandoff.SlowAfterSeconds - 1));
+        Assert.Equal("ui.case.wait_slow", CaseHandoff.WaitKey(CaseHandoff.SlowAfterSeconds));
     }
 }

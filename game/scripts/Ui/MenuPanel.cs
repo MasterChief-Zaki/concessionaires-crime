@@ -36,11 +36,16 @@ public abstract partial class MenuPanel : PanelContainer
         Resized += () => _shadow.Resize(Size);
         // Containers never shrink on their own: wrapped labels report a tall minimum while
         // the card is first laid out narrow, so fit the card again whenever its content changes.
-        Body.MinimumSizeChanged += () => Callable.From(Fit).CallDeferred();
+        Body.MinimumSizeChanged += FitLater;
         UiTheme.Changed += QueueRedraw;
+        GetViewport().SizeChanged += FitLater;
     }
 
-    public override void _ExitTree() => UiTheme.Changed -= QueueRedraw;
+    public override void _ExitTree()
+    {
+        UiTheme.Changed -= QueueRedraw;
+        GetViewport().SizeChanged -= FitLater;
+    }
 
     public override void _Draw()
     {
@@ -53,7 +58,8 @@ public abstract partial class MenuPanel : PanelContainer
         }
     }
 
-    public void Open()
+    /// <summary>Puts the card up, with the focus on it unless <paramref name="focus"/> is false.</summary>
+    public void Open(bool focus = true)
     {
         Visible = true;
         Fit();
@@ -61,7 +67,10 @@ public abstract partial class MenuPanel : PanelContainer
         Modulate = new Color(1, 1, 1, 0);
         _tween = CreateTween().SetParallel();
         _tween.TweenProperty(this, "modulate:a", 1f, 0.18).SetTrans(Tween.TransitionType.Sine);
-        FocusFirst();
+        if (focus)
+        {
+            FocusFirst();
+        }
     }
 
     public void Close()
@@ -91,8 +100,14 @@ public abstract partial class MenuPanel : PanelContainer
             _ => (OffsetTop + OffsetBottom) / 2f,
         };
         OffsetLeft = OffsetRight = x;
+
+        // Offsets set to what they are change nothing, so one is moved away first. A new window size leaves the card shorter
+        // than its text, whose lines are measured afresh, and only this works the size out again.
+        OffsetBottom = y + 1;
         OffsetTop = OffsetBottom = y;
     }
+
+    private void FitLater() => Callable.From(Fit).CallDeferred();
 
     protected void RequestClose() => CloseRequested?.Invoke();
 

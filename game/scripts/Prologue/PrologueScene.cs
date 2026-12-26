@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Concessionaire.Core.Agents;
 using Concessionaire.Core.Dialogue;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Prologue.Session;
+using Concessionaire.Core.Save;
 using Concessionaire.Core.Settings;
 using Concessionaire.Game.Audio;
 using Concessionaire.Game.Characters;
@@ -99,7 +101,7 @@ public partial class PrologueScene : Node3D
     private HallMurmur _murmur = null!;
     private double _filmFor;
     private bool _finished;
-    private bool _failed;
+    private bool _left;
     private bool _changePending;
     private bool _sessionStopped;
     private bool _rtl;
@@ -136,7 +138,7 @@ public partial class PrologueScene : Node3D
     public double Now => _clock.Now;
 
     /// <summary>Whether Esc may pause: she is walking the hall, with no card over it and no fade under way.</summary>
-    private bool CanPause => !_finished && !_failed && Pause is null && Player.InputEnabled && !SceneFader.Instance.IsBusy;
+    private bool CanPause => !_finished && !_left && Pause is null && Player.InputEnabled && !SceneFader.Instance.IsBusy;
 
     public override void _EnterTree() => Current = this;
 
@@ -169,7 +171,10 @@ public partial class PrologueScene : Node3D
             GD.PushError("The level has no PrologueStairGate; the stair is not blocked.");
         }
 
-        var (model, description) = AgentModels.Create(LlmRole.Agents);
+        // The Tutorial plays offline from its first scene: its guests never ask for the network model.
+        var (model, description) = CaseGenerationService.Instance.Mode == SaveMode.Tutorial
+            ? (new ScriptedChatModel(), "scripted remarks (Tutorial)")
+            : AgentModels.Create(LlmRole.Agents);
         GD.Print($"[agents] model: {description}");
         Session = new PrologueSession(
             content,
@@ -224,15 +229,15 @@ public partial class PrologueScene : Node3D
             ChangeToDiscovery();
         }
 
-        if (Film is { Running: true } film)
+        // Skipped, the prologue is over: no more conversation, and no more model calls.
+        if (_left)
         {
-            WatchFilm(film, delta);
             return;
         }
 
-        // Behind the error card the prologue is over: no more conversation, and no more model calls.
-        if (_failed)
+        if (Film is { Running: true } film)
         {
+            WatchFilm(film, delta);
             return;
         }
 
@@ -244,16 +249,11 @@ public partial class PrologueScene : Node3D
         {
             UpdateEvening();
         }
-
-        if (!_finished && CaseWaitCard.HasFailed)
-        {
-            ShowCaseFailure();
-        }
     }
 
     public override void _PhysicsProcess(double delta)
     {
-        _reached = !_finished && !_failed && Player.InputEnabled && Evening.CanPickUpEarring ? Interactable.Probe(Player.Camera, Player) as HallEarring : null;
+        _reached = !_finished && !_left && Player.InputEnabled && Evening.CanPickUpEarring ? Interactable.Probe(Player.Camera, Player) as HallEarring : null;
         _prompt.Show(_reached?.VerbKey);
     }
 
@@ -294,16 +294,9 @@ public partial class PrologueScene : Node3D
         }
     }
 
-    /// <summary>Holds the evening while the film runs, and never lets it run on: not past its time, and not over a case that failed.</summary>
+    /// <summary>Holds the evening while the film runs, and never lets it run past its time.</summary>
     private void WatchFilm(OpeningFilm film, double delta)
     {
-        if (CaseWaitCard.HasFailed)
-        {
-            film.Stop();
-            ShowCaseFailure();
-            return;
-        }
-
         // Counted as the film counts, so a slow machine is not taken for a film that is stuck.
         _filmFor += SceneFader.Instance.IsBusy ? 0 : Math.Min(delta, OpeningFilm.LongestStep);
         if (_filmFor > film.Cut.Length + FilmGrace)
@@ -416,9 +409,7 @@ public partial class PrologueScene : Node3D
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(heard);
-        var speaker = heard.Beat.SpeakerId;
-        var name = content.SpeakerNames.TryGetValue(speaker, out var key) ? key : speaker;
-        CaseGenerationService.Instance.Memory.Record(new OverheardBeat(heard.GroupId, speaker, name, heard.Beat.LineId));
+        CaseGenerationService.Instance.Memory.Record(OverheardBeat.Of(content, heard.GroupId, heard.Beat));
     }
 
     /// <summary>Where a group's hearing zone is, and how far it reaches.</summary>
@@ -812,7 +803,7 @@ public partial class PrologueScene : Node3D
 
     private void Finish()
     {
-        if (_finished || _failed)
+        if (_finished || _left)
         {
             return;
         }
@@ -850,18 +841,6 @@ public partial class PrologueScene : Node3D
 
         _sessionStopped = true;
         Session.Dispose();
-    }
-
-    /// <summary>The case being written failed: the prologue stops on the error card.</summary>
-    private void ShowCaseFailure()
-    {
-        _failed = true;
-        StopSession();
-        Player.InputEnabled = false;
-        _subtitles.Visible = false;
-        _prompt.Visible = false;
-        _progress.Visible = false;
-        _hud.AddChild(new CaseWaitCard());
     }
 
     /// <summary>Used when a level lacks the gate: the stair is then never blocked.</summary>

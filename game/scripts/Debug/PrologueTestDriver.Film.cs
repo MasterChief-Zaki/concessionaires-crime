@@ -2,9 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Concessionaire.Core.Case;
 using Concessionaire.Game.Audio;
-using Concessionaire.Game.Core;
 using Concessionaire.Game.Prologue;
 using Concessionaire.Game.Ui;
 using Godot;
@@ -15,8 +13,7 @@ namespace Concessionaire.Game.Debug;
 /// The drive's part about the opening film. By default the film is watched: every line said and captioned, the way
 /// out shown, the evening held, and the last picture Nadia's own view to the millimetre. With <c>--skip-film</c> it is
 /// left with Esc. With <c>--film-check</c> nothing else is played: it is left in every way there is, one opening of the
-/// prologue each, then broken, stalled, and caught by a case that fails; each time she must have the walk (or the
-/// error card must stand).
+/// prologue each, then broken and stalled; each time she must have the walk.
 /// </summary>
 public partial class PrologueTestDriver
 {
@@ -269,7 +266,7 @@ public partial class PrologueTestDriver
             GD.Print($"[test-drive] the fault '{fault}' in the opening film left her with the walk");
         }
 
-        return await FailTheCase();
+        return true;
     }
 
     /// <summary>What is not meant to leave the film does not.</summary>
@@ -301,39 +298,6 @@ public partial class PrologueTestDriver
         }
 
         GD.Print($"[test-drive] the film stays on for {string.Join(", ", NotWaysOut.Select(n => n.Name))}, and the click that brings the window back");
-        return true;
-    }
-
-    /// <summary>The case being written fails while the film runs: the film gives way to the error card.</summary>
-    private async Task<bool> FailTheCase()
-    {
-        var cases = CaseGenerationService.Instance;
-        cases.DebugHold(GenerationStage.WritingTestimony);
-        if (await OpenPrologue() is not { } scene)
-        {
-            return false;
-        }
-
-        while (scene.Film is { Running: true, At: < 2 })
-        {
-            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        }
-
-        cases.DebugRelease();
-        if (!await WaitFor(() => scene.FindChildren("*", nameof(CanvasLayer), recursive: true, owned: false).SelectMany(l => l.GetChildren()).OfType<CaseWaitCard>().Any(c => c.ShowsFailure), 10, "a case that failed during the film did not show the error card"))
-        {
-            return false;
-        }
-
-        if (scene.Film is { Running: true } || scene.Player.InputEnabled)
-        {
-            GD.PushError("[test-drive] FAIL: the film or the walk went on behind the error card.");
-            return false;
-        }
-
-        await Seconds(1.4);
-        await Shot("00_film_case_failed");
-        GD.Print("[test-drive] a case that failed during the film ended on the error card");
         return true;
     }
 

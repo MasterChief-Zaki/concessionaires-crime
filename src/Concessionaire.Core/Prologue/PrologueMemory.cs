@@ -9,7 +9,17 @@ namespace Concessionaire.Core.Prologue;
 /// <param name="SpeakerId">Who said it.</param>
 /// <param name="SpeakerNameKey">Translation key of the speaker's display name.</param>
 /// <param name="LineId">Translation key of the line.</param>
-public sealed record OverheardBeat(string GroupId, string SpeakerId, string SpeakerNameKey, string LineId);
+public sealed record OverheardBeat(string GroupId, string SpeakerId, string SpeakerNameKey, string LineId)
+{
+    /// <summary>A beat of <paramref name="content"/>; a speaker with no name of their own goes by their id.</summary>
+    public static OverheardBeat Of(PrologueContent content, string groupId, LineSpec beat)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentNullException.ThrowIfNull(beat);
+        var name = content.SpeakerNames.TryGetValue(beat.SpeakerId, out var key) ? key : beat.SpeakerId;
+        return new OverheardBeat(groupId, beat.SpeakerId, name, beat.LineId);
+    }
+}
 
 /// <summary>
 /// What Nadia actually overheard in the prologue, kept for the investigation: each beat once,
@@ -36,6 +46,22 @@ public sealed class PrologueMemory
 
         _beats.Add(beat);
         return true;
+    }
+
+    /// <summary>
+    /// Remembers every beat of <paramref name="content"/>. A prologue ends only when all of them were heard, so a
+    /// skipped one leaves the same memory as one played to its end.
+    /// </summary>
+    public void RecordAll(PrologueContent content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        foreach (var group in content.Groups)
+        {
+            foreach (var beat in group.Beats)
+            {
+                Record(OverheardBeat.Of(content, group.Id, beat));
+            }
+        }
     }
 
     public void Clear() => _beats.Clear();

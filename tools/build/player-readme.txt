@@ -82,7 +82,7 @@ always used, so it replaces the built-in OpenRouter model):
 
 - The whole Tutorial plays: the prologue, then the offline "Game
   Development" case, with prepared answers and scripted suspects.
-- Campaign needs a model. The topic screen checks for one before the case
+- Campaign needs a model. The game checks for one before the prologue
   starts, and says so if it finds none.
 - Options, Credits and the six languages all work.
 

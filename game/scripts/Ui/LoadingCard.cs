@@ -1,4 +1,5 @@
 using System;
+using Concessionaire.Core.Save;
 using Concessionaire.Game.Core;
 using Godot;
 
@@ -69,11 +70,11 @@ public partial class LoadingCard : Control
     /// </summary>
     public static string? TitleFor(string path)
     {
-        var tutorial = CaseGenerationService.Instance.Tutorial is not null;
+        var cases = CaseGenerationService.Instance;
         return path switch
         {
-            MainMenu.PrologueScene => tutorial ? "ui.menu.tutorial" : "ui.loading.prologue",
-            MainMenu.InvestigationScene => tutorial ? "ui.menu.tutorial" : "ui.case.investigation",
+            MainMenu.PrologueScene => cases.Mode == SaveMode.Tutorial ? "ui.menu.tutorial" : "ui.loading.prologue",
+            MainMenu.InvestigationScene => cases.Tutorial is not null ? "ui.menu.tutorial" : "ui.case.investigation",
             Prologue.CaseWaitCard.MenuScene => "ui.loading.menu",
             _ => null,
         };

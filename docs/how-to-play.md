@@ -13,6 +13,7 @@ Concessionaire's Crime is a first-person mystery in which you learn a topic by i
 | Put the puzzle cards aside to look at the prop, and back | Tab | Y |
 | Put an examined prop down | Esc | B |
 | Pause card | Esc | Start |
+| Skip the prologue, once you have finished it before | Hold Enter | Hold Y |
 | Submit a puzzle answer, or go on from an accusation explanation | Ctrl+Enter | Start |
 
 There is no jump or sprint key. Nothing in the game moves or turns you: you always control where you go and where you look. Mouse sensitivity is set under Options.
@@ -24,7 +25,7 @@ In menus:
 | Action | Keys |
 | --- | --- |
 | Move between entries | Up and down arrows (or the left stick or d-pad) |
-| Select | Enter, or click |
+| Select | Enter, click, or A on a gamepad |
 | Back | Esc, right-click, or B on a gamepad |
 | Adjust an option | Left and right arrows |
 
@@ -38,9 +39,9 @@ The entries are Campaign, Tutorial, Options, Credits and Quit Game. Options hold
 
 ### 2. Campaign
 
-Campaign starts the full case. It needs a language model (see [setup.md](https://github.com/MasterChief-Zaki/concessionaires-crime/blob/main/docs/setup.md)). The quickest way is an OpenRouter key: in Options, choose Connect with OpenRouter, or paste a key. With a key and no `llm.json`, the game uses a built-in budget model, which costs about $0.13 a case (an estimate, from the model's published prices). Free models are an option with limits. The Tutorial needs no key.
+Campaign starts the full case: first the prologue, then you choose what to learn, then the investigation. It needs a language model (see [setup.md](https://github.com/MasterChief-Zaki/concessionaires-crime/blob/main/docs/setup.md)). The quickest way is an OpenRouter key: in Options, choose Connect with OpenRouter, or paste a key. With a key and no `llm.json`, the game uses a built-in budget model, which costs about $0.13 a case (an estimate, from the model's published prices). Free models are an option with limits. The Tutorial needs no key.
 
-- **Topic and name.** A screen asks "What do you want to learn?" and what your investigator is called. Type any topic, from a historical period to how a piece of technology works. Press Begin. The game first checks that the model answers. If it does not, the screen shows an error and suggests trying again: wait a moment, then press Begin again, or check your key in Options (or your `llm.json`). When the check passes, the game starts building your case in the background and moves on to the prologue.
+- **Model check.** When you choose Campaign, the game first checks that the model answers, so you never play the prologue for a case that cannot be written. If it does not answer, a card says why and offers Try again, Options (where your key goes) and Back.
 - **Prologue.** You are Nadia, a waitress at a rainy New Year's Eve party in Metwally's villa in Zamalek. The grand hall is full of party guests in 1940s and 1950s Cairo dress, seated and standing. Carry your tray through the hall and stand near the tables of guests to overhear their conversations. There are four conversations to hear. Each table has its own murmur, so you can find it by ear, and its lines show as subtitles while you are within earshot.
   - A table waits for you. Until you come near, the guests only pass the time. When you arrive, they tell you what you have missed, in story order, so nothing is lost if you wander off.
   - A line counts once you have heard about 80% of it. A short step away in the middle of a line is forgiven.
@@ -52,8 +53,10 @@ Campaign starts the full case. It needs a language model (see [setup.md](https:/
   [Watch Nadia overhear Gamal's table (MP4, 25 s)](media/prologue.mp4). Look for the first circle to turn crimson and the count to change to 1/4.
 
   When you have heard them all, the stair opens, and you go up. At the head of the stair you reach the office door. A short cutscene follows, you discover three people dead, and the house is sealed. No one leaves before morning.
-- **Waiting card.** Your case is written while the prologue plays. If it is not ready when the prologue ends, a waiting card shows its progress. It has a Back button, which returns you to the menu. If a model call fails in a way that can clear by itself (a server error, a dropped connection or a slow reply), the game tries it again on its own. If the case still could not be written, the card says so and offers Try again, which carries on from what was already written, as well as Back to menu.
-- Press Esc in the prologue to open the pause card. It has Resume and Back to menu. Back to menu abandons the run, because nothing is saved before the investigation.
+- **Skipping the prologue.** Once you have played the prologue to its end, in Campaign or Tutorial, a small line in the bottom corner names the key to skip it: hold Enter, or Y on a gamepad, for a second. The line shows while the prologue loads and for its first few seconds, then goes by itself. Nothing stops while it is there, and you can ignore it. The hold also works later in the prologue, and the pause card has a Skip prologue entry. Skipping loses nothing from the case: the suspects still remember what was said at the party.
+- **Topic and name.** After the prologue, a screen asks "What do you want to learn?" and what your investigator is called. Type any topic, from a historical period to how a piece of technology works, and press Begin. The game checks the model once more. If it does not answer, the screen says why and keeps what you typed: wait a moment, then press Begin again. Back returns to the menu.
+- **Waiting card.** Your case is then written, which can take a few minutes. A card shows how far it is and how long you have waited, and the investigation opens by itself when the case is ready. Back stops the writing and returns to your topic. If a model call fails in a way that can clear by itself (a server error, a dropped connection or a slow reply), the game tries it again on its own. If the case still could not be written, the card says so and offers Try again, which carries on from what was already written, Change the topic and Back to menu.
+- Press Esc in the prologue to open the pause card. It has Resume, Options, Skip prologue (once you have finished it before) and Back to menu. Back to menu abandons the run, because nothing is saved before the investigation.
 
 **Loading card.** When the game moves between chapters (the menu, the prologue and the investigation), a painted title card names the chapter while it loads, and fills its pips as the loading goes on.
 
@@ -65,7 +68,7 @@ You play the investigator you named, in first person, in the sealed villa. The v
 
 **Saving.** The game saves your case as you play: when you find evidence, when an answer is judged, when you close a conversation or the evidence board, and every two minutes while you explore. A small "Saved" tag shows in the corner. If a save fails, the tag says "Not saved" instead, and the game tries again after half a minute of exploring, and every half minute after that until a save works. The tag does not come back for each failed try. Nothing is saved while you make your accusation, and the save is removed once the case is judged. Press Esc to open the pause card: Resume, Options (the same settings as the main menu) and Save and return to menu. If saving fails, the card says so and keeps your case, so you can resume and try again.
 
-**Continue.** When a saved case exists, Campaign, and each case in the Tutorial's list, open a card with Continue and New case. Continue shows your investigator, the topic, how many puzzles you have solved and when the case was saved, then puts you back where you were. A Campaign case checks the model first. New case asks you to press it again, then replaces the saved case once the new one begins. If a save is damaged, comes from a newer version of the game, or points to a case file that is missing, the card says so and offers New case.
+**Continue.** When a saved case exists, Campaign opens a card with Continue and New case, and Tutorial a list of the saved cases, each with such a card, and New case. Continue shows your investigator, the topic, how many puzzles you have solved and when the case was saved, then puts you back where you were. A Campaign case checks the model first. New case starts again from the prologue. The game asks you to confirm before a new case replaces a saved one (in the Tutorial, when you choose the case), and the saved case stays until the new investigation begins. If a save is damaged, comes from a newer version of the game, or points to a case file that is missing, the card says so and offers New case.
 
 - **Examining a prop.** Aim at a clue prop and press E (X on a gamepad). The view moves in and frames the prop alone, then the puzzle cards slide in over it; press Enter or E, or click, to bring them in sooner. Press Tab (Y) to put the cards aside and look at the prop, and Tab again to bring them back; what you have typed is kept. Press Esc (B) to put the prop down, and the view returns exactly where you were standing and looking.
 
@@ -110,12 +113,12 @@ Either ending ends with the debrief: the verdict, then two cards, "The truth" an
 
 ## Tutorial
 
-The Tutorial entry opens a list of offline cases. Today it holds two: "Game Development", and "Simple Machines", on how levers, pulleys, ramps and screws trade force for distance. An offline case is a full case, with the same six puzzles, evidence and accusation as the Campaign, but it needs no model, no API key and no network, so it is the quickest way to learn the controls and the shape of a case. It skips the topic screen. It plays the prologue, then the offline case, with the same investigation, board, accusation and debrief. Everything in it is written in advance: the evaluator checks your answers against prepared content, and the suspects answer from a menu of questions instead of free talk.
+The Tutorial entry starts the prologue, then asks what you want to learn, with a list of offline cases. Today it holds two: "Game Development", and "Simple Machines", on how levers, pulleys, ramps and screws trade force for distance. An offline case is a full case, with the same six puzzles, evidence and accusation as the Campaign, but it needs no model, no API key and no network, so it is the quickest way to learn the controls and the shape of a case. It has the same investigation, board, accusation and debrief. Everything in it is written in advance: the evaluator checks your answers against prepared content, and the suspects answer from a menu of questions instead of free talk.
 
 ![The Tutorial picker lists Game Development and Simple Machines, with Game Development highlighted](media/tutorial-picker.jpg)
 
 - **Either suspect may be the killer.** Each new run picks Gamal or Samir at random, and the evidence, the suspects' answers and the accusation all follow that choice. Playing again may give you the other one.
-- **Each case keeps its own save.** Choose a case in the list. With no save it starts at once; with one, its card offers Continue and New case. Back on that card returns to the list.
+- **Each case keeps its own save.** With a saved case, the Tutorial entry lists your saved cases first: choose one for its card with Continue and New case, or New case for the prologue and the full list. Choosing a case that has a save asks you to choose it again, because a new start replaces that save.
 - **The accusation waits for the evidence.** Accuse opens only once you have explained away the false lead and found at least two pieces that point at the same suspect. Before that, the board says what is missing, and nothing is used up. In the accusation, only evidence you have found counts toward your explanation.
 - **Coaching.** The first time each comes up, a small card explains it: examining a prop, looking at the prop under the puzzle cards, the evidence board, the witness questions that new evidence opens, and the accusation. The cards fade by themselves and never stop play.
 

@@ -17,8 +17,9 @@ namespace Concessionaire.Game.Ui;
 /// With <see cref="SavesOnQuit"/> (the investigation), the way back is Save and return to menu: the
 /// case is saved, then left for the menu, where Campaign continues it; if it cannot be saved, the card stays
 /// up and says so, and the case goes on as it was (Resume, or try again). Without it (the prologue, which
-/// nothing saves), it is Back to menu, which abandons the run: the case is cancelled, as the menu
-/// itself would.
+/// nothing saves), it is Back to menu, which abandons the run, as the menu itself would. For a player who has
+/// finished the prologue once, Skip prologue stands before it (<see cref="GameFlow.CanSkip"/>): one press, and the way
+/// for those who cannot hold a key.
 /// </para>
 /// </summary>
 public partial class PauseCard : Control
@@ -40,6 +41,9 @@ public partial class PauseCard : Control
 
     public MenuItemButton OptionsButton { get; private set; } = null!;
 
+    /// <summary>Skip prologue, in the prologue of a player who may; otherwise null.</summary>
+    public MenuItemButton? SkipButton { get; private set; }
+
     /// <summary>Save and return to menu, or Back to menu in the prologue.</summary>
     public MenuItemButton MenuButton { get; private set; } = null!;
 
@@ -59,7 +63,7 @@ public partial class PauseCard : Control
 
     /// <summary>Whether <paramref name="event"/> asks for the pause card: Esc (ui_cancel) or the pad's Start.</summary>
     public static bool IsRequest(InputEvent @event) =>
-        @event.IsActionPressed("ui_cancel")
+        (@event is InputEventKey && @event.IsActionPressed("ui_cancel"))
         || @event is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Start };
 
     public override void _EnterTree() => Current = this;
@@ -112,6 +116,13 @@ public partial class PauseCard : Control
         OptionsButton = new MenuItemButton("ui.pause.options") { Name = "OptionsButton" };
         column.AddChild(Indented(OptionsButton));
         OptionsButton.Pressed += OpenOptions;
+        if (!SavesOnQuit && GameFlow.CanSkip)
+        {
+            SkipButton = new MenuItemButton("ui.pause.skip_prologue") { Name = "SkipButton" };
+            column.AddChild(Indented(SkipButton));
+            SkipButton.Pressed += SkipPrologue;
+        }
+
         MenuButton = SavesOnQuit
             ? new MenuItemButton("ui.pause.save_quit") { Name = "SaveQuitButton" }
             : new MenuItemButton("ui.case.back_to_menu") { Name = "MenuButton" };
@@ -238,9 +249,13 @@ public partial class PauseCard : Control
         OptionsButton.GrabFocus();
     }
 
+    private MenuItemButton[] Entries => SkipButton is null
+        ? [ResumeButton, OptionsButton, MenuButton]
+        : [ResumeButton, OptionsButton, SkipButton, MenuButton];
+
     private void SetEntriesEnabled(bool enabled)
     {
-        foreach (var button in new[] { ResumeButton, OptionsButton, MenuButton })
+        foreach (var button in Entries)
         {
             button.FocusMode = enabled ? FocusModeEnum.All : FocusModeEnum.None;
             button.MouseFilter = enabled ? MouseFilterEnum.Stop : MouseFilterEnum.Ignore;
@@ -250,7 +265,7 @@ public partial class PauseCard : Control
     /// <summary>Down the card and back up; the list stops at its ends.</summary>
     private void LinkFocus()
     {
-        var buttons = new[] { ResumeButton, OptionsButton, MenuButton };
+        var buttons = Entries;
         for (var i = 0; i < buttons.Length; i++)
         {
             var previous = buttons[Math.Max(i - 1, 0)];
@@ -316,6 +331,18 @@ public partial class PauseCard : Control
         SceneFader.Instance.ChangeScene(MenuScene);
     }
 
+    private void SkipPrologue()
+    {
+        if (_closing || SceneFader.Instance.IsBusy)
+        {
+            return;
+        }
+
+        _closing = true;
+        GetTree().Paused = false;
+        GameFlow.SkipPrologue();
+    }
+
     private void BackToMenu()
     {
         if (_closing || SceneFader.Instance.IsBusy)
@@ -324,7 +351,7 @@ public partial class PauseCard : Control
         }
 
         _closing = true;
-        // The run is abandoned: a case still being written is stopped, and an unfinished one is not kept.
+        // The run is abandoned, and nothing of it is kept.
         CaseGenerationService.Instance.Cancel();
         GetTree().Paused = false;
         SceneFader.Instance.ChangeScene(MenuScene);
