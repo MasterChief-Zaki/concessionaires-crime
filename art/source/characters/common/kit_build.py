@@ -27,7 +27,7 @@ def load_kits(folder=None):
         with open(path, encoding="utf8") as fh:
             exec(compile(fh.read(), path, "exec"), globals())
     load_head_kit(folder)
-    for name in ("kit_hands.py", "kit_anim.py"):
+    for name in ("kit_hands.py", "kit_props.py", "kit_anim.py"):
         path = os.path.join(folder, name)
         with open(path, encoding="utf8") as fh:
             exec(compile(fh.read(), path, "exec"), globals())
