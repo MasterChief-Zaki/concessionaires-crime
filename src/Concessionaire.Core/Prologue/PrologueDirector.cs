@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Concessionaire.Core.Animation;
 using Concessionaire.Core.Seam;
+using Concessionaire.Core.Voice;
 
 namespace Concessionaire.Core.Prologue;
 
@@ -135,6 +136,9 @@ public sealed class PrologueDirector
     /// </summary>
     public double AmbientHeldUntil { get; set; } = double.NegativeInfinity;
 
+    /// <summary>The lines that are heard in a recorded voice: each lasts as long as its clip.</summary>
+    public IVoicedLines? Voices { get; set; }
+
     public PrologueContent Content => _content;
 
     public int GroupCount => _groups.Count;
@@ -243,11 +247,11 @@ public sealed class PrologueDirector
     }
 
     /// <summary>
-    /// How long a line is said and shown: its authored length, else the content's fixed length,
+    /// How long a line is said and shown: its recorded clip's length, else its authored length, else the content's fixed length,
     /// else its spoken length estimated from the text in its locale, never under <see cref="MinLineSeconds"/>.
     /// </summary>
-    private double Seconds(double? seconds, string text, string locale) =>
-        seconds ?? _content.Timing.LineSeconds ?? Math.Max(SpeechTiming.EstimateSeconds(text, locale), MinLineSeconds);
+    private double Seconds(string? lineId, double? seconds, string text, string locale) =>
+        (lineId is null ? null : Voices?.SecondsFor(lineId, locale)) ?? seconds ?? _content.Timing.LineSeconds ?? Math.Max(SpeechTiming.EstimateSeconds(text, locale), MinLineSeconds);
 
     private void Refocus()
     {
@@ -709,14 +713,14 @@ public sealed class PrologueDirector
                 TryCommit(agent, chatter.Text, chatter.CommandId).Message is { } said)
             {
                 var say = (MessagePayload.Say)said.Command.Payload;
-                Spoke(said, chatter.LineId, null, Director.Seconds(chatter.Seconds, say.Text, say.Locale), at);
+                Spoke(said, chatter.LineId, null, Director.Seconds(chatter.LineId, chatter.Seconds, say.Text, say.Locale), at);
             }
         }
 
         private void Say(LineSpec line, LineSpec? beat, double at)
         {
             var text = Director._text.Resolve(line.LineId, Director.Locale);
-            Spoke(Commit(line.SpeakerId, text), line.LineId, beat, Director.Seconds(line.Seconds, text, Director.Locale), at);
+            Spoke(Commit(line.SpeakerId, text), line.LineId, beat, Director.Seconds(line.LineId, line.Seconds, text, Director.Locale), at);
         }
 
         private void Spoke(ConversationMessage message, string? lineId, LineSpec? beat, double seconds, double at)
@@ -785,7 +789,7 @@ public sealed class PrologueDirector
                 _nextStart += Director._content.Timing.AmbientInterval;
                 var say = (MessagePayload.Say)message.Command.Payload;
                 var spoken = new OverheardLine(
-                    null, line.SpeakerId, line.LineId, say.Text, say.Locale, false, at, at + Director.Seconds(line.Seconds, say.Text, say.Locale), message.SequenceNumber);
+                    null, line.SpeakerId, line.LineId, say.Text, say.Locale, false, at, at + Director.Seconds(line.LineId, line.Seconds, say.Text, say.Locale), message.SequenceNumber);
                 if (Director.Focus is null)
                 {
                     Director.Overhear(spoken);
