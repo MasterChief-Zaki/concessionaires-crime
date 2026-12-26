@@ -143,6 +143,7 @@ public sealed class MysteryGenerator(IChatModel model, Random random, TimeProvid
 
             // The papers stand. A faulty hand is asked for once more, alone, and otherwise left out.
             slots = await HandWriter.RepairAsync(_model, slots, template, ideas, faulty, language, _random, ct).ConfigureAwait(false);
+            slots = HandWriter.Limit(slots);
             if (ChecksHands)
             {
                 slots = await new HandChecker(_model).CheckAsync(slots, request.Topic, ct).ConfigureAwait(false);
@@ -226,7 +227,7 @@ public sealed class MysteryGenerator(IChatModel model, Random random, TimeProvid
             var slot = template.Slots[i];
             var idea = ideas[i];
             builder.Append("\nSlot id: ").Append(slot.Id).Append("\nPuzzle type: ").Append(slot.Type).Append('\n')
-                .Append(HandMechanics.ForSlot(slot) is { } mechanic ? $"Hand mechanic: {mechanic.Id}\n" : string.Empty)
+                .Append(HandMechanics.OfferedFor(slot) is { Count: > 0 } offered ? $"Hand mechanic: {string.Join(" or ", offered.Select(m => m.Id))}\n" : string.Empty)
                 .Append("<idea>\nTitle: ").Append(PromptText.Quote(idea.Title))
                 .Append("\nExplanation: ").Append(PromptText.Quote(idea.Explanation))
                 .Append("\nWhat correct understanding looks like: ").Append(PromptText.Quote(idea.Rubric))

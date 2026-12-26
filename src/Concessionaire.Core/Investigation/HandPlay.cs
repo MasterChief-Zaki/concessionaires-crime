@@ -10,7 +10,7 @@ namespace Concessionaire.Core.Investigation;
 /// has shown. The object answers only settled or not settled; a miss lets the pegged card show its clue. It solves
 /// nothing: only the written answer opens the evidence.
 /// </summary>
-public sealed class HandPlay
+public class HandPlay
 {
     /// <summary>Different failed arrangements before the easier hand is offered.</summary>
     public const int FailuresBeforeEasier = 3;
@@ -28,6 +28,18 @@ public sealed class HandPlay
         _hasEasier = hasEasier;
     }
 
+    /// <summary>The play of a hand by its mechanic: cards, or a machine.</summary>
+    public static HandPlay For(PuzzleHand hand, bool hasEasier = false)
+    {
+        ArgumentNullException.ThrowIfNull(hand);
+        return HandMechanics.Find(hand.Mechanic) switch
+        {
+            KnightMechanic => new KnightPlay(hand, hasEasier),
+            MachineMechanic => new MachinePlay(hand, hasEasier),
+            _ => new HandPlay(hand, hasEasier),
+        };
+    }
+
     public PuzzleHand Hand { get; }
 
     public HandMechanic Mechanic { get; }
@@ -38,7 +50,7 @@ public sealed class HandPlay
     public string? Peg { get; private set; }
 
     /// <summary>The object settled. The cards then stay as they lie.</summary>
-    public bool Settled { get; private set; }
+    public bool Settled { get; protected set; }
 
     /// <summary>The card whose clue the last miss turned up.</summary>
     public string? ClueOf { get; private set; }
@@ -46,14 +58,14 @@ public sealed class HandPlay
     /// <summary>How many different arrangements have failed.</summary>
     public int Failures => _failures.Count;
 
-    public HandArrangement Arrangement => HandArrangement.Of(_places.Select(p => (p.Key, p.Value)));
+    public virtual HandArrangement Arrangement => HandArrangement.Of(_places.Select(p => (p.Key, p.Value)));
 
     public bool IsComplete => Mechanic.IsComplete(Hand, Arrangement);
 
     /// <summary>Nothing reacts before every card is placed and one is pegged.</summary>
-    public bool CanWork => !Settled && Peg is not null && IsComplete;
+    public virtual bool CanWork => !Settled && Peg is not null && IsComplete;
 
-    public bool OffersEasier => _hasEasier && !Settled && _clues.Count > 0 && Failures >= FailuresBeforeEasier;
+    public virtual bool OffersEasier => _hasEasier && !Settled && _clues.Count > 0 && Failures >= FailuresBeforeEasier;
 
     /// <summary>The clues read so far.</summary>
     public IReadOnlyList<string> Clues => _clues;
@@ -67,7 +79,7 @@ public sealed class HandPlay
     /// Puts a card into a place, or back on the table when <paramref name="place"/> is null. Where a place holds one
     /// card, the card already there takes the place the new one came from.
     /// </summary>
-    public void Put(string partId, string? place)
+    public virtual void Put(string partId, string? place)
     {
         RequirePart(partId);
         if (place is not null && !Places.Contains(place, StringComparer.Ordinal))
@@ -112,7 +124,7 @@ public sealed class HandPlay
     }
 
     /// <summary>Works the object. Returns whether it settled; false, too, while it cannot be worked.</summary>
-    public bool Work()
+    public virtual bool Work()
     {
         if (!CanWork)
         {
@@ -139,7 +151,7 @@ public sealed class HandPlay
     }
 
     /// <summary>After an accepted answer: the cards lie right and the object settles. A sound arrangement of the player's own stays.</summary>
-    public void ShowRight()
+    public virtual void ShowRight()
     {
         if (!Mechanic.Accepts(Hand, Arrangement))
         {
@@ -154,7 +166,7 @@ public sealed class HandPlay
         ClueOf = null;
     }
 
-    private void RequirePart(string partId)
+    protected virtual void RequirePart(string partId)
     {
         if (Hand.Parts.All(p => p.Id != partId))
         {

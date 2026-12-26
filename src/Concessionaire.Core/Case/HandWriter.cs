@@ -16,6 +16,9 @@ namespace Concessionaire.Core.Case;
 /// </summary>
 internal static class HandWriter
 {
+    /// <summary>The most machines one case may have.</summary>
+    public const int MaxMachines = 2;
+
     private const string RepairTool = "submit_hands";
 
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
@@ -25,7 +28,7 @@ internal static class HandWriter
 
     public static string Schema(IEnumerable<HandMechanic> mechanics) =>
         """{"type":"object","properties":{"mechanic":{"type":"string"},"parts":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"text":{"type":"string"},"clue":{"type":"string"}},"required":["id","text","clue"]}},"turn":{"type":"string"},"turnAnswer":{"type":"string"},"""
-        + string.Join(',', mechanics.Select(m => m.KeySchema)) + """},"required":["mechanic","parts","turn","turnAnswer"]}""";
+        + string.Join(',', mechanics.Select(m => m.KeySchema).Where(s => s.Length > 0)) + """},"required":["mechanic","parts","turn","turnAnswer"]}""";
 
     /// <summary>What the writer is told about hands; empty when no slot asks for one.</summary>
     public static string Rules(IReadOnlyCollection<HandMechanic> mechanics) => mechanics.Count == 0 ? string.Empty :
@@ -38,6 +41,8 @@ internal static class HandWriter
         "Use no dates and no order words such as 'first' or 'then' on the cards, and no words that name the rule behind them. " +
         "No card mentions killing, poison, weapons, wills, inheritance, debt or forged papers. " +
         "If the idea does not fit the mechanic, or cannot be told without those subjects, leave hand out. " +
+        "Where a slot names several mechanics choose at most one, the same for both puzzles, by the idea it is meant for. " +
+        $"Use no mechanic in two slots, and at most {MaxMachines} machines in all. " +
         string.Concat(mechanics.Select(m => m.WriterRule));
 
     /// <summary>
@@ -46,7 +51,7 @@ internal static class HandWriter
     /// </summary>
     public static PuzzleHand? Read(JsonElement? sent, SlotTemplate slot, bool easier, Random random, List<Draft> drafts)
     {
-        if (HandMechanics.ForSlot(slot) is not { } mechanic || sent is not { ValueKind: not (JsonValueKind.Null or JsonValueKind.Undefined) } json)
+        if (HandMechanics.OfferedFor(slot) is not { Count: > 0 } offered || sent is not { ValueKind: not (JsonValueKind.Null or JsonValueKind.Undefined) } json)
         {
             return null;
         }
@@ -61,14 +66,21 @@ internal static class HandWriter
             // Reported below as a hand that could not be read.
         }
 
-        // An empty stray means none.
-        hand = hand is null ? null : hand with { Stray = string.IsNullOrWhiteSpace(hand.Stray) ? null : hand.Stray };
-        IReadOnlyList<string> faults = hand is not null && hand.Mechanic != mechanic.Id
-            ? [$"This slot's mechanic is '{mechanic.Id}', not '{hand.Mechanic}'."]
+        var mechanic = offered.FirstOrDefault(m => m.Id == hand?.Mechanic);
+
+        // An empty stray means none, and only the game says which machine is the easier one.
+        hand = hand is null ? null : hand with
+        {
+            Parts = hand.Parts ?? [],
+            Stray = string.IsNullOrWhiteSpace(hand.Stray) ? null : hand.Stray,
+            Easier = easier && mechanic is MachineMechanic,
+        };
+        IReadOnlyList<string> faults = hand is not null && mechanic is null
+            ? [$"This slot's mechanic is '{string.Join("' or '", offered.Select(m => m.Id))}', not '{hand.Mechanic}'."]
             : HandChecks.Faults(hand, easier);
         if (faults.Count == 0)
         {
-            return Shuffle(hand!, mechanic, random);
+            return Shuffle(hand!, mechanic!, random);
         }
 
         drafts.Add(new Draft(slot.Id, easier, json.GetRawText(), faults));
@@ -134,9 +146,30 @@ internal static class HandWriter
         }).ToList();
     }
 
+    /// <summary>No mechanic twice, one mechanic to a slot, and at most <see cref="MaxMachines"/> machines: what is over stays paper.</summary>
+    public static IReadOnlyList<SlotContent> Limit(IReadOnlyList<SlotContent> slots)
+    {
+        var used = new HashSet<string>(StringComparer.Ordinal);
+        return slots.Select(s =>
+        {
+            if ((s.Original.Hand ?? s.Remedial.Hand)?.Mechanic is not { } id)
+            {
+                return s;
+            }
+
+            var tooMany = HandMechanics.Find(id) is MachineMechanic && used.Count(u => HandMechanics.Find(u) is MachineMechanic) >= MaxMachines;
+            if (tooMany || !used.Add(id))
+            {
+                return s with { Original = s.Original with { Hand = null }, Remedial = s.Remedial with { Hand = null } };
+            }
+
+            return s.Remedial.Hand is { } easier && easier.Mechanic != id ? s with { Remedial = s.Remedial with { Hand = null } } : s;
+        }).ToList();
+    }
+
     /// <summary>The mechanics the template's slots ask for.</summary>
     public static IReadOnlyList<HandMechanic> Asked(CaseTemplate template) =>
-        template.Slots.Select(HandMechanics.ForSlot).OfType<HandMechanic>().Distinct().ToList();
+        template.Slots.SelectMany(HandMechanics.OfferedFor).Distinct().ToList();
 
     /// <summary>Models tend to write the cards in their right order, which must not show in how they are laid out.</summary>
     private static PuzzleHand Shuffle(PuzzleHand hand, HandMechanic mechanic, Random random)

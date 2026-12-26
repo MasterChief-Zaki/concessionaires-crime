@@ -54,6 +54,8 @@ public sealed class HandChecker(IChatModel model)
                 // The writer's own ids could tell the order; the cards go out under letters.
                 user.Append(Letter(card)).Append(": <card>").Append(PromptText.Quote(hands[i].Parts[card].Text)).Append("</card>\n");
             }
+
+            user.Append(HandMechanics.Find(hands[i].Mechanic)!.SolverData(hands[i]));
         }
 
         IReadOnlyList<Solution?> solutions;
@@ -81,10 +83,16 @@ public sealed class HandChecker(IChatModel model)
     private static bool Agrees(PuzzleHand hand, Solution solution)
     {
         var letters = hand.Parts.Select((p, i) => (p.Id, Letter: Letter(i))).ToDictionary(p => p.Letter, p => p.Id, StringComparer.Ordinal);
+        if (letters.Count == 0)
+        {
+            // Without cards the solver answers for the question itself.
+            letters["turn"] = "turn";
+        }
+
         var placed = (solution.Placements ?? [])
             .Where(p => p?.Card is not null && p.Place is not null && letters.ContainsKey(p.Card.Trim()))
             .Select(p => (letters[p!.Card!.Trim()], p.Place!.Trim()));
-        return !solution.Forbidden && HandMechanics.Find(hand.Mechanic)!.Accepts(hand, HandArrangement.Of(placed));
+        return !solution.Forbidden && HandMechanics.Find(hand.Mechanic)!.AgreesWith(hand, HandArrangement.Of(placed));
     }
 
     private sealed record Placement(string? Card, string? Place);

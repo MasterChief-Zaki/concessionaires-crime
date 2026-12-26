@@ -45,6 +45,23 @@ public abstract class HandMechanic
     /// <summary>The task as put to a model that solves the hand without its key.</summary>
     public abstract string SolverRule { get; }
 
+    /// <summary>What else that model needs beside the cards' texts, in lines of its own; none by default.</summary>
+    public virtual string SolverData(PuzzleHand hand) => string.Empty;
+
+    /// <summary>Whether that model's solution agrees with the key.</summary>
+    public virtual bool AgreesWith(PuzzleHand hand, HandArrangement solution) => Accepts(hand, solution);
+
+    /// <summary>Whether a model wrote the key, which may then be wrong; else it is calculated.</summary>
+    public virtual bool KeyIsWritten => true;
+
+    /// <summary>What the judge is told of a hand of this sort.</summary>
+    public virtual string JudgeRule =>
+        "Before answering, the learner could arrange cards by hand; the question is about a new situation those cards never showed. " +
+        "The arrangement alone proves nothing: judge the written answer. A placement stated without a reason is at most 'partial'. " +
+        "An answer that only repeats a text from <shown_to_learner> is at most 'partial'. " +
+        "The key to the cards was written by a model and may be wrong. If the answer gives a sound reason against the key, " +
+        "the verdict is 'correct' and keyWrong is true; in every other case keyWrong is false. Never quote the key in the feedback or hint. ";
+
     /// <summary>The arrangement in words, by the cards' texts, for the judge.</summary>
     public abstract string Describe(PuzzleHand hand, HandArrangement arrangement);
 
@@ -57,7 +74,19 @@ public static class HandMechanics
 {
     public static readonly HandMechanic Run = new RunMechanic();
 
-    public static IReadOnlyList<HandMechanic> All { get; } = [Run];
+    public static readonly RodsMechanic Rods = new();
+
+    public static readonly KnightMechanic Knight = new();
+
+    public static readonly ArmMechanic Arm = new();
+
+    public static IReadOnlyList<HandMechanic> All { get; } =
+    [
+        Run,
+        Rods,
+        Knight,
+        Arm,
+    ];
 
     public static HandMechanic? Find(string? id) => All.FirstOrDefault(m => m.Id == id);
 
@@ -66,6 +95,16 @@ public static class HandMechanics
     {
         ArgumentNullException.ThrowIfNull(slot);
         return slot.Type == PuzzleType.Sequence ? Run : null;
+    }
+
+    /// <summary>
+    /// Everything the case writer may choose from in a slot: its card puzzle, and on a Document slot any machine whose
+    /// idea fits (<see cref="MachineMechanic.Understands"/>).
+    /// </summary>
+    public static IReadOnlyList<HandMechanic> OfferedFor(SlotTemplate slot)
+    {
+        var cards = ForSlot(slot);
+        return [.. All.Where(m => m == cards || (m is MachineMechanic && slot.Type == PuzzleType.Document))];
     }
 }
 

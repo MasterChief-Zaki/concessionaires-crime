@@ -12,6 +12,9 @@ public sealed record HandPart(string Id, string Text, string Clue);
 /// <summary><see cref="Part"/> cannot happen without <see cref="Needs"/>.</summary>
 public sealed record HandNeed(string Part, string Needs);
 
+/// <summary>Which of <see cref="PuzzleHand.Tests"/> a case passes, in their order.</summary>
+public sealed record HandRow(string Part, IReadOnlyList<bool> Passes);
+
 /// <summary>
 /// What the player may work with their hands before answering: cards in the order they are laid out, the key, and
 /// <see cref="Turn"/>, the new situation the written answer is about, with <see cref="TurnAnswer"/> as its reference.
@@ -31,6 +34,18 @@ public sealed record PuzzleHand(string Mechanic, IReadOnlyList<HandPart> Parts, 
     /// <summary><c>run</c>: the card that belongs on no shelf; null on an easier hand.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Stray { get; init; }
+
+    /// <summary><c>rods</c>: the tests of the definition.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Tests { get; init; }
+
+    /// <summary><c>rods</c>: which tests each case passes.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<HandRow>? Grid { get; init; }
+
+    /// <summary>A machine in its easier form. Set by the game, never by the writer.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Easier { get; init; }
 
     public string TextOf(string partId) => Parts.FirstOrDefault(p => p.Id == partId)?.Text ?? partId;
 }
@@ -180,7 +195,7 @@ public static class HandChecks
     }
 
     /// <summary>Whole words only, except in Chinese, which has no spaces between them.</summary>
-    private static bool Holds(string text, string phrase)
+    internal static bool Holds(string text, string phrase)
     {
         var words = PhraseLeakGuard.Normalise(phrase);
         words = words.Any(c => c is >= '\u4e00' and <= '\u9fff') ? words.Trim() : words;

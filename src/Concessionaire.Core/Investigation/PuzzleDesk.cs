@@ -56,7 +56,7 @@ public sealed class PuzzleDesk
         var key = (slotId, _session.Progress(slotId).Version);
         if (!_hands.TryGetValue(key, out var play))
         {
-            _hands[key] = play = new HandPlay(hand, _session.HasEasierHand(slotId));
+            _hands[key] = play = HandPlay.For(hand, _session.HasEasierHand(slotId));
         }
 
         return play;
