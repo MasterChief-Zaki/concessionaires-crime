@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text.Json;
-using Concessionaire.Core.Agents;
 using Concessionaire.Core.Case;
 using Concessionaire.Core.Diagnostics;
 using Concessionaire.Core.Localization;
@@ -36,7 +35,6 @@ public partial class SmokeCheck : Node
 
     private const string MenuKey = "ui.menu.campaign";
     private const string FontRoot = "res://fonts";
-    private const string CaseTemplatePath = "res://content/investigation/case_template.json";
     private const string VoiceManifestPath = "res://audio/voice/manifest.json";
 
     public override async void _Ready()
@@ -226,10 +224,10 @@ public partial class SmokeCheck : Node
 
     private static void CheckCaseTemplate(SmokeReport report)
     {
-        var json = ReadText(CaseTemplatePath);
+        var json = ReadText(CampaignContent.TemplatePath);
         if (json is null)
         {
-            report.Fail("case template", $"could not open {CaseTemplatePath}");
+            report.Fail("case template", $"could not open {CampaignContent.TemplatePath}");
             return;
         }
 
@@ -247,14 +245,8 @@ public partial class SmokeCheck : Node
     /// <summary>The Campaign does not open a case without these.</summary>
     private static void CheckCampaignAgents(SmokeReport report)
     {
-        var setting = AgentSetting.FromJson(ReadText(InvestigationScene.SettingPath) ?? string.Empty);
-        var agents = CaseJson.DeserializeTemplate(ReadText(CaseTemplatePath) ?? string.Empty).Agents;
-        foreach (var id in agents)
-        {
-            AgentProfile.FromJson(ReadText($"{InvestigationScene.AgentsFolder}{id}.json") ?? string.Empty);
-        }
-
-        report.Pass("campaign agents", $"{string.Join(", ", agents)} at {setting.LocationName}");
+        var content = InvestigationScene.LoadContent();
+        report.Pass("campaign agents", $"{string.Join(", ", content.Profiles.Keys)} at {content.Setting.LocationName}");
     }
 
     /// <summary>Without these the prologue plays, but its agents only have their written lines.</summary>

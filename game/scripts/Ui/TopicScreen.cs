@@ -3,6 +3,7 @@ using System.Threading;
 using Concessionaire.Core.Localization;
 using Concessionaire.Core.Settings;
 using Concessionaire.Game.Core;
+using Concessionaire.Game.Investigation;
 using Concessionaire.Llm;
 using Godot;
 
@@ -12,7 +13,8 @@ namespace Concessionaire.Game.Ui;
 /// Campaign's first screen, painted on the hall over the scrim like the main menu: a card
 /// asking what the player wants to learn and their investigator's name. Begin checks the
 /// model answers, starts the case generating in the background and goes into the prologue;
-/// if the model cannot be reached the card says why (no key, no credit, a rate limit...) and stays.
+/// if the model cannot be reached the card says why (no key, no credit, a rate limit...) and stays. The game's own
+/// files come first: with one missing or broken the card says so before anything is asked of the model.
 /// On free models with fewer free requests left today than a case needs, the first Begin only
 /// warns and the second goes ahead. Back (or Esc, B, right-click)
 /// returns to the menu. Mirrors for RTL locales.
@@ -137,6 +139,18 @@ public partial class TopicScreen : Control
             return;
         }
 
+        try
+        {
+            // Unread until now, a bad file would only show once the case was written and the prologue played.
+            InvestigationScene.LoadContent();
+        }
+        catch (Exception exception)
+        {
+            GD.PushError($"[cases] the Campaign's files are not usable: {exception.Message}");
+            ShowNotStarted("ui.topic.start_failed");
+            return;
+        }
+
         _card.SetBusy(true);
         _card.ShowStatus("ui.topic.checking", TopicCard.StatusKind.Working);
         var check = _check = new CancellationTokenSource();
@@ -210,8 +224,13 @@ public partial class TopicScreen : Control
             return;
         }
 
+        ShowNotStarted(status);
+    }
+
+    private void ShowNotStarted(string key)
+    {
         _card.SetBusy(false);
-        _card.ShowStatus(status, TopicCard.StatusKind.Error);
+        _card.ShowStatus(key, TopicCard.StatusKind.Error);
         _card.FocusBegin();
     }
 

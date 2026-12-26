@@ -5,12 +5,12 @@ using System.Linq;
 using System.Text;
 using Concessionaire.Core.Agents;
 using Concessionaire.Core.Case;
-using Concessionaire.Core.Dialogue;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Prologue.Session;
 using Concessionaire.Core.Save;
 using Concessionaire.Core.Seam;
+using Concessionaire.Core.Tests.Case;
 using Concessionaire.Core.Tests.Prologue;
 using Concessionaire.Core.Tests.Save;
 using Concessionaire.Core.Tests.Story;
@@ -262,20 +262,11 @@ public sealed class ShippedPromptTests : IDisposable
         return new PrologueSession(content, new ManualClock(), new ShippedStrings(), new PrologueFixtures.Gate(), _model, agents);
     }
 
-    private static AgentSetting Setting() => AgentSetting.FromJson(Read("investigation", "setting.json"));
+    private static AgentSetting Setting() => CampaignContentTests.Shipped.Setting;
 
     private static GeneratedCase Case(string killer) => CaseSamples.ValidCase(SaveSamples.Template) with { KillerId = killer };
 
-    internal static CompiledCase Compile(GeneratedCase c)
-    {
-        var template = SaveSamples.Template;
-        return CaseCompiler.Compile(
-            c,
-            template,
-            template.StaticNpcs.ToDictionary(n => n.NpcId, n => StaticDialogueLoader.Parse(Read("investigation", "npcs", n.NpcId + ".json"))),
-            template.Agents.ToDictionary(a => a, a => AgentProfile.FromJson(Read("investigation", "agents", a + ".json"))),
-            new ShippedStrings());
-    }
+    internal static CompiledCase Compile(GeneratedCase c) => CampaignContentTests.Shipped.Compile(c, new ShippedStrings());
 
     private static string Read(params string[] parts) =>
         File.ReadAllText(Path.Combine([RepoPaths.Root, "game", "content", .. parts]), Encoding.UTF8);
