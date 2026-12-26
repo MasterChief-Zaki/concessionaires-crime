@@ -30,6 +30,9 @@ public static class RoomSounds
     public const string Archive = "archive";
     public const string Games = "games";
 
+    /// <summary>Not a room: the street and the garden.</summary>
+    public const string Outdoors = "outdoors";
+
     /// <summary>The tone of a room that has a steady sound of its own: well under anything heard.</summary>
     private const float NoToneDb = -24f;
 
@@ -39,8 +42,13 @@ public static class RoomSounds
     /// <summary>The hall during the reception: the talk and the oud cover the rain, and the guests take the ring off the marble.</summary>
     public static readonly RoomSound Reception = new(-5f, -4f, -2f, 1f, 0.11f, 0.7f);
 
+    /// <summary>Out in the rain: nothing between it and the ear, and nothing to give a step back but the house's front.</summary>
+    public static readonly RoomSound OutOfDoors = new(0f, 0f, NoToneDb, 1f, 0.02f, 0.3f);
+
     private static readonly Dictionary<string, RoomSound> ById = new(StringComparer.Ordinal)
     {
+        [Outdoors] = OutOfDoors,
+
         // Two storeys of marble under a tall window: the storm is close, and every step comes back.
         [Hall] = new RoomSound(0f, 0f, 0f, 1f, 0.16f, 0.78f),
 

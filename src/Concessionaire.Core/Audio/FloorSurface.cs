@@ -8,6 +8,14 @@ public enum FloorSurface
     Stone,
     Parquet,
     Carpet,
+
+    /// <summary>Paving in the rain: the street, the flags, the porch steps.</summary>
+    WetStone,
+
+    Gravel,
+
+    /// <summary>Lawn and beds, soaked.</summary>
+    WetGrass,
 }
 
 /// <summary>Names the surfaces of the house by its shared materials.</summary>
@@ -30,6 +38,19 @@ public static class FloorSurfaces
             : Names(material, Stones) ? FloorSurface.Stone
             : null;
     }
+
+    /// <summary>
+    /// The surface of a material out in the rain, or null if it is nothing one walks on. The street's paving is painted
+    /// by shaders with no name. The garden's ground is one material: what grows or lies there is
+    /// <see cref="GardenAt"/>'s to say.
+    /// </summary>
+    public static FloorSurface? FromOutdoorMaterial(string? material) =>
+        string.IsNullOrEmpty(material) || Names(material, ["Flags", "Setts", "Stone", "Kerb", "Tile"]) ? FloorSurface.WetStone
+        : Names(material, ["Garden"]) ? FloorSurface.Gravel
+        : null;
+
+    /// <summary>The garden's ground by how much of it is gravel there, 0 to 1, as its mesh is painted.</summary>
+    public static FloorSurface GardenAt(float gravel) => gravel >= 0.5f ? FloorSurface.Gravel : FloorSurface.WetGrass;
 
     private static bool Names(string material, string[] words)
     {
