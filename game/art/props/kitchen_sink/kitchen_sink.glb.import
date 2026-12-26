@@ -1,0 +1,84 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://ck73c2blkv6om"
+path="res://.godot/imported/kitchen_sink.glb-2079e11a7342af0d0dc78ecc2e44bf02.scn"
+
+[deps]
+
+source_file="res://art/props/kitchen_sink/kitchen_sink.glb"
+dest_files=["res://.godot/imported/kitchen_sink.glb-2079e11a7342af0d0dc78ecc2e44bf02.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=2
+meshes/lightmap_texel_size=0.25
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=false
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"M_Brass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Brass.tres",
+"use_external/path": "res://art/rooms/materials/M_Brass.tres"
+},
+"M_Cork": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Cork.tres",
+"use_external/path": "res://art/rooms/materials/M_Cork.tres"
+},
+"M_MarbleSlab": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_MarbleSlab.tres",
+"use_external/path": "res://art/rooms/materials/M_MarbleSlab.tres"
+},
+"M_TileWhite": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_TileWhite.tres",
+"use_external/path": "res://art/rooms/materials/M_TileWhite.tres"
+},
+"M_Water": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Water.tres",
+"use_external/path": "res://art/rooms/materials/M_Water.tres"
+},
+"M_WoodScrubbed": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_WoodScrubbed.tres",
+"use_external/path": "res://art/rooms/materials/M_WoodScrubbed.tres"
+},
+"M_Zinc": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Zinc.tres",
+"use_external/path": "res://art/rooms/materials/M_Zinc.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=0
+gltf/texture_map_mode=0
