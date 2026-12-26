@@ -55,4 +55,37 @@ window-light projector) is drawn by that script.
 | Fabric Leather 02 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/fabric_leather_02 | Leather chairs and desk tops |
 | Dark Wood (as above) | Dimitrios Savva, Dario Barresi, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/dark_wood | Room joinery, warm walnut and mashrabiya finishes |
 
+## Villa exterior, the house (`game/art/exterior/villa_house.glb`, `art/source/exterior/`)
+
+Modelled by `art/source/exterior/build_villa_house.py`, with no third-party models. Its plaster, stone,
+marble, timber, metal and grime maps are the villa rooms' own (`game/art/rooms/textures/`, credited
+above), tinted and weathered in the exterior shaders. The coloured glass, the carved stucco and the
+window-light projector are drawn by `art/source/exterior/make_exterior_textures.py`.
+
+## Villa exterior, the grounds (`game/art/exterior/villa_grounds.glb`, `art/source/exterior/`)
+
+Modelled and planted by `art/source/exterior/build_villa_grounds.py`, with no third-party models. The
+`grounds_*` textures are built by `make_grounds_textures.py` and `render_grounds_leaves.py` in the same
+folder from the sources below. Iron, timber and masonry reuse the villa rooms' maps, credited above. The
+picture in the basin (`grounds_basin_mirror.jpg`) is a view of the scene itself, by `make_basin_mirror.py`.
+
+| Asset | Author | Licence | Source | Used in |
+| --- | --- | --- | --- | --- |
+| Brown Mud Leaves 01 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/brown_mud_leaves_01 | Garden earth |
+| Leafy Grass | Charlotte Baglioni | CC0 1.0 | https://polyhaven.com/a/leafy_grass | Lawn |
+| Stadium Limestone Gravel Floor | Dimitrios Savva | CC0 1.0 | https://polyhaven.com/a/stadium_limestone_gravel_floor | Gravel walks |
+| Cobblestone Square | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/cobblestone_square | Setts of the service yard |
+| Sandstone Cracks | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/sandstone_cracks | Flags, kerbs and stepping stones |
+| Palm Tree Bark | Dimitrios Savva (photography), Rico Cilliers (processing) | CC0 1.0 | https://polyhaven.com/a/palm_tree_bark | Royal palm trunks |
+| Chinese Hackberry Bark | Charlotte Baglioni | CC0 1.0 | https://polyhaven.com/a/chinese_hackberry_bark | Ficus and other broadleaf trunks and stems |
+| Bark Willow 02 | Charlotte Baglioni | CC0 1.0 | https://polyhaven.com/a/bark_willow_02 | Date palm trunks |
+| Leaf Set 008 | ambientCG | CC0 1.0 | https://ambientcg.com/a/LeafSet008 | Leaves and twigs of the hedges, trees, creepers, borders and litter |
+| Leaf Set 011 | ambientCG | CC0 1.0 | https://ambientcg.com/a/LeafSet011 | Leaves and twigs of the hedges, trees, creepers, borders and litter |
+| Leaf Set 017 | ambientCG | CC0 1.0 | https://ambientcg.com/a/LeafSet017 | Leaves and twigs of the hedges, trees, creepers, borders and litter |
+| Leaf Set 022 | ambientCG | CC0 1.0 | https://ambientcg.com/a/LeafSet022 | Leaves and twigs of the hedges, trees, creepers, borders and litter |
+| Leaf Set 023 | ambientCG | CC0 1.0 | https://ambientcg.com/a/LeafSet023 | Leaves and twigs of the hedges, trees, creepers, borders and litter |
+| Leaf Set 026 | ambientCG | CC0 1.0 | https://ambientcg.com/a/LeafSet026 | Leaves and twigs of the hedges, trees, creepers, borders and litter |
+| Foliage 001 | ambientCG | CC0 1.0 | https://ambientcg.com/a/Foliage001 | Leaves and twigs of the hedges, trees, creepers, borders and litter |
+| Foliage 008 | ambientCG | CC0 1.0 | https://ambientcg.com/a/Foliage008 | Leaves and twigs of the hedges, trees, creepers, borders and litter |
+
 Fonts are credited in their own folders under `game/fonts/` (SIL Open Font License).

@@ -8,7 +8,7 @@
 <pattern id="void" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#c9b993" stroke-width="1.2"/></pattern>
 </defs>
 <rect width="1500" height="1960" fill="#efe6d2"/>
-<text x="40" y="46" font-size="28" font-weight="bold" fill="#2a211a">The Sabri villa, Zamalek</text>
+<text x="40" y="46" font-size="28" font-weight="bold" fill="#2a211a">Metwally's villa, Zamalek</text>
 <text x="40" y="74" font-size="14" fill="#5a4d3e" font-style="italic">Ground floor (+0.00). Built now: grand hall with its service lobby and library; upstairs the landing, corridor and office.</text>
 <text x="40" y="1128" font-size="16" font-weight="bold" fill="#2a211a">Upper floor (+5.40): galleries, west landing, bedroom corridor and office built; the rest planned</text>
 <rect x="40.0" y="96.0" width="1410.0" height="60.0" fill="#bccbd0" stroke="none" stroke-width="0.0" />

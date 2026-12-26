@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/exterior/shaders/grounds_flags.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/exterior/textures/grounds_stone_diff.jpg" id="2_stone_tex"]
+[ext_resource type="Texture2D" path="res://art/exterior/textures/grounds_stone_nh.jpg" id="3_stone_nh"]
+
+[resource]
+resource_name = "XG_Kerb"
+shader = ExtResource("1_shader")
+shader_parameter/stone_tex = ExtResource("2_stone_tex")
+shader_parameter/stone_nh = ExtResource("3_stone_nh")
+shader_parameter/puddles = 0
+shader_parameter/moss = 0.6
+shader_parameter/relief = 0.9
+shader_parameter/scale = 0.7
+shader_parameter/pale = Color(0.7216, 0.6627, 0.5569, 1)

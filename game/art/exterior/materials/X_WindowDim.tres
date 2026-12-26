@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/exterior/shaders/exterior_window.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "X_WindowDim"
+shader = ExtResource("1_shader")
+shader_parameter/glow = 0.95
+shader_parameter/lamp = Color(1.0000, 0.7098, 0.4510, 1)
+shader_parameter/curtains = 0.94
+shader_parameter/curtain_color = Color(0.8039, 0.6510, 0.4510, 1)
+shader_parameter/sheer = 0.42
+shader_parameter/wall_color = Color(0.6588, 0.4745, 0.2902, 1)

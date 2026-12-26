@@ -5,8 +5,8 @@ render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabl
 
 #include "res://levels/villa/exterior/shaders/exterior_common.gdshaderinc"
 
-const int MAX_LIGHTS = 24;
-const int MAX_BOXES = 6;
+const int MAX_LIGHTS = 40;
+const int MAX_BOXES = 12;
 
 uniform vec4 lights[MAX_LIGHTS];
 uniform vec4 light_colors[MAX_LIGHTS];
