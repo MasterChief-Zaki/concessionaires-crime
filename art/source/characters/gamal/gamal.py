@@ -13,12 +13,13 @@ NAME = "Gamal"
 HEIGHT = 1.763  # as tall as ever: on the soles of his shoes this head puts his eyes where they were
 SEX = "male"
 AGE = 41
+MAPS = "k"  # the guests still wear the skin and hair maps of the old model: these must not take their names
 
 # Bony hands of a man who forgets to eat.
 HANDS = dict(tendons=1.35, veins=1.15, knuckles=1.25, pads=0.7, slim=0.0004, wrinkles=1.15, blue=0.7, flush=0.45, spots=0.0,
              hairs=260, hair_col="1D1916", nail=dict(length=0.0007, rough=0.45), stain=("Right", "8A5A24", 0.62))
 
-FLANNEL, SHIRT, WINE = "404044", "DAD5C8", "3A1518"
+FLANNEL, SHIRT, WINE = "38383B", "DAD5C8", "3A1518"
 NECK_SEEN = 0.32  # metres under his eyes: down into the open collar
 
 # The cigarette lies between two nearly straight fingers; the thumbs rest beside the others.

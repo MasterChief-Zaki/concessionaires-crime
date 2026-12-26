@@ -2,14 +2,14 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://byxmw6jjumuih"
+uid="uid://bh5xsaov3l808"
 path.bptc="res://.godot/imported/gamal_gamal_hands_diff.jpg-3f4f0e0664706e11a95c63933cd11e6e.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "486987953d4851af72b82ff93820032a"
+"md5": "5232b6e8a361176b3f38c9f411c6d763"
 }
 
 [deps]

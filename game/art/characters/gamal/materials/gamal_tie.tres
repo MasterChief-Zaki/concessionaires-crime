@@ -1,7 +1,7 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://art/characters/gamal/gamal_gamal_tie_alb.jpg" id="1_albedo"]
-[ext_resource type="Texture2D" path="res://art/characters/gamal/gamal_gamal_tie_nor.jpg" id="2_normal"]
+[ext_resource type="Texture2D" path="res://art/characters/gamal/gamal_gamal_k_tie_alb.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/gamal/gamal_gamal_k_tie_nor.jpg" id="2_normal"]
 
 [resource]
 resource_name = "Gamal_Tie"
