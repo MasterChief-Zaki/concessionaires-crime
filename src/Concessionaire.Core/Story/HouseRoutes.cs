@@ -64,9 +64,12 @@ public static class HouseRoutes
     /// <param name="from">Where it starts.</param>
     /// <param name="to">Where it ends.</param>
     /// <param name="grandStair">False for a guest: the grand stair is roped off, with a footman at its foot.</param>
-    public static TimeSpan Walk(Place from, Place to, bool grandStair = true)
+    public static TimeSpan Walk(Place from, Place to, bool grandStair = true) =>
+        Quickest(from, to, Ways.Where(w => grandStair || w.By != Stair.Grand).ToList())!.Value;
+
+    /// <summary>The quickest unhurried walk between two places by the ways in <paramref name="open"/>, or null if they do not lead there.</summary>
+    internal static TimeSpan? Quickest(Place from, Place to, IReadOnlyCollection<Way> open)
     {
-        var open = Ways.Where(w => grandStair || w.By != Stair.Grand).ToList();
         var reached = new Dictionary<Place, int> { [from] = 0 };
         for (var step = 0; step < open.Count; step++)
         {
@@ -77,7 +80,7 @@ public static class HouseRoutes
             }
         }
 
-        return TimeSpan.FromSeconds(reached[to]);
+        return reached.TryGetValue(to, out var walk) ? TimeSpan.FromSeconds(walk) : null;
 
         void Reach(Place near, Place far, int seconds)
         {

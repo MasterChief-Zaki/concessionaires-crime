@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -252,6 +253,39 @@ public sealed class NightTimetableTests
         Assert.Contains(watched.Contradictions(), c => c.Kind == ContradictionKind.NoTimeToPoison);
         Assert.Contains(tooSoonBack.Contradictions(), c => c.Kind == ContradictionKind.NoTimeToPoison);
         Assert.Empty(Night().Contradictions());
+    }
+
+    [Theory]
+    [InlineData(Place.ServantsStair, "22:40", "23:00", 0)]
+    [InlineData(Place.Landing, "22:40", "23:00", 0)]
+    [InlineData(Place.Landing, "22:30", "23:10", 0)]
+    // The rope already keeps a guest off the grand stair, so a watch on it alone changes nothing; nor does half a watch.
+    [InlineData(Place.Hall, "22:40", "23:00", 20)]
+    [InlineData(Place.ServantsStair, "22:40", "22:50", 20)]
+    public void Someone_watched_for_all_the_time_cannot_have_gone_up(Place where, string from, string to, int minutesAlone)
+    {
+        var night = Night(new Sighting(Person.Housekeeper, where, TimeOnly.Parse(from, CultureInfo.InvariantCulture), TimeOnly.Parse(to, CultureInfo.InvariantCulture))
+        {
+            DidNotPass = [Person.Samir],
+        });
+
+        Assert.Equal(TimeSpan.FromMinutes(minutesAlone), Alone(Person.Samir));
+        Assert.Equal(TimeSpan.FromMinutes(20), Alone(Person.Gamal));
+
+        TimeSpan Alone(Person who) => night.LongestTimeAlone(who, Place.Office, NightTimetable.GlassesSetOut, NightTimetable.IceCameUp);
+    }
+
+    [Fact]
+    public void A_watched_stair_sends_him_round_by_the_other()
+    {
+        Sighting[] seen = [new(Person.Gamal, Place.Hall, new(22, 40)), new(Person.Gamal, Place.Hall, new(22, 50))];
+        var open = Night(seen);
+        var watched = Night([.. seen, new Sighting(Person.Footman, Place.Hall, new(22, 40), new(23, 0)) { DidNotPass = [Person.Gamal] }]);
+
+        Assert.Equal(TimeSpan.FromMinutes(9), Alone(open));
+        Assert.Equal(TimeSpan.FromMinutes(10) - TimeSpan.FromSeconds(2 * 80), Alone(watched));
+
+        static TimeSpan Alone(NightTimetable night) => night.LongestTimeAlone(Person.Gamal, Place.Office, new(22, 40), new(22, 50));
     }
 
     [Fact]

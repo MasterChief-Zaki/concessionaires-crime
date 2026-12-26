@@ -57,6 +57,12 @@ public sealed record Sighting(Person Who, Place Where, TimeOnly From, TimeOnly T
     /// <summary>Whom this person is said to have been with, or to have seen there.</summary>
     public IReadOnlyList<Person> With { get; init; } = [];
 
+    /// <summary>
+    /// Who is told not to have gone in or up past this person in all that time: by the stair they stood at, or from the
+    /// landing into the office.
+    /// </summary>
+    public IReadOnlyList<Person> DidNotPass { get; init; } = [];
+
     /// <summary>Where the shipped text says so.</summary>
     public IReadOnlyList<StoryWords> Told { get; init; } = [];
 
