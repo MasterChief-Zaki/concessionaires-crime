@@ -7,7 +7,7 @@ Writes into game/art/rooms/textures/ together with an .import file per texture
 (VRAM compressed, mipmaps, normal maps flagged). Hero surfaces are 2K, the rest 1K or less.
 Procedural art is original. The lettering on the maps, the day-book and the safe is period French
 and Arabic, the same in every language (STORY-DRAFT C1 to C5), set with textkit. The CC0 sources (Poly Haven and ambientCG) live in
-art/source/rooms/textures/ (fetched by --fetch) and art/source/textures/ (the menu hall's dark wood).
+art/source/rooms/textures/ (fetched by --fetch, with Natural Earth's public-domain land outlines for the globe) and art/source/textures/ (the menu hall's dark wood).
 """
 
 from __future__ import annotations
@@ -1275,10 +1275,538 @@ def grime_noise() -> None:
     save(np.dstack([blot, mid, runs]), "grime_noise.png")
 
 
+# ---------------------------------------------------------------- the two-floor library
+MADDER = np.array([0.47, 0.105, 0.075])
+TEAL = np.array([0.07, 0.205, 0.215])
+CREAM = np.array([0.79, 0.70, 0.52])
+OCHRE = np.array([0.66, 0.43, 0.16])
+INK = np.array([0.075, 0.05, 0.045])
+
+
+def _fold(x: np.ndarray, y: np.ndarray, n: int, turn: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
+    """Folds the plane into one of n equal wedges, its middle along +x."""
+    a, r, seg = np.arctan2(y, x) + turn, np.hypot(x, y), 2 * math.pi / n
+    a = (a + seg / 2) % seg - seg / 2
+    return r * np.cos(a), r * np.sin(a)
+
+
+def _kite(x: np.ndarray, y: np.ndarray, at: float, half_l: float, half_w: float) -> np.ndarray:
+    """Signed distance, near enough, to a lozenge lying along x at x = at."""
+    return (np.abs(x - at) / half_l + np.abs(y) / half_w - 1.0) * min(half_l, half_w)
+
+
+def _almond(x: np.ndarray, y: np.ndarray, cx: float, cy: float, ang: float, length: float, width: float) -> np.ndarray:
+    """Signed distance, near enough, to a pointed leaf from (cx, cy) along ang."""
+    dx, dy = x - cx, y - cy
+    u = (dx * math.cos(ang) + dy * math.sin(ang)) / length
+    v = (-dx * math.sin(ang) + dy * math.cos(ang))
+    return np.where((u > 0) & (u < 1), np.abs(v) - width * np.clip(np.sin(math.pi * np.clip(u, 0, 1)), 0, 1) ** 0.8, 1.0)
+
+
+class _Applique:
+    """Pieces of cloth laid one on another: colour, and a height that gives each piece its edge."""
+
+    def __init__(self, ground: np.ndarray, shape: tuple[int, int], px: float) -> None:
+        self.col = np.broadcast_to(ground, (*shape, 3)).astype(np.float32).copy()
+        self.hgt = np.zeros(shape, np.float32)
+        self.px = px  # metres per pixel
+
+    def lay(self, d: np.ndarray, c: np.ndarray, line: float = 0.0035, lift: float = 1.0) -> None:
+        m = smooth(self.px * 0.8, -self.px * 0.8, d)
+        edge = smooth(line, line * 0.25, np.abs(d)) if line > 0 else np.zeros_like(d)
+        self.col = self.col * (1 - m[..., None]) + c * m[..., None]
+        self.col *= 1 - 0.55 * edge[..., None]
+        self.hgt += lift * smooth(self.px, -self.px * 3.5, d)
+
+
+def _medallion(a: _Applique, x: np.ndarray, y: np.ndarray, r: float) -> None:
+    rr = np.hypot(x, y)
+    ang = np.arctan2(y, x)
+    a.lay(rr - r * (0.95 + 0.05 * np.abs(np.cos(8 * ang))), CREAM)
+    a.lay(rr - r * (0.90 + 0.05 * np.abs(np.cos(8 * ang))), TEAL)
+    fx, fy = _fold(x, y, 16)
+    a.lay(_kite(fx, fy, r * 0.70, r * 0.155, r * 0.085), CREAM)
+    a.lay(_kite(fx, fy, r * 0.70, r * 0.085, r * 0.045), MADDER, line=0.002)
+    gx, gy = _fold(x, y, 16, math.pi / 16)
+    a.lay(np.hypot(gx - r * 0.80, gy) - r * 0.032, OCHRE, line=0.002)
+    a.lay(star8(x, y, r * 0.40), OCHRE)
+    a.lay(star8(x, y, r * 0.355), MADDER)
+    c, s = math.cos(math.pi / 8), math.sin(math.pi / 8)
+    a.lay(star8(x * c + y * s, -x * s + y * c, r * 0.225), CREAM)
+    a.lay(star8(x * c + y * s, -x * s + y * c, r * 0.18), TEAL, line=0.002)
+    a.lay(rr - r * 0.085, OCHRE, line=0.002)
+
+
+def khayamiya() -> None:
+    """The library's hanging, 1.8 x 4.35 m: Cairo tentmakers' applique, pattern only. Three star
+    medallions on madder, a climbing stem either side, an arcaded border; faded towards the west
+    windows (the picture's right), creased and a little stained."""
+    w, h, mw, mh = 1024, 2048, 1.8, 4.35
+    u, v = grid(w, h)
+    x, y = (u - 0.5) * mw, (v - 0.5) * mh
+    a = _Applique(MADDER, (h, w), mw / w)
+    edge = np.minimum(mw / 2 - np.abs(x), mh / 2 - np.abs(y))
+    # The field: a stem climbs each side, with leaves turned out and in, and a bud at every bend.
+    fx = np.abs(x)
+    stem = np.abs(fx - (0.475 + 0.055 * np.sin(y * 2 * math.pi / 0.58))) - 0.0075
+    a.lay(np.where(edge > 0.25, stem, 1.0), CREAM, line=0.002, lift=0.6)
+    k = -7
+    while k <= 7:
+        cy = k * 0.29
+        side = 1 if k % 2 == 0 else -1
+        cx = 0.475 + 0.055 * math.sin(cy * 2 * math.pi / 0.58)
+        for ang, c in ((side * 0.9, TEAL), (math.pi - side * 0.9, OCHRE)):
+            leaf = _almond(fx, y, cx, cy, ang, 0.155, 0.032)
+            a.lay(np.where(edge > 0.225, leaf, 1.0), c, line=0.002)
+        k += 1
+    for cy in (-1.27, 0.0, 1.27):
+        _medallion(a, x, y - cy, 0.56)
+    for cy in (-0.635, 0.635):  # a small star between the medallions
+        a.lay(star8(x, y - cy, 0.105), CREAM)
+        a.lay(star8(x, y - cy, 0.078), TEAL, line=0.002)
+        a.lay(np.hypot(x, y - cy) - 0.028, OCHRE, line=0.002)
+    # The border: hem, two guard stripes and an arcade of trefoils on blue-green.
+    a.lay(edge - 0.215, CREAM)
+    a.lay(edge - 0.195, OCHRE, line=0.002)
+    a.lay(edge - 0.180, TEAL)
+    upright = (mw / 2 - np.abs(x)) < (mh / 2 - np.abs(y))
+    along = np.where(upright, y, x)
+    pitch = np.where(upright, mh / 27.0, mw / 11.0)
+    b = ((along / pitch) % 1.0 - 0.5) * pitch
+    q = edge - 0.045
+    for dx, dy, r in ((0.0, 0.078, 0.026), (0.030, 0.045, 0.024), (-0.030, 0.045, 0.024)):
+        a.lay(np.hypot(b - dx, q - dy) - r, CREAM, line=0.0018, lift=0.5)
+    a.lay(np.maximum(np.abs(b) - 0.013, np.abs(q - 0.022) - 0.026), CREAM, line=0.0018, lift=0.4)
+    a.lay(np.hypot(b, q - 0.050) - 0.014, MADDER, line=0.0015, lift=0.4)
+    a.lay(edge - 0.032, OCHRE, line=0.002)
+    a.lay(edge - 0.016, INK * 1.6, line=0.0)
+    # Cotton weave, the sun's fading, old folds and damp.
+    weave = load(os.path.join(MENU_TEX, "rough_linen_diff_1k.jpg"), (w, w)).mean(axis=2)
+    weave = np.tile(weave / weave.mean(), (2, 1))
+    col = a.col * (0.72 + 0.28 * weave)[..., None]
+    sun = (0.18 + 0.82 * smooth(0.35, 1.0, u)) * (0.75 + 0.5 * fbm(w, h, 611, 4))
+    grey = col.mean(axis=2, keepdims=True)
+    col = col * (1 - 0.32 * sun[..., None]) + (grey * 0.55 + np.array([0.40, 0.33, 0.23]) * 0.6) * 0.32 * sun[..., None]
+    for f in (0.25, 0.5, 0.75):  # it lay folded in a chest for years
+        col *= (1 - 0.14 * np.exp(-((v - f) * mh / 0.012) ** 2))[..., None]
+    damp = smooth(0.60, 0.80, fbm(w, h, 612, 4)) * smooth(0.55, 1.0, v)
+    col *= (1 - 0.30 * damp)[..., None]
+    save(col, "khayamiya_diff.jpg")
+    small = Image.fromarray(np.uint8(np.clip(a.hgt / 6.0, 0, 1) * 255)).resize((512, 1024), Image.LANCZOS)
+    puckers = value_noise(512, 1024, 96, 613) * 0.10 + value_noise(512, 1024, 256, 614) * 0.06
+    save(normal_from_height(np.asarray(small, np.float32) / 255.0 + puckers, 4.0), "khayamiya_nor.jpg", normal=True)
+
+
+def ablaq() -> None:
+    """Courses of red and cream stone, 0.21 m high, as Cairo builds them: 1.68 x 0.84 m, tileable.
+    The red is washed on and has worn off the arrises."""
+    w, h, mw, course = 2048, 1024, 1.68, 0.21
+    u, v = grid(w, h)
+    x, y = u * mw, v * 4 * course
+    rng = np.random.default_rng(77)
+    stone = load(ph("painted_plaster_wall", "diff"), 2048).mean(axis=2)[:h]
+    stone = stone / stone.mean()
+    row = np.floor(y / course).astype(int) % 4
+    fy = np.minimum(y % course, course - y % course)
+    col = np.zeros((h, w, 3), np.float32)
+    joint = np.full((h, w), 9.0, np.float32)
+    red, pale = np.array([0.43, 0.15, 0.095]), np.array([0.71, 0.61, 0.44])
+    for r in range(4):
+        cuts = np.sort((np.array([0.0, 0.42, 0.84, 1.26]) + 0.21 * (r % 2) + rng.uniform(-0.05, 0.05, 4)) % mw)
+        for i, c0 in enumerate(cuts):
+            c1 = cuts[(i + 1) % 4] + (mw if i == 3 else 0.0)
+            xx = np.where(x < c0, x + mw, x)
+            m = (row == r) & (xx >= c0) & (xx < c1)
+            tone = (red if r % 2 == 0 else pale) * rng.uniform(0.86, 1.12) + rng.uniform(-0.015, 0.015, 3)
+            col[m] = tone
+            joint[m] = np.minimum(xx - c0, c1 - xx)[m]
+    d = np.minimum(fy, joint)
+    rough = fbm(w, h, 78, 6)
+    worn = smooth(0.020, 0.002, d + (rough - 0.5) * 0.022)
+    is_red = (row % 2 == 0)[..., None]
+    col = np.where(is_red, col * (1 - worn[..., None] * 0.55) + pale * 0.8 * worn[..., None] * 0.55, col)
+    col *= (0.70 + 0.30 * stone + 0.35 * (rough - 0.5))[..., None]
+    gap = smooth(0.0035, 0.0015, d + (value_noise(w, h, 256, 79) - 0.5) * 0.002)
+    col = col * (1 - gap[..., None]) + np.array([0.30, 0.25, 0.19]) * gap[..., None]
+    save(col, "ablaq_diff.jpg")
+    hgt = smooth(0.0, 0.008, d) * 0.6 + rough * 0.35 + stone * 0.12
+    small = Image.fromarray(np.uint8(np.clip(hgt / 1.2, 0, 1) * 255)).resize((1024, 512), Image.LANCZOS)
+    save(normal_from_height(np.asarray(small, np.float32) / 255.0, 5.0), "ablaq_nor.jpg", normal=True)
+
+
+def lattice_open() -> None:
+    """Wide turned-wood lattice for the library's railings, about three quarters open: slim beaded
+    spindles both ways, a ball at each crossing and a small one midway. One repeat is 4 x 4 cells."""
+    n, cells = 1024, 4
+    u, v = grid(n, n)
+    cu, cv = (u * cells) % 1.0 - 0.5, (v * cells) % 1.0 - 0.5
+    hgt = np.full((n, n), -1.0, np.float32)
+    for a, b in ((cu, cv), (cv, cu)):
+        t = np.abs(a)  # 0 at the ball, 0.5 midway to the next
+        rad = 0.056 + 0.030 * np.exp(-((t - 0.5) / 0.045) ** 2) + 0.022 * np.exp(-((t - 0.36) / 0.022) ** 2) \
+            + 0.022 * np.exp(-((t - 0.21) / 0.022) ** 2)
+        hgt = np.maximum(hgt, rad ** 2 - b ** 2)
+    hgt = np.maximum(hgt, 0.135 ** 2 - cu ** 2 - cv ** 2)
+    alpha = np.clip(0.5 + hgt * n / cells / 0.35, 0.0, 1.0)
+    prof = np.sqrt(np.clip(hgt, 0, None)) / 0.135
+    wood = load(os.path.join(MENU_TEX, "dark_wood_diff_2k.jpg"), n)
+    wood = np.clip(wood * (np.array([0.34, 0.185, 0.095]) / wood.reshape(-1, 3).mean(axis=0)), 0, 1)
+    col = wood * (0.42 + 0.62 * prof[..., None])
+    save(np.dstack([col, alpha]), "lattice_open_diff.png")
+    small = np.asarray(Image.fromarray(np.uint8(np.clip(prof, 0, 1) * 255)).resize((512, 512), Image.LANCZOS), np.float32)
+    save(normal_from_height(small / 255.0, 9.0), "lattice_open_nor.png", normal=True)
+    print("lattice open", round(float((hgt <= 0).mean()), 3))
+
+
+def _painted_wood(col: np.ndarray, ground: np.ndarray, seed: int, loss: float) -> np.ndarray:
+    """Distemper on timber, darkened by smoke and flaked along the grain down to the ground."""
+    h, w = ground.shape[:2]
+    lum = ground.mean(axis=2)
+    lum = lum / lum.mean()
+    flake = smooth(loss, loss + 0.10, fbm(w, h, seed, 6) + (lum - 1.0) * 0.25)[..., None]
+    paint = col * (0.78 + 0.22 * lum)[..., None] * (0.74 + 0.40 * fbm(w, h, seed + 9, 4))[..., None]
+    return ground * flake + paint * (1 - flake)
+
+
+def painted_band() -> None:
+    """The running band painted under the library's ceiling, on its beams and on the gallery's
+    front: 1.2 x 0.3 m, tileable along its length. Stars and long cartouches with split leaves."""
+    w, h, mw, mh = 1536, 384, 1.2, 0.3
+    u, v = grid(w, h)
+    x, y = u * mw, (v - 0.5) * mh
+    a = _Applique(np.array([0.10, 0.052, 0.035]), (h, w), mw / w)
+    edge = mh / 2 - np.abs(y)
+    bx = (x + 0.3) % 0.6 - 0.3  # stars at 0, 0.6
+    cx = x % 0.6 - 0.3  # cartouches between them
+    cart = np.maximum(np.abs(y) - 0.078, (np.abs(cx) + np.abs(y) * 0.8) - 0.185)
+    a.lay(cart, OCHRE, line=0.002)
+    a.lay(cart + 0.008, TEAL * 0.95, line=0.0)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            a.lay(_almond(cx * sx, y * sy, 0.022, 0.010, 0.33, 0.115, 0.017), CREAM * 0.9, line=0.0012)
+        a.lay(_almond(cx * sx, np.abs(y), 0.058, 0.0, 0.0, 0.085, 0.010), OCHRE, line=0.0012)
+    a.lay(star8(cx, y, 0.019), MADDER * 1.1, line=0.0012)
+    a.lay(star8(bx, y, 0.076), OCHRE, line=0.002)
+    a.lay(star8(bx, y, 0.068), MADDER, line=0.0)
+    c, s = math.cos(math.pi / 8), math.sin(math.pi / 8)
+    a.lay(star8(bx * c + y * s, -bx * s + y * c, 0.040), CREAM * 0.9, line=0.0012)
+    a.lay(star8(bx * c + y * s, -bx * s + y * c, 0.031), TEAL, line=0.0)
+    a.lay(np.hypot(bx, y) - 0.012, OCHRE, line=0.0)
+    beads = np.hypot((x % 0.03) - 0.015, edge - 0.026) - 0.0085
+    a.lay(beads, CREAM * 0.85, line=0.0)
+    a.lay(np.abs(edge - 0.042) - 0.0028, OCHRE, line=0.0)
+    a.lay(np.abs(edge - 0.010) - 0.0028, OCHRE, line=0.0)
+    wood = load(os.path.join(MENU_TEX, "dark_wood_diff_2k.jpg"), (w, h)) * 0.55
+    save(_painted_wood(a.col, wood, 640, 0.60), "painted_band_diff.jpg")
+
+
+def ceiling_star() -> None:
+    """The painted star in the middle of the library's ceiling: a 4.2 m square, of which the room
+    shows an eight-pointed star. Rings of lozenges and stars about a sixteen-petalled heart."""
+    n, m = 2048, 4.2
+    u, v = grid(n, n)
+    x, y = (u - 0.5) * m, (v - 0.5) * m
+    a = _Applique(TEAL * 0.8, (n, n), m / n)
+    r = np.hypot(x, y)
+    a.lay(star8(x, y, 1.44), MADDER * 0.92, line=0.006)
+    for rad, wide, c in ((1.40, 0.018, OCHRE), (1.33, 0.010, CREAM)):
+        a.lay(np.abs(star8(x, y, rad)) - wide, c, line=0.0)
+    fx, fy = _fold(x, y, 8)
+    gx, gy = _fold(x, y, 8, math.pi / 8)
+    a.lay(star8(gx - 1.52, gy, 0.10), CREAM, line=0.004)  # in the points
+    a.lay(star8(gx - 1.52, gy, 0.075), TEAL, line=0.0)
+    for sy in (-1, 1):
+        a.lay(_almond(gx, gy * sy, 1.38, 0.02, 2.2, 0.26, 0.045), OCHRE, line=0.003)
+    a.lay(star8(fx - 1.12, fy, 0.135), OCHRE, line=0.004)
+    a.lay(star8(fx - 1.12, fy, 0.110), TEAL, line=0.0)
+    a.lay(star8(fx - 1.12, fy, 0.050), CREAM, line=0.0)
+    a.lay(np.abs(r - 0.92) - 0.014, OCHRE, line=0.0)
+    a.lay(r - 0.90, TEAL, line=0.004)
+    px, py = _fold(x, y, 16)
+    a.lay(_kite(px, py, 0.68, 0.20, 0.105), CREAM, line=0.004)
+    a.lay(_kite(px, py, 0.68, 0.145, 0.072), MADDER, line=0.0)
+    a.lay(_kite(px, py, 0.68, 0.055, 0.030), OCHRE, line=0.0)
+    qx, qy = _fold(x, y, 16, math.pi / 16)
+    a.lay(np.hypot(qx - 0.80, qy) - 0.028, OCHRE, line=0.0)
+    a.lay(star8(x, y, 0.375), OCHRE, line=0.005)
+    a.lay(star8(x, y, 0.345), MADDER, line=0.0)
+    c, s = math.cos(math.pi / 8), math.sin(math.pi / 8)
+    a.lay(star8(x * c + y * s, -x * s + y * c, 0.235), CREAM, line=0.004)
+    a.lay(star8(x * c + y * s, -x * s + y * c, 0.205), TEAL, line=0.0)
+    ex, ey = _fold(x, y, 8, math.pi / 8)
+    a.lay(_kite(ex, ey, 0.125, 0.065, 0.028), OCHRE, line=0.0)
+    wood = np.tile(load(os.path.join(MENU_TEX, "dark_wood_diff_2k.jpg"), n // 2) * 0.55, (2, 2, 1))
+    col = _painted_wood(a.col, wood, 655, 0.68)
+    board = np.abs((x / 0.175) % 1.0 - 0.5)  # it is painted across boards
+    col *= (1 - 0.55 * smooth(0.480, 0.496, board))[..., None]
+    save(col, "ceiling_star_diff.jpg")
+
+
+def boards() -> None:
+    """Old floorboards for the library's gallery and stair, from the menu hall's scan, waxed darker."""
+    for kind, name, res in (("diff", "boards_diff.jpg", 1024), ("nor_gl", "boards_nor.jpg", 1024), ("rough", "boards_rough.jpg", 512)):
+        img = load(os.path.join(MENU_TEX, f"old_wooden_floor_02_{kind}_2k.jpg"), res)
+        if kind == "diff":
+            img = np.clip(img * (np.array([0.300, 0.175, 0.095]) / img.reshape(-1, 3).mean(axis=0)), 0, 1)
+        save(img, name, normal=kind == "nor_gl")
+
+
+def map_blank() -> None:
+    """Sheets with no map on them: linen-backed paper with a ruled frame and a bare grid, and
+    tracing cloth with a frame alone (alpha). What they show is for the puzzles to decide."""
+    w, h = 1024, 1024
+    u, v = grid(w, h)
+    edge = np.minimum(np.minimum(u, 1 - u), np.minimum(v, 1 - v))
+    paper = paper_ground(w, h, 701, (0.76, 0.67, 0.48))
+    rule = smooth(0.0016, 0.0006, np.abs(edge - 0.045)) + smooth(0.0010, 0.0004, np.abs(edge - 0.055))
+    gu, gv = np.abs((u * 8 + 0.5) % 1.0 - 0.5) / 8, np.abs((v * 8 + 0.5) % 1.0 - 0.5) / 8
+    net = smooth(0.0010, 0.0003, np.minimum(gu, gv)) * (edge > 0.055) * 0.35
+    ink = np.clip(rule * 0.75 + net, 0, 1)[..., None]
+    col = paper * (1 - ink) + np.array([0.22, 0.15, 0.10]) * ink
+    for f in (1 / 3, 2 / 3):  # cut and mounted in panels, as wall maps were
+        col *= (1 - 0.30 * np.exp(-((u - f) / 0.0016) ** 2) - 0.10 * np.exp(-((u - f) / 0.010) ** 2))[..., None]
+        col *= (1 - 0.25 * np.exp(-((v - f) / 0.0016) ** 2) - 0.08 * np.exp(-((v - f) / 0.010) ** 2))[..., None]
+    stain = smooth(0.62, 0.70, fbm(w, h, 702, 4)) * 0.16 + smooth(0.10, 0.0, edge) * 0.18
+    save(col * (1 - stain[..., None]), "map_blank_diff.jpg")
+    cloth = np.broadcast_to(np.array([0.60, 0.68, 0.66]), (h, w, 3)) * (0.92 + 0.10 * fbm(w, h, 703, 5))[..., None]
+    lines = np.clip(rule, 0, 1)[..., None]
+    alpha = 0.50 + 0.12 * fbm(w, h, 704, 4) + 0.35 * lines[..., 0] + 0.20 * smooth(0.02, 0.0, edge)
+    save(np.dstack([cloth * (1 - 0.8 * lines), alpha]), "tracing_cloth_diff.png")
+
+
+def overmantel() -> None:
+    """The picture over the library's hearth: a temple's colonnade standing in the flood at sundown, in
+    oils gone brown under old varnish. 1.30 x 1.85 m, made for this room, no real place."""
+    w, h = 1024, 1456
+    hz = int(h * 0.640)  # the water line
+    u, v = grid(w, h)
+    top, mid, low = np.array([0.150, 0.215, 0.245]), np.array([0.560, 0.420, 0.270]), np.array([0.900, 0.610, 0.300])
+    k = np.clip(v * h / hz, 0, 1)[..., None]
+    sky = np.where(k < 0.62, top + (mid - top) * smooth(0.0, 0.62, k), mid + (low - mid) * smooth(0.62, 1.0, k))
+    streak = np.asarray(Image.fromarray(np.uint8(255 * fbm(w, h, 911, 5))).resize((w * 3, h), Image.BICUBIC).crop((w, 0, 2 * w, h)), np.float32) / 255
+    sky = sky + (np.array([0.95, 0.60, 0.36]) - sky) * (smooth(0.50, 0.72, streak) * smooth(0.12, 0.75, k[..., 0]) * 0.50)[..., None]
+    sun = (0.665, 0.565)
+    glow = np.hypot((u - sun[0]) * 0.70, (v - sun[1]) * 1.0)
+    sky = sky + (np.array([1.0, 0.86, 0.56]) - sky) * (0.75 * np.exp(-(glow / 0.12) ** 2))[..., None]
+    img = Image.fromarray(np.uint8(np.clip(sky, 0, 1) * 255))
+    d = ImageDraw.Draw(img)
+    rng = np.random.default_rng(17)
+
+    def tone(*c: float) -> tuple[int, ...]:
+        return tuple(int(255 * min(1.0, max(0.0, x))) for x in c)
+
+    d.ellipse([w * sun[0] - 34, h * sun[1] - 34, w * sun[0] + 34, h * sun[1] + 34], fill=tone(1.0, 0.90, 0.64))
+    hills = [(0, hz)] + [(x, hz - 26 - 22 * math.sin(x / 170) - 12 * math.sin(x / 61 + 1)) for x in range(0, w + 16, 16)] + [(w, hz)]
+    d.polygon(hills, fill=tone(0.50, 0.37, 0.27))
+    def column(x: float, wide: float, head: float, lit: float) -> None:
+        """One column: x its middle, wide its foot, head the top of its capital."""
+        capital = wide * 1.15
+        n = 26
+        for i in range(n):
+            f0, f1 = i / n - 0.5, (i + 1) / n - 0.5
+            side = 0.5 + 0.5 * math.sin(min(1.0, max(-1.0, (f0 + 0.02) * 2.2)) * 1.45)
+            c = [(a + (b - a) * side) * lit for a, b in ((0.235, 0.93), (0.165, 0.66), (0.120, 0.38))]
+            d.polygon([(x + wide * 0.86 * f0, head + capital), (x + wide * 0.86 * f1 + 1, head + capital), (x + wide * f1 + 1, hz + 3), (x + wide * f0, hz + 3)], fill=tone(*c))
+            for j in range(7):  # the opened flower of its capital
+                g0, g1 = j / 7, (j + 1) / 7
+                k0, k1 = 0.86 + 0.66 * (1 - g0) ** 2.2, 0.86 + 0.66 * (1 - g1) ** 2.2
+                shade = 0.82 + 0.18 * ((i * 3) % n) / n
+                d.polygon([(x + wide * k0 * f0, head + capital * g0), (x + wide * k0 * f1 + 1, head + capital * g0), (x + wide * k1 * f1 + 1, head + capital * g1 + 1),
+                           (x + wide * k1 * f0, head + capital * g1 + 1)], fill=tone(*[q * shade for q in c]))
+        for y in (head + capital + 8, head + capital + 20):
+            d.line([(x - wide * 0.44, y), (x + wide * 0.44, y)], fill=tone(0.20, 0.13, 0.09), width=3)
+        for i in range(3):  # bands of worn carving
+            y = head + capital + (hz - head - capital) * (0.24 + 0.25 * i)
+            d.line([(x - wide * 0.47, y), (x + wide * 0.47, y)], fill=tone(0.28, 0.18, 0.11), width=2)
+
+    rows = [(560, 48, 520, 0.92), (470, 62, 450, 0.95), (352, 84, 352, 0.98), (190, 120, 214, 1.0)]
+    for (xa, wa, ha, _), (xb, wb, hb, _) in zip(rows, rows[1:]):  # the beams they carry, seen from below
+        ta, tb = 1.05 * wa, 1.05 * wb
+        d.polygon([(xa + wa * 0.7, ha - 3), (xb, hb - 3), (xb, hb - tb), (xa + wa * 0.7, ha - ta)], fill=tone(0.42, 0.28, 0.17))
+        d.polygon([(xa + wa * 0.7, ha - 3), (xb, hb - 3), (xb, hb - tb * 0.36), (xa + wa * 0.7, ha - ta * 0.36)], fill=tone(0.25, 0.165, 0.11))
+        d.line([(xa + wa * 0.7, ha - ta), (xb, hb - tb)], fill=tone(0.80, 0.55, 0.32), width=4)
+    d.polygon([(190, 211), (0, 118), (0, -20), (190, 85)], fill=tone(0.40, 0.265, 0.165))
+    d.polygon([(190, 211), (0, 118), (0, 66), (190, 168)], fill=tone(0.24, 0.16, 0.105))
+    for r in rows:
+        column(*r)
+    column(26, 176, -10, 0.80)
+    d.polygon([(560, hz + 5), (572, hz - 22), (632, hz - 27), (644, hz + 5)], fill=tone(0.36, 0.24, 0.155))  # a fallen block
+    base = np.asarray(img, np.float32) / 255
+    # The flood gives it all back, broken by ripples and darker towards us.
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    deep = np.clip((yy - hz) / (h - hz), 0, 1)
+    ripple = (value_noise(w, h, 60, 921) - 0.5) * 34 * deep + 9 * deep * np.sin(yy * (0.55 - 0.35 * deep) + 5 * fbm(w, h, 922, 3))
+    src = np.clip(2 * hz - yy * 0.94 - hz * 0.06 + ripple * 0.7, 0, hz - 1).astype(np.int32)
+    side = np.clip(xx + ripple, 0, w - 1).astype(np.int32)
+    water = base[src, side] * (0.74 - 0.34 * deep)[..., None] + np.array([0.030, 0.050, 0.050])
+    glint = smooth(0.70, 0.90, value_noise(w, h, 150, 923)) * np.exp(-((u - sun[0]) / 0.09) ** 2) * (1 - 0.7 * deep)
+    water = water + (np.array([1.0, 0.80, 0.50]) - water) * (0.6 * glint)[..., None]
+    base = np.where((yy > hz)[..., None], water, base)
+    # Laid on in strokes: long and flat in the sky and the water, upright on the stone.
+    canvas = Image.fromarray(np.uint8(np.clip(base, 0, 1) * 255)).filter(ImageFilter.GaussianBlur(5))
+    pen = ImageDraw.Draw(canvas)
+    plan = np.clip(base, 0, 1)
+    stone = np.zeros((h, w), bool)
+    stone[:hz, :620] = np.abs(plan[:hz, :620] - np.clip(sky, 0, 1)[:hz, :620]).sum(axis=2) > 0.12
+    for count, long, wide in ((9000, 46, 12), (26000, 24, 6), (60000, 11, 3)):
+        px, py = rng.integers(0, w, count), rng.integers(0, h, count)
+        for x, y in zip(px, py):
+            ang = (math.pi / 2 if stone[y, x] else 0.0) + rng.normal(0, 0.22)
+            c = plan[y, x] * (1 + rng.normal(0, 0.055)) + rng.normal(0, 0.010, 3)
+            dx, dy = math.cos(ang) * long / 2, math.sin(ang) * long / 2
+            if stone[y, x]:
+                dx, dy = dx * 0.6, dy * 0.6
+            pen.line([(x - dx, y - dy), (x + dx, y + dy)], fill=tone(*c), width=wide)
+    for x, s in ((900, 1.0), (956, 0.78), (846, 0.60)):  # palms on the far bank, put in last with a small brush
+        for flip in (1, -1):  # and once more in the water
+            def at(px: float, up: float, x=x, s=s, flip=flip) -> tuple[float, float]:
+                sway = 0 if flip > 0 else 5 * math.sin(up * s * 0.16) * s
+                return x + px * s + sway, hz + 2 - flip * up * s * (1.0 if flip > 0 else 0.90)
+
+            dark = tone(0.16, 0.125, 0.085) if flip > 0 else tone(0.23, 0.165, 0.10)
+            for i in range(12):
+                pen.line([at(-7 * math.sin(math.pi * i / 24), 210 * i / 12), at(-7 * math.sin(math.pi * (i + 1) / 24), 210 * (i + 1) / 12)], fill=dark, width=max(3, int((10 - 0.4 * i) * s)))
+            for i in range(15):
+                q = math.pi * (-0.10 + 1.20 * i / 14)
+                spine = [(-7 + 92 * f * math.cos(q), 210 + 62 * f * math.sin(q) - 58 * f * f) for f in [j / 9 for j in range(10)]]
+                for (x0, y0), (x1, y1) in zip(spine, spine[1:]):
+                    pen.line([at(x0, y0), at(x1, y1)], fill=dark, width=max(2, int(4 * s)))
+                    pen.line([at(x1, y1), at(x1 + 5 * math.cos(q), y1 - 15)], fill=dark, width=max(1, int(3 * s)))
+    canvas = canvas.filter(ImageFilter.GaussianBlur(0.8))
+    out = np.asarray(canvas, np.float32) / 255
+    # Varnish and age: browned, dim at the edges, a fine net of cracks.
+    edge = np.minimum(np.minimum(u, 1 - u) * 1.30, np.minimum(v, 1 - v) * 1.85)
+    net = np.abs(value_noise(w, h, 74, 931) - 0.5) + np.abs(value_noise(w, h, 151, 932) - 0.5) * 0.5
+    crack = smooth(0.030, 0.008, net) * (0.25 + 0.75 * smooth(0.45, 0.65, fbm(w, h, 933, 3)))
+    out = out * np.array([0.96, 0.87, 0.70]) * (0.62 + 0.38 * smooth(0.0, 0.34, edge))[..., None] * (1 - 0.20 * crack)[..., None]
+    save(out * 0.80, "overmantel_diff.jpg")
+
+
+def roll_end() -> None:
+    """The end of a rolled sheet: turns of paper round a dark hollow."""
+    n = 256
+    u, v = grid(n, n)
+    x, y = u * 2 - 1, v * 2 - 1
+    r, a = np.hypot(x, y), np.arctan2(y, x) / math.tau
+    turn = np.abs(((r * 6.5 + a) % 1.0) - 0.5) * 2
+    paper = 0.80 + 0.12 * fbm(n, n, 941, 4) - 0.42 * smooth(0.72, 0.98, turn)
+    paper = np.where(r < 0.40, 0.05 + 0.10 * smooth(0.20, 0.40, r), paper)
+    save(np.array([0.60, 0.49, 0.34]) * paper[..., None], "roll_end_diff.jpg")
+
+
+def joinery() -> None:
+    """Walnut for the library's joinery, from the same dark wood scan as the rest of the house but
+    calmer: its black stripes are pulled in, so that a post reads as one piece of timber. 2.4 x 1.2 m,
+    grain along u."""
+    wood = load(os.path.join(MENU_TEX, "dark_wood_diff_2k.jpg"), (2048, 1024))
+    lum = wood.mean(axis=2)
+    tone = lum / lum.mean()
+    fy, fx = np.meshgrid(np.fft.fftfreq(1024), np.fft.rfftfreq(2048), indexing="ij")
+    low = np.fft.irfft2(np.fft.rfft2(tone) * np.exp(-2 * (math.pi * 60) ** 2 * (fx ** 2 + fy ** 2)), s=tone.shape)  # wraps
+    calm = np.clip(1.0 + (tone / low - 1.0) * 0.42 + (low - 1.0) * 0.55, 0.55, 1.5)
+    hue = wood / np.maximum(lum, 1e-3)[..., None]
+    hue = hue / hue.reshape(-1, 3).mean(axis=0)
+    save(np.array([0.385, 0.243, 0.152]) * calm[..., None] * (0.7 + 0.3 * hue), "wood_joinery_diff.jpg")
+
+
+def drawer_front() -> None:
+    """One sheet for the 28 drawers in the library's stair, so that each is drawn in one piece: eight
+    fronts in olive wood with an ebony line and a bone stringing (v above 0.4), and below them plain
+    wood (u to 0.6), brass (to 0.7) and a brass label holder with a blank card in it (to 1.0)."""
+    w = h = 1024
+    scan = load(os.path.join(MENU_TEX, "dark_wood_diff_2k.jpg"), (1024, 1024))
+    lum = scan.mean(axis=2)
+    lum = lum / lum.mean()
+    col = np.zeros((h, w, 3), np.float32)
+    metal, rough = np.zeros((h, w), np.float32), np.full((h, w), 0.46, np.float32)
+    olive, ebony, bone = np.array([0.53, 0.375, 0.205]), np.array([0.13, 0.085, 0.06]), np.array([0.74, 0.66, 0.50])
+    brass, card = np.array([0.72, 0.53, 0.26]), np.array([0.72, 0.64, 0.47])
+    # Rows run down the image; v = 1 is its top.
+    th = int(h * 0.30)
+    for k in range(8):
+        x0, y0 = (k % 4) * 256, (k // 4) * th
+        gx, gy = (k * 211) % 700, (k * 397) % 700
+        grain = 1.0 + (lum[gy:gy + th, gx:gx + 256] - 1.0) * 0.38
+        yy, xx = np.mgrid[0:th, 0:256].astype(np.float32)
+        mx, my = (xx + 0.5) / 256 * 0.217, (yy + 0.5) / th * 0.255  # metres on a middling front
+        edge = np.minimum(np.minimum(mx, 0.217 - mx), np.minimum(my, 0.255 - my))
+        tone = olive * (0.93 + 0.10 * ((k * 5) % 8) / 7) * grain[..., None]
+        tone = tone * (1 - 0.35 * smooth(0.012, 0.0, edge))[..., None]  # dark with hands and wax at the arris
+        for at, half, c in ((0.0225, 0.0022, ebony), (0.0265, 0.0013, bone)):
+            a = smooth(half + 0.0006, half - 0.0004, np.abs(edge - at))[..., None]
+            tone = tone * (1 - a) + c * a
+        for sx in (0.0265, 0.217 - 0.0265):  # a small bone star where the lines meet
+            for sy in (0.0265, 0.255 - 0.0265):
+                d = star8(mx - sx, my - sy, 0.0062)
+                a = smooth(0.0006, -0.0004, d)[..., None]
+                tone = tone * (1 - a) + bone * a
+        col[y0:y0 + th, x0:x0 + 256] = tone
+    y0 = 2 * th
+    n = h - y0
+    col[y0:, :] = np.array([0.40, 0.27, 0.17]) * (1.0 + (lum[:n, :] - 1.0) * 0.4)[..., None]
+    x1, x2 = int(w * 0.6), int(w * 0.7)
+    wear = fbm(w, h, 761, 5)[y0:, x1:]
+    col[y0:, x1:] = brass * (0.80 + 0.34 * wear)[..., None]
+    metal[y0:, x1:], rough[y0:, x1:] = 1.0, 0.30 + 0.25 * wear
+    yy, xx = np.mgrid[0:n, 0:w - x2].astype(np.float32)
+    ex = np.minimum(xx, w - x2 - xx) / (w - x2) * 0.070  # the holder is 70 x 34 mm
+    ey = np.minimum(yy, n - yy) / n * 0.034
+    rim = np.minimum(ex, ey)
+    inside = smooth(0.0046, 0.0054, rim)
+    paper = card * (0.90 + 0.14 * fbm(w, h, 762, 5)[y0:, x2:])[..., None] * (1 - 0.45 * smooth(0.0085, 0.005, rim))[..., None]
+    col[y0:, x2:] = col[y0:, x2:] * (1 - 0.6 * smooth(0.0036, 0.0046, rim))[..., None] * (1 - inside)[..., None] + paper * inside[..., None]
+    metal[y0:, x2:] *= 1 - inside
+    rough[y0:, x2:] = rough[y0:, x2:] * (1 - inside) + 0.9 * inside
+    save(col, "drawer_front_diff.jpg")
+    save(np.repeat(metal[..., None], 3, axis=2), "drawer_front_metal.png")
+    save(np.repeat(rough[..., None], 3, axis=2), "drawer_front_rough.jpg")
+
+
+LAND = os.path.join(PH, "ne_110m_land.geojson")
+
+
+def globe() -> None:
+    """Gores for the library globe, 2:1: the world's land from Natural Earth (public domain) in
+    faded sepia over a dull green sea, with a graticule and the joins of twelve gores. No names."""
+    import json
+    w, h, k = 2048, 1024, 2
+    img = Image.new("L", (w * k, h * k), 0)
+    d = ImageDraw.Draw(img)
+    with open(LAND, encoding="utf-8") as f:
+        shapes = json.load(f)["features"]
+    for shape in shapes:
+        geom = shape["geometry"]
+        for poly in ([geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]):
+            for i, ring in enumerate(poly):
+                d.polygon([((lon + 180) / 360 * w * k, (90 - lat) / 180 * h * k) for lon, lat, *_ in ring],
+                          fill=0 if i else 255)
+    land = np.asarray(img.resize((w, h), Image.LANCZOS), np.float32) / 255.0
+    soft = np.asarray(Image.fromarray(np.uint8(land * 255)).filter(ImageFilter.GaussianBlur(9)), np.float32) / 255.0
+    u, v = grid(w, h)
+    sea, earth = np.array([0.235, 0.300, 0.255]), np.array([0.640, 0.500, 0.300])
+    col = sea * (1 - land[..., None]) + earth * land[..., None]
+    coast = np.exp(-((land - 0.5) / 0.28) ** 2)
+    col *= (1 - 0.62 * coast)[..., None]
+    col *= (1 - 0.35 * soft * (1 - land))[..., None]  # the engraver's shading along the shore
+    for lines in (np.abs((u * 24 + 0.5) % 1 - 0.5) / 24 * w, np.abs((v * 12 + 0.5) % 1 - 0.5) / 12 * h):
+        col *= (1 - 0.30 * smooth(1.5, 0.4, lines))[..., None]
+    gore = np.abs((u * 12 + 0.25) % 1 - 0.5) / 12 * w
+    col *= (1 - 0.40 * smooth(1.6, 0.4, gore))[..., None]
+    age = fbm(w, h, 731, 6)
+    col *= (0.70 + 0.55 * age)[..., None]
+    col *= np.array([1.02, 0.95, 0.80])
+    save(col, "globe_diff.jpg")
+
+
+LIBRARY_STEPS = (khayamiya, ablaq, lattice_open, painted_band, ceiling_star, boards, map_blank, overmantel, roll_end, globe,
+                 joinery, drawer_front)
+
+
 STEPS = {f.__name__: f for f in (
     polyhaven_maps, mosaic, mosaic_border, wall_damask, runner, upholstery, linen, frieze_gilt, painted_ceiling,
     mashrabiya, book_spines, map_nile, map_canal, map_delta, map_table, ledger, backdrop_nile, backdrop_garden,
-    safe_door, grime_noise, rug_mamluk, rain_projector, grime_decals, scagliola)}
+    safe_door, grime_noise, rug_mamluk, rain_projector, grime_decals, scagliola,
+    *LIBRARY_STEPS)}
 
 
 def main() -> None:
@@ -1314,6 +1842,8 @@ def main() -> None:
     rain_projector()
     grime_decals()
     scagliola()
+    for step in LIBRARY_STEPS:
+        step()
 
 
 if __name__ == "__main__":
