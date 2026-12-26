@@ -10,9 +10,17 @@ uniform vec3 deep : source_color = vec3(0.72, 0.47, 0.16);
 uniform float threads = 11.0;
 uniform float rise = 0.028;
 uniform float ceiling = 0.9;
+// For close-ups: how much light the wine holds by itself, and how far its surface tips (rise over run along x).
+uniform float glow = 0.0;
+uniform float slosh = 0.0;
+uniform float level = 0.158;
 
 float hash(float n) {
 	return fract(sin(n * 127.1) * 43758.5453);
+}
+
+void vertex() {
+	VERTEX.y += slosh * VERTEX.x * pow(clamp(VERTEX.y / level, 0.0, 1.0), 9.0);
 }
 
 void fragment() {
@@ -39,6 +47,7 @@ void fragment() {
 	ALPHA = clamp(0.5 + 0.38 * thick + foam * 0.2 + bubbles * 0.2, 0.0, 0.94);
 	ROUGHNESS = 0.1;
 	SPECULAR = 0.35;
+	EMISSION = ALBEDO * ALBEDO * glow;
 }
 
 void light() {

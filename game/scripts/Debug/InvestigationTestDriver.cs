@@ -1108,6 +1108,11 @@ public partial class InvestigationTestDriver : Node
         await KeyPresses.Send(this, "enter");
         await WaitFor(() => GetTree().CurrentScene?.SceneFilePath == MainMenu.PrologueScene, 40, "New case did not start the prologue");
         Require(CaseGenerationService.Instance.Mode == mode, $"the prologue belongs to a {CaseGenerationService.Instance.Mode} run");
+        await WaitFor(() => PrologueScene.Current?.Film is { Playing: true, At: > 1.5 }, 40, "a new case did not open with the film");
+        await Shot("new_case_film");
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => PrologueScene.Current is { Player.InputEnabled: true }, 3, "Esc did not leave the opening film");
+        GD.Print("[test-drive] a new case opened with the film, and Esc left it");
         await Seconds(1.5);
         await Shot("new_case");
         saves.Delete(mode, _offlineCase);

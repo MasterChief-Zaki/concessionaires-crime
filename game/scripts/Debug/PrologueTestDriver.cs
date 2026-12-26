@@ -32,6 +32,10 @@ namespace Concessionaire.Game.Debug;
 /// of the crash, and logs its longest frame instead. <c>--tables=g3,g4,g2,g1</c> sets the order of the tables.
 /// </para>
 /// <para>
+/// The opening film comes first, and is watched; <c>--skip-film</c> leaves it at once, and <c>--film-check</c> checks
+/// every way out of it and plays nothing else (see the film part of this class).
+/// </para>
+/// <para>
 /// Only <see cref="ScreenshotRunner"/> creates it, and only in a debug build started with
 /// <c>--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn</c>. It lives on the
 /// tree's root, so it follows the run from the hall into the discovery scene: it climbs to the
@@ -83,6 +87,11 @@ public partial class PrologueTestDriver : Node
     /// <summary>Keeps the real mouse, keyboard and pad out of the run, so it plays the same each time.</summary>
     public override void _Input(InputEvent @event)
     {
+        if (_sending)
+        {
+            return;
+        }
+
         Input.MouseMode = Input.MouseModeEnum.Visible;
         GetViewport().SetInputAsHandled();
     }
@@ -121,9 +130,14 @@ public partial class PrologueTestDriver : Node
 
     private async Task<bool> Run()
     {
+        if (OS.GetCmdlineUserArgs().Contains("--film-check"))
+        {
+            return await CheckFilm();
+        }
+
         if (PrologueScene.Current is { } prologue)
         {
-            if (!await DriveHall(prologue))
+            if (!await PassFilm(prologue) || !await DriveHall(prologue))
             {
                 return false;
             }

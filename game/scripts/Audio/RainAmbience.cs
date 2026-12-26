@@ -169,6 +169,9 @@ public partial class RainAmbience : Node3D
         _swellElapsed = 0;
     }
 
+    /// <summary>Lets the rain in over <paramref name="seconds"/> from where its fade-in is, for a scene that opens on it.</summary>
+    public void ComeIn(double seconds) => _fade.Restart(seconds, fadingIn: true);
+
     private void OnFadingOut(double seconds) => _fade.Restart(seconds, fadingIn: false);
 
     private void Add(AudioStreamPlayer player, Part part, double period, float depthDb, int seed)

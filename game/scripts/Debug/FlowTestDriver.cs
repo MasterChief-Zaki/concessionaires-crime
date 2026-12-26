@@ -16,10 +16,17 @@ namespace Concessionaire.Game.Debug;
 /// TEST TOOL, not gameplay (debug builds only). Plays the order of a run from the menu on, with keys and pad buttons
 /// only: the prologue, what to learn, the case, the investigation, and the ways to skip and to leave. Started with
 /// <c>--flow-drive=PART,PART... --shots=DIR</c> and, for a clean start, <c>--save-dir=user://...</c>; the parts are
-/// played one after the other, each from the menu and back to it.
+/// played one after the other, each from the menu and back to it. The parts about the hall leave the opening film first.
 /// <list type="bullet">
+/// <item><c>film</c>: a player who has never finished the prologue leaves the film with every key and button there is,
+/// at once, and sees nothing of the longer skip. <c>film-tap</c> is a returning player doing the same: the key that can
+/// also be held leaves it as it comes up, and half a hold does nothing.</item>
+/// <item><c>film-hold</c>: held over the film, from its start to across its end: film and prologue go together, in
+/// silence. <c>film-card</c> and <c>film-card-pad</c>, one of them and first: held from the loading card into the film.</item>
+/// <item><c>film-many</c>: the same key tapped again and again. <c>film-row</c>: the hints over the film in all six
+/// languages, for whichever player the save folder holds.</item>
 /// <item><c>first</c>: a player who has never finished the prologue. No line, no entry on the pause card, and the skip
-/// key held does nothing, while loading and in the hall; leaving half way changes none of that.</item>
+/// key held does nothing, while loading, over the film and in the hall; leaving half way changes none of that.</item>
 /// <item><c>hint</c>: a returning player who ignores the line. It shows and goes by itself while she walks, looks and
 /// listens; a tap brings it back; a hold let go changes nothing.</item>
 /// <item><c>hold</c>: held to the end in the hall; the key stays down into the question that follows, which waits for
@@ -52,6 +59,9 @@ public partial class FlowTestDriver : Node
     private double _mostPaint;
     private string _lineState = string.Empty;
     private ulong _watched;
+    private double _counted;
+    private Key? _down;
+    private ulong _downSince;
 
     public FlowTestDriver(string parts, string shots)
     {
@@ -82,7 +92,8 @@ public partial class FlowTestDriver : Node
     /// <summary>Drops every real input event; only the driver's own reach the game.</summary>
     public override void _Input(InputEvent @event)
     {
-        if (!_own.Contains(@event.GetInstanceId()))
+        var own = @event is InputEventMouse ? !DriveMouseGuard.IsReal(@event) : _own.Contains(@event.GetInstanceId());
+        if (!own)
         {
             GetViewport().SetInputAsHandled();
         }
@@ -91,6 +102,13 @@ public partial class FlowTestDriver : Node
     /// <summary>Notes what the skip line does, frame by frame, with the time since the part's last <see cref="Watch"/>.</summary>
     public override void _Process(double delta)
     {
+        // A key that stays down repeats, as on a real keyboard.
+        if (_down is { } key && Time.GetTicksMsec() - _downSince > 400)
+        {
+            Send(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = true, Echo = true });
+        }
+
+        _counted += Math.Min(delta, PrologueSkip.LongestFrame);
         _mostShown = Mathf.Max(_mostShown, Line.Shown);
         _mostPaint = Math.Max(_mostPaint, Line.Paint);
         var shown = Line.Shown <= 0 ? "gone" : Line.Shown >= 0.99f ? "up" : Line.Light == SkipLight.Dimmed ? "dimmed" : "fading";
@@ -107,6 +125,7 @@ public partial class FlowTestDriver : Node
     private void Watch()
     {
         _watched = Time.GetTicksMsec();
+        _counted = 0;
         _mostShown = 0;
         _mostPaint = 0;
     }
@@ -139,6 +158,13 @@ public partial class FlowTestDriver : Node
 
     private Task Play(string part) => part switch
     {
+        "film" => FilmPressed(returning: false),
+        "film-tap" => FilmPressed(returning: true),
+        "film-hold" => FilmHeld(),
+        "film-card" => HeldFromTheCard(pad: false),
+        "film-card-pad" => HeldFromTheCard(pad: true),
+        "film-many" => ManyTaps(),
+        "film-row" => Row(),
         "first" => First(),
         "hint" => Hint(),
         "hold" => Hold(pad: false),
@@ -164,8 +190,17 @@ public partial class FlowTestDriver : Node
             Watch();
             await NewTutorial();
 
-            // Held from the black on, through the loading and two seconds into the hall.
+            // Held from the black on, through the loading and two seconds into the film: that leaves nothing.
             await WaitFor(() => SceneFader.Instance.IsDark, 5, "the screen did not go black");
+            Hold(Key.Enter, down: true);
+            var film = await AtTheFilm();
+            await Until(film, 2.0);
+            Hold(Key.Enter, down: false);
+            await Seconds(0.3);
+            Require(film.Playing, "a key held from the loading left the film");
+            await Shot($"film_{round}");
+
+            // Pressed and held over the film: it goes at the press, and the hold means nothing in the hall.
             Hold(Key.Enter, down: true);
             await InHall();
             await Seconds(2.0);
@@ -250,7 +285,7 @@ public partial class FlowTestDriver : Node
         SaveService.Instance.MarkPrologueFinished();
         await NewTutorial(pad);
         await LineWhileLoading();
-        await InHall();
+        await InHall(pad);
         await Seconds(1.0);
         Watch();
         Press(pad, down: true);
@@ -285,11 +320,13 @@ public partial class FlowTestDriver : Node
         Watch();
         await FocusEntry("ui_menu_tutorial");
         Hold(Key.Enter, down: true);
-        await InHall();
-        await Seconds(1.5);
+        var film = await AtTheFilm();
+        await Until(film, 1.5);
         Require(_mostPaint == 0 && PrologueScene.Current is { IsOver: false }, "Enter still down from the menu began to skip");
         Hold(Key.Enter, down: false);
         await Seconds(0.3);
+        Require(film.Playing, "Enter let go from the menu left the film");
+        await InHall();
         await Tap(Key.Escape);
         await LeaveByPauseCard();
 
@@ -311,7 +348,7 @@ public partial class FlowTestDriver : Node
             await Back();
         }
 
-        // As the hall is put on the screen, and with its first frames.
+        // As the hall is put on the screen, and with the film's first frames.
         Watch();
         await NewTutorial();
         await WaitFor(() => SceneFader.Instance.IsSwapping || !SceneFader.Instance.IsBusy, 60, "the hall was not put up");
@@ -340,7 +377,7 @@ public partial class FlowTestDriver : Node
         foreach (var pad in new[] { false, true })
         {
             await NewTutorial(pad);
-            await InHall();
+            await InHall(pad);
             await Seconds(1.0);
             await (pad ? TapPad(JoyButton.Start) : Tap(Key.Escape));
             await WaitFor(() => PauseCard.Current is not null && GetTree().Paused, 5, "the pause card did not come up");
@@ -748,9 +785,17 @@ public partial class FlowTestDriver : Node
         }
     }
 
-    private async Task InHall()
+    /// <summary>In the hall with the walk: the opening film is left if a press has not done it already.</summary>
+    private async Task InHall(bool pad = false)
     {
-        await WaitFor(() => PrologueScene.Current is { } p && p.IsNodeReady() && !SceneFader.Instance.IsBusy, 90, "the prologue did not open");
+        await WaitFor(() => PrologueScene.Current is { } p && p.IsNodeReady() && !SceneFader.Instance.IsBusy && p.Film is null or { Playing: true } or { Running: false }, 90, "the prologue did not open");
+        if (PrologueScene.Current!.Film is { Playing: true })
+        {
+            await (pad ? TapPad(JoyButton.B) : Tap(Key.Escape));
+        }
+
+        // Its black must have lifted too: until then it keeps the presses that leave it.
+        await WaitFor(() => PrologueScene.Current is { Player.InputEnabled: true, Film: null }, 3, "the film was not left");
     }
 
     private async Task SkipInHall()
@@ -880,7 +925,12 @@ public partial class FlowTestDriver : Node
         Input.ParseInputEvent(@event);
     }
 
-    private void Hold(Key key, bool down) => Send(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down });
+    private void Hold(Key key, bool down)
+    {
+        _down = down ? key : null;
+        _downSince = Time.GetTicksMsec();
+        Send(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down });
+    }
 
     private void HoldPad(JoyButton button, bool down) => Send(new InputEventJoypadButton { ButtonIndex = button, Pressed = down });
 
