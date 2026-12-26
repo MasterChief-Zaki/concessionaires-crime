@@ -137,7 +137,7 @@ public partial class PrologueScene : Node3D
             text,
             gate is null ? new MissingGate() : new StairGate(gate),
             model,
-            LoadAgents(content),
+            LoadAgents(content, problem => GD.PushError($"[prologue] {problem}")),
             LoadDialogue(),
             message => GD.Print($"[prologue] {message}"))
         {
@@ -256,10 +256,10 @@ public partial class PrologueScene : Node3D
     }
 
     /// <summary>
-    /// The agents' setting and profiles. A missing or broken file is logged as an error and leaves whoever needed it
+    /// The agents' setting and profiles. A missing or broken file is reported as an error and leaves whoever needed it
     /// to his written lines (see <see cref="PrologueAgents.Load"/>): the prologue always plays.
     /// </summary>
-    private static PrologueAgents? LoadAgents(PrologueContent content)
+    public static PrologueAgents? LoadAgents(PrologueContent content, Action<string> error)
     {
         var files = DirAccess.DirExistsAbsolute(AgentsDir) ? DirAccess.GetFilesAt(AgentsDir) : [];
         return PrologueAgents.Load(
@@ -267,7 +267,7 @@ public partial class PrologueScene : Node3D
             AgentSettingPath,
             files.Where(n => n.EndsWith(".json", StringComparison.Ordinal)).Select(n => $"{AgentsDir}/{n}"),
             ReadText,
-            problem => GD.PushError($"[prologue] {problem}"));
+            error);
     }
 
     private static string ReadText(string path)
