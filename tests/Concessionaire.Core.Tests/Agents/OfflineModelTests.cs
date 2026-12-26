@@ -24,18 +24,11 @@ public class OfflineModelTests
         Assert.Equal("""{"beat_id":"beat.1","to":"player"}""", call.ArgumentsJson);
     }
 
-    [Fact]
-    public async Task ScriptedModelAnswersAddressWithPlaceholderChatter()
-    {
-        var call = await Single(Turn(addressedBy: "player"));
-
-        Assert.Equal(AgentTools.Say, call.Name);
-        Assert.Equal("""{"text":"[PLACEHOLDER scripted chatter agent-a #3]","to":"player"}""", call.ArgumentsJson);
-    }
-
+    /// <summary>It has no line of its own, and a player may be listening: it never makes one up.</summary>
     [Fact]
     public async Task ScriptedModelPassesOtherwise()
     {
+        Assert.Equal(AgentTools.Pass, (await Single(Turn(addressedBy: "player"))).Name);
         Assert.Equal(AgentTools.Pass, (await Single(Turn(addressedBy: null))).Name);
         Assert.Equal(AgentTools.Pass, (await Single(Turn(addressedBy: "player") with { ConversationId = null })).Name);
 
@@ -115,7 +108,8 @@ public class OfflineModelTests
         Assert.Contains(("agent-b", (MessagePayload)new MessagePayload.Say("test beat.b ar", "ar_EG")), lines);
         var reply = seam.Ledger[^1].Command;
         Assert.Equal("agent-a", reply.SenderId);
-        Assert.StartsWith("[PLACEHOLDER scripted chatter agent-a", ((MessagePayload.Say)reply.Payload).Text);
+        Assert.IsType<MessagePayload.Pass>(reply.Payload);
+        Assert.DoesNotContain(lines, l => l.Payload is MessagePayload.Say say && say.Text.Contains("[PLACEHOLDER", StringComparison.Ordinal));
     }
 
     private static void Drain(AgentRunner runner, ManualSynchronizationContext context, ConversationSeam seam)
