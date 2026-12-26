@@ -22,7 +22,7 @@ namespace Concessionaire.Game.Debug;
 /// Its routes come from the villa's baked navmesh, added to the scene for the run only.
 /// <para>
 /// Before the first table she picks Madame Nawal's earring up with the interact key; with <c>--leave-earring</c> she
-/// passes it by, and it must be gone from the floor once it is too late and nobody looks. Either way Nadia's own
+/// passes it by, and it must lie there until it is too late, then be gone once nobody looks. Either way Nadia's own
 /// captions must come after each table, and never while anyone else is being overheard.
 /// </para>
 /// <para>
@@ -165,7 +165,6 @@ public partial class PrologueTestDriver : Node
             GD.PushError("[test-drive] FAIL: her line upstairs has no caption.");
             return false;
         }
-
 
         var (centre, _) = scene.Zone;
         await WalkPath(map, centre + new Vector3(0.1f, 0, 0.5f));
@@ -366,7 +365,14 @@ public partial class PrologueTestDriver : Node
             }
         };
         scene.Evening.Asides.BrokeOff += line => GD.Print($"[test-drive] Nadia breaks off {line.LineId} at {scene.Now:0.0}s");
-        scene.Evening.EarringGone += byPlayer => GD.Print($"[test-drive] the earring left the floor at {scene.Now:0.0}s, {(byPlayer ? "picked up" : "unseen")}");
+        var saidGone = false;
+        var goneTooSoon = false;
+        director.BeatHeard += heard => saidGone |= heard.Beat.LineId is NadiaEvening.EarringGoneLine or NadiaEvening.PastNineLine;
+        scene.Evening.EarringGone += byPlayer =>
+        {
+            goneTooSoon |= !byPlayer && !saidGone;
+            GD.Print($"[test-drive] the earring left the floor at {scene.Now:0.0}s, {(byPlayer ? "picked up" : "unseen")}");
+        };
         var map = await AddNavmesh(scene);
 
         await Seconds(2.0);
@@ -440,10 +446,10 @@ public partial class PrologueTestDriver : Node
             return false;
         }
 
-        if (talkedOver > 0 || scene.Earring is not null || asides.All(a => a.LineId != NadiaEvening.StartLine)
+        if (talkedOver > 0 || goneTooSoon || scene.Earring is not null || asides.All(a => a.LineId != NadiaEvening.StartLine)
             || asides.Any(a => a.LineId == NadiaEvening.EarringLine) == leaves)
         {
-            GD.PushError($"[test-drive] FAIL: Nadia's evening went wrong: talked over {talkedOver}, earring on the floor {scene.Earring is not null}, said {string.Join(", ", asides.Select(a => a.LineId))}");
+            GD.PushError($"[test-drive] FAIL: Nadia's evening went wrong: talked over {talkedOver}, earring gone too soon {goneTooSoon}, on the floor {scene.Earring is not null}, said {string.Join(", ", asides.Select(a => a.LineId))}");
             return false;
         }
 
