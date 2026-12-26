@@ -26,6 +26,9 @@ public abstract partial class HandView : TryOutView
 
     public HandPlay Play { get; }
 
+    /// <summary>What the button that brings it up says.</summary>
+    public virtual string OpenKey => "ui.hand.open";
+
     /// <summary>The view for the hand's mechanic: a new mechanic adds its own here.</summary>
     public static HandView? Create(HandPlay? play) => play?.Mechanic switch
     {
@@ -35,6 +38,9 @@ public abstract partial class HandView : TryOutView
         SheetsMechanic => new SheetsView(play),
         SlatsMechanic => new SlatsView(play),
         OwnMechanic => new OwnView(play),
+        RodsMechanic => new RodsView((MachinePlay)play),
+        KnightMechanic => new KnightView((KnightPlay)play),
+        ArmMechanic => new ArmView((MachinePlay)play),
         _ => null,
     };
 

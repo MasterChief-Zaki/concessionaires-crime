@@ -83,6 +83,12 @@ public abstract class HandMechanic
     /// <summary>What the solving model must see of a hand beside its cards.</summary>
     public virtual string SolverSetting(PuzzleHand hand) => string.Empty;
 
+    /// <summary>Whether that model's solution agrees with the key.</summary>
+    public virtual bool AgreesWith(PuzzleHand hand, HandArrangement solution) => Accepts(hand, solution);
+
+    /// <summary>Whether a model wrote the key, which may then be wrong; else it is calculated.</summary>
+    public virtual bool KeyIsWritten => true;
+
     /// <summary>What the judge is told beyond the shared rule for hands.</summary>
     public virtual string JudgeRule => string.Empty;
 
@@ -103,6 +109,9 @@ public static class HandMechanics
     public static readonly HandMechanic Slats = new SlatsMechanic();
     public static readonly HandMechanic Sheets = new SheetsMechanic();
     public static readonly HandMechanic Own = new OwnMechanic();
+    public static readonly RodsMechanic Rods = new();
+    public static readonly KnightMechanic Knight = new();
+    public static readonly ArmMechanic Arm = new();
 
     public static IReadOnlyList<HandMechanic> All { get; } =
     [
@@ -112,6 +121,9 @@ public static class HandMechanics
         Slats,
         Sheets,
         Own,
+        Rods,
+        Knight,
+        Arm,
     ];
 
     public static HandMechanic? Find(string? id) => All.FirstOrDefault(m => m.Id == id);

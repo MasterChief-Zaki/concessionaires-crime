@@ -35,6 +35,15 @@ public sealed record HandSave(string SlotId, PuzzleVersion Version, IReadOnlyDic
 
     /// <summary>The player's own lines on cards of ideas still open.</summary>
     public IReadOnlyDictionary<string, string> Lines { get; init; } = new Dictionary<string, string>();
+
+    /// <summary>The different runs of a machine.</summary>
+    public IReadOnlyList<string> Runs { get; init; } = [];
+
+    /// <summary>Whether the knight has been sent on his errand.</summary>
+    public bool Errand { get; init; }
+
+    /// <summary>Whether the knight's tag hangs.</summary>
+    public bool Tag { get; init; }
 }
 
 /// <summary>

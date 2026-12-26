@@ -90,10 +90,16 @@ public sealed class HandChecker(IChatModel model)
     {
         var mechanic = HandMechanics.Find(hand.Mechanic)!;
         var letters = mechanic.Cards(hand).Select((p, i) => (p.Id, Letter: Letter(i))).ToDictionary(p => p.Letter, p => p.Id, StringComparer.Ordinal);
+        if (letters.Count == 0)
+        {
+            // Without cards the solver answers for the question itself.
+            letters["turn"] = "turn";
+        }
+
         var placed = (solution.Placements ?? [])
             .Where(p => p?.Card is not null && p.Place is not null && letters.ContainsKey(p.Card.Trim()))
             .Select(p => (letters[p!.Card!.Trim()], p.Place!.Trim()));
-        return !solution.Forbidden && mechanic.Accepts(hand, HandArrangement.Of(placed.Concat(mechanic.Fixed(hand))));
+        return !solution.Forbidden && mechanic.AgreesWith(hand, HandArrangement.Of(placed.Concat(mechanic.Fixed(hand))));
     }
 
     private sealed record Placement(string? Card, string? Place);

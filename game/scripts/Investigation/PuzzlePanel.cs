@@ -88,7 +88,7 @@ public partial class PuzzlePanel : Control
     private Label _documentText = null!;
     private VBoxContainer _items = null!;
     private PaperCard _questionCard = null!;
-    private string OpenKey => _tryOut is HandView ? "ui.hand.open" : "ui.tryout.open";
+    private string OpenKey => _tryOut is HandView hand ? hand.OpenKey : "ui.tryout.open";
     private Control? _title;
     private string _titleKey = string.Empty;
     private Label _question = null!;

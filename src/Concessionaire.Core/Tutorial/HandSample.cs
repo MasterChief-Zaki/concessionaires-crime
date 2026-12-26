@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Text.Json.Nodes;
 using Concessionaire.Core.Case;
+using Concessionaire.Core.Localization;
 
 namespace Concessionaire.Core.Tutorial;
 
@@ -13,6 +14,16 @@ namespace Concessionaire.Core.Tutorial;
 public static class HandSample
 {
     public const string Path = "tutorial/hand_samples.json";
+
+    /// <summary>The case's index entry and content reader with the sample laid in; the files themselves stay as they are.</summary>
+    public static (OfflineCaseInfo Info, Func<string, string> Read) Lay(OfflineCaseInfo info, Func<string, string> read, string wanted)
+    {
+        ArgumentNullException.ThrowIfNull(info);
+        ArgumentNullException.ThrowIfNull(read);
+        var c = CaseJson.DeserializeCase(read(info.CasePath(Locales.Default.Code)));
+        var (hands, judge) = Lay(c, info.Hands is null ? "[]" : read(info.Hands), read(info.Judge), read(Path), wanted);
+        return (info with { Hands = Path }, path => path == Path ? hands : path == info.Judge ? judge : read(path));
+    }
 
     /// <summary>The case's hands and judge files with the sample in them.</summary>
     /// <param name="c">The case, which says what idea each slot teaches.</param>

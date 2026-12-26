@@ -26,7 +26,7 @@ public static class ProgressValidator
             || progress.Slots.Any(s => s?.SlotId is null) || progress.SolvedOrder.Any(id => id is null)
             || progress.EvidenceFound.Any(id => id is null) || progress.PrologueMemory.Any(line => line is null)
             || progress.AgentMemory.Values.Any(m => m is null) || progress.DetailsFound is null || progress.DetailsFound.Any(id => id is null)
-            || progress.Hands is null || progress.Hands.Any(h => h?.SlotId is null || h.Places is null || h.Failures is null || h.Read is null || h.Lines is null))
+            || progress.Hands is null || progress.Hands.Any(h => h?.SlotId is null || h.Places is null || h.Failures is null || h.Read is null || h.Lines is null || h.Runs is null))
         {
             return ["The saved progress is missing a section."];
         }

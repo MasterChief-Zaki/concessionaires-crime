@@ -107,6 +107,12 @@ public sealed class TutorialCase
             problems.AddRange(CaseValidator.Validate(variant, template).Select(p => $"{variant.KillerId} run, {p.Path}: {p.Message}"));
         }
 
+        if (shipped.Slots.Any(s => new[] { s.Original.Hand, s.Remedial.Hand }.Any(h => h?.Mechanic == HandMechanics.Arm.Id))
+            && PuzzleTryOut.Load(info, read).OfType<LeverModel>().Any())
+        {
+            problems.Add("The Long Arm cannot be in a case that has the lever's paper.");
+        }
+
         problems.AddRange(judge.Validate([shipped], killers, template));
         problems.AddRange(text.Validate(killers.SelectMany(k => RequiredLines(template, k, menus))));
         problems.AddRange(WitnessLeaks(shipped, menus, text));

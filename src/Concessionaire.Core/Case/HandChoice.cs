@@ -17,6 +17,9 @@ public static class HandChoice
     /// <summary>A definition, or a before and after. Fitting machines go first, then The Notched Cards.</summary>
     private static readonly IReadOnlyList<HandMechanic> Definition =
     [
+        HandMechanics.Knight,
+        HandMechanics.Arm,
+        HandMechanics.Rods,
         HandMechanics.Sheets,
     ];
 
@@ -24,6 +27,8 @@ public static class HandChoice
     private static readonly IReadOnlyList<HandMechanic> Causes =
     [
         HandMechanics.Remove,
+        HandMechanics.Knight,
+        HandMechanics.Arm,
     ];
 
     /// <summary>The mechanic of every slot, in order; null where the slot stays on paper.</summary>

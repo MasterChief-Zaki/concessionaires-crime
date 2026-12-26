@@ -421,7 +421,7 @@ public sealed class InvestigationSession : IDisposable
             return lying;
         }
 
-        var play = new HandPlay(hand, HasEasierHand(slotId));
+        var play = HandPlay.For(hand, HasEasierHand(slotId));
         if ((lying is null ? _savedHands.GetValueOrDefault(key) : lying.Capture(slotId, key.Version)) is { } save)
         {
             play.Restore(save);

@@ -18,6 +18,9 @@ public sealed record HandValue(string Part, string Value);
 /// <summary>A card already lying in <see cref="Tray"/> when the player arrives, which the tempting wrong rule puts in <see cref="Surface"/>.</summary>
 public sealed record HandShown(string Text, string Tray, string Surface);
 
+/// <summary>Which of <see cref="PuzzleHand.Tests"/> a case passes, in their order.</summary>
+public sealed record HandRow(string Part, IReadOnlyList<bool> Passes);
+
 /// <summary>
 /// What the player may work with their hands before answering: cards in the order they are laid out, the key, and
 /// <see cref="Turn"/>, the new situation the written answer is about, with <see cref="TurnAnswer"/> as its reference.
@@ -37,6 +40,18 @@ public sealed record PuzzleHand(string Mechanic, IReadOnlyList<HandPart> Parts, 
     /// <summary><c>run</c>: the card that belongs on no shelf; null on an easier hand.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Stray { get; init; }
+
+    /// <summary><c>rods</c>: the tests of the definition.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Tests { get; init; }
+
+    /// <summary><c>rods</c>: which tests each case passes.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<HandRow>? Grid { get; init; }
+
+    /// <summary>A machine in its easier form. Set by the game, never by the writer.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Easier { get; init; }
 
     /// <summary><c>trays</c>: the cards that lie in the trays from the start.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

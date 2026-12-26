@@ -25,7 +25,7 @@ internal static class HandWriter
 
     public static string Schema(IEnumerable<HandMechanic> mechanics) =>
         """{"type":"object","properties":{"mechanic":{"type":"string"},"parts":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"text":{"type":"string"},"clue":{"type":"string"}},"required":["id","text","clue"]}},"turn":{"type":"string"},"turnAnswer":{"type":"string"},"""
-        + string.Join(',', mechanics.Select(m => m.KeySchema).Distinct(StringComparer.Ordinal)) + """},"required":["mechanic","parts","turn","turnAnswer"]}""";
+        + string.Join(',', mechanics.Select(m => m.KeySchema).Where(s => s.Length > 0).Distinct(StringComparer.Ordinal)) + """},"required":["mechanic","parts","turn","turnAnswer"]}""";
 
     /// <summary>What the writer is told about hands; empty when no slot asks for one.</summary>
     public static string Rules(IReadOnlyCollection<HandMechanic> mechanics) => mechanics.Count == 0 ? string.Empty :
@@ -62,12 +62,13 @@ internal static class HandWriter
             // Reported below as a hand that could not be read.
         }
 
-        // An empty stray or given means none.
+        // An empty stray or given means none, and only the game says which machine is the easier one.
         hand = hand is null ? null : hand with
         {
             Parts = hand.Parts ?? [],
             Stray = string.IsNullOrWhiteSpace(hand.Stray) ? null : hand.Stray,
             Given = string.IsNullOrWhiteSpace(hand.Given) ? null : hand.Given,
+            Easier = easier && mechanic.IsMachine,
         };
         IReadOnlyList<string> faults = hand is not null && hand.Mechanic != mechanic.Id
             ? [$"This slot's mechanic is '{mechanic.Id}', not '{hand.Mechanic}'."]
