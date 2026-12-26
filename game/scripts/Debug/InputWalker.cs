@@ -83,7 +83,7 @@ public sealed class InputWalker(Node host, Func<(CharacterBody3D Body, Camera3D 
     /// Walks up to <paramref name="target"/> on the navmesh, to the nearest spot from which the interact ray reaches
     /// it, and looks at it. Only input: no placement. Throws <see cref="WalkFailure"/> when no spot reaches it, when the
     /// view does not end on it, and (with <paramref name="failWhenStuck"/>) when the walk there stops short. It aims at
-    /// <paramref name="aimAt"/> when given, else at the centre of the target's bounds.
+    /// <paramref name="aimAt"/> when given, else at a person's face, or the centre of a prop's bounds.
     /// </summary>
     public async Task Approach(Rid map, Interactable target, string what, string? standMarker = null, bool failWhenStuck = false, double stuckSeconds = DefaultStuckSeconds, Vector3? aimAt = null)
     {
@@ -91,7 +91,7 @@ public sealed class InputWalker(Node host, Func<(CharacterBody3D Body, Camera3D 
         void Reject(string why) => reasons[why] = reasons.GetValueOrDefault(why) + 1;
         var body = view().Body;
         var bounds = Interactable.Bounds(target);
-        var aim = aimAt ?? (target.GlobalTransform * bounds.GetCenter());
+        var aim = aimAt ?? (target is CaseNpc npc ? npc.FacePoint : target.GlobalTransform * bounds.GetCenter());
         var space = body.GetWorld3D().DirectSpaceState;
         var best = (Spot: Vector3.Zero, Cost: float.MaxValue);
         foreach (var distance in new[] { 1.25f, 1.5f, 1.0f, 1.75f })
