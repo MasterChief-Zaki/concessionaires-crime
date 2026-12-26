@@ -168,6 +168,19 @@ public class NadiaEveningTests
     }
 
     [Fact]
+    public void Walking_up_to_it_past_Nawal_leaves_time_to_take_it()
+    {
+        Run(5);
+        GoTo(NadiaEvening.NawalsTable);
+        Run(1.5);
+        Assert.Contains(_ears.Lines, l => l.LineId == NadiaEvening.EarringGoneLine);
+        Assert.True(_evening.PickUpEarring());
+        HearOut(NadiaEvening.NawalsTable, longer: 15);
+
+        Assert.Equal([NadiaEvening.StartLine, NadiaEvening.EarringLine, NadiaEvening.NawalLine, NadiaEvening.KeepLine], Hers);
+    }
+
+    [Fact]
     public void It_does_not_go_while_there_is_still_time()
     {
         Run(5);

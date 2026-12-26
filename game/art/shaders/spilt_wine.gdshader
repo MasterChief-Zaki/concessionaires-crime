@@ -47,7 +47,7 @@ void fragment() {
 	ALBEDO = wine * wet * (0.1 + 0.16 * lip);
 	ALPHA = wet * (darken + 0.12 * lip);
 	ROUGHNESS = 0.12;
-	SPECULAR = 0.2 * wet;
+	SPECULAR = 0.12 * wet;
 }
 
 void light() {

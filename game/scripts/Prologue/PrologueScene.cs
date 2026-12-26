@@ -298,7 +298,7 @@ public partial class PrologueScene : Node3D
     {
         var holder = new CenterContainer { Name = "PickedUp", MouseFilter = Control.MouseFilterEnum.Ignore, LayoutDirection = Direction(_rtl), Modulate = new Color(1, 1, 1, 0) };
         _hudRoot.AddChild(holder);
-        holder.SetAnchorsPreset(Control.LayoutPreset.Center);
+        holder.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
         holder.OffsetTop = holder.OffsetBottom = 128;
         holder.GrowHorizontal = Control.GrowDirection.Both;
         holder.AddChild(new BrushTag(key, "Tag", 1.2f));
@@ -464,10 +464,10 @@ public partial class PrologueScene : Node3D
     /// </summary>
     private void ServeFlutes() => new Glassware().Serve(
         Player.Tray,
-        ("Flute_1", new Vector2(-0.13f, -0.035f)),
-        ("Flute_2", new Vector2(-0.07f, -0.115f)),
-        ("Flute_3", new Vector2(-0.058f, -0.03f)),
-        ("Flute_4", new Vector2(-0.105f, 0.055f)));
+        ("Flute_1", new Vector2(0.13f, 0.035f)),
+        ("Flute_2", new Vector2(0.07f, 0.115f)),
+        ("Flute_3", new Vector2(0.058f, 0.03f)),
+        ("Flute_4", new Vector2(0.105f, -0.055f)));
 
     private void SpawnNpcs(PrologueContent content)
     {

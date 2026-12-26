@@ -73,7 +73,6 @@ public partial class DiscoveryScene : Node3D
     private CrashSounds _crash = null!;
     private PrologueContent _content = null!;
     private Phase _phase = Phase.Door;
-    private NadiaAsides _asides = null!;
     private bool _setOff;
     private double? _atDoorSince;
     private RainAmbience? _rain;
@@ -98,6 +97,9 @@ public partial class DiscoveryScene : Node3D
     public PrologueDirector Director { get; private set; } = null!;
 
     public NadiaController Player { get; private set; } = null!;
+
+    /// <summary>What Nadia says herself, on the landing and at the door.</summary>
+    public NadiaAsides Asides { get; private set; } = null!;
 
     /// <summary>Clock time of the door conversation, in seconds.</summary>
     public double Now => _clock.Now;
@@ -157,9 +159,9 @@ public partial class DiscoveryScene : Node3D
 
         SpawnPlayer();
         BuildHud();
-        _asides = new NadiaAsides(_clock, text, _subtitles) { Locale = Director.Locale };
-        _asides.BrokeOff += _subtitles.BreakOff;
-        Director.Listener = _asides;
+        Asides = new NadiaAsides(_clock, text, _subtitles) { Locale = Director.Locale };
+        Asides.BrokeOff += _subtitles.BreakOff;
+        Director.Listener = Asides;
         Director.BeatHeard += e =>
         {
             PrologueScene.Remember(_content, e);
@@ -223,16 +225,16 @@ public partial class DiscoveryScene : Node3D
         if (!_setOff && Player.InputEnabled && !SceneFader.Instance.IsBusy)
         {
             _setOff = true;
-            _asides.Think([NadiaEvening.TwoGlassesLine], after: NadiaEvening.StartAfter, staleAfter: 6);
+            Asides.Think([NadiaEvening.TwoGlassesLine], after: NadiaEvening.StartAfter, staleAfter: 6);
         }
 
-        if (_atDoorSince is { } since && _clock.Now >= since + DoorLead && !_asides.IsSpeaking)
+        if (_atDoorSince is { } since && _clock.Now >= since + DoorLead && !Asides.IsSpeaking)
         {
             _atDoorSince = null;
             Director.PlayerEnteredZone(DoorZone);
         }
 
-        _asides.Update(Director.FocusedGroupId, Director.FocusedGroupId is { } group && Director.HasUnheard(group));
+        Asides.Update(Director.FocusedGroupId, Director.FocusedGroupId is { } group && Director.HasUnheard(group));
     }
 
     /// <summary>Esc (or the pad's Start) while she has the walk puts the pause card up.</summary>
@@ -280,7 +282,7 @@ public partial class DiscoveryScene : Node3D
         Player.Rotation = new Vector3(0, Mathf.Atan2(-forward.X, -forward.Z), 0);
 
         // Two flutes of champagne in place of the hall's tray, one for the host and one for his guest.
-        _flutes = _glassware.Serve(Player.Tray, ("Flute_host", new Vector2(-0.07f, 0.02f)), ("Flute_guest", new Vector2(0.065f, -0.035f)));
+        _flutes = _glassware.Serve(Player.Tray, ("Flute_guest", new Vector2(0.065f, -0.035f)), ("Flute_host", new Vector2(-0.07f, 0.02f)));
     }
 
     /// <summary>The office door, a dark panelled leaf, standing a hand's breadth open into the office, with a stop across the doorway.</summary>
@@ -386,10 +388,10 @@ public partial class DiscoveryScene : Node3D
         _progress.SetProgress(Director.Progress);
     }
 
-    /// <summary>The door is heard fully near it and fades to the zone's edge; the voice over black is always clear.</summary>
+    /// <summary>The door is heard fully near it and fades to the zone's edge; the voice over black, and her own, are always clear.</summary>
     private float Audibility(string? groupId)
     {
-        if (groupId is null || _phase != Phase.Door)
+        if (groupId is null or NadiaAsides.GroupId || _phase != Phase.Door)
         {
             return 1f;
         }
@@ -407,7 +409,7 @@ public partial class DiscoveryScene : Node3D
     private void OnSettingsChanged(GameSettings settings)
     {
         var locale = SettingsService.Instance.CurrentLocale;
-        Director.Locale = _asides.Locale = locale.Code;
+        Director.Locale = Asides.Locale = locale.Code;
         _hudRoot.LayoutDirection = Direction(locale.IsRightToLeft);
     }
 
@@ -473,7 +475,7 @@ public partial class DiscoveryScene : Node3D
 
         // Aloud, to the two behind the door.
         Beat?.Invoke("order");
-        await Seconds(_asides.SayNow(NadiaEvening.OrderLine));
+        await Seconds(Asides.SayNow(NadiaEvening.OrderLine));
         if (!Alive)
         {
             return;
@@ -844,9 +846,10 @@ public partial class DiscoveryScene : Node3D
         glint.GlobalPosition = earringAt + new Vector3(-0.15f, 0.7f, -0.25f);
         glint.LookAt(earringAt, Vector3.Up);
 
-        // Down over the broken flutes and the tray to the threshold and the earring, which keep to the right of the words.
+        // Down over the broken flutes and the tray to the threshold and the earring, which keep clear of the words: to
+        // their right, and to their left in Arabic.
         var from = door + new Vector3(0.9f, 0.62f, 1.35f);
-        var look = door + new Vector3(-0.42f, 0f, 0.05f);
+        var look = door + (SettingsService.Instance.CurrentLocale.IsRightToLeft ? new Vector3(0.35f, 0f, -0.39f) : new Vector3(-0.42f, 0f, 0.05f));
         HoldShot("DiscoveryCamera", from, look, 32f, new GradeSettings(0.95f, 1.12f, 0.62f), push: 0.12f);
     }
 

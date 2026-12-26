@@ -127,7 +127,10 @@ public sealed class Glassware
         return contents;
     }
 
-    /// <summary>Sets full flutes on a serving tray, each at its place, in place of what it carries. Returns them in order.</summary>
+    /// <summary>
+    /// Sets full flutes on a serving tray, each at its place, in place of what it carries. Returns them in order. In her
+    /// hands the tray's +X is to her left and its +Z away from her.
+    /// </summary>
     public Node3D[] Serve(Node3D tray, params (string Name, Vector2 At)[] places)
     {
         var contents = Clear(tray);

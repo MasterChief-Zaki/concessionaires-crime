@@ -7,8 +7,9 @@ namespace Concessionaire.Core.Prologue;
 /// the stair.
 /// <list type="bullet">
 /// <item>She speaks as she sets off with her tray, and after three of the tables. At Gamal's she says nothing.</item>
-/// <item>The player may pick the earring up from the start, and only until Nawal says that hers is gone or Gamal says
-/// that it is past nine: those two are the only clocks in the hall, and by then it was in her pocket.</item>
+/// <item>The player may pick the earring up from the start, and only until Nawal has said that hers is gone or Gamal that
+/// it is past nine: those two are the only clocks in the hall, and by then it was in her pocket. What counts is that the
+/// player has heard them out: the earring lies beside Nawal's table, and to walk up to it is to set her talking.</item>
 /// <item>If the player leaves it lying, she took it without them. It stops glinting, leaves the floor once nobody
 /// is looking (<see cref="LoseSight"/>), and what she says after Nawal's table tells the player she has it. Nothing
 /// that follows depends on whose hand it was.</item>
@@ -61,7 +62,7 @@ public sealed class NadiaEvening
         ArgumentNullException.ThrowIfNull(asides);
         _director = director;
         Asides = asides;
-        director.LineSpoken += OnLineSpoken;
+        director.BeatHeard += OnBeatHeard;
         director.GroupComplete += OnGroupComplete;
     }
 
@@ -74,7 +75,7 @@ public sealed class NadiaEvening
     /// <summary>Whether the player may still pick it up (and it still glints).</summary>
     public bool CanPickUpEarring => EarringOnFloor && !IsTooLate;
 
-    /// <summary>Whether Nawal or Gamal has spoken, so that the earring must have gone by now.</summary>
+    /// <summary>Whether Nawal or Gamal has been heard to say it, so that the earring must have gone by now.</summary>
     public bool IsTooLate { get; private set; }
 
     /// <summary>Raised when the earring leaves the floor: true if the player picked it up.</summary>
@@ -122,7 +123,7 @@ public sealed class NadiaEvening
         SayWhoseItIs();
     }
 
-    private void OnLineSpoken(OverheardLine line) => IsTooLate |= line.LineId is EarringGoneLine or PastNineLine;
+    private void OnBeatHeard(BeatHeardEvent heard) => IsTooLate |= heard.Beat.LineId is EarringGoneLine or PastNineLine;
 
     private void OnGroupComplete(string group)
     {

@@ -146,9 +146,26 @@ public partial class PrologueTestDriver : Node
         cases.DebugHold(GenerationStage.WritingTestimony);
         GD.Print($"[test-drive] the case is held Running; it will be released into {releasesInto}.");
 
+        var said = new List<string>();
+        scene.Asides.Spoke += line =>
+        {
+            said.Add(line.LineId ?? line.Text);
+            GD.Print($"[test-drive] Nadia says {line.LineId} at {line.StartedAt:0.0}s for {line.EndsAt - line.StartedAt:0.0}s");
+        };
         var map = await AddNavmesh(scene);
-        await Seconds(1.5);
+        if (!await WaitFor(() => said.Contains(NadiaEvening.TwoGlassesLine), 10, "she did not count the glasses upstairs"))
+        {
+            return false;
+        }
+
+        await Seconds(0.8);
         await Shot("05_upstairs");
+        if (!NadiaCaptioned())
+        {
+            GD.PushError("[test-drive] FAIL: her line upstairs has no caption.");
+            return false;
+        }
+
 
         var (centre, _) = scene.Zone;
         await WalkPath(map, centre + new Vector3(0.1f, 0, 0.5f));
@@ -405,6 +422,12 @@ public partial class PrologueTestDriver : Node
 
                 await Seconds(0.8);
                 await Shot($"03_nadia_{group.Id}");
+                if (scene.Evening.Asides.IsSpeaking && !NadiaCaptioned())
+                {
+                    GD.PushError($"[test-drive] FAIL: {expected} has no caption.");
+                    return false;
+                }
+
                 await WaitFor(() => !scene.Evening.Asides.IsSpeaking, 15, "Nadia did not finish");
             }
         }
@@ -462,8 +485,14 @@ public partial class PrologueTestDriver : Node
         var spot = HallEarring.Spot;
         await WalkPath(map, NavigationServer3D.MapGetClosestPoint(map, spot + new Vector3(0.55f, 0, 2.2f)));
         await LookAt(scene, spot);
-        await Seconds(0.4);
-        await Shot("01_earring_far");
+
+        // Its glint comes and goes: a few looks at it.
+        for (var look = 1; look <= 4; look++)
+        {
+            await Shot($"01_earring_far_{look}");
+            await Seconds(0.45);
+        }
+
         await WalkPath(map, NavigationServer3D.MapGetClosestPoint(map, spot + new Vector3(0.3f, 0, 0.95f)));
         await LookAt(scene, spot);
         if (!await WaitFor(() => scene.Prompt == "ui.interact.pick_up", 5, $"no prompt at the earring, from {scene.Player.GlobalPosition}"))
@@ -654,6 +683,11 @@ public partial class PrologueTestDriver : Node
             ? string.Join("; ", rows.Select(r => $"{r.Line.GroupId}/{r.Line.LineId ?? "free"} alpha {r.Alpha:0.00} at {now - r.Line.StartedAt:0.0} of {r.Line.EndsAt - r.Line.StartedAt:0.0} s"))
             : null;
     }
+
+    /// <summary>Whether a line of Nadia's own stands in the captions, fully up.</summary>
+    private bool NadiaCaptioned() =>
+        GetTree().CurrentScene?.FindChild("Subtitles", recursive: true, owned: false) is SubtitleLayer layer
+        && layer.Rows.Any(r => r.Line.SpeakerId == NadiaAsides.SpeakerId && r.Alpha > 0.9f);
 
     private bool SubtitleShowing() =>
         GetTree().CurrentScene?.FindChild("Subtitles", recursive: true, owned: false) is SubtitleLayer { VisibleLines: > 0 } layer &&

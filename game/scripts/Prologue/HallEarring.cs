@@ -14,7 +14,7 @@ namespace Concessionaire.Game.Prologue;
 public partial class HallEarring : Interactable
 {
     /// <summary>On the bare floor between the end of the runner and the bottom step, where Yassin has a clear view of it.</summary>
-    public static readonly Vector3 Spot = new(-0.2f, 0, -10.6f);
+    public static readonly Vector3 Spot = new(0.1f, 0, -10.6f);
 
     private const string GlintShader = "res://art/shaders/glint.gdshader";
     private const float RustleDb = -14f;
@@ -41,7 +41,7 @@ public partial class HallEarring : Interactable
             Mesh = new QuadMesh { Size = new Vector2(0.05f, 0.05f), Material = shine },
             Position = new Vector3(0, 0.02f, 0),
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            CustomAabb = new Aabb(new Vector3(-0.2f, -0.2f, -0.2f), new Vector3(0.4f, 0.4f, 0.4f)),
+            CustomAabb = new Aabb(new Vector3(-0.3f, -0.3f, -0.3f), new Vector3(0.6f, 0.6f, 0.6f)),
         };
         AddChild(_glint);
         _reach = AddReach(new Aabb(new Vector3(-0.02f, 0, -0.02f), new Vector3(0.04f, 0.02f, 0.04f)), 0.11f);
