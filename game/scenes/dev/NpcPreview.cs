@@ -12,8 +12,8 @@ namespace Concessionaire.Game.Dev;
 /// Dev-only viewer for the party NPC models. Reads user arguments, places the characters and
 /// frames a camera, for use with the screenshot runner:
 /// <c>godot --path game -- --scene=res://scenes/dev/npc_preview.tscn --shot=PATH --npcs=yassin --view=tq --pose=stand</c>.
-/// <c>--npcs</c> is a comma list of ids (<c>nadia</c> included; default: all five), <c>--view</c> is
-/// front, side, back, tq, face, mouth or lineup (a prop id such as <c>nawal/earring_single</c> gets a close-up), <c>--pose</c> stand or seat, <c>--env</c> studio or villa
+/// <c>--npcs</c> is a comma list of ids (<c>nadia</c> and <c>investigator</c> included; default: all five), <c>--view</c> is
+/// front, side, back, tq, face, mouth, hand (the left one, its cuff and wrist) or lineup (a prop id such as <c>nawal/earring_single</c> gets a close-up), <c>--pose</c> stand or seat, <c>--env</c> studio or villa
 /// (the grand hall's own lights; <c>--spot=x,z</c> moves the group), <c>--time</c> the second of the idle to hold, and
 /// <c>--anim</c> another clip to hold instead (<c>Talk_A</c>, <c>Talk_Seated_A</c>, <c>Idle_Stand_LookAway</c>...).
 /// <c>--say=TEXT</c> (or <c>--say=auto</c> for a line in the run's language) puts live <see cref="CharacterActor"/>s in
@@ -118,10 +118,17 @@ public partial class NpcPreview : Node3D
             }
 
             Hold(npc, anim.Length > 0 ? anim : seated ? "Idle_Seated" : "Idle_Stand", time);
-            tallest = Mathf.Max(tallest, id switch { "yassin" => 1.8f, "gamal" => 1.78f, "samir" => 1.72f, "fouad" => 1.66f, _ => 1.62f });
+            tallest = Mathf.Max(tallest, id switch { "yassin" => 1.8f, "gamal" => 1.78f, "samir" => 1.72f, "investigator" => 1.7f, "fouad" => 1.66f, _ => 1.62f });
         }
 
         Frame(view, origin, tallest, ids.Length, seated);
+        if (view == "hand" && FindChild("Skeleton3D", true, false) is Skeleton3D skeleton)
+        {
+            var hand = (skeleton.GlobalTransform * skeleton.GetBoneGlobalPose(skeleton.FindBone("LeftHand"))).Origin;
+            var cam = GetNode<Camera3D>("Camera");
+            cam.Fov = 40;
+            cam.LookAtFromPosition(hand + new Vector3(0.24f, 0.07f, 0.16f), hand + new Vector3(0, -0.03f, 0), Vector3.Up);
+        }
     }
 
     public override void _Process(double delta)
