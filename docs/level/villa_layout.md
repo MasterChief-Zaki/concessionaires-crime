@@ -138,6 +138,18 @@ lamps: day comes only through seven coloured lights, 0.6 m wide, high in the sou
 | `salon_strings` | `Detail_Qanun_Bridge` |
 | `salon_switch` | `Detail_Switch_1` (room lamps), `Detail_Switch_2` (cloth lamp) |
 
+## Dressing for the investigation
+
+`game/levels/villa/dressing/` holds extra things for the office, the grand hall and the west landing, built by
+`build_dressing.py` with pictures from `make_dressing_textures.py`. Only `investigation.tscn` adds them, so the
+prologue, the discovery and the main menu keep the plain rooms. `RoomDressing.cs` hides the few props they stand in for.
+
+- **Office.** A low case of tied ledgers with a half-ruled sheet on a drawing board, papers sliding off the desk's front edge, ledgers on the filing cabinets, a stand of rolled surveys.
+- **Hall.** Settings, napkins and burnt-down candles as the guests left them, and the sideboard halfway through serving. The near side of the south-east table and the south end of the sideboard stay free for puzzles.
+- **Landing.** A hinged plan of both floors with a sliding pointer, a picture lamp, and a runner bordered with steps. The plan opens only the rooms everyone may use; the rest is one wash, so it gives nothing away.
+- **For later.** `Bundle_*`, `Board_*`, `Desk_Pen`, `Desk_PenCap`, `Roll_*`, `Napkin_*`, `Buffet_*` and `HousePlan_*` are separate meshes with their pivots in place. Nothing is wired, and nothing carries writing.
+- **Navigation.** The low case and the roll stand are solid but stand against walls, out of every route; the navmesh does not know them.
+
 ## Chapter 1 prologue: dinner in the grand hall
 
 The prologue is a dinner reception in the grand hall. The player is a waitress carrying a tray.

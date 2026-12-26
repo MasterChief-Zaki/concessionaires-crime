@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://art/rooms/dressing_office.glb" id="model"]
+
+[ext_resource type="Script" path="res://scripts/World/RoomDressing.cs" id="dressing"]
+
+[ext_resource type="PackedScene" path="res://art/props/banker_lamp/banker_lamp.glb" id="prop_banker_lamp"]
+
+[node name="Office" type="Node3D"]
+script = ExtResource("dressing")
+Room = "Office"
+Replaces = PackedStringArray()
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Detail_banker_lamp_01" parent="." instance=ExtResource("prop_banker_lamp")]
+transform = Transform3D(-0.3304, 0.0000, 0.9439, 0.0000, 1.0000, -0.0000, -0.9439, 0.0000, -0.3304, -13.3000, 6.2000, -12.4000)

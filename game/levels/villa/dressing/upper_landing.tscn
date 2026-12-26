@@ -1,0 +1,25 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://art/rooms/dressing_upper_landing.glb" id="model"]
+
+[ext_resource type="Script" path="res://scripts/World/RoomDressing.cs" id="dressing"]
+
+[node name="UpperLanding" type="Node3D"]
+script = ExtResource("dressing")
+Room = "UpperLanding"
+Replaces = PackedStringArray("PropSlot_gilded_frame_cairo_01", "PropSlot_damask_runner_03")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="PlanLamp" type="SpotLight3D" parent="."]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 0.6222, 0.7828, 0.0000, 0.7828, -0.6222, -8.5500, 7.8600, -6.5500)
+light_color = Color(1.000, 0.840, 0.620, 1)
+light_energy = 2.400
+light_specular = 0.25
+light_volumetric_fog_energy = 0.00
+spot_range = 2.600
+spot_angle = 58.00
+spot_attenuation = 0.80
+distance_fade_enabled = true
+distance_fade_begin = 12.0
+distance_fade_length = 4.0
