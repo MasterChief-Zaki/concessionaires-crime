@@ -107,6 +107,19 @@ public class NadiaAsidesTests
     }
 
     [Fact]
+    public void What_she_is_doing_now_comes_first_and_without_the_rest()
+    {
+        _nadia.Think(["n1"]);
+        _nadia.Think(["n2"]);
+        Run(0.5);
+        _nadia.Think(["now"], atOnce: true);
+        Run(12);
+
+        Assert.Equal(["n1", "now", "n2"], Hers.Select(l => l.LineId));
+        Assert.True(Hers[1].StartedAt - Hers[0].EndsAt < 0.2);
+    }
+
+    [Fact]
     public void The_lines_of_one_thought_follow_each_other()
     {
         _nadia.Think(["n1", "n2"]);
@@ -119,12 +132,15 @@ public class NadiaAsidesTests
     [Fact]
     public void A_table_that_starts_talking_breaks_her_off_and_the_thought_is_gone()
     {
+        OverheardLine? broken = null;
+        _nadia.BrokeOff += line => broken = line;
         _nadia.Think(["n1"]);
         Run(0.5);
+        Assert.Null(broken);
         (_focus, _unheard) = ("g1", true);
         Run(0.1);
         Assert.False(_nadia.IsSpeaking);
-        Assert.True(_nadia.WasBrokenOff);
+        Assert.Equal(Hers[0], broken);
 
         (_focus, _unheard) = (null, false);
         Run(20);

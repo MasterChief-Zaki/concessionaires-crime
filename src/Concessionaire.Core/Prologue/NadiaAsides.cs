@@ -46,14 +46,14 @@ public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearL
     /// <summary>Raised as she starts a line.</summary>
     public event Action<OverheardLine>? Spoke;
 
+    /// <summary>Raised when someone starts talking and she breaks off the line she is saying: its caption goes at once.</summary>
+    public event Action<OverheardLine>? BrokeOff;
+
     /// <summary>Locale her next line is said in.</summary>
     public string Locale { get; set; } = "en_GB";
 
     /// <summary>Whether a thought of hers is under way.</summary>
     public bool IsSpeaking => _thought is not null;
-
-    /// <summary>Whether her last line was broken off, so that its caption goes at once.</summary>
-    public bool WasBrokenOff { get; private set; }
 
     /// <summary>
     /// Until when nobody should start a stray remark: a little after she is done, while she speaks. The rest of the time it is in the past.
@@ -67,7 +67,8 @@ public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearL
     /// <param name="after">The soonest she says it, in seconds from now.</param>
     /// <param name="staleAfter">When it is no longer worth saying, in seconds from now; null if it always is.</param>
     /// <param name="tries">How often she may begin it: 2 lets her take it up again once if she is broken off.</param>
-    public void Think(IReadOnlyList<string> lines, double after = 0, double? staleAfter = null, int tries = 1)
+    /// <param name="atOnce">About what she is doing this moment: it goes before her other thoughts, without the rest between two of them.</param>
+    public void Think(IReadOnlyList<string> lines, double after = 0, double? staleAfter = null, int tries = 1, bool atOnce = false)
     {
         ArgumentNullException.ThrowIfNull(lines);
         if (lines.Count == 0)
@@ -75,7 +76,15 @@ public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearL
             throw new ArgumentException("A thought has at least one line.", nameof(lines));
         }
 
-        _waiting.AddLast(new Thought(lines, clock.Now + after, clock.Now + staleAfter, tries));
+        var thought = new Thought(lines, clock.Now + after, clock.Now + staleAfter, tries, atOnce);
+        if (atOnce)
+        {
+            _waiting.AddFirst(thought);
+        }
+        else
+        {
+            _waiting.AddLast(thought);
+        }
     }
 
     /// <summary>
@@ -84,7 +93,7 @@ public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearL
     public double SayNow(string line)
     {
         _waiting.Clear();
-        _thought = new Thought([line], clock.Now, null, 1);
+        _thought = new Thought([line], clock.Now, null, 1, AtOnce: true);
         _line = 0;
         return Say(line);
     }
@@ -119,7 +128,7 @@ public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearL
             Continue(thought, now);
         }
 
-        if (_thought is not null || now < _quietFrom || now < _restedFrom)
+        if (_thought is not null || now < _quietFrom)
         {
             return;
         }
@@ -132,7 +141,7 @@ public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearL
                 continue;
             }
 
-            if (now < next.Value.From)
+            if (now < next.Value.From || (now < _restedFrom && !next.Value.AtOnce))
             {
                 return;
             }
@@ -175,11 +184,15 @@ public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearL
         }
 
         _thought = null;
-        WasBrokenOff = true;
         _restedFrom = clock.Now;
         if (thought.Tries > 0)
         {
             _waiting.AddFirst(thought);
+        }
+
+        if (_saying is { } line && clock.Now < line.EndsAt)
+        {
+            BrokeOff?.Invoke(line);
         }
     }
 
@@ -188,12 +201,11 @@ public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearL
         var said = text.Resolve(lineId, Locale);
         var seconds = Math.Max(Animation.SpeechTiming.EstimateSeconds(said, Locale), PrologueDirector.MinLineSeconds);
         var line = _saying = new OverheardLine(GroupId, SpeakerId, lineId, said, Locale, false, clock.Now, clock.Now + seconds, ++_said);
-        WasBrokenOff = false;
         ears.Overhear(line);
         Spoke?.Invoke(line);
         return seconds;
     }
 
-    /// <summary>Lines said together: the soonest they are said, when they go stale, and how many more times she may begin them.</summary>
-    private sealed record Thought(IReadOnlyList<string> Lines, double From, double? StaleAt, int Tries);
+    /// <summary>Lines said together: the soonest they are said, when they go stale, and how many more times she may begin them, and whether they need no rest before them.</summary>
+    private sealed record Thought(IReadOnlyList<string> Lines, double From, double? StaleAt, int Tries, bool AtOnce);
 }

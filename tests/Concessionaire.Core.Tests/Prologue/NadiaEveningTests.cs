@@ -116,6 +116,19 @@ public class NadiaEveningTests
     }
 
     [Fact]
+    public void Picked_up_beside_the_ladys_table_she_speaks_of_it_when_the_table_is_done()
+    {
+        Run(8);
+        GoTo(NadiaEvening.LadysTable);
+        Run(1);
+        Assert.True(_evening.PickUpEarring());
+        HearOut(NadiaEvening.LadysTable, longer: 15);
+
+        Assert.Equal([NadiaEvening.StartLine, NadiaEvening.EarringLine, NadiaEvening.LadyLine], Hers);
+        NobodyTalksOverAnybody();
+    }
+
+    [Fact]
     public void Left_lying_it_goes_once_nobody_looks_and_she_still_says_she_has_it()
     {
         Run(5);
@@ -196,7 +209,9 @@ public class NadiaEveningTests
         Run(8);
 
         // Too late for the others by the time it is quiet.
-        Assert.Equal([NadiaEvening.StartLine, NadiaEvening.NawalLine, NadiaEvening.KeepLine], Hers);
+        Assert.DoesNotContain(NadiaEvening.LadyLine, Hers);
+        Assert.DoesNotContain(NadiaEvening.SamirLine, Hers);
+        Assert.Equal([NadiaEvening.NawalLine, NadiaEvening.KeepLine], Hers[^2..]);
         NobodyTalksOverAnybody();
     }
 

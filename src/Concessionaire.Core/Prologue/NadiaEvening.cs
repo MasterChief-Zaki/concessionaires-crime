@@ -44,8 +44,11 @@ public sealed class NadiaEvening
     /// <summary>A remark on something is not worth making this much later.</summary>
     private const double Stale = 10;
 
-    /// <summary>Of the earring she speaks at once or not at all.</summary>
-    private const double EarringStale = 5;
+    /// <summary>The earring lies within earshot of the lady's table, so she may have to hear that out before she says a word of it.</summary>
+    private const double EarringStale = 25;
+
+    /// <summary>From the moment it is in her hand to the word.</summary>
+    private const double EarringAfter = 0.4;
 
     private readonly PrologueDirector _director;
     private bool _started;
@@ -98,7 +101,7 @@ public sealed class NadiaEvening
             return false;
         }
 
-        Asides.Think([EarringLine], staleAfter: EarringStale);
+        Asides.Think([EarringLine], after: EarringAfter, staleAfter: EarringStale, atOnce: true);
         LeaveFloor(byPlayer: true);
         return true;
     }

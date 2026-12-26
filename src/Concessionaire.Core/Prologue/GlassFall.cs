@@ -82,12 +82,12 @@ public sealed class GlassFall
     /// <summary>Each kind: how many a glass breaks into, how far they lie from where it broke, how high they hop, their size.</summary>
     private static readonly Recipe[] Recipes =
     [
-        new(GlassPieceKind.Foot, 1, 0.05f, 0.13f, 0.45f, 0.7f, 1f, 1f),
+        new(GlassPieceKind.Foot, 1, 0.05f, 0.13f, 0.5f, 0.8f, 1f, 1f),
         new(GlassPieceKind.Bowl, 1, 0.03f, 0.1f, 0.35f, 0.6f, 1f, 1f),
-        new(GlassPieceKind.Shard, 8, 0.05f, 0.3f, 0.5f, 1.2f, 0.7f, 1.15f),
-        new(GlassPieceKind.Splinter, 15, 0.04f, 0.46f, 0.6f, 1.8f, 0.6f, 1.3f),
-        new(GlassPieceKind.Chip, 28, 0.02f, 0.66f, 0.5f, 2.1f, 0.5f, 1.5f),
-        new(GlassPieceKind.Drop, 9, 0.07f, 0.34f, 0.5f, 1.5f, 0.5f, 1.2f),
+        new(GlassPieceKind.Shard, 11, 0.05f, 0.32f, 0.6f, 1.5f, 0.8f, 1.35f),
+        new(GlassPieceKind.Splinter, 18, 0.04f, 0.46f, 0.7f, 2.1f, 0.8f, 1.5f),
+        new(GlassPieceKind.Chip, 30, 0.02f, 0.62f, 0.6f, 2.3f, 0.7f, 1.7f),
+        new(GlassPieceKind.Drop, 12, 0.07f, 0.36f, 0.6f, 1.8f, 0.5f, 1.2f),
     ];
 
     private readonly GlassDrop[] _glasses;
