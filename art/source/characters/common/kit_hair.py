@@ -533,6 +533,175 @@ def combed_shell(mesh, scalp, frac=0.74, gap=0.0035, around=72, up=15, shade=0.8
     mesh.sheet(pt, N, uv, np.full(n, shade), face)
 
 
+def set_shell(mesh, scalp, around=124, up=40, tile=(0.180, 0.090), lock=0.0007, shade=1.0):
+    """Hair that is set and lacquered: one close surface at the full height of the volume, waves and all, with every strand
+    of its map running the way the hair is combed, and a slight relief of combed locks. It dives into the skin at the
+    hairline, where the loose layers cover its rim. The style's "crest"(a, e, az) in 0..1 says where a wave's ridge is,
+    for the shade."""
+    S = scalp.style
+    az = np.linspace(-math.pi, math.pi, around, endpoint=False)
+    t = np.linspace(0, 1, up)[None] ** 1.12
+    low = scalp.line(az)[:, None] - 0.004
+    el = low + (math.pi / 2 - 0.004 - low) * t
+    AZ = np.repeat(az[:, None], up, 1)
+    D = hk_dir(AZ, el)
+    e = el - scalp.line(AZ)
+    sink = hk_step(0.0, 0.085, e)
+    P = scalp.surf(D, h=-0.0016 * (1 - hk_step(0.0, 0.05, e)), f=sink)
+    top = hk_step(1.05, 1.45, el)  # one height round the crown, or its rows would meet in a peak
+    P[..., 2] += (P[..., 2].mean(0, keepdims=True) - P[..., 2]) * top
+    i = np.arange(around * up).reshape(around, up)
+    j = np.roll(i, -1, 0)
+    face = np.stack([i[:, :-1], j[:, :-1], j[:, 1:], i[:, 1:]], -1).reshape(-1, 4)
+    pt, n = P.reshape(-1, 3), around * up
+    f = hk_unit(hk_tangent(scalp.flow(D), D)).reshape(-1, 3)
+    side = np.cross(D.reshape(-1, 3), f)
+    # The map: a strand is a line of one v, so v may hardly change along the combing, wherever the hair is drawn together.
+    E = np.concatenate([np.stack([i.ravel(), j.ravel()], 1), np.stack([i[:, :-1].ravel(), i[:, 1:].ravel()], 1),
+                        np.stack([i[:, :-1].ravel(), j[:, 1:].ravel()], 1), np.stack([j[:, :-1].ravel(), i[:, 1:].ravel()], 1)])
+    a, b = E[:, 0], E[:, 1]
+    dv = pt[b] - pt[a]
+    ln = np.maximum(np.linalg.norm(dv, axis=1), 1e-5)
+    uv = np.zeros((n, 2))
+    for k, g in enumerate((f, side)):
+        want = (dv * (g[a] + g[b]) / 2).sum(1)
+        with_ = np.abs((dv * hk_unit(f[a] + f[b])).sum(1)) / ln
+        w = (1.0 if k == 0 else 0.10 + 4.0 * with_ ** 5) / ln
+
+        def times(x):
+            q = w * (x[b] - x[a])
+            return np.bincount(b, q, n) - np.bincount(a, q, n) + 1e-4 * x
+        rhs = np.bincount(b, w * want, n) - np.bincount(a, w * want, n)
+        diag = np.bincount(a, w, n) + np.bincount(b, w, n) + 1e-4
+        x = np.zeros(n)
+        r = rhs.copy()
+        z = r / diag
+        d_, rz = z.copy(), r @ z
+        for _ in range(900):  # conjugate gradients
+            q = times(d_)
+            al = rz / (d_ @ q)
+            x += al * d_
+            r -= al * q
+            z = r / diag
+            new = r @ z
+            if new < 1e-14:
+                break
+            d_ = z + d_ * (new / rz)
+            rz = new
+        uv[:, k] = x
+    # Combed locks: a comb's teeth leave ridges some millimetres apart that wander and end.
+    v = uv[:, 1]
+    rel = 0.6 * np.sin(v * 2 * math.pi / 0.0085 + 2.2 * np.sin(uv[:, 0] * 31 + v * 90)) + 0.4 * np.sin(v * 2 * math.pi / 0.0052 + 1.7 * np.sin(uv[:, 0] * 23 + 2 + v * 60))
+    N = scalp.normal(D).reshape(-1, 3)
+    F = f.reshape(around, up, 3)  # no ridges where the combing parts: they would only be a crumpled mesh there
+    for _ in range(2):
+        F = (np.roll(F, 1, 0) + F + np.roll(F, -1, 0)) / 3
+        F = np.concatenate([F[:, :1], (F[:, :-2] + F[:, 1:-1] + F[:, 2:]) / 3, F[:, -1:]], 1)
+    one = hk_step(0.90, 0.985, np.linalg.norm(F, axis=-1))
+    pt = pt + N * (lock * rel * (sink * one * hk_step(1.50, 1.25, el)).ravel())[:, None]
+    P = pt.reshape(around, up, 3)
+    c = np.full((around, up), shade)
+    if S.get("crest"):
+        k = S["crest"](np.abs(AZ), el, AZ)
+        c = c * (0.62 + 0.38 * k)
+    c = c * (0.86 + 0.14 * hk_step(0.0, 0.16, e)) * (1 + 0.05 * rel.reshape(around, up))
+    if S.get("sink"):
+        c = c * (0.62 + 0.38 * hk_step(math.cos(0.25), math.cos(0.60), D @ hk_unit(S["sink"][0])))
+    # The light sees the geometry's own normals, waves and locks.
+    gu, gv = np.roll(P, -1, 0) - np.roll(P, 1, 0), np.gradient(P, axis=1)
+    M = hk_unit(np.cross(gu, gv))
+    M = np.where((M * D).sum(-1, keepdims=True) < 0, -M, M)
+    M[:, -2:] = D[:, -2:]
+    soft = 0.55 * hk_step(0.45, 0.0, e)[..., None]  # or the underside of a roll over the brow goes black under a lamp
+    M = hk_unit(M * (1 - soft) + D * soft)
+    mesh.sheet(pt, M.reshape(-1, 3), uv / tile, np.clip(c, 0, 1).ravel(), face)
+
+
+def coil(mesh, P, N, half, high, shade=1.0, around=9, tile=(0.180, 0.090), shift=0.0, lock=0.0006):
+    """A thick smooth lock of set hair along a path: a flattened tube whose map runs along it, a little combed, tapering
+    into what it tucks under at both ends. half, high: half its width and its height over the path, metres."""
+    P, N = np.asarray(P, float), np.asarray(N, float)
+    K = len(P)
+    s = np.linspace(0, 1, K)
+    T, _ = hk_frames(P)
+    side = hk_unit(np.cross(T, N))
+    n = hk_unit(np.cross(side, T))
+    th = np.linspace(-2.35, 2.35, around + 1)  # its back lies in the hair
+    half = np.broadcast_to(half, (K,)) * (0.55 + 0.45 * hk_step(0, 0.25, s) * hk_step(1, 0.75, s))
+    high = np.broadcast_to(high, (K,)) * (0.55 + 0.45 * hk_step(0, 0.25, s) * hk_step(1, 0.75, s))
+    r = 1 + (lock / high)[:, None] * np.cos(th * around / 2 + 5 * s[:, None])[...]
+    Q = P[:, None] + side[:, None] * (np.sin(th)[None] * half[:, None] * r)[..., None] + n[:, None] * (np.cos(th)[None] * high[:, None] * r)[..., None]
+    M = hk_unit(side[:, None] * (np.sin(th)[None] / half[:, None])[..., None] + n[:, None] * (np.cos(th)[None] / high[:, None])[..., None])
+    u = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+    v = th / (2 * math.pi) * 2.2 * (half.max() + high.max())
+    # Along a bend the strands on the inner side are shorter: the map follows each, or it would run in zigzags.
+    run = np.concatenate([np.zeros((1, around + 1)), np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=2), axis=0)])
+    run = run + (u[K // 2] - run[K // 2])
+    UV = np.stack([run / tile[0] + shift, np.broadcast_to(v[None] / tile[1] + shift * 3.7, run.shape)], -1)
+    c = shade * (0.42 + 0.58 * np.clip(np.cos(th)[None] * 0.75 + 0.55, 0, 1)) * (0.70 + 0.30 * hk_step(0, 0.2, s) * hk_step(1, 0.8, s))[:, None]
+    i = np.arange(K * (around + 1)).reshape(K, around + 1)
+    face = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
+    mesh.sheet(Q.reshape(-1, 3), M.reshape(-1, 3), UV.reshape(-1, 2), np.broadcast_to(c, (K, around + 1)).ravel(), face)
+
+
+def set_knot(mesh, centre, out, up, size, rng, bands=7, spin=0.0, shade=1.0, high=0.010):
+    """A chignon of set hair: smooth locks that cross over one another and tuck in behind. size: half its width, height
+    and depth."""
+    out = hk_unit(out)
+    up = hk_unit(np.asarray(up, float) - out * (np.asarray(up, float) @ out))
+    side = np.cross(up, out)
+    W, H, Dp = size
+    for k in range(bands):
+        # In pairs, over and under: each lies across the last, the outermost ones nearly level and drawn over the middle.
+        a = spin + (0.62 if k % 2 else -0.62) * (1 - 0.35 * k / bands) + rng.normal(0, 0.07)
+        off = (0.66, -0.66, -0.30, 0.34, 0.02, -0.52, 0.50)[k % 7] * (1 - 0.15 * (k // 7)) + rng.normal(0, 0.03)
+        g, c_ = side * math.cos(a) + up * math.sin(a), -side * math.sin(a) + up * math.cos(a)
+        th = np.linspace(-2.05, 2.05, 33)
+        q = math.sqrt(1 - off * off)
+        dirs = g[None] * (np.sin(th) * q)[:, None] + out[None] * (np.cos(th) * q)[:, None] + c_[None] * (off + 0.10 * np.sin(th * 1.2 + k))[:, None]
+        E = np.stack([dirs @ side, dirs @ up, dirs @ out], 1)
+        lay = 0.80 + 0.16 * (k / max(1, bands - 1))
+        p = centre + lay * (E[:, :1] * W * side + E[:, 1:2] * H * up + E[:, 2:] * Dp * out)
+        n = hk_unit(E[:, :1] / W * side + E[:, 1:2] / H * up + E[:, 2:] / Dp * out)
+        coil(mesh, p - n * high * 0.55, n, min(W, H) * rng.uniform(0.52, 0.62), high, shade * rng.uniform(0.92, 1.05), 10, shift=rng.random())
+
+
+def kit_px_normals(h, px_per_mm):
+    """The normal map of a repeating height field given in millimetres."""
+    gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * px_per_mm / 2
+    gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * px_per_mm / 2
+    n = np.stack([-gx, -gy, np.ones_like(h)], -1)
+    return (n / np.linalg.norm(n, axis=-1, keepdims=True) * 0.5 + 0.5).astype(np.float32)
+
+
+def set_tile(cols, seed, size=(1024, 2048)):
+    """The map of set hair, 90 by 180 mm, repeating both ways: fine strands along u in locks of a few millimetres, light on
+    their backs and dark between. (colour, height)"""
+    H, W = size
+    rng = np.random.default_rng(seed)
+    f1, f0 = np.fft.rfftfreq(W)[None] * W, np.fft.fftfreq(H)[:, None] * H
+
+    def strands(width, run):
+        """Noise about `width` mm across the hair that holds for `run` mm along it, 0 on average, 1 its deviation."""
+        z = np.fft.irfft2(np.fft.rfft2(rng.normal(0, 1, (H, W))) * np.exp(-0.5 * (f1 * 1.6 * run / 180) ** 2 - 0.5 * (f0 * 1.6 * width / 90) ** 2), s=(H, W))
+        return z / z.std()
+    # Strands wander a little, all together, and never run as straight as a rule.
+    bend = 4.0 * strands(14.0, 60.0) / 2 + 1.5 * strands(3.0, 30.0) / 2
+    y = (np.arange(H)[:, None] + bend) % H
+    y0 = np.floor(y).astype(int) % H
+    fy = y - np.floor(y)
+    x = np.arange(W)[None]
+    warp = lambda q: q[y0, x] * (1 - fy) + q[(y0 + 1) % H, x] * fy
+    lock, tuft, hair, single = warp(strands(2.6, 60.0)), warp(strands(0.9, 45.0)), warp(strands(0.26, 34.0)), warp(strands(0.09, 26.0))
+    h = 0.9 * lock + 0.8 * tuft + 0.6 * hair + 0.45 * single
+    ramp = [hk_lab(hexc(c)) for c in cols]
+    k = np.clip(0.54 + 0.055 * lock + 0.080 * tuft + 0.11 * hair + 0.12 * single, 0, 0.999) * (len(ramp) - 1)
+    i = k.astype(int)
+    ramp = np.array(ramp)
+    rgb = hk_rgb(ramp[i] + (ramp[np.minimum(i + 1, len(ramp) - 1)] - ramp[i]) * (k - i)[..., None])
+    return np.clip(rgb, 0, 1).astype(np.float32), (0.055 * h).astype(np.float32)
+
+
 def hair_curtain(mesh, scalp, F, az, frac=0.62, around=40, shade=0.7, tile=(0.090, 0.030)):
     """The dark inner side of hair that hangs: one sheet from the head to the turned ends, so nothing shows between them."""
     a = (np.linspace(az[0], az[1], around) + math.pi) % (2 * math.pi) - math.pi
@@ -780,12 +949,16 @@ def hair_materials(info, spec, style, tag=""):
     v = np.fft.irfft2(np.fft.rfft2(v) * np.exp(-2 * (np.pi * 22 * np.fft.rfftfreq(256)[None]) ** 2), s=(256, 256))
     v = np.clip(v / v.std() * 0.22 + 0.42, 0, 1)
     tile[...] = hk_rgb(dark + (mid - dark) * v[..., None])
+    unor = None
+    if style.get("set"):  # here the under-layer is the hair itself, combed smooth
+        tile, h = set_tile(spec.HAIR_COLS, 11 + len(name))
+        unor = image_from_array(f"{low}_hair_under_nor", kit_px_normals(h, 1024 / 90), True, f"{low}_hair_under_nor.png")
     base = image_from_array(f"{low}_hair_under", tile, path=f"{low}_hair_under.png")
     rough = style.get("rough", 0.6)
     out = {}
     for key, title, tex in (("hair", "Hair", img), ("loose", "HairLoose", img), ("under", "HairCap", base)):
-        m = material(f"{name}_{title}" + (f"_{tag}" if tag else ""), rough=rough if key != "under" else 0.85, base_tex=tex,
-            normal_tex=nor if key != "under" else None, normal_strength=0.6, spec=0.3 if key != "under" else 0.15)
+        m = material(f"{name}_{title}" + (f"_{tag}" if tag else ""), rough=rough if key != "under" or unor else 0.85, base_tex=tex,
+            normal_tex=nor if key != "under" else unor, normal_strength=0.6, spec=0.3 if key != "under" else 0.15)
         m["head_kit"] = key
         nt = m.node_tree
         p = next(q for q in nt.nodes if q.type == "BSDF_PRINCIPLED")
@@ -806,6 +979,9 @@ def hair_materials(info, spec, style, tag=""):
             m["rough"], m["bump"] = rough, style.get("bump", 0.45)
             m["spec"], m["shine"] = style.get("spec", 0.30), style.get("shine", 0.0)
             m["one_sided"] = key == "hair" and style.get("one_sided", False)
+        elif unor:
+            m["set"] = True
+            m["rough"], m["spec"], m["bump"] = rough, 0.68 * style.get("spec", 0.30), style.get("bump", 0.45)
         else:
             m["rough"] = 0.85
         if style.get("back"):
@@ -841,7 +1017,11 @@ def grow_hair(info, spec, style=None, part="", trim=None):
                 segs=max(2, int(round(o["segs"] / lod ** 0.7))))
         comb(mesh, scalp, rng, **o)
     U = dict(dict(shade=0.85), **H.get("shell", {}))
-    combed_shell(under, scalp, around=int(72 / lod ** 0.8), up=int(15 / lod ** 0.6), **U)
+    if H.get("set"):
+        under.gain = 1.0
+        set_shell(under, scalp, around=int(124 / lod ** 0.8), up=int(40 / lod ** 0.8), **H["set"])
+    else:
+        combed_shell(under, scalp, around=int(72 / lod ** 0.8), up=int(15 / lod ** 0.6), **U)
     if H.get("curtain"):
         hair_curtain(under, scalp, H["fall"], H["curtain"], around=int(44 / lod ** 0.6), shade=U["shade"] * 0.85)
     for k, layer in enumerate(H["layers"]):
@@ -1163,6 +1343,13 @@ def _nape_knot(hair, under, scalp, info, spec, rng):
     knot_hairs(hair, scalp, c, d, 0.05, rng)
 
 
+def _set_nape(hair, under, scalp, info, spec, rng):
+    d = hk_dir(math.pi, -0.40)
+    c = scalp.surf(d[None], h=0.013)[0]
+    set_knot(under, c, d + np.array([0, 0.25, -0.12]), (0, 0, 1), (0.050, 0.036, 0.033), rng)
+    knot_hairs(hair, scalp, c, d, 0.05, rng, 12)
+
+
 def knot_hairs(hair, scalp, c, d, size, rng, n=16):
     """Wisps that have slipped out of a knot."""
     a = rng.uniform(0, 2 * math.pi, n)
@@ -1285,19 +1472,40 @@ HAIR_STYLES["quiff"] = dict(
         edge=dict(length=0.13),
     over=0.05, grow=0.10)
 
+def _set_phase(a, e):
+    """How many ridges of the set lie before a place at the side: they run across the combing, 35 mm apart."""
+    return 0.095 * ((0.62 - e) * 0.80 + (a - 1.0) * 0.60) / 0.035
+
+
+def _set_on(a, e):
+    """Where the set waves are: from the temples back over the ears; the crown and the nape are combed plain."""
+    return _st(0.60, 0.95, a) * _st(2.75, 2.2, a) * _st(0.98, 0.70, e) * _st(-0.75, -0.40, e)
+
+
+def _set_crest(a, e, z):
+    return 1 - _set_on(a, e) * (1 - (0.5 + 0.5 * np.cos(2 * math.pi * _set_phase(a, e))) ** 1.25)
+
+
+def _set_flow(D, az, el):
+    """Swept up off the brow and to one side, then back and down to the nape; in the set it swings one way at one ridge and
+    the other way at the next."""
+    a = np.abs(az)
+    v = hk_unit(hk_tangent(_toward(hk_dir(math.pi, -0.40), over=1.0)(D, az, el), D))
+    brow = _st(1.05, 0.45, a) * _st(1.25, 0.55, el)
+    v = hk_unit(hk_tangent(v + np.array([-0.75, 0.0, 0.0]) * brow[..., None], D))
+    k = 0.62 * np.cos(math.pi * _set_phase(a, el)) * _set_on(a, el) * np.sign(az)
+    return v + np.cross(D, v) * k[..., None]
+
+
 HAIR_STYLES["set_waves"] = dict(
-    one_sided=True, line=[(0, 0.44), (0.5, 0.42), (0.9, 0.34), (1.1, 0.20)] + _EARS_W,
-    thick=lambda a, e, z: (0.0095 + 0.018 * _st(2.0, 0.2, a) * _g(e, 0.74, 0.36) + 0.006 * _st(0.8, 1.3, e) + 0.004 * _g(a, 1.5, 0.5)
-                           + 0.0050 * np.sin(e * 15.5 + 1.1 * a) * _g(a, 1.45, 0.62) * _st(0.75, 0.45, e)),
-    flow=_waved(_toward(hk_dir(math.pi, -0.40), over=1.0), 0.50, lambda a, e, z: np.where((a > 0.7) & (a < 2.3), e * 15.5 + 1.1 * a + 1.57, math.pi / 2)),
-    sink=(hk_dir(math.pi, -0.40), 0.30), length=lambda a, e: 0.34 + 0 * a,
-    layers=[dict(gap=0.078, width=(0.011, 0.016), frac=0.98, frac_var=0.05, shade=1.0, shade_var=0.08, clump=0.17, gather=0.12, segs=21, stray=0.02,
-        climb=0.024,
-                tilt=0.08, band=0.26, tip=-0.0015, taper=0.45, root=0.5, soften=0.78, dark_root=0.80),
-            dict(gap=0.150, width=(0.004, 0.006), frac=1.03, frac_var=0.04, shade=1.03, cells="wisp", across=2, segs=12, stray=0.06, tilt=0.2, band=0.30,
-                climb=0.024, length=0.7)],
-    extras=[_nape_knot], loose=dict(count=80, reach=0.007, stray=0.22, length=0.35), rough=0.55, spec=0.28, shine=0.2,
-    back="0.10, 0.10, 0.09", over=0.05, grow=0.09, paint=0.60, deep=1.35, hairline=dict(length=0.055), edge=dict(length=0.10), shell=dict(shade=0.95))
+    one_sided=True, line=[(0, 0.390), (0.20, 0.405), (0.45, 0.375), (0.70, 0.285), (0.90, 0.165), (1.08, 0.03)] + _EARS_W, set=dict(lock=0.0007), crest=_set_crest,
+    thick=lambda a, e, z: (0.0085 + 0.0155 * _st(1.9, 0.2, a) * _g(e, 0.84, 0.32) + 0.006 * _st(0.8, 1.3, e) + 0.004 * _g(a, 1.5, 0.5)
+                           + 0.0062 * _set_on(a, e) * (_set_crest(a, e, z) - 0.35)),
+    flow=_set_flow, sink=(hk_dir(math.pi, -0.40), 0.30), length=lambda a, e: 0.34 + 0 * a,
+    layers=[dict(gap=0.115, width=(0.0022, 0.0040), frac=1.03, frac_var=0.03, shade=1.12, shade_var=0.04, dark_root=1.0, cells="wisp", across=2, segs=14, stray=0.04, tilt=0.12, band=0.34,
+                climb=0.016, length=0.8, soften=0.9)],
+    extras=[_set_nape], loose=dict(count=130, reach=0.0035, stray=0.20, length=0.35, within=(0.09, 0.95)), rough=0.50, spec=0.34, shine=0.0,
+    back="0.08, 0.08, 0.075", over=0.05, grow=0.24, lip=0.16, paint=0.60, deep=1.35, hairline=dict(length=0.055), edge=dict(length=0.10))
 
 HAIR_STYLES["tufts"] = dict(
     line=[(0, 1.25), (0.5, 1.1), (0.8, 0.70), (1.0, 0.42)] + _EARS_M[:6] + [(2.2, -0.56), (2.8, -0.64), (math.pi, -0.66)], mask=lambda a,

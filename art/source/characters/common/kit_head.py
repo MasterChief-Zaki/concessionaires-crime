@@ -658,6 +658,8 @@ def head_material_tres(npc_id, mat):
         props += ["backlight_enabled = true", f"backlight = Color({mat.get('back', '0.05, 0.04, 0.035')}, 1)"]
     elif kind == "under":
         props += ["vertex_color_use_as_albedo = true", "cull_mode = 2", f"metallic_specular = {get('spec', 0.2):.2f}", f"roughness = {get('rough', 0.8):.2f}"]
+        if mat.get("set"):  # hair in itself, and it lets some light through like the locks
+            props += ["backlight_enabled = true", f"backlight = Color({mat.get('back', '0.05, 0.04, 0.035')}, 1)"]
     elif kind == "eye":
         props += ["albedo_color = Color(0.93, 0.88, 0.83, 1)", f"roughness = {get('rough', 0.42):.2f}", f"metallic_specular = {get('spec', 0.3):.2f}"]
     elif kind == "cornea":
