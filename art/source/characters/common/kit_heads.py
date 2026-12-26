@@ -162,8 +162,8 @@ HEADS["yassin"] = dict(
     LINES=dict(lid=0.4),
     BEARD=dict(shadow=0.6, dots=0.35, length=0.4),
     LIPS=dict(k=0.7, rough=0.5), IRIS="32231A", EYES=dict(dull=0.0, veins=0.3),
-    LIDS=dict(top=2.0, low=0.9, fall=14),
-    BROW=dict(inner=0.01, lift=0.0115, arch=0.0015, length=0.047, thick=0.007, drop=-0.001, hairs=430, col="0E0B0A"),
+    LIDS=dict(top=2.0, low=0.9, fall=8),
+    BROW=dict(inner=0.01, lift=0.0132, arch=0.0015, length=0.047, thick=0.007, drop=-0.001, hairs=430, col="0E0B0A"),
     HAIR_COLS=("0B0908", "181412", "302823", "181412"), HAIR=dict(style="side_part"))
 HEADS["elegant_lady"] = dict(
     SEX="female", HEIGHT=1.6, AGE=31, WEIGHT=-0.15, MUSCLE=-0.15, PROPORTIONS=0.5,
