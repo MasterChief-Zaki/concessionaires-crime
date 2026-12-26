@@ -16,7 +16,7 @@ public partial class WalkthroughTour : Node
     [
         "Entry_hall_from_service", "Entry_hall_from_library", "Entry_library_from_hall",
         "NpcSpot_library_map_table", "NpcSpot_library_window", "NpcSpot_library_stair_head",
-        "NpcSpot_library_ladder", "NpcSpot_library_corner_bay", "Entry_hall_from_library",
+        "NpcSpot_library_ladder", "NpcSpot_library_corner_bay", "Entry_winter_garden_from_library", "Entry_hall_from_library",
         "Entry_salon_from_hall", "NpcSpot_salon_console", "Entry_salon_behind_cloth", "NpcSpot_salon_dining_door", "NpcSpot_salon_dais_step",
         "Entry_salon_from_hall",
         "NpcSpot_hall_stair_foot", "NpcSpot_hall_landing", "Entry_games_from_gallery", "Entry_hall_stair_head_west",
