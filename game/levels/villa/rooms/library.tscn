@@ -146,43 +146,43 @@ spot_attenuation = 1.20
 [node name="Aisle_1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -9.0000, 3.3000, -7.6000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 2.800
+light_energy = 3.000
 light_size = 0.150
 light_volumetric_fog_energy = 0.60
 light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 7.000
+omni_range = 5.500
 omni_attenuation = 1.20
 
 [node name="Aisle_2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -12.2500, 3.3000, -8.5000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 2.800
+light_energy = 3.000
 light_size = 0.150
 light_volumetric_fog_energy = 0.60
 light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 7.000
+omni_range = 5.500
 omni_attenuation = 1.20
 
 [node name="Aisle_3" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -15.9000, 3.3000, -7.6000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 2.800
+light_energy = 3.000
 light_size = 0.150
 light_volumetric_fog_energy = 0.60
 light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 7.000
+omni_range = 5.500
 omni_attenuation = 1.20
 
 [node name="Hearth_l" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -13.1700, 2.3000, -1.4000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.500
+light_energy = 2.300
 light_size = 0.100
 light_volumetric_fog_energy = 0.60
 light_specular = 0.20
@@ -194,7 +194,7 @@ omni_attenuation = 1.20
 [node name="Hearth_r" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -11.3300, 2.3000, -1.4000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.500
+light_energy = 2.300
 light_size = 0.100
 light_volumetric_fog_energy = 0.60
 light_specular = 0.20
@@ -249,7 +249,7 @@ light_color = Color(1.000, 0.720, 0.420, 1)
 light_energy = 1.800
 light_size = 0.100
 light_volumetric_fog_energy = 0.60
-light_specular = 0.60
+light_specular = 0.20
 light_bake_mode = 1
 shadow_enabled = false
 distance_fade_enabled = true
@@ -261,7 +261,7 @@ omni_attenuation = 1.20
 [node name="Fill_west" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -16.2000, 3.6000, -2.6000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.100
+light_energy = 0.800
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -276,7 +276,7 @@ omni_attenuation = 1.20
 [node name="Fill_entry" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -9.8000, 2.4000, -3.6000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 2.300
+light_energy = 1.600
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00

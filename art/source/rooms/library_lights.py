@@ -22,10 +22,10 @@ def lamps() -> None:
     for i, (x, y, top) in enumerate(((-9.0, 7.6, 4.5), (-12.25, 8.5, AISLE_H), (-15.9, 7.6, 4.5))):
         rods.cylinder((x, y, top), (x, y, 4.38), 0.010, "M_Iron", segs=6)
         R.slot("caged_pendant", (x, y, 4.40), lamp=True)
-        R.light(f"Aisle_{i + 1}", (x, y, 3.30), energy=2.8, rng=7.0, color=WARM, size=0.15, specular=0.0)
+        R.light(f"Aisle_{i + 1}", (x, y, 3.30), energy=3.0, rng=5.5, color=WARM, size=0.15, specular=0.0)
     for x, tag in ((-13.17, "l"), (-11.33, "r")):
         R.slot("milk_glass_sconce", (x, 0.8, 2.15), fwd=(0, -1, 0), lamp=True)
-        R.light(f"Hearth_{tag}", (x, 1.4, 2.3), energy=1.5, rng=5.0, color=WARM, size=0.1, specular=0.2)
+        R.light(f"Hearth_{tag}", (x, 1.4, 2.3), energy=2.3, rng=5.0, color=WARM, size=0.1, specular=0.2)
     # The lantern in the stair's eye: the reason to climb.
     rods.cylinder((-8.75, 2.55, CEILING - 0.02), (-8.75, 2.55, 4.72), 0.007, "M_Iron", segs=6)
     R.slot("stair_lantern", (-8.75, 2.55, 4.75), lamp=True, over={"stair_lantern": {"layers": FIXTURE}})
@@ -36,9 +36,9 @@ def lamps() -> None:
     R.light("Gallery_maps", (-15.25, 6.7, 7.05), energy=1.7, rng=5.5, color=WARM, size=0.1, specular=0.2, fade=FAR)
     rods.cylinder((-15.2, 1.25, CEILING - 0.02), (-15.2, 1.25, 7.98), 0.006, "M_Iron", segs=6)
     R.slot("cairene_lantern", (-15.2, 1.25, 8.0), lamp=True, scale=0.8)
-    R.light("CornerBay", (-15.2, 1.25, 7.55), energy=1.8, rng=5.5, color=AMBER, size=0.1, specular=0.6, fade=FAR)
-    R.light("Fill_west", (-16.2, 2.6, 3.6), energy=1.1, rng=5.5, color=WARM, specular=0.0, fog=0.0, fade=FAR)
-    R.light("Fill_entry", (-9.8, 3.6, 2.4), energy=2.3, rng=5.0, color=WARM, specular=0.0, fog=0.0)
+    R.light("CornerBay", (-15.2, 1.25, 7.55), energy=1.8, rng=5.5, color=AMBER, size=0.1, specular=0.2, fade=FAR)
+    R.light("Fill_west", (-16.2, 2.6, 3.6), energy=0.8, rng=5.5, color=WARM, specular=0.0, fog=0.0, fade=FAR)
+    R.light("Fill_entry", (-9.8, 3.6, 2.4), energy=1.6, rng=5.0, color=WARM, specular=0.0, fog=0.0)
     rods.finish()
 
 
