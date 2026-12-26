@@ -125,5 +125,9 @@ public class FilmCutTests
 
     [Theory]
     [MemberData(nameof(Cuts))]
-    public void The_way_out_is_shown_with_the_first_picture(bool still) => Assert.Equal(0.9, Cut(still).HintFrom);
+    public void The_way_out_is_shown_from_the_first_picture_almost_to_the_end(bool still)
+    {
+        Assert.Equal(0.9, Cut(still).HintFrom);
+        Assert.InRange(Cut(still).HintUntil, Cut(still).PartyShownFrom, Cut(still).Length - 0.5);
+    }
 }

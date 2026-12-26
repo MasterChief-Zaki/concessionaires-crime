@@ -110,6 +110,9 @@ public sealed class FilmCut
     /// <summary>When the way to skip is shown: with the first picture. Skipping itself works from the start.</summary>
     public double HintFrom => Parts[1].From;
 
+    /// <summary>When it goes again: it has faded out as the film ends.</summary>
+    public double HintUntil => Length - 0.6;
+
     /// <summary>When the party is first seen. In still pictures the third glass fades to black before it, and it comes out of the black.</summary>
     public double PartyShownFrom => Parts[^1].From + (Moves ? 0 : 0.7);
 
