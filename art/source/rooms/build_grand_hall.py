@@ -760,7 +760,7 @@ def prologue_furniture() -> None:
     bx, by = L.PROLOGUE_BUFFET
     x0 = bx
     R.slot("buffet_sideboard", (X1 - 0.01, by, 0.0), front=(-1, 0))
-    R.solid((x0 - 0.03, by - 1.2, 0), (X1, by + 1.2, 0.95))
+    R.solid((x0 - 0.03, by - 1.2, 0), (X1, by + 1.2, 0.92))
     for k, yy in enumerate((by - 0.8, by - 0.5, by - 0.2, by + 0.2, by + 0.5, by + 0.8)):
         R.slot("crystal_glass", (X1 - 0.3, yy, 0.92))
     R.slot("serving_trolley", (X1 - 0.3, by - 1.75, 0.0), fwd=(-1, 0, 0))
