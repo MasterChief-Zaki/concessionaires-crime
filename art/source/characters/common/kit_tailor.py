@@ -986,6 +986,7 @@ def kit_jacket(info, cut, mats, guest=False):
     kit_place(shell, co + no * d[:, None])
     kit_clear(info, shell, kit_worn(info), 0.0035)
     kit_lift(info, shell, info["kit_trousers"]["obj"] if "kit_trousers" in info else None, C["thick"] + 0.0035, J["LeftUpperLeg"][2] + 0.12)
+    kit_on_seat(info, shell)
     surf = KitSurface(shell)
     for m in slots:
         shell.data.materials.append(m)
@@ -1015,7 +1016,8 @@ def kit_jacket(info, cut, mats, guest=False):
             if name == "kit_shirt":
                 kit_tuck(o, [shell, sewn], kit_neck(info)["cy"], sh.N[2] - 0.045)
             kit_bury(o, [shell, sewn, rim, info["body"]], keep=0.012 if name == "kit_shirt" else 0.032, few=8 if name == "kit_shirt" else 1,
-                     inside=lambda p: p[1] < sh.form.cy - 0.03)
+                     inside=lambda p: p[1] < sh.form.cy - 0.03,
+                     only=lambda p: abs(p[0]) < abs(J["LeftLowerArm"][0]))  # the cuffs stay whole: a bent arm shows more of them
     return info["jacket_parts"]
 
 
@@ -1113,7 +1115,7 @@ def kit_jacket_details(info, geo, sh, form, surf, C, ix, mats):
         line = lambda back: np.array([np.interp(q[-1] - back, q, R[:, k, i]) for i in range(3)])
         for i in range(C["cuff_buttons"]):
             p, n = surf.near(line(0.024 + 0.0165 * i))
-            kit_button(geo, p + n * 0.0008, n, -axis, 0.0068, 0.0030, button, ix["thread"] if C["detail"] > 0.8 else None, kind, seg=10 if C["detail"] > 0.8 else 8)
+            kit_button(geo, p - n * 0.0008, n, -axis, 0.0068, 0.0038, button, ix["thread"] if C["detail"] > 0.8 else None, kind, seg=10 if C["detail"] > 0.8 else 8)
         if C["cuff_buttons"]:
             tang = kit_unit(np.cross(axis, want))
             pts = np.array([surf.near(line(b) + tang * 0.0105)[0] for b in np.linspace(0.001, 0.095, 14)])
@@ -1153,7 +1155,7 @@ def kit_lining(info, sh, surf, depth, mat, step=2):
         Q = np.zeros_like(P)
         for i in np.ndindex(P.shape[:2]):
             q, m = surf.near(P[i])  # the cloth as it is worn, folds and all
-            Q[i] = q - (m if m @ N[i] > 0 else -m) * depth
+            Q[i] = q - (m if m @ N[i] > 0 else -m) * (inset or depth)
         R, K = ids.shape
         uv = kit_uv(Q, mat["tile"])
         F = [((r) * K + c0, (r) * K + c0 + 1, (r + 1) * K + c0 + 1, (r + 1) * K + c0) for r in range(R - 1) for c0 in range(K - 1)]
@@ -1169,7 +1171,7 @@ def kit_lining(info, sh, surf, depth, mat, step=2):
     for side in ("Left", "Right"):
         R = sh.sleeves[side]
         ids = R[np.ix_([-9, -6, -3, -1], [i % R.shape[1] for i in range(0, R.shape[1] + 1, step)])]
-        lay(ids if side == "Right" else ids[:, ::-1], 0)
+        lay(ids if side == "Right" else ids[:, ::-1], 0.0032)  # close to the sleeve: a shirt cuff has its place inside
     return geo.obj(info, "JacketLining", [mat])
 
 
@@ -1244,13 +1246,14 @@ def kit_shirt(info, cut, mats, guest=False):
         UB = np.stack([np.broadcast_to(xs[ids] / bt, B.shape[:2]), -np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(B[:, len(ids) // 2], axis=0), axis=1))])[:, None] / bt * np.ones(len(ids))], 2)
         kit_sheet(geo, B, UB, 0.0010, roll=("left", "right"), out=out[:, ids], mat=ix["bib"], steps=2)
     # The placket, its stitching and its studs.
-    ztop = z_f + (0.002 if not C["open"] else -0.010)
+    ztop = z_f + (0.002 if not C["open"] else -0.001)
     lift = 0.0030 if "bib" in mats else 0.0018
     S = np.zeros((rows, 5, 3))
     for r, z in enumerate(np.linspace(ztop, zlow, rows)):
         for c in range(5):
             x = C["placket"] * (c / 2 - 1)
             S[r, c] = front.front(x, z, lift - 0.0006 * abs(c / 2 - 1))[0]
+    placket = S + (0, -0.0014, 0)
     pm = ix.get("bib", 0) if C["stud"] == "stud" else 0
     kit_sheet(geo, S, kit_uv(S, slots[pm]["tile"]) + 0.31, 0.0014, roll=("left", "right"), out=np.broadcast_to((0, -1.0, 0), S.shape), mat=pm, steps=2)
     face = np.array((0, -1.0, 0.12))
@@ -1279,6 +1282,7 @@ def kit_shirt(info, cut, mats, guest=False):
         line_t[:, 2] -= drop
         line_b[:, 2] -= drop * 0.6
     chest = KitSurface(None, form.bvh)
+    folded = None
     if C["collar"] == "turndown":
         # In front the leaf leans out over the tie; round the neck it hugs the band, so a jacket can lie close.
         lean = kit_unit(dirs * (0.10 + 0.35 * kit_ramp(0.62, 0.95, np.abs(shift)))[:, None] + np.array((0, 0, -1.0)))
@@ -1310,6 +1314,7 @@ def kit_shirt(info, cut, mats, guest=False):
                         want = (line_b[c] * (1 - t) + line_t[c] * t - (0, K["cy"], 0)) @ dirs[c] + 0.0022
                         leaf[r, c] = p + dirs[c] * max(0.0, want - (p - (0, K["cy"], 0)) @ dirs[c])
             stand = np.array([line_b * (1 - t) + line_t * t for t in np.linspace(0, 1, 4)])
+            folded = np.concatenate([line_t[None], leaf])
             G = np.concatenate([stand, leaf])
             UVc = kit_uv(G, tile) + 0.21
             inside = np.concatenate([np.broadcast_to(-dirs, (4, n + 1, 3)), np.broadcast_to(dirs + np.array((0, 0, 0.3)), (nb, n + 1, 3))])
@@ -1367,7 +1372,10 @@ def kit_shirt(info, cut, mats, guest=False):
     vs = [Vector(p) for p in np.concatenate([P.reshape(-1, 3), band.reshape(-1, 3)])]
     grid = lambda R, c, k: [(k + r * c + i, k + (r + 1) * c + i, k + (r + 1) * c + i + 1, k + r * c + i + 1) for r in range(R - 1) for i in range(c - 1)]
     front = KitSurface(None, BVHTree.FromPolygons(vs, grid(rows, cols, 0) + grid(3, n + 1, rows * cols)))
-    info["kit_shirt"] = dict(obj=o, parts=[o], form=form, z_f=z_f, z_b=z_b, front=front, hf=hf, hb=hb, line_t=line_t, line_b=line_b, cut=C)
+    under = BVHTree.FromPolygons(vs + [Vector(p) for p in placket.reshape(-1, 3)],
+                                 grid(rows, cols, 0) + grid(3, n + 1, rows * cols) + grid(rows, 5, len(vs)))
+    leaf = None if folded is None else BVHTree.FromPolygons([Vector(p) for p in folded.reshape(-1, 3)], grid(len(folded), n + 1, 0))
+    info["kit_shirt"] = dict(obj=o, parts=[o], leaf=leaf, under=under, form=form, z_f=z_f, z_b=z_b, front=front, hf=hf, hb=hb, line_t=line_t, line_b=line_b, cut=C)
     return [o]
 
 
@@ -1390,6 +1398,11 @@ def kit_shirt_cuff(info, geo, side, C, tile, ix, q):
         P.append(c + np.cos(a)[:, None] * u * r * 0.94 + np.sin(a)[:, None] * v * r * 1.05)
     P = np.array(P)
     kit_sheet(geo, P, kit_uv(P, tile, wrap=True) + 0.5, 0.0024, wrap=True, roll=("bottom",), out=P - P.mean(1, keepdims=True), steps=3, inner=True, reach=3)
+    # The shirt's sleeve closes round the wrist behind the cuff, or one could look up the arm.
+    c = path(end - C["cuff_len"] * 0.62)
+    r = float(np.interp(L1 + L2 - C["cuff"] - C["cuff_len"] * 0.62, st, rad)) - 0.002
+    shut = np.stack([P[1] * 0.98 + P[1].mean(0) * 0.02, c + np.cos(a)[:, None] * u * r + np.sin(a)[:, None] * v * r])
+    kit_sheet(geo, shut, kit_uv(shut, tile, wrap=True), 0.0, wrap=True, roll=(), out=np.broadcast_to(ax, shut.shape))
     out = P - P.mean(1, keepdims=True)
     ring = P[-1] * 0.62 + P[-2] * 0.38
     kit_stitch(geo, np.concatenate([ring, ring[:1]]), np.concatenate([out[-1], out[-1][:1]]), 0.0007, 0.0004, 0.0024, ix["thread"])
@@ -1592,16 +1605,27 @@ def kit_necktie(info, cut, mats, guest=False):
         out = lambda q, m: m if m @ (q - middle) > 0 else -m
         for c, p in enumerate(line):
             r, m = S["front"].near(p)  # under the collar's leaf
+            if C["down"]:  # pulled down, it crosses the band's open ends: it lies on whatever is outermost there
+                flat = kit_unit((p - middle) * (1, 1, 0))
+                hit = S["under"].ray_cast(Vector(p + flat * 0.03), Vector(-flat), 0.06)
+                if hit[0] is not None:
+                    r = np.array(hit[0])
             across = kit_unit(np.cross(out(r, m), run[c]))
             across = across if across[2] > 0 else -across
             for v in range(3):
                 e, m2 = S["front"].near(r + across * 0.0085 * (1 - v))
                 N[v, c] = out(e, m2)
-                high = 0.0014 + 0.0008 * (v == 1) + 0.0022 * float(kit_ramp(0.030, 0.018, abs(e[0])))
-                leaf = surf.bvh.ray_cast(Vector(e + N[v, c] * 0.0004), Vector(N[v, c]), 0.012)
+                high = (0.0022 if C["down"] else 0.0014) + 0.0008 * (v == 1) + 0.0022 * float(kit_ramp(0.030, 0.018, abs(e[0])))
+                if C["down"] and S["leaf"] is not None:
+                    hit = S["under"].ray_cast(Vector(e + N[v, c] * 0.012), Vector(-N[v, c]), 0.012)
+                    e = np.array(hit[0]) if hit[0] is not None else e
+                leaf = (S["leaf"] if C["down"] and S["leaf"] is not None else surf.bvh).ray_cast(Vector(e + N[v, c] * 0.0004), Vector(N[v, c]), 0.012)
                 if leaf[0] is not None:
                     high = min(high, max(0.0003, leaf[3] - 0.0016))
                 A[v, c] = e + N[v, c] * high
+        if C["down"]:
+            for _ in range(3):  # silk does not follow every edge below it
+                A[:, 1:-1] = np.maximum(((A[:, :-2] + 2 * A[:, 1:-1] + A[:, 2:]) / 4 - A[:, 1:-1]) @ np.array((0, -1.0, 0)), 0)[..., None] * (0, -1.0, 0) + A[:, 1:-1]
         if s < 0:
             A, N = A[:, ::-1], N[:, ::-1]
         kit_sheet(geo, A, kit_uv(A, tile, turn=True) + 0.7, 0.0010, roll=("top", "bottom"), out=N, steps=2)
@@ -1970,6 +1994,7 @@ def kit_trousers(info, cut, mats, guest=False):
     z = kit_arrays(o)[0][:, 2]
     bend = np.maximum(kit_ramp(0.12, 0.06, np.abs(z - J["LeftLowerLeg"][2])), kit_ramp(0.16, 0.10, np.abs(z - zc)))
     kit_reduce(o, C["tris"][1 if guest else 0], bend)
+    kit_on_seat(info, o)
     rim = kit_rims(info, o, C["thick"], mats["cloth"], "TrousersRim", 1 if guest else 2)
     kit_give(rim, *kit_body_weights(info, kit_arrays(rim)[0]))
     parts.append(rim)

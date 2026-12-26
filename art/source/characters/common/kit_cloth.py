@@ -1299,14 +1299,39 @@ def kit_lift(info, obj, under, gap, below):
         return
     lc, _ = kit_arrays(under)
     tree = BVHTree.FromPolygons([Vector(p) for p in kit_posed(info, lc, *kit_weights(under))], [tuple(f.vertices) for f in under.data.polygons])
+    kit_reweigh(info, obj, lambda co, legs, M, body: kit_unstick(info, obj, co, legs, M, tree, gap, (co[:, 2] < below) & body))
+
+
+def kit_on_seat(info, obj, deep=0.005, rounds=3):
+    """A seat bears what lies on it: raises, by weights alone, the cloth that would sink deeper into it than `deep`."""
+    if "kit_seat" not in info:
+        return
+
+    def raised(co, legs, M, body):
+        for _ in range(rounds):
+            Q = kit_posed(info, co, legs, M)
+            on = body & (np.abs(Q[:, 0]) < 0.23) & (np.abs(Q[:, 1]) < 0.23) & (Q[:, 2] > SEAT_Z - 0.10) & (Q[:, 2] < SEAT_Z - deep)
+            if not on.any():
+                break
+            lift = np.where(on, SEAT_Z - deep + 0.001 - Q[:, 2], 0.0)
+            up = np.maximum(lift, kit_spread(obj, lift[:, None], 4)[:, 0] * body)
+            i = np.nonzero(up > 0.0004)[0]
+            M[i] = kit_solve(info, co[i], legs, M[i], Q[i] + np.array((0, 0, 1.0)) * up[i, None], np.ones(len(i)), hold=0.006)
+        return M
+
+    kit_reweigh(info, obj, raised)
+
+
+def kit_reweigh(info, obj, change):
+    """Gives obj the weights change(points, bone names, weights, what is no sleeve) returns; a builder's own marks stay."""
     co, _ = kit_arrays(obj)
     names, W = kit_weights(obj)
     bones = [i for i, n in enumerate(names) if n in info["kit_seat"]]
     arms = [i for i in bones if "Arm" in names[i] or "Hand" in names[i]]
     legs, M = kit_with_legs([names[i] for i in bones], W[:, bones])
-    M = kit_unstick(info, obj, co, legs, M, tree, gap, (co[:, 2] < below) & (W[:, arms].sum(1) < 0.05))
+    M = change(co, legs, M, W[:, arms].sum(1) < 0.05)
     kit_give(obj, legs, M)
-    for j in range(len(names)):  # the builder's own marks stay
+    for j in range(len(names)):
         if j not in bones:
             g = obj.vertex_groups.new(name=names[j])
             for i in np.nonzero(W[:, j])[0]:
