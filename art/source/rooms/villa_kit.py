@@ -70,7 +70,13 @@ TILE: dict[str, tuple[float, float]] = {
     "M_WoodWarm": (1.2, 1.2), "M_Parquet": (2.2, 2.2), "M_Leather": (0.8, 0.8), "M_LeatherGreen": (0.8, 0.8),
     "M_Upholstery": (0.5, 0.5), "M_Linen": (0.8, 0.8), "M_Mashrabiya": (0.8, 0.8), "M_PaintGreen": (1.0, 1.0),
     "M_Brass": (0.35, 0.35), "M_Terrazzo": (0.6, 0.6), "M_PlasterWorn": (2.0, 2.0),
+    "M_Ablaq": (1.68, 0.84), "M_DistemperOchre": (2.0, 2.0), "M_Boards": (1.7, 1.7), "M_LatticeOpen": (0.5, 0.5),
+    "M_LinenAged": (0.8, 0.8), "M_PaperWrap": (0.4, 0.4), "M_Rope": (0.1, 0.1), "M_Joinery": (2.4, 1.2),
+    "M_JoineryDark": (2.4, 1.2),
 }
+# Timbers laid piece by piece: the grain (u of the texture) runs along each piece, and each piece starts
+# at its own place in the texture, so that no two boards match. Everything else is laid in world axes.
+GRAINED = {"M_Joinery", "M_JoineryDark"}
 PREVIEW = {  # viewport colours only; Godot uses the shared .tres materials
     "M_Mosaic": (0.85, 0.8, 0.7), "M_Damask": (0.8, 0.7, 0.5), "M_Plaster": (0.85, 0.8, 0.7),
     "M_Gilt": (0.6, 0.45, 0.2), "M_Wood": (0.2, 0.12, 0.07), "M_WoodWarm": (0.35, 0.18, 0.08),
@@ -110,6 +116,32 @@ def newell(pts: list[Vector]) -> Vector:
     return n
 
 
+def piece_shift(c) -> tuple[float, float]:
+    """Where in its texture the board with its middle at c is cut from."""
+    x, y, z = (round(v, 3) for v in c)
+    return ((math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453) % 1.0,
+            (math.sin(x * 39.346 + y * 11.135 + z * 83.155) * 24634.6345) % 1.0)
+
+
+def grain_uvs(pts: list[Vector], m: str, grain=None, centre=None) -> list[tuple[float, float]]:
+    """Texture corners for a face of a grained timber: along grain, or along the face's own longest edge.
+    centre is the middle of the piece the face belongs to."""
+    n = newell(pts).normalized()
+    g = None
+    if grain is not None:
+        g = Vector(grain).normalized()
+        g = g - n * g.dot(n)
+        if g.length < 0.3:  # end grain
+            g = None
+    if g is None:
+        g = max((pts[(i + 1) % len(pts)] - p for i, p in enumerate(pts)), key=lambda e: e.length)
+    g = g.normalized()
+    s = n.cross(g)
+    c = Vector(centre) if centre is not None else sum(pts, Vector()) / len(pts)
+    (du, dv), (tu, tv) = piece_shift(c), TILE[m]
+    return [((p - c).dot(g) / tu + du, (p - c).dot(s) / tv + dv) for p in pts]
+
+
 class Mesh:
     """Accumulates faces in world space, then becomes one object."""
 
@@ -125,7 +157,8 @@ class Mesh:
             self.mats.append(m)
         return self.mats.index(m)
 
-    def face(self, pts, m: str, facing=None, uvs=None, smooth: bool = False, tile=None):
+    def face(self, pts, m: str, facing=None, uvs=None, smooth: bool = False, tile=None, grain=None, centre=None):
+        """grain and centre matter to grained timbers only (see grain_uvs)."""
         pts = [Vector(p) for p in pts]
         if len(pts) < 3:
             return None
@@ -140,6 +173,8 @@ class Mesh:
             return None
         f.material_index = self._mi(m)
         f.smooth = smooth
+        if not uvs and tile is None and m in GRAINED:
+            uvs = grain_uvs(pts, m, grain, centre)
         if uvs:
             for loop, uv in zip(f.loops, uvs):
                 loop[self.uv].uv = uv
@@ -169,9 +204,12 @@ class Mesh:
             "-x": [(x0, y1, z0), (x0, y0, z0), (x0, y0, z1), (x0, y1, z1)],
             "+x": [(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)],
         }
+        c = Vector((x0 + x1, y0 + y1, z0 + z1)) / 2
+        size = (x1 - x0, y1 - y0, z1 - z0)
+        grain = [1.0 if i == size.index(max(size)) else 0.0 for i in range(3)]
         for k, pts in faces.items():
             if k not in skip:
-                self.face(pts, m, tile=tile)
+                self.face(pts, m, tile=tile, grain=grain, centre=c)
 
     def prism(self, outline, axis: Vector, depth: float, m: str, side_m: str | None = None, uvs=None,
               back: bool = True, smooth_sides: bool = False) -> None:
@@ -179,14 +217,17 @@ class Mesh:
         axis = Vector(axis)
         front = [Vector(p) + axis * depth for p in outline]
         base = [Vector(p) for p in outline]
-        self.face(front, m, facing=axis, uvs=uvs)
+        longest = max((base[(i + 1) % len(base)] - p for i, p in enumerate(base)), key=lambda e: e.length)
+        lay = dict(grain=axis if abs(depth) * axis.length > longest.length else longest,
+                   centre=(sum(front, Vector()) + sum(base, Vector())) / (2 * len(base)))
+        self.face(front, m, facing=axis, uvs=uvs, **lay)
         if back:
-            self.face(base, side_m or m, facing=-axis, uvs=uvs)
-        c = sum(base, Vector()) / len(base)
+            self.face(base, side_m or m, facing=-axis, uvs=uvs, **lay)
+        # Each side looks away from the outline by its winding, so that notched outlines work too.
+        wind = sum((base[i].cross(base[(i + 1) % len(base)]) for i in range(len(base))), Vector())
         for i in range(len(base)):
             a, b = base[i], base[(i + 1) % len(base)]
-            mid = (a + b) / 2
-            self.face([a, b, b + axis * depth, a + axis * depth], side_m or m, facing=mid - c, smooth=smooth_sides)
+            self.face([a, b, b + axis * depth, a + axis * depth], side_m or m, facing=(b - a).cross(wind), smooth=smooth_sides, **lay)
 
     def lathe(self, profile, center, m: str, segs: int = 16, axis: str = "z", smooth: bool = True,
               radial=None, cap_top: bool = False, cap_bottom: bool = False) -> None:
@@ -217,6 +258,7 @@ class Mesh:
             vcoord.append(acc / total)
         made = []
         circ = 2 * math.pi * max(r for r, _ in profile)
+        shift = piece_shift(c)
         for k in range(len(rings) - 1):
             for i in range(segs):
                 j = (i + 1) % segs
@@ -230,7 +272,9 @@ class Mesh:
                 us = [i / segs, (i + 1) / segs, (i + 1) / segs, i / segs]
                 vs_ = [vcoord[k], vcoord[k], vcoord[k + 1], vcoord[k + 1]]
                 for loop, u, v in zip(f.loops, us, vs_):
-                    loop[self.uv].uv = (u * circ, v * total)
+                    # Turned timber has its grain along the axis.
+                    loop[self.uv].uv = (v * total / TILE[m][0] + shift[0], u * circ / TILE[m][1] + shift[1]) if m in GRAINED else \
+                        (u * circ, v * total)
                 made.append(f)
         for flag, ring in ((cap_bottom, rings[0]), (cap_top, rings[-1])):
             if flag:
@@ -258,8 +302,11 @@ class Mesh:
             j = (i + 1) % segs
             mid = (ra[i] + ra[j]) / 2 - a
             mid = mid - d * mid.dot(d)
-            self.face([ra[i], ra[j], rb[j], rb[i]], m, facing=mid, smooth=True,
-                      uvs=[(i / segs, 0), ((i + 1) / segs, 0), ((i + 1) / segs, L), (i / segs, L)])
+            uvs = [(i / segs, 0), ((i + 1) / segs, 0), ((i + 1) / segs, L), (i / segs, L)]
+            if m in GRAINED:
+                (du, dv), (tu, tv) = piece_shift((a + b) / 2), TILE[m]
+                uvs = [(v / tu + du, u * math.tau * r / tv + dv) for u, v in uvs]
+            self.face([ra[i], ra[j], rb[j], rb[i]], m, facing=mid, smooth=True, uvs=uvs)
         if caps:
             self.face(ra, m, facing=-d)
             self.face(rb, m, facing=d)
@@ -289,8 +336,11 @@ class Mesh:
                 j = (k + 1) % 4
                 c = (p0 + p1) / 2 - (u0 + u1) / 4
                 mid = (corners0[k] + corners0[j] + corners1[k] + corners1[j]) / 4
-                self.face([corners0[k], corners0[j], corners1[j], corners1[k]], m, facing=mid - c,
-                          uvs=[(acc, 0), (acc, 0.1), (acc + seg, 0.1), (acc + seg, 0)])
+                uvs = [(acc, 0), (acc, 0.1), (acc + seg, 0.1), (acc + seg, 0)]
+                if m in GRAINED:
+                    (du, dv), (tu, tv) = piece_shift(pts[0]), TILE[m]
+                    uvs = [(u / tu + du, v * 10 * (corners0[k] - corners0[j]).length / tv + dv + k * 0.17) for u, v in uvs]
+                self.face([corners0[k], corners0[j], corners1[j], corners1[k]], m, facing=mid - c, uvs=uvs)
             acc += seg
 
     def grid(self, fn, u0, u1, v0, v1, nu: int, nv: int, m: str, facing_sign: float = -1.0, uvscale: float = 2.0):
@@ -309,6 +359,112 @@ class Mesh:
                 self.face(q, m, facing=Z * facing_sign, smooth=True,
                           uvs=[(p.x / uvscale + p.z / uvscale * 0.3, p.y / uvscale + p.z / uvscale * 0.3) for p in
                                (q if newell(q).z * facing_sign > 0 else list(reversed(q)))])
+
+    def chamfer_box(self, mn, mx, m: str, b: float = 0.004, at=None, tile=None) -> None:
+        """A box with its arrises taken off, so its edges catch the light. at(x, y, z) -> point places
+        it in a frame of its own (a leaf, a slope); without it the box is in world axes."""
+        at = at or (lambda x, y, z: Vector((x, y, z)))
+        lo = [min(mn[i], mx[i]) for i in range(3)]
+        hi = [max(mn[i], mx[i]) for i in range(3)]
+        b = min(b, *((hi[i] - lo[i]) * 0.45 for i in range(3)))
+        c = at(*((lo[i] + hi[i]) / 2 for i in range(3)))
+        spans = [at(*(hi[i] if i == a else lo[i] for i in range(3))) - at(*lo) for a in range(3)]
+        grain = max(spans, key=lambda e: e.length)
+
+        def corner(sign, axis: int) -> Vector:
+            """The vertex at this corner that lies on the face across axis."""
+            return at(*((hi[i] if sign[i] > 0 else lo[i]) - (0.0 if i == axis else sign[i] * b) for i in range(3)))
+
+        def add(pts) -> None:
+            self.face(pts, m, facing=sum(pts, Vector()) / len(pts) - c, tile=tile, grain=grain, centre=c)
+
+        for axis in range(3):
+            j, k = (axis + 1) % 3, (axis + 2) % 3
+            for s in (-1, 1):
+                ring = []
+                for a1, a2 in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                    sign = [0, 0, 0]
+                    sign[axis], sign[j], sign[k] = s, a1, a2
+                    ring.append(corner(sign, axis))
+                add(ring)
+            for a1 in (-1, 1):  # the four edges running along this axis
+                for a2 in (-1, 1):
+                    p, q = [0, 0, 0], [0, 0, 0]
+                    p[axis], q[axis] = -1, 1
+                    p[j] = q[j] = a1
+                    p[k] = q[k] = a2
+                    add([corner(p, j), corner(q, j), corner(q, k), corner(p, k)])
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                for sz in (-1, 1):
+                    add([corner((sx, sy, sz), i) for i in range(3)])
+
+    def sheet(self, fn, nu: int, nv: int, m: str, uv=None, flip: bool = False) -> None:
+        """A curved surface with shared vertices, so it shades smooth (cloth, pipes): fn(s, t) -> point
+        for s and t in 0..1. uv(s, t) -> texture coordinates, (s, t) by default."""
+        uv = uv or (lambda s, t: (s, t))
+        mi = self._mi(m)
+        rows = [[self.bm.verts.new(Vector(fn(i / nu, j / nv)) - self.origin) for i in range(nu + 1)]
+                for j in range(nv + 1)]
+        for j in range(nv):
+            for i in range(nu):
+                ij = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+                if flip:
+                    ij.reverse()
+                try:
+                    f = self.bm.faces.new([rows[b][a] for a, b in ij])
+                except ValueError:
+                    continue
+                f.material_index = mi
+                f.smooth = True
+                for loop, (a, b) in zip(f.loops, ij):
+                    loop[self.uv].uv = uv(a / nu, b / nv)
+
+    def pipe(self, path, r: float, m: str, segs: int = 6) -> None:
+        """A smooth round bar along a path (ropes, rings, bent brass). A path that ends where it
+        began is closed."""
+        pts = [Vector(p) for p in path]
+        closed = (pts[0] - pts[-1]).length < 1e-6
+        frames, side = [], None
+        for i, p in enumerate(pts):
+            a = pts[i - 1] if i else (pts[-2] if closed else p)
+            b = pts[i + 1] if i + 1 < len(pts) else (pts[1] if closed else p)
+            d = (b - a).normalized()
+            side = d.orthogonal().normalized() if side is None else (side - d * side.dot(d)).normalized()
+            frames.append((p, side, d.cross(side)))
+        n = len(frames) - 1
+        total = sum((pts[i + 1] - pts[i]).length for i in range(n))
+
+        def at(s: float, t: float) -> Vector:
+            p, u, v = frames[min(round(t * n), n)]
+            ang = 2 * math.pi * s
+            return p + u * (r * math.cos(ang)) + v * (r * math.sin(ang))
+
+        tu, tv = TILE.get(m, (1.0, 1.0))
+        self.sheet(at, segs, n, m, uv=lambda s, t: (s * 2 * math.pi * r / tu, t * total / tv))
+
+    def refit(self, m: str, to: str, box: tuple[float, float, float, float], per_metre: float = 0.8) -> None:
+        """Gives the faces of material m a patch of another material's sheet instead: box (u0, v0, u1, v1).
+        Lets small parts of several stuffs share one texture, and so one surface."""
+        if m not in self.mats:
+            return
+        old, new = self.mats.index(m), self._mi(to)
+        for f in self.bm.faces:
+            if f.material_index != old:
+                continue
+            f.normal_update()
+            g = max(f.edges, key=lambda e: e.calc_length())
+            along = (g.verts[1].co - g.verts[0].co).normalized()
+            across = f.normal.cross(along)
+            pts = [(loop.vert.co.dot(along) * per_metre, loop.vert.co.dot(across) * per_metre) for loop in f.loops]
+            lo = [min(p[i] for p in pts) for i in (0, 1)]
+            size = [max(max(p[i] for p in pts) - lo[i], 1e-6) for i in (0, 1)]
+            room = [box[2] - box[0], box[3] - box[1]]
+            k = [min(1.0, room[i] / size[i]) for i in (0, 1)]
+            start = [box[i] + (room[i] - size[i] * k[i]) * (s % 1.0) for i, s in enumerate(piece_shift(f.calc_center_median()))]
+            for loop, p in zip(f.loops, pts):
+                loop[self.uv].uv = tuple(start[i] + (p[i] - lo[i]) * k[i] for i in (0, 1))
+            f.material_index = new
 
     def finish(self, collection=None) -> bpy.types.Object | None:
         if not self.bm.faces:
@@ -430,18 +586,34 @@ def build_wall(mesh: Mesh, w: Wall, z_lo: float, z_hi: float, openings: list[Ope
             mesh.face([w.at(r, o.zb), w.at(r, o.zs), w.at(r, o.zs, dep), w.at(r, o.zb, dep)], reveal_m, facing=-w.d)
             if o.zb > z_lo + 1e-4 and o.sill:
                 mesh.face([w.at(l, o.zb), w.at(r, o.zb), w.at(r, o.zb, dep), w.at(l, o.zb, dep)], reveal_m, facing=Z)
+            acc = 0.0
             for (s0, z0), (s1, z1) in zip(pts, pts[1:]):
                 hint = w.d * (o.s - (s0 + s1) / 2) + Z * (o.zs - (z0 + z1) / 2 - 0.01)
-                mesh.face([w.at(s0, z0), w.at(s1, z1), w.at(s1, z1, dep), w.at(s0, z0, dep)], reveal_m, facing=hint)
+                seg = math.hypot(s1 - s0, z1 - z0)
+                mesh.face([w.at(s0, z0), w.at(s1, z1), w.at(s1, z1, dep), w.at(s0, z0, dep)], reveal_m, facing=hint,
+                          uvs=arc_uvs(reveal_m, acc, seg, o.depth))
+                acc += seg
         s = o.s + A
     rect(s, w.length, z_lo, z_hi)
+
+
+def arc_uvs(m: str, start: float, length: float, across: float) -> list[tuple[float, float]] | None:
+    """Texture corners for one piece of a bent moulding, so that the grain follows the bend."""
+    if m not in GRAINED:
+        return None
+    tu, tv = TILE[m]
+    a, b, h = start / tu, (start + length) / tu, across / tv
+    return [(a, 0.0), (b, 0.0), (b, h), (a, h)]
 
 
 def architrave(mesh: Mesh, w: Wall, o: Opening, width: float, proud: float, m: str, zb: float | None = None) -> None:
     inner = o.outline(0.0, zb)
     outer = o.outline(width, zb)
+    acc = 0.0
     for (a, b), (c, d) in zip(zip(inner, inner[1:]), zip(outer, outer[1:])):
-        mesh.face([w.at(*a, proud), w.at(*b, proud), w.at(*d, proud), w.at(*c, proud)], m, facing=w.n)
+        seg = math.hypot(b[0] - a[0], b[1] - a[1])
+        mesh.face([w.at(*a, proud), w.at(*b, proud), w.at(*d, proud), w.at(*c, proud)], m, facing=w.n, uvs=arc_uvs(m, acc, seg, width))
+        acc += seg
         mesh.face([w.at(*a, 0), w.at(*b, 0), w.at(*b, proud), w.at(*a, proud)], m,
                   facing=w.d * (o.s - (a[0] + b[0]) / 2) + Z * (o.zs - (a[1] + b[1]) / 2))
         mesh.face([w.at(*c, 0), w.at(*d, 0), w.at(*d, proud), w.at(*c, proud)], m,
@@ -659,6 +831,81 @@ def door_leaf(name: str, hinge: Vector, along: Vector, width: float, height: flo
     leaf.finish()
 
 
+def star_outline(half: float, n: int = 8) -> list[tuple[float, float]]:
+    """The eight-pointed star of two crossed squares of half-width half, as (x, y) corners."""
+    inner, tip = half / math.cos(math.pi / n), half * math.sqrt(2.0)
+    return [((tip if i % 2 == 0 else inner) * math.cos(math.pi * i / n), (tip if i % 2 == 0 else inner) *
+             math.sin(math.pi * i / n)) for i in range(2 * n)]
+
+
+def star_panel(mesh: Mesh, at, u0: float, u1: float, z0: float, z1: float, m: str, depth: float = 0.011,
+               bone: bool = True, ground: str = "M_JoineryDark") -> None:
+    """Cairene joinery on a dark ground: a raised star in each near-square cell, edged in bone and with a bone
+    peg in its middle, and a small pointed piece in each corner. at(u, z, o) -> point, o standing out of the
+    ground. The bone edge is what carries the pattern where the light is low."""
+    nu, nz = max(1, round((u1 - u0) / 0.3)), max(1, round((z1 - z0) / 0.3))
+    du, dz = (u1 - u0) / nu, (z1 - z0) / nz
+    out = at(0, 0, 1) - at(0, 0, 0)
+    mesh.face([at(u0, z0, 0.001), at(u1, z0, 0.001), at(u1, z1, 0.001), at(u0, z1, 0.001)], ground, facing=out)
+
+    def piece(pts, cu: float, cz: float, edge: str, flat: float) -> None:
+        top = [at(cu + (u - cu) * flat, cz + (z - cz) * flat, depth) for u, z in pts]
+        foot = [at(u, z, 0.0) for u, z in pts]
+        mesh.face(top, m, facing=out)
+        c = at(cu, cz, 0.0)
+        for i in range(len(pts)):
+            j = (i + 1) % len(pts)
+            mesh.face([foot[i], foot[j], top[j], top[i]], edge, facing=(foot[i] + foot[j]) / 2 - c + out * 0.01)
+
+    for i in range(nu):
+        for j in range(nz):
+            cu, cz = u0 + (i + 0.5) * du, z0 + (j + 0.5) * dz
+            h = min(du, dz) * 0.29
+            piece([(cu + x, cz + y) for x, y in star_outline(h)], cu, cz, "M_Bone" if bone else m, 0.89)
+            if bone:
+                mesh.face([at(cu + h * 0.24 * math.cos(math.tau * k / 8), cz + h * 0.24 * math.sin(math.tau * k / 8), depth + 0.0012)
+                           for k in range(8)], "M_Bone", facing=out)
+            for su in (-1, 1):
+                for sz in (-1, 1):
+                    a, b = cu + su * (du / 2 - 0.012), cz + sz * (dz / 2 - 0.012)
+                    e = h * 0.62
+                    piece([(a, b), (a - su * e, b), (a - su * e * 0.72, b - sz * e * 0.72), (a, b - sz * e)],
+                          a - su * e * 0.4, b - sz * e * 0.4, m, 0.84)
+
+
+def star_leaf(name: str, hinge: Vector, along: Vector, width: float, height: float, angle: float, m: str,
+              knob: bool = True) -> None:
+    """A door leaf in the Cairene manner, small star panels framed on both faces. Same frame as
+    door_leaf: origin on the hinge, along towards the free edge when closed, angle in radians."""
+    leaf = Mesh(name, origin=hinge)
+    ca, sa = math.cos(angle), math.sin(angle)
+    d = Vector((along.x * ca - along.y * sa, along.x * sa + along.y * ca, 0)).normalized()
+    n = Vector((-d.y, d.x, 0))
+    t, stile = 0.044, min(0.09, width * 0.17)
+
+    def at(u: float, o: float, z: float) -> Vector:
+        return hinge + d * u + Z * z + n * o
+
+    leaf.chamfer_box((0, -t / 2 + 0.012, 0), (width, t / 2 - 0.012, height), m, 0.002, at=at)
+    rails = [0.0, 0.17, height * 0.36, height * 0.36 + 0.09, height * 0.74, height * 0.74 + 0.09, height - 0.11, height]
+    for side in (-1, 1):
+        lo, hi = side * (t / 2 - 0.013), side * t / 2
+        for u0, u1 in ((0.0, stile), (width - stile, width)):
+            leaf.chamfer_box((u0, lo, 0), (u1, hi, height), m, 0.004, at=at)
+        for z0, z1 in zip(rails[::2], rails[1::2]):
+            leaf.chamfer_box((stile, lo, z0), (width - stile, hi, z1), m, 0.004, at=at)
+        for z0, z1 in zip(rails[1::2], rails[2::2]):
+            star_panel(leaf, lambda u, z, o, s=side: at(u, s * (t / 2 - 0.012 + o), z), stile + 0.012,
+                       width - stile - 0.012, z0 + 0.012, z1 - 0.012, m)
+        if knob:
+            ring = at(width - stile / 2, side * (t / 2 + 0.004), 1.08)
+            leaf.pipe([ring + d * (0.030 * math.cos(math.tau * i / 14)) + Z * (0.030 * math.sin(math.tau * i / 14))
+                       + n * (side * 0.004) for i in range(15)], 0.0045, "M_Brass")
+            leaf.chamfer_box((width - stile / 2 - 0.018, side * t / 2, 1.095), (width - stile / 2 + 0.018, side *
+                             (t / 2 + 0.006), 1.135), "M_Brass", 0.002, at=at)
+    leaf.finish()
+
+
 def wall_collision(room: "Room", w: Wall, h: float, gaps=(), t: float = 0.25) -> None:
     """Collision boxes behind a wall face, leaving each gap (s0, s1, head) open below its head."""
     spans = [(0.0, w.length)]
@@ -695,6 +942,21 @@ def closed_door(room: "Room", void: Mesh, w: Wall, s: float, width: float, heigh
               "M_Void", facing=w.n)
 
 
+def join(name: str, objects) -> bpy.types.Object | None:
+    """Makes one object of several fixed ones, so that parts which share a material are drawn together."""
+    obs = [o for o in objects if o is not None]
+    if not obs:
+        return None
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in obs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = obs[0]
+    if len(obs) > 1:
+        bpy.ops.object.join()
+    obs[0].name = obs[0].data.name = name
+    return obs[0]
+
+
 class Room:
     """Everything a room script makes, written to a GLB and a scene."""
 
@@ -716,6 +978,7 @@ class Room:
         self.hazes: list[dict] = []
         self.decals: list[dict] = []
         self.counters: dict[str, int] = {}
+        self.overrides: dict[str, dict[str, dict]] = {}  # prop slot: {node in its model: {property: value}}
 
     # ---------------------------------------------------------------- authoring
     def solid(self, mn, mx) -> None:
@@ -737,30 +1000,40 @@ class Room:
             c = sum((Vector(p) for p in top), Vector()) / 4
             self.col.face([top[i], top[j], bot[j], bot[i]], "M_Collision", facing=mid - c)
 
+    def fence(self, a, b, za: float, zb: float, height: float = 1.3, thick: float = 0.08) -> None:
+        """Upright collision panel from a to b in plan, its foot at za and zb: a railing at an angle or on a flight."""
+        n = Vector((a[1] - b[1], b[0] - a[0], 0)).normalized()
+        foot = [Vector((*a, za)), Vector((*b, zb)), Vector((*b, zb + height)), Vector((*a, za + height))]
+        self.col.prism([p - n * thick / 2 for p in foot], n, thick, "M_Collision")
+
     def marker(self, group: str, name: str, pos, fwd=(0.0, 1.0, 0.0), **meta) -> None:
         self.markers.append((group, name, xform(pos, fwd), meta))
 
     def slot(self, prop: str, pos, fwd=(0.0, 1.0, 0.0), lamp: bool = False, scale: float = 1.0,
-             up=(0.0, 0.0, 1.0), front=None, sx: float = 1.0) -> str:
+             up=(0.0, 0.0, 1.0), front=None, sx: float = 1.0, over: dict[str, dict] | None = None) -> str:
         """Places a kit prop. Kit props face +Z, so give either fwd (the prop's back direction,
         as the room scripts always have) or front (the way it faces), in villa coordinates.
-        lamp (or a stretched sx) instances the bare model: no wrapper scene, light or collision."""
+        lamp (or a stretched sx) instances the bare model: no wrapper scene, light or collision.
+        over: properties set on nodes inside that model, as {node: {property: value}}."""
         if front is not None:
             fwd = (-front[0], -front[1], -(front[2] if len(front) > 2 else 0.0))
         n = self.counters.get(prop, 0) + 1
         self.counters[prop] = n
         name = f"PropSlot_{prop}_{n:03d}" if prop.startswith(("book_row", "bookcase")) else f"PropSlot_{prop}_{n:02d}"
         self.props.append((name, prop, xform(pos, fwd, up, scale, sx), lamp))
+        if over:
+            self.overrides[name] = over
         return name
 
     def light(self, name: str, pos, kind: str = "omni", color=(1.0, 0.82, 0.62), energy: float = 1.0,
               rng: float = 5.0, shadow: bool = False, fwd=(0.0, 0.0, -1.0), angle: float = 40.0, size: float = 0.05,
               fog: float = 0.6, specular: float = 0.9, projector: str | None = None,
-              attenuation: float = 1.2) -> None:
-        """projector: a texture in game/art/rooms/textures the light shines through (spots)."""
+              attenuation: float = 1.2, cull: int | None = None, fade: tuple[float, float] | None = None) -> None:
+        """projector: a texture in game/art/rooms/textures the light shines through (spots). cull: the
+        render layers it lights (all by default). fade: (begin, length) in metres from the viewer."""
         self.lights.append(dict(name=name, pos=pos, kind=kind, color=color, energy=energy, range=rng, shadow=shadow,
                                 fwd=fwd, angle=angle, size=size, fog=fog, specular=specular, projector=projector,
-                                attenuation=attenuation))
+                                attenuation=attenuation, cull=cull, fade=fade))
 
     def decal(self, texture: str, pos, normal, size, depth: float = 0.3, alpha: float = 1.0, tint=(1.0, 1.0, 1.0),
               up=(0.0, 0.0, 1.0)) -> None:
@@ -894,6 +1167,11 @@ class Room:
                 # Far shadows fade out first, so a room can afford several shadowed lamps.
                 lines += ["distance_fade_enabled = true", "distance_fade_begin = 40.0", "distance_fade_shadow = 18.0",
                           "distance_fade_length = 6.0"]
+            elif L["fade"]:
+                lines += ["distance_fade_enabled = true", f"distance_fade_begin = {L['fade'][0]:.1f}",
+                          f"distance_fade_length = {L['fade'][1]:.1f}"]
+            if L["cull"] is not None:
+                lines.append(f"light_cull_mask = {L['cull']}")
             if L.get("projector"):
                 lines.append(f'light_projector = ExtResource("{tex_ids[L["projector"]]}")')
             if kind == "OmniLight3D":
@@ -944,6 +1222,9 @@ class Room:
                          ('' if kit_has(prop) else '\nmetadata/kit_missing = true'))
             if kit_has(prop):
                 nodes.append(f'[node name="Prop" parent="PropSlots/{slot}" instance=ExtResource("{prop_ids[(prop, lamp)]}")]')
+                for child, values in self.overrides.get(slot, {}).items():
+                    nodes.append(f'[node name="{child}" parent="PropSlots/{slot}/Prop"]\n' +
+                                 "\n".join(f"{k} = {v}" for k, v in values.items()))
 
         groups: list[str] = []
         for group, name, tf, meta in self.markers:
@@ -994,6 +1275,7 @@ class Room:
         for i, gate in enumerate(self.gates):
             self._write_gate(i, gate, subs, nodes)
 
+        nodes += [f'[editable path="PropSlots/{slot}/Prop"]' for slot in self.overrides]
         body = ext + subs
         text = f"[gd_scene load_steps={len(body) + 1} format=3]\n\n" + "\n\n".join(body) + "\n\n" + "\n\n".join(nodes) + "\n"
         os.makedirs(SCENE_DIR, exist_ok=True)
