@@ -181,6 +181,21 @@ public class MysteryGeneratorTests
     }
 
     [Fact]
+    public async Task Both_writers_are_told_the_time_the_story_is_set_in_and_no_year()
+    {
+        var template = CaseSamples.Template();
+        var model = HappyModel(template);
+
+        await Generate(model, template);
+
+        Assert.All(model.Requests.Skip(1), request =>
+        {
+            Assert.Contains("a party in a Cairo villa in the mid-twentieth century", AllText(request));
+            Assert.DoesNotMatch(@"\b1[0-9]{3}", AllText(request));
+        });
+    }
+
+    [Fact]
     public async Task Npc_prompt_withholds_the_explanation()
     {
         var template = CaseSamples.Template();

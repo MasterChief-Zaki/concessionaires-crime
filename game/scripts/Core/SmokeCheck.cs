@@ -6,6 +6,8 @@ using System.Text.Json;
 using Concessionaire.Core.Case;
 using Concessionaire.Core.Diagnostics;
 using Concessionaire.Core.Localization;
+using Concessionaire.Game.Investigation;
+using Concessionaire.Game.Prologue;
 using Godot;
 
 namespace Concessionaire.Game.Core;
@@ -14,8 +16,8 @@ namespace Concessionaire.Game.Core;
 /// Release smoke check (autoload <c>Smoke</c>). Does nothing unless the user arguments contain
 /// <c>--smoke</c>, e.g. <c>ConcessionairesCrime.console.exe --headless -- --smoke</c>. It works in
 /// release builds: after <c>--smoke-frames=N</c> frames (default 60) it checks that the main menu
-/// loaded and that the autoloads, audio buses, translations, fonts, case template and model setup
-/// are usable, records the renderer in use, prints the <see cref="SmokeReport"/> and quits with its exit code. If the run has not
+/// loaded and that the autoloads, audio buses, translations, fonts, case template, agents' files and model
+/// setup are usable, records the renderer in use, prints the <see cref="SmokeReport"/> and quits with its exit code. If the run has not
 /// finished after <see cref="WatchdogSeconds"/> seconds it prints <c>SMOKE FAIL</c> and quits with 1.
 /// </summary>
 public partial class SmokeCheck : Node
@@ -33,7 +35,6 @@ public partial class SmokeCheck : Node
 
     private const string MenuKey = "ui.menu.campaign";
     private const string FontRoot = "res://fonts";
-    private const string CaseTemplatePath = "res://content/investigation/case_template.json";
     private const string VoiceManifestPath = "res://audio/voice/manifest.json";
 
     public override async void _Ready()
@@ -65,6 +66,8 @@ public partial class SmokeCheck : Node
         Run(report, CheckTranslations);
         Run(report, CheckFonts);
         Run(report, CheckCaseTemplate);
+        Run(report, CheckCampaignAgents);
+        Run(report, CheckPrologueAgents);
         Run(report, CheckModel);
         Run(report, CheckVoiceManifest);
         Run(report, CheckRenderer);
@@ -221,10 +224,10 @@ public partial class SmokeCheck : Node
 
     private static void CheckCaseTemplate(SmokeReport report)
     {
-        var json = ReadText(CaseTemplatePath);
+        var json = ReadText(CampaignContent.TemplatePath);
         if (json is null)
         {
-            report.Fail("case template", $"could not open {CaseTemplatePath}");
+            report.Fail("case template", $"could not open {CampaignContent.TemplatePath}");
             return;
         }
 
@@ -236,6 +239,29 @@ public partial class SmokeCheck : Node
         else
         {
             report.Fail("case template", string.Join("; ", problems.Select(p => $"{p.Code} at {p.Path}")));
+        }
+    }
+
+    /// <summary>The Campaign does not open a case without these.</summary>
+    private static void CheckCampaignAgents(SmokeReport report)
+    {
+        var content = InvestigationScene.LoadContent();
+        report.Pass("campaign agents", $"{string.Join(", ", content.Profiles.Keys)} at {content.Setting.LocationName}");
+    }
+
+    /// <summary>Without these the prologue plays, but its agents only have their written lines.</summary>
+    private static void CheckPrologueAgents(SmokeReport report)
+    {
+        var problems = new List<string>();
+        var content = PrologueScene.LoadContent(PrologueScene.ContentPath);
+        var agents = PrologueScene.LoadAgents(content, problems.Add);
+        if (agents is not null && problems.Count == 0)
+        {
+            report.Pass("prologue agents", $"{string.Join(", ", agents.Profiles.Keys)} at {agents.Setting.LocationName}");
+        }
+        else
+        {
+            report.Fail("prologue agents", string.Join("; ", problems));
         }
     }
 
