@@ -9,12 +9,17 @@ namespace Concessionaire.Game.Investigation;
 /// </summary>
 public partial class InspectionStudio : Control
 {
+    private static readonly Vector2I StageSize = new(1440, 960);
+
+    /// <summary>The stage put away: a viewport keeps its render buffers, about 60 MB at its full size, for as long as it has that size.</summary>
+    private static readonly Vector2I PutAway = new(2, 2);
+
     private readonly SubViewport _stage = new()
     {
         OwnWorld3D = true,
         TransparentBg = true,
         Msaa3D = Viewport.Msaa.Msaa2X,
-        Size = new Vector2I(1440, 960),
+        Size = PutAway,
         RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled,
     };
 
@@ -59,6 +64,7 @@ public partial class InspectionStudio : Control
     public void Take(Node3D model)
     {
         model.Reparent(Stand);
+        _stage.Size = StageSize;
         _stage.RenderTargetUpdateMode = SubViewport.UpdateMode.Always;
         Visible = true;
         _fade?.Kill();
@@ -76,6 +82,7 @@ public partial class InspectionStudio : Control
         _fade?.Kill();
         prop.Model.Reparent(prop, keepGlobalTransform: false);
         _stage.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
+        _stage.Size = PutAway;
         Visible = false;
     }
 

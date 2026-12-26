@@ -17,6 +17,7 @@ public partial class PortraitStudio : SubViewport
     private static readonly Vector3 FallbackHead = new(0, 1.62f, 0);
 
     private readonly string _npcId;
+    private readonly Vector2I _size;
     private Camera3D _camera = null!;
     private Node3D? _model;
     private int _settleFrames;
@@ -24,6 +25,7 @@ public partial class PortraitStudio : SubViewport
     public PortraitStudio(string npcId, Vector2I size)
     {
         _npcId = npcId;
+        _size = size;
         Size = size;
         Name = "Portrait_" + npcId;
     }
@@ -40,7 +42,22 @@ public partial class PortraitStudio : SubViewport
     public bool Active
     {
         get => RenderTargetUpdateMode != UpdateMode.Disabled;
-        set => RenderTargetUpdateMode = value ? UpdateMode.Always : UpdateMode.Disabled;
+        set
+        {
+            if (value)
+            {
+                Size = _size;
+            }
+
+            RenderTargetUpdateMode = value ? UpdateMode.Always : UpdateMode.Disabled;
+        }
+    }
+
+    /// <summary>Lets go of the picture and its render buffers, about 14 MB a portrait, until the studio is next <see cref="Active"/>.</summary>
+    public void Release()
+    {
+        Active = false;
+        Size = new Vector2I(2, 2);
     }
 
     public override void _Ready()
