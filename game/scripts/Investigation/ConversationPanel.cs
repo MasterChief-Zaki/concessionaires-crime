@@ -494,17 +494,33 @@ public partial class ConversationPanel : Control
     {
         var row = new HBoxContainer { Name = "AskAbout", MouseFilter = MouseFilterEnum.Ignore };
         row.AddThemeConstantOverride("separation", 22);
-        var label = new Label { Text = "ui.talk.ask_about", MouseFilter = MouseFilterEnum.Ignore, VerticalAlignment = VerticalAlignment.Center };
+        var label = new Label
+        {
+            Text = "ui.talk.ask_about",
+            MouseFilter = MouseFilterEnum.Ignore,
+            VerticalAlignment = VerticalAlignment.Center,
+            SizeFlagsVertical = SizeFlags.ShrinkBegin,
+        };
         PanelType.Reading(label);
         label.AddThemeColorOverride("font_color", UiTheme.Palette("ink") with { A = 0.72f });
         row.AddChild(label);
+
+        // The questions wrap under one another when a language's words are long: a row of them would widen the card, over
+        // the face of whoever is spoken to.
+        var topics = new HFlowContainer { Name = "Topics", SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
+        topics.AddThemeConstantOverride("h_separation", 22);
+        topics.AddThemeConstantOverride("v_separation", 6);
+        row.AddChild(topics);
         foreach (var topic in Topics)
         {
             var button = new CardButton($"ui.talk.topic.{topic}");
             var line = $"ui.talk.topic.{topic}.line";
             button.Pressed += () => Say(Tr(line));
-            row.AddChild(button);
+            topics.AddChild(button);
         }
+
+        // The label keeps to the first line of them.
+        topics.Resized += () => label.CustomMinimumSize = new Vector2(0, topics.GetChild<Control>(0).Size.Y);
 
         _speak.AddChild(row);
         _speak.AddChild(Spacer(6));
