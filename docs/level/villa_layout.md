@@ -19,7 +19,7 @@ corridors and the back stair meet without steps. The one exception is the librar
 
 | Floor | Built now | Planned |
 | --- | --- | --- |
-| Ground (+0.00) | Grand hall (13.0 x 18.0 m, 9.0 m high) with its service lobby; library (10.5 x 9.0 m, two floors, 9.35 m high over its well); servery, service corridor, kitchen (6.9 x 4.1 m, 3.6 m high), pantry and servants' stair | Vestibule, cloakroom, porter; salon; dining room; smoking room; garden room; service passage and service entrance; terrace and garden |
+| Ground (+0.00) | Grand hall (13.0 x 18.0 m, 9.0 m high) with its service lobby; library (10.5 x 9.0 m, two floors, 9.35 m high over its well); servery, service corridor, kitchen (6.9 x 4.1 m, 3.6 m high), pantry and servants' stair; music room (9.5 x 7.5 m, 5.0 m high) | Vestibule, cloakroom, porter; dining room; smoking room; garden room; service passage and service entrance; terrace and garden |
 | Upper (+5.40) | U gallery round the hall's void; west landing and bedroom corridor (3.4 m); office (6.5 x 5.7 m, 4.2 m high); upper east corridor (3.4 m) with the lobby at the head of the servants' stair | Secretary's room; guest bedrooms; family bedrooms, to be planned in the east wing; sitting landing over the vestibule |
 
 The uses given to future rooms (smoking room, garden room, secretary's room and so on) are
@@ -76,7 +76,7 @@ once the story needs those rooms.
   - The servery opens into the hall through a swing door into the service lobby. The waitress uses it in the prologue, and staff NPCs use it afterwards.
   - The servants' route reaches the front door through the service passage and the porter's room.
 - **Sight lines.**
-  - The library, hall and salon doors line up across the hall at +5.4.
+  - The library, hall and music-room doors line up across the hall at +5.4.
   - The front door looks straight up the stair to the Nile window.
   - The service door looks across the foot of the stair.
   - From the galleries you can see the whole hall floor. NPCs can be watched from above, and can watch the player.
@@ -96,7 +96,7 @@ once the story needs those rooms.
 - **Service lift.** A hand-hauled dumbwaiter in the wall between pantry and stair, from the pantry to the stair's upper landing. Its cage is 0.46 m wide and solid boxes fill the shaft, so nobody can ride or climb it. A second rope runs over a block at the ceiling and hangs down the well to a cleat at the foot of the stair, in view from the small table under the last flight.
 - **Doors shut for now.** Service passage, service entrance, dining room, terrace, the flat roof and three guest rooms.
 - **Way in and out of part-loaded scenes.** The prologue and the discovery load the hall without the rooms behind its open doorways. Each puts an invisible stop in those doorways (`PrologueScene.StopOpening`), because there is no floor beyond them.
-- **Hall doors.** The hall's doors to the servery, the upper east corridor and the salon are hinged leaves, shut and solid unless the scene that holds the hall lists them in `OpenDoors`. `villa_ground_floor.tscn` opens the first two. The prologue lists none.
+- **Hall doors.** The hall's doors to the servery, the upper east corridor and the salon are hinged leaves, shut and solid unless the scene that holds the hall lists them in `OpenDoors`. `villa_ground_floor.tscn` opens all three. The prologue lists none.
 - **Places for puzzles.** Eleven `PuzzleSpot_*` markers (group `PuzzleSpots`) sit on the object and look towards the player's place, which `stand_x`, `stand_y` and `stand_z` give in Godot axes. Each has a `View_*` child for a close-up; the range (`_front`) and the lift (`_hatch`) have a second. Nothing is wired to them.
 
 | Marker | What moves |
@@ -112,6 +112,31 @@ once the story needs those rooms.
 | `pantry_icebox` | `IceChest_Lid`, `IceChest_Door`, `IceChest_Tap`, `Ice_Block`, `Ice_Tongs` |
 | `pantry_lift` | `Lift_Cage`, `Lift_Counterweight`, `Lift_Sheave`, `Lift_HandWheel`, `Lift_Brake`, two `Lift_Hatch_*`, the ropes; at the stair `Lift_StairPulley` and `Lift_Rope_Stair` |
 | `corridor_bells` | seven `Bell_*`, pulled from the rooms by wires through the wall, and `BellCord_Test`, a short cord on the first |
+
+## The music room
+
+Key `salon` in the layout and the files. Built by `build_salon.py` with `salon_furniture.py`, `salon_kit.py` and
+`salon_theatre.py`; its pictures by `make_salon_textures.py`. A room for music, shadow play and film, dark but for its
+lamps: day comes only through seven coloured lights, 0.6 m wide, high in the south wall, each with a different flower.
+
+- **Way in.** From the hall's east aisle, opposite the library, by the hinged door `hall_salon`. The dining-room door is shut. During the prologue the hall's door is shut and solid.
+- **Raised end.** A platform 0.30 m high with a step stands before an arch in a partition; a hidden ramp serves as collision. The shadow cloth hangs in the arch and is solid. The way behind it is the open doorway at the partition's south end; it is 1.14 m wide and a dead end.
+- **Shadow cloth.** `shadow_cloth.gdshader` follows each point of the cloth to the lamp and looks up the figures in between, so it needs no shadow map. The figures behind it are flat meshes. To move one, move its mesh and write the same numbers into `figure_place`. `salon_theatre.py` holds all the places.
+- **Dark when its lamps are out.** `VillaRoom.RoomLayer` puts the room on render layer 13 and takes that layer from the other rooms' shadowless lamps, which would shine through the wall. `BackLayer` (14) does the same for the meshes named `Back_*` behind the cloth. `Chandelier_people` lights people, on layer 1, and is too short to reach another room.
+- **Blank by design.** Labels, dial, sheets, slides, film cans and drum skins carry no text.
+- **Places for puzzles.** Nine `PuzzleSpot_salon_*` markers, made like the service wing's. Nothing is wired to them.
+
+| Marker | What moves |
+| --- | --- |
+| `salon_shadows` | `Back_Fig_water`, `_boat`, `_house`, `_pigeon_1` to `_3`; `Back_FigureStand`, which fits three brass studs in the floor that make a shadow 1.5, 2 and 3 times the figure's size; `ShadowCurtain_L`, `_R` |
+| `salon_cues` | `DrumLarge`, `DrumMiddle`, `DrumSmall`, `GobletDrum`, `Detail_HandCymbals` |
+| `salon_records` | `Detail_Record_1` to `_3` |
+| `salon_lights` | `Shutter_1_L` to `Shutter_7_R`, numbered by dots, and `ShutterCord_1` to `_7` |
+| `salon_projector` | `Detail_Projector_Reel_Top`, `_Reel_Bottom`, `_Lens`, `_Door`; five `Detail_Slide_*`; `ScreenCloth` |
+| `salon_motion` | `PictureDrum_Body`, `PictureDrum_Strip` |
+| `salon_pictures` | five `Detail_Sheet_*`, `PictureLamp_Arm`, `PictureLamp_Head` |
+| `salon_strings` | `Detail_Qanun_Bridge` |
+| `salon_switch` | `Detail_Switch_1` (room lamps), `Detail_Switch_2` (cloth lamp) |
 
 ## Chapter 1 prologue: dinner in the grand hall
 
@@ -166,7 +191,7 @@ be walked from the street to the river gate. It is a separate scene. The game's 
 - **Hall.** The hall is 9.0 m to the coffered ceiling, with an octagonal lantern rising above it. The aisles and narthex are groin-vaulted (crown at 4.75 m) under the gallery floor at +5.40.
 - **Main stair.** 32 risers of 168.75 mm and 300 mm treads, in two runs of 16 split at the landing at +2.70. The centre flight is 3.6 m wide and the return flights 1.3 m. Collision is a ramp under each flight.
 - **Library.** 9.35 m to the ceiling over the well, 5.0 m in the north aisle, 4.56 m under the gallery. Its stair has 27 risers of 180 mm and is about 1.16 m clear, ramped in the same way. The railings are 1.30 m high to the player, more than they look, so nobody can pass or fall over them.
-- **Doors.** 1.8 m double doors to the library, salon and dining room; 1.1 m to 1.4 m single and swing doors elsewhere; every built doorway is at least 2.6 m high, in the service wing 2.2 m.
+- **Doors.** 1.8 m double doors to the library, music room and dining room; 1.1 m to 1.4 m single and swing doors elsewhere; every built doorway is at least 2.6 m high, in the service wing 2.2 m.
 
 ## Navigation and route checks
 
@@ -177,7 +202,7 @@ be walked from the street to the river gate. It is a separate scene. The game's 
 
 ## Lighting budget
 
-- Real-time lights for now: about 25 in the hall, 14 in the library, 8 in the office and 6 on the landing. Each room has two shadow casters. The service wing has 38 more, 9 of them with shadows: 9 in the kitchen, 3 in the pantry, 4 in the servery, 9 in the service corridor, 5 on the servants' stair and 8 in the upper east corridor and lobby. A lamp under an enamel shade is a spot light pointing down, for crisp shadows, with a weak shadowless light below it for what the room throws back. All of them fade out with distance. Most fixtures are emissive props with no light of their own; their neighbours light them.
+- Real-time lights for now: about 25 in the hall, 14 in the library, 8 in the office and 6 on the landing. Each room has two shadow casters. The music room has 12, one of them (the chandelier) with a shadow. The service wing has 38 more, 9 of them with shadows: 9 in the kitchen, 3 in the pantry, 4 in the servery, 9 in the service corridor, 5 on the servants' stair and 8 in the upper east corridor and lobby. A lamp under an enamel shade is a spot light pointing down, for crisp shadows, with a weak shadowless light below it for what the room throws back. All of them fade out with distance. Most fixtures are emissive props with no light of their own; their neighbours light them.
 - Static room geometry is imported with UV2 and set to baked lighting, ready for a `LightmapGI` bake. None is baked yet.
 
 ## Placeholders and open questions

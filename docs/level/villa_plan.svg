@@ -46,8 +46,7 @@
 <rect x="434.5" y="880.5" width="81.0" height="126.0" fill="none" stroke="#b9ab8e" stroke-width="0.8" stroke-dasharray="5 3" />
 <rect x="730.0" y="876.0" width="90.0" height="135.0" fill="#f6f0e2" stroke="none" stroke-width="0.0" />
 <rect x="734.5" y="880.5" width="81.0" height="126.0" fill="none" stroke="#b9ab8e" stroke-width="0.8" stroke-dasharray="5 3" />
-<rect x="835.0" y="621.0" width="285.0" height="225.0" fill="#f6f0e2" stroke="none" stroke-width="0.0" />
-<rect x="839.5" y="625.5" width="276.0" height="216.0" fill="none" stroke="#b9ab8e" stroke-width="0.8" stroke-dasharray="5 3" />
+<rect x="835.0" y="621.0" width="285.0" height="225.0" fill="#e6c98f" stroke="none" stroke-width="0.0" />
 <rect x="835.0" y="444.0" width="285.0" height="162.0" fill="#f6f0e2" stroke="none" stroke-width="0.0" />
 <rect x="839.5" y="448.5" width="276.0" height="153.0" fill="none" stroke="#b9ab8e" stroke-width="0.8" stroke-dasharray="5 3" />
 <rect x="928.0" y="363.0" width="195.0" height="66.0" fill="#e6c98f" stroke="none" stroke-width="0.0" />
@@ -424,8 +423,8 @@
 <text x="625.0" y="963.0" font-size="8" text-anchor="middle" fill="#5a4d3e" font-weight="normal" font-style="italic">h 4.6 m  ·  future</text>
 <text x="475.0" y="943.5" font-size="9" text-anchor="middle" fill="#2a211a" font-weight="normal">Cloakroom</text>
 <text x="775.0" y="943.5" font-size="9" text-anchor="middle" fill="#2a211a" font-weight="normal">Porter and telephone</text>
-<text x="977.5" y="733.5" font-size="12" text-anchor="middle" fill="#2a211a" font-weight="normal">Salon</text>
-<text x="977.5" y="753.0" font-size="8" text-anchor="middle" fill="#5a4d3e" font-weight="normal" font-style="italic">h 5.0 m  ·  future</text>
+<text x="977.5" y="733.5" font-size="12" text-anchor="middle" fill="#2a211a" font-weight="bold">Music room</text>
+<text x="977.5" y="753.0" font-size="8" text-anchor="middle" fill="#5a4d3e" font-weight="normal" font-style="italic">h 5.0 m  ·  built</text>
 <text x="977.5" y="525.0" font-size="12" text-anchor="middle" fill="#2a211a" font-weight="normal">Dining room</text>
 <text x="977.5" y="544.5" font-size="8" text-anchor="middle" fill="#5a4d3e" font-weight="normal" font-style="italic">h 5.0 m  ·  future</text>
 <text x="1025.5" y="396.0" font-size="12" text-anchor="middle" fill="#2a211a" font-weight="bold">Servery</text>
