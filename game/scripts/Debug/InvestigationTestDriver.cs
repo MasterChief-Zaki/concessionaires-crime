@@ -1525,6 +1525,12 @@ public partial class InvestigationTestDriver : Node
 
     private async Task Debrief()
     {
+        if (DisplayServer.GetName() == "headless")
+        {
+            // With no window the canvas is square, and so tall that the whole truth card fits and needs no link.
+            GetTree().Root.ContentScaleAspect = Window.ContentScaleAspectEnum.Keep;
+        }
+
         await WaitFor(() => Screen() is { } d && d.IsNodeReady(), 20, "the debrief did not show");
         await Seconds(3.0);
         await Shot("debrief");
