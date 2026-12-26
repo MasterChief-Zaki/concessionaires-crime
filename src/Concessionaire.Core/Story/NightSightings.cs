@@ -107,6 +107,11 @@ internal static class NightSightings
         new(Person.Housekeeper, Place.Office, NightTimetable.GlassesSetOut) { Told = Window("10:40, when the housekeeper set them out") },
         // That the ice went to the office is our reading: the text says only that it came up.
         new(Person.IceCarrier, Place.Office, NightTimetable.IceCameUp) { Told = Window("11:00, when the ice came up") },
+        new(Person.Housekeeper, Place.Landing, NightTimetable.IceCameUp, new(23, 15))
+        {
+            DidNotPass = Enum.GetValues<Person>(),
+            Told = Window("she was on the landing outside, and nobody went in"),
+        },
         new(Person.Metwally, Place.Office, new(23, 15), StillAlive)
         {
             With = [Person.Alexandrian, Person.Nadia],
@@ -220,7 +225,8 @@ internal static class NightSightings
             Told = [.. EveryCase("case.evidence.samir-6", "servants' stair at 10:45"), .. Offline("q.samir.stair", "a quarter to eleven")],
         },
         new(Person.Gamal, Place.Hall, new(23, 0)) { Told = EveryCase("case.evidence.samir-1", "until eleven") },
-        new(Person.MessageTaker, Place.Landing, new(23, 5))
+        // No line says who took the message; the housekeeper is the one who is there.
+        new(Person.Housekeeper, Place.Landing, new(23, 5))
         {
             Told =
             [

@@ -26,9 +26,6 @@ public enum Person
 
     /// <summary>Whoever brought the ice up; the text does not say.</summary>
     IceCarrier,
-
-    /// <summary>Whoever took the telephone message on the landing; the text does not say.</summary>
-    MessageTaker,
 }
 
 /// <summary>The shipped words a sighting rests on, in British English.</summary>

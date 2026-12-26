@@ -20,15 +20,22 @@ public sealed class StoryWordingTests
     [InlineData("zh_CN", "女管家摆好杯子", "冰块送上楼")]
     public void The_poisoning_window_says_how_both_its_ends_are_known(string locale, string setOut, string ice)
     {
-        foreach (var file in ShippedText.Files)
-        {
-            foreach (var id in new[] { "case.evidence.gamal-3", "case.evidence.samir-3" })
-            {
-                var line = ShippedText.Line(file, id, locale);
-                Assert.True(line.Contains(setOut, System.StringComparison.Ordinal), $"{file} {id}: who set the glasses out? {line}");
-                Assert.True(line.Contains(ice, System.StringComparison.Ordinal), $"{file} {id}: when did the ice come up? {line}");
-            }
-        }
+        AssertSays("case.evidence.gamal-3", locale, setOut, ice);
+        AssertSays("case.evidence.samir-3", locale, setOut, ice);
+    }
+
+    /// <summary>The poison went in before the ice came up, because the housekeeper was at the door from then on.</summary>
+    [Theory]
+    [InlineData("en_GB", "she was on the landing outside", "nobody went in")]
+    [InlineData("ar_EG", "المدبّرة كانت واقفة على البسطة قدّام المكتب", "ماحدّش دخل")]
+    [InlineData("fr", "la gouvernante est restée sur le palier, devant le bureau", "personne n'est entré")]
+    [InlineData("es", "el ama de llaves estuvo en el rellano, delante del despacho", "no entró nadie")]
+    [InlineData("ru", "экономка была на площадке перед кабинетом", "внутрь никто не входил")]
+    [InlineData("zh_CN", "女管家一直在办公室外的二楼平台上", "没有人进去过")]
+    public void The_glasses_were_watched_after_the_ice_came_up(string locale, string housekeeper, string nobody)
+    {
+        AssertSays("case.evidence.gamal-3", locale, housekeeper, nobody);
+        AssertSays("case.evidence.samir-3", locale, housekeeper, nobody);
     }
 
     /// <summary>The card that clears Samir says who kept each of the two stairs while the glasses could be poisoned.</summary>

@@ -86,21 +86,19 @@ public sealed class NightTimetableTests
         Assert.Equal(TimeSpan.Zero, alone);
     }
 
-    // Known gap: the evidence ends the window when the ice comes up, but the office is empty again until Metwally and his
-    // guest go up at a quarter past eleven.
     [Theory]
     [InlineData("gamal")]
     [InlineData("samir")]
-    public void Known_gap_the_glasses_are_unwatched_after_the_ice(string killer)
+    public void Neither_suspect_can_reach_the_glasses_between_the_ice_and_the_toast(string killer)
     {
         var night = NightTimetable.For(killer);
 
         var next = night.Sightings.First(s => s.Where == Place.Office && s.From > NightTimetable.IceCameUp);
 
         Assert.Equal(new TimeOnly(23, 15), next.From);
-        Assert.True(
-            night.LongestTimeAlone(night.Killer, Place.Office, NightTimetable.IceCameUp, next.From) >= NightTimetable.TimeToPoison,
-            "Something watches the glasses now: take this gap off the list.");
+        Assert.All(
+            new[] { Person.Gamal, Person.Samir },
+            who => Assert.Equal(TimeSpan.Zero, night.LongestTimeAlone(who, Place.Office, NightTimetable.IceCameUp, next.From)));
     }
 
     [Fact]
