@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dfwewfacjkumf"
-path="res://.godot/imported/samir_samir_shirt_diff.jpg-522588b1a2fa6793238dde536d9fa538.ctex"
+path.bptc="res://.godot/imported/samir_samir_shirt_diff.jpg-522588b1a2fa6793238dde536d9fa538.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b2b378224dfe4d4c522ab82d980d2554"
@@ -14,18 +15,18 @@ generator_parameters={
 [deps]
 
 source_file="res://art/characters/samir/samir_samir_shirt_diff.jpg"
-dest_files=["res://.godot/imported/samir_samir_shirt_diff.jpg-522588b1a2fa6793238dde536d9fa538.ctex"]
+dest_files=["res://.godot/imported/samir_samir_shirt_diff.jpg-522588b1a2fa6793238dde536d9fa538.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

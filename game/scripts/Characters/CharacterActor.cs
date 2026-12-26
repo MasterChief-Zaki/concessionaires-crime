@@ -267,16 +267,17 @@ public partial class CharacterActor : Node3D
     /// <summary>Where a character's model scene lives.</summary>
     public static string ScenePathFor(string characterId) => $"res://art/characters/{characterId}/{characterId}.tscn";
 
-    /// <summary>Models that no scene of the game places yet. Take one out when a scene does.</summary>
-    private static readonly HashSet<string> Unplaced = ["investigator"];
-
-    /// <summary>Every character model the game's scenes place, so a loader can read them ahead of the scene.</summary>
-    public static IEnumerable<string> AllScenePaths()
+    /// <summary>
+    /// The model scenes of <paramref name="characterIds"/> that exist, so a loader can read them ahead of the scene that
+    /// places them. Ask only for those it does place: a model takes up to 200 MB of memory with its textures.
+    /// </summary>
+    public static IEnumerable<string> ScenePathsOf(IEnumerable<string> characterIds)
     {
-        foreach (var id in DirAccess.GetDirectoriesAt("res://art/characters"))
+        ArgumentNullException.ThrowIfNull(characterIds);
+        foreach (var id in characterIds)
         {
             var path = ScenePathFor(id);
-            if (!Unplaced.Contains(id) && ResourceLoader.Exists(path))
+            if (ResourceLoader.Exists(path))
             {
                 yield return path;
             }
