@@ -38,6 +38,11 @@ public partial class SceneFader : CanvasLayer
     /// <summary>Raised as the screen starts fading to black, with the fade's length in seconds, so sound can fade with it.</summary>
     public event Action<double>? FadingOut;
 
+    private const double RedirectFadeSeconds = 0.3;
+
+    /// <summary>Whether the scene of this change is in place, still under the black.</summary>
+    private bool _arrived;
+
     public override void _EnterTree() => _instance = this;
 
     public override void _ExitTree()
@@ -108,6 +113,7 @@ public partial class SceneFader : CanvasLayer
 
         IsBusy = false;
         IsDark = false;
+        _arrived = false;
         FadeIn(1.0);
     }
 
@@ -117,6 +123,7 @@ public partial class SceneFader : CanvasLayer
     /// </summary>
     private async System.Threading.Tasks.Task<bool> Bring(string path)
     {
+        _arrived = false;
         var started = Time.GetTicksMsec();
         var title = LoadingCard.TitleFor(path);
         var holdAt = HoldFraction();
@@ -195,6 +202,7 @@ public partial class SceneFader : CanvasLayer
             }
         }
         GetTree().ChangeSceneToPacked(scene);
+        _arrived = true;
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         IsSwapping = false;
@@ -221,6 +229,12 @@ public partial class SceneFader : CanvasLayer
 
         GD.Print($"[fader] led from {Target} to {path}");
         Target = path;
+        if (_arrived)
+        {
+            // It already plays under its card: its sound goes softly while the other scene is read.
+            FadingOut?.Invoke(RedirectFadeSeconds);
+        }
+
         return true;
     }
 
