@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Prologue;
 
 namespace Concessionaire.Core.Save;
@@ -47,6 +48,9 @@ public sealed record SaveGame(
     IReadOnlyList<OverheardLine> PrologueOverheard,
     PlayerPlace Player)
 {
+    public IReadOnlyList<BoardPin> ExtraPins { get; init; } = [];
+    public IReadOnlyList<BoardLink> Links { get; init; } = [];
+
     /// <summary>The offline case a Tutorial save continues (an id in the offline case index); null for the Campaign.</summary>
     public string? OfflineCaseId { get; init; }
 
