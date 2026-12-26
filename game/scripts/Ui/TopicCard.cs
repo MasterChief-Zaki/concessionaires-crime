@@ -85,6 +85,18 @@ public partial class TopicCard : MenuPanel
 
     public void FocusBegin() => _begin.GrabFocus();
 
+    /// <summary>The topic's line, to change what it says.</summary>
+    public void FocusTopic() => _topic.Field.GrabFocus();
+
+    /// <summary>TEST TOOL: presses Begin.</summary>
+    public void DebugBegin() => OnBegin();
+
+    /// <summary>What is written on the two lines.</summary>
+    public (string Topic, string Name) Lines => (_topic.Value, _name.Value);
+
+    /// <summary>The status line's text or key, when it shows.</summary>
+    public string? Status => _status.Visible ? _status.Text : null;
+
     /// <summary>Debug captures: fills both lines and focuses Begin.</summary>
     public void Fill(string topic, string name)
     {
@@ -109,9 +121,7 @@ public partial class TopicCard : MenuPanel
         }
     }
 
-    /// <summary>Shows text already translated and filled in (a wait in seconds, a count of requests).</summary>
-    public void ShowStatusText(string text, StatusKind kind) => ShowStatus(text, kind);
-
+    /// <summary>Shows a line: a translation key, or text already translated and filled in (a wait, a count of requests).</summary>
     public void ShowStatus(string key, StatusKind kind)
     {
         _statusKind = kind;

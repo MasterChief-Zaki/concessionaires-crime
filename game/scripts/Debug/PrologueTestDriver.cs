@@ -36,10 +36,11 @@ namespace Concessionaire.Game.Debug;
 /// <c>--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn</c>. It lives on the
 /// tree's root, so it follows the run from the hall into the discovery scene: it climbs to the
 /// office door, waits in its hearing zone through the conversation, watches the stumble, and
-/// continues through the cards. For the waiting card it holds the case Running
-/// (<see cref="CaseGenerationService.DebugHold"/>), then releases it: into the <c>--case=</c>
-/// case when one was loaded (the hand-off), else into a failure (the error card), where it
-/// presses Try again, sees the waiting card return and fails it once more. It saves
+/// continues through the cards to the topic screen. In the Tutorial it chooses the case it was started with from the
+/// list. In the Campaign it is first refused by a model that does not answer, then, for the waiting card, holds the case
+/// Running (<see cref="CaseGenerationService.DebugHold"/>), goes back to the topic and on again, and releases it: into
+/// the <c>--case=</c> case when one was loaded (the hand-off), else into a failure (the error card), where it
+/// presses Try again, sees the waiting card return, fails it once more and changes the topic. It saves
 /// captures along the way (file names carry the locale), then quits: exit 0 only if the run got
 /// through. With <c>--headless --fixed-fps 60</c> it plays the same evening without captures, faster than life.
 /// </para>
@@ -156,11 +157,6 @@ public partial class PrologueTestDriver : Node
             GD.Print("[test-drive] a fault will be injected into the cut-scene.");
         }
 
-        var cases = CaseGenerationService.Instance;
-        var releasesInto = cases.Job is { State: JobState.Ready } ? "the hand-off" : "the error card";
-        cases.DebugHold(GenerationStage.WritingTestimony);
-        GD.Print($"[test-drive] the case is held Running; it will be released into {releasesInto}.");
-
         var said = new List<string>();
         scene.Asides.Spoke += line =>
         {
@@ -253,36 +249,94 @@ public partial class PrologueTestDriver : Node
             return false;
         }
 
-        if (!await WaitFor(() => scene.WaitCard is not null, 10, "the waiting card did not show"))
+        return await DriveTopic();
+    }
+
+    /// <summary>What to learn, asked once the prologue is over, and the case waited for on the same screen.</summary>
+    private async Task<bool> DriveTopic()
+    {
+        if (!await WaitFor(() => TopicScreen.Current is { } t && t.IsNodeReady() && !SceneFader.Instance.IsBusy, 30, "the topic screen did not follow the prologue"))
         {
             return false;
         }
 
-        await Seconds(1.6);
-        await Shot("12_waiting");
-        GD.Print($"[test-drive] prologue memory: {string.Join(" | ", cases.PrologueLines)}");
-        cases.DebugRelease();
-        if (releasesInto == "the hand-off")
+        if (!SaveService.Instance.PrologueFinished)
         {
-            if (!await WaitFor(() => InvestigationScene.Current is { Session: not null }, 20, "the hand-off did not open the investigation"))
-            {
-                return false;
-            }
-
-            await Seconds(2.0);
-            await Shot("13_handoff");
-            GD.Print("[test-drive] handed on to the investigation");
-            return true;
+            GD.PushError("[test-drive] FAIL: the prologue is over but is not remembered as finished");
+            return false;
         }
 
-        if (!await WaitFor(() => scene.WaitCard is { ShowsFailure: true, BackButton: not null, RetryButton: not null }, 10, "the error card did not show, with Try again"))
+        var cases = CaseGenerationService.Instance;
+        GD.Print($"[test-drive] prologue memory: {string.Join(" | ", cases.PrologueLines)}");
+        await Seconds(1.4);
+        await Shot("12_topic");
+        var screen = TopicScreen.Current!;
+        if (screen.Picker is { } picker)
+        {
+            var id = cases.Tutorial?.Info.Id ?? picker.CaseIds[0];
+            GD.Print($"[test-drive] the list holds {string.Join(", ", picker.CaseIds)}; choosing {id}");
+            picker.CaseButtons[picker.CaseIds.IndexOf(id)].EmitSignal(BaseButton.SignalName.Pressed);
+            return await HandedOn();
+        }
+
+        // A model that does not answer: refused here with its reason, and what was written stays.
+        const string topic = "Tides";
+        screen.DebugFill(topic, "Hana");
+        CampaignGate.DebugUnreachable = true;
+        screen.Topic!.DebugBegin();
+        if (!await WaitFor(() => screen.Topic.Status == "ui.topic.model_unreachable", 5, "the topic screen did not say that the model is unreachable"))
+        {
+            return false;
+        }
+
+        CampaignGate.DebugUnreachable = false;
+        await Seconds(0.4);
+        await Shot("12_topic_refused");
+
+        // Held Running, the case is waited for; Back asks for the topic again, with the lines kept.
+        var ready = cases.Job is { State: JobState.Ready };
+        cases.DebugHold(GenerationStage.WritingTestimony);
+        GD.Print($"[test-drive] the case is held Running; it will be released into {(ready ? "the hand-off" : "the error card")}.");
+        var heard = cases.PrologueLines.Count;
+        GameFlow.CaseChosen(screen);
+        if (!await Waiting(screen, "12_waiting"))
+        {
+            return false;
+        }
+
+        screen.WaitCard!.BackButton!.EmitSignal(BaseButton.SignalName.Pressed);
+        await Seconds(0.6);
+        if (screen.WaitCard is not null || !screen.Topic.IsVisibleInTree() || screen.Topic.Lines != (topic, "Hana"))
+        {
+            GD.PushError($"[test-drive] FAIL: Back from the waiting card did not bring the topic back as it was: {screen.Topic.Lines}");
+            return false;
+        }
+
+        if (!ready)
+        {
+            cases.DebugHold(GenerationStage.WritingPuzzles);
+        }
+
+        GameFlow.CaseChosen(screen);
+        if (!await Waiting(screen, "12_waiting_again"))
+        {
+            return false;
+        }
+
+        cases.DebugRelease();
+        if (ready)
+        {
+            return await HandedOn();
+        }
+
+        if (!await WaitFor(() => screen.WaitCard is { ShowsFailure: true, BackButton: not null, RetryButton: not null, TopicButton: not null }, 10, "the error card did not show, with Try again and Change the topic"))
         {
             return false;
         }
 
         await Seconds(1.4);
         await Shot("13_error");
-        var card = scene.WaitCard!;
+        var card = screen.WaitCard!;
         if (GetViewport().GuiGetFocusOwner() != card.RetryButton)
         {
             GD.PushError("[test-drive] FAIL: Try again does not have the focus on the error card");
@@ -290,9 +344,8 @@ public partial class PrologueTestDriver : Node
         }
 
         // Try again: the waiting card comes back up, and the run still remembers the prologue.
-        var heard = cases.PrologueLines.Count;
         card.RetryButton!.EmitSignal(BaseButton.SignalName.Pressed);
-        if (!await WaitFor(() => scene.WaitCard is { ShowsFailure: false, BackButton: not null } && cases.Job is { State: JobState.Running }, 10, "Try again did not bring the waiting card back"))
+        if (!await WaitFor(() => screen.WaitCard is { ShowsFailure: false, BackButton: not null } && cases.Job is { State: JobState.Running }, 10, "Try again did not bring the waiting card back"))
         {
             return false;
         }
@@ -307,14 +360,49 @@ public partial class PrologueTestDriver : Node
         await Shot("14_retry_waiting");
         GD.Print("[test-drive] Try again brought the waiting card back");
         cases.DebugRelease();
-        if (!await WaitFor(() => scene.WaitCard is { ShowsFailure: true, BackButton: not null, RetryButton: not null }, 10, "the retried case did not end on the error card"))
+        if (!await WaitFor(() => screen.WaitCard is { ShowsFailure: true, BackButton: not null, RetryButton: not null }, 10, "the retried case did not end on the error card"))
         {
             return false;
         }
 
         await Seconds(1.4);
         await Shot("15_error_again");
-        GD.Print("[test-drive] the failed case ended on the error card");
+        screen.WaitCard!.TopicButton!.EmitSignal(BaseButton.SignalName.Pressed);
+        await Seconds(0.6);
+        if (screen.WaitCard is not null || screen.Topic.Lines != (topic, "Hana") || cases.PrologueLines.Count != heard)
+        {
+            GD.PushError($"[test-drive] FAIL: Change the topic did not bring the topic back as it was: {screen.Topic.Lines}, {cases.PrologueLines.Count} of {heard} lines remembered");
+            return false;
+        }
+
+        GD.Print("[test-drive] the failed case ended on the error card, and the topic can be changed");
+        return true;
+    }
+
+    /// <summary>The waiting card is up, says how it is going, and its clock runs.</summary>
+    private async Task<bool> Waiting(TopicScreen screen, string shot)
+    {
+        if (!await WaitFor(() => screen.WaitCard is { ShowsFailure: false, WaitTime: { Length: > 0 }, WaitNote: "ui.case.wait_note" }, 10, "the waiting card did not show"))
+        {
+            return false;
+        }
+
+        var from = screen.WaitCard!.WaitTime;
+        await Seconds(1.6);
+        await Shot(shot);
+        return await WaitFor(() => screen.WaitCard?.WaitTime != from, 3, "the waiting card's clock does not run");
+    }
+
+    private async Task<bool> HandedOn()
+    {
+        if (!await WaitFor(() => InvestigationScene.Current is { Session: not null }, 40, "the hand-off did not open the investigation"))
+        {
+            return false;
+        }
+
+        await Seconds(2.0);
+        await Shot("13_handoff");
+        GD.Print("[test-drive] handed on to the investigation");
         return true;
     }
 

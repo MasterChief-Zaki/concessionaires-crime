@@ -50,6 +50,15 @@ public sealed class SaveStore(string directory, SaveMode mode = SaveMode.Campaig
     public static string FileNameFor(SaveMode mode, string? offlineCaseId) =>
         mode == SaveMode.Tutorial ? $"tutorial.{offlineCaseId}.save.json" : FileName;
 
+    /// <summary>Whether <paramref name="fileName"/> is a save of any case, of this version or an earlier one, or its backup.</summary>
+    public static bool IsSaveFile(string fileName)
+    {
+        ArgumentNullException.ThrowIfNull(fileName);
+        var name = fileName.EndsWith(".bak", StringComparison.Ordinal) ? fileName[..^".bak".Length] : fileName;
+        return name is FileName or LegacyTutorialFileName
+            || (name.StartsWith("tutorial.", StringComparison.Ordinal) && name.EndsWith(".save.json", StringComparison.Ordinal));
+    }
+
     /// <summary>
     /// Writes the save. A good main file of the same case becomes the backup. A main file of another case is
     /// overwritten and any backup of another case removed, so a new case never resumes into an old one. A damaged main

@@ -961,7 +961,7 @@ public partial class InvestigationTestDriver : Node
         if (!tutorial)
         {
             // Continue with a model that does not answer: the card says so, naming Continue, and stays.
-            MainMenu.DebugModelUnreachable = true;
+            CampaignGate.DebugUnreachable = true;
             try
             {
                 await OpenChoice(tutorial);
@@ -974,7 +974,7 @@ public partial class InvestigationTestDriver : Node
             }
             finally
             {
-                MainMenu.DebugModelUnreachable = false;
+                CampaignGate.DebugUnreachable = false;
             }
 
             await KeyPresses.Send(this, "esc");
@@ -1008,25 +1008,23 @@ public partial class InvestigationTestDriver : Node
             System.IO.File.WriteAllText(caseFile, caseText);
         }
 
-        // New case, from the damaged save's card: a warning first, then on.
+        // New case, from the damaged save's card, on to the prologue. The Campaign warns first; the Tutorial's list of
+        // cases does, after the prologue.
         System.IO.File.WriteAllText(path, good[..(good.Length / 2)]);
         await OpenChoice(tutorial);
         var choice = MainMenu.Current!.Choice;
         Require(FocusName() == "NewCaseButton", $"New case does not have focus on a damaged save's card (focus: {FocusName()})");
-        await KeyPresses.Send(this, "enter");
-        await WaitFor(() => choice.Status == "ui.campaign.replace_warning", 3, "New case did not warn that it replaces the save");
-        await Seconds(0.5);
-        await Shot("new_case_warning");
-        await KeyPresses.Send(this, "enter");
-        if (tutorial)
+        if (!tutorial)
         {
-            await WaitFor(() => GetTree().CurrentScene?.SceneFilePath == MainMenu.PrologueScene, 20, "New case did not start the tutorial's prologue");
-        }
-        else
-        {
-            await WaitFor(() => TopicScreen.Current is not null, 20, "New case did not go to the topic screen");
+            await KeyPresses.Send(this, "enter");
+            await WaitFor(() => choice.Status == "ui.campaign.replace_warning", 3, "New case did not warn that it replaces the save");
+            await Seconds(0.5);
+            await Shot("new_case_warning");
         }
 
+        await KeyPresses.Send(this, "enter");
+        await WaitFor(() => GetTree().CurrentScene?.SceneFilePath == MainMenu.PrologueScene, 40, "New case did not start the prologue");
+        Require(CaseGenerationService.Instance.Mode == mode, $"the prologue belongs to a {CaseGenerationService.Instance.Mode} run");
         await Seconds(1.5);
         await Shot("new_case");
         saves.Delete(mode, _offlineCase);
@@ -1054,7 +1052,7 @@ public partial class InvestigationTestDriver : Node
     }
 
     /// <summary>
-    /// Campaign (or Tutorial) on the menu, by input: focus to it, then Enter. Tutorial opens the list of offline cases,
+    /// Campaign (or Tutorial) on the menu, by input: focus to it, then Enter. Tutorial opens the list of saved cases,
     /// with the first case focused; Down moves to the case this drive plays, and Enter chooses it.
     /// </summary>
     private async Task OpenChoice(bool tutorial)
@@ -1065,7 +1063,7 @@ public partial class InvestigationTestDriver : Node
         await KeyPresses.Send(this, "enter");
         if (tutorial)
         {
-            await WaitFor(() => menu.PickerOpen, 5, "Tutorial did not open the list of offline cases");
+            await WaitFor(() => menu.PickerOpen, 5, "Tutorial did not open the list of saved cases");
             await Seconds(0.8);
             var picker = menu.Picker;
             var playing = _offlineCase ?? Concessionaire.Core.Tutorial.OfflineCaseIndex.DefaultId;
