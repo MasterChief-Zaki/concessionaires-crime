@@ -702,6 +702,25 @@ public sealed class TutorialCaseTests : IDisposable
         }
     }
 
+    // The footman's word in the text, and the one an earlier version of it used.
+    [Theory]
+    [InlineData("السيانيد من علبة المكتبة، والسفرجي شافه.", true)]
+    [InlineData("السيانيد من علبة المكتبة، والفرّاش شافه.", true)]
+    [InlineData("السيانيد من علبة المكتبة، وحد شافه.", false)]
+    public async Task The_footman_counts_by_either_Arabic_word(string explanation, bool solved)
+    {
+        foreach (var caseId in TutorialContent.CaseIds)
+        {
+            var tutorial = TutorialContent.LoadCase(caseId, "ar_EG", "gamal");
+            using var session = tutorial.StartSession(new ManualClock());
+            await Solve(session, tutorial, "slot1", "slot2", "slot3", "slot4", "slot5", "slot6");
+
+            var accusation = await session.AccuseAsync("gamal", explanation, CancellationToken.None);
+
+            Assert.True(accusation.Debrief!.Solved == solved, caseId);
+        }
+    }
+
     [Fact]
     public async Task Reasons_for_the_other_run_do_not_solve_this_one()
     {

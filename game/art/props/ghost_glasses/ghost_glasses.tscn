@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/props/ghost_glasses/ghost_glasses.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/Characters/GhostGlasses.cs" id="2_script"]
+
+[node name="GhostGlasses" type="Node3D"]
+script = ExtResource("2_script")
+
+[node name="Neck" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.075, 0.1)
+
+[node name="Model" parent="Neck" instance=ExtResource("1_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.075, -0.1)
+
+[node name="Glow" type="OmniLight3D" parent="Neck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.055, -0.16)
+visible = false
+light_color = Color(1, 0.78, 0.52, 1)
+light_energy = 0.0
+light_specular = 0.0
+light_size = 0.05
+light_bake_mode = 0
+omni_range = 1.1
+omni_attenuation = 1.3

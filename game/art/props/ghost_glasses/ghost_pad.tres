@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://art/shaders/ghost_acetate.gdshader" id="1_shader"]
+[ext_resource type="Texture3D" path="res://art/props/ghost_glasses/ghost_mottle.png" id="2_mottle"]
+[ext_resource type="Texture2D" path="res://art/props/ghost_glasses/ghost_wear.jpg" id="3_wear"]
+
+[resource]
+resource_name = "M_Pad"
+shader = ExtResource("1_shader")
+shader_parameter/mottle = ExtResource("2_mottle")
+shader_parameter/wear = ExtResource("3_wear")
+shader_parameter/ground = Color(0.80, 0.73, 0.62, 1)
+shader_parameter/pigment = Vector3(0.8, 1.1, 1.9)
+shader_parameter/density = 0.55
+shader_parameter/mottling = 0.18
+shader_parameter/polish = 0.24

@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Save;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Investigation;
+using Concessionaire.Game.Prologue;
 using Concessionaire.Game.Ui;
 using Godot;
 
@@ -30,9 +32,9 @@ namespace Concessionaire.Game.Debug;
 /// </para>
 /// <para>
 /// Before the puzzles it finds Nawal's earring in the office, the first scene evidence: E picks it up in the close-up,
-/// a marked mouse drag, the arrow keys and the pad's stick each turn it, and Reveal (Q) held brings the thread behind
-/// its hook round; then the earring must be on the board under Other, Nawal's question about it open, and the view back
-/// exactly where it was.
+/// a marked mouse drag, the arrow keys and the pad's stick each turn it, and Reveal (the key in Q's place, whatever
+/// letter it types) held brings the thread behind its hook round; then the earring must be on the board under Other,
+/// Nawal's question about it open, and the view back exactly where it was.
 /// </para>
 /// <para>
 /// With <c>--walk-route</c> the props are walked to instead of stood at: from the start, the nearest prop by navmesh
@@ -43,8 +45,15 @@ namespace Concessionaire.Game.Debug;
 /// <para>
 /// With <c>--save-resume</c> it plays the save instead: two puzzles solved, the board looked at, Save and return to
 /// menu from the pause card, then Campaign (Tutorial with <c>--tutorial</c>) and Continue; the resumed case must hold
-/// the same evidence, pins, slot progress and room. Then it damages the save (truncated, a newer version, and for a
-/// case its case file gone) and checks the card's message for each, and that New case goes on.
+/// the same evidence, pins, slot progress, room and overheard lines. With the disk refusing every write it must say
+/// "Not saved" once and try again only every half minute. Then it damages the save (truncated, a newer version, and for
+/// a case its case file gone) and checks the card's message for each, and that New case goes on.
+/// </para>
+/// <para>
+/// With <c>--talk-check</c> it only checks conversations (<see cref="TalkCheck"/>), in every window shape: nobody may be
+/// talked to from a view that loses their face, in any place round them, standing or walking, and the view must stay the
+/// player's. A Campaign case (<c>--case=</c>) gives the suspects the card to write on, an offline one the menu: check both.
+/// The full drive makes the same sweep, in its own window, before it talks to each person.
 /// </para>
 /// <para>
 /// The real mouse is kept out (<see cref="DriveMouseGuard"/>), and checked: a real-style mouse motion over the board's
@@ -194,7 +203,7 @@ public partial class InvestigationTestDriver : Node
         _locale = SettingsService.Instance.CurrentLocale.Code;
         var killer = cases.ActiveCase!.KillerId;
         session.PlayerHeard += m => _heard.Add(m.Command.SenderId);
-        GD.Print($"[test-drive] {(tutorial ? "tutorial" : "case")} drive, locale {_locale}, killer {killer}");
+        GD.Print($"[test-drive] {(tutorial ? "tutorial" : "case")} drive, locale {_locale}, killer {killer}{(UiTheme.ReducedMotion ? ", reduced motion" : string.Empty)}");
         Require(AgentModels.NetworkModelsCreated == 0 && (!tutorial || AgentModels.NetworkRequests == 0), "a network model was made before the drive began");
 
         if (OS.GetCmdlineUserArgs().Contains("--save-resume"))
@@ -217,6 +226,12 @@ public partial class InvestigationTestDriver : Node
         {
             await InspectObjects();
             Require(AgentModels.NetworkRequests == 0, "inspecting the objects made a network request");
+            return;
+        }
+
+        if (OS.GetCmdlineUserArgs().Contains("--talk-check"))
+        {
+            await CheckTalks();
             return;
         }
 
@@ -418,10 +433,19 @@ public partial class InvestigationTestDriver : Node
         await Shot("earring_turned");
         GD.Print($"[test-drive] the mouse, the keys and a stick each turned the earring; the thread is {tracker.Error:0} degrees off");
 
-        // Reveal, held: the thread comes round by itself, with no fine movement.
-        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.Q, Pressed = true });
+        // On a French keyboard (AZERTY) the key that turns it left, in A's place, types Q: it must not reveal as well.
+        turned = tracker.Orientation;
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.A, Pressed = true });
+        await Seconds(0.3);
+        Require(tracker.Orientation != turned, "the key in A's place did not turn the earring");
+        Require(!view.Revealing, "the key in A's place, which types Q on a French keyboard, revealed as well as turned");
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.A, Pressed = false });
+        await Frames(2);
+
+        // Reveal, held (the key in Q's place, which types A there): the thread comes round by itself, with no fine movement.
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.A, PhysicalKeycode = Key.Q, Pressed = true });
         await WaitFor(() => tracker.Found, 8, $"holding Reveal did not find the thread ({tracker.Error:0} degrees off)");
-        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.Q, Pressed = false });
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.A, PhysicalKeycode = Key.Q, Pressed = false });
         await Seconds(0.35);
         await Shot("earring_found");
         var line = TranslationServer.Translate("case.inspect.earring.thread").ToString();
@@ -732,6 +756,17 @@ public partial class InvestigationTestDriver : Node
         await Seconds(2.0);
         Require(saves.LastReason == "start" && System.IO.File.Exists(saves.FilePath(mode, _offlineCase)), "the case was not saved when it opened");
 
+        // This drive starts after the prologue, so the first line of each table is remembered here, as the prologue would.
+        var prologue = PrologueScene.LoadContent(PrologueScene.ContentPath);
+        foreach (var group in prologue.Groups)
+        {
+            var beat = group.Beats[0];
+            PrologueScene.Remember(prologue, new BeatHeardEvent(group.Id, beat, 1, 1));
+        }
+
+        var overheard = CaseGenerationService.Instance.PrologueBeats.ToList();
+        Require(overheard.Count == prologue.Groups.Count, $"{overheard.Count} lines were remembered from {prologue.Groups.Count} tables");
+
         var slots = _scene.Props.Keys.OrderBy(k => k, StringComparer.Ordinal).Take(2).ToList();
         var first = true;
         foreach (var slotId in slots)
@@ -773,6 +808,7 @@ public partial class InvestigationTestDriver : Node
         await WaitFor(() => pause.OptionsOpen && pause.Options.Visible, 5, "Options did not open the options panel");
         await Seconds(0.6);
         await Shot("pause_options");
+        await ReducedMotionOption();
         await KeyPresses.Send(this, "esc");
         await WaitFor(() => !pause.OptionsOpen && _scene.Pause is not null, 5, "Esc did not put the options away (or it closed the pause card)");
         await Seconds(0.3);
@@ -805,17 +841,79 @@ public partial class InvestigationTestDriver : Node
             Require(after == before, $"{slotId} came back as {after}, not {before}");
         }
 
+        var back = CaseGenerationService.Instance.PrologueBeats;
+        Require(back.SequenceEqual(overheard), $"{back.Count} of {overheard.Count} overheard lines came back");
         var now = _scene.Player.GlobalPosition;
         Require(now.DistanceTo(feet) < 0.05f, $"the investigator came back at {now}, not {feet}");
         Require(_scene.Rooms.Locate(now) == room, $"the investigator came back in {_scene.Rooms.Locate(now)}, not {room}");
         Require(!_scene.PanelOpen && _scene.Pause is null && !GetTree().Paused, "a panel or the pause card is up after Continue");
         Require(MouseCaptured && _scene.Player.InputEnabled, "the investigator cannot walk after Continue");
         await Shot("resumed");
-        GD.Print($"[test-drive] resumed: evidence, pins, slot progress and room ({room}) all came back");
+        GD.Print($"[test-drive] resumed: evidence, pins, slot progress, {back.Count} overheard lines and room ({room}) all came back");
 
+        await AutosaveFails();
         await SaveFails();
         await DamagedSaves(tutorial, mode);
         Require(AgentModels.NetworkModelsCreated == 0, $"{AgentModels.NetworkModelsCreated} HTTP model(s) were created");
+    }
+
+    /// <summary>Reduced motion, by input: on at the row's far end, and off again with Restore defaults.</summary>
+    private async Task ReducedMotionOption()
+    {
+        var was = UiTheme.ReducedMotion;
+        await FocusUntil(() => FocusName() == "ui_options_reduced_motion", "focus did not reach Reduced motion", "down", "down", "down");
+        await KeyPresses.Send(this, _locale == "ar_EG" ? "left" : "right");
+        Require(UiTheme.ReducedMotion && SettingsService.Instance.Current.ReducedMotion, "turning Reduced motion on did nothing");
+        await Seconds(0.3);
+        await Shot("options_reduced_motion");
+        await FocusUntil(() => FocusName() == "ui_options_reset", "focus did not reach Restore defaults", "down", "down");
+        await KeyPresses.Send(this, "enter");
+        Require(!UiTheme.ReducedMotion && !SettingsService.Instance.Current.ReducedMotion, "Restore defaults left Reduced motion on");
+        SettingsService.Instance.Update(s => s.WithReducedMotion(was));
+        GD.Print("[test-drive] Reduced motion went on, and off with Restore defaults");
+    }
+
+    /// <summary>
+    /// The disk refuses every write: "Not saved" shows once, the game tries again every half minute rather than every
+    /// frame, and once the disk takes a save again it says "Saved".
+    /// </summary>
+    private async Task AutosaveFails()
+    {
+        var saves = SaveService.Instance;
+        var refused = SaveService.DebugRefusedWrites;
+        var told = 0;
+        void Told(string reason) => told++;
+        saves.NotSaved += Told;
+        SaveService.DebugFailWrites = true;
+        var speed = Engine.TimeScale;
+        try
+        {
+            await KeyPresses.Send(this, "tab");
+            await WaitFor(() => _scene.Board.IsOpen, 5, "Tab did not open the evidence board");
+            await KeyPresses.Send(this, "esc");
+            await WaitFor(() => _scene.SavedTag?.Name == "NotSavedTag", 3, "a save that failed did not show the Not saved tag");
+            await Seconds(0.5);
+            await Shot("not_saved_tag");
+            await WaitFor(() => _scene.SavedTag is null, 5, "the Not saved tag stayed up");
+
+            // Two more tries fall due while the disk still refuses; run them quickly.
+            Engine.TimeScale = 10;
+            await Seconds(2.5 * AutosaveTimer.RetrySeconds);
+            var tries = SaveService.DebugRefusedWrites - refused;
+            Require(tries == 3, $"the save was tried {tries} times in 80 seconds, not 3");
+            Require(told == 1 && _scene.SavedTag is null, $"Not saved was said {told} times for one run of failures");
+            SaveService.DebugFailWrites = false;
+            await WaitFor(() => saves.LastReason == "timer", AutosaveTimer.RetrySeconds + 5, "the save was not tried again once the disk took it");
+            Require(_scene.SavedTag?.Name == "SavedTag", "the save that worked again did not show the Saved tag");
+        }
+        finally
+        {
+            Engine.TimeScale = speed;
+            SaveService.DebugFailWrites = false;
+            saves.NotSaved -= Told;
+        }
+
+        GD.Print("[test-drive] with the disk refusing, Not saved was said once and 3 saves were tried in 80 seconds; then it saved");
     }
 
     /// <summary>A save that cannot be written: the pause card stays up and says so, and the case goes on.</summary>
@@ -990,14 +1088,176 @@ public partial class InvestigationTestDriver : Node
         return $"{p.Version}/hint {p.HintLevel}/{(p.Solved ? "solved" : "open")}/{p.Attempts} tries";
     }
 
+    /// <summary>
+    /// <c>--talk-check</c>: in each window shape, looks over everyone from all round, then talks to each as a player might
+    /// who has been looking at the middle of them, and to one while walking past. Every fault is found before it fails.
+    /// </summary>
+    private async Task CheckTalks()
+    {
+        var check = new TalkCheck(this, _scene);
+        var faults = new List<string>();
+        foreach (var window in TalkCheck.Windows)
+        {
+            await check.Resize(window);
+            var shape = $"{window.X}x{window.Y}";
+            GD.Print($"[talk-check] {shape}: the view is {GetViewport().GetVisibleRect().Size}");
+            foreach (var npcId in _scene.Npcs.Keys.OrderBy(k => k, StringComparer.Ordinal))
+            {
+                var found = await check.Sweep(npcId);
+                GD.Print($"[talk-check] {shape} {npcId}: {found.Offered} of {found.Views} views from {found.Spots} places offer Talk, {found.Lost} of them without the face");
+                faults.AddRange(found.Faults.Select(f => $"{shape} {f}"));
+                if (await TalkFromMiddle(check, npcId, shape) is { } standing)
+                {
+                    faults.Add($"{shape} {npcId}, standing: {standing}");
+                }
+            }
+
+            if (await TalkWalkingPast(check, "samir", shape) is { } walking)
+            {
+                faults.Add($"{shape} samir, walking past: {walking}");
+            }
+        }
+
+        foreach (var fault in faults)
+        {
+            GD.Print($"[talk-check] FAULT {fault}");
+        }
+
+        Require(faults.Count == 0, $"{faults.Count} fault(s) in how conversations show the face, the first: {faults.FirstOrDefault()}");
+    }
+
+    /// <summary>
+    /// Stands an arm's length in front of someone looking at the middle of them, raises the view until Talk is offered, and
+    /// presses E. Returns what is wrong with the view of the conversation, or null.
+    /// </summary>
+    private async Task<string?> TalkFromMiddle(TalkCheck check, string npcId, string shape)
+    {
+        var npc = _scene.Npcs[npcId];
+        var player = _scene.Player;
+        var feet = await InFrontOf(check, npc);
+        var middle = InputWalker.ReachCentre(npc);
+        var raised = 0f;
+        do
+        {
+            TalkCheck.Aim(player, feet, middle + (Vector3.Up * raised));
+            await PhysicsFrames(2);
+            raised += 0.05f;
+        }
+        while (!ReferenceEquals(player.Focus, npc) && raised < 1.2f);
+        if (!ReferenceEquals(player.Focus, npc))
+        {
+            return "Talk is never offered";
+        }
+
+        GD.Print($"[talk-check] {shape} {npcId}: Talk is offered looking {raised - 0.05f:0.00} m above the middle of them");
+        var eyes = player.Camera;
+        var (yaw, pitch, fov) = (player.Yaw, player.Pitch, eyes.Fov);
+        await KeyPresses.Send(this, "e");
+        await WaitFor(() => _scene.ConversationPanel.OpenNpc == npcId, 5, $"E did not start talking to {npcId}");
+        await Seconds(0.8);
+        var fault = check.Fault(npc);
+        await Shot($"{shape}_{npcId}");
+        Require(
+            GetViewport().GetCamera3D() == eyes && player.Yaw == yaw && player.Pitch == pitch && eyes.Fov == fov,
+            $"the view was turned while talking to {npcId}");
+        await LeaveTalk(npcId);
+        return fault;
+    }
+
+    /// <summary>
+    /// Walks sideways past someone, away from the side the conversation card comes up on, and talks to them with the face
+    /// just past the middle of the view. Returns what is wrong with the view once the investigator has come to rest, or null.
+    /// </summary>
+    private async Task<string?> TalkWalkingPast(TalkCheck check, string npcId, string shape)
+    {
+        var npc = _scene.Npcs[npcId];
+        var player = _scene.Player;
+        var rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
+        var feet = await InFrontOf(check, npc);
+        TalkCheck.Aim(player, feet, npc.FacePoint);
+        var along = player.GlobalBasis.X * (rtl ? -1 : 1);
+        player.PlaceAt(feet - (along * 0.8f), player.Yaw, player.Pitch);
+        var walk = rtl ? "move_left" : "move_right";
+        Input.ActionPress(walk);
+        try
+        {
+            // Used on the physics step itself, as E would: a key press waits for a frame, and a slow one lands paces later.
+            var from = Time.GetTicksMsec();
+            for (var past = 0f; past <= 0.08f; past = (player.GlobalPosition - feet).Dot(along))
+            {
+                Require(Time.GetTicksMsec() - from < 5000, $"the walk past {npcId} did not get there");
+                await PhysicsFrames(1);
+            }
+
+            if (!ReferenceEquals(player.Focus, npc))
+            {
+                return "Talk is not offered";
+            }
+
+            npc.Activate();
+        }
+        finally
+        {
+            Input.ActionRelease(walk);
+        }
+
+        await WaitFor(() => _scene.ConversationPanel.OpenNpc == npcId, 5, $"walking past {npcId} did not start talking to them");
+        await Seconds(0.8);
+        GD.Print($"[talk-check] {shape} {npcId}: came to rest {(player.GlobalPosition - feet).Dot(along):0.00} m past them");
+        var fault = check.Fault(npc);
+        await Shot($"{shape}_{npcId}_walking");
+        await LeaveTalk(npcId);
+        return fault;
+    }
+
+    /// <summary>Somewhere with room to stand in front of someone, an arm's length off if there is.</summary>
+    private async Task<Vector3> InFrontOf(TalkCheck check, CaseNpc npc)
+    {
+        await PhysicsFrames(1);
+        foreach (var distance in new[] { 1.1f, 1.4f, 0.8f, 1.7f })
+        {
+            var spots = check.Spots(npc, [distance]).ToList();
+            if (spots.Count > 0)
+            {
+                return spots.MaxBy(s => (s.Feet - npc.GlobalPosition).Normalized().Dot(-npc.GlobalBasis.Z)).Feet;
+            }
+        }
+
+        throw new DriveFailure($"there is nowhere to stand to talk to {npc.NpcId}");
+    }
+
+    private async Task LeaveTalk(string npcId)
+    {
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => !_scene.PanelOpen, 5, $"Esc did not leave {npcId}");
+    }
+
+    private async Task PhysicsFrames(int count)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        }
+    }
+
     private async Task TalkTo(string npcId)
     {
+        var check = new TalkCheck(this, _scene);
+        var found = await check.Sweep(npcId);
+        Require(found.Faults.Count == 0, found.Faults.FirstOrDefault() ?? string.Empty);
+        GD.Print($"[test-drive] {npcId}: {found.Offered} of {found.Views} views from {found.Spots} places offer Talk, every one with their face");
         var heardBefore = _heard.Count(h => h == npcId);
-        await Stand(_scene.Npcs[npcId], $"{npcId}");
+        var npc = _scene.Npcs[npcId];
+        TalkCheck.Aim(_scene.Player, await InFrontOf(check, npc), npc.FacePoint);
+        await PhysicsFrames(3);
+        Require(ReferenceEquals(_scene.Player.Focus, npc), $"looking at {npcId} does not offer Talk (focus {_scene.Player.Focus?.Name})");
+        var stood = _scene.Player.GlobalPosition;
         await KeyPresses.Send(this, "e");
         await WaitFor(() => _scene.ConversationPanel.OpenNpc == npcId, 5, $"E did not start talking to {npcId}");
         await Seconds(0.8);
         await Shot($"talk_{npcId}_open");
+        var hidden = check.Fault(npc);
+        Require(hidden is null, $"talking to {npcId}: {hidden}");
 
         var panel = _scene.ConversationPanel;
         if (panel.FindChild("Menu", recursive: true, owned: false) is not null)
@@ -1033,6 +1293,10 @@ public partial class InvestigationTestDriver : Node
 
         await Seconds(1.0);
         await Shot($"talk_{npcId}_answered");
+        hidden = check.Fault(npc);
+        Require(hidden is null, $"{npcId} has answered: {hidden}");
+        var carried = _scene.Player.GlobalPosition.DistanceTo(stood);
+        Require(carried < 0.05f, $"the investigator was carried {carried:0.00} m while talking to {npcId}");
         await KeyPresses.Send(this, "esc");
         await WaitFor(() => !_scene.PanelOpen, 5, $"Esc did not leave {npcId}");
         if (_scene.Npcs[npcId].Actor is { } quiet)
