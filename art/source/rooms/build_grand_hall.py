@@ -794,7 +794,7 @@ def dressing() -> None:
     # the table pools and the cold street light through the great window are accents on top. A few
     # lamps that shape the room cast soft shadows. Unlit fixtures still glow.
     # The two lamps outside the service door hardly show in polished things: Nadia comes in under them with a silver
-    # tray before her eyes, and they burnt white in it.
+    # tray before her eyes, and they burnt white in it. The sconce, which casts no shadow, did so through the wall.
     by_door = COLS_Y[-1]
     cx, cy = (LANTERN[0] + LANTERN[2]) / 2, (LANTERN[1] + LANTERN[3]) / 2
     pendant(cx, cy, LANTERN_TOP - 0.2, 6.7, 1.7, "Pendant_Lantern", 5.5, 16.0, True, fog=0.3)
@@ -831,7 +831,7 @@ def dressing() -> None:
         x = side * (X1 - 0.12)
         for y in COLS_Y:
             sconce((x, y, 2.2), (-side, 0, 0), f"Sconce_{'w' if side < 0 else 'e'}_{y:.0f}", 1.5,
-                   specular=0.02 if side > 0 and y == by_door else 0.5)
+                   specular=0.0 if side > 0 and y == by_door else 0.5)
         for y in COLS_Y:
             sconce((side * (X1 - 0.12), y, GZ + 1.75), (-side, 0, 0), f"Sconce_gallery_{'w' if side < 0 else 'e'}_{y:.0f}",
                    1.5)
