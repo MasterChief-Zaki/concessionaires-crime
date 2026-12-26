@@ -22,8 +22,7 @@ namespace Concessionaire.Game.Prologue;
 /// cut-scene, so for this moment only the camera is taken. Her foot catches, the view dips and
 /// tilts, the tray and the glasses fall, the tray crashes, and the screen cuts to black.</item>
 /// <item>Over black, Metwally's voice (<c>prologue.door.after1</c>). Then the card of the three
-/// dead, then the card of the sealed house, then the <see cref="CaseWaitCard"/>, which hands
-/// on to the investigation, waits for the case, or offers the way back to the menu.</item>
+/// dead, then the card of the sealed house, and the prologue is over (<see cref="GameFlow.PrologueEnded"/>).</item>
 /// <item>The reception carries on below: the hall is seated as in the prologue. Invisible
 /// stops at the stair heads and across the office doorway keep her on the landing.</item>
 /// </list>
@@ -94,9 +93,6 @@ public partial class DiscoveryScene : Node3D
 
     /// <summary>The pause card, while it is up.</summary>
     public PauseCard? Pause { get; private set; }
-
-    /// <summary>The hand-off card, once it is up.</summary>
-    public CaseWaitCard? WaitCard { get; private set; }
 
     /// <summary>Whether Esc may pause: only at the door, while she has the walk; never in the cut-scene or the cards.</summary>
     private bool CanPause => _phase == Phase.Door && Pause is null && Player.InputEnabled && !SceneFader.Instance.IsBusy;
@@ -189,10 +185,6 @@ public partial class DiscoveryScene : Node3D
         if (_phase == Phase.Door)
         {
             Player.Listening = Director.FocusedGroupId is not null;
-            if (CaseWaitCard.HasFailed)
-            {
-                ShowCaseFailure();
-            }
         }
     }
 
@@ -465,7 +457,7 @@ public partial class DiscoveryScene : Node3D
         Player.Listening = false;
         _black.Visible = true;
         _black.Modulate = Colors.White;
-        if (_phase == Phase.Failed || Card is not null || WaitCard is not null)
+        if (_phase == Phase.Failed || Card is not null || SceneFader.Instance.IsBusy)
         {
             return;
         }
@@ -574,7 +566,7 @@ public partial class DiscoveryScene : Node3D
         catch (Exception exception)
         {
             GD.PushError($"[discovery] the cards failed; going on to the hand-off: {exception}");
-            if (Alive && WaitCard is null)
+            if (Alive && !SceneFader.Instance.IsBusy)
             {
                 _black.Visible = true;
                 _black.Modulate = Colors.White;
@@ -605,6 +597,8 @@ public partial class DiscoveryScene : Node3D
             return;
         }
 
+        // The last card: whoever closes the game on it has seen the prologue.
+        SaveService.Instance.MarkPrologueFinished();
         var hall = staged && Stage(StageSealedShot);
         await Present(new PrologueEndCard(null, "ui.case.sealed_title", "ui.case.sealed_body", overScene: hall, brushHeadline: true), hall);
         if (!Alive)
@@ -828,21 +822,8 @@ public partial class DiscoveryScene : Node3D
         tween.TweenProperty(node, "rotation", node.Rotation + tumble, seconds).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.In);
     }
 
-    private void ShowHandoff()
-    {
-        WaitCard = new CaseWaitCard();
-        _hudRoot.AddChild(WaitCard);
-    }
-
-    /// <summary>The case being written failed while she was still at the door: the error card stops the scene.</summary>
-    private void ShowCaseFailure()
-    {
-        _phase = Phase.Failed;
-        Player.InputEnabled = false;
-        _subtitles.Visible = false;
-        _progress.Visible = false;
-        ShowHandoff();
-    }
+    /// <summary>The prologue is over: on to what the player wants to learn.</summary>
+    private static void ShowHandoff() => GameFlow.PrologueEnded();
 
     private async Task Seconds(double seconds) =>
         await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Concessionaire.Core.Localization;
+using Concessionaire.Core.Save;
 using Concessionaire.Game.Characters;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Investigation;
@@ -19,9 +20,11 @@ namespace Concessionaire.Game.Debug;
 /// <list type="bullet">
 /// <item><c>menu_en</c>: the title and a slow pass down the menu and back.</item>
 /// <item><c>menu_ar</c>: Options, the language switched to Egyptian Arabic, the Arabic menu, and back to English.</item>
-/// <item><c>topic</c>: Campaign, then a topic and a name typed in. Begin is never pressed.</item>
-/// <item><c>story</c>: Tutorial from the menu, the whole prologue as Nadia, the door, the stumble, the cards and the
-/// hand-off into the Tutorial investigation. Started from the menu, with no <c>--tutorial</c>: it is the player's path.</item>
+/// <item><c>topic</c>: the topic screen, as it opens at the end of a Campaign's prologue, then a topic and a name typed
+/// in. Begin is never pressed.</item>
+/// <item><c>story</c>: Tutorial from the menu, the whole prologue as Nadia, the door, the stumble, the cards, the list
+/// of offline cases and the hand-off into the Tutorial investigation. Started from the menu, with no <c>--tutorial</c>
+/// and no saved case: it is a new player's path.</item>
 /// <item><c>investigate</c> (with <c>--scene=res://scenes/investigation/investigation.tscn --tutorial</c>, and
 /// <c>--killer=ID</c> to fix the killer): a walk to a clue, its puzzle answered by typing, a question put to a suspect,
 /// Accuse refused as too early, the paper that clears the false lead, the killer's objects examined in the office until
@@ -208,8 +211,11 @@ public partial class DemoReelDriver : Node
     {
         await WaitFor(() => MainMenu.Current is { } m && m.IsNodeReady(), 20, "the menu did not open");
         await Seconds(2.4);
-        await Press(Godot.Key.Enter);
-        await WaitFor(() => TopicScreen.Current is { } t && t.IsNodeReady(), 10, "Campaign did not open the topic screen");
+
+        // Not from the menu's entry, which plays the prologue first.
+        CaseGenerationService.Instance.BeginRun(SaveMode.Campaign);
+        SceneFader.Instance.ChangeScene(MainMenu.TopicScene);
+        await WaitFor(() => TopicScreen.Current is { } t && t.IsNodeReady(), 10, "the topic screen did not open");
         await Seconds(1.6);
         Require(GetViewport().GuiGetFocusOwner() is LineEdit, $"the topic line does not have focus ({FocusName()})");
         await Type("How vaccines work");
@@ -228,28 +234,29 @@ public partial class DemoReelDriver : Node
         await Press(Godot.Key.Down);
         await Seconds(1.0);
         await Press(Godot.Key.Enter);
+        await WaitFor(() => PrologueScene.Current is { } p && p.IsNodeReady(), 40, "Tutorial did not open the prologue");
+        var cases = CaseGenerationService.Instance;
+        Require(cases.Mode == SaveMode.Tutorial && cases.ActiveCase is null, "the prologue is not the Tutorial's, or a case is active already");
+        GD.Print("[demo] STEP menu -> prologue");
+        await Hall(PrologueScene.Current!);
+        await WaitFor(() => DiscoveryScene.Current is { } d && d.IsNodeReady(), 20, "the discovery scene did not open");
+        GD.Print("[demo] STEP prologue -> discovery");
+        await Discovery(DiscoveryScene.Current!);
 
-        // Tutorial lists the offline cases; the first, Game Development, has focus. Show the other, then come back to it.
-        await WaitFor(() => MainMenu.Current is { PickerOpen: true }, 5, "Tutorial did not open the list of offline cases");
-        GD.Print("[demo] MARK picker");
+        // The offline cases; the first, Game Development, has focus. Show the other, then come back to it.
+        await WaitFor(() => TopicScreen.Current is { Picker: { } p } && p.IsVisibleInTree() && !SceneFader.Instance.IsBusy, 20, "the prologue did not end on the list of offline cases");
+        GD.Print("[demo] STEP discovery -> what to learn");
         await Seconds(2.4);
         await Press(Godot.Key.Down);
         await Seconds(1.8);
         await Press(Godot.Key.Up);
         await Seconds(1.4);
-        Require(GetViewport().GuiGetFocusOwner() == MainMenu.Current!.Picker.CaseButtons[0], $"focus is not back on the first case ({FocusName()})");
+        Require(GetViewport().GuiGetFocusOwner() == TopicScreen.Current!.Picker!.CaseButtons[0], $"focus is not back on the first case ({FocusName()})");
         await Press(Godot.Key.Enter);
-        await WaitFor(() => PrologueScene.Current is { } p && p.IsNodeReady(), 20, "choosing the case did not open the prologue");
-        var cases = CaseGenerationService.Instance;
-        Require(cases.Tutorial is not null && cases.ActiveCase is not null, "the Tutorial's case is not the active one");
-        GD.Print("[demo] STEP menu -> prologue, with the tutorial case ready");
-        await Hall(PrologueScene.Current!);
-        await WaitFor(() => DiscoveryScene.Current is { } d && d.IsNodeReady(), 20, "the discovery scene did not open");
-        GD.Print("[demo] STEP prologue -> discovery");
-        await Discovery(DiscoveryScene.Current!);
         await WaitFor(() => InvestigationScene.Current is { Session: not null } s && s.IsNodeReady(), 40, "the hand-off did not open the investigation");
         Require(CaseGenerationService.Instance.Tutorial is not null, "the investigation is not playing the Tutorial");
-        GD.Print("[demo] STEP discovery -> investigation (tutorial)");
+        Require(cases.PrologueLines.Count > 0, "the investigation does not remember the prologue");
+        GD.Print("[demo] STEP what to learn -> investigation (tutorial)");
         await Seconds(4.0);
     }
 
@@ -631,8 +638,6 @@ public partial class DemoReelDriver : Node
         await WaitFor(() => beats.Contains("falling"), 15, "the tray did not fall");
         await PressCard(scene, "discovery_card");
         await PressCard(scene, "sealed_card");
-        await WaitFor(() => scene.WaitCard is not null || InvestigationScene.Current is not null, 20, "the wait card did not show");
-        GD.Print("[demo] MARK wait_card");
     }
 
     /// <summary>Waits for the scene's next card, gives it time to be read, then presses its button with Enter.</summary>

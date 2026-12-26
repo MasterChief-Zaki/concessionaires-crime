@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Concessionaire.Core.Agents;
 using Concessionaire.Core.Dialogue;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Prologue.Session;
+using Concessionaire.Core.Save;
 using Concessionaire.Core.Settings;
 using Concessionaire.Game.Audio;
 using Concessionaire.Game.Characters;
@@ -132,7 +134,10 @@ public partial class PrologueScene : Node3D
             GD.PushError("The level has no PrologueStairGate; the stair is not blocked.");
         }
 
-        var (model, description) = AgentModels.Create(LlmRole.Agents);
+        // The Tutorial plays offline from its first scene: its guests never ask for the network model.
+        var (model, description) = CaseGenerationService.Instance.Mode == SaveMode.Tutorial
+            ? (new ScriptedChatModel(), "scripted remarks (Tutorial)")
+            : AgentModels.Create(LlmRole.Agents);
         GD.Print($"[agents] model: {description}");
         Session = new PrologueSession(
             content,

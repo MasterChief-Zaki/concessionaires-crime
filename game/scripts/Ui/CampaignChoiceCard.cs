@@ -11,7 +11,8 @@ namespace Concessionaire.Game.Ui;
 /// The card Campaign (or Tutorial) opens when a save is waiting, beside the menu like Options: the entry's name on
 /// the crimson band, then either Continue, with the investigator's name and topic and "n of 6 locks · saved …" under
 /// it, or the reason the save cannot be read. A status line carries the model check and its failure. Back sits at the
-/// start, New case at the end; New case first warns that it replaces the save and goes on when pressed again.
+/// start, New case at the end. In the Campaign, New case first warns that it replaces the save and goes on when pressed
+/// again; the Tutorial's new case is only chosen after the prologue, and that list warns instead.
 /// Numbers and the time are in the player's digits; mirrors for Arabic.
 /// </summary>
 public partial class CampaignChoiceCard : MenuPanel
@@ -25,7 +26,7 @@ public partial class CampaignChoiceCard : MenuPanel
     /// <summary>Continue was pressed.</summary>
     public event Action? ContinueRequested;
 
-    /// <summary>New case was pressed again, after the warning.</summary>
+    /// <summary>New case was pressed; in the Campaign, pressed again after the warning.</summary>
     public event Action? NewCaseRequested;
 
     /// <summary>Which save the card is about.</summary>
@@ -151,7 +152,7 @@ public partial class CampaignChoiceCard : MenuPanel
         _status.AddThemeColorOverride("font_color", error ? UiTheme.Palette("accent") : UiTheme.Palette("ink") with { A = 0.78f });
     }
 
-    /// <summary>The first press warns; the second, with the warning up, goes on.</summary>
+    /// <summary>In the Campaign the first press warns; the second, with the warning up, goes on.</summary>
     private void OnNewCase()
     {
         if (_newCase.Disabled)
@@ -159,7 +160,7 @@ public partial class CampaignChoiceCard : MenuPanel
             return;
         }
 
-        if (!_confirming)
+        if (!_confirming && Mode == SaveMode.Campaign)
         {
             _confirming = true;
             ShowStatus("ui.campaign.replace_warning", error: true);

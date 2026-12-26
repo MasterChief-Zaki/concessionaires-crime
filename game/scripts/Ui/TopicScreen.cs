@@ -1,23 +1,20 @@
 using System;
 using System.Threading;
-using Concessionaire.Core.Localization;
+using Concessionaire.Core.Save;
 using Concessionaire.Core.Settings;
 using Concessionaire.Game.Core;
-using Concessionaire.Game.Investigation;
-using Concessionaire.Llm;
+using Concessionaire.Game.Prologue;
 using Godot;
 
 namespace Concessionaire.Game.Ui;
 
 /// <summary>
-/// Campaign's first screen, painted on the hall over the scrim like the main menu: a card
-/// asking what the player wants to learn and their investigator's name. Begin checks the
-/// model answers, starts the case generating in the background and goes into the prologue;
-/// if the model cannot be reached the card says why (no key, no credit, a rate limit...) and stays. The game's own
-/// files come first: with one missing or broken the card says so before anything is asked of the model.
-/// On free models with fewer free requests left today than a case needs, the first Begin only
-/// warns and the second goes ahead. Back (or Esc, B, right-click)
-/// returns to the menu. Mirrors for RTL locales.
+/// What do you want to learn? The question after the prologue, painted on the hall over the scrim like the main menu.
+/// In the Campaign it is a card for the topic and the investigator's name: Begin checks that the model still answers
+/// and starts the case; if it does not, the card says why (no key, no credit, a rate limit...) and stays. In the
+/// Tutorial it is the list of offline cases. Either way the case is then waited for on this same screen, on the
+/// <see cref="CaseWaitCard"/>, which goes on to the investigation or offers the way back to the topic.
+/// Back (or Esc, B, right-click) returns to the menu. Mirrors for RTL locales.
 /// </summary>
 public partial class TopicScreen : Control
 {
@@ -29,12 +26,21 @@ public partial class TopicScreen : Control
     private const float CardTop = -230f;
 
     private Scrim _scrim = null!;
-    private TopicCard _card = null!;
+    private MenuPanel _card = null!;
+    private TopicCard? _topic;
     private InputHints _hints = null!;
     private CancellationTokenSource? _check;
-    private bool _freeWarningShown;
 
     public static TopicScreen? Current { get; private set; }
+
+    /// <summary>The topic and the name, in the Campaign; null in the Tutorial.</summary>
+    public TopicCard? Topic => _topic;
+
+    /// <summary>The offline cases, in the Tutorial; null in the Campaign.</summary>
+    public OfflineCasePicker? Picker { get; private set; }
+
+    /// <summary>The card the case is waited for on, once a topic is chosen; null while it is being chosen.</summary>
+    public CaseWaitCard? WaitCard { get; private set; }
 
     public override void _EnterTree() => Current = this;
 
@@ -54,22 +60,24 @@ public partial class TopicScreen : Control
         SetAnchorsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Ignore;
         LayoutDirection = LayoutDirectionEnum.Ltr;
+        Input.MouseMode = Input.MouseModeEnum.Visible;
 
         _scrim = new Scrim { Name = "Scrim" };
         AddChild(_scrim);
+        if (CaseGenerationService.Instance.Mode == SaveMode.Tutorial)
+        {
+            BuildPicker();
+        }
+        else
+        {
+            BuildTopic();
+        }
 
-        _card = new TopicCard { Name = "TopicCard" };
-        AddChild(_card);
         _card.CloseRequested += GoBack;
-        _card.BeginRequested += Begin;
-        // Start side, about centred on the screen's height; Godot mirrors the anchors for RTL.
-        // The top edge stays put and the card grows down, so a status line does not move it.
         _card.AnchorLeft = _card.AnchorRight = 0f;
         _card.AnchorTop = _card.AnchorBottom = 0.5f;
         _card.GrowHorizontal = GrowDirection.End;
-        _card.GrowVertical = GrowDirection.End;
         _card.OffsetLeft = _card.OffsetRight = SideMargin;
-        _card.OffsetTop = _card.OffsetBottom = CardTop;
 
         _hints = new InputHints { Name = "Hints" };
         AddChild(_hints);
@@ -84,15 +92,34 @@ public partial class TopicScreen : Control
 
         SettingsService.Instance.Changed += OnSettingsChanged;
         ApplyLocale();
-        Callable.From(_card.Open).CallDeferred();
+
+        Callable.From(() => _card.Open()).CallDeferred();
     }
 
     /// <summary>Debug captures: fills both lines and moves focus to Begin.</summary>
-    public void DebugFill(string topic, string name) => _card.Fill(topic, name);
+    public void DebugFill(string topic, string name) => _topic?.Fill(topic, name);
+
+    /// <summary>
+    /// Waits for the case on its card, with the question put aside: nothing on it answers meanwhile. Only
+    /// <see cref="GameFlow.CaseChosen"/> decides that this is what comes after the topic.
+    /// </summary>
+    public void ShowCase()
+    {
+        if (WaitCard is not null)
+        {
+            return;
+        }
+
+        GetViewport().GuiReleaseFocus();
+        _card.Visible = false;
+        _hints.Visible = false;
+        WaitCard = new CaseWaitCard { ChangeTopic = AskAgain };
+        AddChild(WaitCard);
+    }
 
     public override void _Input(InputEvent @event)
     {
-        if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true })
+        if (WaitCard is null && @event is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true })
         {
             GoBack();
             GetViewport().SetInputAsHandled();
@@ -101,6 +128,11 @@ public partial class TopicScreen : Control
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (WaitCard is not null)
+        {
+            return;
+        }
+
         if (@event.IsActionPressed("ui_cancel"))
         {
             GoBack();
@@ -111,6 +143,33 @@ public partial class TopicScreen : Control
             _card.FocusFirst();
             GetViewport().SetInputAsHandled();
         }
+    }
+
+    private void BuildTopic()
+    {
+        _card = _topic = new TopicCard { Name = "TopicCard" };
+        AddChild(_topic);
+        _topic.BeginRequested += Begin;
+
+        // Start side, about centred on the screen's height; Godot mirrors the anchors for RTL.
+        // The top edge stays put and the card grows down, so a status line does not move it.
+        _card.GrowVertical = GrowDirection.End;
+        _card.OffsetTop = _card.OffsetBottom = CardTop;
+    }
+
+    private void BuildPicker()
+    {
+        _card = Picker = new OfflineCasePicker { Name = "OfflineCasePicker" };
+        AddChild(Picker);
+        if (!TutorialCaseLoader.TryIndex(out var index, out var problem))
+        {
+            GD.PushError($"[cases] the offline cases could not be read: {problem}");
+        }
+
+        Picker.Fill(index);
+        Picker.CaseChosen += Choose;
+        _card.GrowVertical = GrowDirection.Both;
+        _card.OffsetTop = _card.OffsetBottom = 0f;
     }
 
     private void OnSettingsChanged(GameSettings settings) => ApplyLocale();
@@ -124,43 +183,48 @@ public partial class TopicScreen : Control
         _scrim.SetRtl(rtl);
     }
 
+    /// <summary>An offline case was chosen: ready at once, with its killer drawn at random.</summary>
+    private void Choose(string caseId)
+    {
+        var cases = CaseGenerationService.Instance;
+        if (SceneFader.Instance.IsBusy || WaitCard is not null)
+        {
+            return;
+        }
+
+        try
+        {
+            // A debug run's case is kept, with the killer it was started with.
+            if (!cases.IsDebugCase || cases.Tutorial?.Info.Id != caseId)
+            {
+                cases.StartTutorial(caseId);
+            }
+        }
+        catch (Exception e) when (e is Concessionaire.Core.Case.CaseGenerationException or InvalidOperationException or FormatException
+            or ArgumentException or System.Text.Json.JsonException)
+        {
+            GD.PushError($"[cases] the offline case could not be loaded: {e.Message}");
+            Picker?.ShowStatus("ui.topic.start_failed");
+            return;
+        }
+
+        GameFlow.CaseChosen(this);
+    }
+
     private async void Begin(string topic, string name)
     {
-        if (SceneFader.Instance.IsBusy || _check is not null)
+        if (SceneFader.Instance.IsBusy || _check is not null || WaitCard is not null || _topic is not { } card)
         {
             return;
         }
 
-        var cases = CaseGenerationService.Instance;
-        if (cases.IsDebugCase)
-        {
-            // A --case= debug run already holds a Ready case: no model, no network.
-            SceneFader.Instance.ChangeScene(MainMenu.PrologueScene);
-            return;
-        }
-
-        try
-        {
-            // Unread until now, a bad file would only show once the case was written and the prologue played.
-            InvestigationScene.LoadContent();
-        }
-        catch (Exception exception)
-        {
-            GD.PushError($"[cases] the Campaign's files are not usable: {exception.Message}");
-            ShowNotStarted("ui.topic.start_failed");
-            return;
-        }
-
-        _card.SetBusy(true);
-        _card.ShowStatus("ui.topic.checking", TopicCard.StatusKind.Working);
+        card.SetBusy(true);
+        card.ShowStatus("ui.topic.checking", TopicCard.StatusKind.Working);
         var check = _check = new CancellationTokenSource();
-        ModelCheck result;
-        bool cancelled;
+        CampaignGate.Verdict verdict;
         try
         {
-            result = await ModelHealth.CheckAsync(check.Token);
-            GD.Print($"[cases] model check: {(result.Ok ? "ok" : "failed")}, {result.Detail}" +
-                (result.FreeRequestsLeft is { } left ? $", {left} free requests left today" : string.Empty));
+            verdict = await CampaignGate.CheckAsync("ui.topic.model_unreachable", newCase: true, check.Token);
         }
         catch (OperationCanceledException)
         {
@@ -168,7 +232,6 @@ public partial class TopicScreen : Control
         }
         finally
         {
-            cancelled = check.IsCancellationRequested;
             if (_check == check)
             {
                 _check = null;
@@ -179,69 +242,54 @@ public partial class TopicScreen : Control
 
         // The player may have backed out, or the screen gone, while the check ran. A check that
         // finished anyway must not start a paid generation behind the player's back.
-        if (cancelled || !IsInstanceValid(this) || !IsInsideTree() || SceneFader.Instance.IsBusy)
+        if (!IsInstanceValid(this) || !IsInsideTree() || SceneFader.Instance.IsBusy)
         {
             return;
         }
 
-        if (!result.Ok)
+        card.SetBusy(false);
+        if (!verdict.Passed)
         {
-            ShowFailure(result);
+            Refuse(card, verdict.Message);
             return;
         }
 
-        if (result.FreeRequestsLeft is { } freeLeft && freeLeft < OpenRouterAccount.RequestsPerCase && !_freeWarningShown)
-        {
-            // A warning, not a refusal: the next Begin goes ahead.
-            _freeWarningShown = true;
-            var locale = SettingsService.Instance.CurrentLocale;
-            _card.SetBusy(false);
-            var warning = Tr("ui.topic.free_requests_left")
-                .Replace("{0}", NumberFormat.Integer(freeLeft, locale), StringComparison.Ordinal)
-                .Replace("{1}", NumberFormat.Integer(OpenRouterAccount.RequestsPerCase, locale), StringComparison.Ordinal);
-            _card.ShowStatusText(warning, TopicCard.StatusKind.Error);
-            _card.FocusBegin();
-            return;
-        }
-
-        bool started;
-        var status = "ui.topic.model_unreachable";
+        var cases = CaseGenerationService.Instance;
         try
         {
-            started = cases.StartCase(topic, name);
+            // A --case= debug run already holds its case.
+            if (!cases.IsDebugCase && !cases.StartCase(topic, name))
+            {
+                Refuse(card, "ui.topic.model_unreachable");
+                return;
+            }
         }
         catch (Exception exception)
         {
             // A broken template or settings file: the model may be fine, the case could not start.
             GD.PushError($"[cases] could not start the case: {exception}");
-            started = false;
-            status = "ui.topic.start_failed";
-        }
-
-        if (started)
-        {
-            SceneFader.Instance.ChangeScene(MainMenu.PrologueScene);
+            Refuse(card, "ui.topic.start_failed");
             return;
         }
 
-        ShowNotStarted(status);
+        card.ShowStatus(string.Empty, TopicCard.StatusKind.None);
+        GameFlow.CaseChosen(this);
     }
 
-    private void ShowNotStarted(string key)
+    private static void Refuse(TopicCard card, string message)
     {
-        _card.SetBusy(false);
-        _card.ShowStatus(key, TopicCard.StatusKind.Error);
-        _card.FocusBegin();
+        card.ShowStatus(message, TopicCard.StatusKind.Error);
+        card.FocusBegin();
     }
 
-    /// <summary>Why the check failed, in the player's language: the wait after a rate limit is in its digits.</summary>
-    private void ShowFailure(ModelCheck result)
+    /// <summary>Back from the waiting card: the question again, with what was written still in it.</summary>
+    private void AskAgain()
     {
-        var key = ModelFailureText.KeyFor(result.Kind, result.NoKey, result.FreeModels, result.RetryAfter, result.OpenRouter);
-        var text = ModelFailureText.Format(Tr(key), result.RetryAfter, SettingsService.Instance.CurrentLocale);
-        _card.SetBusy(false);
-        _card.ShowStatusText(text, TopicCard.StatusKind.Error);
-        _card.FocusBegin();
+        WaitCard?.QueueFree();
+        WaitCard = null;
+        _hints.Visible = true;
+        _card.Open();
+        _topic?.FocusTopic();
     }
 
     private void CancelCheck()

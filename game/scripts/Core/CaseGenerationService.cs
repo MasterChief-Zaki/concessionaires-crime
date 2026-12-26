@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Concessionaire.Core.Agents;
 using Concessionaire.Core.Case;
 using Concessionaire.Core.Prologue;
+using Concessionaire.Core.Save;
 using Concessionaire.Core.Tutorial;
 using Concessionaire.Game.Investigation;
 using Concessionaire.Game.Prologue;
@@ -109,7 +110,13 @@ public partial class CaseGenerationService : Node
     /// </summary>
     public bool HandedOff { get; private set; }
 
-    /// <summary>The beats Nadia heard in full in the prologue, for this run. Cleared when a new case starts.</summary>
+    /// <summary>
+    /// Whether this run is the Campaign or the Tutorial. Known from its start (<see cref="BeginRun"/>), before there is
+    /// a case; a case that is started or resumed says so itself.
+    /// </summary>
+    public SaveMode Mode { get; private set; }
+
+    /// <summary>The beats Nadia heard in full in the prologue, for this run. Cleared when a new run begins.</summary>
     public PrologueMemory Memory { get; } = new();
 
     /// <summary>
@@ -141,7 +148,8 @@ public partial class CaseGenerationService : Node
         }
         else if (OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Any(a => a == "--tutorial" || a.StartsWith("--offline-case=", StringComparison.Ordinal)))
         {
-            // Deferred, so a debug capture's --locale is applied first.
+            // Deferred, so a debug capture's --locale is applied first. A scene opened directly asks for the mode before.
+            Mode = SaveMode.Tutorial;
             Callable.From(LoadDebugTutorial).CallDeferred();
         }
     }
@@ -177,6 +185,17 @@ public partial class CaseGenerationService : Node
     }
 
     /// <summary>
+    /// A new run begins, at its prologue: the last one's case is dropped (a <c>--case=</c> debug case is kept) and
+    /// nothing has been overheard yet. The case itself comes after the prologue.
+    /// </summary>
+    public void BeginRun(SaveMode mode)
+    {
+        Cancel(force: false);
+        Memory.Clear();
+        Mode = mode;
+    }
+
+    /// <summary>
     /// Cancels any earlier job and starts generating a case on <paramref name="topic"/> in the
     /// current language. False, with nothing started, when no network model is configured. Throws, with nothing started
     /// either, when a file the investigation will need is missing or broken.
@@ -200,7 +219,7 @@ public partial class CaseGenerationService : Node
         var request = new CaseRequest(topic.Trim(), SettingsService.Instance.CurrentLocale.Code, investigatorName.Trim());
 
         Cancel(force: true);
-        Memory.Clear();
+        Mode = SaveMode.Campaign;
         var options = AgentModels.LoadOptions();
         var openRouter = options is { IsOpenRouter: true };
         Generate(model, request, template, null, openRouter, openRouter && OpenRouterAccount.UsesOnlyFreeModels(options!));
@@ -265,7 +284,7 @@ public partial class CaseGenerationService : Node
         var killer = killerId ?? TutorialCaseLoader.ChooseKiller(info);
         var tutorial = TutorialCaseLoader.Load(info.Id, killer, SettingsService.Instance.CurrentLocale.Code, investigatorName);
         Cancel(force: true);
-        Memory.Clear();
+        Mode = SaveMode.Tutorial;
         Replace(GenerationJob.Completed(tutorial.Case), null, debug: false);
         Tutorial = tutorial;
         CaseFile = TutorialCaseLoader.CaseFile(tutorial);
@@ -290,6 +309,7 @@ public partial class CaseGenerationService : Node
             Memory.Record(beat);
         }
 
+        Mode = SaveMode.Campaign;
         Replace(GenerationJob.Completed(c), null, debug);
         SavedPath = ProjectSettings.GlobalizePath(savedPath);
         CaseFile = savedPath;
@@ -313,6 +333,7 @@ public partial class CaseGenerationService : Node
             Memory.Record(beat);
         }
 
+        Mode = SaveMode.Tutorial;
         Replace(GenerationJob.Completed(tutorial.Case), null, debug);
         Tutorial = tutorial;
         CaseFile = caseFile;
@@ -476,7 +497,7 @@ public partial class CaseGenerationService : Node
     /// </summary>
     private static string? DebugCaseFile(string path, string text)
     {
-        if (Concessionaire.Core.Save.SaveGame.IsGodotPath(path))
+        if (SaveGame.IsGodotPath(path))
         {
             return path;
         }

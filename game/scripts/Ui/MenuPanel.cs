@@ -53,7 +53,8 @@ public abstract partial class MenuPanel : PanelContainer
         }
     }
 
-    public void Open()
+    /// <summary>Puts the card up, with the focus on it unless <paramref name="focus"/> is false.</summary>
+    public void Open(bool focus = true)
     {
         Visible = true;
         Fit();
@@ -61,7 +62,10 @@ public abstract partial class MenuPanel : PanelContainer
         Modulate = new Color(1, 1, 1, 0);
         _tween = CreateTween().SetParallel();
         _tween.TweenProperty(this, "modulate:a", 1f, 0.18).SetTrans(Tween.TransitionType.Sine);
-        FocusFirst();
+        if (focus)
+        {
+            FocusFirst();
+        }
     }
 
     public void Close()
