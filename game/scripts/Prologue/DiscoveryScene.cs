@@ -19,8 +19,8 @@ namespace Concessionaire.Game.Prologue;
 /// on the same overhearing rules and subtitles as the hall: she must hear every line in full).
 /// Their conversation begins when she first reaches the door.
 /// <list type="bullet">
-/// <item>When the conversation is over she speaks up, and then the stumble: the user asked for this one
-/// short cut-scene, so for this moment only the camera is taken. Her foot catches, the view dips and
+/// <item>When the conversation is over she speaks up, and then the stumble. It is a
+/// short cut-scene, the only moment the camera is taken from the player. Her foot catches, the view dips and
 /// tilts, the tray falls (<see cref="GlassFall"/>), the glasses break in front of her, and the screen
 /// cuts to black. With reduced motion the view never moves: it goes dark, the glasses are heard to
 /// break, and they are seen lying broken before it goes black.</item>

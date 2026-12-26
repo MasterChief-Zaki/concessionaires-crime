@@ -5,7 +5,7 @@
     python art/source/props/make_story_textures.py letter     # only those named
 
 Writes into art/source/props/textures/ (story_*). In-world text is period French and Arabic, the
-same in every language (STORY-DRAFT, approved 2026-12-11). Quoted evidence keeps the exact wording
+same in every language. Quoted evidence keeps the exact wording
 of strings.csv (case.evidence.*); every other line is marked PROVISIONAL where it is written, for
 the user's review, until it is settled. Typed documents are in Courier Prime; written lines use
 Besley Italic (French) and Aref Ruqaa (Arabic) through textkit's Hand; chalk is Aref Ruqaa. Nothing
@@ -446,7 +446,7 @@ REGISTER = [("12", "mars", "I – IV", 40, 560), ("3", "juin", "V – VIII", 45,
 
 def register() -> None:
     """The fumigation register kept with the tin, in Gamal's hand (gamal-2): left, its cover with the
-    label of STORY-DRAFT C6; right, the open page. The book's last balance is what the tin should
+    label; right, the open page. The book's last balance is what the tin should
     hold; the tin holds a third less in the Gamal run. PROVISIONAL: the columns and figures."""
     w, h = SHEETS["register"][2:]
     pw = w // 2
@@ -530,7 +530,7 @@ TELEGRAMS = [("MEILLEURS VŒUX STOP", "", "9"), ("ARRIVERONS VINGT HEURES TRENTE
 
 
 def telegrams() -> None:
-    """The three telegrams Gamal brought up at nine (STORY-DRAFT C5, wording exact). Printed forms with
+    """The three telegrams Gamal brought up at nine (wording exact). Printed forms with
     the message on pasted tape. PROVISIONAL: the form's printed wording, the offices of origin
     (Alexandrie, Tourah) and the word counts."""
     w, h = SHEETS["telegram"][2:]
@@ -600,10 +600,10 @@ def ticket() -> None:
     save(out, "story_ticket_diff")
 
 
-# ---------------------------------------------------------------- Nadia's coursework (STORY-DRAFT C7)
+# ---------------------------------------------------------------- Nadia's coursework
 def nadia() -> None:
     """Nadia's mechanical-drawing sheet: a single-row ball bearing in section, and the title block of
-    STORY-DRAFT C7 in English and Arabic (exact). The drawing is generic linework."""
+    her coursework in English and Arabic (exact). The drawing is generic linework."""
     w, h = SHEETS["nadia"][2:]
     base = paper(w, h, 171, (0.88, 0.82, 0.66), age=0.9, edge=0.15)
     d = Image.new("L", (w, h), 0)
@@ -672,7 +672,7 @@ DRAWERS = [("Tourah : Concession", "امتياز طرة"), ("Tourah : Salaires",
 
 
 def drawer_labels() -> None:
-    """Sixteen linen-card labels for the four filing cabinets, in Gamal's hand (STORY-DRAFT C5, exact),
+    """Sixteen linen-card labels for the four filing cabinets, in Gamal's hand (exact),
     cell k = cabinet k // 4 (south to north), drawer k % 4 (top to bottom)."""
     cx, cy, w, h = DRAWER_LABELS
     cw, ch = w // cx, h // cy
@@ -700,7 +700,7 @@ CARDS_TEXT = [("Fragment de relief, calcaire de Tourah, Ancien Empire", "جزء 
 
 def cards() -> None:
     """Catalogue cards for the library's wall case and vitrines, French then Arabic, in Gamal's hand,
-    exact from STORY-DRAFT C4 (cards 1-5). The withdrawn amulet's card (5) is in Metwally's hand.
+    exact for cards 1-5. The withdrawn amulet's card (5) is in Metwally's hand.
     PROVISIONAL: cards 6-8 (the scarabs, the papyrus and the ostraca had no card text)."""
     cx, cy, w, h = CARDS
     cw, ch = w // cx, h // cy
@@ -753,7 +753,7 @@ def _figure(d: ImageDraw.ImageDraw, x: float, y: float, s: float, arms, fill=255
 def antiquities() -> None:
     """The papyrus vignette of vitrine B (a man ploughing behind an ox in the Field of Reeds, top half)
     and its two limestone ostraca (bottom: a foreman's tally of working days; a stonecutter with
-    mallet and chisel), drawn here as original line work after the common types (STORY-DRAFT C4)."""
+    mallet and chisel), drawn here as original line work after the common types."""
     w = h = 1024
     pap = paper(w, 560, 301, (0.74, 0.62, 0.42), age=1.6, edge=0.2)
     rng = np.random.default_rng(302)  # the papyrus strips: horizontal fibres over vertical ones
@@ -820,7 +820,7 @@ def antiquities() -> None:
 
 
 def relief() -> None:
-    """The wall case's limestone relief fragment (STORY-DRAFT C4, shelf 1): three offering bearers in
+    """The wall case's limestone relief fragment (shelf 1): three offering bearers in
     sunk relief, the first with a goose, the others with baskets of loaves on their heads, under a
     broken caption band. Diffuse and normal from one height field."""
     w, h = 768, 512
