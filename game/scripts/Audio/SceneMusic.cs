@@ -197,7 +197,7 @@ public partial class SceneMusic : Node
             : PrologueScene.Current is not null ? MusicStage.Hall
             : DiscoveryScene.Current is not null ? MusicStage.Upstairs
             : InvestigationScene.Current is not null ? MusicStage.House
-            : _scene is DebriefScreen ? MusicStage.Debrief
+            : _scene?.SceneFilePath == DebriefScreen.ScenePath ? MusicStage.Debrief
 
             // Between the reception and the landing no scene is up: the music carries over the gap.
             : _onTheStair ? MusicStage.Hall
