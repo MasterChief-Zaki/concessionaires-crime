@@ -13,6 +13,7 @@ public partial class SceneFader : CanvasLayer
     private static SceneFader? _instance;
     private readonly List<SceneLoad> _dropped = [];
     private ColorRect _veil = null!;
+    private SkipLine _skip = null!;
     private Tween? _tween;
     private SceneLoad? _preload;
     private ulong _preloadStarted;
@@ -30,6 +31,9 @@ public partial class SceneFader : CanvasLayer
 
     /// <summary>The new scene is being put on the screen: its first frames can each hold everything still for seconds.</summary>
     public bool IsSwapping { get; private set; }
+
+    /// <summary>The line that names the key to skip the prologue, above the loading card.</summary>
+    public SkipLine SkipLine => _skip;
 
     /// <summary>Raised as the screen starts fading to black, with the fade's length in seconds, so sound can fade with it.</summary>
     public event Action<double>? FadingOut;
@@ -55,6 +59,8 @@ public partial class SceneFader : CanvasLayer
         };
         _veil.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(_veil);
+        _skip = new SkipLine();
+        AddChild(_skip);
         FadeIn(1.8);
     }
 
@@ -75,7 +81,8 @@ public partial class SceneFader : CanvasLayer
     /// card, so its lighting has gathered and its shaders are compiled before it is seen. A fast load fades straight
     /// back, as before. A scene that cannot be loaded leaves the error card up.
     /// <para>
-    /// Until the screen fades back, <see cref="Redirect"/> can lead the change elsewhere.
+    /// Until the screen fades back, <see cref="Redirect"/> can lead the change elsewhere, and a hold on the skip line
+    /// (<see cref="SkipLine"/>) that is under way when the scene is ready is let finish first.
     /// </para>
     /// </summary>
     public async void ChangeScene(string path)
@@ -134,6 +141,11 @@ public partial class SceneFader : CanvasLayer
         {
             card.Show(1f);
             await ToSignal(GetTree().CreateTimer(CardRiseSeconds), SceneTreeTimer.SignalName.Timeout);
+        }
+
+        while (Target == path && _skip.IsHeld)
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
 
         if (Target != path)
@@ -354,6 +366,7 @@ public partial class SceneFader : CanvasLayer
     {
         var card = new LoadingCard(title);
         AddChild(card);
+        MoveChild(_skip, -1);
         return card;
     }
 
@@ -361,7 +374,7 @@ public partial class SceneFader : CanvasLayer
     private async System.Threading.Tasks.Task Settle(LoadingCard card)
     {
         var start = Time.GetTicksMsec();
-        for (var frames = 0; frames < SettleFrames || Time.GetTicksMsec() - start < SettleSeconds * 1000; frames++)
+        for (var frames = 0; frames < SettleFrames || Time.GetTicksMsec() - start < SettleSeconds * 1000 || _skip.IsHeld; frames++)
         {
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }

@@ -30,6 +30,7 @@ public partial class TopicScreen : Control
     private TopicCard? _topic;
     private InputHints _hints = null!;
     private CancellationTokenSource? _check;
+    private bool _keyDown;
 
     public static TopicScreen? Current { get; private set; }
 
@@ -93,7 +94,23 @@ public partial class TopicScreen : Control
         SettingsService.Instance.Changed += OnSettingsChanged;
         ApplyLocale();
 
-        Callable.From(() => _card.Open()).CallDeferred();
+        // The key that skipped the prologue may still be down: it must not write in the line, nor choose a case.
+        _keyDown = Input.IsActionPressed(SkipLine.Action);
+        Callable.From(() => _card.Open(focus: !_keyDown)).CallDeferred();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!_keyDown || Input.IsActionPressed(SkipLine.Action))
+        {
+            return;
+        }
+
+        _keyDown = false;
+        if (WaitCard is null && GetViewport().GuiGetFocusOwner() is null)
+        {
+            _card.FocusFirst();
+        }
     }
 
     /// <summary>Debug captures: fills both lines and moves focus to Begin.</summary>
@@ -138,7 +155,7 @@ public partial class TopicScreen : Control
             GoBack();
             GetViewport().SetInputAsHandled();
         }
-        else if (GetViewport().GuiGetFocusOwner() is null && @event is InputEventKey or InputEventJoypadButton)
+        else if (!_keyDown && GetViewport().GuiGetFocusOwner() is null && @event is InputEventKey or InputEventJoypadButton)
         {
             _card.FocusFirst();
             GetViewport().SetInputAsHandled();
