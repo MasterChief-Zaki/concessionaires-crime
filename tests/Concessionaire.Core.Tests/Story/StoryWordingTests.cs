@@ -20,15 +20,52 @@ public sealed class StoryWordingTests
     [InlineData("zh_CN", "女管家摆好杯子", "冰块送上楼")]
     public void The_poisoning_window_says_how_both_its_ends_are_known(string locale, string setOut, string ice)
     {
-        foreach (var file in ShippedText.Files)
-        {
-            foreach (var id in new[] { "case.evidence.gamal-3", "case.evidence.samir-3" })
-            {
-                var line = ShippedText.Line(file, id, locale);
-                Assert.True(line.Contains(setOut, System.StringComparison.Ordinal), $"{file} {id}: who set the glasses out? {line}");
-                Assert.True(line.Contains(ice, System.StringComparison.Ordinal), $"{file} {id}: when did the ice come up? {line}");
-            }
-        }
+        AssertSays("case.evidence.gamal-3", locale, setOut, ice);
+        AssertSays("case.evidence.samir-3", locale, setOut, ice);
+    }
+
+    /// <summary>The poison went in before the ice came up, because the housekeeper was at the door from then on.</summary>
+    [Theory]
+    [InlineData("en_GB", "she was on the landing outside", "nobody went in")]
+    [InlineData("ar_EG", "المدبّرة كانت واقفة على البسطة قدّام المكتب", "ماحدّش دخل")]
+    [InlineData("fr", "la gouvernante est restée sur le palier, devant le bureau", "personne n'est entré")]
+    [InlineData("es", "el ama de llaves estuvo en el rellano, ante el despacho", "no entró nadie")]
+    [InlineData("ru", "экономка была на площадке перед кабинетом", "внутрь никто не входил")]
+    [InlineData("zh_CN", "女管家一直在办公室外的二楼平台上", "没有人进去过")]
+    public void The_glasses_were_watched_after_the_ice_came_up(string locale, string housekeeper, string nobody)
+    {
+        AssertSays("case.evidence.gamal-3", locale, housekeeper, nobody);
+        AssertSays("case.evidence.samir-3", locale, housekeeper, nobody);
+    }
+
+    /// <summary>
+    /// The card that clears Samir says who kept each of the two stairs while the glasses could be poisoned. In Game
+    /// Development nobody says that he left the hall, so its card has nothing to answer.
+    /// </summary>
+    [Theory]
+    [InlineData("en_GB", "the footman was at the grand stair", "the kitchen boy at the servants' stair")]
+    [InlineData("ar_EG", "السفرجي كان واقف عند السلم الكبير", "المطبخ عند سلم الخدّامين")]
+    [InlineData("fr", "le valet était au grand escalier", "le garçon de cuisine à l'escalier de service")]
+    [InlineData("es", "el lacayo estaba en la escalera principal", "el pinche de cocina en la de servicio")]
+    [InlineData("ru", "лакей был у парадной лестницы", "поварёнок — у чёрной")]
+    [InlineData("zh_CN", "男仆在大楼梯旁", "厨房小厮在仆人楼梯旁")]
+    public void Samirs_alibi_names_both_stairs(string locale, string footman, string kitchenBoy)
+    {
+        AssertSays([ShippedText.Strings, ShippedText.SimpleMachines], "case.evidence.gamal-4", locale, footman, kitchenBoy);
+        Assert.DoesNotContain(footman, Straight(ShippedText.Line(ShippedText.GameDevelopment, "case.evidence.gamal-4", locale)), System.StringComparison.Ordinal);
+    }
+
+    /// <summary>The call does not cover every minute of the poisoning, so the card that clears Gamal looks at the slate too.</summary>
+    [Theory]
+    [InlineData("en_GB", "the stair footman's slate does not show him going up")]
+    [InlineData("ar_EG", "على السلم مش مكتوب في")]
+    [InlineData("fr", "l'ardoise du valet de l'escalier n'indique pas qu'il soit monté")]
+    [InlineData("es", "en la pizarra del lacayo de la escalera no consta que subiera")]
+    [InlineData("ru", "на грифельной доске лакея у лестницы не отмечено")]
+    [InlineData("zh_CN", "守楼梯的男仆的石板上")]
+    public void Gamals_alibi_rests_on_the_slate_too(string locale, string slate)
+    {
+        AssertSays("case.evidence.samir-4", locale, slate);
     }
 
     /// <summary>The Campaign greets the investigator by the title the witnesses of the offline cases use.</summary>
@@ -91,8 +128,6 @@ public sealed class StoryWordingTests
                     p.Contains(nadia, System.StringComparison.Ordinal) && confession.Contains(p, System.StringComparison.Ordinal)),
                 $"{phrases.Name}: no caught sentence about Nadia in: {confession}");
         }
-
-        static string Straight(string text) => text.Replace('’', '\'');
     }
 
     /// <summary>The ending is told to a player who may have accused the wrong man, so it gives neither name away.</summary>
@@ -118,4 +153,19 @@ public sealed class StoryWordingTests
             ShippedText.Files.SelectMany(f => ShippedText.Lines(f)),
             line => Assert.DoesNotContain("جثتين", AnswerText.Normalise(line.Value["ar_EG"])));
     }
+
+    /// <summary>Each case's own telling of one card has all of <paramref name="words"/>.</summary>
+    private static void AssertSays(string id, string locale, params string[] words) =>
+        AssertSays(ShippedText.Files, id, locale, words);
+
+    private static void AssertSays(string[] files, string id, string locale, params string[] words)
+    {
+        foreach (var file in files)
+        {
+            var line = Straight(ShippedText.Line(file, id, locale));
+            Assert.All(words, w => Assert.True(line.Contains(w, System.StringComparison.Ordinal), $"{file} {id}: no '{w}' in: {line}"));
+        }
+    }
+
+    private static string Straight(string text) => text.Replace('’', '\'');
 }

@@ -105,8 +105,13 @@ internal static class NightSightings
             Told = [new(SamirsFile, "knows", "At about ten you saw Gamal speak to Metwally at the foot of the stair")],
         },
         new(Person.Housekeeper, Place.Office, NightTimetable.GlassesSetOut) { Told = Window("10:40, when the housekeeper set them out") },
-        // That the ice went to the office is our reading: the text says only that it came up.
+        // No line says that the ice went to the office; the footman's slate in the hall does, in chalk.
         new(Person.IceCarrier, Place.Office, NightTimetable.IceCameUp) { Told = Window("11:00, when the ice came up") },
+        new(Person.Housekeeper, Place.Landing, NightTimetable.IceCameUp, new(23, 15))
+        {
+            DidNotPass = Enum.GetValues<Person>(),
+            Told = Window("she was on the landing outside, and nobody went in"),
+        },
         new(Person.Metwally, Place.Office, new(23, 15), StillAlive)
         {
             With = [Person.Alexandrian, Person.Nadia],
@@ -134,10 +139,18 @@ internal static class NightSightings
         },
         new(Person.Gamal, Place.Hall, Crash)
         {
-            Told = [.. Offline("a.gamal.night", "When the glass broke upstairs I was coming in."), .. Offline("a.nawal.crash", "Gamal came in from the terrace just as it fell.")],
+            Told =
+            [
+                .. Offline("a.gamal.night", "When the glass broke upstairs I was coming in."),
+                .. Offline("a.nawal.crash", "Gamal came in from the terrace just as it fell."),
+                new(GamalsFile, "knows", "When the crash came you were downstairs."),
+            ],
         },
         new(Person.Nawal, Place.Hall, Crash) { Told = Offline("a.nawal.crash", "The rest of us simply stood there") },
-        new(Person.Samir, Place.Hall, Crash) { Told = Offline("a.samir.night", "in the middle of the hall") },
+        new(Person.Samir, Place.Hall, Crash)
+        {
+            Told = [.. Offline("a.samir.night", "in the middle of the hall"), new(SamirsFile, "knows", "When the crash came you were in the hall.")],
+        },
         new(Person.Nadia, Place.Office, Crash.AddMinutes(1), StillAlive)
         {
             With = [Person.Metwally, Person.Alexandrian],
@@ -150,6 +163,8 @@ internal static class NightSightings
             [
                 .. Offline("a.nawal.crash", "He only ran for the stairs later, when they were found."),
                 .. Offline("a.gamal.night", "When they were found, I ran. I was not quick enough."),
+                new(GamalsFile, "knows", "You ran up only later, when the three were found, and you came too late."),
+                new(SamirsFile, "knows", "Gamal ran up only later, when the three were found."),
             ],
         },
     ];
@@ -175,6 +190,16 @@ internal static class NightSightings
                 .. Offline("q.gamal.slate", "going up at ten to eleven"),
             ],
         },
+        new(Person.Footman, Place.Hall, NightTimetable.GlassesSetOut, NightTimetable.IceCameUp)
+        {
+            DidNotPass = [Person.Samir],
+            Told = SamirsAlibi("from 10:40 to 11:00 the footman was at the grand stair"),
+        },
+        new(Person.KitchenBoy, Place.ServantsStair, NightTimetable.GlassesSetOut, NightTimetable.IceCameUp)
+        {
+            DidNotPass = [Person.Samir],
+            Told = SamirsAlibi("the kitchen boy at the servants' stair, and neither saw Samir go up"),
+        },
         new(Person.Footman, Place.Hall, new(22, 50)) { With = [Person.Gamal], Told = EveryCase("case.evidence.gamal-6", "10:50, Ustaz Gamal up") },
         new(Person.Gamal, Place.Hall, new(23, 0)) { With = [Person.Footman], Told = EveryCase("case.evidence.gamal-6", "11:00, down") },
         new(Person.Footman, Place.Hall, new(23, 0)) { With = [Person.Gamal], Told = EveryCase("case.evidence.gamal-6", "11:00, down") },
@@ -199,6 +224,16 @@ internal static class NightSightings
                 .. Offline("a.gamal.quarrel.cleared", "From 10:41 to 10:58 I was on the library telephone"),
             ],
         },
+        new(Person.Footman, Place.Hall, NightTimetable.GlassesSetOut, NightTimetable.IceCameUp)
+        {
+            DidNotPass = [Person.Gamal],
+            Told =
+            [
+                new(Strings, "case.evidence.samir-4", "the stair footman's slate does not show him going up between 10:40 and 11:00"),
+                new(GameDevelopment, "case.evidence.samir-4", "the stair footman's slate does not show him going up in the minutes that are left"),
+                new(SimpleMachines, "case.evidence.samir-4", "the stair footman's slate does not show him going up in the minutes that are left"),
+            ],
+        },
         new(Person.Samir, Place.ServantsStair, new(22, 45))
         {
             With = [Person.KitchenBoy],
@@ -210,7 +245,8 @@ internal static class NightSightings
             Told = [.. EveryCase("case.evidence.samir-6", "servants' stair at 10:45"), .. Offline("q.samir.stair", "a quarter to eleven")],
         },
         new(Person.Gamal, Place.Hall, new(23, 0)) { Told = EveryCase("case.evidence.samir-1", "until eleven") },
-        new(Person.MessageTaker, Place.Landing, new(23, 5))
+        // No line says who took the message; the housekeeper is the one who is there.
+        new(Person.Housekeeper, Place.Landing, new(23, 5))
         {
             Told =
             [
@@ -225,6 +261,10 @@ internal static class NightSightings
     /// <summary>The same words in the Campaign and in both offline cases.</summary>
     private static StoryWords[] EveryCase(string id, string words) =>
         [new(Strings, id, words), new(GameDevelopment, id, words), new(SimpleMachines, id, words)];
+
+    /// <summary>Who kept the stairs. Game Development does not say it: nobody there says that Samir left the hall.</summary>
+    private static StoryWords[] SamirsAlibi(string words) =>
+        [new(Strings, "case.evidence.gamal-4", words), new(SimpleMachines, "case.evidence.gamal-4", words)];
 
     /// <summary>The same words in both offline cases, whose own lines start with <c>tut.</c> and <c>sm.</c></summary>
     private static StoryWords[] Offline(string id, string words) =>

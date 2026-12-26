@@ -75,6 +75,31 @@ public sealed class ShippedPromptTests : IDisposable
         }
     }
 
+    /// <summary>What the two did at the crash, and that Samir was away for a while, is not theirs to make up.</summary>
+    [Theory]
+    [InlineData("gamal")]
+    [InlineData("samir")]
+    public void The_suspects_know_where_they_were(string killer)
+    {
+        const string cover = "I never left the hall. Ask anyone. Well, ask anyone sober.";
+        using var session = Campaign(killer);
+        Say(session, "gamal", "Where were you when the tray fell?");
+        session.LeaveConversation();
+        _model.Calls(FakeChatModel.Tool(AgentTools.Say, new { text = cover, to = "player" }));
+        Say(session, "samir", "Did you leave the hall?");
+
+        Assert.Contains("- When the crash came you were downstairs. You took it for a dropped tray and did not go up.", LastPrompt("gamal"), StringComparison.Ordinal);
+        Assert.DoesNotContain("s.samir.window", LastPrompt("gamal"), StringComparison.Ordinal);
+        var samir = LastPrompt("samir");
+        Assert.Contains("- When the crash came you were in the hall. Everyone took it for a dropped tray, and nobody ran up.", samir, StringComparison.Ordinal);
+        Assert.Contains("For a while before eleven o'clock you were away from the hall. You will not say where you were.", samir, StringComparison.Ordinal);
+        Assert.Contains($"tell your cover story: {cover}\n", samir, StringComparison.Ordinal);
+        // The guard lets the lie through, for a guilty man too.
+        Assert.Contains(
+            session.CurrentConversation!.Ledger,
+            m => m.Command is { SenderId: "samir", To: "player", Payload: MessagePayload.Say { Text: cover } });
+    }
+
     /// <summary>The player's name is theirs to type: whatever it is, the suspect reads who is really speaking.</summary>
     [Theory]
     [InlineData("Samir Dawoud", "Samir Dawoud, the investigator")]
