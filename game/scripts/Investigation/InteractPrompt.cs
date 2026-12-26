@@ -8,7 +8,7 @@ namespace Concessionaire.Game.Investigation;
 /// <summary>
 /// The interact prompt, styled as the hint bar (<see cref="InputHints"/>): a cream key cap
 /// ("E" on a British keyboard, or the pad's "X") then the verb, on a lamp-black band like the subtitles', just below
-/// the centre of the screen. It fades in when the investigator looks at something in reach
+/// the centre of the screen (above it in the prologue). It fades in when the investigator looks at something in reach
 /// and out when they look away. A small ink dot marks the centre, to aim by. Mirrored in Arabic.
 /// </summary>
 public partial class InteractPrompt : Control
@@ -23,7 +23,7 @@ public partial class InteractPrompt : Control
     /// <summary>The band against the menu's hint bar: it is read in the middle of a 3D view, not at the screen's foot.</summary>
     private const float TypeScale = 1.25f;
 
-    /// <summary>How far below the aim point the band hangs, clear of a prop held in the middle of the view.</summary>
+    /// <summary>How far from the aim point the band hangs, clear of a prop held in the middle of the view.</summary>
     private const float BandDrop = 104f;
     private SettingsService? _settings;
     private bool _gamepad;
@@ -31,6 +31,9 @@ public partial class InteractPrompt : Control
 
     /// <summary>Whether the aim dot is drawn. The prologue leaves it out: its hall has no other use for one.</summary>
     public bool HasAimDot { get; init; } = true;
+
+    /// <summary>Whether the band hangs above the aim point. In the prologue's hall two captions reach up to just below it.</summary>
+    public bool HangsAbove { get; init; }
 
     /// <summary>The verb key on show, or null when hidden.</summary>
     public string? Verb => _shownVerb;
@@ -67,8 +70,8 @@ public partial class InteractPrompt : Control
         _band.AnchorLeft = _band.AnchorRight = 0.5f;
         _band.AnchorTop = _band.AnchorBottom = 0.5f;
         _band.GrowHorizontal = GrowDirection.Both;
-        _band.GrowVertical = GrowDirection.End;
-        _band.OffsetTop = _band.OffsetBottom = BandDrop;
+        _band.GrowVertical = HangsAbove ? GrowDirection.Begin : GrowDirection.End;
+        _band.OffsetTop = _band.OffsetBottom = HangsAbove ? -BandDrop : BandDrop;
 
         var pair = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         pair.AddThemeConstantOverride("separation", Scaled(10));

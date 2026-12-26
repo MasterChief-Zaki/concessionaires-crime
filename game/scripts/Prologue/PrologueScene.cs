@@ -296,14 +296,15 @@ public partial class PrologueScene : Node3D
         }
     }
 
-    /// <summary>What she has picked up, on a brush tag under the middle of the view for two seconds.</summary>
+    /// <summary>What she has picked up, on a brush tag for two seconds: above the middle of the view, where no caption reaches.</summary>
     private void ShowTag(string key)
     {
         var holder = new CenterContainer { Name = "PickedUp", MouseFilter = Control.MouseFilterEnum.Ignore, LayoutDirection = Direction(_rtl), Modulate = new Color(1, 1, 1, 0) };
         _hudRoot.AddChild(holder);
         holder.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
-        holder.OffsetTop = holder.OffsetBottom = 128;
+        holder.OffsetTop = holder.OffsetBottom = -104;
         holder.GrowHorizontal = Control.GrowDirection.Both;
+        holder.GrowVertical = Control.GrowDirection.Begin;
         holder.AddChild(new BrushTag(key, "Tag", 1.2f));
         var tween = holder.CreateTween();
         tween.TweenProperty(holder, "modulate:a", 1f, 0.25);
@@ -654,7 +655,7 @@ public partial class PrologueScene : Node3D
 
         _subtitles = new SubtitleLayer(() => _clock.Now, Audibility, content.SpeakerNames);
         root.AddChild(_subtitles);
-        _prompt = new InteractPrompt { HasAimDot = false };
+        _prompt = new InteractPrompt { HasAimDot = false, HangsAbove = true };
         root.AddChild(_prompt);
 
         _progress = new ProgressCard();
