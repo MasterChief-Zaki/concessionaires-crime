@@ -177,7 +177,7 @@ def kitchen_range():
     Range_FireDoor and Range_OvenDoor swing about their left edges (axis Z), Range_Damper slides 0.12 along X,
     Range_Lid_1..3 lift off their rings, Range_AshDrawer slides out towards -Y."""
     b = Bit("Range_Body")
-    iron = "M_IronWorn"
+    iron, plate = "M_IronWorn", "M_SheetIron"
     fx0, fx1, fz0, fz1 = -0.42, -0.14, 0.47, 0.66  # the fire's mouth
     ox0, ox1, oz0, oz1 = -0.06, 0.40, 0.24, 0.66  # the oven's
     y = -0.80
@@ -189,12 +189,15 @@ def kitchen_range():
                    ((fx0, y, 0.40), (fx1, y + 0.03, fz0)), ((-0.465, y, 0.07), (-0.435, -0.01, 0.80)),
                    ((0.435, y, 0.07), (0.465, -0.01, 0.80)), ((-0.12, y, 0.07), (-0.08, -0.01, 0.80)),
                    ((-0.435, -0.04, 0.07), (0.435, -0.01, 0.80))):
-        b.box(mn, mx, iron, 0.002)
+        b.box(mn, mx, plate, 0.002)
     b.box((-0.475, -0.83, 0.80), (0.475, 0.0, 0.835), iron, 0.007, 2)
     # The hob with its three plate rings and the flue collar at the back.
     b.box((-0.47, -0.82, 0.835), (0.47, -0.005, 0.86), iron, 0.005, 2)
-    b.lathe([(0.075, 0.86), (0.078, 0.90), (0.068, 0.905), (0.066, 1.95), (0.0, 1.95)], (0.27, -0.14, 0), iron, 20)
-    for z in (1.16, 1.52):
+    b.lathe([(0.075, 0.86), (0.078, 0.90), (0.068, 0.905), (0.066, 0.95)], (0.27, -0.14, 0), iron, 20)
+    # The flue: up under the hood, then a bend into the chimney breast behind a collar.
+    b.tube([V((0.27, -0.14, 0.94)), V((0.27, -0.14, 2.30))] + P.arc((0.27, 0.0, 2.30), 0.14, 180, 90, 6, "yz"), 0.066, iron, 20)
+    b.lathe([(0.066, -0.030), (0.074, -0.028), (0.105, -0.010), (0.112, -0.001), (0.066, -0.001)], (0.27, 0.0, 2.44), iron, 22, "y")
+    for z in (1.16, 1.62, 2.12):
         b.lathe([(0.066, z - 0.016), (0.073, z - 0.012), (0.073, z + 0.012), (0.066, z + 0.016)], (0.27, -0.14, 0), iron, 20)
     # Brass towel rail, much rubbed.
     b.rod((-0.44, -0.875, 0.765), (0.44, -0.875, 0.765), 0.011, "M_Brass", 12)
@@ -214,8 +217,8 @@ def kitchen_range():
 
     def door(name, x0, x1, z0, z1, studs):
         d = Bit(name, (x0, y - 0.004, (z0 + z1) / 2))
-        d.box((x0 - 0.012, y - 0.022, z0 - 0.012), (x1 + 0.012, y - 0.004, z1 + 0.012), iron, 0.004, 2)
-        d.box((x0 + 0.03, y - 0.027, z0 + 0.03), (x1 - 0.03, y - 0.021, z1 - 0.03), iron, 0.003)
+        d.box((x0 - 0.012, y - 0.022, z0 - 0.012), (x1 + 0.012, y - 0.004, z1 + 0.012), plate, 0.004, 2)
+        d.box((x0 + 0.03, y - 0.029, z0 + 0.03), (x1 - 0.03, y - 0.021, z1 - 0.03), plate, 0.006, 2)
         for z in (z0 + 0.04, z1 - 0.04):
             d.rod((x0 - 0.012, y - 0.02, z - 0.02), (x0 - 0.012, y - 0.02, z + 0.02), 0.009, iron, 8)
         cx, cz = x1 - 0.028, (z0 + z1) / 2
@@ -227,7 +230,7 @@ def kitchen_range():
         return d
     objs += [door("Range_FireDoor", fx0, fx1, fz0, fz1, 4), door("Range_OvenDoor", ox0, ox1, oz0, oz1, 0)]
     ash = Bit("Range_AshDrawer", (-0.28, y, 0.31))
-    ash.box((fx0 + 0.005, y - 0.012, 0.25), (fx1 - 0.005, y + 0.01, 0.39), iron, 0.004, 2)
+    ash.box((fx0 + 0.005, y - 0.012, 0.25), (fx1 - 0.005, y + 0.01, 0.39), plate, 0.004, 2)
     ash.box((fx0 + 0.02, y + 0.01, 0.255), (fx1 - 0.02, y + 0.45, 0.30), iron, 0.002)
     ash.lathe([(0.0, -0.036), (0.013, -0.033), (0.015, -0.026), (0.006, -0.012), (0.006, 0)], (-0.28, y - 0.012, 0.32),
               "M_Brass", 12, "y")
@@ -329,7 +332,8 @@ def primus_flame():
 @prop(solid="box")
 def kitchen_sink():
     """Stone sink 1.40 wide with a 1.20 draining board to its right, back at y = 0, top 0.88.
-    Tap_Left and Tap_Right turn about their spindles (axis Z), Sink_Plug lifts, Sink_Water rises 0.18."""
+    Tap_Left and Tap_Right turn about their spindles (axis Z), Sink_Plug lifts, Sink_Water rises 0.18; Sink_Chain is the
+    plug's chain, slack in the bowl."""
     b = Bit("Sink_Body")
     stone, x0, x1, d, top = "M_MarbleSlab", -1.30, 0.10, -0.65, 0.88
     bx0, bx1, by0, by1, bz = -1.18, -0.02, -0.55, -0.14, 0.66  # the bowl
@@ -351,29 +355,52 @@ def kitchen_sink():
         for y in (d + 0.06, -0.06):
             b.box((x - 0.03, y - 0.03, 0), (x + 0.03, y + 0.03, top - 0.07), "M_WoodScrubbed", 0.005)
     b.box((0.63, d + 0.05, 0.22), (1.27, -0.04, 0.245), "M_WoodScrubbed", 0.004)
-    # One lead pipe along the wall feeds both taps.
-    b.rod((-1.25, -0.02, 1.16), (0.05, -0.02, 1.16), 0.013, "M_Zinc", 10)
+    # One lead pipe under the window's sill feeds both taps; each end turns into the wall, clips hold it between.
+    ty = 0.965
+    b.tube([V((-1.22, 0.0, ty)), V((-1.22, -0.022, ty))] + P.arc((-1.202, -0.022, ty), 0.018, 180, 270, 4, "xy") + [V((-1.2, -0.04, ty)), V((0.0, -0.04, ty))]
+           + P.arc((0.002, -0.022, ty), 0.018, 270, 360, 4, "xy") + [V((0.02, 0.0, ty))], 0.013, "M_Zinc", 10)
+    for x in (-1.22, 0.02):
+        b.lathe([(0.013, -0.010), (0.022, -0.008), (0.027, 0.0)], (x, 0.0, ty), "M_Zinc", 14, "y")
+    for x in (-1.08, -0.60, -0.12):
+        b.box((x - 0.009, -0.056, ty - 0.016), (x + 0.009, -0.0, ty + 0.016), "M_IronWorn", 0.002)
+        b.box((x - 0.009, -0.006, ty - 0.034), (x + 0.009, -0.0, ty + 0.034), "M_IronWorn", 0.002)
     objs = [b]
     for name, x in (("Tap_Left", -0.92), ("Tap_Right", -0.28)):
-        b.lathe([(0.028, 0), (0.026, -0.008), (0.013, -0.014), (0.013, -0.045)], (x, -0.02, 1.16), "M_Brass", 16, "y")
+        b.lathe([(0.018, -0.020), (0.020, -0.034), (0.020, -0.046), (0.013, -0.052), (0.013, -0.075)], (x, 0.0, ty), "M_Brass", 16, "y")
         b.lathe([(0.016, -0.028), (0.020, -0.018), (0.020, 0.018), (0.015, 0.032), (0.010, 0.036), (0.010, 0.05)],
-                (x, -0.075, 1.16), "M_Brass", 16)
-        b.tube([V((x, -0.075, 1.155)), V((x, -0.13, 1.158)), V((x, -0.165, 1.148)), V((x, -0.178, 1.115)), V((x, -0.178, 1.09))],
+                (x, -0.092, ty), "M_Brass", 16)
+        b.tube([V((x, -0.092, ty - 0.005)), V((x, -0.145, ty - 0.002)), V((x, -0.180, ty - 0.012)), V((x, -0.193, ty - 0.035)), V((x, -0.193, ty - 0.055))],
                [0.012, 0.012, 0.0115, 0.0115, 0.0125], "M_Brass", 12)
-        t = Bit(name, (x, -0.075, 1.21))
-        t.rod((x, -0.075, 1.205), (x, -0.075, 1.232), 0.005, "M_Brass", 8)
-        t.rod((x - 0.042, -0.075, 1.232), (x + 0.042, -0.075, 1.232), 0.0062, "M_Brass", 10)
+        t = Bit(name, (x, -0.092, ty + 0.05))
+        t.rod((x, -0.092, ty + 0.045), (x, -0.092, ty + 0.072), 0.005, "M_Brass", 8)
+        t.rod((x - 0.042, -0.092, ty + 0.072), (x + 0.042, -0.092, ty + 0.072), 0.0062, "M_Brass", 10)
         for s in (-1, 1):
-            t.lathe([(0, 0.009), (0.0085, 0.005), (0.0085, -0.005), (0, -0.009)], (x + s * 0.044, -0.075, 1.232), "M_Brass", 10, "x")
+            t.lathe([(0, 0.009), (0.0085, 0.005), (0.0085, -0.005), (0, -0.009)], (x + s * 0.044, -0.092, ty + 0.072), "M_Brass", 10, "x")
         objs.append(t)
     plug = Bit("Sink_Plug", (-0.60, -0.34, bz + 0.004))
     plug.lathe([(0, 0.014), (0.020, 0.013), (0.024, 0.0), (0, 0.0)], (-0.60, -0.34, bz + 0.004), "M_Cork", 18)
-    chain = P.bezier((-0.60, -0.34, bz + 0.022), (-0.60, -0.28, bz + 0.09), (-0.60, -0.16, bz + 0.02), (-0.60, -0.13, top - 0.03), 14)
-    plug.tube(chain, 0.0024, "M_Brass", 5)
+    plug.tube([V((-0.60, -0.34 + 0.006 * math.cos(a), bz + 0.024 + 0.006 * math.sin(a))) for a in [math.tau * k / 10 for k in range(10)]], 0.0012, "M_Brass", 5, closed=True)
+    # The bead chain hangs from a hook on the sink's back edge and lies slack across the bowl to the plug.
+    chain = Bit("Sink_Chain", (-0.50, by1 - 0.012, top))
+    path = P.bezier((-0.50, by1 + 0.012, top + 0.004), (-0.50, by1 - 0.012, top + 0.008), (-0.50, by1 - 0.007, top - 0.03), (-0.502, by1 - 0.007, bz + 0.06), 10)
+    path += P.bezier((-0.502, by1 - 0.007, bz + 0.05), (-0.503, by1 - 0.009, bz + 0.012), (-0.505, by1 - 0.018, bz + 0.004), (-0.515, by1 - 0.035, bz + 0.004), 6)
+    path += P.bezier((-0.52, by1 - 0.045, bz + 0.004), (-0.55, by1 - 0.13, bz + 0.004), (-0.66, by1 - 0.08, bz + 0.004), (-0.648, by1 - 0.17, bz + 0.004), 12)[1:]
+    path += P.bezier((-0.645, by1 - 0.18, bz + 0.004), (-0.64, by1 - 0.21, bz + 0.005), (-0.61, -0.36, bz + 0.012), (-0.60, -0.342, bz + 0.030), 8)[1:]
+    beads, step = [], 0.0031
+    left = 0.0
+    for p0, p1 in zip(path, path[1:]):
+        length = (p1 - p0).length
+        while left < length:
+            beads.append(p0.lerp(p1, left / length))
+            left += step
+        left -= length
+    chain.tube(beads, [0.0024 if k % 3 == 1 else 0.0011 for k in range(len(beads))], "M_Brass", 5)
+    chain.tube([V((-0.50, by1 + 0.030, top + 0.001)), V((-0.50, by1 + 0.014, top + 0.003)), V((-0.50, by1 + 0.012, top + 0.012)), V((-0.50, by1 + 0.020, top + 0.016))],
+               0.0022, "M_Brass", 6)
     water = Bit("Sink_Water", (-0.60, -0.345, bz + 0.03))
     water.add(P.quad([(bx0 + 0.001, by0 + 0.001, bz + 0.03), (bx1 - 0.001, by0 + 0.001, bz + 0.03),
                       (bx1 - 0.001, by1 - 0.001, bz + 0.03), (bx0 + 0.001, by1 - 0.001, bz + 0.03)]), S.use("M_Water"))
-    return [o.done() for o in objs + [plug, water]]
+    return [o.done() for o in objs + [plug, chain, water]]
 
 
 @prop(solid=[((-0.43, -0.62, 0), (0.45, 0.0, 1.1))])
@@ -445,7 +472,7 @@ def enamel_basin_peelings():
     rng = random.Random(31)
     for i in range(46):
         a, r = rng.uniform(0, math.tau), 0.14 * math.sqrt(rng.random())
-        m = rng.choice(("M_Onion", "M_Onion", "M_Greens", "M_GrainPale"))
+        m = rng.choice(("M_Onion", "M_Onion", "M_Greens", "M_Flour"))
         L = rng.uniform(0.02, 0.045)
         curl = [V((L * (t - 0.5), 0, 0.012 * math.sin(t * math.pi))) for t in (0, 0.25, 0.5, 0.75, 1)]
         xf = P.T(math.cos(a) * r, math.sin(a) * r, 0.045 + rng.uniform(0, 0.035) + 0.02 * (1 - r / 0.14)) @ \
@@ -626,42 +653,58 @@ def ice_chest():
     """Wooden ice chest lined with zinc, melting into a pan. IceChest_Lid lifts about its back edge (axis X, 95 degrees),
     IceChest_Door swings about its left edge (axis Z), IceChest_Tap turns (axis Y); Ice_Block and Ice_Tongs are loose."""
     b = Bit("IceChest_Body")
-    w, z0, z1, d = "M_PaintCream", 0.14, 1.41, -0.60
+    w, z0, z1, d, zn = "M_PaintBlue", 0.14, 1.41, -0.60, "M_Zinc"
     for x in (-0.41, 0.41):
         for y in (d + 0.04, -0.04):
             b.box((x - 0.035, y - 0.035, 0), (x + 0.035, y + 0.035, z0 + 0.01), w, 0.005)
     b.box((-0.45, d, z0), (0.45, 0, z0 + 0.05), w, 0.006, 2)
-    for x0, x1 in ((-0.45, -0.40), (0.40, 0.45)):
-        b.box((x0, d, z0), (x1, 0, z1), w, 0.005)
+    side = P.R(90, "Z")  # panelled ends: the same joinery turned to face left and right
+    for turn in (P.T(-0.45, 0, 0) @ P.R(-90, "Z"), P.T(0.45, 0, 0) @ side):
+        a, c = (0.0, -d) if turn.col[0][1] < 0 else (d, 0.0)
+        b.panelled(a, c, z0 + 0.05, z1, 0.0, w, 0.05, 0.075, 0.08, (0.905,), xf=turn)
     b.box((-0.42, -0.04, z0), (0.42, 0, z1), w, 0.0)
-    b.box((-0.42, d + 0.01, 0.92), (0.42, d + 0.05, z1), w, 0.003)  # the ice box's front
-    for x0, x1 in ((-0.36, -0.03), (0.03, 0.36)):
-        b.box((x0, d + 0.002, 0.99), (x1, d + 0.014, 1.33), w, 0.006, 2)
-    b.box((-0.42, d + 0.01, 0.88), (0.42, d + 0.05, 0.925), w, 0.003)
-    b.box((-0.42, d + 0.01, z0 + 0.04), (0.42, d + 0.05, 0.25), w, 0.003)
+    b.panelled(-0.42, 0.42, 0.90, z1, d + 0.002, w, 0.045, 0.07, 0.07, mullion=True)  # the ice box's front
+    b.box((-0.42, d + 0.004, z0 + 0.04), (0.42, d + 0.05, 0.25), w, 0.003)
+    # Zinc folded round the corners and along the foot, tacked down.
+    for s in (-1, 1):
+        b.box((s * 0.4515, d - 0.0015, z0), (s * 0.415, d + 0.003, z1), zn, 0.0008)
+        b.box((s * 0.4515, d - 0.0015, z0), (s * 0.448, d + 0.036, z1), zn, 0.0008)
+        for k in range(9):
+            b.lathe([(0.0042, 0), (0.0032, -0.0016), (0, -0.002)], (s * 0.430, d - 0.0015, z0 + 0.06 + k * 0.145), "M_IronWorn", 7, "y")
+    b.box((-0.452, d - 0.002, z0 - 0.002), (0.452, d + 0.03, z0 + 0.036), zn, 0.001)
+    # Years of drips: dark wet wood round the tap.
+    b.quad([(-0.05, d - 0.0024, 0.142), (0.40, d - 0.0024, 0.142), (0.40, d - 0.0024, 0.252), (-0.05, d - 0.0024, 0.252)], "M_StainWet", ((0.18, 0.25), (0.80, 0.25), (0.80, 0.78), (0.18, 0.78)))
     # Zinc lining: an open box for the ice above, shelves for food below.
-    zn = "M_Zinc"
     for mn, mx in (((-0.40, d + 0.05, 0.93), (0.40, -0.04, 0.95)), ((-0.40, d + 0.05, 0.93), (-0.385, -0.04, 1.40)),
                    ((0.385, d + 0.05, 0.93), (0.40, -0.04, 1.40)), ((-0.40, d + 0.05, 0.93), (0.40, d + 0.065, 1.40)),
                    ((-0.40, -0.055, 0.93), (0.40, -0.04, 1.40)), ((-0.40, d + 0.05, z0 + 0.05), (0.40, -0.05, z0 + 0.065)),
                    ((-0.40, d + 0.08, 0.56), (0.40, -0.05, 0.568))):
         b.box(mn, mx, zn, 0.0)
     lid = Bit("IceChest_Lid", (0, -0.005, z1))
-    lid.box((-0.46, d - 0.015, z1), (0.46, 0.0, z1 + 0.04), w, 0.007, 2)
+    for k in range(4):
+        y = d - 0.015 + k * 0.15375
+        lid.box((-0.455, y, z1), (0.455, y + 0.1522, z1 + 0.036), w, 0.003)
+    for x0, x1, y0, y1 in ((-0.462, 0.462, d - 0.018, d + 0.012), (-0.462, -0.44, d - 0.018, 0.0), (0.44, 0.462, d - 0.018, 0.0)):
+        lid.box((x0, y0, z1 - 0.002), (x1, y1, z1 + 0.0385), zn, 0.002)
     lid.box((-0.38, d + 0.07, z1 - 0.022), (0.38, -0.06, z1), zn, 0.003)
     for x in (-0.28, 0.28):
-        lid.box((x - 0.025, -0.16, z1 + 0.039), (x + 0.025, -0.005, z1 + 0.044), "M_Brass", 0.0015)
+        lid.box((x - 0.018, -0.26, z1 + 0.035), (x + 0.018, -0.005, z1 + 0.041), "M_IronWorn", 0.0015)
+        lid.rod((x - 0.03, -0.003, z1 + 0.036), (x + 0.03, -0.003, z1 + 0.036), 0.007, "M_IronWorn", 9)
+        for y in (-0.06, -0.15, -0.235):
+            lid.lathe([(0.0055, 0.0), (0.004, 0.0024), (0, 0.003)], (x, y, z1 + 0.041), "M_IronWorn", 8)
     lid_ring(lid, (0, d - 0.016, z1 + 0.028))
     door = Bit("IceChest_Door", (-0.40, d + 0.005, 0.56))
-    door.box((-0.40, d - 0.018, 0.255), (0.40, d + 0.008, 0.875), w, 0.006, 2)
-    door.box((-0.32, d - 0.026, 0.33), (0.32, d - 0.016, 0.80), w, 0.006, 2)
+    door.panelled(-0.40, 0.40, 0.255, 0.895, d - 0.022, w, 0.030, 0.085, 0.085)
     door.box((-0.38, d + 0.008, 0.27), (0.38, d + 0.022, 0.86), zn, 0.002)
     for z in (0.36, 0.77):
-        door.box((-0.41, d - 0.023, z - 0.03), (-0.30, d - 0.017, z + 0.03), "M_Brass", 0.0015)
-        door.rod((-0.405, d - 0.022, z - 0.035), (-0.405, d - 0.022, z + 0.035), 0.007, "M_Brass", 8)
-    door.box((0.33, d - 0.028, 0.53), (0.40, d - 0.017, 0.60), "M_Brass", 0.002)
-    door.rod((0.365, d - 0.028, 0.565), (0.365, d - 0.05, 0.565), 0.006, "M_Brass", 8)
-    door.rod((0.365, d - 0.05, 0.60), (0.365, d - 0.05, 0.50), 0.007, "M_Brass", 8)
+        door.box((-0.41, d - 0.027, z - 0.017), (-0.20, d - 0.0215, z + 0.017), "M_IronWorn", 0.0015)
+        door.rod((-0.405, d - 0.022, z - 0.035), (-0.405, d - 0.022, z + 0.035), 0.008, "M_IronWorn", 9)
+        for x in (-0.36, -0.29, -0.225):
+            door.lathe([(0.0055, 0.0), (0.004, -0.0024), (0, -0.003)], (x, d - 0.027, z), "M_IronWorn", 8, "y")
+    door.box((0.335, d - 0.030, 0.53), (0.392, d - 0.0215, 0.60), "M_Brass", 0.002)
+    door.rod((0.365, d - 0.030, 0.565), (0.365, d - 0.054, 0.565), 0.006, "M_Brass", 8)
+    door.rod((0.365, d - 0.054, 0.60), (0.365, d - 0.054, 0.50), 0.007, "M_Brass", 8)
+    door.quad([(0.24, d - 0.0229, 0.46), (0.399, d - 0.0229, 0.46), (0.399, d - 0.0229, 0.70), (0.24, d - 0.0229, 0.70)], "M_StainHand")
     b.rod((0.18, d - 0.0, 0.198), (0.18, d - 0.055, 0.198), 0.009, "M_Brass", 10)
     b.rod((0.18, d - 0.045, 0.198), (0.18, d - 0.045, 0.165), 0.008, "M_Brass", 10)
     tap = Bit("IceChest_Tap", (0.18, d - 0.045, 0.21))
@@ -735,7 +778,7 @@ def flour_sack():
                       for a in [math.tau * k / 26 for k in range(26)]])
     inner = [[V((p.x * 0.94, p.y * 0.94, p.z)) for p in ring] for ring in rings[:-4:-1]]
     b.add(P.loft(rings + inner, True, True, S.tile("M_Sacking")), S.use("M_Sacking"))
-    b.lathe([(0.172, 0.484), (0.12, 0.505), (0, 0.522)], (0, 0, 0), "M_GrainPale", 20)
+    b.lathe([(0.172, 0.484), (0.12, 0.505), (0, 0.522)], (0, 0, 0), "M_Flour", 20)
     return [b.done(60)]
 
 
@@ -776,7 +819,7 @@ def onion_string():
 def plain_tins():
     """Four tins with plain painted faces, no two of a size."""
     b = Bit("Tins")
-    for x, y, w, d, h, m in ((-0.17, 0.0, 0.13, 0.13, 0.20, "M_EnamelGreen"), (0.0, 0.01, 0.16, 0.12, 0.15, "M_PaintCream"),
+    for x, y, w, d, h, m in ((-0.17, 0.0, 0.13, 0.13, 0.20, "M_EnamelGreen"), (0.0, 0.01, 0.16, 0.12, 0.15, "M_PaintIvory"),
                              (0.155, -0.005, 0.11, 0.11, 0.24, "M_Tinned"), (0.0, 0.01, 0.12, 0.10, 0.09, "M_EnamelGreen")):
         z = 0.153 if (w, h) == (0.12, 0.09) else 0.0
         b.box((x - w / 2, y - d / 2, z), (x + w / 2, y + d / 2, z + h), m, 0.006, 2)
@@ -810,13 +853,14 @@ def kitchen_table():
     return [b.done()]
 
 
-@prop(solid="box")
+@prop(solid=[((-1.45, -0.48, 0), (1.45, 0, 0.92))])  # the handles stand out of it
 def kitchen_dresser():
     """Low dresser 2.90 wide, 0.48 deep, top 0.92, back at y = 0. Dresser_Drawer_1..4 slide 0.32 towards -Y,
     Dresser_Door_1..2 swing about their outer edges (axis Z)."""
     b = Bit("Dresser_Body")
     w, W, d, top = "M_WoodScrubbed", 1.45, -0.46, 0.92
-    b.box((-W, -0.48, top - 0.04), (W, 0, top), w, 0.006, 2)
+    b.box((-W, -0.48, top - 0.04), (W, 0, top), w, 0.008, 2)
+    b.quad([(-W + 0.007, -0.473, top + 0.0005), (W - 0.007, -0.473, top + 0.0005), (W - 0.007, -0.007, top + 0.0005), (-W + 0.007, -0.007, top + 0.0005)], "M_WoodBoard")
     b.box((-W + 0.02, d + 0.02, 0.0), (W - 0.02, -0.01, 0.09), w, 0.004)
     b.box((-W + 0.02, d, 0.09), (W - 0.02, 0, 0.115), w, 0.003)
     b.box((-W + 0.02, -0.02, 0.1), (W - 0.02, 0, top - 0.04), w, 0.0)
@@ -830,29 +874,32 @@ def kitchen_dresser():
         cx = (x0 + x1) / 2
         dr = Bit(f"Dresser_Drawer_{i + 1}", (cx, d, 0.78))
         a, c = x0 + 0.004, x1 - 0.004
-        dr.box((a, d - 0.018, 0.690), (c, d + 0.004, 0.874), w, 0.005, 2)
+        dr.panelled(a, c, 0.690, 0.874, d - 0.020, w, 0.024, 0.045, 0.034, recess=0.010)
+        dr.quad([(cx - 0.11, d - 0.0168, 0.725), (cx + 0.11, d - 0.0168, 0.725), (cx + 0.11, d - 0.0168, 0.842), (cx - 0.11, d - 0.0168, 0.842)], "M_StainHand")
         dr.box((a + 0.012, d + 0.004, 0.70), (a + 0.024, d + 0.40, 0.83), w, 0.0)
         dr.box((c - 0.024, d + 0.004, 0.70), (c - 0.012, d + 0.40, 0.83), w, 0.0)
         dr.box((a + 0.012, d + 0.39, 0.70), (c - 0.012, d + 0.40, 0.83), w, 0.0)
         dr.box((a + 0.012, d + 0.004, 0.695), (c - 0.012, d + 0.40, 0.705), w, 0.0)
-        dr.tube(P.arc((cx, d - 0.022, 0.80), 0.035, 180, 360, 10), 0.0042, "M_Brass", 7)
+        dr.tube([p + V((0, -0.010 * math.sin(math.pi * k / 10), 0)) for k, p in enumerate(P.arc((cx, d - 0.024, 0.80), 0.035, 180, 360, 10))], 0.0042, "M_Brass", 7)
         for s in (-1, 1):
-            dr.lathe([(0.010, 0), (0.010, -0.005), (0.004, -0.008), (0, -0.008)], (cx + s * 0.035, d - 0.018, 0.80), "M_Brass", 10, "y")
+            dr.lathe([(0.010, 0.004), (0.010, -0.004), (0.004, -0.009), (0, -0.009)], (cx + s * 0.035, d - 0.017, 0.80), "M_Brass", 10, "y")
         inside = random.Random(40 + i)
         for k in range(5):  # spoons, string and cloths, whatever a drawer holds
             x = a + 0.07 + k * (c - a - 0.14) / 4
             if i in (0, 2):
-                dr.rod((x, d + 0.05, 0.714), (x + inside.uniform(-0.03, 0.03), d + 0.25, 0.714), 0.005, "M_Tinned", 6)
+                (spoon, fork, knife)[(k + i) % 3](dr, P.T(x, d + 0.16 + inside.uniform(-0.02, 0.02), 0.706) @ P.R(inside.uniform(-9, 9), "Z"))
             elif k % 2 == 0:
                 dr.box((x - 0.06, d + 0.05, 0.706), (x + 0.06, d + 0.28, 0.75 + inside.uniform(0, 0.03)), "M_Linen", 0.012, 2)
         objs.append(dr)
     for i, (x0, x1, s) in enumerate(((edges[0][1], edges[1][1], -1), (edges[0][2], edges[1][2], 1))):
         a, c = x0 + 0.004, x1 - 0.004
         dd = Bit(f"Dresser_Door_{i + 1}", (a if s < 0 else c, d, 0.39))
-        dd.box((a, d - 0.016, 0.120), (c, d + 0.004, 0.656), w, 0.004, 2)
-        dd.box((a + 0.07, d - 0.022, 0.19), (c - 0.07, d - 0.014, 0.585), w, 0.006, 2)
-        dd.lathe([(0, -0.03), (0.013, -0.027), (0.014, -0.018), (0.006, -0.008), (0.006, 0)], ((c - 0.035) if s < 0 else (a + 0.035), d - 0.016, 0.42),
-                 "M_Brass", 12, "y")
+        dd.panelled(a, c, 0.120, 0.656, d - 0.020, w, 0.024, 0.07, 0.075, recess=0.012)
+        kx, hx = (c - 0.035, a + 0.006) if s < 0 else (a + 0.035, c - 0.006)
+        dd.lathe([(0, -0.034), (0.013, -0.031), (0.014, -0.022), (0.006, -0.012), (0.006, 0)], (kx, d - 0.020, 0.42), "M_Brass", 12, "y")
+        dd.quad([(kx - 0.034, d - 0.0206, 0.32), (kx + 0.034, d - 0.0206, 0.32), (kx + 0.034, d - 0.0206, 0.54), (kx - 0.034, d - 0.0206, 0.54)], "M_StainHand")
+        for z in (0.20, 0.575):  # butt hinges
+            dd.rod((hx, d - 0.022, z - 0.028), (hx, d - 0.022, z + 0.028), 0.005, "M_Brass", 8)
         objs.append(dd)
     # The two outer bays are open, stacked with bowls.
     for x, n in ((-1.22, 5), (-0.92, 3), (0.86, 4), (1.18, 6)):
@@ -908,11 +955,11 @@ def kitchen_stool():
     return [b.done()]
 
 
-@prop(solid="box")
+@prop(solid=[((-0.65, -0.47, 0), (0.65, 0, 0.96))])
 def plate_warmer():
     """Iron cupboard over a charcoal pan, 1.30 wide, back at y = 0. Warmer_Door_1..2 swing about their outer edges."""
     b = Bit("Warmer_Body")
-    i_, W, d = "M_IronWorn", 0.65, -0.45
+    i_, W, d = "M_SheetIron", 0.65, -0.45
     for x in (-W + 0.03, W - 0.03):
         for y in (d + 0.03, -0.03):
             b.box((x - 0.016, y - 0.016, 0), (x + 0.016, y + 0.016, 0.30), i_, 0.003)
@@ -926,18 +973,37 @@ def plate_warmer():
     for x in (-0.34, 0.0, 0.34):
         for n in range(6):
             b.lathe([(0, 0), (0.09, 0), (0.125, 0.012), (0.122, 0.0135), (0.09, 0.003), (0, 0.003)], (x, -0.22, 0.612 + n * 0.0065), "M_China", 24)
+    # Rolled edges and corner straps rubbed bright, so the iron reads as sheet and not as a block.
+    for z, y in ((0.95, d), (0.92, d)):
+        b.rod((-W, y, z), (W, y, z), 0.006, "M_Tinned", 8)
+    for s in (-1, 1):
+        b.box((s * (W + 0.002), d - 0.002, 0.30), (s * (W - 0.030), d + 0.001, 0.92), "M_Tinned", 0.0008)
+        for z in (0.34, 0.50, 0.72, 0.88):
+            b.lathe([(0.006, 0), (0.0045, -0.003), (0, -0.0036)], (s * (W - 0.015), d - 0.002, z), i_, 7, "y")
     objs = [b]
     for k, s in enumerate((-1, 1)):
-        x0, x1 = (-W + 0.014, -0.004) if s < 0 else (0.004, W - 0.014)
+        x0, x1 = (-W + 0.034, -0.004) if s < 0 else (0.004, W - 0.034)
         dd = Bit(f"Warmer_Door_{k + 1}", (x0 if s < 0 else x1, d - 0.004, 0.61))
-        dd.box((x0, d - 0.012, 0.315), (x1, d, 0.905), i_, 0.003)
-        dd.box((x0 + 0.05, d - 0.017, 0.38), (x1 - 0.05, d - 0.010, 0.84), i_, 0.004)
-        hx = x1 - 0.03 if s < 0 else x0 + 0.03
-        dd.rod((hx, d - 0.03, 0.56), (hx, d - 0.03, 0.66), 0.006, "M_Brass", 8)
+        dd.box((x0, d - 0.006, 0.315), (x1, d, 0.905), i_, 0.002)
+        for a, c, lo, hi in ((x0, x0 + 0.035, 0.315, 0.905), (x1 - 0.035, x1, 0.315, 0.905), (x0 + 0.035, x1 - 0.035, 0.315, 0.350), (x0 + 0.035, x1 - 0.035, 0.870, 0.905),
+                             (x0 + 0.035, x1 - 0.035, 0.695, 0.722)):
+            dd.box((a, d - 0.015, lo), (c, d - 0.005, hi), i_, 0.003)
+        for n in range(5):  # vents over the coals' heat
+            x = (x0 + x1) / 2 - 0.12 + n * 0.06
+            dd.box((x - 0.007, d - 0.0068, 0.745), (x + 0.007, d - 0.0055, 0.848), "M_Void", 0.0)
+            dd.tube([V((x - 0.012, d - 0.008, 0.738)), V((x - 0.012, d - 0.008, 0.850)), V((x, d - 0.008, 0.862)), V((x + 0.012, d - 0.008, 0.850)), V((x + 0.012, d - 0.008, 0.738))],
+                    0.0022, "M_Tinned", 5)
+        hx = x1 - 0.018 if s < 0 else x0 + 0.018
+        dd.rod((hx, d - 0.045, 0.55), (hx, d - 0.045, 0.67), 0.0075, "M_Brass", 10)
         for z in (0.56, 0.66):
-            dd.rod((hx, d - 0.03, z), (hx, d - 0.01, z), 0.004, "M_Brass", 6)
+            dd.rod((hx, d - 0.045, z), (hx, d - 0.012, z), 0.005, "M_Brass", 7)
+        ex = x0 if s < 0 else x1
+        for z in (0.40, 0.82):
+            dd.rod((ex, d - 0.012, z - 0.03), (ex, d - 0.012, z + 0.03), 0.007, "M_Tinned", 9)
         objs.append(dd)
-    return [o.done() for o in objs]
+    out = [o.done() for o in objs]
+    out[2].rotation_euler = (0, 0, math.radians(20))  # not quite shut after the last course
+    return out
 
 
 @prop(solid="box")
@@ -959,6 +1025,22 @@ def wooden_crate():
     return [b.done()]
 
 
+@prop(solid="box")
+def bottle_crate():
+    """The same crate with the evening's empty bottles, bare glass without labels."""
+    crate = wooden_crate()[0]
+    g = Bit("Bottles")
+    rng = random.Random(52)
+    prof = [(0, 0.012), (0.018, 0.004), (0.030, 0.0), (0.034, 0.004), (0.035, 0.150), (0.030, 0.185), (0.016, 0.225), (0.0135, 0.270), (0.0155, 0.272), (0.0155, 0.284),
+            (0.0125, 0.285), (0.0105, 0.272), (0.012, 0.226), (0.028, 0.183), (0.0325, 0.148), (0.0325, 0.010), (0, 0.016)]
+    for i in range(6):
+        for j in range(4):
+            if (i, j) in ((1, 0), (4, 2), (5, 0), (2, 3)):
+                continue
+            g.add(P.lathe(prof, 10, 1, 0.4), S.use("M_BottleGlass"), P.T(-0.245 + i * 0.098, -0.155 + j * 0.103, 0.026) @ P.R(rng.uniform(-3, 3), "X") @ P.R(rng.uniform(-3, 3), "Y"))
+    return [crate, g.done(50)]
+
+
 # ------------------------------------------------------------------ after the party
 def plate(b: Bit, at, r: float = 0.13, xf: Matrix | None = None, buried: bool = False) -> None:
     """A dinner plate; one buried in a stack only shows its rim."""
@@ -967,44 +1049,205 @@ def plate(b: Bit, at, r: float = 0.13, xf: Matrix | None = None, buried: bool = 
     b.add(P.lathe(rim if buried else whole, 30, 1, 0.5), S.use("M_China"), P.T(*at) @ (xf or Matrix()))
 
 
-def _stack(n: int, seed: int, scraps: bool):
+def flatware(b: Bit, sections, m: str, xf: Matrix, n: int = 10) -> None:
+    """A piece of cutlery lofted along +Y from sections of (y, z, half width, thickness, dish): dish hollows its upper face."""
+    turn = [math.tau * k / n for k in range(n)]
+    rings = [[V((w * math.cos(a), y, z + t / 2 * math.sin(a) - dish * math.sin(a) ** 2)) for a in turn] for y, z, w, t, dish in sections]
+    b.add(P.loft(rings, True, True, 0.4), S.use(m), xf)
+
+
+SILVER = "M_SilverPlate"
+HANDLE = [(-0.115, 0.0015, 0.0062, 0.0034, 0), (-0.112, 0.0015, 0.0086, 0.0036, 0), (-0.095, 0.0018, 0.0084, 0.0034, 0), (-0.060, 0.0030, 0.0056, 0.0030, 0),
+          (-0.020, 0.0058, 0.0034, 0.0030, 0), (0.015, 0.0072, 0.0029, 0.0032, 0)]
+
+
+def knife(b: Bit, xf: Matrix) -> None:
+    """Table knife, 23 cm: a tapered handle, a bolster and a round-ended blade."""
+    flatware(b, [(-0.112, 0.004, 0.0060, 0.0060, 0), (-0.109, 0.004, 0.0085, 0.0076, 0), (-0.06, 0.004, 0.0078, 0.0072, 0), (-0.012, 0.004, 0.0060, 0.0064, 0),
+                 (-0.006, 0.004, 0.0066, 0.0070, 0), (0.0, 0.004, 0.0060, 0.0030, 0)], SILVER, xf)
+    edge = [(0.0, 0.0056, -0.0056), (0.02, 0.0058, -0.0084), (0.06, 0.0058, -0.0098), (0.095, 0.0054, -0.0098), (0.110, 0.0036, -0.0086), (0.118, 0.0, -0.0050)]
+    rings = [[V((r, y, 0.0048)), V((r, y, 0.0032)), V((l, y, 0.0038)), V((l, y, 0.0042))] for y, r, l in edge]
+    b.add(P.loft(rings, True, True, 0.4), S.use(SILVER), xf)
+
+
+def fork(b: Bit, xf: Matrix) -> None:
+    """Table fork, 20 cm, four tines."""
+    flatware(b, HANDLE + [(0.030, 0.0062, 0.0060, 0.0026, 0), (0.040, 0.0046, 0.0112, 0.0024, 0.0012), (0.052, 0.0032, 0.0126, 0.0022, 0.0014)], SILVER, xf)
+    for k in range(4):
+        x = -0.0105 + k * 0.0070
+        rings = []
+        for y, z, w in ((0.050, 0.0026, 0.0021), (0.065, 0.0024, 0.0017), (0.080, 0.0042, 0.0014), (0.092, 0.0074, 0.0006)):
+            rings.append([V((x + dx * w, y, z + dz)) for dx, dz in ((1, 0.0009), (-1, 0.0009), (-1, -0.0009), (1, -0.0009))])
+        b.add(P.loft(rings, True, True, 0.4), S.use(SILVER), xf)
+
+
+def spoon(b: Bit, xf: Matrix, k: float = 1.0) -> None:
+    """Table spoon, 20 cm; k makes a serving spoon of it."""
+    bowl = [(0.022, 0.0068, 0.0050, 0.0026, 0.0006), (0.030, 0.0068, 0.0120, 0.0018, 0.0036), (0.045, 0.0066, 0.0190, 0.0016, 0.0064), (0.060, 0.0064, 0.0205, 0.0016, 0.0068),
+            (0.075, 0.0064, 0.0165, 0.0016, 0.0050), (0.084, 0.0066, 0.0100, 0.0016, 0.0024), (0.088, 0.0068, 0.0030, 0.0014, 0.0004)]
+    flatware(b, HANDLE + bowl, SILVER, xf @ P.S(k), 12)
+
+
+def smear(b: Bit, at, r: float, m: str, rng: random.Random) -> None:
+    """What a fork leaves of a sauce: a thin ragged pool, drawn out one way."""
+    f = [rng.uniform(0, math.tau) for _ in range(3)]
+    turn = rng.uniform(0, 360)
+    b.add(P.lathe([(0, 0.0014), (r * 0.6, 0.0013), (r * 0.94, 0.0008), (r, 0.0)], 26, 1, 0.4,
+                  lambda a, _: 1 + 0.22 * math.sin(2 * a + f[0]) + 0.14 * math.sin(3 * a + f[1]) + 0.07 * math.sin(7 * a + f[2])), S.use(m),
+          P.T(*at) @ P.R(turn, "Z") @ P.S(1.35, 0.8, 1.0))
+
+
+def leavings(b: Bit, z: float, r: float, kind: int, rng: random.Random) -> None:
+    """What sixty guests leave: no two plates alike. kind picks sauce, rice, crusts, a lemon squeezed out, or nothing much."""
+    def spot(far: float) -> tuple[float, float]:
+        a = rng.uniform(0, math.tau)
+        return math.cos(a) * r * far, math.sin(a) * r * far
+    if kind in (0, 2, 4):
+        x, y = spot(0.22)
+        smear(b, (x, y, z), r * rng.uniform(0.24, 0.40), "M_Sauce", rng)
+    if kind in (0, 1, 3):
+        x, y = spot(0.30)
+        for _ in range(rng.randint(12, 26)):  # grains of rice pushed aside
+            a, d = rng.uniform(0, math.tau), abs(rng.gauss(0, 0.016))
+            b.add(P.lathe([(0, -0.0034), (0.0011, -0.0018), (0.0012, 0.0014), (0, 0.0034)], 5, 1, 0.4), S.use("M_Flour"),
+                  P.T(x + math.cos(a) * d, y + math.sin(a) * d, z + 0.0014) @ P.R(rng.uniform(0, 360), "Z") @ P.R(90 + rng.uniform(-12, 12), "Y"))
+    if kind in (1, 4):
+        x, y = spot(0.42)
+        xf = P.T(x, y, z + 0.006) @ P.R(rng.uniform(0, 360), "Z") @ P.R(rng.uniform(4, 14), "X")  # a torn crust
+        b.add(P.loft([[V((0.030 * math.cos(a) * (1 + 0.16 * math.sin(3 * a + kind)), 0.019 * math.sin(a), h + 0.002 * math.sin(2 * a)))
+                       for a in [math.tau * k / 14 for k in range(14)]] for h in (-0.005, 0.003, 0.0065)], True, True, 0.2), S.use("M_Bread"), xf)
+    if kind in (2, 3):
+        x, y = spot(0.45)
+        xf = P.T(x, y, z + 0.007) @ P.R(rng.uniform(0, 360), "Z") @ P.R(70, "X")
+        b.add(P.lathe([(0, 0.012), (0.012, 0.010), (0.019, 0.0), (0.0185, -0.001), (0.015, 0.002), (0, 0.003)], 14, 1, 0.3), S.use("M_Lemon"), xf)
+    if kind == 2:
+        x, y = spot(0.4)
+        for _ in range(5):
+            b.rod((x, y, z + 0.002), (x + rng.uniform(-0.022, 0.022), y + rng.uniform(-0.022, 0.022), z + rng.uniform(0.002, 0.007)), 0.0011, "M_Greens", 4, False)
+
+
+def lay(piece, b: Bit, z: float, r: float, x: float, turn: float) -> None:
+    """Puts a piece of cutlery on a plate: its handle's end over the rim, turned about the plate's middle."""
+    piece(b, P.R(turn, "Z") @ P.T(x, -r * 0.32, z + 0.0075) @ P.R(-0.6 - 0.34 / r, "X"))
+
+
+def _stack(n: int, seed: int, left: str = "", kind: int = 5):
+    """Dinner plates scraped into each other. left: how the top one was laid down: "done" (knife and fork together),
+    "crossed", "fork", "spoon", or bare."""
     rng = random.Random(seed)
     b = Bit("Plates")
     z = 0.0
     for i in range(n):
-        lean = P.R(rng.uniform(-2.2, 2.2), "X") @ P.R(rng.uniform(-2.2, 2.2), "Y")
-        plate(b, (rng.uniform(-0.008, 0.008), rng.uniform(-0.008, 0.008), z), 0.13 if i < n - 2 or n < 4 else 0.10, lean,
-              buried=0 < i < n - 3)
+        tilt = 2.2 if i < n - 1 else 0.0  # the top one lies flat, for what is on it
+        lean = P.R(rng.uniform(-tilt, tilt), "X") @ P.R(rng.uniform(-tilt, tilt), "Y")
+        r = 0.13 if i < n - 2 or n < 4 else 0.10
+        plate(b, (rng.uniform(-0.008, 0.008) * tilt, rng.uniform(-0.008, 0.008) * tilt, z), r, lean, buried=0 < i < n - 3)
+        top = z
         z += rng.uniform(0.008, 0.013)
-    if scraps:
-        for _ in range(14):
-            a, r = rng.uniform(0, math.tau), rng.uniform(0, 0.06)
-            s = rng.uniform(0.004, 0.012)
-            b.box((-s, -s * 0.8, -s * 0.5), (s, s * 0.8, s * 0.5), rng.choice(("M_Bread", "M_Bread", "M_Greens", "M_Onion")), s * 0.3,
-                  xf=P.T(math.cos(a) * r, math.sin(a) * r, z + 0.004) @ P.R(rng.uniform(0, 360), "Z"))
-        for dx in (-0.012, 0.016):  # knife and fork left across the top plate
-            b.rod((dx, -0.10, z + 0.014), (dx + rng.uniform(-0.03, 0.03), 0.09, z + 0.017), 0.0035, "M_Tinned", 6)
+    leavings(b, top + 0.0068, r * 0.62, kind, rng)
+    top += 0.0068
+    turn = rng.uniform(-40, 40)
+    if left == "done":
+        lay(knife, b, top, r, 0.013, turn - 28 + rng.uniform(-3, 3))
+        lay(fork, b, top, r, -0.014, turn - 28 + rng.uniform(-4, 4))
+    elif left == "crossed":
+        lay(knife, b, top, r, 0.004, turn + 62)
+        lay(fork, b, top + 0.004, r, -0.004, turn - 48)
+    elif left == "fork":
+        lay(fork, b, top, r, 0.02, turn + 15)
+    elif left == "spoon":
+        lay(spoon, b, top, r, 0.01, turn - 60)
+        lay(fork, b, top, r, -0.03, turn - 20)
     return [b.done(50)]
 
 
 @prop()
 def plates_low():
-    return _stack(4, 61, True)
+    return _stack(4, 61, "done", 0)
+
+
+@prop()
+def plates_low_b():
+    return _stack(5, 71, "spoon", 3)
 
 
 @prop()
 def plates_mid():
-    return _stack(9, 62, True)
+    return _stack(9, 62, "crossed", 4)
+
+
+@prop()
+def plates_mid_b():
+    return _stack(8, 72, "", 1)
 
 
 @prop()
 def plates_high():
-    return _stack(17, 63, False)
+    return _stack(17, 63)
 
 
 @prop()
 def plate_single():
-    return _stack(1, 64, True)
+    return _stack(1, 64, "done", 2)
+
+
+@prop()
+def plate_single_b():
+    return _stack(1, 74, "fork", 1)
+
+
+@prop()
+def cutlery_heap():
+    """Knives, forks and spoons tipped out of a tray to be washed."""
+    b = Bit("Cutlery")
+    rng = random.Random(81)
+    for i in range(17):
+        a, d = rng.uniform(0, 360), abs(rng.gauss(0, 0.028))
+        xf = P.T(d * math.cos(a), d * math.sin(a), 0.001 + 0.0032 * (i // 3)) @ P.R(rng.gauss(20, 38) + 180 * (i % 2), "Z") @ P.R(rng.uniform(-2.5, 2.5), "X")
+        rng.choice((knife, fork, fork, spoon))(b, xf)
+    return [b.done(50)]
+
+
+@prop()
+def platter_remains():
+    """A big oval platter come back nearly empty: a crust of rice, lemon, greens and the serving spoon."""
+    b = Bit("Platter")
+    b.add(P.lathe([(0, 0.004), (0.105, 0.004), (0.112, 0.0), (0.120, 0.002), (0.135, 0.014), (0.172, 0.024), (0.173, 0.027), (0.134, 0.018), (0.118, 0.0075), (0, 0.0075)],
+                  40, 1, 0.5), S.use("M_China"), P.S(1.42, 1.0, 1.0))
+    rng = random.Random(82)
+    f = Bit("Remains")
+    f.add(P.lathe([(0, 0.030), (0.020, 0.028), (0.045, 0.016), (0.062, 0.004), (0.066, 0.0)], 22, 1, S.tile("M_GrainPale"),
+                  lambda a, _: 1 + 0.18 * math.sin(2 * a + 1) + 0.12 * math.sin(5 * a)), S.use("M_GrainPale"), P.T(-0.075, 0.015, 0.0072) @ P.S(1.2, 0.8, 1))
+    smear(f, (0.06, -0.02, 0.0076), 0.055, "M_Sauce", rng)
+    for x, y, t in ((0.10, 0.045, 20), (0.135, 0.0, 140), (0.03, 0.06, 250)):
+        f.add(P.lathe([(0, 0.017), (0.015, 0.014), (0.024, 0.0), (0.0235, -0.001), (0.019, 0.002), (0, 0.003)], 16, 1, 0.3), S.use("M_Lemon"),
+              P.T(x, y, 0.010) @ P.R(t, "Z") @ P.R(62, "X"))
+    for _ in range(26):
+        p = V((rng.gauss(0.02, 0.06), rng.gauss(-0.045, 0.012), 0.009 + rng.uniform(0, 0.008)))
+        f.rod(p, p + V((rng.uniform(-0.03, 0.03), rng.uniform(-0.014, 0.014), rng.uniform(-0.002, 0.008))), 0.0013, "M_Greens", 4, False)
+    spoon(f, P.T(0.01, -0.03, 0.013) @ P.R(-68, "Z") @ P.R(-4, "X"), 1.35)
+    return [b.done(50), f.done(50)]
+
+
+@prop()
+def dirty_glasses():
+    """Tumblers and stems from the salvers, some with a finger of karkade left, one on its side."""
+    b = Bit("Glasses")
+    d = Bit("Dregs")
+    rng = random.Random(83)
+    bowl = [(0.0, 0.080), (0.012, 0.082), (0.027, 0.098), (0.034, 0.125), (0.032, 0.155), (0.0308, 0.155), (0.0325, 0.125), (0.0255, 0.1), (0.011, 0.085), (0, 0.084)]
+    stem = [(0, 0.0), (0.031, 0.0), (0.031, 0.002), (0.008, 0.006), (0.0036, 0.014), (0.0036, 0.070), (0.007, 0.078), (0.012, 0.082)]
+    tumbler = [(0, 0.0), (0.027, 0.0), (0.029, 0.002), (0.034, 0.092), (0.0328, 0.092), (0.028, 0.008), (0, 0.007)]
+    for i, (x, y, kind) in enumerate(((-0.10, 0.03, 0), (-0.03, -0.05, 1), (0.035, 0.045, 0), (0.095, -0.03, 1), (-0.105, -0.065, 1), (0.13, 0.06, 0))):
+        at = P.T(x + rng.uniform(-0.006, 0.006), y, 0)
+        if i == 4:
+            at = P.T(x, y, 0.034) @ P.R(130, "Z") @ P.R(91.6, "Y") @ P.T(0, 0, -0.046)
+        for prof in ((stem, bowl) if kind == 0 else (tumbler,)):
+            b.add(P.lathe(prof, 20, 1, 0.5), S.use("M_Glass"), at)
+        if i in (1, 2):
+            z, r = (0.020, 0.0284) if kind else (0.106, 0.0275)
+            d.add(P.lathe([(0, z - 0.010), (r * 0.9, z - 0.010), (r, z), (0, z)], 18, 1, 0.5), S.use("M_Dregs"), at)
+    return [b.done(50), d.done(50)]
 
 
 @prop()
@@ -1018,7 +1261,7 @@ def cup_and_saucers():
             b.lathe([(0, z + 0.003), (0.03, z), (0.055, z + 0.010), (0.054, z + 0.012), (0, z + 0.006)], (x, y, 0), "M_China", 20)
             b.lathe([(0, z + 0.008), (0.018, z + 0.008), (0.030, z + 0.035), (0.033, z + 0.056), (0.031, z + 0.056), (0.026, z + 0.034), (0, z + 0.016)],
                     (x + rng.uniform(-0.003, 0.003), y, 0), "M_China", 18)
-        b.lathe([(0, (n - 1) * 0.030 + 0.020), (0.019, (n - 1) * 0.030 + 0.020)], (x, y, 0), "M_GrainBrown", 14)
+        b.lathe([(0, (n - 1) * 0.030 + 0.020), (0.019, (n - 1) * 0.030 + 0.020)], (x, y, 0), "M_Dregs", 14)
     return [b.done(50)]
 
 
@@ -1027,16 +1270,23 @@ def chopping_board():
     """Bread, onions, greens and a kitchen knife where the cook left off."""
     b = Bit("Board")
     b.box((-0.24, -0.15, 0), (0.24, 0.15, 0.022), "M_WoodScrubbed", 0.006, 2)
+    b.quad([(-0.234, -0.144, 0.0224), (0.234, -0.144, 0.0224), (0.234, 0.144, 0.0224), (-0.234, 0.144, 0.0224)], "M_WoodBoard", ((0.38, 0), (0.70, 0), (0.70, 1), (0.38, 1)))
     k = Bit("Knife", (0.10, -0.08, 0.026))
-    k.box((-0.02, -0.105, 0.0235), (0.18, -0.072, 0.0258), "M_Tinned", 0.0008)
-    k.box((0.18, -0.098, 0.022), (0.30, -0.078, 0.038), "M_Wood", 0.005, 2)
+    # A cook's knife: the edge curves up to the point, the spine is straight.
+    edge = [(-0.045, 0.0), (-0.02, -0.014), (0.03, -0.026), (0.10, -0.034), (0.175, -0.037)]
+    outline = [(0.175, 0.0)] + edge
+    low = [V((x, -0.070 + y, 0.0236)) for x, y in outline]
+    k.add(P.loft([low, [p + V((0, 0, 0.0018 if i in (0, 1) else 0.0006)) for i, p in enumerate(low)]], uv_scale=0.4, smooth=False), S.use("M_SilverPlate"))
+    k.box((0.175, -0.094, 0.0225), (0.295, -0.070, 0.038), "M_Wood", 0.005, 2)
+    for x in (0.20, 0.235, 0.27):
+        k.lathe([(0.0032, 0.0), (0.0026, 0.0008), (0, 0.001)], (x, -0.082, 0.038), "M_Brass", 8)
     f = Bit("Food")
     onion(f, (-0.16, 0.05, 0.052), 0.034, P.R(75, "X"))
     onion(f, (-0.09, 0.09, 0.050), 0.031, P.R(-60, "Y"))
     rng = random.Random(77)
     for i in range(6):
         f.lathe([(0.030 - i * 0.002, 0), (0.030 - i * 0.002, 0.003), (0.022 - i * 0.002, 0.003), (0.022 - i * 0.002, 0)],
-                (-0.03 + i * 0.022, 0.03 + rng.uniform(-0.02, 0.02), 0.022 + i % 2 * 0.003), "M_GrainPale", 14)
+                (-0.03 + i * 0.022, 0.03 + rng.uniform(-0.02, 0.02), 0.024 + i % 2 * 0.003), "M_Flour", 14)
     for i in range(34):
         a = rng.uniform(-0.5, 0.5)
         p = V((0.08 + rng.uniform(-0.02, 0.02), 0.09 + rng.uniform(-0.03, 0.03), 0.026 + rng.uniform(0, 0.02)))
@@ -1059,47 +1309,80 @@ def baladi_bread():
     return [b.done(60)]
 
 
-def cloth(w: float, drop: float, over: float, seed: int):
-    """A cloth thrown over an edge at y = 0: it lies back over the top (z = 0) and hangs down in front."""
-    rng = random.Random(seed)
-    f = [rng.uniform(0, 6) for _ in range(4)]
-    nx, ny = 22, 20
-    rows = []
-    for j in range(ny + 1):
-        s = -over + (over + drop) * j / ny
-        row = []
-        for i in range(nx + 1):
-            u = i / nx - 0.5
-            fold = 0.5 + 0.5 * math.sin(u * 21 + f[0] + 1.2 * math.sin(u * 7 + f[1]))
-            x = u * w * (1 - 0.12 * max(0, s) / drop) + 0.02 * math.sin(s * 9 + f[2])
-            if s < -0.012:
-                p = V((x, -s, 0.003 + 0.010 * fold * min(1, -s * 9)))
-            elif s < 0.012:
-                a = (s + 0.012) / 0.024 * math.pi / 2
-                p = V((x, 0.012 - 0.018 * math.sin(a), 0.003 - 0.012 * (1 - math.cos(a))))
-            else:
-                p = V((x, -0.006 - 0.030 * fold * min(1, s * 5), -s + 0.03 * math.sin(u * 5 + f[3]) * s / drop))
-            row.append(p)
-        rows.append(row)
-    return rows
-
-
 @prop()
 def kitchen_cloth():
-    """A dish cloth over the edge of a table (edge at y = 0, top at z = 0)."""
+    """A dish cloth thrown over the edge of a table (edge at y = 0, top at z = 0)."""
     b = Bit("Cloth")
-    rows = cloth(0.42, 0.34, 0.20, 90)
-    for j in range(len(rows) - 1):
-        for i in range(len(rows[0]) - 1):
-            uv = [(i / 22, j / 20), ((i + 1) / 22, j / 20), ((i + 1) / 22, (j + 1) / 20), (i / 22, (j + 1) / 20)]
-            b.quad([rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]], "M_Linen", uv)
+    turn = P.R(14, "Z")
+
+    def at(i: int, j: int) -> Vector:
+        p = turn @ V((-0.24 + 0.48 * i / 30, 0.30 - 0.62 * j / 38, 0.0))
+        return p + V((0, 0, 0.022 + 0.012 * math.sin(p.x * 23) * math.sin(p.y * 17 + 1)))
+    S.drape(b, "M_DishCloth", 30, 38, at, {}, [((-1.0, 0.0, -0.045), (1.0, 0.9, 0.0)), ((-1.0, 0.055, -0.6), (1.0, 0.09, -0.045))], 80, seed=90)
     return [b.done(75)]
 
 
+@prop()
+def floor_cloth():
+    """A wet cloth dropped on the flags to soak up a spill."""
+    b = Bit("Cloth")
+
+    def at(i: int, j: int) -> Vector:
+        u, v = -0.26 + 0.52 * i / 40, -0.21 + 0.42 * j / 32
+        return V((u, v, 0.03 + 0.016 * math.sin(u * 13) + 0.012 * math.sin(v * 17 + 2)))
+    S.drape(b, "M_DishCloth", 40, 32, at, {(9, 8): (-0.085, -0.075, 0.032), (30, 11): (0.075, -0.045, 0.036), (19, 26): (0.0, 0.085, 0.030)},
+            [((-1, -1, -0.1), (1, 1, 0.0))], 90, seed=91, smooth=2)
+    return [b.done(75)]
+
+
+@prop()
+def range_towel():
+    """A towel over the range's brass rail. The rail's middle is the origin; it runs along X."""
+    b = Bit("Towel")
+
+    def at(i: int, j: int) -> Vector:
+        return V((-0.17 + 0.34 * i / 22, 0.27 - 0.60 * j / 40, 0.017 + 0.0006 * math.sin(i * 1.3)))
+    S.drape(b, "M_DishCloth", 22, 40, at, {}, [((-0.5, 0, 0), (0.5, 0, 0), 0.011), ((-0.6, 0.032, -0.8), (0.6, 0.08, 0.3))], 90, friction=80.0, seed=92)
+    return [b.done(75)]
+
+
+@prop()
+def apron_rail():
+    """Two aprons and a cloth on a pegged board. The board's middle is the origin, against the wall (y = 0)."""
+    b = Bit("Rail")
+    b.box((-0.62, -0.022, -0.05), (0.62, 0.0, 0.05), "M_WoodScrubbed", 0.004)
+    pegs = (-0.50, -0.17, 0.17, 0.50)
+    for x in pegs:
+        b.tube([V((x, -0.02, 0.0)), V((x, -0.055, 0.004)), V((x, -0.085, 0.016)), V((x, -0.092, 0.034))], [0.008, 0.0075, 0.0075, 0.010], "M_WoodScrubbed", 9)
+    wall = ((-1.2, -0.004, -1.6), (1.2, 0.05, 0.4))
+    board = ((-0.62, -0.024, -0.05), (0.62, 0.0, 0.05))
+    parts = [b]
+    for k, (x, wide, seed) in enumerate(((-0.17, 0.62, 93), (0.50, 0.56, 94))):
+        a = Bit(f"Apron_{k + 1}", (x, -0.05, 0.0))
+        nx, ny, long = 26, 42, 0.92
+
+        def at(i: int, j: int) -> Vector:
+            v = j / ny
+            bib = 0.26 + (wide - 0.26) * max(0.0, min(1.0, (v - 0.22) / 0.10)) ** 0.7  # narrow bib, then the skirt
+            return V((x + (i / nx - 0.5) * bib, -0.045, -0.10 - v * long))
+        pins = {(i, 0): (x + (i / nx - 0.5) * 0.06, -0.066 - 0.012 * math.sin(i / nx * math.pi * 3), -0.13) for i in range(nx + 1)}
+        S.drape(a, "M_Linen" if k else "M_DishCloth", nx, ny, at, pins, [wall, board], 90, seed=seed)
+        for sx in (-1, 1):  # the neck tape
+            a.tube(P.bezier((x + sx * 0.030, -0.066, -0.132), (x + sx * 0.034, -0.074, -0.07), (x + sx * 0.022, -0.074, 0.012), (x, -0.072, 0.024), 8), 0.0035, "M_Linen", 5)
+        parts.append(a)
+    c = Bit("Cloth", (0.17, -0.05, 0.0))
+
+    def flat(i: int, j: int) -> Vector:
+        return V((0.17 - 0.21 + 0.42 * i / 24, -0.060 - 0.0008 * j, 0.012 - 0.50 * j / 26))
+    hook = {(12 + i, j): (0.17 + i * 0.004, -0.076, 0.026 - j * 0.004) for i in (-1, 0, 1) for j in (0, 1)}
+    S.drape(c, "M_DishCloth", 24, 26, flat, hook, [wall, board], 90, seed=95)
+    return [o.done(75) for o in parts + [c]]
+
+
 # ------------------------------------------------------------------ lamps, bells
-def _shade(b: Bit, rim: str) -> None:
+def _shade(b: Bit, rim: str, inner: str) -> None:
     b.lathe([(0.020, 0.115), (0.034, 0.105), (0.062, 0.088), (0.120, 0.050), (0.165, 0.012), (0.168, 0.008)], (0, 0, 0), "M_EnamelGreen", 32)
-    b.lathe([(0.168, 0.008), (0.164, 0.007), (0.118, 0.044), (0.060, 0.082), (0.030, 0.099), (0.0, 0.100)], (0, 0, 0), "M_Enamel", 32)
+    b.lathe([(0.168, 0.008), (0.164, 0.007), (0.118, 0.044), (0.060, 0.082), (0.030, 0.099), (0.0, 0.100)], (0, 0, 0), inner, 32)
     b.lathe([(0.165, 0.011), (0.171, 0.007), (0.165, 0.004)], (0, 0, 0), rim, 32)
     b.lathe([(0.016, 0.11), (0.020, 0.12), (0.020, 0.15), (0.012, 0.162), (0.006, 0.17), (0, 0.172)], (0, 0, 0), "M_Brass", 16)
 
@@ -1115,7 +1398,7 @@ def _bulb() -> Bit:
 def enamel_pendant():
     """Workshop lamp: an enamel shade and a bare bulb. The origin is the bulb's foot; the flex goes up from 0.17."""
     b = Bit("Shade")
-    _shade(b, "M_EnamelRim")
+    _shade(b, "M_EnamelRim", "M_EnamelLit")
     return [b.done(50), _bulb().done(60)]
 
 
@@ -1123,7 +1406,7 @@ def enamel_pendant():
 def enamel_pendant_dead():
     """The same lamp with a bulb that has gone: no Glow, so no light is ever paired with it."""
     b = Bit("Shade")
-    _shade(b, "M_EnamelRim")
+    _shade(b, "M_EnamelRim", "M_Enamel")
     b.lathe([(0, 0.004), (0.014, 0.007), (0.026, 0.020), (0.030, 0.036), (0.026, 0.054), (0.015, 0.072), (0.012, 0.1)], (0, 0, 0), "M_GlassFrosted", 18)
     return [b.done(50)]
 
@@ -1138,20 +1421,29 @@ def bare_bulb():
 
 @prop()
 def servants_bells():
-    """Seven bells on curled springs along a board, a pull cord from each, a blank painted patch under each. The board is
-    0.98 wide; the origin is its foot's middle at 2.10 above the floor. Bell_1..7 swing about the top of their springs
-    (axis X), BellCord_1..7 slide 0.10 down."""
+    """Seven bells on curled springs along a board, a blank painted patch under each. They are pulled from the rooms: each
+    wire comes out of the wall under the ceiling, over a crank and down to its spring. The board is 0.98 wide; the origin
+    is its foot's middle at 2.10 above the floor. Bell_1..7 swing about the top of their springs (axis X); BellCord_Test,
+    a short cord at the board's end to try the first bell with, slides 0.10 down."""
     b = Bit("Bell_Board")
-    b.box((-0.49, -0.022, 0.0), (0.49, 0, 0.30), "M_Wood", 0.005, 2)
-    b.box((-0.51, -0.045, 0.30), (0.51, 0, 0.325), "M_Wood", 0.005, 2)
+    b.box((-0.49, -0.022, 0.0), (0.49, 0, 0.30), "M_WoodScrubbed", 0.005, 2)
+    b.box((-0.51, -0.030, 0.30), (0.51, 0, 0.325), "M_WoodScrubbed", 0.005, 2)
     objs = [b]
     rng = random.Random(6)
     for i in range(7):
         x = -0.42 + i * 0.14
         s = 1.15 - i * 0.055
-        b.box((x - 0.042, -0.0245, 0.022), (x + 0.042, -0.021, 0.060), "M_PaintCream", 0.001)
+        b.box((x - 0.042, -0.0245, 0.022), (x + 0.042, -0.021, 0.060), "M_PaintIvory", 0.001)
         b.rod((x, -0.02, 0.262), (x, -0.05, 0.262), 0.005, "M_IronWorn", 6)
-        b.rod((x, -0.012, 0.32), (x, -0.012, 0.95), 0.0014, "M_IronWorn", 4)  # the wire up into the ceiling
+        up = 0.80 + 0.022 * (i % 2)
+        b.rod((x, -0.030, 0.265), (x, -0.030, up), 0.0013, "M_IronWorn", 4)  # the wire, its crank, and the tube it leaves the wall by
+        b.box((x - 0.013, -0.006, up - 0.012), (x + 0.013, 0.0, up + 0.034), "M_IronWorn", 0.0015)
+        b.rod((x, -0.004, up + 0.010), (x, -0.036, up + 0.010), 0.0032, "M_IronWorn", 6)
+        b.add(P.polygon_prism([(0.0, 0.014), (-0.006, 0.006), (-0.004, -0.006), (0.026, -0.004), (0.028, 0.002), (0.008, 0.006), (0.004, 0.032), (-0.002, 0.032)], 0.0025),
+              S.use("M_Brass"), P.T(x - 0.0, -0.029, up))
+        b.rod((x + 0.001, -0.030, up + 0.030), (x + 0.038, -0.030, up + 0.030), 0.0013, "M_IronWorn", 4)
+        b.lathe([(0.0048, 0.0), (0.0048, 0.018), (0.0028, 0.018)], (x + 0.038, -0.030, up + 0.030), "M_Brass", 9, "x")
+        b.tube([V((x + 0.052, -0.030, up + 0.030)), V((x + 0.060, -0.027, up + 0.030)), V((x + 0.064, -0.012, up + 0.030)), V((x + 0.064, 0.0, up + 0.030))], 0.0048, "M_Brass", 8)
         be = Bit(f"Bell_{i + 1}", (x, -0.05, 0.262))
         coil = P.spiral((x, -0.05, 0.262), 0.005, 0.034 * s, 1.35, math.pi / 2, 20)
         be.tube(coil, 0.0026, "M_IronWorn", 5)
@@ -1162,12 +1454,12 @@ def servants_bells():
         be.rod((end.x, end.y, end.z - 0.012 * s), (end.x, end.y, end.z - 0.040 * s), 0.0016, "M_IronWorn", 4)
         be.lathe([(0, 0.004), (0.0045, 0), (0, -0.004)], (end.x, end.y, end.z - 0.042 * s), "M_IronWorn", 8)
         objs.append(be)
-        c = Bit(f"BellCord_{i + 1}", (x + 0.045, -0.05, 0.255))
-        b.rod((x + 0.045, -0.02, 0.262), (x + 0.045, -0.056, 0.262), 0.0035, "M_IronWorn", 6)
-        low = -0.72 + rng.uniform(-0.02, 0.02)
-        c.tube([V((x + 0.045, -0.05, 0.255)), V((x + 0.045, -0.05, low))], 0.0034, "M_Rope", 5, v_scale=0.022)
-        c.lathe([(0, 0.022), (0.006, 0.016), (0.0095, 0.0), (0.006, -0.018), (0, -0.022)], (x + 0.045, -0.05, low - 0.018), "M_WoodScrubbed", 12)
-        objs.append(c)
+    c = Bit("BellCord_Test", (-0.505, -0.05, 0.255))
+    b.rod((-0.42, -0.045, 0.262), (-0.505, -0.045, 0.262), 0.0024, "M_IronWorn", 6)
+    b.rod((-0.505, -0.02, 0.262), (-0.505, -0.056, 0.262), 0.0035, "M_IronWorn", 6)
+    c.tube([V((-0.505, -0.05, 0.255)), V((-0.505, -0.05, -0.30))], 0.0034, "M_Rope", 5, v_scale=0.022)
+    c.lathe([(0, 0.022), (0.006, 0.016), (0.0095, 0.0), (0.006, -0.018), (0, -0.022)], (-0.505, -0.05, -0.318), "M_WoodScrubbed", 12)
+    objs.append(c)
     return [o.done(50) for o in objs]
 
 

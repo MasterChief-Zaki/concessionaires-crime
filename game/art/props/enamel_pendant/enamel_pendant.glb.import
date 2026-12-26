@@ -52,15 +52,15 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_Bulb.tres",
 "use_external/path": "res://art/rooms/materials/M_Bulb.tres"
 },
-"M_Enamel": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_Enamel.tres",
-"use_external/path": "res://art/rooms/materials/M_Enamel.tres"
-},
 "M_EnamelGreen": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_EnamelGreen.tres",
 "use_external/path": "res://art/rooms/materials/M_EnamelGreen.tres"
+},
+"M_EnamelLit": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_EnamelLit.tres",
+"use_external/path": "res://art/rooms/materials/M_EnamelLit.tres"
 },
 "M_EnamelRim": {
 "use_external/enabled": true,

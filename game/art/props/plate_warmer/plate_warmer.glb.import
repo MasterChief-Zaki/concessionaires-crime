@@ -57,10 +57,20 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_Embers.tres",
 "use_external/path": "res://art/rooms/materials/M_Embers.tres"
 },
-"M_IronWorn": {
+"M_SheetIron": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_IronWorn.tres",
-"use_external/path": "res://art/rooms/materials/M_IronWorn.tres"
+"use_external/fallback_path": "res://art/rooms/materials/M_SheetIron.tres",
+"use_external/path": "res://art/rooms/materials/M_SheetIron.tres"
+},
+"M_Tinned": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Tinned.tres",
+"use_external/path": "res://art/rooms/materials/M_Tinned.tres"
+},
+"M_Void": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Void.tres",
+"use_external/path": "res://art/rooms/materials/M_Void.tres"
 }
 }
 }

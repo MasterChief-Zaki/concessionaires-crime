@@ -42,10 +42,15 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"M_GrainPale": {
+"M_Brass": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_GrainPale.tres",
-"use_external/path": "res://art/rooms/materials/M_GrainPale.tres"
+"use_external/fallback_path": "res://art/rooms/materials/M_Brass.tres",
+"use_external/path": "res://art/rooms/materials/M_Brass.tres"
+},
+"M_Flour": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Flour.tres",
+"use_external/path": "res://art/rooms/materials/M_Flour.tres"
 },
 "M_Greens": {
 "use_external/enabled": true,
@@ -57,15 +62,20 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_Onion.tres",
 "use_external/path": "res://art/rooms/materials/M_Onion.tres"
 },
-"M_Tinned": {
+"M_SilverPlate": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_Tinned.tres",
-"use_external/path": "res://art/rooms/materials/M_Tinned.tres"
+"use_external/fallback_path": "res://art/rooms/materials/M_SilverPlate.tres",
+"use_external/path": "res://art/rooms/materials/M_SilverPlate.tres"
 },
 "M_Wood": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_Wood.tres",
 "use_external/path": "res://art/rooms/materials/M_Wood.tres"
+},
+"M_WoodBoard": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_WoodBoard.tres",
+"use_external/path": "res://art/rooms/materials/M_WoodBoard.tres"
 },
 "M_WoodScrubbed": {
 "use_external/enabled": true,

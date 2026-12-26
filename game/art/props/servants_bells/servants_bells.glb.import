@@ -52,20 +52,15 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_IronWorn.tres",
 "use_external/path": "res://art/rooms/materials/M_IronWorn.tres"
 },
-"M_PaintCream": {
+"M_PaintIvory": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_PaintCream.tres",
-"use_external/path": "res://art/rooms/materials/M_PaintCream.tres"
+"use_external/fallback_path": "res://art/rooms/materials/M_PaintIvory.tres",
+"use_external/path": "res://art/rooms/materials/M_PaintIvory.tres"
 },
 "M_Rope": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_Rope.tres",
 "use_external/path": "res://art/rooms/materials/M_Rope.tres"
-},
-"M_Wood": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_Wood.tres",
-"use_external/path": "res://art/rooms/materials/M_Wood.tres"
 },
 "M_WoodScrubbed": {
 "use_external/enabled": true,

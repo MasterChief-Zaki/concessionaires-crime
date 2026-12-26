@@ -52,6 +52,11 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_Cork.tres",
 "use_external/path": "res://art/rooms/materials/M_Cork.tres"
 },
+"M_IronWorn": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_IronWorn.tres",
+"use_external/path": "res://art/rooms/materials/M_IronWorn.tres"
+},
 "M_MarbleSlab": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_MarbleSlab.tres",

@@ -47,10 +47,10 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_China.tres",
 "use_external/path": "res://art/rooms/materials/M_China.tres"
 },
-"M_GrainBrown": {
+"M_Dregs": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_GrainBrown.tres",
-"use_external/path": "res://art/rooms/materials/M_GrainBrown.tres"
+"use_external/fallback_path": "res://art/rooms/materials/M_Dregs.tres",
+"use_external/path": "res://art/rooms/materials/M_Dregs.tres"
 }
 }
 }

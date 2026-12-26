@@ -52,10 +52,10 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_EnamelRim.tres",
 "use_external/path": "res://art/rooms/materials/M_EnamelRim.tres"
 },
-"M_GrainPale": {
+"M_Flour": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_GrainPale.tres",
-"use_external/path": "res://art/rooms/materials/M_GrainPale.tres"
+"use_external/fallback_path": "res://art/rooms/materials/M_Flour.tres",
+"use_external/path": "res://art/rooms/materials/M_Flour.tres"
 },
 "M_Greens": {
 "use_external/enabled": true,

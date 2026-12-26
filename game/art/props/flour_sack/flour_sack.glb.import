@@ -42,10 +42,10 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"M_GrainPale": {
+"M_Flour": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_GrainPale.tres",
-"use_external/path": "res://art/rooms/materials/M_GrainPale.tres"
+"use_external/fallback_path": "res://art/rooms/materials/M_Flour.tres",
+"use_external/path": "res://art/rooms/materials/M_Flour.tres"
 },
 "M_Sacking": {
 "use_external/enabled": true,

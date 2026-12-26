@@ -42,11 +42,6 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"M_Bread": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_Bread.tres",
-"use_external/path": "res://art/rooms/materials/M_Bread.tres"
-},
 "M_China": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_China.tres",
@@ -57,15 +52,20 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_Greens.tres",
 "use_external/path": "res://art/rooms/materials/M_Greens.tres"
 },
-"M_Onion": {
+"M_Lemon": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_Onion.tres",
-"use_external/path": "res://art/rooms/materials/M_Onion.tres"
+"use_external/fallback_path": "res://art/rooms/materials/M_Lemon.tres",
+"use_external/path": "res://art/rooms/materials/M_Lemon.tres"
 },
-"M_Tinned": {
+"M_Sauce": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_Tinned.tres",
-"use_external/path": "res://art/rooms/materials/M_Tinned.tres"
+"use_external/fallback_path": "res://art/rooms/materials/M_Sauce.tres",
+"use_external/path": "res://art/rooms/materials/M_Sauce.tres"
+},
+"M_SilverPlate": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_SilverPlate.tres",
+"use_external/path": "res://art/rooms/materials/M_SilverPlate.tres"
 }
 }
 }

@@ -67,10 +67,20 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_Linen.tres",
 "use_external/path": "res://art/rooms/materials/M_Linen.tres"
 },
-"M_Tinned": {
+"M_SilverPlate": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_Tinned.tres",
-"use_external/path": "res://art/rooms/materials/M_Tinned.tres"
+"use_external/fallback_path": "res://art/rooms/materials/M_SilverPlate.tres",
+"use_external/path": "res://art/rooms/materials/M_SilverPlate.tres"
+},
+"M_StainHand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_StainHand.tres",
+"use_external/path": "res://art/rooms/materials/M_StainHand.tres"
+},
+"M_WoodBoard": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_WoodBoard.tres",
+"use_external/path": "res://art/rooms/materials/M_WoodBoard.tres"
 },
 "M_WoodScrubbed": {
 "use_external/enabled": true,

@@ -47,10 +47,10 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_EnamelGreen.tres",
 "use_external/path": "res://art/rooms/materials/M_EnamelGreen.tres"
 },
-"M_PaintCream": {
+"M_PaintIvory": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_PaintCream.tres",
-"use_external/path": "res://art/rooms/materials/M_PaintCream.tres"
+"use_external/fallback_path": "res://art/rooms/materials/M_PaintIvory.tres",
+"use_external/path": "res://art/rooms/materials/M_PaintIvory.tres"
 },
 "M_Tinned": {
 "use_external/enabled": true,

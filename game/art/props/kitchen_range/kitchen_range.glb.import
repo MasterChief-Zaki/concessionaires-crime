@@ -57,6 +57,11 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_IronWorn.tres",
 "use_external/path": "res://art/rooms/materials/M_IronWorn.tres"
 },
+"M_SheetIron": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_SheetIron.tres",
+"use_external/path": "res://art/rooms/materials/M_SheetIron.tres"
+},
 "M_Tinned": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_Tinned.tres",
