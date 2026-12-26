@@ -699,9 +699,10 @@ def service_lobby() -> None:
     for z in (1.35, 1.8):
         m.box((7.3, ly1 - 0.3, z), (8.8, ly1, z + 0.03), "M_Wood")
     R.solid((7.25, ly1 - 0.48, 0), (8.85, ly1, 2.3))
-    m.box((lx1 - 0.4, ly0 + 0.15, 0.95), (lx1, ly0 + 1.05, 0.99), "M_Zinc")
-    m.box((lx1 - 0.38, ly0 + 0.2, 0.0), (lx1 - 0.05, ly0 + 1.0, 0.95), "M_Wood")
-    R.solid((lx1 - 0.4, ly0 + 0.15, 0), (lx1, ly0 + 1.05, 1.0))
+    # The shelf stops short of the servery door.
+    m.box((lx1 - 0.4, ly0 + 0.02, 0.95), (lx1, ly0 + 0.52, 0.99), "M_Zinc")
+    m.box((lx1 - 0.38, ly0 + 0.05, 0.0), (lx1 - 0.05, ly0 + 0.49, 0.95), "M_Wood")
+    R.solid((lx1 - 0.4, ly0 + 0.02, 0), (lx1, ly0 + 0.52, 1.0))
     # Bare bulb on a cord.
     m.cylinder((8.3, 15.5, h), (8.3, 15.5, 2.55), 0.006, "M_Iron", segs=5)
     m.lathe([(0.0, 2.55), (0.03, 2.53), (0.045, 2.47), (0.03, 2.42), (0.0, 2.41)], (8.3, 15.5, 0), "M_Bulb", segs=10)
@@ -715,7 +716,7 @@ def service_lobby() -> None:
                  "Void_lobby_servery")
     R.light("Lobby_Bulb", (8.3, 15.5, 2.3), energy=3.5, rng=6.5, color=(1.0, 0.78, 0.5), shadow=True,
             attenuation=1.4)
-    R.slot("serving_trolley", (8.9, 14.85, 0.0), fwd=(-1, 0, 0))
+    R.slot("serving_trolley", (8.35, ly0 + 0.27, 0.0), fwd=(0, -1, 0))
 
 
 # ====================================================================== furniture

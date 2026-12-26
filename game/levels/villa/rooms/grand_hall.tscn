@@ -1280,7 +1280,7 @@ metadata/kit_prop = "cairene_lantern"
 [node name="Prop" parent="PropSlots/PropSlot_cairene_lantern_02" instance=ExtResource("prop_cairene_lantern")]
 
 [node name="PropSlot_serving_trolley_01" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, 8.9000, 0.0000, -14.8500)
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, 8.3500, 0.0000, -14.6700)
 gizmo_extents = 0.15
 metadata/kit_prop = "serving_trolley"
 
