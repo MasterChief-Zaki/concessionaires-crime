@@ -66,6 +66,12 @@ class Stair:
     route: str  # public | service | private (within one room)
 
 
+# The music room's raised end: the platform (x0, y0, x1, y1, height), the front of the wall with the arch, and the way
+# behind the shadow cloth.
+SALON_DAIS = (13.85, 3.85, 15.12, 6.95, 0.30)
+SALON_PARTITION_X = 14.80
+SALON_PASSAGE = (15.00, 3.10, 16.50, 8.00)
+
 ROOMS: list[Room] = [
     Room("grand_hall", "Grand hall", (-6.5, 0.0, 6.5, 18.0), 9.0, True, "hall",
          note="Double-height hub, imperial stair, U-shaped gallery at +5.4; prologue reception"),
@@ -78,7 +84,8 @@ ROOMS: list[Room] = [
     Room("vestibule", "Vestibule", (-3.0, -5.0, 3.0, -0.5), 4.6, False, "entrance"),
     Room("cloakroom", "Cloakroom", (-6.5, -5.0, -3.5, -0.5), 4.0, False, "entrance"),
     Room("porter", "Porter and telephone", (3.5, -5.0, 6.5, -0.5), 4.0, False, "entrance"),
-    Room("salon", "Salon", (7.0, 0.5, 16.5, 8.0), 5.0, False, "east"),
+    Room("salon", "Music room", (7.0, 0.5, 16.5, 8.0), 5.0, True, "east",
+         note="Dark room for music, shadow play and film; daylight only from seven high coloured lights"),
     Room("dining", "Dining room", (7.0, 8.5, 16.5, 13.9), 5.0, False, "east"),
     Room("servery", "Servery", (10.1, 14.4, 16.6, 16.6), 3.2, True, "service"),
     Room("service_passage", "Service passage", (7.0, -2.4, 16.6, -1.0), 3.2, False, "service"),

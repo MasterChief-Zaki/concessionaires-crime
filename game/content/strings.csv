@@ -271,6 +271,7 @@ ui.room.back_stair,servants’ stair,سلم الخدم,escalier de service,escal
 ui.room.pantry,pantry,الكرار,garde-manger,despensa,кладовая,食品储藏室
 ui.room.kitchen,kitchen,المطبخ,cuisine,cocina,кухня,厨房
 ui.room.upper_east,upper east corridor,الطرقة الشرقية فوق,couloir est de l’étage,pasillo este de arriba,восточный коридор наверху,二楼东侧走廊
+ui.room.salon,music room,أوضة المزيكا,salon de musique,sala de música,музыкальная гостиная,音乐室
 ui.accuse.title,The accusation,الاتهام,L’accusation,La acusación,Обвинение,指控
 ui.accuse.who,Who killed them?,مين اللي قتلهم؟,Qui les a tués ?,¿Quién los mató?,Кто их убил?,谁是凶手？
 ui.accuse.explain,How does the evidence connect?,الأدلة بتوصل لبعض إزاي؟,Comment les indices se tiennent-ils ?,¿Cómo encajan las pruebas?,Как связаны улики?,这些证据如何环环相扣？

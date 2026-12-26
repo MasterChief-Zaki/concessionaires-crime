@@ -632,8 +632,14 @@ def doors() -> None:
     dark.face([(X1 + 0.26, 12.6 - 1.0, 0), (X1 + 0.26, 12.6 + 1.0, 0), (X1 + 0.26, 12.6 + 1.0, 3.7),
                (X1 + 0.26, 12.6 - 1.0, 3.7)], "M_Void", facing=(-1, 0, 0))
     K.void_plane("Void_hall_salon", (X1 + 0.26, 5.4), 1.0, 0.0, 3.7)
+    # A lattice in the arched head, before the darkness, on a rail over the leaves: it shows whether they are open or shut.
+    head = Mesh("Hall_SalonLattice")
+    arc = [(5.4 + 0.9 * math.cos(math.pi * k / 24), 2.75 + 0.9 * math.sin(math.pi * k / 24)) for k in range(25)]
+    head.face([(X1 + 0.22, y, z) for y, z in arc], "M_Mashrabiya", facing=(-1, 0, 0))
+    head.box((X1 + 0.19, 4.5, 2.76), (X1 + 0.25, 6.3, 2.82), "M_WoodWarm")
+    head.finish()
     R.swing_door("hall_salon", [(f"DoorLeaf_hall_salon_{'L' if side < 0 else 'R'}", (X1 + 0.2, 5.4 + side * 0.9, 0.0),
-                                 (0, -side, 0), 0.9, 2.75, 100 * side) for side in (-1, 1)],
+                                 (0, -side, 0), 0.9, 2.75, 90 * side) for side in (-1, 1)],
                  ((X1, 5.4 - 0.9, 0), (X1 + 0.25, 5.4 + 0.9, 3.7)),
                  ((X1 + 0.28, 5.4 - 0.9, 0), (X1 + 0.45, 5.4 + 0.9, 3.7)), "Void_hall_salon")
     # Smoking room: closed single door.
