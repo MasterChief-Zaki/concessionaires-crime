@@ -138,7 +138,7 @@ A model is needed for Campaign: generating cases from a topic, judging answers a
 
 - `"provider": "openrouter"` fills in the base URL, the `OPENROUTER_API_KEY` variable name and the routing settings below.
 - `model` and `fallbackModels` name the model for the suspects and the models tried if it fails.
-- `roles` gives the writing (`generation`), judging (`judge`) and model-check (`probe`) calls their own model, token limit, timeout or reasoning effort. A role field you leave out keeps the top-level value.
+- `roles` gives the writing (`generation`), judging (`judge`) and model-check (`probe`) calls their own model, token limit, timeout or reasoning effort. A role field you leave out keeps the top-level value. When the writing has a model of its own, the check before a new case asks that one too.
 - `openRouter` holds `dataCollection`, `requireParameters`, `forceToolChoice` and `sendAttribution`.
 
 Leave `temperature` out for OpenRouter. OpenAI and Anthropic models do not list it, and with `requireParameters` on (the default) OpenRouter then finds no provider. The same can happen with `reasoningEffort` on a model that does not support it, which gives a 503 "no provider" error. If you see that, remove the setting or turn `requireParameters` off.

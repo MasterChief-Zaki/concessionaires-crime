@@ -53,7 +53,7 @@ public static class CampaignGate
 
         var result = unreachable
             ? new ModelCheck(false, null, false, false, null, "test: the model is unreachable", OpenRouter: false)
-            : await ModelHealth.CheckAsync(ct);
+            : await ModelHealth.CheckAsync(newCase, ct);
         GD.Print($"[cases] model check: {(result.Ok ? "ok" : "failed")}, {result.Detail}" +
             (result.FreeRequestsLeft is { } left ? $", {left} free requests left today" : string.Empty));
         ct.ThrowIfCancellationRequested();

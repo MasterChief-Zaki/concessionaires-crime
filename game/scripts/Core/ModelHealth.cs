@@ -26,7 +26,9 @@ public sealed record ModelCheck(
 /// <summary>
 /// Checks the configured model answers before a case is started: one tiny completion on the probe
 /// role with a 30 s timeout, so a local model still loading or a routed model's first reply has the
-/// time it needs. There is no offline mode, so a missing <c>llm.json</c> or key fails the check too.
+/// time it needs. Before a new case, a model that <c>llm.json</c> names for the writing alone is asked too: a wrong
+/// name there would else show only once the prologue is played.
+/// There is no offline mode, so a missing <c>llm.json</c> or key fails the check too.
 /// On OpenRouter with only free models, a healthy check also reads the key's free requests left.
 /// </summary>
 public static class ModelHealth
@@ -37,11 +39,22 @@ public static class ModelHealth
     private const int ProbeTokens = 16;
 
     /// <summary>
-    /// Runs the check. Throws <see cref="OperationCanceledException"/> only when <paramref name="ct"/> fires.
+    /// Runs the check, for a new case when <paramref name="newCase"/>, else for one to go on with. Throws
+    /// <see cref="OperationCanceledException"/> only when <paramref name="ct"/> fires.
     /// </summary>
-    public static async Task<ModelCheck> CheckAsync(CancellationToken ct)
+    public static async Task<ModelCheck> CheckAsync(bool newCase, CancellationToken ct)
     {
-        var built = AgentModels.Build(LlmRole.Probe, o => o with { Timeout = Timeout, MaxTokens = ProbeTokens });
+        var writerToo = newCase && AgentModels.Inspect(LlmRole.Generation).Options?.Model != AgentModels.Inspect(LlmRole.Probe).Options?.Model;
+
+        // Back on the main thread in between: the settings are read there.
+        var check = await AskAsync(LlmRole.Probe, ct);
+        return check.Ok && writerToo ? await AskAsync(LlmRole.Generation, ct) : check;
+    }
+
+    /// <summary>One tiny completion on <paramref name="role"/>, without its reasoning effort, which needs more room than the answer has.</summary>
+    private static async Task<ModelCheck> AskAsync(LlmRole role, CancellationToken ct)
+    {
+        var built = AgentModels.Build(role, o => o with { Timeout = Timeout, MaxTokens = ProbeTokens, ReasoningEffort = role == LlmRole.Probe ? o.ReasoningEffort : null });
         // Every role's models, so from the options before the probe's role was applied.
         var openRouter = built.Options is { IsOpenRouter: true };
         var free = openRouter && AgentModels.LoadOptions() is { } all && OpenRouterAccount.UsesOnlyFreeModels(all);
