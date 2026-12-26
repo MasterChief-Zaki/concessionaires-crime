@@ -378,15 +378,15 @@ def lamps() -> None:
     # The library's door sees only the raised end, 22 m away: those lamps reach that far, the others stay in the room.
     # None of them lights the haze: from the door the cloth has to be clear.
     far, near = dict(fade=(26.0, 4.0), fog=0.0), dict(fade=(13.0, 3.0), fog=0.0)
-    for tag, x, y, facing, energy, reach in (("w_s", X0, 3.46, 1, 1.35, 3.5), ("w_n", X0, 7.34, 1, 1.35, 3.5), ("p_s", XP, 3.46, -1, 1.35, 5.0),
+    for tag, x, y, facing, energy, reach in (("w_s", X0, 3.46, 1, 1.50, 4.8), ("w_n", X0, 7.34, 1, 1.50, 4.8), ("p_s", XP, 3.46, -1, 1.35, 5.0),
                                              ("p_n", XP, 7.34, -1, 1.35, 5.0), ("e", X1, 2.95, -1, 1.80, 4.5)):
         R.slot("milk_glass_sconce", (x, y, 2.05), fwd=(-facing, 0, 0), lamp=True)
-        R.light(f"Sconce_{tag}", (x + facing * 0.30, y, 2.21), color=LAMP_WARM, energy=energy, rng=reach, cull=ROOM_LAYER, **(far if tag[0] == "p" else near))
+        R.light(f"Sconce_{tag}", (x + facing * 0.30, y, 2.21), color=LAMP_WARM, energy=energy, rng=reach, specular=0.3, cull=ROOM_LAYER, **(far if tag[0] == "p" else near))
         R.decal("decal_soot.png", (x, y, 2.75), (facing, 0, 0), (0.6, 0.9), alpha=0.55)
-    R.light("Chandelier", (10.98, 4.25, 3.90), color=LAMP_WARM, energy=2.4, rng=7.0, shadow=True, specular=0.25, cull=ROOM_LAYER, fog=0.0)
+    R.light("Chandelier", (10.98, 4.25, 3.90), color=LAMP_WARM, energy=3.0, rng=7.0, shadow=True, specular=0.25, cull=ROOM_LAYER, fog=0.0)
     # The same light for people (layer 1), too short to reach the hall or the floor above through the walls.
     R.light("Chandelier_people", (10.98, 4.25, 2.10), color=LAMP_WARM, energy=1.2, rng=3.2, cull=1, **near)
-    R.light("Lamp_console", (11.22, 0.70, 1.26), color=LAMP_WARM, energy=0.85, rng=3.5, cull=ROOM_LAYER, **near)
+    R.light("Lamp_console", (11.22, 0.70, 1.26), color=LAMP_WARM, energy=0.85, rng=3.5, specular=0.3, cull=ROOM_LAYER, **near)
     R.light("Lamp_drum", (8.72, 2.22, 0.94), color=LAMP_WARM, energy=0.55, rng=2.5, cull=ROOM_LAYER, **near)
     R.light("Lamp_picture", (13.70, 7.40, 1.60), "spot", LAMP_WARM, 1.6, 2.5, fwd=(0.30, 0.15, -0.85), angle=47.0, cull=ROOM_LAYER, **near)
     R.light("Lamp_cloth", T.LAMP, color=OIL, energy=2.1, rng=4.0, cull=BACK_LAYER, **far)
