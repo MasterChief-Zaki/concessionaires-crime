@@ -226,6 +226,12 @@ public partial class InvestigationTestDriver : Node
             return;
         }
 
+        if (MachinesOnly)
+        {
+            await MachinesDrive(killer);
+            return;
+        }
+
         if (OS.GetCmdlineUserArgs().Contains("--lever-only"))
         {
             Require(_offlineCase == "simple-machines", "--lever-only needs --offline-case=simple-machines");
@@ -630,6 +636,11 @@ public partial class InvestigationTestDriver : Node
         if (HandOnly)
         {
             await PlayTheRun();
+        }
+
+        if (MachinesOnly)
+        {
+            await PlayTheMachine();
         }
 
         var answer = session.CurrentHand(slotId)?.TurnAnswer ?? session.CurrentPuzzle(slotId).ReferenceAnswer;
