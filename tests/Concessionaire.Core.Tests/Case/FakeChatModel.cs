@@ -10,6 +10,7 @@ namespace Concessionaire.Core.Tests.Case;
 public sealed class FakeChatModel : IChatModel
 {
     private readonly Queue<ChatResult> _queue = new();
+    private readonly Dictionary<int, Exception> _failures = [];
 
     public List<ChatRequest> Requests { get; } = new();
 
@@ -21,6 +22,16 @@ public sealed class FakeChatModel : IChatModel
 
     public static ChatResult TextResult(string text) =>
         new(new ChatMessage(ChatRole.Assistant, text), ChatUsage.None, StopReason.Stop);
+
+    /// <summary>Answers once nothing is queued, from the request itself.</summary>
+    public Func<ChatRequest, ChatResult>? Default { get; set; }
+
+    /// <summary>The call at this place in the script fails.</summary>
+    public FakeChatModel Throws(Exception exception)
+    {
+        _failures[Requests.Count + _queue.Count + _failures.Count] = exception;
+        return this;
+    }
 
     public FakeChatModel Enqueue(ChatResult result)
     {
@@ -35,8 +46,18 @@ public sealed class FakeChatModel : IChatModel
     {
         cancellationToken.ThrowIfCancellationRequested();
         Requests.Add(request);
+        if (_failures.TryGetValue(Requests.Count - 1, out var failure))
+        {
+            return Task.FromException<ChatResult>(failure);
+        }
+
         if (_queue.Count == 0)
         {
+            if (Default is not null)
+            {
+                return Task.FromResult(Default(request));
+            }
+
             throw new InvalidOperationException($"FakeChatModel has no canned result left (request {Requests.Count}).");
         }
 
