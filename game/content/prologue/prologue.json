@@ -43,7 +43,7 @@
       "startOffset": 2.0,
       "seats": {
         "agent:B": "NpcSeat_t2_a",
-        "static:S2": "NpcSeat_t2_b",
+        "static:S2": "NpcSeat_t2_d",
         "filler:g2_guest": "NpcSeat_t2_c"
       },
       "beats": [
