@@ -175,6 +175,18 @@ def share_picture(own: str, shared: str) -> None:
           + t[t.index("[params]"):])
 
 
+def settled_pictures() -> dict[str, str]:
+    """The pictures that props already converted keep for themselves: a new prop may be the second to use one."""
+    pictures = {}
+    for g in glob.glob(os.path.join(PROPS, "*", "*.glb")):
+        if os.path.isfile(g + ".import") and not keeps_pictures(g):
+            for f in glob.glob(glob.escape(g[:-4]) + "_*"):
+                if f.endswith(tuple(SUFFIX.values())):
+                    with open(f, "rb") as file:
+                        pictures[hashlib.sha256(file.read()).hexdigest()] = f
+    return pictures
+
+
 # ------------------------------------------------------------------ the two jobs
 def share() -> None:
     props = {g: read(g) for g in sorted(glob.glob(os.path.join(PROPS, "*", "*.glb"))) if os.path.isfile(g + ".import") and keeps_pictures(g)}
@@ -185,18 +197,21 @@ def share() -> None:
             for p in m.slots.values():
                 users[p.key].add(g)
 
+    settled = settled_pictures()
     moved = {}  # the props' own copies, and where their picture is now
     for g, materials in props.items():
         for p in {p.key: p for m in materials for p in m.slots.values()}.values():
-            if len(users[p.key]) < 2 and p.key not in shared:
+            if len(users[p.key]) < 2 and p.key not in shared and p.key not in settled:
                 continue
             own = own_file(g, p)
             if p.key not in shared:
                 target = os.path.join(TEXTURES, p.name)
                 if os.path.exists(target):
                     raise SystemExit(f"{res(target)} is another picture than the one in {res(g)}: rename one of them")
-                share_picture(own, target)
+                first = settled.get(p.key, own)
+                share_picture(first, target)
                 shared[p.key] = target
+                moved[res(first)] = res(target)
             for f in (own, own + ".import"):
                 if os.path.isfile(f):
                     os.remove(f)
