@@ -113,7 +113,7 @@ OPENINGS: list[Outside] = [
       note="leaves 2.5 high, lit fanlight to 3.40"),
     O("smoking_terrace", "layout", "smoking", "N", -10.25, N_, 1.4, 0.0, 2.2, "round", 0, 0.4, "door", "wing", "shut"),
     O("garden_room_garden", "layout", "garden_room", "W", 13.0, W_, 1.0, 0.0, 2.1, "round", 0, 0.4, "door", "wing"),
-    O("corridor_terrace", "layout", "service_corridor", "N", 17.8, 17.0, 1.0, 0.0, 2.4, "flat", 0, 0.4, "door",
+    O("corridor_terrace", "built", "service_corridor", "N", 17.8, 17.0, 1.0, 0.0, 2.4, "flat", 0, 0.4, "door",
       "service"),
     O("yard_outside", "layout", "service_yard", "S", 20.5, -2.8, 1.2, 0.0, 2.4, "flat", 0, 0.4, "door", "service",
       light="lit"),
@@ -134,11 +134,14 @@ OPENINGS: list[Outside] = [
     O("landing_e", "proposed", "upper_south", "E", -2.75, 3.4, 1.0, 6.2, 7.85, "round", 0, 0.4, "window", "spine",
       light="lit"),
     # ------------------------------------------------ west wing
-    O("master_s", "proposed", "master_bedroom", "S", -15.2, S_, 1.8, 5.8, 8.3, "flat", 0, 0.4, "window", "wing",
-      note="hidden behind the corner mashrabiya bay"),
-    O("dressing_s", "proposed", "dressing", "S", -9.3, S_, 1.0, 6.2, 7.85, "round", 0, 0.4, "window", "wing", "shut"),
-    O("master_w1", "proposed", "master_bedroom", "W", 2.5, W_, 1.0, 6.2, 7.85, "round", 0, 0.4, "window", "wing", "ajar"),
-    O("master_w2", "proposed", "master_bedroom", "W", 5.0, W_, 1.0, 6.2, 7.85, "round", 0, 0.4, "window", "wing", "shut"),
+    O("master_s", "built", "library", "S", -15.2, S_, 1.8, 5.8, 8.3, "flat", 0, 0.4, "window", "wing",
+      light="real", note="inside the corner mashrabiya bay"),
+    O("dressing_s", "built", "library", "S", -9.3, S_, 1.0, 6.2, 7.85, "round", 0, 0.4, "window", "wing", "open",
+      light="real"),
+    O("master_w1", "built", "library", "W", 2.5, W_, 1.0, 6.2, 7.85, "round", 0, 0.4, "window", "wing", "open",
+      light="real"),
+    O("master_w2", "built", "library", "W", 5.0, W_, 1.0, 6.2, 7.85, "round", 0, 0.4, "window", "wing", "open",
+      light="real"),
     O("secretary_w1", "proposed", "secretary", "W", 11.9, W_, 1.0, 6.2, 7.85, "round", 0, 0.4, "window", "wing", "shut"),
     O("secretary_w2", "proposed", "secretary", "W", 14.1, W_, 1.0, 6.2, 7.85, "round", 0, 0.4, "window", "wing", "shut"),
     O("garden_room_w1", "proposed", "garden_room", "W", 11.6, W_, 0.9, 0.6, 2.15, "round", 0, 0.4, "window", "wing"),
@@ -151,11 +154,13 @@ OPENINGS: list[Outside] = [
     O("guest_s2", "proposed", "bedrooms_east", "S", 12.75, S_, 1.0, 6.2, 7.85, "round", 0, 0.4, "window", "wing", "shut"),
     O("guest_s3", "proposed", "bedrooms_east", "S", 16.2, S_, 1.0, 6.2, 7.85, "round", 0, 0.4, "window", "wing", "shut"),
     O("guest_e", "proposed", "bedrooms_east", "E", 1.6, E_, 0.8, 6.2, 7.85, "round", 0, 0.4, "window", "wing", "shut"),
-    O("upper_east_e", "proposed", "upper_east", "E", 9.2, E_, 0.8, 6.2, 7.85, "round", 0, 0.4, "window", "wing"),
-    O("upper_east_n1", "proposed", "upper_east", "N", 9.3, 10.2, 1.0, 6.2, 7.85, "round", 0, 0.4, "window", "wing"),
-    O("upper_east_door", "proposed", "upper_east", "N", 12.75, 10.2, 1.1, 5.4, 7.7, "round", 0, 0.4, "door", "wing", "none",
-      "dim", "on to the flat roof over the dining room"),
-    O("upper_east_n2", "proposed", "upper_east", "N", 16.2, 10.2, 1.0, 6.2, 7.85, "round", 0, 0.4, "window", "wing"),
+    O("upper_east_e", "built", "upper_east", "E", 9.2, E_, 0.8, 6.2, 7.85, "round", 0, 0.4, "window", "wing", light="real"),
+    O("upper_east_n1", "built", "upper_east", "N", 9.3, 10.2, 1.0, 6.2, 7.85, "round", 0, 0.4, "window", "wing",
+      light="real"),
+    O("upper_east_door", "built", "upper_east", "N", 12.75, 10.2, 1.1, 5.4, 7.7, "round", 0, 0.4, "door", "wing",
+      light="real", note="on to the flat roof over the dining room"),
+    O("upper_east_n2", "built", "upper_east", "N", 16.2, 10.2, 1.0, 6.2, 7.85, "round", 0, 0.4, "window", "wing",
+      light="real"),
     # ------------------------------------------------ service range
     O("passage_1", "proposed", "service_passage", "S", 9.3, -2.8, 0.7, 1.7, 2.5, "flat", 0, 0.4, "window", "service"),
     O("passage_2", "proposed", "service_passage", "S", 12.75, -2.8, 0.7, 1.7, 2.5, "flat", 0, 0.4, "window", "service",
@@ -163,18 +168,21 @@ OPENINGS: list[Outside] = [
     O("passage_3", "proposed", "service_passage", "S", 16.2, -2.8, 0.7, 1.7, 2.5, "flat", 0, 0.4, "window", "service"),
     O("yard_room_e", "proposed", "service_yard", "E", 0.3, 22.4, 0.9, 1.3, 2.4, "ellip", 0.15, 0.4, "window", "service",
       light="lit"),
-    O("servery_1", "proposed", "servery", "N", 11.5, 17.0, 0.7, 1.7, 2.5, "flat", 0, 0.4, "window", "service", light="lit"),
-    O("servery_2", "proposed", "servery", "N", 13.5, 17.0, 0.7, 1.7, 2.5, "flat", 0, 0.4, "window", "service", light="lit"),
-    O("servery_3", "proposed", "servery", "N", 15.5, 17.0, 0.7, 1.7, 2.5, "flat", 0, 0.4, "window", "service", light="dim"),
-    O("kitchen_n1", "proposed", "kitchen", "N", 21.0, 17.0, 1.3, 1.1, 2.5, "ellip", 0.2, 0.4, "window", "service", light="lit"),
-    O("kitchen_n2", "proposed", "kitchen", "N", 24.0, 17.0, 1.3, 1.1, 2.5, "ellip", 0.2, 0.4, "window", "service", light="lit"),
-    O("kitchen_e", "proposed", "kitchen", "E", 13.3, 26.4, 0.9, 1.1, 2.5, "ellip", 0.15, 0.4, "window", "service", light="lit"),
-    O("kitchen_s", "proposed", "kitchen", "S", 24.4, 12.1, 1.3, 1.1, 2.5, "ellip", 0.2, 0.4, "window", "service", light="lit"),
-    O("pantry_e", "proposed", "pantry", "E", 10.25, 22.4, 0.6, 2.0, 2.6, "flat", 0, 0.4, "slit", "service"),
-    O("stair_1", "proposed", "back_stair", "E", 4.4, 22.4, 0.6, 1.3, 2.5, "flat", 0, 0.4, "slit", "service", light="dim"),
-    O("stair_2", "proposed", "back_stair", "E", 7.0, 22.4, 0.6, 3.9, 5.1, "flat", 0, 0.4, "slit", "service", light="dim"),
-    O("stair_3", "proposed", "back_stair", "E", 5.7, 22.4, 0.6, 6.7, 8.0, "flat", 0, 0.4, "slit", "service", light="dim"),
-    O("stair_s", "proposed", "back_stair", "S", 20.5, 3.1, 0.6, 6.7, 8.0, "flat", 0, 0.4, "slit", "service", light="dim"),
+    O("servery_1", "built", "servery", "N", 11.5, 17.0, 0.7, 1.7, 2.5, "flat", 0, 0.4, "window", "service", light="real"),
+    O("servery_2", "built", "servery", "N", 13.5, 17.0, 0.7, 1.7, 2.5, "flat", 0, 0.4, "window", "service", light="real"),
+    O("servery_3", "built", "servery", "N", 15.5, 17.0, 0.7, 1.7, 2.5, "flat", 0, 0.4, "window", "service", light="real"),
+    O("kitchen_n1", "built", "kitchen", "N", 21.0, 17.0, 1.3, 1.1, 2.5, "ellip", 0.2, 0.4, "window", "service",
+      light="real"),
+    O("kitchen_n2", "built", "kitchen", "N", 24.0, 17.0, 1.3, 1.1, 2.5, "ellip", 0.2, 0.4, "window", "service",
+      light="real"),
+    O("kitchen_e", "built", "kitchen", "E", 13.3, 26.4, 0.9, 1.1, 2.5, "ellip", 0.15, 0.4, "window", "service",
+      light="real"),
+    O("kitchen_s", "built", "kitchen", "S", 24.4, 12.1, 1.3, 1.1, 2.5, "ellip", 0.2, 0.4, "window", "service", light="real"),
+    O("pantry_e", "built", "pantry", "E", 10.25, 22.4, 0.6, 2.0, 2.6, "flat", 0, 0.4, "slit", "service", light="real"),
+    O("stair_1", "built", "back_stair", "E", 4.4, 22.4, 0.6, 1.3, 2.5, "flat", 0, 0.4, "slit", "service", light="real"),
+    O("stair_2", "built", "back_stair", "E", 7.0, 22.4, 0.6, 3.9, 5.1, "flat", 0, 0.4, "slit", "service", light="real"),
+    O("stair_3", "built", "back_stair", "E", 5.7, 22.4, 0.6, 6.7, 8.0, "flat", 0, 0.4, "slit", "service", light="real"),
+    O("stair_s", "built", "back_stair", "S", 20.5, 3.1, 0.6, 6.7, 8.0, "flat", 0, 0.4, "slit", "service", light="real"),
 ]
 # The two landlocked reception rooms are lit over the low service roofs in front of them by a row of
 # seven small coloured lights: plaster-and-glass qamariyyat, as a Cairene qa'a is.
@@ -245,7 +253,7 @@ PORCH_NOSINGS = [-8.20, -8.54, -8.88, -9.22, -9.56]  # y of the five risers, 0.1
 CHEEKS = [Box("cheek_w", -3.4, -9.9, -2.9, -8.2, Z_FOOT, 0.12), Box("cheek_e", 2.9, -9.9, 3.4, -8.2, Z_FOOT, 0.12)]
 BAY_GREAT = Box("bay_great", -2.2, -6.75, 2.2, -5.6, 5.05, 8.75, note="mashrabiya bay over the porch; corbels from +4.30, "
                 "canopy +8.75..9.05 out 0.25")
-BAY_CORNER = Box("bay_corner", -16.3, -0.75, -14.1, 0.1, 5.45, 8.70, note="mashrabiya bay of the master bedroom; corbels from "
+BAY_CORNER = Box("bay_corner", -16.3, -0.75, -14.1, 0.1, 5.45, 8.70, note="mashrabiya bay of the library; corbels from "
                  "+4.80, canopy out 0.2")
 CHIMNEY = Box("chimney", -13.05, -0.15, -11.45, 0.1, Z_FOOT, 9.55, note="library fire breast shown outside, striped")
 STACK = Box("stack", -12.85, -0.15, -11.65, 0.65, 9.55, 12.10, note="chimney stack, tiled cap")

@@ -34,7 +34,8 @@ STUCCO = {"spine": "X_StuccoSpine", "wing": "X_StuccoWing", "service": "X_Stucco
 WALLS = {"spine": "Walls_Spine", "wing": "Walls_Wings", "service": "Walls_Service"}
 BY_KEY = {o.key: o for o in X.OPENINGS}
 MASS = {m.key: m for m in X.MASSES}
-BEHIND_BAYS = ("landing_s", "master_s")  # no hole: the bays cover them until those rooms are built
+BEHIND_BAYS = ("landing_s",)  # no hole: the bay covers it until that room is built
+INSIDE_BAYS = ("master_s",)  # a hole with nothing round it: the bay stands in front
 IN_BLIND_ARCHES = ("passage_1", "passage_2", "passage_3")
 BLIND = 0.08
 KERB = 9.98  # foot of the hall's pierced parapet
@@ -364,7 +365,11 @@ def plinth() -> None:
 # timber lies over them, in as far as the frame.
 LININGS = {"hall_terrace_w": (0.195, "X_StonePlain"), "hall_terrace_e": (0.195, "X_StonePlain"), "great_window": (0.150, "X_Wood"),
            **{k: (0.036, "X_Trim") for k in ("library_w1", "library_w2", "library_w3", "library_s1", "library_s2", "office_balcony",
-                                             "office_window", "corridor_w")}}
+                                             "office_window", "corridor_w", "master_w1", "master_w2", "master_s", "dressing_s")}}
+# The service wing's windows reach only this far behind the rooms' wall faces (OUT in build_service_wing.py): the
+# rest of the reveal, and the outer face of the casement, are the house's.
+SERVICE_WING = ("kitchen", "pantry", "back_stair", "servery", "upper_east")
+CASEMENT = 0.27
 
 
 def lining(m: XMesh, w: K.Wall, q: K.Opening, deep: float, skin: str) -> None:
@@ -378,6 +383,10 @@ def dressings() -> None:
     own = ("front_door", "yard_outside", "corridor_terrace")
     for i, o in enumerate(X.OPENINGS):
         if o.key in BEHIND_BAYS:
+            continue
+        if o.key in INSIDE_BAYS:
+            w = wall_of(o.face, o.plane, o.at - 1.5, o.at + 1.5)
+            lining(mesh("Trim_" + o.face), w, opening(w, o), *LININGS[o.key])
             continue
         plane = o.plane + (BLIND if o.key in IN_BLIND_ARCHES else 0.0)
         half = o.width / 2 + 1.2
@@ -422,6 +431,9 @@ def dressings() -> None:
                   parent=parents[{"lit": "Windows_Lit", "dim": "Windows_Dim", "dark": "Windows_Dark"}[o.light]])
         if o.key in LININGS:
             lining(t, w, q, *LININGS[o.key])
+        elif o.status == "built" and o.room in SERVICE_WING:
+            P.reveal(t, w, q, CASEMENT, "X_StuccoService" if o.dress == "service" else "X_Trim")
+            P.casement_ring(t, w, q, CASEMENT, "X_Wood" if o.dress == "service" else "X_Shutter")
         if o.shutters != "none":
             P.shutters(parents["Shutters"], o, i)
         if o.dress == "service" and o.kind in ("window", "slit"):
@@ -893,11 +905,11 @@ def bays() -> None:
     c = X.BAY_CORNER
     dark = mesh("Bay_Corner")
     rows = [("panel", 5.52, 6.10), ("fine", 6.10, 6.75), ("open", 6.75, 7.60), ("fine", 7.60, 8.20), ("colour", 8.20, 8.65)]
-    P.bay(c, rows, False, dark, mesh("Bay_Corner_Spindles"), 2, 1, (-16.05, -14.35), 4.80, 0.20, patched=(3, 1))
+    P.bay(c, rows, False, dark, mesh("Bay_Corner_Spindles"), 2, 1, (-16.05, -14.35), 4.80, 0.20, patched=(3, 1), hollow=True)
 
 
 def sag(ob) -> None:
-    """The unlit bay has dropped a little at its outer corner."""
+    """The corner bay has dropped a little at its outer corner."""
     p = Vector((-14.1, 0.1, 5.4))
     ob.data.transform(Matrix.Translation(p) @ Matrix.Rotation(math.radians(-0.7), 4, "Y") @ Matrix.Rotation(math.radians(0.6), 4, "X")
                       @ Matrix.Translation(-p))
