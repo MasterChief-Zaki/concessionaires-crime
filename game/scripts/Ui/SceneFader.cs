@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Concessionaire.Game.Characters;
 using Concessionaire.Game.Player;
 using Concessionaire.Game.Prologue;
@@ -12,13 +11,25 @@ namespace Concessionaire.Game.Ui;
 public partial class SceneFader : CanvasLayer
 {
     private static SceneFader? _instance;
+    private readonly List<SceneLoad> _dropped = [];
     private ColorRect _veil = null!;
     private Tween? _tween;
+    private SceneLoad? _preload;
+    private ulong _preloadStarted;
 
     public static SceneFader Instance =>
         _instance ?? throw new InvalidOperationException("The Fader autoload is not ready yet.");
 
     public bool IsBusy { get; private set; }
+
+    /// <summary>The scene being changed to while <see cref="IsBusy"/>, or the last one.</summary>
+    public string? Target { get; private set; }
+
+    /// <summary>The screen is black, or shows the loading card: the old scene cannot be seen any more, nor yet the new one.</summary>
+    public bool IsDark { get; private set; }
+
+    /// <summary>The new scene is being put on the screen: its first frames can each hold everything still for seconds.</summary>
+    public bool IsSwapping { get; private set; }
 
     /// <summary>Raised as the screen starts fading to black, with the fade's length in seconds, so sound can fade with it.</summary>
     public event Action<double>? FadingOut;
@@ -63,6 +74,9 @@ public partial class SceneFader : CanvasLayer
     /// (story changes hold on black), and then the new scene is given <see cref="SettleSeconds"/> of frames under the
     /// card, so its lighting has gathered and its shaders are compiled before it is seen. A fast load fades straight
     /// back, as before. A scene that cannot be loaded leaves the error card up.
+    /// <para>
+    /// Until the screen fades back, <see cref="Redirect"/> can lead the change elsewhere.
+    /// </para>
     /// </summary>
     public async void ChangeScene(string path)
     {
@@ -72,75 +86,78 @@ public partial class SceneFader : CanvasLayer
         }
 
         IsBusy = true;
+        Target = path;
         await FadeOut(0.7);
+        IsDark = true;
+        do
+        {
+            path = Target;
+            if (!await Bring(path))
+            {
+                return;
+            }
+        }
+        while (Target != path);
+
+        IsBusy = false;
+        IsDark = false;
+        FadeIn(1.0);
+    }
+
+    /// <summary>
+    /// Loads <paramref name="path"/> behind the black and puts it there. Comes back early when the change has been led
+    /// elsewhere; false when it ends here, on a card that stays up.
+    /// </summary>
+    private async System.Threading.Tasks.Task<bool> Bring(string path)
+    {
         var started = Time.GetTicksMsec();
         var title = LoadingCard.TitleFor(path);
         var holdAt = HoldFraction();
         var hold = holdAt is not null;
-        LoadingCard? card = null;
+        var ahead = TakePreload(path);
+        var load = ahead ?? new SceneLoad(path, Companions(path));
 
-        // The scene and the heavy resources its own code loads as it starts (the villa, the characters) are read on
-        // loader threads together, and held until it is on screen, so its _Ready finds them already loaded.
-        var paths = new List<string> { path };
-        paths.AddRange(Companions(path));
-        var held = new List<Resource>();
-        var failed = new HashSet<string>();
-        foreach (var p in paths)
+        // A scene read ahead is ready at once, but its first frame is as slow as ever: it gets its card too.
+        var card = ahead is not null && title is not null ? RaiseCard(title) : null;
+        for (load.Poll(); !load.Done && Target == path; load.Poll())
         {
-            if (ResourceLoader.LoadThreadedRequest(p) != Error.Ok)
-            {
-                failed.Add(p);
-            }
-        }
-
-        var progress = new Godot.Collections.Array();
-        var pending = new List<string>(paths.Where(p => !failed.Contains(p)));
-        var done = new Dictionary<string, float>();
-        while (pending.Count > 0)
-        {
-            foreach (var p in pending.ToArray())
-            {
-                var status = ResourceLoader.LoadThreadedGetStatus(p, progress);
-                done[p] = progress.Count > 0 ? (float)progress[0].AsDouble() : 0f;
-                if (status == ResourceLoader.ThreadLoadStatus.InProgress)
-                {
-                    continue;
-                }
-
-                pending.Remove(p);
-                if (status == ResourceLoader.ThreadLoadStatus.Loaded && ResourceLoader.LoadThreadedGet(p) is { } resource)
-                {
-                    held.Add(resource);
-                    done[p] = 1f;
-                }
-                else
-                {
-                    failed.Add(p);
-                }
-            }
-
             if (card is null && title is not null && (hold || Time.GetTicksMsec() - started > CardDelayMs))
             {
                 card = RaiseCard(title);
             }
 
-            card?.Show(done.Values.Sum() / paths.Count);
-            if (pending.Count > 0)
-            {
-                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            }
+            card?.Show(load.Fraction);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
 
-        foreach (var p in failed.Where(p => p != path))
+        if (ahead is not null && card is not null)
+        {
+            card.Show(1f);
+            await ToSignal(GetTree().CreateTimer(CardRiseSeconds), SceneTreeTimer.SignalName.Timeout);
+        }
+
+        if (Target != path)
+        {
+            // Led elsewhere: what was being read is still collected, and its card goes.
+            _dropped.Add(load);
+            if (card is not null)
+            {
+                await Lift(card);
+            }
+
+            return true;
+        }
+
+        if (load.Scene is not { } scene)
+        {
+            Fail(path, card ?? RaiseCard(title ?? "ui.loading.menu"));
+            return false;
+        }
+
+        foreach (var p in load.FailedCompanions)
         {
             // The scene's own code loads it again, and reports it if it is really missing.
             GD.PushWarning($"[fader] could not read {p} ahead of {path}.");
-        }
-
-        if (failed.Contains(path) || held.FirstOrDefault(r => r.ResourcePath == path) is not PackedScene scene)
-        {
-            Fail(path, card ?? RaiseCard(title ?? "ui.loading.menu"));
-            return;
         }
 
         var loaded = Time.GetTicksMsec() - started;
@@ -149,9 +166,10 @@ public partial class SceneFader : CanvasLayer
             // TEST TOOL: hold the card part way, so it can be captured. The scene is never swapped in.
             card.HoldAt(holdAt!.Value);
             GD.Print($"[fader] --hold-loading: holding the loading card for {path}");
-            return;
+            return false;
         }
 
+        IsSwapping = true;
         if (card is not null)
         {
             // The new scene's first frame can hold the screen for seconds: show the card finished first, and let it
@@ -163,15 +181,92 @@ public partial class SceneFader : CanvasLayer
         GetTree().ChangeSceneToPacked(scene);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        IsSwapping = false;
         if (card is not null)
         {
             await Settle(card);
         }
 
-        held.Clear();
+        load.Release();
         GD.Print($"[fader] {path}: loaded in {loaded} ms, on screen after {Time.GetTicksMsec() - started} ms{(card is null ? string.Empty : " (with the loading card)")}");
-        IsBusy = false;
-        FadeIn(1.0);
+        return true;
+    }
+
+    /// <summary>
+    /// Leads the scene change under way to <paramref name="path"/> instead: the scene it was loading is never seen.
+    /// False when no change is under way.
+    /// </summary>
+    public bool Redirect(string path)
+    {
+        if (!IsBusy)
+        {
+            return false;
+        }
+
+        GD.Print($"[fader] led from {Target} to {path}");
+        Target = path;
+        return true;
+    }
+
+    /// <summary>
+    /// Starts reading <paramref name="path"/> while the player waits for something else, so the change to it that
+    /// follows finds it read. Held until then, or until <see cref="DropPreload"/>.
+    /// </summary>
+    public void Preload(string path)
+    {
+        if (_preload?.Path == path || !ResourceLoader.Exists(path))
+        {
+            return;
+        }
+
+        DropPreload();
+        _preload = new SceneLoad(path, Companions(path));
+        _preloadStarted = Time.GetTicksMsec();
+    }
+
+    /// <summary>What was read ahead is not wanted after all.</summary>
+    public void DropPreload()
+    {
+        if (_preload is { } load)
+        {
+            _preload = null;
+            _dropped.Add(load);
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_preload is { Done: false } load)
+        {
+            load.Poll();
+            if (load.Done)
+            {
+                GD.Print($"[fader] {load.Path}: read ahead in {Time.GetTicksMsec() - _preloadStarted} ms");
+            }
+        }
+
+        for (var i = _dropped.Count - 1; i >= 0; i--)
+        {
+            _dropped[i].Poll();
+            if (_dropped[i].Done)
+            {
+                _dropped[i].Release();
+                _dropped.RemoveAt(i);
+            }
+        }
+    }
+
+    private SceneLoad? TakePreload(string path)
+    {
+        if (_preload?.Path != path)
+        {
+            DropPreload();
+            return null;
+        }
+
+        var load = _preload;
+        _preload = null;
+        return load;
     }
 
     public async void QuitGame()
@@ -224,6 +319,9 @@ public partial class SceneFader : CanvasLayer
     /// <summary>A load quicker than this never shows the card, so it can't flash up and away.</summary>
     private const ulong CardDelayMs = 200;
 
+    /// <summary>How long the card of a scene read ahead has to be seen before its first frame holds the screen.</summary>
+    private const double CardRiseSeconds = 0.3;
+
     /// <summary>
     /// TEST TOOL (debug builds): <c>--hold-loading</c>, or <c>--hold-loading=0.3</c>, holds the loading card with that
     /// much of the load done (0.55 by default; 1 shows the finished card), so it can be captured as a player sees it.
@@ -268,8 +366,14 @@ public partial class SceneFader : CanvasLayer
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
 
+        await Lift(card, UiTheme.ReducedMotion ? 0 : 0.15);
+    }
+
+    /// <summary>Takes the card off the black, after <paramref name="rest"/> seconds.</summary>
+    private async System.Threading.Tasks.Task Lift(LoadingCard card, double rest = 0)
+    {
         var lift = card.CreateTween();
-        lift.TweenInterval(UiTheme.ReducedMotion ? 0 : 0.15);
+        lift.TweenInterval(rest);
         lift.TweenProperty(card, "modulate:a", 0f, UiTheme.ReducedMotion ? 0.08 : 0.3).SetTrans(Tween.TransitionType.Sine);
         lift.TweenCallback(Callable.From(card.QueueFree));
         await ToSignal(lift, Tween.SignalName.Finished);
