@@ -80,6 +80,28 @@ public sealed class UnsaidWordsTests
         Assert.Equal([], passed.Select(n => $"{n.Key}: {n.Value}"));
     }
 
+    /// <summary>The poison's smell, the cheque upstairs and the telephone call are nobody's small talk.</summary>
+    [Theory]
+    [InlineData("The air smells of almonds.")]
+    [InlineData("He will write me a cheque yet.")]
+    [InlineData("I must go and telephone.")]
+    [InlineData("ريحة الهوا لوز.")]
+    [InlineData("هيكتبلي شيك.")]
+    [InlineData("لازم أعمل مكالمة تليفون.")]
+    [InlineData("L’air sent l’amande.")]
+    [InlineData("Il me fera un chèque.")]
+    [InlineData("Il faut que je téléphone.")]
+    [InlineData("El aire huele a almendras.")]
+    [InlineData("Me firmará un cheque.")]
+    [InlineData("Tengo que hablar por teléfono.")]
+    [InlineData("Пахнет миндалём.")]
+    [InlineData("Он даст мне чек.")]
+    [InlineData("Мне пора к телефону.")]
+    [InlineData("空气里有杏仁味。")]
+    [InlineData("他会给我开支票的。")]
+    [InlineData("我得去打个电话。")]
+    public void AHintOfWhatIsToComeIsCaught(string text) => Assert.NotNull(Shipped.Find(text));
+
     /// <summary>What is asked for gets through both checks, or there would be no use asking.</summary>
     [Theory]
     [MemberData(nameof(SmallTalk))]
@@ -95,15 +117,20 @@ public sealed class UnsaidWordsTests
         { "en_GB", "Half of Cairo came in out of the rain, and the other half is on its way." },
         { "en_GB", "I have never seen so much smoke with so little fire." },
         { "en_GB", "They dance as if the floor were hot." },
+        { "en_GB", "Is that the band or the rain?" },
         { "ar_EG", "المطر ده مش ناوي يبطّل." },
         { "ar_EG", "الزحمة النهارده تخنق، والدخان أكتر من الهوا." },
         { "ar_EG", "محدّش بيرقص على الإيقاع أبداً." },
         { "fr", "Cette pluie ne se fatigue donc jamais ?" },
         { "fr", "Il y a plus de fumée que d’air, ici." },
         { "fr", "Ils dansent comme si le parquet brûlait." },
+        { "fr", "J’ai rarement vu autant de fumée." },
+        { "fr", "La pluie a son propre orchestre." },
+        { "fr", "Qui veut encore danser par cette chaleur ?" },
         { "es", "Esta lluvia no se cansa nunca." },
         { "es", "Hay más humo que aire aquí dentro." },
         { "es", "Bailan como si el suelo quemara." },
+        { "es", "Son muy valientes, con este calor." },
         { "ru", "Этот дождь никак не уймётся." },
         { "ru", "Здесь больше дыма, чем воздуха." },
         { "ru", "Танцуют так, будто пол горячий." },

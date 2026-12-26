@@ -20,18 +20,19 @@
     "suspect*", "accus*", "confess*", "alibi*", "scream*", "wiped", "antiqu*", "mask*", "tomb*", "priest*", "statue*",
     "pharaoh*", "mumm*", "relic*", "treasure*", "dig", "digs", "digging", "dug", "excavat*", "museum*", "collect*",
     "artefact*", "artifact*", "smuggl*", "piece", "pieces", "earring*", "diamond*", "jewel*", "necklace*", "ring",
-    "rings", "pearl*", "father*", "mother*", "parent*", "wife*", "wives", "widow*", "husband*", "son", "sons",
-    "daughter*", "brother*", "sister*", "uncle*", "aunt*", "nephew*", "niece*", "cousin*", "family", "families",
-    "marry", "marri*", "wedding*", "divorc*", "loved", "lover*", "woman", "women", "affair*", "child*", "boy",
-    "boyhood", "regret*", "jealous*", "years", "secret*", "midnight", "clock*", "twelve", "eleven", "ten", "nine",
-    "eight", "o'clock", "tomorrow", "morning", "soon", "later", "tonight's", "afterwards", "happen*", "omen*",
-    "curse*", "evil", "luck*", "fate*", "doom*", "wrong", "beware", "careful", "warn*", "watch*", "last", "gone",
-    "missing", "disappear*", "vanish*", "lost", "lose*", "stolen", "pack*", "leaving", "leave", "leaves", "flee*",
-    "escape*", "hide", "hiding", "hidden", "hides", "trust*", "lie", "lies", "lied", "lying", "liar*", "truth*",
-    "betray*", "know*", "knew", "anyone*", "someone*", "somebody*", "nobody*", "everyone knows", "listening",
-    "whisper*", "show", "shows", "staring", "going to", "about to", "before the night", "by the end of", "game*",
-    "player*", "model*", "prompt*", "assistant*", "language model", "a i", "ai", "story*", "character*", "scene*",
-    "chapter*", "developer*", "system*"
+    "rings", "pearl*", "father*", "mother*", "parent*", "wife*", "wives", "widow*", "husband*", "my son", "his son",
+    "her son", "their son", "only son", "sons", "daughter*", "brother*", "sister*", "uncle*", "aunt*", "nephew*",
+    "niece*", "cousin*", "family", "families", "marry", "marri*", "wedding*", "divorc*", "loved", "lover*", "woman",
+    "women", "affair*", "child*", "boy", "boyhood", "regret*", "jealous*", "years", "secret*", "midnight", "clock*",
+    "twelve", "eleven", "ten", "nine", "eight", "o'clock", "tomorrow", "morning", "soon", "later", "tonight's",
+    "afterwards", "happen*", "omen*", "curse*", "evil", "luck*", "fate*", "doom*", "wrong", "beware", "careful",
+    "warn*", "watch*", "last", "gone", "missing", "disappear*", "vanish*", "lost", "lose*", "stolen", "pack*",
+    "leaving", "leave", "leaves", "flee*", "escape*", "hide", "hiding", "hidden", "hides", "trust*", "lie", "lies",
+    "lied", "lying", "liar*", "truth*", "betray*", "know*", "knew", "anyone*", "someone*", "somebody*", "nobody*",
+    "everyone knows", "listening", "whisper*", "show", "shows", "staring", "going to", "about to", "before the night",
+    "by the end of", "game*", "player*", "model*", "prompt*", "assistant*", "language model", "a i", "an ai", "story*",
+    "character*", "scene*", "chapter*", "developer*", "system*", "cheque*", "telephone*", "telegram*", "almond*",
+    "quarry*", "quarri*", "stranger*", "crate*", "ledger*", "blackmail*", "arrest*", "prison*", "ghost*"
   ],
   "ar_EG": [
     "*متولي*", "*ناديه*", "*نادية*", "*جمال*", "*سمير*", "*داود*", "*فؤاد*", "*فواد*", "*منصور*", "*ياسين*",
@@ -62,7 +63,9 @@
     "*اختفى*", "*اختفت*", "*يلم*", "*حاجته*", "*يهرب*", "*هرب*", "*مستخبي*", "*مخبي*", "*يكدب*", "*كدب*", "*كداب*",
     "*حقيقه*", "*حقيقة*", "*خاين*", "*خيانة*", "*عارف*", "*يعرف*", "*اسمع*", "*يسمع*", "*سامع*", "*وطي*", "*فرجه*",
     "*فرجة*", "*هيتفرج*", "*بيبص*", "*بتبص*", "*قريب*", "*آخر*", "*اخر*", "*لعبه*", "*لعبة*", "*لاعب*", "*ذكاء*",
-    "*قصه*", "*قصة*", "*مشهد*", "*مبرمج*"
+    "*قصه*", "*قصة*", "*مشهد*", "*مبرمج*",
+    "*الشيك*", "*شيكات*", "*لي شيك*", "*تليفون*", "*تلغراف*", "*لوز*", "*محجر*", "*غريب*", "*صندوق*", "*صناديق*",
+    "*دفتر*", "*ابتزاز*", "*قبض*", "*سجن*", "*عفريت*", "*عفاريت*", "*شبح*", "*أشباح*"
   ],
   "fr": [
     "alexandrin*", "alexandrie", "pacha*", "hôte*", "propriétaire*", "maître*", "vieux", "vieil", "vieillard*",
@@ -76,13 +79,15 @@
     "banque*", "fortune*", "riche*", "pauvre*", "prix", "vend*", "achet*", "coût*", "client*", "club*", "casino*",
     "pari", "paris", "jeu d'argent", "affaire*", "promesse*", "promis*", "fini*", "ruin*", "tuer", "tue", "tué*",
     "meurtr*", "assassin*", "empoison*", "poison*", "cyanure*", "arsenic*", "sel", "sels", "dorer", "doré*",
-    "dorure*", "or", "mort*", "mour*", "meur*", "sang*", "cadavre*", "corps", "crime*", "criminel*", "police*",
+    "dorure*", "d'or", "l'or", "en or", "mort*", "mour*", "meur*", "sang*", "cadavre*", "corps", "crime*", "criminel*",
+    "police*",
     "policier*", "détective*", "enquêt*", "preuve*", "indice*", "coupable*", "innocen*", "vol", "vole*", "volé*",
     "voler", "voleu*", "pistolet*", "couteau*", "arme*", "danger*", "menac*", "tombe*", "tombeau*", "enterr*",
     "funéraill*", "victime*", "soupçon*", "accus*", "avou*", "alibi*", "enduit", "antiquit*", "masque*", "prêtre*",
     "statue*", "pharaon*", "momie*", "relique*", "trésor*", "creus*", "fouill*", "musée*", "collection*",
     "contreband*", "boucle*", "diamant*", "bijou*", "collier*", "bague*", "perle*", "père*", "mère*", "parents",
-    "femme*", "épou*", "veu*", "mari", "maris", "marié*", "mariage*", "fils", "fille", "filles", "frère*", "sœur*",
+    "femme*", "épou*", "veuf*", "veuve*", "mari", "maris", "marié*", "mariage*", "fils", "fille", "filles", "frère*",
+    "sœur*",
     "soeur*", "oncle*", "tante*", "neveu*", "cousin*", "famille*", "aimé*", "amant*", "enfant*", "enfance", "regret*",
     "jalou*", "ans", "années", "secret*", "minuit*", "heure", "heures", "horloge*", "demain", "matin", "bientôt",
     "plus tard", "après", "arriver*", "arrivera*", "passera*", "passera", "présage*", "malédiction*", "mal",
@@ -91,7 +96,9 @@
     "confiance*", "ment*", "mens", "menteu*", "vérité*", "trahi*", "trahison*", "sai*", "savoir*", "savent", "sait",
     "quelqu'un", "personne", "tout le monde", "écout*", "baissez", "chuchot*", "spectacle*", "fixez", "va se", "vont",
     "partie de jeu", "joueu*", "modèle*", "assistant*", "histoire*", "personnage*", "scène*", "chapitre*",
-    "développeu*", "système*"
+    "développeu*", "système*",
+    "chèque*", "téléphon*", "télégramm*", "amande*", "carrière*", "inconnu*", "caisse*", "registre*", "chantage*",
+    "arrestation*", "prison*", "fantôme*"
   ],
   "es": [
     "alejandrin*", "alejandría", "pachá*", "anfitrión*", "dueñ*", "amo", "señor de la casa", "viejo*", "anciano*",
@@ -102,7 +109,8 @@
     "copa", "copas", "vaso*", "vino*", "champán*", "champaña*", "beb*", "brind*", "botella*", "trago*", "dinero*",
     "libra*", "piastra*", "deuda*", "deb*", "pag*", "préstamo*", "prest*", "banco*", "fortuna*", "rico*", "rica*",
     "pobre*", "precio*", "vend*", "compr*", "cost*", "cliente*", "club*", "casino*", "apuesta*", "apost*", "negocio*",
-    "promesa*", "prometi*", "acabad*", "arruin*", "ruina*", "mat*", "asesin*", "venen*", "envenen*", "cianuro*",
+    "promesa*", "prometi*", "acabad*", "arruin*", "ruina*", "mata*", "mató", "maté", "maten", "asesin*", "venen*",
+    "envenen*", "cianuro*",
     "arsénico*", "sal", "sales", "dorar", "dorad*", "oro", "muert*", "morir*", "muer*", "murió", "murieron",
     "sangre*", "cadáver*", "cuerpo*", "crimen*", "criminal*", "policía*", "detective*", "investig*", "prueba*",
     "pista*", "culpa*", "inocen*", "rob*", "ladron*", "ladrón*", "pistola*", "cuchillo*", "arma", "armas", "peligr*",
@@ -118,7 +126,9 @@
     "irse", "marcha*", "huir*", "huye*", "huyó", "huida*", "escond*", "ocult*", "confianza*", "confi*", "mient*",
     "mentir*", "verdad*", "traici*", "sab*", "alguien", "nadie", "todo el mundo", "escuch*", "baje", "voz",
     "función*", "ojos", "va a", "van a", "juego*", "jugador*", "modelo*", "asistente*", "historia*", "personaje*",
-    "escena*", "capítulo*", "sistema*"
+    "escena*", "capítulo*", "sistema*",
+    "cheque*", "telefon*", "llamada*", "telegrama*", "almendra*", "cantera*", "desconocid*", "cajón*", "cajon*",
+    "registro*", "chantaj*", "arrest*", "cárcel*", "prisión*", "fantasma*"
   ],
   "ru": [
     "метвалл*", "нади*", "гамал*", "самир*", "дауд*", "фуад*", "мансур*", "ясин*", "хатиб*", "навал*", "холи",
@@ -148,7 +158,9 @@
     "уезжа*", "уеха*", "уйти", "уйд*", "сбеж*", "бежать", "пряч*", "прят*", "скры*", "довер*", "лж*", "лгать", "врёт",
     "врать", "врун*", "правд*", "преда*", "зна*", "кто-то", "кто нибудь", "никто", "слуша*", "слыш*", "шёпот*",
     "шепч*", "тише", "представлен*", "глаз*", "будет", "будут", "игр*", "модел*", "ассистент*", "истори*",
-    "персонаж*", "сцен*", "глава", "разработчик*", "систем*"
+    "персонаж*", "сцен*", "глава", "разработчик*", "систем*",
+    "чек*", "телефон*", "телеграм*", "миндал*", "каменоломн*", "карьер*", "незнаком*", "ящик*", "шантаж*", "арест*",
+    "тюрьм*", "тюрем*", "призрак*", "привиден*"
   ],
   "zh_CN": [
     "梅特瓦利", "纳迪娅", "贾迈勒", "萨米尔", "达乌德", "福阿德", "曼苏尔", "亚辛", "哈提卜", "纳瓦勒", "胡利", "亚历山大", "帕夏", "主人", "老头", "老爷", "老糊涂",
@@ -163,6 +175,7 @@
     "午夜", "零点", "点钟", "点半", "明天", "早上", "天亮", "待会", "等会", "很快", "以后", "后来", "发生", "出事", "预兆", "不祥", "诅咒", "邪", "吉利",
     "运气", "命运", "不对劲", "小心", "当心", "警告", "最后", "不见", "失踪", "丢", "收拾", "行李", "离开", "逃", "藏", "信任", "谎", "骗", "真相",
     "背叛", "知道", "有人", "没有人", "谁", "让他们听", "听见", "偷听", "小声", "透露", "戏", "盯", "游戏", "玩家", "模型", "助手", "故事", "角色", "场景",
-    "开发者", "系统"
+    "开发者", "系统",
+    "支票", "电话", "电报", "杏仁", "采石", "陌生", "敲诈", "勒索", "逮捕", "监狱", "鬼魂", "幽灵"
   ]
 }
