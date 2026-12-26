@@ -71,11 +71,11 @@ public partial class RainAmbience : Node3D
         Tone,
     }
 
-    /// <summary>Nodes in <paramref name="level"/> that mark a window to hear rain on: any named <c>Window*</c> or <c>RainEmitter_*</c>.</summary>
+    /// <summary>Nodes in <paramref name="level"/> that mark a window to hear rain on: any named <c>Window_*</c> or <c>RainEmitter_*</c>.</summary>
     public static IEnumerable<Node3D> FindWindows(Node level)
     {
         ArgumentNullException.ThrowIfNull(level);
-        return level.FindChildren("Window*", "Node3D", recursive: true, owned: false)
+        return level.FindChildren("Window_*", "Node3D", recursive: true, owned: false)
             .Concat(level.FindChildren("RainEmitter_*", "Node3D", recursive: true, owned: false))
             .OfType<Node3D>();
     }
