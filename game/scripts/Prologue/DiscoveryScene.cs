@@ -57,6 +57,9 @@ public partial class DiscoveryScene : Node3D
     /// <summary>How long she has stood at the door before the first word comes through it, in seconds.</summary>
     private const double DoorLead = 1.5;
 
+    /// <summary>How long it is quiet after a line of hers before the first word comes through the door, in seconds.</summary>
+    private const double DoorBreath = 0.9;
+
     /// <summary>How long the broken glasses are seen before the screen cuts to black, in seconds.</summary>
     private const double SeenBroken = 1.05;
 
@@ -76,6 +79,7 @@ public partial class DiscoveryScene : Node3D
     private bool _setOff;
     private IReadOnlyList<string> _stillToSay = [];
     private double? _atDoorSince;
+    private double _lastSpeaking = double.NegativeInfinity;
     private RainAmbience? _rain;
     private Camera3D? _cardCamera;
     private Node3D[] _flutes = [];
@@ -241,8 +245,8 @@ public partial class DiscoveryScene : Node3D
     }
 
     /// <summary>
-    /// The first word comes through the door a moment after she has reached it, and once she has finished what she is
-    /// saying to herself: what was left over from the hall, and the two glasses, as she sets off.
+    /// The first word comes through the door a moment after she has reached it, and a breath after she has finished what
+    /// she is saying to herself: what was left over from the hall, and the two glasses, as she sets off.
     /// </summary>
     private void ListenAtDoor()
     {
@@ -252,7 +256,12 @@ public partial class DiscoveryScene : Node3D
             Asides.Think([.. _stillToSay, NadiaEvening.TwoGlassesLine], after: NadiaEvening.StartAfter, staleAfter: 6);
         }
 
-        if (_atDoorSince is { } since && _clock.Now >= since + DoorLead && !Asides.IsSpeaking)
+        if (Asides.IsSpeaking)
+        {
+            _lastSpeaking = _clock.Now;
+        }
+
+        if (_atDoorSince is { } since && _clock.Now >= Math.Max(since + DoorLead, _lastSpeaking + DoorBreath))
         {
             _atDoorSince = null;
             Director.PlayerEnteredZone(DoorZone);
