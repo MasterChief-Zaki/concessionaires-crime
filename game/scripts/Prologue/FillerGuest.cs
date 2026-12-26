@@ -40,8 +40,10 @@ public partial class FillerGuest : Node3D
     private static readonly string[] StandingMoments = ["Idle_Stand_Shift", "Idle_Stand_LookAway", "Nod", "Talk_A"];
     private static readonly string[] SeatedMoments = ["Idle_Seated_Shift", "Idle_Seated_Adjust", "Nod_Seated"];
 
-    // Shared between guests: one material per (source, colour).
+    // Shared between guests: one material per (source, colour). Let go with the last guest, or each party would leave
+    // its cloth and skin textures in memory for good.
     private static readonly Dictionary<(ulong, string), Material> Tinted = [];
+    private static int _present;
 
     private readonly Random _random;
     private AnimationPlayer? _player;
@@ -98,6 +100,19 @@ public partial class FillerGuest : Node3D
         "filler:g4_confidante" => "confidante",
         _ => null,
     };
+
+    /// <summary>The models <see cref="ModelFor"/> names.</summary>
+    public static IReadOnlyList<string> NamedModels { get; } = ["elegant_lady", "confidante"];
+
+    public override void _EnterTree() => _present++;
+
+    public override void _ExitTree()
+    {
+        if (--_present == 0)
+        {
+            Tinted.Clear();
+        }
+    }
 
     public override void _Ready()
     {

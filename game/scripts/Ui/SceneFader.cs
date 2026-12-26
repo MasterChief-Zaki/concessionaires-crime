@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Concessionaire.Core.Investigation;
 using Concessionaire.Game.Characters;
 using Concessionaire.Game.Player;
 using Concessionaire.Game.Prologue;
@@ -163,6 +164,7 @@ public partial class SceneFader : CanvasLayer
         GetTree().ChangeSceneToPacked(scene);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ReleaseOldScene();
         if (card is not null)
         {
             await Settle(card);
@@ -198,12 +200,13 @@ public partial class SceneFader : CanvasLayer
             yield return NadiaController.FirstPersonScene;
         }
 
-        if (path == MainMenu.PrologueScene || path == MainMenu.InvestigationScene || path == DiscoveryScene.ScenePath)
+        IEnumerable<string> people =
+            path == MainMenu.PrologueScene || path == DiscoveryScene.ScenePath ? [.. InvestigationCast.Ids, .. FillerGuest.NamedModels]
+            : path == MainMenu.InvestigationScene ? InvestigationCast.Ids
+            : [];
+        foreach (var character in CharacterActor.ScenePathsOf(people))
         {
-            foreach (var character in CharacterActor.AllScenePaths())
-            {
-                yield return character;
-            }
+            yield return character;
         }
 
         if (path == MainMenu.PrologueScene)
@@ -213,6 +216,24 @@ public partial class SceneFader : CanvasLayer
             {
                 yield return guest;
             }
+        }
+    }
+
+    /// <summary>How often <see cref="ReleaseOldScene"/> collects.</summary>
+    private const int ReleaseRounds = 3;
+
+    /// <summary>
+    /// Frees what only the scene just left was using. Its nodes are gone, but every texture, mesh and material its code
+    /// touched is held until .NET next collects, which may never happen: the menu's hall would stay in memory under the
+    /// party, and the villa under the menu. What one round frees can hold more, so it takes a few, a frame apart.
+    /// </summary>
+    private async System.Threading.Tasks.Task ReleaseOldScene()
+    {
+        for (var round = 0; round < ReleaseRounds; round++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
     }
 
