@@ -19,10 +19,10 @@ corridors and the back stair meet without steps. The one exception is the librar
 
 | Floor | Built now | Planned |
 | --- | --- | --- |
-| Ground (+0.00) | Grand hall (13.0 x 18.0 m, 9.0 m high) with its service lobby; library (10.5 x 9.0 m, two floors, 9.35 m high over its well); servery, service corridor, kitchen (6.9 x 4.1 m, 3.6 m high), pantry and servants' stair; music room (9.5 x 7.5 m, 5.0 m high) | Vestibule, cloakroom, porter; dining room; smoking room; garden room; service passage and service entrance; terrace and garden |
-| Upper (+5.40) | U gallery round the hall's void; west landing and bedroom corridor (3.4 m); office (6.5 x 5.7 m, 4.2 m high); upper east corridor (3.4 m) with the lobby at the head of the servants' stair; secretary's archive (3.7 x 5.7 m); games room over the vestibule (6 x 4.5 m) | Guest bedrooms; family bedrooms, to be planned in the east wing |
+| Ground (+0.00) | Grand hall (13.0 x 18.0 m, 9.0 m high) with its service lobby; library (10.5 x 9.0 m, two floors, 9.35 m high over its well); servery, service corridor, kitchen (6.9 x 4.1 m, 3.6 m high), pantry and servants' stair; music room (9.5 x 7.5 m, 5.0 m high); winter garden (3.7 x 6.0 m, 4.6 m high); workshop (2.9 x 5.4 m, 3.2 m high) | Vestibule, cloakroom, porter; dining room; smoking room; service passage; terrace and garden |
+| Upper (+5.40) | U gallery round the hall's void; west landing and bedroom corridor (3.4 m); office (6.5 x 5.7 m, 4.2 m high); upper east corridor (3.4 m) with the lobby at the head of the servants' stair; secretary's archive (3.7 x 5.7 m); games room over the vestibule (6 x 4.5 m); map room in the middle guest bedroom (2.9 x 6.8 m) | The other two guest bedrooms; family bedrooms, to be planned in the east wing |
 
-The uses given to future rooms (smoking room, garden room, secretary's room and so on) are
+The uses given to future rooms (smoking room and so on) are
 proposals that suit a house of this kind and size. They are not story facts; rename them freely
 once the story needs those rooms.
 
@@ -36,7 +36,7 @@ once the story needs those rooms.
   - A mashrabiya-screened inner window looks from the office down into the hall's west gallery, so someone in the office can watch the hall unseen.
   - The secretary's archive adjoins it, entered from the corridor. The door between the two stays shut and solid.
 - **Library downstairs.** A nineteenth-century library was a public room: guests at a reception were shown into it. It stays on the hall's west cross axis, visible through its open double door, and is the natural place for the villa's antiquities and maps.
-- **Below the office.** The ground-floor room is a future smoking room (proposed use), with a door from the library and one from the hall. The proposed garden room is reached by the library's hidden jib door.
+- **Below the office.** The ground-floor room is a future smoking room (proposed use), with a door from the library and one from the hall. The winter garden beside it is reached by the library's hidden jib door.
 
 ### The library's two floors
 
@@ -69,10 +69,10 @@ once the story needs those rooms.
 - **Loops, not dead ends.**
   - Upstairs, the U gallery is a loop with the two return flights: west return, west gallery, south gallery, east gallery, east return.
   - The west landing opens off the west gallery. The office and the bedroom corridor open off the landing.
-  - Each locked door closes a further loop when its room is built: library to smoking room to hall; library jib door to garden room to garden; office to secretary's room to corridor.
+  - Each locked door closes a further loop when its room is built: library to smoking room to hall; winter garden to garden; office to secretary's room to corridor.
 - **Public and service routes.**
   - Guests and family use the vestibule, the hall and the main stair.
-  - Servants come in through the service entrance on the east and use the service corridor, the servery, the pantry and the back stair to the bedroom floor.
+  - Servants used to come in on the east, through what is now the workshop; they use the service corridor, the servery, the pantry and the back stair to the bedroom floor.
   - The servery opens into the hall through a swing door into the service lobby. The waitress uses it in the prologue, and staff NPCs use it afterwards.
   - The servants' route reaches the front door through the service passage and the porter's room.
 - **Sight lines.**
@@ -94,7 +94,7 @@ once the story needs those rooms.
 - **The way round.** Hall, service lobby, servery, service corridor, servants' stair, upper lobby, upper east corridor, east gallery. The kitchen and pantry open off the corridor and into each other, so there is always a second way out.
 - **Servants' stair.** One turn round an open well: 30 risers of 180 mm, 1.0 m clear between wall and rail, at least 2.2 m of headroom, a ramp under each flight. It joins the two floors and nothing else; there is no cellar.
 - **Service lift.** A hand-hauled dumbwaiter in the wall between pantry and stair, from the pantry to the stair's upper landing. Its cage is 0.46 m wide and solid boxes fill the shaft, so nobody can ride or climb it. A second rope runs over a block at the ceiling and hangs down the well to a cleat at the foot of the stair, in view from the small table under the last flight.
-- **Doors shut for now.** Service passage, service entrance, dining room, terrace, the flat roof and three guest rooms.
+- **Doors shut for now.** Service passage, dining room, terrace, the flat roof and two guest rooms.
 - **Way in and out of part-loaded scenes.** The prologue and the discovery load the hall without the rooms behind its open doorways. Each puts an invisible stop in those doorways (`PrologueScene.StopOpening`), because there is no floor beyond them.
 - **Hall doors.** The hall's doors to the servery, the upper east corridor and the salon are hinged leaves, shut and solid unless the scene that holds the hall lists them in `OpenDoors`. `villa_ground_floor.tscn` opens all three. The prologue lists none.
 - **Places for puzzles.** Eleven `PuzzleSpot_*` markers (group `PuzzleSpots`) sit on the object and look towards the player's place, which `stand_x`, `stand_y` and `stand_z` give in Godot axes. Each has a `View_*` child for a close-up; the range (`_front`) and the lift (`_hatch`) have a second. Nothing is wired to them.
@@ -112,6 +112,23 @@ once the story needs those rooms.
 | `pantry_icebox` | `IceChest_Lid`, `IceChest_Door`, `IceChest_Tap`, `Ice_Block`, `Ice_Tongs` |
 | `pantry_lift` | `Lift_Cage`, `Lift_Counterweight`, `Lift_Sheave`, `Lift_HandWheel`, `Lift_Brake`, two `Lift_Hatch_*`, the ropes; at the stair `Lift_StairPulley` and `Lift_Rope_Stair` |
 | `corridor_bells` | seven `Bell_*`, pulled from the rooms by wires through the wall, and `BellCord_Test`, a short cord on the first |
+
+## The workshop, the winter garden and the map room
+
+`villa_field_rooms.tscn` assembles them for the investigation only: the arrival and the prologue load the house without
+them, and the doors that lead there stay shut and solid unless `villa.tscn` opens them. All three are dead ends, so
+none of them gives anybody another way through the house.
+
+| Room | Built by | Way in | Doors that stay shut |
+| --- | --- | --- | --- |
+| Workshop | `build_workshop.py` | `corridor_yard`, a plank door off the service corridor | the yard door |
+| Winter garden | `build_winter_garden.py` | `library_garden_room`, a jib door of false books in the library's north aisle | the garden door |
+| Map room | `build_map_room.py` | `corridor_guest_2` off the upper east corridor | the other two guest rooms |
+
+- **Lamps.** The winter garden has its own render layer (16), because the archive over it uses 15. The one shadowed lamp of each room also lights layer 1, for people and puzzle props.
+- **Benches.** The workshop's bench tops and the machines on them have separate collisions, so that things can lie between them.
+- **Beside the jib door.** A small cupboard stands next to it. `CupboardByTheHiddenDoor` in `villa.tscn` keeps the routes clear of it.
+- **Mechanisms.** Each room has four `PuzzleSpot_*` markers, made like the service wing's. Nothing is wired to them.
 
 ## The music room
 
