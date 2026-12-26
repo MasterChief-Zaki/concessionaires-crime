@@ -59,6 +59,15 @@ public class FilmCutTests
 
     [Theory]
     [MemberData(nameof(Cuts))]
+    public void The_party_is_never_seen_before_its_shot_and_never_seen_to_settle(bool still)
+    {
+        var party = Cut(still).Part(FilmShot.Party);
+        Assert.InRange(Cut(still).PartyShownFrom, party.From, party.To - 0.7);
+        Assert.Equal(still, Cut(still).RestsAt <= Cut(still).PartyShownFrom);
+    }
+
+    [Theory]
+    [MemberData(nameof(Cuts))]
     public void Every_moment_has_its_shot(bool still)
     {
         var cut = Cut(still);

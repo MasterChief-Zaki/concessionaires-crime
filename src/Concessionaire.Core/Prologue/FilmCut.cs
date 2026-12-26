@@ -66,7 +66,7 @@ public sealed class FilmCut
     /// <summary>The film in still pictures.</summary>
     public static readonly FilmCut Still = new(
         moves: false,
-        restsAt: 9.9,
+        restsAt: 10.6,
         title: (10.5, 13.0),
         lines: Lines(1.3, 3.6, 7.5),
         (FilmShot.Black, 0),
@@ -109,6 +109,9 @@ public sealed class FilmCut
 
     /// <summary>When the way to skip is shown: with the first picture. Skipping itself works from the start.</summary>
     public double HintFrom => Parts[1].From;
+
+    /// <summary>When the party is first seen. In still pictures the third glass fades to black before it, and it comes out of the black.</summary>
+    public double PartyShownFrom => Parts[^1].From + (Moves ? 0 : 0.7);
 
     /// <summary>When the rain gives way to the party.</summary>
     public double PartyHeardFrom => Parts[^1].From - (Moves ? 1.2 : 0);

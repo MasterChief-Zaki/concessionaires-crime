@@ -195,6 +195,7 @@ public partial class SceneFader : CanvasLayer
         if (path == MainMenu.PrologueScene)
         {
             yield return PrologueScene.VillaHallScene;
+            yield return FilmSet.OfficeScene;
             yield return NadiaController.FirstPersonScene;
         }
 

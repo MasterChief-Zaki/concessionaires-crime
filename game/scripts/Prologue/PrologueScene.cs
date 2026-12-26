@@ -38,6 +38,8 @@ namespace Concessionaire.Game.Prologue;
 /// of the stair fades to the <see cref="DiscoveryScene"/>, at the office door.</item>
 /// <item>Nadia's own lines and the earring at the foot of the stair (<see cref="NadiaEvening"/>): the player may pick
 /// it up with the interact key while there is time, and nothing depends on it.</item>
+/// <item>Opens with the <see cref="OpeningFilm"/>. While it runs the evening's clock stands still and she cannot walk; as
+/// it ends, however it ends, she can. Nothing in it needs the case.</item>
 /// <item>Every beat she hears in full goes into the run's prologue memory on the <c>Cases</c>
 /// autoload. If the case being written in the background fails, the error card stops the
 /// prologue and offers the way back to the menu.</item>
@@ -69,6 +71,9 @@ public partial class PrologueScene : Node3D
     private const float LibraryArchWidth = 1.8f;
     private const float LibraryStopHeight = 2.4f;
 
+    /// <summary>How long past its own length the film may hold the scene before it is stopped, in seconds.</summary>
+    private const double FilmGrace = 5;
+
     /// <summary>Yassin, who sits facing the foot of the stair and saw her take the earring.</summary>
     private const string WitnessId = "static:S2";
 
@@ -87,6 +92,9 @@ public partial class PrologueScene : Node3D
     /// <summary>The earring, while she looks at it from within reach and may still take it.</summary>
     private HallEarring? _reached;
     private Control _hudRoot = null!;
+    private RainAmbience _rain = null!;
+    private HallMurmur _murmur = null!;
+    private double _filmFor;
     private bool _finished;
     private bool _failed;
     private bool _changePending;
@@ -112,6 +120,9 @@ public partial class PrologueScene : Node3D
 
     /// <summary>What the prompt offers now, a <c>ui.interact.*</c> key, or null.</summary>
     public string? Prompt => _prompt.Verb;
+
+    /// <summary>The opening film: running at first, then null once it and its last words have gone.</summary>
+    public OpeningFilm? Film { get; private set; }
 
     /// <summary>The pause card, while it is up.</summary>
     public PauseCard? Pause { get; private set; }
@@ -177,16 +188,18 @@ public partial class PrologueScene : Node3D
         BindExit();
         BuildHud(content);
         BuildEvening(text);
-        AddChild(new RainAmbience(RainAmbience.FindWindows(this)));
-        AddChild(new HallMurmur(
+        _rain = new RainAmbience(RainAmbience.FindWindows(this));
+        AddChild(_rain);
+        _murmur = new HallMurmur(
             Director.Content.Groups.Where(g => _zones.ContainsKey(g.ZoneId)).Select(g => new HallMurmur.Table(g.Id, _zones[g.ZoneId].Centre, _zones[g.ZoneId].Radius)),
             () => Player.GlobalPosition,
             () => Director.FocusedGroupId,
             id => !Director.HasUnheard(id),
-            () => _subtitles.SpeechPresence));
+            () => _subtitles.SpeechPresence);
+        AddChild(_murmur);
         if (AudioMix.Instance is { } mix)
         {
-            mix.SpeechPresence = () => _subtitles.SpeechPresence;
+            mix.SpeechPresence = () => Math.Max(_subtitles.SpeechPresence, Film?.SpeechPresence ?? 0);
         }
 
         Director.BeatHeard += e =>
@@ -197,6 +210,7 @@ public partial class PrologueScene : Node3D
         };
         Director.AllComplete += OnAllComplete;
         SettingsService.Instance.Changed += OnSettingsChanged;
+        OpenWithFilm();
     }
 
     public override void _Process(double delta)
@@ -204,6 +218,12 @@ public partial class PrologueScene : Node3D
         if (_finished && _changePending)
         {
             ChangeToDiscovery();
+        }
+
+        if (Film is { Running: true } film)
+        {
+            WatchFilm(film, delta);
+            return;
         }
 
         // Behind the error card the prologue is over: no more conversation, and no more model calls.
@@ -250,6 +270,52 @@ public partial class PrologueScene : Node3D
         }
     }
 
+    /// <summary>Puts the opening film before the evening. If it cannot be made, the evening simply begins.</summary>
+    private void OpenWithFilm()
+    {
+        Player.InputEnabled = false;
+        _hudRoot.Modulate = Colors.Transparent;
+        try
+        {
+            var film = new OpeningFilm(Player, _rain, _murmur);
+            film.Ended += OnFilmEnded;
+            film.TreeExited += () => Film = null;
+            Film = film;
+            AddChild(film);
+        }
+        catch (Exception exception)
+        {
+            GD.PushError($"[prologue] no opening film: {exception}");
+            OnFilmEnded();
+        }
+    }
+
+    /// <summary>Holds the evening while the film runs, and never lets it run on: not past its time, and not over a case that failed.</summary>
+    private void WatchFilm(OpeningFilm film, double delta)
+    {
+        if (CaseWaitCard.HasFailed)
+        {
+            film.Stop();
+            ShowCaseFailure();
+            return;
+        }
+
+        _filmFor += SceneFader.Instance.IsBusy ? 0 : delta;
+        if (_filmFor > film.Cut.Length + FilmGrace)
+        {
+            GD.PushError($"[prologue] the opening film has not ended after {_filmFor:0.0} s; it is stopped.");
+            film.Stop();
+        }
+    }
+
+    /// <summary>The evening begins: her view, the walk, and the order card fading in.</summary>
+    private void OnFilmEnded()
+    {
+        Player.Camera.MakeCurrent();
+        Player.InputEnabled = true;
+        CreateTween().TweenProperty(_hudRoot, "modulate:a", 1f, 0.6);
+    }
+
     /// <summary>Her own lines, the earring on the floor, and what becomes of it.</summary>
     private void BuildEvening(ILineText text)
     {
@@ -266,7 +332,7 @@ public partial class PrologueScene : Node3D
 
     private void UpdateEvening()
     {
-        Evening.Update(Player.InputEnabled && !SceneFader.Instance.IsBusy);
+        Evening.Update(Player.InputEnabled && !SceneFader.Instance.IsBusy && Film?.ShowsTitle is not true);
         if (!Evening.IsTooLate || Earring is not { } earring)
         {
             return;
