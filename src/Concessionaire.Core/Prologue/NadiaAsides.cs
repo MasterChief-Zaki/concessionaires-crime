@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Concessionaire.Core.Voice;
 
 namespace Concessionaire.Core.Prologue;
 
@@ -55,6 +56,9 @@ public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearL
 
     /// <summary>Locale her next line is said in.</summary>
     public string Locale { get; set; } = "en_GB";
+
+    /// <summary>The lines of hers that are heard in a recorded voice: each lasts as long as its clip.</summary>
+    public IVoicedLines? Voices { get; set; }
 
     /// <summary>Whether a thought of hers is under way.</summary>
     public bool IsSpeaking => _thought is not null;
@@ -221,7 +225,8 @@ public sealed class NadiaAsides(IPrologueClock clock, ILineText text, IOverhearL
     private double Say(string lineId)
     {
         var said = text.Resolve(lineId, Locale);
-        var seconds = Math.Max(Animation.SpeechTiming.EstimateSeconds(said, Locale), PrologueDirector.MinLineSeconds);
+        var seconds = Voices?.SecondsFor(lineId, Locale)
+            ?? Math.Max(Animation.SpeechTiming.EstimateSeconds(said, Locale), PrologueDirector.MinLineSeconds);
         var line = _saying = new OverheardLine(GroupId, SpeakerId, lineId, said, Locale, false, clock.Now, clock.Now + seconds, ++_said);
         ears.Overhear(line);
         Spoke?.Invoke(line);
