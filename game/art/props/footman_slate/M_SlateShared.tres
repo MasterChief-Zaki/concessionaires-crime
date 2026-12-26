@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://art/props/footman_slate/footman_slate_story_slate.jpg" id="1"]
+
+[resource]
+resource_name = "M_SlateShared"
+albedo_texture = ExtResource("1")
+metallic = 0
+roughness = 0.75

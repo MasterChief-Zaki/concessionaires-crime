@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -72,6 +73,20 @@ public sealed partial class TextureImportTests
             .Select(i => i.Path);
 
         Assert.Empty(inside);
+    }
+
+    [Fact]
+    public void EveryPictureOfTheHouseIsStoredOnce()
+    {
+        var copies = new[] { "props", "rooms", "exterior" }
+            .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(Game, "art", folder), "*.*", SearchOption.AllDirectories))
+            .Where(file => Path.GetExtension(file) is ".jpg" or ".png" or ".webp")
+            .GroupBy(file => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file))))
+            .Where(group => group.Count() > 1)
+            .Select(group => string.Join(", ", group.Select(file => Path.GetRelativePath(Game, file).Replace('\\', '/'))))
+            .ToList();
+
+        Assert.True(copies.Count == 0, "Pictures stored more than once, each copy taking memory of its own (python art/source/props/share_textures.py shares the props'):\n" + string.Join('\n', copies));
     }
 
     [Fact]

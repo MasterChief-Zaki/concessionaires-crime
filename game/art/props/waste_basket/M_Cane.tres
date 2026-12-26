@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://art/props/waste_basket/waste_basket_story_cane_diff.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://art/props/waste_basket/waste_basket_story_cane_nor.jpg" id="2"]
+
+[resource]
+resource_name = "M_Cane"
+albedo_texture = ExtResource("1")
+metallic = 0
+roughness = 0.7
+normal_enabled = true
+normal_scale = 0.8
+normal_texture = ExtResource("2")

@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://art/props/ev_private_ledger/ev_private_ledger_story_private_diff.jpg" id="1"]
+
+[resource]
+resource_name = "M_PrivatePages"
+albedo_texture = ExtResource("1")
+metallic = 0
+roughness = 0.85

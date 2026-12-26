@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://art/props/cyanide_cupboard/cyanide_cupboard_story_tin_label_diff.jpg" id="1"]
+
+[resource]
+resource_name = "M_TinLabel"
+albedo_texture = ExtResource("1")
+metallic = 0
+roughness = 0.85
