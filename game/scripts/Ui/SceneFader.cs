@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Concessionaire.Game.Characters;
+using Concessionaire.Game.Levels.Villa.Exterior;
 using Concessionaire.Game.Player;
 using Concessionaire.Game.Prologue;
 using Godot;
@@ -325,6 +326,7 @@ public partial class SceneFader : CanvasLayer
 
         if (path == MainMenu.PrologueScene || path == MainMenu.InvestigationScene || path == DiscoveryScene.ScenePath)
         {
+            yield return WindowOutlook.ScenePath;
             foreach (var character in CharacterActor.AllScenePaths())
             {
                 yield return character;

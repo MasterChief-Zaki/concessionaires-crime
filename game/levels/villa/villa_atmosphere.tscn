@@ -2,7 +2,7 @@
 
 [ext_resource type="Environment" path="res://levels/villa/villa_environment.tres" id="1_env"]
 [ext_resource type="Shader" path="res://levels/villa/shaders/film_finish.gdshader" id="2_finish"]
-[ext_resource type="PackedScene" path="res://levels/villa/exterior/villa_exterior.tscn" id="3_exterior"]
+[ext_resource type="Script" path="res://levels/villa/exterior/WindowOutlook.cs" id="3_outlook"]
 
 [sub_resource type="ShaderMaterial" id="finish"]
 shader = ExtResource("2_finish")
@@ -24,4 +24,5 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Exterior" parent="." instance=ExtResource("3_exterior")]
+[node name="Exterior" type="Node3D" parent="."]
+script = ExtResource("3_outlook")
