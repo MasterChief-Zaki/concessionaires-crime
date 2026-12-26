@@ -136,7 +136,7 @@ No story text or story objects are placed. Where text or a story object would go
 `[PLACEHOLDER ...]` on the texture or a blank surface, and a `Placeholder_*` marker (group
 `Placeholders`) whose `needs` metadata says what is missing.
 
-- Framed maps in the office and the map table in the library: titles, legends and place names.
+- Framed maps in the office: titles, legends and place names. The map on the library's table has its own.
 - The safe: maker's name and monogram.
 - The ledger on the office desk: blank ruled pages.
 - Book and ledger spines: blank by design.
