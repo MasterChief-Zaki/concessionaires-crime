@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Concessionaire.Core.Case;
+using Concessionaire.Core.Prologue;
 using Concessionaire.Game.Characters;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Investigation;
@@ -19,6 +20,11 @@ namespace Concessionaire.Game.Debug;
 /// hall, waiting until it is heard, pushing her into the open library arch (she must stay on the
 /// floor), then up the stair. It never moves or turns her directly.
 /// Its routes come from the villa's baked navmesh, added to the scene for the run only.
+/// <para>
+/// Before the first table she picks Madame Nawal's earring up with the interact key; with <c>--leave-earring</c> she
+/// passes it by, and it must be gone from the floor once it is too late and nobody looks. Either way Nadia's own
+/// captions must come after each table, and never while anyone else is being overheard.
+/// </para>
 /// <para>
 /// Only <see cref="ScreenshotRunner"/> creates it, and only in a debug build started with
 /// <c>--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn</c>. It lives on the
@@ -154,6 +160,13 @@ public partial class PrologueTestDriver : Node
 
         await Shot("06_door");
         LogSubtitles("06_door");
+        if (!await WaitFor(() => beats.Contains("order"), 120, "she did not speak up at the door"))
+        {
+            return false;
+        }
+
+        await Seconds(0.8);
+        await Shot("06_order");
         if (!await WaitFor(() => beats.Contains("stumble"), 120, "the door conversation did not end in the stumble"))
         {
             return false;
@@ -167,6 +180,10 @@ public partial class PrologueTestDriver : Node
         }
 
         await Shot("08_falling");
+        await Seconds(0.3);
+        await Shot("08_falling_2");
+        await Seconds(0.3);
+        await Shot("08_falling_3");
         if (fault)
         {
             GD.Print("[test-drive] the cut-scene faulted; the cards should follow on black.");
@@ -313,11 +330,37 @@ public partial class PrologueTestDriver : Node
         }
 
         GetTree().ProcessFrame += CheckMouths;
+        var asides = new List<OverheardLine>();
+        var talkedOver = 0;
+        OverheardLine? overheard = null;
+        director.LineSpoken += line =>
+        {
+            // At a table the hall's stray remarks do not reach her.
+            overheard = line.GroupId is null && director.FocusedGroupId is not null ? overheard : line;
+        };
+        scene.Evening.Asides.Spoke += line =>
+        {
+            asides.Add(line);
+            GD.Print($"[test-drive] Nadia says {line.LineId} at {line.StartedAt:0.0}s for {line.EndsAt - line.StartedAt:0.0}s");
+            if (overheard is { } other && scene.Now < other.EndsAt && (other.GroupId is null || other.GroupId == director.FocusedGroupId))
+            {
+                talkedOver++;
+                GD.PushError($"[test-drive] FAIL: {line.LineId} talks over {other.LineId ?? "a line"}.");
+            }
+        };
+        scene.Evening.Asides.BrokeOff += line => GD.Print($"[test-drive] Nadia breaks off {line.LineId} at {scene.Now:0.0}s");
+        scene.Evening.EarringGone += byPlayer => GD.Print($"[test-drive] the earring left the floor at {scene.Now:0.0}s, {(byPlayer ? "picked up" : "unseen")}");
         var map = await AddNavmesh(scene);
 
         await Seconds(2.0);
         await Shot("01_start");
         if (!await PauseAndResume(scene))
+        {
+            return false;
+        }
+
+        var leaves = OS.GetCmdlineUserArgs().Contains("--leave-earring");
+        if (!await GoToEarring(scene, map, leaves))
         {
             return false;
         }
@@ -351,6 +394,19 @@ public partial class PrologueTestDriver : Node
                 await Seconds(0.5);
                 await Shot("03_progress");
             }
+
+            // What she makes of it, once it is quiet.
+            if (AfterTable(group.Id) is { } expected)
+            {
+                if (!await WaitFor(() => asides.Any(a => a.LineId == expected), 30, $"Nadia did not say {expected} after {group.Id}"))
+                {
+                    return false;
+                }
+
+                await Seconds(0.8);
+                await Shot($"03_nadia_{group.Id}");
+                await WaitFor(() => !scene.Evening.Asides.IsSpeaking, 15, "Nadia did not finish");
+            }
         }
 
         GetTree().ProcessFrame -= CheckMouths;
@@ -358,6 +414,13 @@ public partial class PrologueTestDriver : Node
         if (actorLines == 0 || mouthsMissed > 0)
         {
             GD.PushError("[test-drive] the party's lines did not move their mouths.");
+            return false;
+        }
+
+        if (talkedOver > 0 || scene.Earring is not null || asides.All(a => a.LineId != NadiaEvening.StartLine)
+            || asides.Any(a => a.LineId == NadiaEvening.EarringLine) == leaves)
+        {
+            GD.PushError($"[test-drive] FAIL: Nadia's evening went wrong: talked over {talkedOver}, earring on the floor {scene.Earring is not null}, said {string.Join(", ", asides.Select(a => a.LineId))}");
             return false;
         }
 
@@ -379,6 +442,111 @@ public partial class PrologueTestDriver : Node
 
         await WalkPath(map, Marker(scene, "Entry_hall_stair_head_west"));
         return true;
+    }
+
+    /// <summary>The last line of her thought after a table, or null where she says nothing.</summary>
+    private static string? AfterTable(string group) => group switch
+    {
+        NadiaEvening.LadysTable => NadiaEvening.LadyLine,
+        NadiaEvening.SamirsTable => NadiaEvening.SamirLine,
+        NadiaEvening.NawalsTable => NadiaEvening.KeepLine,
+        _ => null,
+    };
+
+    /// <summary>
+    /// Walks to the foot of the stair and looks at the earring: the prompt must offer it, Yassin must have a clear view
+    /// of it from his chair, and the interact key must pick it up, unless she <paramref name="leaves"/> it.
+    /// </summary>
+    private async Task<bool> GoToEarring(PrologueScene scene, Rid map, bool leaves)
+    {
+        var spot = HallEarring.Spot;
+        await WalkPath(map, NavigationServer3D.MapGetClosestPoint(map, spot + new Vector3(0.55f, 0, 2.2f)));
+        await LookAt(scene, spot);
+        await Seconds(0.4);
+        await Shot("01_earring_far");
+        await WalkPath(map, NavigationServer3D.MapGetClosestPoint(map, spot + new Vector3(0.3f, 0, 0.95f)));
+        await LookAt(scene, spot);
+        if (!await WaitFor(() => scene.Prompt == "ui.interact.pick_up", 5, $"no prompt at the earring, from {scene.Player.GlobalPosition}"))
+        {
+            return false;
+        }
+
+        await Seconds(0.4);
+        await Shot("01_earring_prompt");
+
+        if (scene.Acting.Actor("static:S2") is not { } yassin)
+        {
+            GD.PushError("[test-drive] FAIL: Yassin is not in the hall.");
+            return false;
+        }
+
+        foreach (var (what, at) in new[] { ("the earring", spot + new Vector3(0, 0.12f, 0)), ("Nadia", scene.Player.Camera.GlobalPosition) })
+        {
+            var sight = PhysicsRayQueryParameters3D.Create(yassin.EyePoint, at, Interactable.WorldLayer, [scene.Player.GetRid()]);
+            await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+            var hit = scene.GetWorld3D().DirectSpaceState.IntersectRay(sight);
+            var aside = Mathf.RadToDeg((-yassin.GlobalBasis.Z).AngleTo((at - yassin.EyePoint) with { Y = 0 }));
+            GD.Print($"[test-drive] Yassin sees {what} {yassin.EyePoint.DistanceTo(at):0.0} m away, {aside:0} degrees off straight ahead: {(hit.Count == 0 ? "clear" : $"blocked by {(hit["collider"].AsGodotObject() as Node)?.GetPath()}")}");
+            if (hit.Count > 0)
+            {
+                GD.PushError($"[test-drive] FAIL: Yassin cannot see {what}.");
+                return false;
+            }
+        }
+
+        // What he has before his eyes.
+        var eye = new Camera3D { Name = "YassinView", Fov = 40 };
+        scene.AddChild(eye);
+        eye.GlobalPosition = yassin.EyePoint + ((spot - yassin.EyePoint).Normalized() * 0.25f);
+        eye.LookAt(spot + new Vector3(0, 0.7f, 0));
+        eye.MakeCurrent();
+        await Frame();
+        await Shot("01_yassin_view");
+        scene.Player.Camera.MakeCurrent();
+        eye.QueueFree();
+        await Frame();
+
+        if (leaves)
+        {
+            GD.Print("[test-drive] she leaves the earring where it is.");
+            return true;
+        }
+
+        scene._UnhandledInput(new InputEventAction { Action = "interact", Pressed = true });
+        await Seconds(0.22);
+        await Shot("01_earring_taken");
+        if (scene.Earring is not null || scene.Prompt is not null)
+        {
+            GD.PushError("[test-drive] FAIL: the interact key did not pick the earring up.");
+            return false;
+        }
+
+        await Seconds(1.6);
+        await Shot("01_earring_line");
+        return await WaitFor(() => !scene.Evening.Asides.IsSpeaking, 15, "Nadia did not finish");
+    }
+
+    /// <summary>Turns her to a point, then tips the view down or up to it, by the look actions.</summary>
+    private async Task LookAt(PrologueScene scene, Vector3 at)
+    {
+        await TurnTo(PlanOf(at));
+        var started = _now();
+        while (_now() - started < 5)
+        {
+            var to = at - scene.Player.Camera.GlobalPosition;
+            var off = Mathf.Atan2(to.Y, new Vector2(to.X, to.Z).Length()) - scene.Player.Camera.GlobalRotation.X;
+            Input.ActionRelease("look_up");
+            Input.ActionRelease("look_down");
+            if (Mathf.Abs(off) < 0.02f)
+            {
+                break;
+            }
+
+            Input.ActionPress(off > 0 ? "look_up" : "look_down", Mathf.Clamp(Mathf.Abs(off) * 2.5f, 0.15f, 1f));
+            await Frame();
+        }
+
+        ReleaseAll();
     }
 
     /// <summary>

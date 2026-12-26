@@ -29,6 +29,9 @@ public partial class InteractPrompt : Control
     private bool _gamepad;
     private string? _shownVerb;
 
+    /// <summary>Whether the aim dot is drawn. The prologue leaves it out: its hall has no other use for one.</summary>
+    public bool HasAimDot { get; init; } = true;
+
     /// <summary>The verb key on show, or null when hidden.</summary>
     public string? Verb => _shownVerb;
 
@@ -44,6 +47,7 @@ public partial class InteractPrompt : Control
             Color = UiTheme.Palette("text") with { A = 0.55f },
             Size = new Vector2(4, 4),
             MouseFilter = MouseFilterEnum.Ignore,
+            Visible = HasAimDot,
         };
         dot.AnchorLeft = dot.AnchorRight = dot.AnchorTop = dot.AnchorBottom = 0.5f;
         dot.OffsetLeft = dot.OffsetTop = -2f;
