@@ -108,13 +108,28 @@ public sealed class PrologueAgentHardeningTests : IDisposable
         Assert.Equal(["b3@en_GB", "c2@en_GB", "b4@en_GB"], said);
     }
 
-    [Fact]
-    public void AnAgentWithoutAProfileIsLoggedAsAPlaceholder()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AnAgentWithoutAProfileIsNeverPutOnTheModelAndHisTableStillPlays(bool hasSetting)
     {
-        _session = new PrologueSession(TwoGroups(), _clock, new Text(), new Gate(), new ScriptedChatModel(), log: _log.Add);
+        var model = new FakeChatModel();
+        var agents = hasSetting ? new PrologueAgents(Fixtures.Setting, new Dictionary<string, AgentProfile>()) : null;
+        _session = new PrologueSession(AgentWithTwoBeats(), _clock, new Text(), new Gate(), model, agents, log: _log.Add, tickSeconds: 5);
 
-        Assert.Contains(_log, l => l.Contains("agent:A", StringComparison.Ordinal) && l.Contains("placeholder", StringComparison.Ordinal));
-        Assert.Contains("[PLACEHOLDER", _session.Agents["agent:A"].Profile.Persona, StringComparison.Ordinal);
+        _session.PlayerEnteredZone("Z1");
+        Run(12);
+        _session.PlayerExitedZone("Z1");
+        _session.PlayerEnteredZone("Z2");
+        Run(30);
+
+        Assert.Empty(_session.Agents);
+        Assert.Empty(model.Requests);
+        Assert.True(_session.Director.IsAllComplete);
+        Assert.Empty(_log);
+        var said = _session.Director.Conversation("g2").Ledger.Select(m => ((MessagePayload.Say)m.Command.Payload).Text).ToHashSet();
+        Assert.Subset(new HashSet<string> { "a1@en_GB", "a2@en_GB", "b3@en_GB", "b4@en_GB", "c2@en_GB" }, said);
+        Assert.Superset(new HashSet<string> { "b3@en_GB", "b4@en_GB", "c2@en_GB" }, said);
     }
 
     [Fact]
@@ -143,7 +158,8 @@ public sealed class PrologueAgentHardeningTests : IDisposable
     private void Start(PrologueContent? content = null, IChatModel? model = null)
     {
         var profiles = new Dictionary<string, AgentProfile> { ["agent:A"] = Fixtures.Profile("agent:A") };
-        _session = new PrologueSession(content ?? TwoGroups(), _clock, new Text(), new Gate(), model ?? new ScriptedChatModel(), log: _log.Add, profiles: profiles)
+        var agents = new PrologueAgents(Fixtures.Setting, profiles);
+        _session = new PrologueSession(content ?? TwoGroups(), _clock, new Text(), new Gate(), model ?? new ScriptedChatModel(), agents, log: _log.Add)
         {
             PlayerEars = new Ears(),
         };

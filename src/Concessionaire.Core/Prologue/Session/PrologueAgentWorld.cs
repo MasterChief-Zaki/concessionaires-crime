@@ -24,22 +24,25 @@ public sealed class PrologueAgentWorld : IAgentWorldView
     private readonly PrologueSession _session;
     private readonly ILineText _text;
     private readonly IReadOnlyDictionary<ActorId, StaticNpcDef> _dialogue;
+    private readonly AgentSetting? _setting;
 
-    internal PrologueAgentWorld(PrologueSession session, ILineText text, IReadOnlyDictionary<ActorId, StaticNpcDef> dialogue)
+    internal PrologueAgentWorld(
+        PrologueSession session, ILineText text, IReadOnlyDictionary<ActorId, StaticNpcDef> dialogue, AgentSetting? setting)
     {
         _session = session;
         _text = text;
         _dialogue = dialogue;
+        _setting = setting;
     }
 
     public AgentScene GetScene(string agentId)
     {
+        var setting = _setting ?? throw new InvalidOperationException("This session has no agents, so it was given no setting to show one.");
         var director = _session.Director;
         var group = _session.GroupOf(agentId);
         var world = _session.World;
         var self = new ActorId(agentId);
         var location = world.LocationOf(self);
-        var here = location is { } at ? new SceneLocation(at.Value, at.Value) : new SceneLocation(string.Empty, string.Empty);
         var present = new List<SceneActor>();
         if (group is not null)
         {
@@ -68,8 +71,8 @@ public sealed class PrologueAgentWorld : IAgentWorldView
             : [];
 
         return new AgentScene(
-            here,
-            location is { } l ? $"[PLACEHOLDER location {l.Value}]" : string.Empty,
+            new SceneLocation(location?.Value ?? string.Empty, setting.LocationName),
+            setting.LocationDescription,
             present,
             group is null ? null : director.Conversation(group.Id).ConversationId,
             director.Locale,

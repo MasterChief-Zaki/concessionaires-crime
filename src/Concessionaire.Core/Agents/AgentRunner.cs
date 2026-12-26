@@ -108,6 +108,9 @@ public sealed class AgentRunner : IDisposable
         return state.Npc;
     }
 
+    /// <summary>Whether the agent is registered here.</summary>
+    public bool Has(string agentId) => _agents.ContainsKey(agentId);
+
     public bool IsBusy(string agentId) => Get(agentId).Busy;
 
     public bool HasPending(string agentId) => Get(agentId).Pending.Count > 0;

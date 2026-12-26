@@ -48,6 +48,7 @@ public sealed class AgentSettingTests
 
     [Theory]
     [InlineData("investigation")]
+    [InlineData("prologue")]
     public void The_shipped_settings_give_nothing_away(string chapter)
     {
         var setting = AgentSetting.FromJson(Shipped(chapter, "setting.json"));

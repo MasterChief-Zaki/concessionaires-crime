@@ -8,7 +8,9 @@ using Concessionaire.Core.Case;
 using Concessionaire.Core.Dialogue;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Prologue;
+using Concessionaire.Core.Prologue.Session;
 using Concessionaire.Core.Save;
+using Concessionaire.Core.Tests.Prologue;
 using Concessionaire.Core.Tests.Save;
 using Concessionaire.Core.Tests.Story;
 using Concessionaire.Core.World;
@@ -88,6 +90,27 @@ public sealed class ShippedPromptTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData("agent:A", "g1")]
+    [InlineData("agent:B", "g2")]
+    public void A_suspect_at_his_table_is_told_of_the_reception(string agent, string group)
+    {
+        using var session = Prologue();
+
+        session.PlayerEnteredZone(session.Director.Content.Groups.Single(g => g.Id == group).ZoneId);
+        for (var i = 0; i < 160; i++)
+        {
+            session.Update(0.25);
+            _context.RunPending();
+        }
+
+        AssertWritten();
+        var prompt = LastPrompt(agent);
+        Assert.Contains("# Setting\nNew Year's Eve, in Metwally's mansion in Zamalek, Cairo. It is raining.", prompt, StringComparison.Ordinal);
+        Assert.Contains("Location: Your table in the grand hall", prompt, StringComparison.Ordinal);
+        Assert.Contains("\nThe party goes on around you.\n", prompt, StringComparison.Ordinal);
+    }
+
     /// <summary>
     /// A save made before the suspects had a setting: it never held one, so it opens as it is, and what they are told
     /// next is the shipped setting.
@@ -158,6 +181,18 @@ public sealed class ShippedPromptTests : IDisposable
     {
         var c = Case(killer);
         return InvestigationSession.Resume(c, SaveSamples.Template, Compile(c), _model, Setting(), new ManualClock(), null, progress);
+    }
+
+    private PrologueSession Prologue()
+    {
+        var content = PrologueContentParser.Parse(Read("prologue", "prologue.json"));
+        var agents = PrologueAgents.Load(
+            content.Groups.SelectMany(g => g.AgentSpeakers),
+            "setting.json",
+            ["agents/gamal.json", "agents/samir.json"],
+            path => Read("prologue", path),
+            problem => Assert.Fail(problem));
+        return new PrologueSession(content, new ManualClock(), new ShippedStrings(), new PrologueFixtures.Gate(), _model, agents);
     }
 
     private static AgentSetting Setting() => AgentSetting.FromJson(Read("investigation", "setting.json"));
