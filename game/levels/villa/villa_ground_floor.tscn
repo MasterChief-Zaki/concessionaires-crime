@@ -1,11 +1,14 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="PackedScene" path="res://levels/villa/rooms/grand_hall.tscn" id="1_hall"]
 [ext_resource type="PackedScene" path="res://levels/villa/rooms/library.tscn" id="2_library"]
+[ext_resource type="PackedScene" path="res://levels/villa/rooms/salon.tscn" id="3_salon"]
 
 [node name="GroundFloor" type="Node3D"]
 
 [node name="GrandHall" parent="." instance=ExtResource("1_hall")]
-OpenDoors = PackedStringArray("lobby_servery", "gallery_east_corridor")
+OpenDoors = PackedStringArray("lobby_servery", "gallery_east_corridor", "hall_salon", "gallery_south_landing")
 
 [node name="Library" parent="." instance=ExtResource("2_library")]
+
+[node name="Salon" parent="." instance=ExtResource("3_salon")]

@@ -205,11 +205,19 @@ size = Vector3(0.35, 0.5, 2.3)
 
 [sub_resource type="BoxMesh" id="box_27"]
 material = SubResource("mat_stucco")
-size = Vector3(13.9, 10.5, 5.8)
+size = Vector3(13.9, 5.45, 5.45)
+
+[sub_resource type="QuadMesh" id="quad_upper_side"]
+material = SubResource("mat_stucco")
+size = Vector2(5.3, 5.05)
+
+[sub_resource type="QuadMesh" id="quad_upper_front"]
+material = SubResource("mat_stucco")
+size = Vector2(6.8, 5.05)
 
 [sub_resource type="BoxMesh" id="box_28"]
 material = SubResource("mat_stone")
-size = Vector3(14.5, 0.5, 6.1)
+size = Vector3(7.4, 0.5, 6.1)
 
 [sub_resource type="BoxMesh" id="box_29"]
 material = SubResource("mat_stone")
@@ -403,10 +411,28 @@ gi_mode = 0
 mesh = SubResource("box_26")
 
 [node name="EntranceBlock" type="MeshInstance3D" parent="HouseShell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.15, 2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.625, 3.025)
 layers = 131072
 gi_mode = 0
 mesh = SubResource("box_27")
+
+[node name="EntranceUpperWest" type="MeshInstance3D" parent="HouseShell"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3.4, 7.875, 2.95)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("quad_upper_side")
+
+[node name="EntranceUpperEast" type="MeshInstance3D" parent="HouseShell"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.4, 7.875, 2.95)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("quad_upper_side")
+
+[node name="EntranceUpperFront" type="MeshInstance3D" parent="HouseShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.875, 5.6)
+layers = 131072
+gi_mode = 0
+mesh = SubResource("quad_upper_front")
 
 [node name="EntranceCornice" type="MeshInstance3D" parent="HouseShell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.25, 3)

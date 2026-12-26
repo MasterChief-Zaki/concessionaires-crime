@@ -1,0 +1,20 @@
+[
+  {
+    "kind": "lever",
+    "slotId": "slot1",
+    "version": "Original",
+    "lengthCm": 220,
+    "loadKg": 180,
+    "effortKg": 40,
+    "grounded": true
+  },
+  {
+    "kind": "lever",
+    "slotId": "slot1",
+    "version": "Remedial",
+    "lengthCm": 300,
+    "loadKg": 40,
+    "effortKg": 20,
+    "grounded": false
+  }
+]
