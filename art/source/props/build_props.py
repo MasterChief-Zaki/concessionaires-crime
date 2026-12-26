@@ -178,6 +178,117 @@ def cairene_lantern():
     return [p.finish(), glow.finish()]
 
 
+@prop("stair_lantern", lights=(Light((0, 0, -0.85), 3.4, 7.0, amount=0.08, speed=2.4, color=(1.0, 0.72, 0.42)),))
+def stair_lantern():
+    """The tall lantern in the library stair's open eye: eight pierced brass panes under a ribbed dome,
+    a tapering skirt and a drop below. Hangs from its ring (origin); 1.45 m tall."""
+    p = K.Part("stair_lantern")
+    glow = K.Part(GLOW)
+    ring = [(math.cos(t) * 0.040, 0, -0.040 + math.sin(t) * 0.040) for t in [i * math.tau / 16 for i in range(16)]]
+    p.add(K.tube(ring, 0.007, 6, closed=True), "M_Brass")
+    p.add(K.lathe([(0, -0.075), (0.018, -0.078), (0.030, -0.10), (0.014, -0.125), (0.040, -0.145), (0.022, -0.17), (0.030, -0.19),
+                   (0.0, -0.19)], 16), "M_Brass")
+    n = 8
+    phase = math.pi / n
+    dome = [(0.030, -0.185), (0.075, -0.205), (0.130, -0.245), (0.175, -0.300), (0.205, -0.365), (0.215, -0.430), (0.262, -0.445),
+            (0.262, -0.465), (0.0, -0.465)]
+    p.add(K.lathe(dome, n, phase=phase), "M_Brass")
+    for i in range(n):  # ribs over the dome
+        a = phase + math.tau * i / n
+        p.add(K.tube([(r * 1.01 * math.cos(a), r * 1.01 * math.sin(a), z + 0.003) for r, z in dome[:6]], 0.0055, square=True), "M_Brass")
+    zt, zb, r = -0.465, -1.02, 0.235
+    vert = [(math.cos(phase + math.tau * i / n), math.sin(phase + math.tau * i / n)) for i in range(n)]
+    low = 0.13
+    for i in range(n):
+        (x0, y0), (x1, y1) = vert[i], vert[(i + 1) % n]
+
+        def pane(ra: float, rb: float, za: float, zb: float):
+            return [(x0 * ra, y0 * ra, za), (x1 * ra, y1 * ra, za), (x1 * rb, y1 * rb, zb), (x0 * rb, y0 * rb, zb)]
+
+        p.add(K.quad(pane(r, r, zb, zt), uvs=((0, 0), (1, 0), (1, 1.45), (0, 1.45))), "M_PiercedBrass")
+        glow.add(K.quad(pane(r - 0.014, r - 0.014, zb, zt), uvs=((0, 0), (1, 0), (1, 1.45), (0, 1.45))), "M_LanternGlassLow")
+        p.add(K.quad(pane(low, r, zb - 0.17, zb), uvs=((0, 0), (1, 0), (1, 0.5), (0, 0.5))), "M_PiercedBrass")
+        glow.add(K.quad(pane(low - 0.012, r - 0.014, zb - 0.165, zb), uvs=((0, 0), (1, 0), (1, 0.5), (0, 0.5))), "M_LanternGlassLow")
+        p.add(K.tube([(x0 * (r + 0.004), y0 * (r + 0.004), zt), (x0 * (r + 0.004), y0 * (r + 0.004), zb),
+                      (x0 * low, y0 * low, zb - 0.17)], 0.0075, square=True), "M_Brass")
+        zm = (zt + zb) / 2 + 0.08
+        p.add(K.tube([(x0 * (r + 0.003), y0 * (r + 0.003), zm), (x1 * (r + 0.003), y1 * (r + 0.003), zm)], 0.005, square=True), "M_Brass")
+        # Cut leaves standing on the shoulder, and a bead under each corner.
+        mx, my = (x0 + x1) / 2 * 0.262, (y0 + y1) / 2 * 0.262
+        d = Vector((x1 - x0, y1 - y0, 0)).normalized()
+        for k in (-0.5, 0.5):
+            c = Vector((mx, my, -0.447)) + d * (0.095 * k)
+            leaf = [c - d * 0.036, c + d * 0.036, c + d * 0.024 + Vector((0, 0, 0.045)), c - d * 0.024 + Vector((0, 0, 0.045))]
+            p.add(K.quad(leaf), "M_BrassSheet")
+            tip = c + Vector((0, 0, 0.082))
+            p.add(K.quad([leaf[3], leaf[2], tip + d * 0.001, tip - d * 0.001]), "M_BrassSheet")
+        p.add(K.lathe([(0, 0), (0.007, -0.004), (0.010, -0.020), (0.004, -0.034), (0, -0.040)], 8), "M_Brass", T(x0 * r, y0 * r, zb - 0.012))
+    for z, ra in ((zb, r + 0.012), (zb - 0.17, low + 0.010)):
+        p.add(K.lathe([(0.0, z - 0.010), (ra, z - 0.010), (ra, z + 0.010), (ra - 0.03, z + 0.010)], n, phase=phase), "M_Brass")
+    z = zb - 0.18
+    p.add(K.lathe([(low, z), (0.095, z - 0.028), (0.040, z - 0.050), (0.026, z - 0.062), (0.044, z - 0.085), (0.030, z - 0.112), (0.012, z - 0.128),
+                   (0.020, z - 0.150), (0.010, z - 0.185), (0.0, z - 0.215)], 16), "M_Brass")
+    return [p.finish(), glow.finish()]
+
+
+@prop("great_lamp", lights=(Light((0, 0, -1.57), 9.0, 13.0, color=(1.0, 0.86, 0.68)),))
+def great_lamp():
+    """The library's ring lamp, hung from a cord (origin): a pierced brass hoop 1.44 m across, an
+    eight-pointed star of brass bars inside it and a glass cup at each point. Made for oil, wired later."""
+    p = K.Part("great_lamp")
+    glow = K.Part(GLOW)
+    ring = [(math.cos(t) * 0.034, 0, -0.034 + math.sin(t) * 0.034) for t in [i * math.tau / 16 for i in range(16)]]
+    p.add(K.tube(ring, 0.006, 6, closed=True), "M_Brass")
+    p.add(K.lathe([(0, -0.062), (0.016, -0.064), (0.024, -0.085), (0.012, -0.10), (0.05, -0.115), (0.066, -0.15), (0.05, -0.185),
+                   (0.018, -0.20), (0.028, -0.22), (0.0, -0.245)], 16), "M_Brass")
+    zr, rr = -1.10, 0.72
+
+    def hoop(r: float, z: float, h: float, n: int, repeat: float) -> None:
+        for i in range(n):
+            a, b = math.tau * i / n, math.tau * (i + 1) / n
+            pts = [(r * math.cos(a), r * math.sin(a), z - h / 2), (r * math.cos(b), r * math.sin(b), z - h / 2),
+                   (r * math.cos(b), r * math.sin(b), z + h / 2), (r * math.cos(a), r * math.sin(a), z + h / 2)]
+            p.add(K.quad(pts, uvs=((0, 0), (1, 0), (1, repeat), (0, repeat))), "M_PiercedBrass")
+        for e in (-1, 1):
+            edge = [(r * math.cos(math.tau * i / n), r * math.sin(math.tau * i / n), z + e * h / 2) for i in range(n)]
+            p.add(K.tube(edge, 0.007, 6, closed=True), "M_Brass")
+
+    hoop(rr, zr, 0.11, 32, 0.4)
+    hoop(0.27, -0.60, 0.07, 16, 0.4)
+    for i in range(32):  # cut leaves standing on the hoop
+        a = math.tau * i / 32
+        leaf = [(-0.030, 0.0), (0.030, 0.0), (0.020, 0.022), (0.030, 0.040), (0.0, 0.080), (-0.030, 0.040), (-0.020, 0.022)]
+        pts = [(rr * math.cos(a) - u * math.sin(a), rr * math.sin(a) + u * math.cos(a), zr + 0.058 + v) for u, v in leaf]
+        p.add(K.quad(pts[:2] + [pts[2], pts[6]]), "M_BrassSheet")
+        p.add(K.quad([pts[6], pts[2], pts[3], pts[5]]), "M_BrassSheet")
+        p.add(K.quad([pts[5], pts[3], Vector(pts[4]) + Vector((0, 0, -0.001)), pts[4]]), "M_BrassSheet")
+    for i in range(4):  # hangers, from the boss over the small hoop to the great one
+        a = math.tau * (i + 0.5) / 4
+        ca, sa = math.cos(a), math.sin(a)
+        p.add(K.tube([(0.045 * ca, 0.045 * sa, -0.15), (0.27 * ca, 0.27 * sa, -0.60), (rr * ca, rr * sa, zr + 0.055)], 0.006, 6), "M_Brass")
+        for r, z in ((0.155, -0.375), (0.495, -0.822)):
+            p.add(K.lathe([(0, -0.022), (0.014, -0.014), (0.018, 0.0), (0.014, 0.014), (0, 0.022)], 8), "M_Brass", T(r * ca, r * sa, z))
+    corner = [Vector((rr * 0.985 * math.cos(math.tau * i / 8), rr * 0.985 * math.sin(math.tau * i / 8), zr - 0.045)) for i in range(8)]
+    for i in range(8):  # the star: two squares, one over the other
+        p.add(K.tube([corner[i], corner[(i + 2) % 8]], 0.007, square=True), "M_Brass")
+    p.add(K.lathe([(0.0, 0.03), (0.02, 0.025), (0.034, 0.0), (0.05, -0.02), (0.035, -0.05), (0.014, -0.075), (0.026, -0.10), (0.010, -0.135),
+                   (0.0, -0.15)], 14), "M_Brass", T(0, 0, zr - 0.045))
+    for i in range(4):
+        a, b = corner[i] * 1.0, corner[i + 4] * 1.0
+        p.add(K.tube([a, b], 0.0045, square=True), "M_Brass")
+    for c in corner:
+        x, y = c.x * 0.93, c.y * 0.93
+        z = zr - 0.06
+        p.add(K.lathe([(0.046, 0.010), (0.053, 0.006), (0.053, -0.006), (0.046, -0.010), (0.046, 0.010)], 16), "M_Brass", T(x, y, z))
+        p.add(K.lathe([(0.0, -0.098), (0.012, -0.100), (0.016, -0.108), (0.006, -0.120), (0.0, -0.124)], 10), "M_Brass", T(x, y, z))
+        cup = [(0.0, -0.100), (0.020, -0.098), (0.028, -0.080), (0.042, -0.045), (0.046, -0.010), (0.040, 0.020), (0.052, 0.060),
+               (0.049, 0.060), (0.036, 0.022), (0.0, 0.010)]
+        glow.add(K.lathe(cup, 16), "M_AmberGlass", T(x, y, z))
+        flame = [(0.0, 0.012), (0.012, 0.018), (0.017, 0.036), (0.012, 0.060), (0.004, 0.082), (0.0, 0.088)]
+        glow.add(K.lathe(flame, 10), "M_LampFlame", T(x, y, z))
+    return [p.finish(), glow.finish()]
+
+
 # ================================================================== helpers
 def disc(r: float, segs: int = 32, uv_rect=(0.0, 0.0, 1.0, 1.0)) -> bmesh.types.BMesh:
     """A flat disc in the XY plane facing +Z with planar UVs over uv_rect."""
@@ -903,6 +1014,10 @@ def kit_materials() -> None:
                double=True)
     K.material("M_LanternGlass", base="lantern_glass_diff.png", rough=0.3, emission_map="lantern_glass_diff.png",
                estrength=2.5, double=True)
+    K.material("M_LanternGlassLow", base="lantern_glass_diff.png", rough=0.3, emission_map="lantern_glass_diff.png",
+               estrength=0.85, double=True)
+    K.material("M_AmberGlass", color=(0.78, 0.42, 0.15), rough=0.2, emission=(1.0, 0.50, 0.17), estrength=1.1)
+    K.material("M_LampFlame", color=(1.0, 0.85, 0.6), rough=0.5, emission=(1.0, 0.76, 0.44), estrength=3.0)
     K.material("M_Damask", base="damask_diff.png", normal="damask_nor.png", rough=0.95)
     K.material("M_PhoneDial", base="phone_dial_diff.png", rough=0.5)
     K.material("M_PhoneWheel", base="phone_wheel_diff.png", rough=0.35, metal=0.3, clip=True)
