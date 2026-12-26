@@ -2,24 +2,25 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0sd1mhql40ty"
-path="res://.godot/imported/gamal_gamal_hair_nor.jpg-4c1eb5b50889a12ab5a539e0fd5b004d.ctex"
+uid="uid://bklrj5ivtu4l4"
+path.bptc="res://.godot/imported/gamal_gamal_hair_nor.jpg-4c1eb5b50889a12ab5a539e0fd5b004d.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "9b2d799096310f6c69a39c420e4ff68a"
+"md5": "430cc192e9c82dad0ba3a0516ad39b5d"
 }
 
 [deps]
 
 source_file="res://art/characters/gamal/gamal_gamal_hair_nor.jpg"
-dest_files=["res://.godot/imported/gamal_gamal_hair_nor.jpg-4c1eb5b50889a12ab5a539e0fd5b004d.ctex"]
+dest_files=["res://.godot/imported/gamal_gamal_hair_nor.jpg-4c1eb5b50889a12ab5a539e0fd5b004d.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

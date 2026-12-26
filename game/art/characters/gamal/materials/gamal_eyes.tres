@@ -5,7 +5,7 @@
 [resource]
 resource_name = "Gamal_Eyes"
 albedo_texture = ExtResource("1_albedo")
-albedo_color = Color(0.93, 0.87, 0.81, 1)
-roughness = 0.39
-metallic_specular = 0.32
+albedo_color = Color(0.93, 0.88, 0.83, 1)
+roughness = 0.42
+metallic_specular = 0.30
 texture_filter = 5

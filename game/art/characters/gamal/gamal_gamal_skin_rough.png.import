@@ -2,24 +2,25 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://7i5k0bvgct1g"
-path="res://.godot/imported/gamal_gamal_skin_rough.png-c0e0f4acd02839e6316b53032b2763ff.ctex"
+uid="uid://cs1a3llr6m7ht"
+path.bptc="res://.godot/imported/gamal_gamal_skin_rough.png-c0e0f4acd02839e6316b53032b2763ff.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "f604dc8665d82fc9dc698de59afcdbcb"
+"md5": "b01008da645072824c147f2f49a9b6f2"
 }
 
 [deps]
 
 source_file="res://art/characters/gamal/gamal_gamal_skin_rough.png"
-dest_files=["res://.godot/imported/gamal_gamal_skin_rough.png-c0e0f4acd02839e6316b53032b2763ff.ctex"]
+dest_files=["res://.godot/imported/gamal_gamal_skin_rough.png-c0e0f4acd02839e6316b53032b2763ff.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
