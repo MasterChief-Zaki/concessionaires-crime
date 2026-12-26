@@ -16,7 +16,7 @@ public static class SaveMigrations
     internal const string Version1Killer = "samir";
 
     /// <summary>Exactly <see cref="SaveJson.CurrentVersion"/> - 1 steps.</summary>
-    private static readonly IReadOnlyList<Func<JsonObject, JsonObject>> Steps = [NameTheOfflineCase, NoDetailsFound, NoStrings, NoSentences];
+    private static readonly IReadOnlyList<Func<JsonObject, JsonObject>> Steps = [NameTheOfflineCase, NoDetailsFound, NoStrings, UsualPlaces, NoSentences];
 
     private static JsonObject NoStrings(JsonObject payload)
     {
@@ -25,7 +25,7 @@ public static class SaveMigrations
         return payload;
     }
 
-    /// <summary>4 to 5: a solved slot keeps the sentence that solved it. Older saves never kept one.</summary>
+    /// <summary>5 to 6: a solved slot keeps the sentence that solved it. Older saves never kept one.</summary>
     private static JsonObject NoSentences(JsonObject payload)
     {
         if (payload["progress"]?["slots"] is JsonArray slots)
@@ -83,6 +83,13 @@ public static class SaveMigrations
             progress["detailsFound"] = new JsonArray();
         }
 
+        return payload;
+    }
+
+    /// <summary>4 to 5: a save keeps where its puzzles lie. Before version 5 they always lay in the template's places.</summary>
+    private static JsonObject UsualPlaces(JsonObject payload)
+    {
+        payload["places"] = null;
         return payload;
     }
 }

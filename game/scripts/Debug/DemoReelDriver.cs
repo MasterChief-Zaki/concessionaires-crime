@@ -364,7 +364,7 @@ public partial class DemoReelDriver : Node
         // Upstairs: the paper that explains the false lead away, then the killer's physical evidence in the office.
         const string clears = "slot4";
         GD.Print($"[demo] MARK walk_to_{clears}");
-        await Approach(map, scene.Props[clears], $"the prop of {clears}", "DebugView_slot4");
+        await Approach(map, scene.Props[clears], $"the prop of {clears}");
         await Seconds(0.7);
         await Press(Godot.Key.E);
         await WaitFor(() => scene.PuzzlePanel.OpenSlot == clears, 8, $"E did not bring up the puzzle of {clears}");
