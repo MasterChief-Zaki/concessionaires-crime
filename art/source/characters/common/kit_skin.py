@@ -741,7 +741,7 @@ def paint_brows(info, spec, S, F, lay, rng, mid):
         for i in range(cnt):
             hit = S.tree.ray_cast(Vector((px[i], ey - 0.12, zc[i] + across[i] * half[i])), Vector((0, 1, 0)), 0.25)
             pts.append(tuple(hit[0]) if hit[0] is not None else (px[i], ey, zc[i]))
-        rise = 1.20 * (1 - np.minimum(1, u / 0.20)) + 0.24 - 0.40 * across - 0.60 * np.maximum(0, u - 0.55) + rng.normal(0, 0.13 + 0.25 * B.get("wild", 0.0),
+        rise = B.get("upright", 1.20) * (1 - np.minimum(1, u / 0.20)) + 0.24 - 0.40 * across - 0.60 * np.maximum(0, u - 0.55) + rng.normal(0, 0.13 + 0.25 * B.get("wild", 0.0),
             cnt)
         dirs = np.stack([s * np.cos(rise), 0.30 * u, np.sin(rise)], 1)
         ln = rng.uniform(5.0, 8.5, cnt) * (1 - 0.35 * u) * min(1.0, 0.55 + B["thick"] / 0.012)
