@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Investigator_Sole"
+albedo_color = Color(0.420, 0.353, 0.271, 1)
+vertex_color_use_as_albedo = true
+roughness = 0.6
+metallic_specular = 0.35
+texture_filter = 5
