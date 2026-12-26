@@ -1,0 +1,35 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://art/rooms/dressing_office.glb" id="model"]
+
+[ext_resource type="Script" path="res://scripts/World/RoomDressing.cs" id="dressing"]
+
+[ext_resource type="PackedScene" path="res://art/props/banker_lamp/banker_lamp.glb" id="prop_banker_lamp"]
+
+[ext_resource type="PackedScene" path="res://art/props/kitchen_stool/kitchen_stool.glb" id="prop_kitchen_stool"]
+
+[node name="Office" type="Node3D"]
+script = ExtResource("dressing")
+Room = "Office"
+Replaces = PackedStringArray()
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Detail_banker_lamp_01" parent="." instance=ExtResource("prop_banker_lamp")]
+transform = Transform3D(-0.3304, 0.0000, 0.9439, 0.0000, 1.0000, -0.0000, -0.9439, 0.0000, -0.3304, -13.3000, 6.2000, -12.4000)
+
+[node name="Detail_kitchen_stool_01" parent="." instance=ExtResource("prop_kitchen_stool")]
+transform = Transform3D(0.6000, 0.0000, 0.8000, -0.0000, 1.0000, 0.0000, -0.8000, -0.0000, 0.6000, -8.4390, 5.4000, -14.8837)
+
+[node name="BoardLamp" type="SpotLight3D" parent="."]
+transform = Transform3D(0.9942, -0.0849, 0.0665, -0.0000, 0.6164, 0.7875, -0.1079, -0.7829, 0.6128, -8.1046, 7.9000, -14.6045)
+light_color = Color(1.000, 0.860, 0.660, 1)
+light_energy = 1.100
+light_specular = 0.00
+light_volumetric_fog_energy = 0.00
+spot_range = 3.200
+spot_angle = 30.00
+spot_attenuation = 0.80
+distance_fade_enabled = true
+distance_fade_begin = 12.0
+distance_fade_length = 4.0

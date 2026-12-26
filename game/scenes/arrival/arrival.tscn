@@ -1,0 +1,46 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/Arrival/ArrivalScene.cs" id="1_scene"]
+[ext_resource type="PackedScene" path="res://levels/villa/exterior/villa_outside.tscn" id="2_outside"]
+[ext_resource type="PackedScene" path="res://levels/villa/villa_ground_floor.tscn" id="3_ground"]
+[ext_resource type="PackedScene" path="res://levels/villa/villa_upper_floor.tscn" id="4_upper"]
+[ext_resource type="PackedScene" path="res://levels/villa/villa_service_wing.tscn" id="5_service"]
+[ext_resource type="PackedScene" path="res://levels/villa/villa_upper_rooms.tscn" id="6_rooms"]
+[ext_resource type="Environment" path="res://levels/villa/exterior/villa_outside_environment.tres" id="7_env"]
+[ext_resource type="Shader" path="res://levels/villa/shaders/film_finish.gdshader" id="8_finish"]
+
+[sub_resource type="ShaderMaterial" id="finish"]
+shader = ExtResource("8_finish")
+
+[node name="Arrival" type="Node3D"]
+script = ExtResource("1_scene")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("7_env")
+
+[node name="FilmFinish" type="CanvasLayer" parent="."]
+layer = 1
+
+[node name="Frame" type="ColorRect" parent="FilmFinish"]
+material = SubResource("finish")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Outside" parent="World" instance=ExtResource("2_outside")]
+
+[node name="GroundFloor" parent="World" instance=ExtResource("3_ground")]
+
+[node name="UpperFloor" parent="World" instance=ExtResource("4_upper")]
+
+[node name="ServiceWing" parent="World" instance=ExtResource("5_service")]
+
+[node name="UpperRooms" parent="World" instance=ExtResource("6_rooms")]
+
+[node name="PlayerStart_street" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, -0.86, 20.9)

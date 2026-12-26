@@ -539,7 +539,7 @@ def valance(mesh: XMesh, w: K.Wall, s0: float, s1: float, z: float, out: float, 
 
 
 # ====================================================================== mashrabiya bays
-def bay(b: X.Box, rows, lit: bool, wood: XMesh, fine: XMesh, bays: int, side_bays: int, corbels, corbel_z: float, canopy: float,
+def bay(b: X.Box, rows, wood: XMesh, fine: XMesh, bays: int, side_bays: int, corbels, corbel_z: float, canopy: float,
         patched: tuple[int, int] | None = None, hollow: bool = False, clear: bool = False) -> None:
     """A projecting box of turned wood. rows: [(kind, z0, z1), ...] from the floor up, kind one of
     panel | fine | open | colour. fine: the mesh for the small spindles, which are only drawn from near.
@@ -549,7 +549,7 @@ def bay(b: X.Box, rows, lit: bool, wood: XMesh, fine: XMesh, bays: int, side_bay
     y0, y1 = b.y0, b.y1
     walls = [(K.Wall((b.x0, y0), (1, 0), (0, -1), b.x1 - b.x0), bays), (K.Wall((b.x0, y1), (0, -1), (-1, 0), y1 - y0), side_bays),
              (K.Wall((b.x1, y0), (0, 1), (1, 0), y1 - y0), side_bays)]
-    card = "X_LatticeLit" if lit else "X_Lattice" if hollow else "X_LatticeDark"
+    card = "X_Lattice" if hollow else "X_LatticeDark"
 
     def block(m, *args):
         wall_block(m, *args, skip_back=not hollow)
@@ -586,15 +586,9 @@ def bay(b: X.Box, rows, lit: bool, wood: XMesh, fine: XMesh, bays: int, side_bay
                 elif kind == "colour":
                     k = max(2, round((s1 - s0) / 0.2))
                     q = (s1 - s0) / k
-                    names = ("amber", "honey", "ruby")  # mirrored about the middle of each bay; one pane was replaced
                     for j in range(k):
                         x0, x1 = s0 + j * q + 0.012, s0 + (j + 1) * q - 0.012
-                        if lit:
-                            uv = E.swatch_uv("green" if (wi, i, j) == (0, 2, 3) else names[min(j, k - 1 - j) % 3])
-                            glass.pane([w.at(x0, a0, -0.035), w.at(x1, a0, -0.035), w.at(x1, a1, -0.035), w.at(x0, a1, -0.035)],
-                                       "X_GlassColour", w.n, [uv] * 4, [(0, 0), (1, 0), (1, 1), (0, 1)])
-                        else:
-                            lattice_card(back, w, x0, x1, a0, a1, -0.035, card)
+                        lattice_card(back, w, x0, x1, a0, a1, -0.035, card)
                         if j:
                             block(wood, w, x0 - 0.024, x0, a0, a1, -0.05, -0.005, "X_Wood", 0.004)
                         # A little pointed head over each pane.

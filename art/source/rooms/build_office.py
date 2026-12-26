@@ -275,7 +275,7 @@ def frames(walls) -> None:
         R.marker("Placeholders", f"Placeholder_office_map_{key}", w.at(s, zc, 0.05), tuple(w.n),
                  needs=f"title, legend and any place names for the framed {key} map (texture map_{key}_diff)")
         R.light(f"MapLight_{key}", w.at(s, zc + hgt / 2 + 0.25, 0.35), kind="spot", fwd=tuple(-w.n * 0.6 - Z),
-                angle=45, energy=0.6, rng=2.5, color=WARM)
+                angle=45, energy=0.6, rng=2.5, color=WARM, specular=0.1)
     m.finish()
 
 
@@ -298,8 +298,9 @@ def fan_and_lights() -> None:
     m.lathe([(0.0, z - 0.7), (0.07, z - 0.71), (0.16, z - 0.78), (0.17, z - 0.84), (0.1, z - 0.9), (0.0, z - 0.91)],
             (cx, cy, 0), "M_GlassFrosted", segs=20)
     m.finish()
-    R.light("Fan_bowl", (cx, cy, z - 1.05), energy=5.0, rng=9.0, shadow=True, color=WARM, size=0.25)
-    R.light("Fill_office", (-10.25, 11.3, GZ + 3.4), energy=3.0, rng=8.0, color=WARM, specular=0.0, fog=0.0)
+    # No shine of its own: it burnt white spots into the glass and the door frame.
+    R.light("Fan_bowl", (cx, cy, z - 1.05), energy=5.0, rng=9.0, shadow=True, color=WARM, size=0.25, specular=0.0)
+    R.light("Fill_office", (-10.25, 11.3, GZ + 3.4), energy=3.9, rng=8.0, color=WARM, specular=0.0, fog=0.0)
     # The street lamps on the Nile road, through the rain on the balcony door and window.
     R.light("Street_Nile", (-10.6, Y1 + 4.0, GZ + 3.2), kind="spot", fwd=(0.0, -1.0, -0.35), angle=34, energy=4.5,
             rng=12.0, shadow=True, color=(0.62, 0.72, 0.95), fog=0.8, projector="rain_projector.png")
@@ -311,7 +312,7 @@ def fan_and_lights() -> None:
         p = Vector((x, y, GZ + 2.0))
         R.slot("milk_glass_sconce", p, fwd=(1, 0, 0), lamp=True)
         R.light(f"Sconce_office_{i + 1}", p + Vector((-0.7, 0, 0.15)), energy=1.0, rng=5.0, color=WARM,
-                specular=0.4)
+                specular=0.0)
 
 
 def markers() -> None:
