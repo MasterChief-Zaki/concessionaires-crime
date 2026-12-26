@@ -68,6 +68,7 @@ public static class GameFlow
         memory.RecordAll(PrologueScene.LoadContent(DiscoveryScene.DoorContentPath));
         PrologueScene.Current?.Leave();
         DiscoveryScene.Current?.Leave();
+        DiscoveryScene.StillToSay = [];
         GD.Print($"[flow] the prologue is skipped; {memory.Beats.Count} lines remembered");
         if (!SceneFader.Instance.Redirect(topic))
         {

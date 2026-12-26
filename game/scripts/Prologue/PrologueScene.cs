@@ -12,6 +12,7 @@ using Concessionaire.Core.Settings;
 using Concessionaire.Game.Audio;
 using Concessionaire.Game.Characters;
 using Concessionaire.Game.Core;
+using Concessionaire.Game.Investigation;
 using Concessionaire.Game.Player;
 using Concessionaire.Game.Ui;
 using Concessionaire.Llm;
@@ -37,6 +38,8 @@ namespace Concessionaire.Game.Prologue;
 /// <item>Shows subtitles, the progress card and the stair line; opens
 /// <c>PrologueStairGate</c> when everything is heard; reaching <c>PrologueExit</c> at the head
 /// of the stair fades to the <see cref="DiscoveryScene"/>, at the office door.</item>
+/// <item>Nadia's own lines and the earring at the foot of the stair (<see cref="NadiaEvening"/>): the player may pick
+/// it up with the interact key while there is time, and nothing depends on it.</item>
 /// <item>Every beat she hears in full goes into the run's prologue memory on the <c>Cases</c>
 /// autoload. If the case being written in the background fails, the error card stops the
 /// prologue and offers the way back to the menu.</item>
@@ -71,12 +74,23 @@ public partial class PrologueScene : Node3D
     private const float OpeningWidth = 1.8f;
     private const float StopHeight = 2.4f;
 
+    /// <summary>Yassin, who sits facing the foot of the stair and saw her take the earring.</summary>
+    private const string WitnessId = "static:S2";
+
+    /// <summary>How long he looks after her, in seconds.</summary>
+    private const double WitnessLooks = 3.5;
+
     private readonly ManualClock _clock = new();
     private readonly Dictionary<string, (Vector3 Centre, float Radius)> _zones = new(StringComparer.Ordinal);
     private Node3D _level = null!;
     private CanvasLayer _hud = null!;
     private ProgressCard _progress = null!;
     private SubtitleLayer _subtitles = null!;
+    private InteractPrompt _prompt = null!;
+    private HallEarring? _earring;
+
+    /// <summary>The earring, while she looks at it from within reach and may still take it.</summary>
+    private HallEarring? _reached;
     private Control _hudRoot = null!;
     private bool _finished;
     private bool _left;
@@ -94,6 +108,15 @@ public partial class PrologueScene : Node3D
 
     /// <summary>The acting: who has a face, and who is speaking.</summary>
     public SpeechActing Acting { get; private set; } = null!;
+
+    /// <summary>Nadia's own lines, and the earring.</summary>
+    public NadiaEvening Evening { get; private set; } = null!;
+
+    /// <summary>The earring while it lies at the foot of the stair, else null.</summary>
+    public HallEarring? Earring => _earring is { } earring && IsInstanceValid(earring) && Evening.EarringOnFloor ? earring : null;
+
+    /// <summary>What the prompt offers now, a <c>ui.interact.*</c> key, or null.</summary>
+    public string? Prompt => _prompt.Verb;
 
     /// <summary>The pause card, while it is up.</summary>
     public PauseCard? Pause { get; private set; }
@@ -162,6 +185,7 @@ public partial class PrologueScene : Node3D
         BindZones();
         BindExit();
         BuildHud(content);
+        BuildEvening(text);
         AddChild(new RainAmbience(RainAmbience.FindWindows(this)));
         AddChild(new HallMurmur(
             Director.Content.Groups.Where(g => _zones.ContainsKey(g.ZoneId)).Select(g => new HallMurmur.Table(g.Id, _zones[g.ZoneId].Centre, _zones[g.ZoneId].Radius)),
@@ -201,16 +225,103 @@ public partial class PrologueScene : Node3D
         Session.UpdatePlayerPosition(Player.GlobalPosition.X, Player.GlobalPosition.Z);
         Session.Update(delta);
         Player.Listening = Director.FocusedGroupId is not null;
+        if (!_finished)
+        {
+            UpdateEvening();
+        }
     }
 
-    /// <summary>Esc (or the pad's Start) while she has the walk puts the pause card up.</summary>
+    public override void _PhysicsProcess(double delta)
+    {
+        _reached = !_finished && !_left && Player.InputEnabled && Evening.CanPickUpEarring ? Interactable.Probe(Player.Camera, Player) as HallEarring : null;
+        _prompt.Show(_reached?.VerbKey);
+    }
+
+    /// <summary>The interact key picks up the earring she looks at; Esc (or the pad's Start) while she has the walk puts the pause card up.</summary>
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (@event.IsActionPressed("interact") && Player.InputEnabled && _reached is { } reached && IsInstanceValid(reached))
+        {
+            GetViewport().SetInputAsHandled();
+            reached.Activate();
+            return;
+        }
+
         if (PauseCard.IsRequest(@event) && CanPause)
         {
             GetViewport().SetInputAsHandled();
             OpenPause();
         }
+    }
+
+    /// <summary>Her own lines, the earring on the floor, and what becomes of it.</summary>
+    private void BuildEvening(ILineText text)
+    {
+        var asides = new NadiaAsides(_clock, text, _subtitles) { Locale = Session.Locale };
+        asides.BrokeOff += _subtitles.BreakOff;
+        Session.PlayerEars = asides;
+        Evening = new NadiaEvening(Director, asides);
+
+        _earring = new HallEarring { Position = HallEarring.Spot };
+        AddChild(_earring);
+        _earring.Activated += _ => Evening.PickUpEarring();
+        Evening.EarringGone += OnEarringGone;
+    }
+
+    private void UpdateEvening()
+    {
+        Evening.Update(Player.InputEnabled && !SceneFader.Instance.IsBusy);
+        if (!Evening.IsTooLate || Earring is not { } earring)
+        {
+            return;
+        }
+
+        earring.Fade();
+        if (!earring.IsSeenBy(Player.Camera))
+        {
+            Evening.LoseSight();
+        }
+    }
+
+    /// <summary>It is in her apron. If the player put it there, it is seen to go, and Yassin sees it too.</summary>
+    private void OnEarringGone(bool byPlayer)
+    {
+        if (!byPlayer)
+        {
+            _earring?.QueueFree();
+            return;
+        }
+
+        _earring?.Take(Player.Camera);
+        ShowTag("ui.inspect.name.earring");
+        if (Acting.Actor(WitnessId) is { } witness)
+        {
+            witness.LookAt(Player.Camera);
+            GetTree().CreateTimer(WitnessLooks, processAlways: false).Timeout += () =>
+            {
+                if (IsInstanceValid(witness))
+                {
+                    witness.LookAt(null);
+                }
+            };
+        }
+    }
+
+    /// <summary>What she has picked up, on a brush tag for two seconds: above the middle of the view, where no caption reaches.</summary>
+    private void ShowTag(string key)
+    {
+        var holder = new CenterContainer { Name = "PickedUp", MouseFilter = Control.MouseFilterEnum.Ignore, LayoutDirection = Direction(_rtl), Modulate = new Color(1, 1, 1, 0) };
+        _hudRoot.AddChild(holder);
+        holder.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
+        holder.OffsetTop = holder.OffsetBottom = -104;
+        holder.GrowHorizontal = Control.GrowDirection.Both;
+        holder.GrowVertical = Control.GrowDirection.Begin;
+        holder.AddChild(new BrushTag(key, "Tag", 1.2f));
+        var tween = holder.CreateTween();
+        tween.TweenProperty(holder, "modulate:a", 1f, 0.25);
+        tween.TweenInterval(2.0);
+        tween.TweenProperty(holder, "modulate:a", 0f, 0.5);
+        tween.TweenCallback(Callable.From(holder.QueueFree));
     }
 
     /// <summary>Puts the pause card up: the scene stops, she stands still and the mouse is free, until Resume.</summary>
@@ -355,7 +466,19 @@ public partial class PrologueScene : Node3D
         var forward = -start.GlobalBasis.Z;
         Player.GlobalPosition = start.GlobalPosition + new Vector3(0, 0.05f, 0);
         Player.Rotation = new Vector3(0, Mathf.Atan2(-forward.X, -forward.Z), 0);
+        ServeFlutes();
     }
+
+    /// <summary>
+    /// Four full flutes for the reception, on the left of the tray: clear of her hand, and of the middle of the view, where
+    /// the player looks for the earring. Never two: that is the order upstairs, and the trays must be told apart.
+    /// </summary>
+    private void ServeFlutes() => new Glassware().Serve(
+        Player.Tray,
+        ("Flute_1", new Vector2(0.13f, 0.035f)),
+        ("Flute_2", new Vector2(0.07f, 0.115f)),
+        ("Flute_3", new Vector2(0.058f, 0.03f)),
+        ("Flute_4", new Vector2(0.105f, -0.055f)));
 
     private void SpawnNpcs(PrologueContent content)
     {
@@ -539,7 +662,8 @@ public partial class PrologueScene : Node3D
 
         _subtitles = new SubtitleLayer(() => _clock.Now, Audibility, content.SpeakerNames);
         root.AddChild(_subtitles);
-        Session.PlayerEars = _subtitles;
+        _prompt = new InteractPrompt { HasAimDot = false, HangsAbove = true };
+        root.AddChild(_prompt);
 
         _progress = new ProgressCard();
         root.AddChild(_progress);
@@ -557,7 +681,8 @@ public partial class PrologueScene : Node3D
     private void OnSettingsChanged(GameSettings settings)
     {
         var locale = SettingsService.Instance.CurrentLocale;
-        Session.Locale = locale.Code;
+        Session.Locale = Evening.Asides.Locale = locale.Code;
+        Earring?.Still(settings.ReducedMotion);
         if (locale.IsRightToLeft == _rtl)
         {
             return;
@@ -581,6 +706,11 @@ public partial class PrologueScene : Node3D
         if (groupId is null)
         {
             return Director.FocusedGroupId is null ? 0.7f : 0f;
+        }
+
+        if (groupId == NadiaAsides.GroupId)
+        {
+            return 1f;
         }
 
         if (Director.FocusedGroupId != groupId)
@@ -621,7 +751,9 @@ public partial class PrologueScene : Node3D
         _finished = true;
         Player.InputEnabled = false;
         _subtitles.Visible = false;
+        _prompt.Visible = false;
         _progress.Visible = false;
+        DiscoveryScene.StillToSay = Evening.LeaveHall();
         Finished?.Invoke();
         _changePending = true;
         ChangeToDiscovery();

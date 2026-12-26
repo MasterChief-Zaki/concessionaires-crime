@@ -143,5 +143,5 @@ Open Options and change Language to cycle between English, Egyptian Arabic, Fren
 
 These are not built yet:
 
-- voice acting;
+- voice acting beyond the scene at the office door;
 - the investigator's first-person arms.
