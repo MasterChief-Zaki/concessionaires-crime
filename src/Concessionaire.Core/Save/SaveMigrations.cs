@@ -15,7 +15,14 @@ public static class SaveMigrations
     internal const string Version1Killer = "samir";
 
     /// <summary>Exactly <see cref="SaveJson.CurrentVersion"/> - 1 steps.</summary>
-    private static readonly IReadOnlyList<Func<JsonObject, JsonObject>> Steps = [NameTheOfflineCase, NoDetailsFound];
+    private static readonly IReadOnlyList<Func<JsonObject, JsonObject>> Steps = [NameTheOfflineCase, NoDetailsFound, NoStrings];
+
+    private static JsonObject NoStrings(JsonObject payload)
+    {
+        payload["extraPins"] = new JsonArray();
+        payload["links"] = new JsonArray();
+        return payload;
+    }
 
     /// <summary>The number of steps; a test pins it to <see cref="SaveJson.CurrentVersion"/> - 1.</summary>
     internal static int StepCount => Steps.Count;
