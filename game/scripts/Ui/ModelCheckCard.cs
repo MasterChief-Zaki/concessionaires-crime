@@ -1,4 +1,5 @@
 using System;
+using Concessionaire.Game.Core;
 using Godot;
 
 namespace Concessionaire.Game.Ui;
@@ -16,7 +17,7 @@ public partial class ModelCheckCard : MenuPanel
     private CardButton _retry = null!;
     private bool _optionsFirst;
 
-    /// <summary>Try again was pressed.</summary>
+    /// <summary>Try again was pressed, or Begin under a mere warning.</summary>
     public event Action? RetryRequested;
 
     /// <summary>Options was pressed.</summary>
@@ -65,10 +66,22 @@ public partial class ModelCheckCard : MenuPanel
     public override void FocusFirst() => (_retry.Disabled ? _back : _optionsFirst ? _options : _retry).GrabFocus();
 
     /// <summary>The check is under way: only Back, which stops it.</summary>
-    public void ShowChecking() => Show("ui.topic.checking", failed: false, optionsFirst: false);
+    public void ShowChecking()
+    {
+        _retry.Text = "ui.case.retry";
+        Show("ui.topic.checking", failed: false, optionsFirst: false);
+    }
 
-    /// <summary>The check stopped the start: says why, with the focus on what helps.</summary>
-    public void ShowFailure(string message, bool optionsFirst) => Show(message, failed: true, optionsFirst);
+    /// <summary>
+    /// The check stopped the start: says why, with the focus on what helps. Under a warning the last button goes on, so it
+    /// says Begin.
+    /// </summary>
+    public void ShowProblem(CampaignGate.Verdict verdict)
+    {
+        ArgumentNullException.ThrowIfNull(verdict);
+        _retry.Text = verdict.OnlyWarns ? "ui.topic.begin" : "ui.case.retry";
+        Show(verdict.Message, failed: true, optionsFirst: verdict.NoKey);
+    }
 
     private void Show(string message, bool failed, bool optionsFirst)
     {

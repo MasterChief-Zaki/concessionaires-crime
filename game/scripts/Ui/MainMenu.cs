@@ -412,7 +412,7 @@ public partial class MainMenu : Control
         }
         else if (card is null)
         {
-            _checkCard.ShowFailure(verdict.Message, optionsFirst: verdict.NoKey);
+            _checkCard.ShowProblem(verdict);
             OpenPanel(_checkCard);
         }
         else

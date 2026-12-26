@@ -71,9 +71,10 @@ public static class CampaignGate
         if (newCase && !_warned && result.FreeRequestsLeft is { } free && free < OpenRouterAccount.RequestsPerCase)
         {
             _warned = true;
-            return new Verdict(false, Text("ui.topic.free_requests_left")
+            var warning = Text("ui.topic.free_requests_left")
                 .Replace("{0}", NumberFormat.Integer(free, locale), StringComparison.Ordinal)
-                .Replace("{1}", NumberFormat.Integer(OpenRouterAccount.RequestsPerCase, locale), StringComparison.Ordinal));
+                .Replace("{1}", NumberFormat.Integer(OpenRouterAccount.RequestsPerCase, locale), StringComparison.Ordinal);
+            return new Verdict(false, warning, OnlyWarns: true);
         }
 
         return Verdict.Go;
@@ -83,9 +84,10 @@ public static class CampaignGate
 
     /// <summary>
     /// What the check found: go on, or a line for the player (a translation key, or text already in their language).
-    /// <c>NoKey</c> is true when the fix is an OpenRouter key in the options.
+    /// <c>NoKey</c> is true when the fix is an OpenRouter key in the options, <c>OnlyWarns</c> when the player may go on
+    /// all the same.
     /// </summary>
-    public sealed record Verdict(bool Passed, string Message, bool NoKey = false)
+    public sealed record Verdict(bool Passed, string Message, bool NoKey = false, bool OnlyWarns = false)
     {
         public static Verdict Go { get; } = new(true, string.Empty);
     }
