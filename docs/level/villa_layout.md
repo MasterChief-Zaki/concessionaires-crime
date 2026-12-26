@@ -3,7 +3,7 @@
 ![Floor plans](villa_plan.svg)
 
 The Sabri villa stands on the Nile side of Zamalek. In this layout the street is to the south
-and the river to the north, beyond a terrace and a sloping garden. The house is a 1920s Italianate villa
+and the river to the north, beyond a terrace and a sloping garden. The house is a nineteenth-century Italianate villa
 with Cairene craft inside: mashrabiya, carved and painted wood, geometric tile and brass.
 Its plan is the old Cairene *qa'a* set into a European villa: a tall, top-lit central hall
 with every public room opening off it.
@@ -34,7 +34,7 @@ them freely once the story needs those rooms.
   - It is reached only by the main stair and the gallery, which is a stage the whole hall can watch. The prologue ends at the head of that stair.
   - A mashrabiya-screened inner window looks from the office down into the hall's west gallery, so someone in the office can watch the hall unseen.
   - A secretary's room (future, proposed) adjoins it. It is a second way in, if the story wants one.
-- **Library downstairs.** A 1920s library was a public room: guests at a reception were shown into it. It stays on the hall's west cross axis, visible through its open double door, and is the natural place for the villa's antiquities and maps.
+- **Library downstairs.** A nineteenth-century library was a public room: guests at a reception were shown into it. It stays on the hall's west cross axis, visible through its open double door, and is the natural place for the villa's antiquities and maps.
 - **Below the office.** The ground-floor room is a future smoking room (proposed use), with a door from the library and one from the hall. The proposed garden room is reached by the library's hidden jib door.
 
 ## How the spaces connect
@@ -93,7 +93,8 @@ be walked from the street to the river gate. It is a separate scene. The game's 
 - **Levels.** The road is at -1.05, the forecourt and west garden at about -0.77, the terrace at -0.10 and the lower garden slopes from -1.45 to about -2.5. Steps carry ramps as collision.
 - **Way round.** Gate, forecourt, gap in the west hedge, west garden, terrace, then either the north steps to the lower garden and kiosk, or the east steps to the service yard. The service gate, the river gate and all the house doors are shut.
 - **Edges.** Road-menders' barriers with red lamps close the street at x -36 and x 41 and the side street at y -71. Walls, railings and hedges close the rest. The street gate stands open; to shut it, set the rotation of `Gate_L` and `Gate_R` to zero and enable the shape in `GateBlocker`.
-- **Light.** Lamps are `ExteriorLamp` nodes and light only the exterior's own render layer. Lamps with `Glow` above 0 also light the rain and shine back from wet ground; there is room for 40 of them. Only the porch lantern and the street lamp behind the leaves cast shadows. The panes of light on the lawn, walk and terrace are spots with a projector.
+- **Light.** Lamps are `ExteriorLamp` nodes and light only the exterior's own render layer. Lamps with `Glow` above 0 also light the rain and shine back from wet ground; there is room for 40 of them. Only the porch lantern and the street lamp behind the leaves cast shadows. The panes of light on the lawn, walk and terrace are spots with a projector. A lamp with `Energy` 0 is only a lit lantern, for those too far off to light anything one sees. The wall below the terrace is on a layer of its own (`VillaExterior.BelowLayer`), which only lamps with `LightsBelow` reach. `LitFromOutside` on the scene's root names the parts of the rooms that show on the fronts, so that the lamps outside light them too (`VillaExterior.FrontsLayer`).
+- **Basin.** The water shows a picture of the front, taken from the basin itself. Take it again with `art/source/exterior/make_basin_mirror.py` when the front or its lamps change.
 - **Lightning.** `LightningOnExterior` lets a flash light the fronts; `Strike()` calls one.
 - **Walk it.** `game/scenes/dev/villa_outside_walk.tscn` starts at the street gate. With `-- --tour` it walks the whole way round, tries the barriers, and prints each leg, anything that stopped it and the frame times. `-- --tour=arrival` walks only from the side street to the front door.
 
