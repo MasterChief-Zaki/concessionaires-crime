@@ -1421,9 +1421,7 @@ def main() -> None:
     if "--no-export" not in sys.argv:
         E.export_glb("villa_house", objects)
         house_scene.write(objects, SOLIDS)
-    path = os.path.join(E.HERE, "villa_house.blend")
-    bpy.ops.wm.save_as_mainfile(filepath=path, compress=True)
-    print("saved", path)
+    E.save_source(os.path.join(E.HERE, "villa_house.blend"))
 
 
 if __name__ == "__main__":

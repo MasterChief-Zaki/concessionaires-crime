@@ -7,7 +7,8 @@
 Writes game/art/exterior/textures/grounds_*, each with an .import file (VRAM compressed, mipmaps).
 Every *_nh map holds the normal's x and y in red and green and the height in blue, so the shaders can
 let water stand in the low spots and gravel show through earth. The CC0 sources (Poly Haven and
-ambientCG) are in art/source/exterior/textures/.
+ambientCG) are in art/source/exterior/textures/; the Poly Haven scans there are packed at JPEG quality
+92 to spare the repository, which loses less than the game's own textures do.
 """
 
 from __future__ import annotations

@@ -77,9 +77,7 @@ def main() -> None:
                 trunks.append((x, y, r * 0.55, L.Z_COURT))
         grounds_scene.write(objects, trunks)
     path = os.path.join(HERE, "villa_grounds.blend") if only == ["works", "paving", "plants"] else os.path.join(os.environ.get("TEMP", HERE), "grounds_part.blend")
-    bpy.context.preferences.filepaths.save_version = 0
-    bpy.ops.wm.save_as_mainfile(filepath=path, compress=True)
-    print("saved", path)
+    X.save_source(path)
 
 
 if __name__ == "__main__":

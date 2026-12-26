@@ -7,7 +7,8 @@ What it adds to the rooms' kit:
 - bake_form: vertex colours that tell exterior_surface.gdshader where a surface is tucked away, dripped on
   or rained on, so dirt and wear follow the form;
 - fanous: the eight-sided lantern with the ribbed dome that repeats all over the villa;
-- export: a GLB whose X_* materials map to game/art/exterior/materials/, and the helpers for writing its scene.
+- export: a GLB whose X_* materials map to game/art/exterior/materials/, and the helpers for writing its scene;
+- save_source: the .blend, packed small and without this computer's folders in it.
 
 Conventions as in villa_kit.py: metres, Z up, everything built in place in villa coordinates. Parts that
 move or repeat keep their own origin.
@@ -23,6 +24,7 @@ import sys
 
 import bmesh
 import bpy
+import zstandard
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
@@ -514,6 +516,24 @@ def export_glb(key: str, objects) -> None:
         with open(glb + ".import", "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
     print("exported", glb)
+
+
+def save_source(path: str) -> None:
+    """Saves the .blend with no folder of this computer in it, packed as tightly as Blender can still open."""
+    for scene in bpy.data.scenes:
+        scene.render.filepath = "//"
+    for space in (s for screen in bpy.data.screens for area in screen.areas for s in area.spaces if s.type == "FILE_BROWSER"):
+        if space.params:
+            # The first line overwrites the whole field: a shorter path leaves the end of the old one behind it.
+            space.params.directory = b"/" * 1000
+            space.params.directory = b"//"
+    bpy.context.preferences.filepaths.save_version = 0
+    bpy.ops.wm.save_as_mainfile(filepath=path, compress=False)
+    with open(path, "rb") as f:
+        packed = zstandard.ZstdCompressor(level=19).compress(f.read())
+    with open(path, "wb") as f:
+        f.write(packed)
+    print("saved", path, len(packed) // 1024, "KB")
 
 
 def transform(pos, yaw: float = 0.0, pitch: float = 0.0) -> str:
