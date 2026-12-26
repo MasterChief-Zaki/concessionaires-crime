@@ -41,6 +41,9 @@ public sealed partial class FilmSet : Node3D
     /// <summary>What the silver and the glass mirror there and the camera does not see is on this layer.</summary>
     private const uint MirrorLayer = 1u << 18;
 
+    /// <summary>The round glasses are on this one too, for lamps that shine on them and on nothing round them.</summary>
+    private const uint GlassLayer = 1u << 16;
+
     /// <summary>Lamps behind the tray: across, up and away from it, and how big, in metres.</summary>
     private static readonly (float X, float Y, float Z, float Size)[] FarLamps =
     [
@@ -101,13 +104,14 @@ public sealed partial class FilmSet : Node3D
     private static readonly Framing TrayFrom = new(TrayAt + new Vector3(0.07f, 0.225f, 0.60f), TrayAt + new Vector3(0, 0.098f, 0), 31, TrayAt + new Vector3(0, 0.1f, 0), 0.14f);
     private static readonly Framing TrayTo = new(TrayAt + new Vector3(-0.03f, 0.215f, 0.56f), TrayAt + new Vector3(0, 0.1f, 0), 31, TrayAt + new Vector3(0, 0.1f, 0), 0.14f);
 
-    private static readonly Vector3 FloorStart = new(-9.03f, 5.52f, -13.78f);
-    private static readonly Vector3 FloorBend = new(-8.98f, 5.47f, -12.5f);
-    private static readonly Vector3 FloorEnd = new(-9.60f, 5.465f, -11.64f);
-    private static readonly Vector3 FloorRest = new(-9.578f, 5.462f, -11.592f);
+    // Both lying glasses are seen from the side, foot, stem and bowl: from the front they are only a ring of petals.
+    private static readonly Vector3 FloorStart = new(-8.72f, 5.525f, -12.92f);
+    private static readonly Vector3 FloorBend = new(-8.86f, 5.49f, -12.15f);
+    private static readonly Vector3 FloorEnd = new(-9.285f, 5.47f, -11.71f);
+    private static readonly Vector3 FloorRest = new(-9.335f, 5.463f, -11.615f);
 
     /// <summary>The still picture of the third glass, with the second behind it.</summary>
-    private static readonly Framing FloorStill = new(new(-9.12f, 5.475f, -10.62f), new(-9.37f, 5.445f, -11.2f), 30, ThirdGlass + new Vector3(0, 0.05f, 0), 0.05f);
+    private static readonly Framing FloorStill = new(new(-9.62f, 5.475f, -10.66f), new(-9.32f, 5.45f, -11.24f), 30, ThirdGlass + new Vector3(0, 0.05f, 0), 0.05f);
 
     private static readonly Framing DropsClose = new(Drops + (Opening * 0.034f) + new Vector3(0, 0.02f, 0), Drops, 24, Drops, 0.06f);
 
@@ -181,15 +185,44 @@ public sealed partial class FilmSet : Node3D
         Light(FilmShot.Desk, new(-11.05f, 6.75f, -14.35f), FirstGlass + new Vector3(0, 0.08f, 0), 18, 4f, warm, shadow: true);
         Light(FilmShot.Desk, new(-10.0f, 6.5f, -14.6f), FirstGlass + new Vector3(0, 0.08f, 0), 14, 1.4f, cold);
         Light(FilmShot.Tray, TrayAt + new Vector3(-0.6f, 0.55f, -0.75f), TrayAt + new Vector3(0, 0.07f, 0), 26, 3.6f, warm, shadow: true).LightSpecular = 0.22f;
-        Light(FilmShot.Tray, TrayAt + new Vector3(0.8f, 0.6f, 0.1f), TrayAt + new Vector3(0, 0.07f, 0), 24, 0.9f, warm);
+        Light(FilmShot.Tray, TrayAt + new Vector3(0.8f, 0.6f, 0.1f), TrayAt + new Vector3(0, 0.07f, 0), 24, 0.9f, warm).LightSpecular = 0.12f;
         Light(FilmShot.Floor, new(-9.95f, 6.1f, -12.1f), SecondGlass, 36, 2.3f, warm, shadow: true);
         _byTheDoor = Light(FilmShot.Floor, new(-9.0f, 5.8f, -10.55f), ThirdGlass + new Vector3(0, 0.02f, 0), 42, DoorLight, warm, shadow: true);
         Light(FilmShot.Floor, new(-9.2f, 6.5f, -15.4f), new(-9.4f, 5.4f, -12.0f), 24, 0.65f, cold);
+
+        // The bare boards between them, which it turns over.
+        Light(FilmShot.Floor, new(-9.7f, 6.7f, -11.2f), new(-9.05f, 5.4f, -11.75f), 30, 1.5f, warm, shadow: true).LightSpecular = 0.15f;
+
+        // Clear glass on a dark floor shows by its edges: lamps behind each, for the glass alone.
+        foreach (var (at, glass, energy, colour) in new[]
+        {
+            (new Vector3(-10.05f, 5.95f, -12.75f), SecondGlass, 1.6f, warm),
+            (new Vector3(-9.75f, 5.75f, -10.5f), ThirdGlass, 1.7f, warm),
+            (new Vector3(-8.95f, 5.65f, -11.35f), ThirdGlass, 0.9f, cold),
+        })
+        {
+            Light(FilmShot.Floor, at, glass + new Vector3(0, 0.05f, 0), 20, energy, colour).LightCullMask = GlassLayer;
+        }
 
         Camera = new Camera3D { Name = "FilmCamera", Near = 0.004f, Attributes = _lens };
         Camera.CullMask &= ~MirrorLayer;
         AddChild(Camera);
         Camera.MakeCurrent();
+        RoundLens(true);
+    }
+
+    public override void _ExitTree() => RoundLens(false);
+
+    /// <summary>Lamps out of focus are round while the film runs; in the project's own setting they are six-sided. Nothing else in the prologue blurs.</summary>
+    private static void RoundLens(bool on)
+    {
+        const string Lens = "rendering/camera/depth_of_field/depth_of_field_";
+        RenderingServer.CameraAttributesSetDofBlurBokehShape(on
+            ? RenderingServer.DofBokehShape.Circle
+            : (RenderingServer.DofBokehShape)ProjectSettings.GetSetting(Lens + "bokeh_shape").AsInt32());
+        RenderingServer.CameraAttributesSetDofBlurQuality(
+            on ? RenderingServer.DofBlurQuality.High : (RenderingServer.DofBlurQuality)ProjectSettings.GetSetting(Lens + "bokeh_quality").AsInt32(),
+            on || ProjectSettings.GetSetting(Lens + "use_jitter").AsBool());
     }
 
     /// <summary>Puts the picture where it is at <paramref name="at"/> seconds of <paramref name="cut"/>. Black is the desk, waiting.</summary>
@@ -236,7 +269,7 @@ public sealed partial class FilmSet : Node3D
     /// <summary>The same slow drift as over the desk, along the floor: past the second glass, over the boards, and to rest at the third.</summary>
     private static Framing AlongTheFloor(double since, double length)
     {
-        const double Arrives = 2.4;
+        const double Arrives = 2.4, Leaves = 0.7, Turned = 1.95;
         var s = Smooth((float)(since / Arrives));
         if (since >= Arrives)
         {
@@ -246,14 +279,16 @@ public sealed partial class FilmSet : Node3D
 
         // One bend, so it goes round the second glass.
         var at = FloorStart.Lerp(FloorBend, s).Lerp(FloorBend.Lerp(FloorEnd, s), s);
-        return FloorFraming(at, s);
+        return FloorFraming(at, Smooth((float)((since - Leaves) / (Turned - Leaves))));
     }
 
-    private static Framing FloorFraming(Vector3 at, float s)
+    /// <summary>The view along the floor, <paramref name="turn"/> of the way round from the second glass to the third: turned evenly, as a head turns.</summary>
+    private static Framing FloorFraming(Vector3 at, float turn)
     {
-        var turn = Smooth(Mathf.InverseLerp(0.16f, 0.78f, s));
-        var look = (SecondGlass + new Vector3(0, 0.045f, 0)).Lerp(ThirdGlass + new Vector3(0, 0.045f, 0), turn);
-        return new Framing(at, look, 32, look, Mathf.Lerp(0.07f, 0.09f, s));
+        var middle = new Vector3(0, 0.045f, 0);
+        var (second, third) = (SecondGlass + middle - at, ThirdGlass + middle - at);
+        var look = at + (second.Normalized().Slerp(third.Normalized(), turn) * Mathf.Lerp(second.Length(), third.Length(), turn));
+        return new Framing(at, look, 32, look, Mathf.Lerp(0.07f, 0.09f, turn));
     }
 
     /// <summary>The eye goes to the drops first; then the camera follows, slow at first, until there is nothing else.</summary>
@@ -310,7 +345,7 @@ public sealed partial class FilmSet : Node3D
         // From low down her silver tray would throw the lamp over her straight into the lens.
         foreach (var (light, specular) in _overHer)
         {
-            light.LightSpecular = specular * Mathf.Lerp(0.04f, 1f, Smooth(Mathf.InverseLerp(0.55f, 1f, t)));
+            light.LightSpecular = specular * Smooth(Mathf.InverseLerp(0.55f, 1f, t));
         }
     }
 
@@ -364,7 +399,11 @@ public sealed partial class FilmSet : Node3D
         AddChild(glass);
         glass.Position = at;
         glass.Rotation = new Vector3(0, yaw, 0);
-        Mark(glass);
+        foreach (var mesh in Mark(glass))
+        {
+            mesh.Layers |= GlassLayer;
+        }
+
         var wine = WineOf(glass);
         wine?.SetShaderParameter("glow", glow);
         return wine;
@@ -420,7 +459,7 @@ public sealed partial class FilmSet : Node3D
     {
         foreach (var (at, size, colour, energy) in new[]
         {
-            (new Vector3(-0.35f, 1.0f, -0.9f), new Vector2(1.5f, 0.35f), new Color(1f, 0.8f, 0.56f), 2.4f),
+            (new Vector3(-0.35f, 1.0f, -0.9f), new Vector2(1.5f, 0.35f), new Color(1f, 0.8f, 0.56f), 1.7f),
             (new Vector3(1.1f, 0.45f, -0.1f), new Vector2(0.3f, 0.9f), new Color(1f, 0.72f, 0.42f), 1.4f),
             (new Vector3(-1.1f, 0.35f, 0.3f), new Vector2(0.18f, 0.8f), new Color(0.66f, 0.76f, 1f), 0.7f),
         })
