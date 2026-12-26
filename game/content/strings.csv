@@ -205,6 +205,17 @@ agent.samir.knows,"Metwally promised him an answer about money after midnight, a
 ui.puzzle.title,The question,السؤال,La question,La pregunta,Вопрос,问题
 ui.tryout.open,Try it,جرّب,Essayer,Probar,Попробовать,试一试
 ui.tryout.paper,Read the paper,اقرا الورقة,Relire la feuille,Leer la hoja,К тексту,阅读原文
+ui.hand.open,Use the cards,استخدم الكروت,Prendre les cartes,Usar las tarjetas,К карточкам,动手摆卡片
+ui.hand.easier,Try an easier one,جرّب واحدة أسهل,Essayer plus facile,Probar una más fácil,Попробовать попроще,换个容易些的
+ui.hand.peg,Peg,مشبك,Pince,Pinza,Прищепка,夹子
+ui.hand.peg_hint,Put the red peg on the card you doubt most.,حط المشبك الأحمر على الكارت اللي شاكك فيه أكتر.,Mettez la pince rouge sur la carte dont vous doutez le plus.,Ponga la pinza roja en la tarjeta de la que más dude.,Прицепите красную прищепку к самой сомнительной карточке.,把红夹子夹在你最没把握的卡片上。
+ui.run.crank,Crank,المانيفيلا,Manivelle,Manivela,Рукоятка,摇柄
+ui.run.start,"Fill the shelves from the top: each step goes below what it cannot do without. Leave one card out.",املا الرفوف من فوق: كل خطوة تحت الحاجة اللي ما تحصلش من غيرها. وسيب كارت واحد برّه.,"Remplissez les étagères depuis le haut : chaque étape sous ce dont elle ne peut se passer. Laissez une carte de côté.","Llene los estantes desde arriba: cada paso, debajo de aquello sin lo que no puede ocurrir. Deje una tarjeta fuera.","Заполните полки сверху: каждый шаг — под тем, без чего он невозможен. Одна карточка лишняя.",从上往下摆满搁板：每一步都放在它离不开的那一步下面。有一张卡片用不上。
+ui.run.start_easier,Fill the shelves from the top: each step goes below what it cannot do without.,املا الرفوف من فوق: كل خطوة تحت الحاجة اللي ما تحصلش من غيرها.,Remplissez les étagères depuis le haut : chaque étape sous ce dont elle ne peut se passer.,"Llene los estantes desde arriba: cada paso, debajo de aquello sin lo que no puede ocurrir.","Заполните полки сверху: каждый шаг — под тем, без чего он невозможен.",从上往下摆满搁板：每一步都放在它离不开的那一步下面。
+ui.run.place,Choose a shelf for this card.,اختار رف للكارت ده.,Choisissez une étagère pour cette carte.,Elija un estante para esta tarjeta.,Выберите полку для этой карточки.,给这张卡片选一层搁板。
+ui.run.turn,Now turn the crank.,دلوقتي لف المانيفيلا.,"Maintenant, tournez la manivelle.",Ahora gire la manivela.,Теперь поверните рукоятку.,现在转动摇柄。
+ui.run.settled,Settled: the lift climbs. Now write your answer.,مظبوط: المصعد طلع. دلوقتي اكتب إجابتك.,En ordre : le monte-charge s’élève. Écrivez maintenant votre réponse.,En orden: el montacargas sube. Ahora escriba su respuesta.,Сошлось: подъёмник идёт вверх. Теперь напишите ответ.,摆对了：升降机上去了。现在写下你的回答。
+ui.run.not_settled,Not settled: the lift sinks. The pegged card has more to say.,لسّه: المصعد نزل. الكارت اللي عليه المشبك عنده كلام تاني.,Pas encore : le monte-charge redescend. La carte pincée en dit plus.,Todavía no: el montacargas baja. La tarjeta con la pinza dice algo más.,Не сошлось: подъёмник опускается. Карточка с прищепкой расскажет больше.,还没摆对：升降机沉了下去。夹着夹子的卡片还有话说。
 ui.lever.move,Slide the block with the mouse or the arrows.,حرّك السند بالماوس أو بالأسهم.,Déplacez le support avec la souris ou les flèches.,Mueve el apoyo con el ratón o las flechas.,Сдвигайте опору мышью или стрелками.,用鼠标或方向键移动支点。
 ui.lever.load,Load,الحِمل,Charge,Carga,Груз,重物
 ui.lever.effort,Effort,القوة,Effort,Esfuerzo,Усилие,施力端

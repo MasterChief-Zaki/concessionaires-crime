@@ -1,0 +1,188 @@
+using System;
+using Concessionaire.Core.Audio;
+using Concessionaire.Core.Case;
+using Concessionaire.Core.Investigation;
+using Concessionaire.Game.Audio;
+using Concessionaire.Game.Ui;
+using Godot;
+
+namespace Concessionaire.Game.Investigation;
+
+/// <summary>
+/// A puzzle's hand on the back of the paper. The view moves the cards of a <see cref="HandPlay"/> and shows what the
+/// object answers; it never touches the desk, so nothing done here can open the evidence.
+/// </summary>
+public abstract partial class HandView : TryOutView
+{
+    protected HandView(HandPlay play)
+    {
+        Play = play;
+    }
+
+    /// <summary>The player takes the easier hand on offer.</summary>
+    public event Action? EasierTaken;
+
+    public HandPlay Play { get; }
+
+    /// <summary>The view for the hand's mechanic: a new mechanic adds its own here.</summary>
+    public static HandView? Create(HandPlay? play) => play?.Mechanic switch
+    {
+        RunMechanic => new RunView(play),
+        _ => null,
+    };
+
+    /// <summary>After an accepted answer: the cards lie right and the object plays its right ending.</summary>
+    public abstract void PlayEnding();
+
+    protected static void Sound(HandlingSound sound) => AudioMix.Instance?.Handling.Play(sound);
+
+    protected void TakeEasier() => EasierTaken?.Invoke();
+}
+
+/// <summary>
+/// A place a card can lie: a slip on the table, or a shelf. Drawn, not themed, so a card, an empty place, the card in
+/// hand, the peg and the focus each have a shape of their own beside their colour. Keys and pads press it as they do a button.
+/// </summary>
+public partial class HandSlip : BaseButton
+{
+    private const float Pad = 10;
+    private const float PegPad = 28;
+    private const int MaxSize = 23;
+    private const int MinSize = 13;
+
+    private readonly Label _label = new()
+    {
+        AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        HorizontalAlignment = HorizontalAlignment.Center,
+        VerticalAlignment = VerticalAlignment.Center,
+        AutoTranslateMode = AutoTranslateModeEnum.Disabled,
+        TextDirection = TextDirection.Auto,
+        MouseFilter = MouseFilterEnum.Ignore,
+        ThemeTypeVariation = "OptionLabel",
+    };
+
+    private bool _held;
+    private bool _pegged;
+
+    /// <summary>The shelf's place in the hand, or null for a slip on the table.</summary>
+    public string? Place { get; init; }
+
+    /// <summary>The card lying here; null when the place is empty.</summary>
+    public string? Part { get; private set; }
+
+    /// <summary>Whether the whole text shows.</summary>
+    internal bool TextFits { get; private set; } = true;
+
+    public override void _Ready()
+    {
+        FocusMode = FocusModeEnum.All;
+        MouseDefaultCursorShape = CursorShape.PointingHand;
+        AddChild(_label);
+        MouseEntered += QueueRedraw;
+        MouseExited += QueueRedraw;
+        FocusEntered += QueueRedraw;
+        FocusExited += QueueRedraw;
+        Resized += Fit;
+        Fit();
+    }
+
+    public void Show(string? part, string text, bool held, bool pegged)
+    {
+        Part = part;
+        _held = held;
+        _pegged = pegged;
+        _label.Text = part is null ? string.Empty : text;
+        Fit();
+        QueueRedraw();
+    }
+
+    public override void _Draw()
+    {
+        var ink = UiTheme.Palette("ink");
+        var red = UiTheme.Palette("accent");
+        var box = new Rect2(Vector2.Zero, Size).Grow(-3);
+        if (Part is null)
+        {
+            foreach (var (from, to) in Edges(box))
+            {
+                DrawDashedLine(from, to, ink with { A = 0.45f }, 2, 7);
+            }
+        }
+        else
+        {
+            if (_held)
+            {
+                // Lifted off the table: a hard shadow under it.
+                DrawRect(box with { Position = box.Position + new Vector2(4, 5) }, ink with { A = 0.35f });
+            }
+
+            DrawRect(box, UiTheme.Palette("card").Lerp(UiTheme.Palette("text"), IsHovered() ? 0.95f : 0.7f));
+            DrawRect(box, _held ? red : ink, false, _held ? 5 : 2);
+        }
+
+        if (HasFocus())
+        {
+            // A second line inside and a corner mark: focus is not told by colour alone.
+            DrawRect(box.Grow(-5), red, false, 2);
+            var corner = IsLayoutRtl() ? new Vector2(box.End.X, box.Position.Y) : box.Position;
+            var inward = IsLayoutRtl() ? -1 : 1;
+            DrawColoredPolygon([corner, corner + new Vector2(17 * inward, 0), corner + new Vector2(0, 17)], red);
+        }
+
+        if (_pegged)
+        {
+            DrawPeg(this, new Vector2(IsLayoutRtl() ? 13 : Size.X - 13, 13), 1);
+        }
+    }
+
+    /// <summary>The peg: a round head over a split point.</summary>
+    public static void DrawPeg(CanvasItem on, Vector2 head, float scale)
+    {
+        var red = UiTheme.Palette("accent");
+        var ink = UiTheme.Palette("ink");
+        on.DrawColoredPolygon(
+            [head + new Vector2(-6, 4) * scale, head + new Vector2(6, 4) * scale, head + new Vector2(4, 28) * scale, head + new Vector2(0, 34) * scale, head + new Vector2(-4, 28) * scale], red);
+        on.DrawLine(head + new Vector2(0, 12) * scale, head + new Vector2(0, 33) * scale, ink, 1.5f * scale, true);
+        on.DrawCircle(head, 9 * scale, red, true, -1, true);
+        on.DrawCircle(head, 9 * scale, ink, false, 2 * scale, true);
+    }
+
+    private static (Vector2 From, Vector2 To)[] Edges(Rect2 box)
+    {
+        var right = new Vector2(box.End.X, box.Position.Y);
+        var left = new Vector2(box.Position.X, box.End.Y);
+        return [(box.Position, right), (right, box.End), (box.End, left), (left, box.Position)];
+    }
+
+    /// <summary>The largest type in which the whole text shows: 48 characters in any of the six languages.</summary>
+    private void Fit()
+    {
+        // The text stays clear of the peg, and in the middle.
+        var pad = _pegged ? PegPad : Pad;
+        var room = Size - new Vector2(pad * 2, 8);
+        if (room.X <= 0 || !IsInsideTree())
+        {
+            return;
+        }
+
+        _label.Position = new Vector2(pad, 4);
+        var font = _label.GetThemeFont("font");
+        var size = MaxSize;
+        while (size > MinSize && !Fits(size))
+        {
+            size--;
+        }
+
+        TextFits = Fits(size);
+        _label.AddThemeFontSizeOverride("font_size", size);
+        _label.AddThemeConstantOverride("line_spacing", 0);
+        _label.AddThemeColorOverride("font_color", UiTheme.Palette("ink"));
+        _label.Size = room;
+
+        bool Fits(int at)
+        {
+            var needed = font.GetMultilineStringSize(_label.Text, HorizontalAlignment.Center, room.X, at);
+            return needed.X <= room.X && needed.Y <= room.Y;
+        }
+    }
+}

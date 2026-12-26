@@ -49,6 +49,9 @@ public partial class PuzzlePanel : Control
     private const float DocumentWidth = 700f;
     private const float QuestionWidth = 840f;
 
+    /// <summary>The document's width with a hand on its back; the question gives up the difference.</summary>
+    private const float HandWidth = 830f;
+
     /// <summary>The typed document's size, Latin pixels, and the smallest it shrinks to so that all of it shows.</summary>
     private const int MaxTypedSize = 23;
     private const int MinTypedSize = 16;
@@ -85,6 +88,7 @@ public partial class PuzzlePanel : Control
     private Label _documentText = null!;
     private VBoxContainer _items = null!;
     private PaperCard _questionCard = null!;
+    private string OpenKey => _tryOut is HandView ? "ui.hand.open" : "ui.tryout.open";
     private Control? _title;
     private string _titleKey = string.Empty;
     private Label _question = null!;
@@ -475,8 +479,14 @@ public partial class PuzzlePanel : Control
         column.AddChild(Indent(_items, 12));
     }
 
-    private void SetExperiment(PuzzleTryOut? experiment)
+    /// <summary>Lays the slot's hand, or else its experiment, on the back of the paper. A hand already there stays as it is.</summary>
+    private void SetBack(HandPlay? play, PuzzleTryOut? experiment)
     {
+        if (play is not null && _tryOut is HandView { Play: var shown } && shown == play)
+        {
+            return;
+        }
+
         if (_tryOut is not null)
         {
             _document.Body.RemoveChild(_tryOut);
@@ -484,7 +494,15 @@ public partial class PuzzlePanel : Control
         }
 
         _paper.Visible = true;
-        _tryOut = TryOutView.Create(experiment);
+        var hand = HandView.Create(play);
+        _tryOut = hand ?? TryOutView.Create(experiment);
+        if (hand is not null)
+        {
+            hand.EasierTaken += TakeEasier;
+        }
+
+        _document.CustomMinimumSize = new Vector2(hand is null ? DocumentWidth : HandWidth, CardHeight);
+        _questionCard.CustomMinimumSize = new Vector2(DocumentWidth + QuestionWidth - _document.CustomMinimumSize.X, CardHeight);
         _turnRow.Visible = _tryOut is not null;
         if (_tryOut is not null)
         {
@@ -492,7 +510,18 @@ public partial class PuzzlePanel : Control
             _tryOut.SizeFlagsVertical = SizeFlags.ExpandFill;
             _document.Body.AddChild(_tryOut);
             _document.Body.MoveChild(_tryOut, _turnRow.GetIndex());
-            _turn.Text = "ui.tryout.open";
+            _turn.Text = OpenKey;
+        }
+    }
+
+    /// <summary>The slot turns to its easier puzzle, still on the back; what the player has written stays in the box.</summary>
+    private void TakeEasier()
+    {
+        if (_desk.TakeEasier(_slotId))
+        {
+            UiSounds.Swish();
+            ShowPuzzle();
+            TurnPaper();
         }
     }
 
@@ -505,7 +534,7 @@ public partial class PuzzlePanel : Control
 
         _tryOut.Visible = _paper.Visible;
         _paper.Visible = !_tryOut.Visible;
-        _turn.Text = _paper.Visible ? "ui.tryout.open" : "ui.tryout.paper";
+        _turn.Text = _paper.Visible ? OpenKey : "ui.tryout.paper";
         if (_tryOut.Visible)
         {
             _tryOut.FirstControl.GrabFocus();
@@ -618,7 +647,8 @@ public partial class PuzzlePanel : Control
         var puzzle = _session.CurrentPuzzle(_slotId);
         var version = _session.Progress(_slotId).Version;
         var remedial = version == PuzzleVersion.Remedial;
-        SetExperiment(_experiments.FirstOrDefault(e => e.SlotId == _slotId && e.Version == version));
+        var hand = _desk.Hand(_slotId);
+        SetBack(hand, _experiments.FirstOrDefault(e => e.SlotId == _slotId && e.Version == version));
         SetTitle(remedial ? "ui.puzzle.remedial" : "ui.puzzle.title");
 
         _typed.Clear();
@@ -629,9 +659,10 @@ public partial class PuzzlePanel : Control
         _documentText.AddThemeColorOverride("font_color", UiTheme.Palette("ink"));
         _documentText.AddThemeConstantOverride("line_spacing", arabic ? 2 : 7);
         _documentText.Text = puzzle.PropText;
-        FillItems(puzzle.Items);
+        FillItems(puzzle.Items, hand is not null);
 
-        _question.Text = puzzle.Question;
+        // With a hand in play the question is its turn: a new situation the cards never showed.
+        _question.Text = hand?.Hand.Turn ?? puzzle.Question;
         StyleAnswer(arabic);
         _answerBlock.Visible = true;
         _answer.Editable = true;
@@ -660,7 +691,7 @@ public partial class PuzzlePanel : Control
     /// The prop's items under a rule: lettered, to be put in order (Sequence); or the first half
     /// numbered and the second half lettered, to be paired (Match).
     /// </summary>
-    private void FillItems(IReadOnlyList<string> items)
+    private void FillItems(IReadOnlyList<string> items, bool hand)
     {
         foreach (var child in _items.GetChildren())
         {
@@ -690,7 +721,7 @@ public partial class PuzzlePanel : Control
             return;
         }
 
-        _items.AddChild(Caption(_type == PuzzleType.Sequence ? "ui.puzzle.items_sequence" : "ui.puzzle.items"));
+        _items.AddChild(Caption(_type == PuzzleType.Sequence && !hand ? "ui.puzzle.items_sequence" : "ui.puzzle.items"));
         _items.AddChild(ItemColumn(items, Letter));
     }
 
@@ -903,7 +934,19 @@ public partial class PuzzlePanel : Control
     /// <summary>"Solved", painted, and the evidence the puzzle gave up. Live: just solved, so it puts itself down.</summary>
     private void ShowSolved(bool live)
     {
-        SetExperiment(null);
+        // An answer just accepted: the object plays its right ending beside it, unless the answer showed its key to be wrong.
+        if (live && _tryOut is HandView hand && _session.CurrentHand(_slotId) is not null)
+        {
+            _paper.Visible = false;
+            hand.Visible = true;
+            _turnRow.Visible = false;
+            hand.PlayEnding();
+        }
+        else
+        {
+            SetBack(null, null);
+        }
+
         Refit();
         ClearStatus();
         _answerBlock.Visible = false;
