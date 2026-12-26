@@ -78,6 +78,16 @@ public static class NumberFormat
         return text.Replace(",", separator, StringComparison.Ordinal);
     }
 
+    /// <summary>Whole minutes and seconds, as a clock counting up: 1:24 (en, fr, es, ru, zh), ١:٢٤ (ar).</summary>
+    public static string MinutesSeconds(double seconds, Locale locale)
+    {
+        ArgumentNullException.ThrowIfNull(locale);
+        ArgumentOutOfRangeException.ThrowIfNegative(seconds);
+        var whole = (long)seconds;
+        var text = string.Create(CultureInfo.InvariantCulture, $"{whole / 60}:{whole % 60:00}");
+        return UsesEasternArabicDigits(locale) ? ToEasternArabic(text) : text;
+    }
+
     /// <summary>
     /// Converts an invariant-culture number string to Eastern Arabic: digits become ٠-٩,
     /// '.' the Arabic decimal separator and ',' the Arabic thousands separator. A leading
