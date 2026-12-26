@@ -43,6 +43,8 @@ SPEC: dict[str, tuple[str, dict]] = {
     "XG_Flags": ("flags", dict(STONE, puddles=0.42)),
     "XG_Kerb": ("flags", dict(STONE, puddles=0.0, moss=0.6, relief=0.9, scale=0.7, pale=rgb("#B8A98E"))),
     "X_Water": ("water", {}),
+    # The forecourt's basin lies on the way to the door and shows it upside down (make_basin_mirror.py).
+    "X_BasinWater": ("water", dict(mirror_tex="basin_mirror.jpg", mirror_gain=2.4)),
     # leaves
     "XG_Leaves": ("leaf", dict(LEAVES)),
     "X_Creeper": ("leaf", dict(LEAVES, flutter=0.03)),

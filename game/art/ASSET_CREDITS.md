@@ -66,7 +66,8 @@ window-light projector are drawn by `art/source/exterior/make_exterior_textures.
 
 Modelled and planted by `art/source/exterior/build_villa_grounds.py`, with no third-party models. The
 `grounds_*` textures are built by `make_grounds_textures.py` and `render_grounds_leaves.py` in the same
-folder from the sources below. Iron, timber and masonry reuse the villa rooms' maps, credited above.
+folder from the sources below. Iron, timber and masonry reuse the villa rooms' maps, credited above. The
+picture in the basin (`grounds_basin_mirror.jpg`) is a view of the scene itself, by `make_basin_mirror.py`.
 
 | Asset | Author | Licence | Source | Used in |
 | --- | --- | --- | --- | --- |

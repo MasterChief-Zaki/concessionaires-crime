@@ -13,6 +13,10 @@ uniform float puddles = 0.5;
 uniform float paving_size = 0.6;
 uniform float sky_fill = 1.0;
 uniform float haze = 0.010;
+#ifdef WET_LAMPS
+/// How strongly asphalt shines under the lamps near by.
+uniform float lamp_sheen = 0.0;
+#endif
 uniform float flash = 0.0;
 uniform vec3 flash_dir = vec3(0.5, 0.3, -0.8);
 
@@ -112,6 +116,9 @@ void fragment() {
 	EMISSION = ex_sky(r, t, flash, flash_dir) * fres * gloss * 0.9 + ex_sky_fill(nw, sky_fill) * wet_base * 2.0;
 #ifdef WET_LAMPS
 	EMISSION += ex_lamp_mirror(world_pos, view_w, normalize(mix(nw, world_n, 0.55)), mix(rough + 0.06, 0.16, pud) + joint * 0.15) * (kind == 2 ? 0.3 : 1.0);
+	if (kind == 1 && lamp_sheen > 0.0) {
+		EMISSION += ex_lamp_sheen(world_pos, view_w, 0.28) * lamp_sheen * (0.45 + 0.9 * ex_noise(p * vec2(7.0, 7.0))) * (1.0 - 0.5 * pud) * step(0.5, world_n.y);
+	}
 #endif
 
 	float d = length(world_pos - INV_VIEW_MATRIX[3].xyz);

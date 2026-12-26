@@ -12,6 +12,16 @@ uniform vec3 deep : source_color = vec3(0.035, 0.045, 0.040);
 uniform vec3 slab : source_color = vec3(0.62, 0.58, 0.50);
 uniform float rain = 1.0;
 uniform float flow_speed = 0.9;
+/// What stands behind the water, seen from its middle: a picture taken there, and where from (make_basin_mirror.py).
+uniform sampler2D mirror_tex : source_color, hint_default_black, filter_linear_mipmap, repeat_disable;
+uniform float mirror_gain = 0.0;
+uniform vec3 mirror_eye = vec3(0.0, 0.1, 13.9);
+uniform float mirror_pitch = 24.0;
+uniform float mirror_fov = 62.0;
+/// The water stands so low that a true mirror shows a walker only the foot of the door: it is made to look up.
+uniform float mirror_lift = 0.13;
+/// The front the picture is taken to lie on.
+uniform float mirror_front = 7.4;
 uniform float haze = 0.010;
 uniform float flash = 0.0;
 uniform vec3 flash_dir = vec3(0.5, 0.3, -0.8);
@@ -26,6 +36,22 @@ void vertex() {
 
 float run(vec2 q, float t) {
 	return ex_noise(vec2(q.x * 26.0, q.y * 2.6 + t * 2.4)) * 0.55 + ex_noise(vec2(q.x * 61.0 + 3.0, q.y * 7.0 + t * 5.1)) * 0.45;
+}
+
+// The house along the ray dir from p: found on the picture's upright front, then in the picture.
+vec3 house_front(vec3 p, vec3 dir) {
+	if (mirror_gain <= 0.0 || dir.z > -0.05) {
+		return vec3(0.0);
+	}
+	dir.y += mirror_lift * (1.0 - exp(-max(dir.y, 0.0) / 0.04));
+	vec3 to = p + dir * (mirror_front - p.z) / dir.z - mirror_eye;
+	float c = cos(radians(mirror_pitch));
+	float s = sin(radians(mirror_pitch));
+	vec3 v = vec3(to.x, to.y * c + to.z * s, -to.z * c + to.y * s);
+	vec2 q = v.xy / max(v.z, 0.01) / tan(radians(mirror_fov * 0.5));
+	vec2 uv = vec2(q.x * 9.0 / 16.0, -q.y) * 0.5 + 0.5;
+	vec2 e = smoothstep(vec2(0.0), vec2(0.06), uv) * smoothstep(vec2(0.0), vec2(0.06), 1.0 - uv);
+	return textureLod(mirror_tex, uv, 1.0).rgb * e.x * e.y;
 }
 
 void fragment() {
@@ -63,6 +89,7 @@ void fragment() {
 	EMISSION = ex_sky(r, TIME, flash, flash_dir) * (gr_fresnel(view_w, nw) + 0.05) * 1.6 + ex_sky_fill(nw, 2.4) * base * 2.0;
 	if (n.y > 0.6) {
 		EMISSION += ex_lamp_mirror(world_pos, view_w, nw, 0.09);
+		EMISSION += house_front(world_pos, r) * mirror_gain * (gr_fresnel(view_w, nw) + 0.06);
 	}
 	FOG = vec4(EX_HAZE, ex_haze_amount(dist, haze));
 }

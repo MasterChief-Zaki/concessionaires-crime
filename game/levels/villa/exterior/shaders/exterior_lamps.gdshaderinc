@@ -73,3 +73,26 @@ vec3 ex_lamp_mirror(vec3 p, vec3 view_w, vec3 n, float rough) {
 	}
 	return sum * lamp_mirror;
 }
+
+// The broad sheen a lamp close by lays over rough wet asphalt, all the way from its foot towards the eye: the
+// light itself makes only the bright heart of it. dull is how rough the ground is.
+vec3 ex_lamp_sheen(vec3 p, vec3 view_w, float dull) {
+	vec2 to_eye = normalize(-view_w.xz + vec2(1e-4));
+	vec3 sum = vec3(0.0);
+	for (int i = 0; i < EX_MAX_LAMPS; i++) {
+		if (i >= light_count) {
+			break;
+		}
+		vec3 to = lights[i].xyz - p;
+		float d2 = dot(to, to);
+		if (d2 > 900.0 || to.y < 0.5) {
+			continue;
+		}
+		float along = dot(to.xz, -to_eye);
+		vec2 off = to.xz + to_eye * along;
+		float wide = 0.35 + dull * to.y;
+		float streak = exp(-dot(off, off) / (wide * wide)) * smoothstep(-1.5, 1.0, along);
+		sum += light_colors[i].rgb * lights[i].w * streak * smoothstep(900.0, 100.0, d2) / (1.0 + d2 * 0.05);
+	}
+	return sum;
+}
