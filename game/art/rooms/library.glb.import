@@ -92,6 +92,16 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_DistemperOchre.tres",
 "use_external/path": "res://art/rooms/materials/M_DistemperOchre.tres"
 },
+"M_DrawerFront": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_DrawerFront.tres",
+"use_external/path": "res://art/rooms/materials/M_DrawerFront.tres"
+},
+"M_Gilt": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Gilt.tres",
+"use_external/path": "res://art/rooms/materials/M_Gilt.tres"
+},
 "M_Glass": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_Glass.tres",
@@ -107,6 +117,16 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_Iron.tres",
 "use_external/path": "res://art/rooms/materials/M_Iron.tres"
 },
+"M_Joinery": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Joinery.tres",
+"use_external/path": "res://art/rooms/materials/M_Joinery.tres"
+},
+"M_JoineryDark": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_JoineryDark.tres",
+"use_external/path": "res://art/rooms/materials/M_JoineryDark.tres"
+},
 "M_Khayamiya": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_Khayamiya.tres",
@@ -121,11 +141,6 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_LeatherGreen.tres",
 "use_external/path": "res://art/rooms/materials/M_LeatherGreen.tres"
-},
-"M_Linen": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_Linen.tres",
-"use_external/path": "res://art/rooms/materials/M_Linen.tres"
 },
 "M_LinenAged": {
 "use_external/enabled": true,
@@ -157,10 +172,10 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_Mashrabiya.tres",
 "use_external/path": "res://art/rooms/materials/M_Mashrabiya.tres"
 },
-"M_MirrorFoxed": {
+"M_Overmantel": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_MirrorFoxed.tres",
-"use_external/path": "res://art/rooms/materials/M_MirrorFoxed.tres"
+"use_external/fallback_path": "res://art/rooms/materials/M_Overmantel.tres",
+"use_external/path": "res://art/rooms/materials/M_Overmantel.tres"
 },
 "M_PaintedBand": {
 "use_external/enabled": true,
@@ -181,6 +196,11 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_Parquet.tres",
 "use_external/path": "res://art/rooms/materials/M_Parquet.tres"
+},
+"M_RollEnd": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_RollEnd.tres",
+"use_external/path": "res://art/rooms/materials/M_RollEnd.tres"
 },
 "M_Rope": {
 "use_external/enabled": true,
@@ -206,16 +226,6 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_Void.tres",
 "use_external/path": "res://art/rooms/materials/M_Void.tres"
-},
-"M_Wood": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_Wood.tres",
-"use_external/path": "res://art/rooms/materials/M_Wood.tres"
-},
-"M_WoodWarm": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://art/rooms/materials/M_WoodWarm.tres",
-"use_external/path": "res://art/rooms/materials/M_WoodWarm.tres"
 }
 }
 }

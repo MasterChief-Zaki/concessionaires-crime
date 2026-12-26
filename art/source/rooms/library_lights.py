@@ -1,39 +1,44 @@
 """The library's lights, probes, dust, occluders and markers. A dark storm outside, a few warm lamps,
-dark between them: fourteen lights, two with shadows."""
+dark between them: fourteen lights, two with shadows. Those two are points (size 0): a soft-edged
+shadow costs about 1 ms more in every view of the room, and with their blur the eye hardly sees it."""
 
 from __future__ import annotations
 
 from library_common import AISLE_H, AMBER, CEILING, COR_Y, GALLERY, LND_X, R, V, WARM, X0, X1, Y0, Y1
 from villa_kit import Mesh
 
+FIXTURE = 1 << 11  # a render layer for the bodies of the two hanging lamps, which their own light leaves alone
+NOT_ITS_LAMP = 0xFFFFFFFF & ~FIXTURE
+FAR = (11.0, 2.0)  # the lamps at the room's far end cost nothing from the hall
+
 
 def lamps() -> None:
     rods = Mesh("Library_LampRods")
-    R.slot("great_lamp", (-13.3, 3.1, 6.85), lamp=True)
-    R.light("GreatLamp", (-13.3, 3.1, 5.28), energy=9.0, rng=13.0, shadow=True, color=WARM, size=0.2, specular=0.25)
+    R.slot("great_lamp", (-13.3, 3.1, 6.85), lamp=True, over={"great_lamp": {"layers": FIXTURE}})
+    R.light("GreatLamp", (-13.3, 3.1, 5.28), energy=9.0, rng=13.0, shadow=True, color=WARM, size=0.0, specular=0.25, cull=NOT_ITS_LAMP)
     # The rainy night at the west windows: one cold light through both rows of glass.
     R.light("Storm_West", (-21.5, 4.6, 9.4), kind="spot", fwd=(1.0, -0.1, -0.62), angle=31, energy=7.0, rng=18.0, shadow=True,
-            color=(0.6, 0.7, 0.92), specular=0.2, fog=1.8, projector="rain_projector.png")
+            color=(0.6, 0.7, 0.92), size=0.0, specular=0.2, fog=1.8, projector="rain_projector.png")
     for i, (x, y, top) in enumerate(((-9.0, 7.6, 4.5), (-12.25, 8.5, AISLE_H), (-15.9, 7.6, 4.5))):
         rods.cylinder((x, y, top), (x, y, 4.38), 0.010, "M_Iron", segs=6)
         R.slot("caged_pendant", (x, y, 4.40), lamp=True)
-        R.light(f"Aisle_{i + 1}", (x, y, 3.30), energy=2.8, rng=7.0, color=WARM, size=0.15, specular=0.05)
+        R.light(f"Aisle_{i + 1}", (x, y, 3.30), energy=2.8, rng=7.0, color=WARM, size=0.15, specular=0.0)
     for x, tag in ((-13.17, "l"), (-11.33, "r")):
         R.slot("milk_glass_sconce", (x, 0.8, 2.15), fwd=(0, -1, 0), lamp=True)
         R.light(f"Hearth_{tag}", (x, 1.4, 2.3), energy=1.5, rng=5.0, color=WARM, size=0.1, specular=0.2)
     # The lantern in the stair's eye: the reason to climb.
     rods.cylinder((-8.75, 2.55, CEILING - 0.02), (-8.75, 2.55, 4.72), 0.007, "M_Iron", segs=6)
-    R.slot("stair_lantern", (-8.75, 2.55, 4.75), lamp=True)
-    R.light("StairLantern", (-8.75, 2.55, 3.90), energy=3.4, rng=7.0, color=AMBER, size=0.15, specular=0.4)
+    R.slot("stair_lantern", (-8.75, 2.55, 4.75), lamp=True, over={"stair_lantern": {"layers": FIXTURE}})
+    R.light("StairLantern", (-8.75, 2.55, 3.90), energy=3.4, rng=7.0, color=AMBER, size=0.15, specular=0.08, cull=NOT_ITS_LAMP)
     R.slot("milk_glass_sconce", (LND_X, 5.5, GALLERY + 1.94), fwd=(1, 0, 0), lamp=True)
     R.light("Gallery_east", (-11.1, 5.5, 6.95), energy=1.8, rng=6.0, color=WARM, size=0.1, specular=0.2)
     R.slot("milk_glass_sconce", (-15.25, COR_Y, GALLERY + 2.04), fwd=(0, 1, 0), lamp=True)
-    R.light("Gallery_maps", (-15.25, 6.7, 7.05), energy=1.7, rng=5.5, color=WARM, size=0.1, specular=0.2)
+    R.light("Gallery_maps", (-15.25, 6.7, 7.05), energy=1.7, rng=5.5, color=WARM, size=0.1, specular=0.2, fade=FAR)
     rods.cylinder((-15.2, 1.25, CEILING - 0.02), (-15.2, 1.25, 7.98), 0.006, "M_Iron", segs=6)
     R.slot("cairene_lantern", (-15.2, 1.25, 8.0), lamp=True, scale=0.8)
-    R.light("CornerBay", (-15.2, 1.25, 7.55), energy=1.8, rng=5.5, color=AMBER, size=0.1)
-    R.light("Fill_west", (-16.2, 2.6, 3.6), energy=1.1, rng=5.5, color=WARM, specular=0.0, fog=0.0)
-    R.light("Fill_entry", (-9.6, 3.9, 2.5), energy=1.7, rng=5.0, color=WARM, specular=0.0, fog=0.0)
+    R.light("CornerBay", (-15.2, 1.25, 7.55), energy=1.8, rng=5.5, color=AMBER, size=0.1, specular=0.6, fade=FAR)
+    R.light("Fill_west", (-16.2, 2.6, 3.6), energy=1.1, rng=5.5, color=WARM, specular=0.0, fog=0.0, fade=FAR)
+    R.light("Fill_entry", (-9.8, 3.6, 2.4), energy=2.3, rng=5.0, color=WARM, specular=0.0, fog=0.0)
     rods.finish()
 
 

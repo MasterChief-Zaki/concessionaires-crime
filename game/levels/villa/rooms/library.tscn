@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="PackedScene" path="res://art/rooms/library.glb" id="model"]
 
@@ -7,16 +7,6 @@
 [ext_resource type="PackedScene" path="res://art/props/gilded_frame_nile/gilded_frame_nile.tscn" id="prop_gilded_frame_nile"]
 
 [ext_resource type="PackedScene" path="res://art/props/gilded_frame_cairo/gilded_frame_cairo.tscn" id="prop_gilded_frame_cairo"]
-
-[ext_resource type="PackedScene" path="res://art/props/bookcase_bay/bookcase_bay.glb" id="prop_bookcase_bay"]
-
-[ext_resource type="PackedScene" path="res://art/props/book_row_b/book_row_b.glb" id="prop_book_row_b"]
-
-[ext_resource type="PackedScene" path="res://art/props/book_row_c/book_row_c.glb" id="prop_book_row_c"]
-
-[ext_resource type="PackedScene" path="res://art/props/book_row_a/book_row_a.glb" id="prop_book_row_a"]
-
-[ext_resource type="PackedScene" path="res://art/props/book_stack/book_stack.tscn" id="prop_book_stack"]
 
 [ext_resource type="PackedScene" path="res://art/props/crystal_glass/crystal_glass.tscn" id="prop_crystal_glass"]
 
@@ -116,7 +106,7 @@ spot_attenuation = 1.20
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -13.3000, 5.2800, -3.1000)
 light_color = Color(1.000, 0.860, 0.680, 1)
 light_energy = 9.000
-light_size = 0.200
+light_size = 0.000
 light_volumetric_fog_energy = 0.60
 light_specular = 0.25
 light_bake_mode = 1
@@ -128,6 +118,7 @@ distance_fade_enabled = true
 distance_fade_begin = 40.0
 distance_fade_shadow = 18.0
 distance_fade_length = 6.0
+light_cull_mask = 4294965247
 omni_range = 13.000
 omni_attenuation = 1.20
 
@@ -135,7 +126,7 @@ omni_attenuation = 1.20
 transform = Transform3D(-0.0995, 0.5224, -0.8468, 0.0000, 0.8511, 0.5250, 0.9950, 0.0522, -0.0847, -21.5000, 9.4000, -4.6000)
 light_color = Color(0.600, 0.700, 0.920, 1)
 light_energy = 7.000
-light_size = 0.050
+light_size = 0.000
 light_volumetric_fog_energy = 1.80
 light_specular = 0.20
 light_bake_mode = 1
@@ -158,7 +149,7 @@ light_color = Color(1.000, 0.860, 0.680, 1)
 light_energy = 2.800
 light_size = 0.150
 light_volumetric_fog_energy = 0.60
-light_specular = 0.05
+light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
 omni_range = 7.000
@@ -170,7 +161,7 @@ light_color = Color(1.000, 0.860, 0.680, 1)
 light_energy = 2.800
 light_size = 0.150
 light_volumetric_fog_energy = 0.60
-light_specular = 0.05
+light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
 omni_range = 7.000
@@ -182,7 +173,7 @@ light_color = Color(1.000, 0.860, 0.680, 1)
 light_energy = 2.800
 light_size = 0.150
 light_volumetric_fog_energy = 0.60
-light_specular = 0.05
+light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
 omni_range = 7.000
@@ -218,9 +209,10 @@ light_color = Color(1.000, 0.720, 0.420, 1)
 light_energy = 3.400
 light_size = 0.150
 light_volumetric_fog_energy = 0.60
-light_specular = 0.40
+light_specular = 0.08
 light_bake_mode = 1
 shadow_enabled = false
+light_cull_mask = 4294965247
 omni_range = 7.000
 omni_attenuation = 1.20
 
@@ -245,6 +237,9 @@ light_volumetric_fog_energy = 0.60
 light_specular = 0.20
 light_bake_mode = 1
 shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 11.0
+distance_fade_length = 2.0
 omni_range = 5.500
 omni_attenuation = 1.20
 
@@ -254,9 +249,12 @@ light_color = Color(1.000, 0.720, 0.420, 1)
 light_energy = 1.800
 light_size = 0.100
 light_volumetric_fog_energy = 0.60
-light_specular = 0.90
+light_specular = 0.60
 light_bake_mode = 1
 shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 11.0
+distance_fade_length = 2.0
 omni_range = 5.500
 omni_attenuation = 1.20
 
@@ -269,13 +267,16 @@ light_volumetric_fog_energy = 0.00
 light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 11.0
+distance_fade_length = 2.0
 omni_range = 5.500
 omni_attenuation = 1.20
 
 [node name="Fill_entry" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -9.6000, 2.5000, -3.9000)
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -9.8000, 2.4000, -3.6000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.700
+light_energy = 2.300
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -517,531 +518,6 @@ metadata/kit_prop = "gilded_frame_cairo"
 
 [node name="Prop" parent="PropSlots/PropSlot_gilded_frame_cairo_01" instance=ExtResource("prop_gilded_frame_cairo")]
 
-[node name="PropSlot_bookcase_bay_001" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.8207, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -7.4975, 0.0000, -9.5000)
-gizmo_extents = 0.15
-metadata/kit_prop = "bookcase_bay"
-
-[node name="Prop" parent="PropSlots/PropSlot_bookcase_bay_001" instance=ExtResource("prop_bookcase_bay")]
-
-[node name="PropSlot_book_row_b_001" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.8207, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -7.4791, 0.9400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_001" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_book_row_c_001" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.8207, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -7.4937, 1.3400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_c"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_c_001" instance=ExtResource("prop_book_row_c")]
-
-[node name="PropSlot_book_row_a_001" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.8207, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -7.5162, 1.7400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_001" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_a_002" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.8207, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -7.4977, 2.1400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_002" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_b_002" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.8207, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -7.5022, 2.5400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_002" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_book_row_c_002" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.8207, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -7.4899, 2.9400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_c"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_c_002" instance=ExtResource("prop_book_row_c")]
-
-[node name="PropSlot_book_row_b_003" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.8207, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -7.4964, 3.3400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_003" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_book_stack_01" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -7.4712, 3.7400, -9.3000)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_stack"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_stack_01" instance=ExtResource("prop_book_stack")]
-
-[node name="PropSlot_bookcase_bay_002" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.8207, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -8.2525, 0.0000, -9.5000)
-gizmo_extents = 0.15
-metadata/kit_prop = "bookcase_bay"
-
-[node name="Prop" parent="PropSlots/PropSlot_bookcase_bay_002" instance=ExtResource("prop_bookcase_bay")]
-
-[node name="PropSlot_book_row_b_004" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.8207, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -8.2712, 0.9400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_004" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_book_row_a_003" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.8207, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -8.2350, 1.3400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_003" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_a_004" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.8207, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -8.2362, 1.7400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_004" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_b_005" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.8207, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -8.2570, 2.1400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_005" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_book_row_a_005" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.8207, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -8.2423, 2.5400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_005" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_a_006" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.8207, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -8.2401, 2.9400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_006" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_b_006" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.8207, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -8.2646, 3.3400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_006" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_book_row_a_007" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.8207, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -8.2361, 3.7400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_007" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_bookcase_bay_003" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -10.8439, 0.0000, -9.5000)
-gizmo_extents = 0.15
-metadata/kit_prop = "bookcase_bay"
-
-[node name="Prop" parent="PropSlots/PropSlot_bookcase_bay_003" instance=ExtResource("prop_bookcase_bay")]
-
-[node name="PropSlot_book_row_b_007" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -10.8341, 0.9400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_007" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_book_row_a_008" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -10.8428, 1.3400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_008" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_a_009" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -10.8277, 1.7400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_009" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_a_010" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -10.8482, 2.5400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_010" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_b_008" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -10.8346, 2.9400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_008" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_book_row_b_009" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -10.8600, 3.3400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_009" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_bookcase_bay_004" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -11.7918, 0.0000, -9.5000)
-gizmo_extents = 0.15
-metadata/kit_prop = "bookcase_bay"
-
-[node name="Prop" parent="PropSlots/PropSlot_bookcase_bay_004" instance=ExtResource("prop_bookcase_bay")]
-
-[node name="PropSlot_book_row_b_010" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -11.7992, 1.3400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_010" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_book_row_b_011" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -11.7929, 1.7400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_011" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_book_row_a_011" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -11.7939, 2.1400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_011" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_a_012" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -11.8022, 2.5400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_012" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_b_012" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -11.7884, 2.9400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_012" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_book_row_c_003" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -11.7792, 3.3400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_c"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_c_003" instance=ExtResource("prop_book_row_c")]
-
-[node name="PropSlot_book_row_b_013" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -11.7766, 3.7400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_013" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_bookcase_bay_005" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -12.7396, 0.0000, -9.5000)
-gizmo_extents = 0.15
-metadata/kit_prop = "bookcase_bay"
-
-[node name="Prop" parent="PropSlots/PropSlot_bookcase_bay_005" instance=ExtResource("prop_bookcase_bay")]
-
-[node name="PropSlot_book_row_b_014" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -12.7400, 0.9400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_014" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_book_row_b_015" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -12.7318, 1.3400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_015" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_book_row_a_013" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -12.7535, 1.7400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_013" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_a_014" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -12.7389, 2.1400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_014" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_c_004" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -12.7362, 2.5400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_c"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_c_004" instance=ExtResource("prop_book_row_c")]
-
-[node name="PropSlot_book_row_a_015" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -12.7231, 2.9400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_015" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_a_016" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -12.7508, 3.3400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_016" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_c_005" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -12.7345, 3.7400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_c"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_c_005" instance=ExtResource("prop_book_row_c")]
-
-[node name="PropSlot_bookcase_bay_006" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -13.6875, 0.0000, -9.5000)
-gizmo_extents = 0.15
-metadata/kit_prop = "bookcase_bay"
-
-[node name="Prop" parent="PropSlots/PropSlot_bookcase_bay_006" instance=ExtResource("prop_bookcase_bay")]
-
-[node name="PropSlot_book_row_c_006" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -13.6692, 0.9400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_c"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_c_006" instance=ExtResource("prop_book_row_c")]
-
-[node name="PropSlot_book_row_a_017" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -13.6934, 1.3400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_017" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_a_018" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -13.7068, 1.7400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_018" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_b_016" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -13.6837, 2.1400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_016" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_book_row_a_019" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -13.6859, 2.5400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_019" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_a_020" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -13.6828, 2.9400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_020" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_b_017" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -13.6882, 3.3400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_017" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_book_row_a_021" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -13.7055, 3.7400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_021" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_bookcase_bay_007" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -14.6354, 0.0000, -9.5000)
-gizmo_extents = 0.15
-metadata/kit_prop = "bookcase_bay"
-
-[node name="Prop" parent="PropSlots/PropSlot_bookcase_bay_007" instance=ExtResource("prop_bookcase_bay")]
-
-[node name="PropSlot_book_row_a_022" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -14.6382, 0.9400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_022" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_b_018" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -14.6348, 1.3400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_018" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_book_row_c_007" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -14.6154, 1.7400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_c"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_c_007" instance=ExtResource("prop_book_row_c")]
-
-[node name="PropSlot_book_row_a_023" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -14.6337, 2.1400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_023" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_b_019" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -14.6374, 2.9400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_019" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_book_row_c_008" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -14.6473, 3.3400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_c"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_c_008" instance=ExtResource("prop_book_row_c")]
-
-[node name="PropSlot_book_row_b_020" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -14.6167, 3.7400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_020" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_bookcase_bay_008" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -15.5832, 0.0000, -9.5000)
-gizmo_extents = 0.15
-metadata/kit_prop = "bookcase_bay"
-
-[node name="Prop" parent="PropSlots/PropSlot_bookcase_bay_008" instance=ExtResource("prop_bookcase_bay")]
-
-[node name="PropSlot_book_row_a_024" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -15.5665, 0.9400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_024" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_a_025" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -15.5740, 2.1400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_025" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_b_021" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -15.5770, 2.5400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_021" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_book_stack_02" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0000, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -15.4471, 2.9400, -9.3000)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_stack"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_stack_02" instance=ExtResource("prop_book_stack")]
-
-[node name="PropSlot_book_row_a_026" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -15.5895, 3.3400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_026" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_c_009" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -15.5814, 3.7400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_c"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_c_009" instance=ExtResource("prop_book_row_c")]
-
-[node name="PropSlot_bookcase_bay_009" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -16.5311, 0.0000, -9.5000)
-gizmo_extents = 0.15
-metadata/kit_prop = "bookcase_bay"
-
-[node name="Prop" parent="PropSlots/PropSlot_bookcase_bay_009" instance=ExtResource("prop_bookcase_bay")]
-
-[node name="PropSlot_book_row_c_010" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -16.5156, 0.9400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_c"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_c_010" instance=ExtResource("prop_book_row_c")]
-
-[node name="PropSlot_book_row_a_027" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -16.5279, 1.3400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_027" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_a_028" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -16.5212, 1.7400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_028" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_b_022" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -16.5497, 2.1400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_b"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_b_022" instance=ExtResource("prop_book_row_b")]
-
-[node name="PropSlot_book_row_c_011" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -16.5201, 2.5400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_c"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_c_011" instance=ExtResource("prop_book_row_c")]
-
-[node name="PropSlot_book_row_a_029" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -16.5398, 2.9400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_029" instance=ExtResource("prop_book_row_a")]
-
-[node name="PropSlot_book_row_c_012" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -16.5329, 3.3400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_c"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_c_012" instance=ExtResource("prop_book_row_c")]
-
-[node name="PropSlot_book_row_a_030" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(1.0303, 0.0000, 0.0000, -0.0000, 1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -16.5200, 3.7400, -9.1500)
-gizmo_extents = 0.15
-metadata/kit_prop = "book_row_a"
-
-[node name="Prop" parent="PropSlots/PropSlot_book_row_a_030" instance=ExtResource("prop_book_row_a")]
-
 [node name="PropSlot_crystal_glass_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -12.8700, 1.4000, -0.9600)
 gizmo_extents = 0.15
@@ -1175,6 +651,9 @@ metadata/kit_prop = "great_lamp"
 
 [node name="Prop" parent="PropSlots/PropSlot_great_lamp_01" instance=ExtResource("prop_great_lamp")]
 
+[node name="great_lamp" parent="PropSlots/PropSlot_great_lamp_01/Prop"]
+layers = 2048
+
 [node name="PropSlot_caged_pendant_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -9.0000, 4.4000, -7.6000)
 gizmo_extents = 0.15
@@ -1216,6 +695,9 @@ gizmo_extents = 0.15
 metadata/kit_prop = "stair_lantern"
 
 [node name="Prop" parent="PropSlots/PropSlot_stair_lantern_01" instance=ExtResource("prop_stair_lantern")]
+
+[node name="stair_lantern" parent="PropSlots/PropSlot_stair_lantern_01/Prop"]
+layers = 2048
 
 [node name="PropSlot_milk_glass_sconce_03" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, -10.5000, 6.8000, -5.5000)
@@ -1273,7 +755,7 @@ metadata/needs = "antiquities or objects for the wall case (to be chosen with th
 [node name="Placeholder_library_map_table" type="Marker3D" parent="Placeholders"]
 transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, -12.2500, 0.8700, -5.0500)
 gizmo_extents = 0.3
-metadata/needs = "map title, legend and site names for the map table (texture map_table_diff, red placeholder)"
+metadata/needs = "nothing: the map (texture map_table_diff) has its title and place names"
 
 [node name="PuzzleSpot_library_map_table" type="Marker3D" parent="PuzzleSpots"]
 transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -13.0000, 0.8700, -5.0500)
@@ -1504,3 +986,7 @@ occluder = SubResource("occ_7")
 [node name="Occluder08" type="OccluderInstance3D" parent="Occluders"]
 transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -8.4500, 5.2000, -6.8500)
 occluder = SubResource("occ_8")
+
+[editable path="PropSlots/PropSlot_great_lamp_01/Prop"]
+
+[editable path="PropSlots/PropSlot_stair_lantern_01/Prop"]

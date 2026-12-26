@@ -27,6 +27,7 @@ TURN_1, TURN_2 = 1.98, 2.88  # the two landings
 R = K.Room("library", "Library")
 
 # Ground openings in each wall's s coordinate (w: Y1 - y, e: y - Y0, n: X1 - x, s: x - X0).
+STAIR_CASE = (-9.3 - 0.69, -9.3 + 0.69, 3.02, 3.93)  # the panelled case round the south window where the stair crosses it: x, x, sill, head
 DOOR_HALL = Opening(5.4 - Y0, 0.9, 0.0, 2.75, 0.25, "round")
 DOOR_SMOKING = Opening(X1 - (-9.5), 0.65, 0.0, 2.7, 0.25)
 WIN_W = [Opening(Y1 - y, 0.6, 0.6, 3.3, 0.4, "round") for y in (2.5, 5.0, 7.5)]
@@ -81,7 +82,7 @@ def slope(p, q):
     return (lambda u, o, z: p + d * u + n * o + Z * (z + k * u)), length
 
 
-def turned(m: Mesh, x: float, y: float, z0: float, z1: float, r: float, mat: str = "M_WoodWarm", segs: int = 8,
+def turned(m: Mesh, x: float, y: float, z0: float, z1: float, r: float, mat: str = "M_Joinery", segs: int = 8,
            beads: int = 3) -> None:
     """A turned spindle: a slim vase with rings, between z0 and z1."""
     h = z1 - z0
@@ -125,6 +126,11 @@ def block(m: Mesh, at, lo, hi, mat: str) -> None:
                 q[axis], q[j], q[k] = v, a, b
                 pts.append(at(*q))
             m.face(pts, mat, facing=sum(pts, Vector()) / 4 - c)
+
+
+def void(m: Mesh, at, u0: float, u1: float, z0: float, z1: float, o: float = 0.004) -> None:
+    """The dark behind a drawer, so that an opening is left where it was when it is taken right out."""
+    m.face([at(u0, z0, o), at(u1, z0, o), at(u1, z1, o), at(u0, z1, o)], "M_Void", facing=at(0, 0, 1) - at(0, 0, 0))
 
 
 def ring(centre, u, v, r: float, n: int = 16) -> list[Vector]:

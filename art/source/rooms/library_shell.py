@@ -22,10 +22,10 @@ def band(m: Mesh, w: Wall, s0: float, s1: float, z0: float, z1: float, off: floa
 
 def crown(m: Mesh, w: Wall, s0: float, s1: float, z: float, frieze: float) -> None:
     """The painted band under a ceiling, between plain timber mouldings."""
-    wall_box(m, w, s0, s1, z - 0.07, z, 0.0, 0.17, "M_Wood", skip=("+z",))
-    wall_box(m, w, s0, s1, z - 0.13, z - 0.07, 0.0, 0.10, "M_WoodWarm")
+    wall_box(m, w, s0, s1, z - 0.07, z, 0.0, 0.17, "M_JoineryDark", skip=("+z",))
+    wall_box(m, w, s0, s1, z - 0.13, z - 0.07, 0.0, 0.10, "M_Joinery")
     band(m, w, s0, s1, z - 0.13 - frieze, z - 0.13, 0.025)
-    wall_box(m, w, s0, s1, z - 0.18 - frieze, z - 0.13 - frieze, 0.0, 0.055, "M_WoodWarm")
+    wall_box(m, w, s0, s1, z - 0.18 - frieze, z - 0.13 - frieze, 0.0, 0.055, "M_Joinery")
 
 
 def walls() -> None:
@@ -35,9 +35,9 @@ def walls() -> None:
     uptrim = Mesh("Library_UpperTrim")
     ground = {"w": WIN_W, "s": WIN_S, "e": [DOOR_HALL], "n": [DOOR_SMOKING]}
     for k, w in GROUND.items():
-        build_wall(sh, w, 0.0, AISLE_H if k == "n" else SOFFIT, ground[k], "M_Damask", "M_WoodWarm")
+        build_wall(sh, w, 0.0, AISLE_H if k == "n" else SOFFIT, ground[k], "M_Damask", "M_Joinery")
         for o in ground[k]:
-            architrave(trim, w, o, 0.12, 0.05, "M_WoodWarm")
+            architrave(trim, w, o, 0.12, 0.05, "M_Joinery")
     aisle = Y1 - AISLE_Y  # the west and east walls go on up to the aisle's own ceiling
     for w, s0, s1 in ((GROUND["w"], 0.0, aisle), (GROUND["e"], AISLE_Y - Y0, Y1 - Y0)):
         sh.face([w.at(s0, SOFFIT), w.at(s1, SOFFIT), w.at(s1, AISLE_H), w.at(s0, AISLE_H)], "M_Damask", facing=w.n)
@@ -45,15 +45,15 @@ def walls() -> None:
     crown(trim, GROUND["n"], 0.0, X1 - X0, AISLE_H, 0.24)
     for k, w in UPPER.items():
         ops = {"w": WIN_UW, "s": WIN_US}.get(k, [])
-        build_wall(up, w, SOFFIT, CEILING, ops, "M_DistemperOchre", "M_WoodWarm")
+        build_wall(up, w, SOFFIT, CEILING, ops, "M_DistemperOchre", "M_Joinery")
         for o in ops:
-            architrave(uptrim, w, o, 0.10, 0.045, "M_WoodWarm")
+            architrave(uptrim, w, o, 0.10, 0.045, "M_Joinery")
         crown(uptrim, w, 0.0, w.length, CEILING, 0.30)
     # Where the gallery leaves the wall bare, the painted band of its front runs on along it.
     for w, s0, s1 in ((UPPER["s"], -14.0 - X0, X1 - X0), (UPPER["e"], 0.0, BALCONY_Y - Y0)):
-        wall_box(uptrim, w, s0, s1, GALLERY - 0.02, GALLERY + 0.05, 0.0, 0.07, "M_WoodWarm")
+        wall_box(uptrim, w, s0, s1, GALLERY - 0.02, GALLERY + 0.05, 0.0, 0.07, "M_Joinery")
         band(uptrim, w, s0, s1, SOFFIT, GALLERY - 0.02, 0.045)
-        wall_box(uptrim, w, s0, s1, SOFFIT - 0.05, SOFFIT, 0.0, 0.06, "M_WoodWarm")
+        wall_box(uptrim, w, s0, s1, SOFFIT - 0.05, SOFFIT, 0.0, 0.06, "M_Joinery")
     # A panelled dado on the gallery's blank walls, where nothing stands against them.
     dado = {"corridor": Wall((LND_X, COR_Y), (-1, 0), (0, -1), LND_X - X0, GALLERY),
             "landing_w": Wall((LND_X, COR_Y), (0, -1), (-1, 0), COR_Y - LND_Y, GALLERY),
@@ -62,7 +62,7 @@ def walls() -> None:
             "w": Wall((X0, COR_Y), (0, -1), (1, 0), COR_Y - Y0, GALLERY),
             "s": Wall((X0, Y0), (1, 0), (0, 1), -14.0 - X0, GALLERY)}
     for w in dado.values():
-        K.wainscot(uptrim, w, 0.0, w.length, top=0.92, m="M_WoodWarm", pitch=0.72)
+        K.wainscot(uptrim, w, 0.0, w.length, top=0.92, m="M_Joinery", pitch=0.72)
     for me in (sh, trim, up, uptrim):
         me.finish()
 
@@ -110,36 +110,36 @@ def ceilings() -> None:
         c.face([(a, AISLE_Y, AISLE_H), (b, AISLE_Y, AISLE_H), (b, Y1, AISLE_H), (a, Y1, AISLE_H)], "M_PaintedCeiling",
                facing=-Z, uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
         if i:
-            c.box((a - 0.11, AISLE_Y, AISLE_H - 0.24), (a + 0.11, Y1, AISLE_H), "M_WoodWarm", skip=("+z",))
-            c.box((a - 0.13, AISLE_Y, AISLE_H - 0.05), (a + 0.13, Y1, AISLE_H), "M_Wood", skip=("+z",))
+            c.box((a - 0.11, AISLE_Y, AISLE_H - 0.24), (a + 0.11, Y1, AISLE_H), "M_Joinery", skip=("+z",))
+            c.box((a - 0.13, AISLE_Y, AISLE_H - 0.05), (a + 0.13, Y1, AISLE_H), "M_JoineryDark", skip=("+z",))
     # The great beam, on carved brackets at each end.
-    c.box((X0, COR_Y - 0.05, 4.5), (X1, AISLE_Y, AISLE_H), "M_Wood", skip=("+z",))
+    c.box((X0, COR_Y - 0.05, 4.5), (X1, AISLE_Y, AISLE_H), "M_JoineryDark", skip=("+z",))
     for y0, y1 in ((COR_Y - 0.07, COR_Y + 0.05), (AISLE_Y - 0.10, AISLE_Y + 0.02)):
-        c.box((X0, y0, 4.485), (X1, y1, 4.54), "M_WoodWarm")
+        c.box((X0, y0, 4.485), (X1, y1, 4.54), "M_Joinery")
     beam_band(c, (X0, 7.55), (X1 - 0.6, 7.55), 0.15, 4.494)
     for x, side in ((X0, 1), (X1, -1)):
         prof = [(0, 4.5), (0.62, 4.5), (0.60, 4.44), (0.46, 4.41), (0.42, 4.33), (0.27, 4.29), (0.22, 4.19), (0.10, 4.14),
                 (0.08, 4.02), (0, 3.98)]
         if side < 0:
             prof = [(a * 0.55, z) for a, z in prof if z > 4.4]  # the wall case stands under this end
-        c.prism([V(x + side * a, 7.40, z) for a, z in prof], V(0, 1, 0), 0.30, "M_WoodWarm")
+        c.prism([V(x + side * a, 7.40, z) for a, z in prof], V(0, 1, 0), 0.30, "M_Joinery")
     c.finish()
     low = Mesh("Library_LowCeiling")
     low.face([(LND_X, BALCONY_Y, SOFFIT), (X1, BALCONY_Y, SOFFIT), (X1, COR_Y - 0.05, SOFFIT), (LND_X, COR_Y - 0.05,
-                                                                                               SOFFIT)], "M_Wood", facing=-Z)
+                                                                                               SOFFIT)], "M_JoineryDark", facing=-Z)
     nx, ny = 6, 5
     for i in range(nx + 1):
         x = LND_X + (X1 - LND_X) * i / nx
         low.box((max(LND_X, x - 0.035), BALCONY_Y + 0.02, SOFFIT - 0.035), (min(X1, x + 0.035), COR_Y - 0.05, SOFFIT),
-                "M_WoodWarm", skip=("+z",))
+                "M_Joinery", skip=("+z",))
     for j in range(1, ny):
         y = BALCONY_Y + (COR_Y - 0.05 - BALCONY_Y) * j / ny
-        low.box((LND_X, y - 0.035, SOFFIT - 0.030), (X1, y + 0.035, SOFFIT), "M_WoodWarm", skip=("+z",))
+        low.box((LND_X, y - 0.035, SOFFIT - 0.030), (X1, y + 0.035, SOFFIT), "M_Joinery", skip=("+z",))
     for i in range(nx):  # a small turned drop in every coffer
         for j in range(ny):
             x = LND_X + (X1 - LND_X) * (i + 0.5) / nx
             y = BALCONY_Y + (COR_Y - 0.05 - BALCONY_Y) * (j + 0.5) / ny
-            low.prism([V(x + a, y + b, SOFFIT) for a, b in K.star_outline(0.085)], -Z, 0.014, "M_WoodWarm", back=False)
+            low.prism([V(x + a, y + b, SOFFIT) for a, b in K.star_outline(0.085)], -Z, 0.014, "M_Joinery", back=False)
     low.finish()
     main_ceiling()
 
@@ -150,14 +150,14 @@ def main_ceiling() -> None:
         c.face([(x0, y0, CEILING), (x1, y0, CEILING), (x1, y1, CEILING), (x0, y1, CEILING)], "M_Boards", facing=-Z)
     for x in (-16.33, -15.17, -14.0, -12.83, -11.67, -10.5, -9.33, -8.17):
         top = COR_Y if x < LND_X else LND_Y
-        c.box((x - 0.10, Y0, CEILING - 0.25), (x + 0.10, top, CEILING), "M_Wood", skip=("+z",))
+        c.box((x - 0.10, Y0, CEILING - 0.25), (x + 0.10, top, CEILING), "M_JoineryDark", skip=("+z",))
         beam_band(c, (x, Y0), (x, top), 0.085, CEILING - 0.254)
         for y, side in ((Y0, 1), (top, -1)):  # a shaped corbel under each end
             c.prism([V(x - 0.08, y + side * a, z) for a, z in ((0, CEILING - 0.25), (0.42, CEILING - 0.25), (0.38, CEILING - 0.31),
                                                                 (0.24, CEILING - 0.35), (0.20, CEILING - 0.43), (0.0, CEILING - 0.50))],
-                    V(1, 0, 0), 0.16, "M_WoodWarm")
+                    V(1, 0, 0), 0.16, "M_Joinery")
     for y in (1.85, 3.2, 4.55, 5.9):
-        c.box((X0, y - 0.08, CEILING - 0.20), (LND_X if y > LND_Y else X1, y + 0.08, CEILING), "M_Wood", skip=("+z",))
+        c.box((X0, y - 0.08, CEILING - 0.20), (LND_X if y > LND_Y else X1, y + 0.08, CEILING), "M_JoineryDark", skip=("+z",))
     c.finish()
     star = Mesh("Library_CeilingStar")
     half = 1.46
@@ -168,7 +168,7 @@ def main_ceiling() -> None:
         x2, y2 = pts[(i + 1) % len(pts)]
         for k, dz, dep in ((1.0, 0.05, 0.12), (0.965, 0.03, 0.06)):
             a, b = V(STAR[0] + x * k, STAR[1] + y * k, STAR_Z + dep), V(STAR[0] + x2 * k, STAR[1] + y2 * k, STAR_Z + dep)
-            star.sweep([a, b], 0.07, dep + dz, "M_WoodWarm")
+            star.sweep([a, b], 0.07, dep + dz, "M_Joinery")
     star.lathe([(0.0, STAR_Z - 0.10), (0.03, STAR_Z - 0.09), (0.05, STAR_Z - 0.05), (0.13, STAR_Z - 0.02), (0.14, STAR_Z)],
                (*STAR, 0), "M_Brass", segs=16)
     star.finish()
@@ -183,16 +183,16 @@ def window(name: str, w: Wall, o: K.Opening, frames: Mesh, rows: float = 0.55) -
     glass.finish()
     for j in (-1, 1):
         sx = o.s + j * o.a / 3
-        frames.box(w.at(sx - 0.022, o.zb, -0.3), w.at(sx + 0.022, o.zs, -0.35), "M_WoodWarm")
+        frames.box(w.at(sx - 0.022, o.zb, -0.3), w.at(sx + 0.022, o.zs, -0.35), "M_Joinery")
         for e in (o.s + j * o.a, o.s + j * (o.a - 0.045)):
             if j * (e - o.s) < o.a - 0.01:
-                frames.box(w.at(e, o.zb, -0.28), w.at(o.s + j * o.a, o.zs, -0.36), "M_WoodWarm")
+                frames.box(w.at(e, o.zb, -0.28), w.at(o.s + j * o.a, o.zs, -0.36), "M_Joinery")
     z = o.zb + rows
     while z < o.zs - 0.1:
-        frames.box(w.at(o.s - o.a, z - 0.022, -0.3), w.at(o.s + o.a, z + 0.022, -0.35), "M_WoodWarm")
+        frames.box(w.at(o.s - o.a, z - 0.022, -0.3), w.at(o.s + o.a, z + 0.022, -0.35), "M_Joinery")
         z += rows
-    frames.box(w.at(o.s - o.a, o.zs - 0.04, -0.29), w.at(o.s + o.a, o.zs + 0.04, -0.36), "M_WoodWarm")
-    frames.box(w.at(o.s - o.a, o.zb, -0.28), w.at(o.s + o.a, o.zb + 0.06, -0.36), "M_WoodWarm")
+    frames.box(w.at(o.s - o.a, o.zs - 0.04, -0.29), w.at(o.s + o.a, o.zs + 0.04, -0.36), "M_Joinery")
+    frames.box(w.at(o.s - o.a, o.zb, -0.28), w.at(o.s + o.a, o.zb + 0.06, -0.36), "M_Joinery")
     if o.head != "flat":
         frames.face([w.at(s, z, -0.24) for s, z in o.arch()], "M_Mashrabiya", facing=w.n)
     wall_box(frames, w, o.s - o.a - 0.05, o.s + o.a + 0.05, o.zb - 0.05, o.zb + K.LIFT, -0.4, 0.06, "M_MarbleWhite")
@@ -200,12 +200,12 @@ def window(name: str, w: Wall, o: K.Opening, frames: Mesh, rows: float = 0.55) -
 
 def seat(m: Mesh, w: Wall, s0: float, s1: float, lid: bool = True) -> None:
     """A window seat: panelled front, a buttoned pad on top."""
-    wall_box(m, w, s0, s1, 0.0, 0.40, 0.0, 0.47, "M_WoodWarm", skip=("-z",))
-    wall_box(m, w, s0, s1, 0.0, 0.07, 0.0, 0.485, "M_WoodWarm", skip=("-z",))
+    wall_box(m, w, s0, s1, 0.0, 0.40, 0.0, 0.47, "M_Joinery", skip=("-z",))
+    wall_box(m, w, s0, s1, 0.0, 0.07, 0.0, 0.485, "M_Joinery", skip=("-z",))
     n = max(2, round((s1 - s0) / 0.36))
     for i in range(n):
         a, b = s0 + (s1 - s0) * i / n, s0 + (s1 - s0) * (i + 1) / n
-        K.star_panel(m, lambda u, z, o: w.at(u, z, 0.47 + o), a + 0.03, b - 0.03, 0.10, 0.37, "M_WoodWarm")
+        K.star_panel(m, lambda u, z, o: w.at(u, z, 0.47 + o), a + 0.03, b - 0.03, 0.10, 0.37, "M_Joinery")
     if lid:
         m.chamfer_box((s0 + 0.01, 0.01, 0.40), (s1 - 0.01, 0.48, 0.48), "M_Upholstery", 0.02,
                       at=lambda s, o, z: w.at(s, z, o))
@@ -217,9 +217,10 @@ def solid_box(w: Wall, s0: float, s1: float, h: float, depth: float) -> None:
     R.solid((min(p.x, q.x), min(p.y, q.y), 0), (max(p.x, q.x), max(p.y, q.y), h))
 
 
-def curtain(m: Mesh, w: Wall, s_open: float, s_wall: float, z_top: float, cloth: str, off: float, seed: int) -> None:
+def curtain(m: Mesh, w: Wall, s_open: float, s_wall: float, z_top: float, cloth: str, off: float, seed: int, hook: float) -> None:
     """One curtain, drawn aside and tied: gathered at the pole, pulled in at the tie towards the
-    wall, falling loose to the floor. s_open is its edge on the window, s_wall its edge on the wall."""
+    wall, falling loose to the floor. s_open is its edge on the window, s_wall its edge on the wall,
+    hook how far out from the wall face the brass hook of its tie starts."""
     rng = K.seeded(seed)
     side = 1 if s_wall > s_open else -1
     width = abs(s_wall - s_open)
@@ -240,9 +241,24 @@ def curtain(m: Mesh, w: Wall, s_open: float, s_wall: float, z_top: float, cloth:
         belly = 0.035 * math.exp(-((z - tie - 0.25) / 0.22) ** 2) * (1 - s)
         return w.at(u, z, off + 0.075 + amp * fold + belly)
 
-    m.sheet(at, waves * 5, 16, cloth, uv=lambda s, t: (s * width * 2.4, t * z_top), flip=side > 0)
-    m.pipe([w.at(s_wall - side * width * 0.40 * k, tie + 0.03 * math.sin(math.pi * k) - 0.02, off + 0.075 + 0.085 *
-                 math.sin(math.pi * k)) for k in (0, 0.2, 0.4, 0.6, 0.8, 1.0)], 0.017, "M_Rope")
+    m.sheet(at, waves * 4, 13, cloth, uv=lambda s, t: (s * width * 2.4, t * z_top), flip=side > 0)
+    # The tie: a cord right round the gathers, a little lower in front, back to a hook at the wall, with a tassel.
+    reach = width * 0.36
+    c, o = s_wall - side * reach * 0.52, off + 0.082
+    a, b = reach * 0.54 + 0.012, 0.047
+
+    def loop(q: float, dz: float = 0.0):
+        return w.at(c + side * a * math.cos(q), tie + dz - 0.022 * math.sin(q) + 0.012 * math.cos(q), o + b * math.sin(q))
+
+    for dz in (0.0, -0.013):
+        m.pipe([loop(math.tau * i / 12, dz) for i in range(13)], 0.0065, "M_Rope", segs=4)
+    end = w.at(s_wall + side * 0.018, tie + 0.035, hook + 0.030)
+    m.pipe([loop(0.0), end], 0.0065, "M_Rope", segs=4)
+    m.pipe([w.at(s_wall + side * 0.018, tie + 0.035 + z, hook + d) for d, z in ((0.0, -0.012), (0.022, -0.014), (0.036, -0.006), (0.040, 0.012))], 0.005,
+           "M_Brass", segs=5)
+    knot = loop(math.radians(118))
+    m.lathe([(0.0, 0.0), (0.006, -0.004), (0.006, -0.045), (0.012, -0.050), (0.015, -0.062), (0.011, -0.074), (0.015, -0.082), (0.021, -0.170),
+             (0.0, -0.172)], knot + w.n * 0.010, "M_Rope", segs=8)
 
 
 def windows() -> None:
@@ -277,8 +293,8 @@ def windows() -> None:
                 s = o.s + j * (0.46 + 0.075 * r)
                 poles.pipe([w.at(s, z + 0.024 * math.sin(a), 0.10 + 0.024 * math.cos(a)) for a in
                             [math.tau * q / 8 for q in range(9)]], 0.003, "M_Brass", segs=4)
-            curtain(velvet, w, o.s + j * 0.40, o.s + j * 0.895, z - 0.03, "M_Velvet", 0.02, 10 * i + j)
-            curtain(linen, w, o.s + j * 0.30, o.s + j * 0.70, z - 0.05, "M_LinenAged", -0.09, 50 + 10 * i + j)
+            curtain(velvet, w, o.s + j * 0.40, o.s + j * 0.875, z - 0.03, "M_Velvet", 0.02, 10 * i + j, 0.0)
+            curtain(linen, w, o.s + j * 0.22, o.s + j * 0.575, z - 0.05, "M_LinenAged", -0.145, 50 + 10 * i + j, -0.10)
     for me in (velvet, linen, poles):
         me.finish()
     # Seen only where the room is loaded without the outside of the house.
