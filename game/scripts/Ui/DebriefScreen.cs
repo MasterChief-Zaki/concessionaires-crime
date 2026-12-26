@@ -28,11 +28,14 @@ public sealed record DebriefView(
 /// The end of a case, over a held, graded shot of the hall: the verdict painted as a 1940s Cairo
 /// picture-house title ("Case solved" or "Case closed wrongly"), who was accused and what the judge
 /// made of the reasoning; then two cards, the truth (the real killer, the evidence that proves it,
-/// marked where the player never found it, and the killer's confession) and the topic recap (each
-/// idea's title and explanation in the order found, then the ones left unsolved, marked). It is
-/// final: the only way on is Back to menu. Mirrors for Arabic.
+/// marked where the player never found it, the killer's confession, and what came after) and the
+/// topic recap (each idea's title and explanation in the order found, then the ones left unsolved,
+/// marked). It is final: the only way on is Back to menu. Mirrors for Arabic.
+/// <para>What came after stands at the end of a long card, so its heading waits at the card's foot,
+/// with an arrow, until the text itself is in sight; pressing it goes there.</para>
 /// <para>Keys and pads: left and right move between the two cards and Back to menu; up and down
-/// (or the right stick) scroll the card in focus, which is ruled in crimson.</para>
+/// (or the right stick) scroll the card in focus, which is ruled in crimson. Up from Back to menu
+/// comes to the heading at the card's foot first.</para>
 /// <para>Debug builds: <c>--debrief-keys=right,down,down</c> presses those keys once the screen is up, for captures.</para>
 /// </summary>
 public partial class DebriefScreen : Control
@@ -55,14 +58,21 @@ public partial class DebriefScreen : Control
     private const float TopFadeHeight = 26f;
     private const float TruthWidth = 900f;
     private const float LearnedWidth = 760f;
+    private const string AfterKey = "ui.debrief.after";
 
     /// <summary>The held shot of the hall behind the verdict: low, from the side of the room, toward the stair and the lamps.</summary>
     private static readonly Vector3 ShotFrom = new(1.4f, 1.3f, 4.2f);
     private static readonly Vector3 ShotAt = new(-1.0f, 2.0f, -2.5f);
 
+    /// <summary>What became of the treasure, of Dr Fouad and of the quarrymen's story, in the order it is told.</summary>
+    private static readonly string[] ClosingKeys = ["case.closing.treasure", "case.closing.fouad", "case.closing.quarrymen"];
+
     private MenuItemButton _back = null!;
     private KeyScroll _truthScroll = null!;
     private KeyScroll _learnedScroll = null!;
+    private Label _afterHeading = null!;
+    private AfterLink _afterLink = null!;
+    private Control _afterFoot = null!;
     private bool _leaving;
 
     /// <summary>The debrief to show next; the screen takes it when it opens.</summary>
@@ -103,7 +113,14 @@ public partial class DebriefScreen : Control
         var cards = new HBoxContainer { Name = "Cards", SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         cards.AddThemeConstantOverride("separation", 48);
         page.AddChild(cards);
-        _truthScroll = Card(cards, "Truth", "ui.debrief.truth", TruthWidth, column => FillTruth(column, view));
+        _afterLink = new AfterLink();
+        _afterLink.Pressed += GoToAfter;
+        // The button keeps 20 px inside its own edge: with 2 px here its letters start where the column's do.
+        _afterFoot = PanelKit.Indent(_afterLink, 2);
+        _truthScroll = Card(cards, "Truth", "ui.debrief.truth", TruthWidth, column => FillTruth(column, view), _afterFoot);
+        var bar = _truthScroll.GetVScrollBar();
+        bar.ValueChanged += _ => ShowAfterLink();
+        bar.Changed += ShowAfterLink;
         _learnedScroll = Card(cards, "Learned", "ui.debrief.learned", LearnedWidth, column => FillLearned(column, view));
 
         page.AddChild(PanelKit.Spacer(26));
@@ -138,7 +155,7 @@ public partial class DebriefScreen : Control
 
     /// <summary>
     /// Left and right go round the two cards and Back to menu, in reading order; from Back, up
-    /// returns to the card being read.
+    /// goes to the link at the truth card's foot, and from there, or while it is hidden, to the card.
     /// </summary>
     private void LinkFocus(bool rtl)
     {
@@ -151,7 +168,11 @@ public partial class DebriefScreen : Control
             ring[i].FocusNeighborLeft = rtl ? next : previous;
         }
 
-        _back.FocusNeighborTop = _truthScroll.GetPath();
+        _afterLink.FocusNeighborLeft = _truthScroll.FocusNeighborLeft;
+        _afterLink.FocusNeighborRight = _truthScroll.FocusNeighborRight;
+        _afterLink.FocusNeighborTop = _truthScroll.GetPath();
+        _afterLink.FocusNeighborBottom = _back.GetPath();
+        _back.FocusNeighborTop = _afterLink.GetPath();
         _truthScroll.FocusNeighborBottom = _back.GetPath();
         _learnedScroll.FocusNeighborBottom = _back.GetPath();
     }
@@ -252,8 +273,8 @@ public partial class DebriefScreen : Control
         return margin;
     }
 
-    /// <summary>A card of the debrief: card stock, a crimson title band, and a scrolling column.</summary>
-    private static KeyScroll Card(HBoxContainer parent, string name, string titleKey, float width, Action<VBoxContainer> fill)
+    /// <summary>A card of the debrief: card stock, a crimson title band, a scrolling column and, if given, a foot that stays put.</summary>
+    private static KeyScroll Card(HBoxContainer parent, string name, string titleKey, float width, Action<VBoxContainer> fill, Control? foot = null)
     {
         var card = new PaperCard { Name = name, CustomMinimumSize = new Vector2(width, 0), SizeFlagsVertical = SizeFlags.ExpandFill };
         parent.AddChild(card);
@@ -263,6 +284,11 @@ public partial class DebriefScreen : Control
         var box = PanelKit.Indent(scroll, 6);
         box.SizeFlagsVertical = SizeFlags.ExpandFill;
         card.Body.AddChild(box);
+        if (foot is not null)
+        {
+            card.Body.AddChild(foot);
+        }
+
         card.Body.AddChild(PanelKit.Spacer(10));
         var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         column.AddThemeConstantOverride("separation", 0);
@@ -279,7 +305,7 @@ public partial class DebriefScreen : Control
         return scroll;
     }
 
-    /// <summary>The real killer, every piece that proves it (marked where it was never found), and the confession.</summary>
+    /// <summary>The real killer, every piece that proves it (marked where it was never found), the confession, and what came after.</summary>
     private void FillTruth(VBoxContainer column, DebriefView view)
     {
         var debrief = view.Debrief;
@@ -332,6 +358,50 @@ public partial class DebriefScreen : Control
             column.AddChild(new Confession(confession) { Name = "Confession" });
             column.AddChild(PanelKit.Spacer(14));
         }
+
+        FillAfter(column);
+    }
+
+    /// <summary>
+    /// What came after: the treasure, Dr Fouad and the quarrymen. It is printed, spoken by no one, and is the same whoever
+    /// the killer was and whoever was accused.
+    /// </summary>
+    private void FillAfter(VBoxContainer column)
+    {
+        column.AddChild(PanelKit.Spacer(6));
+        _afterHeading = PanelKit.Section(AfterKey);
+        _afterHeading.Name = "AfterHeading";
+        column.AddChild(_afterHeading);
+        column.AddChild(PanelKit.Spacer(10));
+        foreach (var key in ClosingKeys)
+        {
+            var text = PanelKit.Text(key, translate: true);
+            text.Name = "After_" + key[(key.LastIndexOf('.') + 1)..];
+            PanelType.Reading(text, -1);
+            text.AddThemeColorOverride("font_color", UiTheme.Palette("ink"));
+            column.AddChild(text);
+            column.AddChild(PanelKit.Spacer(16));
+        }
+    }
+
+    /// <summary>
+    /// The link shows until the heading it repeats is on the page. Hiding it makes the page longer, which only brings
+    /// the heading further in, so the two never take turns.
+    /// </summary>
+    private void ShowAfterLink()
+    {
+        var bar = _truthScroll.GetVScrollBar();
+        _afterFoot.Visible = AfterTop() > bar.Value + bar.Page - FadeHeight;
+    }
+
+    /// <summary>How far down the truth card's whole column what came after begins, wherever it is scrolled to.</summary>
+    private float AfterTop() => _afterHeading.GetGlobalRect().Position.Y - _truthScroll.GetChild<Control>(0).GetGlobalRect().Position.Y;
+
+    /// <summary>Scrolls the truth card to what came after and leaves the keys there, to read on.</summary>
+    private void GoToAfter()
+    {
+        _truthScroll.GrabFocus();
+        _truthScroll.ScrollVertical = Mathf.RoundToInt(AfterTop() - TopFadeHeight);
     }
 
     /// <summary>Each idea in the order solved, then those left unsolved, marked and faded.</summary>
@@ -402,6 +472,35 @@ public partial class DebriefScreen : Control
         // The case is over: the menu should not offer to carry on with it.
         CaseGenerationService.Instance.Cancel();
         SceneFader.Instance.ChangeScene(MenuScene);
+    }
+
+    /// <summary>The heading of what came after, at the truth card's foot, with a painted arrow down to it.</summary>
+    private sealed partial class AfterLink : CardButton
+    {
+        private const float ArrowRoom = 20f;
+
+        public AfterLink()
+            : base(AfterKey)
+        {
+        }
+
+        public override void _Ready()
+        {
+            base._Ready();
+            Alignment = HorizontalAlignment.Left;
+            SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+            CustomMinimumSize = new Vector2(GetCombinedMinimumSize().X + ArrowRoom, 0);
+        }
+
+        public override void _Draw()
+        {
+            const float w = 16f;
+            const float h = 12f;
+            var centre = new Vector2(IsLayoutRtl() ? w / 2 : Size.X - w / 2, Size.Y / 2);
+            DrawColoredPolygon(
+                [centre + new Vector2(-w / 2, -h / 2), centre + new Vector2(w / 2, -h / 2), centre + new Vector2(0, h / 2)],
+                GetThemeColor("font_color"));
+        }
     }
 
     /// <summary>The confession on a pale slip, ruled in crimson at its start, in the reading face.</summary>

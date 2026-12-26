@@ -1,0 +1,209 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://de4qk61yr6yn3"
+path="res://.godot/imported/villa_house.glb-b1f7d22ce2358496fdd8b611746be88e.scn"
+
+[deps]
+
+source_file="res://art/exterior/villa_house.glb"
+dest_files=["res://.godot/imported/villa_house.glb-b1f7d22ce2358496fdd8b611746be88e.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=0
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=false
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"X_Basalt": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Basalt.tres",
+"use_external/path": "res://art/exterior/materials/X_Basalt.tres"
+},
+"X_Brass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Brass.tres",
+"use_external/path": "res://art/exterior/materials/X_Brass.tres"
+},
+"X_Brick": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Brick.tres",
+"use_external/path": "res://art/exterior/materials/X_Brick.tres"
+},
+"X_Bulb": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Bulb.tres",
+"use_external/path": "res://art/exterior/materials/X_Bulb.tres"
+},
+"X_Carved": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Carved.tres",
+"use_external/path": "res://art/exterior/materials/X_Carved.tres"
+},
+"X_Clay": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Clay.tres",
+"use_external/path": "res://art/exterior/materials/X_Clay.tres"
+},
+"X_Copper": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Copper.tres",
+"use_external/path": "res://art/exterior/materials/X_Copper.tres"
+},
+"X_GlassColour": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_GlassColour.tres",
+"use_external/path": "res://art/exterior/materials/X_GlassColour.tres"
+},
+"X_GlassCrown": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_GlassCrown.tres",
+"use_external/path": "res://art/exterior/materials/X_GlassCrown.tres"
+},
+"X_Iron": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Iron.tres",
+"use_external/path": "res://art/exterior/materials/X_Iron.tres"
+},
+"X_LatticeDark": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_LatticeDark.tres",
+"use_external/path": "res://art/exterior/materials/X_LatticeDark.tres"
+},
+"X_LatticeLit": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_LatticeLit.tres",
+"use_external/path": "res://art/exterior/materials/X_LatticeLit.tres"
+},
+"X_Leaf": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Leaf.tres",
+"use_external/path": "res://art/exterior/materials/X_Leaf.tres"
+},
+"X_Roof": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Roof.tres",
+"use_external/path": "res://art/exterior/materials/X_Roof.tres"
+},
+"X_Shaft": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Shaft.tres",
+"use_external/path": "res://art/exterior/materials/X_Shaft.tres"
+},
+"X_Shutter": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Shutter.tres",
+"use_external/path": "res://art/exterior/materials/X_Shutter.tres"
+},
+"X_SlabWater": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_SlabWater.tres",
+"use_external/path": "res://art/exterior/materials/X_SlabWater.tres"
+},
+"X_Stone": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Stone.tres",
+"use_external/path": "res://art/exterior/materials/X_Stone.tres"
+},
+"X_StonePlain": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_StonePlain.tres",
+"use_external/path": "res://art/exterior/materials/X_StonePlain.tres"
+},
+"X_StuccoChimney": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_StuccoChimney.tres",
+"use_external/path": "res://art/exterior/materials/X_StuccoChimney.tres"
+},
+"X_StuccoService": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_StuccoService.tres",
+"use_external/path": "res://art/exterior/materials/X_StuccoService.tres"
+},
+"X_StuccoSpine": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_StuccoSpine.tres",
+"use_external/path": "res://art/exterior/materials/X_StuccoSpine.tres"
+},
+"X_StuccoWing": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_StuccoWing.tres",
+"use_external/path": "res://art/exterior/materials/X_StuccoWing.tres"
+},
+"X_Trim": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Trim.tres",
+"use_external/path": "res://art/exterior/materials/X_Trim.tres"
+},
+"X_Void": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Void.tres",
+"use_external/path": "res://art/exterior/materials/X_Void.tres"
+},
+"X_Water": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Water.tres",
+"use_external/path": "res://art/exterior/materials/X_Water.tres"
+},
+"X_WindowDark": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_WindowDark.tres",
+"use_external/path": "res://art/exterior/materials/X_WindowDark.tres"
+},
+"X_WindowDim": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_WindowDim.tres",
+"use_external/path": "res://art/exterior/materials/X_WindowDim.tres"
+},
+"X_WindowKitchen": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_WindowKitchen.tres",
+"use_external/path": "res://art/exterior/materials/X_WindowKitchen.tres"
+},
+"X_WindowLit": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_WindowLit.tres",
+"use_external/path": "res://art/exterior/materials/X_WindowLit.tres"
+},
+"X_WindowRibbed": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_WindowRibbed.tres",
+"use_external/path": "res://art/exterior/materials/X_WindowRibbed.tres"
+},
+"X_Wood": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Wood.tres",
+"use_external/path": "res://art/exterior/materials/X_Wood.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=0
+gltf/texture_map_mode=0

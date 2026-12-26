@@ -19,6 +19,8 @@ mono_crash.*
 # Blender
 *.blend1
 *.blend2
+# Renders that render_grounds_leaves.py makes again
+art/source/exterior/textures/gen/
 
 # OS
 Thumbs.db
