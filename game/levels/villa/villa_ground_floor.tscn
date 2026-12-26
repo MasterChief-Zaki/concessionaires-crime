@@ -6,5 +6,6 @@
 [node name="GroundFloor" type="Node3D"]
 
 [node name="GrandHall" parent="." instance=ExtResource("1_hall")]
+OpenDoors = PackedStringArray("lobby_servery", "gallery_east_corridor")
 
 [node name="Library" parent="." instance=ExtResource("2_library")]

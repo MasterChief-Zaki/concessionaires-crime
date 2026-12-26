@@ -54,6 +54,8 @@ window-light projector) is drawn by that script.
 | Terrazzo 008 | ambientCG | CC0 1.0 | https://ambientcg.com/a/Terrazzo008 | Service lobby floor |
 | Fabric Leather 02 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/fabric_leather_02 | Leather chairs and desk tops |
 | Dark Wood (as above) | Dimitrios Savva, Dario Barresi, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/dark_wood | Room joinery, warm walnut and mashrabiya finishes |
+| Floor Tiles 02 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/floor_tiles_02 | Stone flags of the kitchen, pantry, service corridor and servants' stair |
+| Hessian 230 | Colormass (photography), Rico Cilliers (processing) | CC0 1.0 | https://polyhaven.com/a/hessian_230 | Flour sacks |
 | 1:110m Land, Natural Earth | Tom Patterson, Nathaniel Vaughn Kelso | Public domain | https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/ | Coastlines of the library's globe |
 
 ## Villa exterior, the house (`game/art/exterior/villa_house.glb`, `art/source/exterior/`)

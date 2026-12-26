@@ -62,9 +62,12 @@ public partial class PrologueScene : Node3D
     /// <summary>The hall's marker in the open arch to the library.</summary>
     public const string LibraryArchMarker = "Door_hall_library";
 
+    /// <summary>The hall's marker in the open door from the gallery to the upper landing.</summary>
+    public const string LandingDoorMarker = "Door_gallery_landing";
+
     private const float DefaultZoneRadius = 2.4f;
-    private const float LibraryArchWidth = 1.8f;
-    private const float LibraryStopHeight = 2.4f;
+    private const float OpeningWidth = 1.8f;
+    private const float StopHeight = 2.4f;
 
     private readonly ManualClock _clock = new();
     private readonly Dictionary<string, (Vector3 Centre, float Radius)> _zones = new(StringComparer.Ordinal);
@@ -147,7 +150,8 @@ public partial class PrologueScene : Node3D
             Locale = SettingsService.Instance.CurrentLocale.Code,
         };
 
-        BuildLibraryStop();
+        StopOpening(this, LibraryArchMarker);
+        StopOpening(this, LandingDoorMarker);
         SpawnPlayer();
         SpawnNpcs(content);
         BindZones();
@@ -313,26 +317,28 @@ public partial class PrologueScene : Node3D
     }
 
     /// <summary>
-    /// An invisible stop across the open library arch. The prologue loads only the hall, so there is no floor beyond it.
-    /// It is built here, not in the hall, because the investigation loads the library too and lets the player through.
+    /// An invisible stop across one of the hall's open doorways, for a scene that does not load the room behind it: there is
+    /// no floor beyond. It is built by the scene, not in the hall, because the investigation loads those rooms too and
+    /// lets the player through.
     /// </summary>
-    private void BuildLibraryStop()
+    internal static void StopOpening(Node3D scene, string marker)
     {
-        if (FindIn<Node3D>(LibraryArchMarker) is not { } arch)
+        if (scene.FindChild(marker, recursive: true, owned: false) is not Node3D opening)
         {
-            GD.PushError($"The level has no {LibraryArchMarker}; the library arch is not blocked.");
+            GD.PushError($"The level has no {marker}; that doorway is not blocked.");
             return;
         }
 
-        // The marker stands on the floor at the middle of the arch, facing through it; the stop laps the jambs.
-        var stop = new StaticBody3D { Name = "LibraryArchStop" };
+        // The marker stands on the floor at the middle of the opening, facing through it; the stop laps the jambs.
+        var width = opening.HasMeta("width") ? opening.GetMeta("width").AsSingle() : OpeningWidth;
+        var stop = new StaticBody3D { Name = $"Stop_{marker}" };
         stop.AddChild(new CollisionShape3D
         {
-            Shape = new BoxShape3D { Size = new Vector3(LibraryArchWidth + 0.1f, LibraryStopHeight, 0.12f) },
-            Position = new Vector3(0, LibraryStopHeight / 2, 0),
+            Shape = new BoxShape3D { Size = new Vector3(width + 0.1f, StopHeight, 0.12f) },
+            Position = new Vector3(0, StopHeight / 2, 0),
         });
-        AddChild(stop);
-        stop.GlobalTransform = arch.GlobalTransform;
+        scene.AddChild(stop);
+        stop.GlobalTransform = opening.GlobalTransform;
     }
 
     private void SpawnPlayer()

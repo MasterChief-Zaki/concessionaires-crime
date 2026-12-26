@@ -1,0 +1,547 @@
+[gd_scene load_steps=36 format=3]
+
+[ext_resource type="Script" path="res://scripts/Audio/RoomTone.cs" id="tone"]
+
+[ext_resource type="Texture2D" path="res://art/rooms/textures/decal_wet_orm.png" id="wet_orm"]
+
+[ext_resource type="PackedScene" path="res://art/rooms/pantry.glb" id="model"]
+
+[ext_resource type="Script" path="res://levels/villa/scripts/VillaRoom.cs" id="room"]
+
+[ext_resource type="PackedScene" path="res://art/props/pantry_jar_lentils/pantry_jar_lentils.tscn" id="prop_pantry_jar_lentils"]
+
+[ext_resource type="PackedScene" path="res://art/props/pantry_jar_beans/pantry_jar_beans.tscn" id="prop_pantry_jar_beans"]
+
+[ext_resource type="PackedScene" path="res://art/props/pantry_jar_stoneware/pantry_jar_stoneware.tscn" id="prop_pantry_jar_stoneware"]
+
+[ext_resource type="PackedScene" path="res://art/props/pantry_jar_rice/pantry_jar_rice.tscn" id="prop_pantry_jar_rice"]
+
+[ext_resource type="PackedScene" path="res://art/props/pantry_jar_karkade/pantry_jar_karkade.tscn" id="prop_pantry_jar_karkade"]
+
+[ext_resource type="PackedScene" path="res://art/props/pantry_jar_white/pantry_jar_white.tscn" id="prop_pantry_jar_white"]
+
+[ext_resource type="PackedScene" path="res://art/props/balance_scales/balance_scales.tscn" id="prop_balance_scales"]
+
+[ext_resource type="PackedScene" path="res://art/props/plain_tins/plain_tins.tscn" id="prop_plain_tins"]
+
+[ext_resource type="PackedScene" path="res://art/props/enamel_basin/enamel_basin.tscn" id="prop_enamel_basin"]
+
+[ext_resource type="PackedScene" path="res://art/props/ice_chest/ice_chest.tscn" id="prop_ice_chest"]
+
+[ext_resource type="PackedScene" path="res://art/props/meat_safe/meat_safe.tscn" id="prop_meat_safe"]
+
+[ext_resource type="PackedScene" path="res://art/props/flour_sack/flour_sack.tscn" id="prop_flour_sack"]
+
+[ext_resource type="PackedScene" path="res://art/props/flour_sack_tied/flour_sack_tied.tscn" id="prop_flour_sack_tied"]
+
+[ext_resource type="PackedScene" path="res://art/props/wooden_crate/wooden_crate.tscn" id="prop_wooden_crate"]
+
+[ext_resource type="PackedScene" path="res://art/props/onion_string/onion_string.tscn" id="prop_onion_string"]
+
+[ext_resource type="PackedScene" path="res://art/props/enamel_pendant/enamel_pendant.glb" id="prop_enamel_pendant"]
+
+[ext_resource type="PackedScene" path="res://art/props/floor_cloth/floor_cloth.tscn" id="prop_floor_cloth"]
+
+[ext_resource type="Texture2D" path="res://art/rooms/textures/decal_wet.png" id="tex_0"]
+
+[ext_resource type="Texture2D" path="res://art/rooms/textures/decal_damp.png" id="tex_1"]
+
+[ext_resource type="Texture2D" path="res://art/rooms/textures/decal_grime.png" id="tex_2"]
+
+[ext_resource type="Texture2D" path="res://art/rooms/textures/decal_scuff.png" id="tex_3"]
+
+[ext_resource type="Texture2D" path="res://art/rooms/textures/decal_spill.png" id="tex_4"]
+
+[sub_resource type="BoxOccluder3D" id="occ_0"]
+size = Vector3(2.1200, 3.2000, 0.0100)
+
+[sub_resource type="BoxOccluder3D" id="occ_1"]
+size = Vector3(1.6900, 3.2000, 0.1800)
+
+[sub_resource type="BoxOccluder3D" id="occ_2"]
+size = Vector3(1.0000, 0.8800, 0.1800)
+
+[sub_resource type="BoxOccluder3D" id="occ_3"]
+size = Vector3(0.1800, 3.2000, 1.2900)
+
+[sub_resource type="BoxOccluder3D" id="occ_4"]
+size = Vector3(0.1800, 3.2000, 1.1900)
+
+[sub_resource type="BoxOccluder3D" id="occ_5"]
+size = Vector3(0.1800, 0.7800, 1.0000)
+
+[sub_resource type="BoxOccluder3D" id="occ_6"]
+size = Vector3(0.0800, 3.2000, 1.4400)
+
+[sub_resource type="BoxOccluder3D" id="occ_7"]
+size = Vector3(0.0800, 3.2000, 1.4400)
+
+[sub_resource type="BoxOccluder3D" id="occ_8"]
+size = Vector3(2.9000, 0.2500, 3.5000)
+
+[node name="Pantry" type="Node3D"]
+script = ExtResource("room")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Bulb_pantry" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, -0.0000, 20.5500, 2.4300, -10.0000)
+light_color = Color(1.000, 0.900, 0.770, 1)
+light_energy = 2.200
+light_size = 0.000
+light_volumetric_fog_energy = 0.60
+light_specular = 0.35
+light_bake_mode = 1
+distance_fade_enabled = true
+distance_fade_begin = 11.0
+distance_fade_length = 2.5
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.2
+shadow_blur = 1.6
+distance_fade_shadow = 10.0
+spot_range = 5.500
+spot_angle = 68.00
+spot_angle_attenuation = 0.35
+spot_attenuation = 0.90
+
+[node name="Back_pantry" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 20.5500, 1.5500, -10.0000)
+light_color = Color(1.000, 0.900, 0.770, 1)
+light_energy = 0.264
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+distance_fade_enabled = true
+distance_fade_begin = 11.0
+distance_fade_length = 2.5
+shadow_enabled = false
+omni_range = 5.500
+omni_attenuation = 0.80
+
+[node name="Fill" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 20.5000, 2.9000, -10.4000)
+light_color = Color(0.900, 0.940, 1.000, 1)
+light_energy = 0.400
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+distance_fade_enabled = true
+distance_fade_begin = 11.0
+distance_fade_length = 2.5
+shadow_enabled = false
+omni_range = 4.500
+omni_attenuation = 1.20
+
+[node name="Decals" type="Node3D" parent="."]
+
+[node name="Decal00" type="Decal" parent="Decals"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, -0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 21.0500, 0.0000, -11.1500)
+size = Vector3(0.900, 0.200, 0.600)
+texture_albedo = ExtResource("tex_0")
+texture_orm = ExtResource("wet_orm")
+modulate = Color(1.000, 1.000, 1.000, 0.800)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="Decal01" type="Decal" parent="Decals"]
+transform = Transform3D(0.0000, -1.0000, -0.0000, 0.0000, 0.0000, -1.0000, 1.0000, 0.0000, 0.0000, 21.9990, 2.6000, -9.2000)
+size = Vector3(1.300, 0.300, 1.000)
+texture_albedo = ExtResource("tex_1")
+modulate = Color(1.000, 1.000, 1.000, 0.600)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="Decal02" type="Decal" parent="Decals"]
+transform = Transform3D(-1.0000, -0.0000, -0.0000, 0.0000, 0.0000, -1.0000, 0.0000, -1.0000, 0.0000, 19.6000, 0.7200, -8.5010)
+size = Vector3(0.900, 0.300, 0.500)
+texture_albedo = ExtResource("tex_2")
+modulate = Color(1.000, 1.000, 1.000, 0.600)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="Decal03" type="Decal" parent="Decals"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, -0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 20.2000, 0.0000, -10.2000)
+size = Vector3(1.600, 0.200, 1.400)
+texture_albedo = ExtResource("tex_3")
+modulate = Color(1.000, 1.000, 1.000, 0.600)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="Decal04" type="Decal" parent="Decals"]
+transform = Transform3D(0.2873, 0.0000, -0.9578, -0.0000, 1.0000, -0.0000, 0.9578, 0.0000, 0.2873, 20.9500, 0.0000, -11.0500)
+size = Vector3(1.500, 0.200, 1.000)
+texture_albedo = ExtResource("tex_0")
+texture_orm = ExtResource("wet_orm")
+modulate = Color(1.000, 1.000, 1.000, 0.900)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="Decal05" type="Decal" parent="Decals"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, -0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 21.0000, 0.0000, -9.2000)
+size = Vector3(0.800, 0.200, 0.800)
+texture_albedo = ExtResource("tex_4")
+modulate = Color(1.000, 1.000, 1.000, 0.600)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="Probes" type="Node3D" parent="."]
+
+[node name="Probe_pantry" type="ReflectionProbe" parent="Probes"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 20.5500, 1.6000, -10.2500)
+size = Vector3(2.9000, 3.2000, 3.5000)
+interior = true
+box_projection = true
+ambient_mode = 0
+mesh_lod_threshold = 4.0
+
+[node name="PropSlots" type="Node3D" parent="."]
+
+[node name="PropSlot_pantry_jar_lentils_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.1008, 0.0000, -0.9949, 0.0000, 1.0000, 0.0000, 0.9949, 0.0000, -0.1008, 21.8482, 1.3200, -8.7200)
+gizmo_extents = 0.15
+metadata/kit_prop = "pantry_jar_lentils"
+
+[node name="Prop" parent="PropSlots/PropSlot_pantry_jar_lentils_01" instance=ExtResource("prop_pantry_jar_lentils")]
+
+[node name="PropSlot_pantry_jar_beans_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.2150, 0.0000, -0.9766, 0.0000, 1.0000, 0.0000, 0.9766, 0.0000, -0.2150, 21.8646, 1.3200, -8.9250)
+gizmo_extents = 0.15
+metadata/kit_prop = "pantry_jar_beans"
+
+[node name="Prop" parent="PropSlots/PropSlot_pantry_jar_beans_01" instance=ExtResource("prop_pantry_jar_beans")]
+
+[node name="PropSlot_pantry_jar_stoneware_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.1212, 0.0000, -0.9926, 0.0000, 1.0000, 0.0000, 0.9926, -0.0000, 0.1212, 21.8531, 1.3200, -9.1300)
+gizmo_extents = 0.15
+metadata/kit_prop = "pantry_jar_stoneware"
+
+[node name="Prop" parent="PropSlots/PropSlot_pantry_jar_stoneware_01" instance=ExtResource("prop_pantry_jar_stoneware")]
+
+[node name="PropSlot_pantry_jar_rice_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0790, 0.0000, -0.9969, 0.0000, 1.0000, 0.0000, 0.9969, 0.0000, -0.0790, 21.8670, 1.3200, -9.3350)
+gizmo_extents = 0.15
+metadata/kit_prop = "pantry_jar_rice"
+
+[node name="Prop" parent="PropSlots/PropSlot_pantry_jar_rice_01" instance=ExtResource("prop_pantry_jar_rice")]
+
+[node name="PropSlot_pantry_jar_karkade_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0917, 0.0000, -0.9958, 0.0000, 1.0000, 0.0000, 0.9958, 0.0000, -0.0917, 21.8541, 1.3200, -9.5400)
+gizmo_extents = 0.15
+metadata/kit_prop = "pantry_jar_karkade"
+
+[node name="Prop" parent="PropSlots/PropSlot_pantry_jar_karkade_01" instance=ExtResource("prop_pantry_jar_karkade")]
+
+[node name="PropSlot_pantry_jar_white_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.1374, 0.0000, -0.9905, 0.0000, 1.0000, 0.0000, 0.9905, 0.0000, -0.1374, 21.8569, 1.3200, -9.7450)
+gizmo_extents = 0.15
+metadata/kit_prop = "pantry_jar_white"
+
+[node name="Prop" parent="PropSlots/PropSlot_pantry_jar_white_01" instance=ExtResource("prop_pantry_jar_white")]
+
+[node name="PropSlot_pantry_jar_beans_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.1371, 0.0000, -0.9906, 0.0000, 1.0000, 0.0000, 0.9906, -0.0000, 0.1371, 21.8486, 1.3200, -9.9500)
+gizmo_extents = 0.15
+metadata/kit_prop = "pantry_jar_beans"
+
+[node name="Prop" parent="PropSlots/PropSlot_pantry_jar_beans_02" instance=ExtResource("prop_pantry_jar_beans")]
+
+[node name="PropSlot_pantry_jar_rice_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0708, 0.0000, -0.9975, 0.0000, 1.0000, 0.0000, 0.9975, -0.0000, 0.0708, 21.8720, 1.3200, -10.1550)
+gizmo_extents = 0.15
+metadata/kit_prop = "pantry_jar_rice"
+
+[node name="Prop" parent="PropSlots/PropSlot_pantry_jar_rice_02" instance=ExtResource("prop_pantry_jar_rice")]
+
+[node name="PropSlot_pantry_jar_white_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.1504, 0.0000, -0.9886, 0.0000, 1.0000, 0.0000, 0.9886, 0.0000, -0.1504, 21.8528, 1.7000, -8.7400)
+gizmo_extents = 0.15
+metadata/kit_prop = "pantry_jar_white"
+
+[node name="Prop" parent="PropSlots/PropSlot_pantry_jar_white_02" instance=ExtResource("prop_pantry_jar_white")]
+
+[node name="PropSlot_pantry_jar_lentils_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.1725, 0.0000, -0.9850, 0.0000, 1.0000, 0.0000, 0.9850, -0.0000, 0.1725, 21.8639, 1.7000, -8.9400)
+gizmo_extents = 0.15
+metadata/kit_prop = "pantry_jar_lentils"
+
+[node name="Prop" parent="PropSlots/PropSlot_pantry_jar_lentils_02" instance=ExtResource("prop_pantry_jar_lentils")]
+
+[node name="PropSlot_pantry_jar_stoneware_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0817, 0.0000, -0.9967, 0.0000, 1.0000, 0.0000, 0.9967, 0.0000, -0.0817, 21.8615, 1.7000, -9.1400)
+gizmo_extents = 0.15
+metadata/kit_prop = "pantry_jar_stoneware"
+
+[node name="Prop" parent="PropSlots/PropSlot_pantry_jar_stoneware_02" instance=ExtResource("prop_pantry_jar_stoneware")]
+
+[node name="PropSlot_pantry_jar_karkade_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0756, 0.0000, -0.9971, 0.0000, 1.0000, 0.0000, 0.9971, 0.0000, -0.0756, 21.8499, 1.7000, -9.3400)
+gizmo_extents = 0.15
+metadata/kit_prop = "pantry_jar_karkade"
+
+[node name="Prop" parent="PropSlots/PropSlot_pantry_jar_karkade_02" instance=ExtResource("prop_pantry_jar_karkade")]
+
+[node name="PropSlot_pantry_jar_lentils_03" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0812, 0.0000, -0.9967, 0.0000, 1.0000, 0.0000, 0.9967, -0.0000, 0.0812, 21.8487, 1.7000, -9.5400)
+gizmo_extents = 0.15
+metadata/kit_prop = "pantry_jar_lentils"
+
+[node name="Prop" parent="PropSlots/PropSlot_pantry_jar_lentils_03" instance=ExtResource("prop_pantry_jar_lentils")]
+
+[node name="PropSlot_pantry_jar_beans_03" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.1462, 0.0000, -0.9893, 0.0000, 1.0000, 0.0000, 0.9893, -0.0000, 0.1462, 21.8475, 1.7000, -10.9500)
+gizmo_extents = 0.15
+metadata/kit_prop = "pantry_jar_beans"
+
+[node name="Prop" parent="PropSlots/PropSlot_pantry_jar_beans_03" instance=ExtResource("prop_pantry_jar_beans")]
+
+[node name="PropSlot_balance_scales_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, -1.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -0.0000, 21.7000, 0.9000, -10.2000)
+gizmo_extents = 0.15
+metadata/kit_prop = "balance_scales"
+
+[node name="Prop" parent="PropSlots/PropSlot_balance_scales_01" instance=ExtResource("prop_balance_scales")]
+
+[node name="PropSlot_plain_tins_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.0995, 0.0000, -0.9950, 0.0000, 1.0000, 0.0000, 0.9950, 0.0000, -0.0995, 21.7600, 0.9000, -10.8600)
+gizmo_extents = 0.15
+metadata/kit_prop = "plain_tins"
+
+[node name="Prop" parent="PropSlots/PropSlot_plain_tins_01" instance=ExtResource("prop_plain_tins")]
+
+[node name="PropSlot_plain_tins_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0896, 0.0000, -0.8955, 0.0000, 0.9000, 0.0000, 0.8955, -0.0000, 0.0896, 21.8600, 1.3200, -10.6200)
+gizmo_extents = 0.15
+metadata/kit_prop = "plain_tins"
+
+[node name="Prop" parent="PropSlots/PropSlot_plain_tins_02" instance=ExtResource("prop_plain_tins")]
+
+[node name="PropSlot_enamel_basin_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 21.7200, 0.9000, -8.8600)
+gizmo_extents = 0.15
+metadata/kit_prop = "enamel_basin"
+
+[node name="Prop" parent="PropSlots/PropSlot_enamel_basin_01" instance=ExtResource("prop_enamel_basin")]
+
+[node name="PropSlot_ice_chest_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 20.9000, 0.0000, -11.9800)
+gizmo_extents = 0.15
+metadata/kit_prop = "ice_chest"
+
+[node name="Prop" parent="PropSlots/PropSlot_ice_chest_01" instance=ExtResource("prop_ice_chest")]
+
+[node name="PropSlot_meat_safe_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, -1.0000, 21.0300, 0.0000, -8.5300)
+gizmo_extents = 0.15
+metadata/kit_prop = "meat_safe"
+
+[node name="Prop" parent="PropSlots/PropSlot_meat_safe_01" instance=ExtResource("prop_meat_safe")]
+
+[node name="PropSlot_flour_sack_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, -1.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -0.0000, 21.7000, 0.0000, -9.0200)
+gizmo_extents = 0.15
+metadata/kit_prop = "flour_sack"
+
+[node name="Prop" parent="PropSlots/PropSlot_flour_sack_01" instance=ExtResource("prop_flour_sack")]
+
+[node name="PropSlot_flour_sack_tied_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-0.3714, 0.0000, -0.9285, 0.0000, 1.0000, 0.0000, 0.9285, 0.0000, -0.3714, 21.7200, 0.0000, -9.8300)
+gizmo_extents = 0.15
+metadata/kit_prop = "flour_sack_tied"
+
+[node name="Prop" parent="PropSlots/PropSlot_flour_sack_tied_01" instance=ExtResource("prop_flour_sack_tied")]
+
+[node name="PropSlot_flour_sack_tied_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.3714, 0.0000, -0.9285, 0.0000, 1.0000, 0.0000, 0.9285, -0.0000, 0.3714, 21.7200, 0.0000, -10.6400)
+gizmo_extents = 0.15
+metadata/kit_prop = "flour_sack_tied"
+
+[node name="Prop" parent="PropSlots/PropSlot_flour_sack_tied_02" instance=ExtResource("prop_flour_sack_tied")]
+
+[node name="PropSlot_wooden_crate_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, -1.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -0.0000, 21.6800, 0.0000, -11.6200)
+gizmo_extents = 0.15
+metadata/kit_prop = "wooden_crate"
+
+[node name="Prop" parent="PropSlots/PropSlot_wooden_crate_01" instance=ExtResource("prop_wooden_crate")]
+
+[node name="PropSlot_onion_string_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, 1.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -0.0000, 19.1050, 2.0500, -9.3600)
+gizmo_extents = 0.15
+metadata/kit_prop = "onion_string"
+
+[node name="Prop" parent="PropSlots/PropSlot_onion_string_01" instance=ExtResource("prop_onion_string")]
+
+[node name="PropSlot_onion_string_02" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.0000, 0.0000, 0.9000, 0.0000, 0.9000, 0.0000, -0.9000, 0.0000, -0.0000, 19.1050, 1.9800, -9.1200)
+gizmo_extents = 0.15
+metadata/kit_prop = "onion_string"
+
+[node name="Prop" parent="PropSlots/PropSlot_onion_string_02" instance=ExtResource("prop_onion_string")]
+
+[node name="PropSlot_enamel_pendant_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 20.5500, 2.4500, -10.0000)
+gizmo_extents = 0.15
+metadata/kit_prop = "enamel_pendant"
+
+[node name="Prop" parent="PropSlots/PropSlot_enamel_pendant_01" instance=ExtResource("prop_enamel_pendant")]
+
+[node name="PropSlot_floor_cloth_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(0.2971, 0.0000, -0.7428, 0.0000, 0.8000, 0.0000, 0.7428, -0.0000, 0.2971, 21.3000, 0.0000, -10.9400)
+gizmo_extents = 0.15
+metadata/kit_prop = "floor_cloth"
+
+[node name="Prop" parent="PropSlots/PropSlot_floor_cloth_01" instance=ExtResource("prop_floor_cloth")]
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="Door_corridor_pantry" type="Marker3D" parent="Doors"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, 18.8500, 0.0000, -10.2000)
+gizmo_extents = 0.3
+metadata/cells = "service|service"
+metadata/lockable = false
+metadata/locked = false
+metadata/open = true
+metadata/width = 1.0
+
+[node name="Anchors" type="Node3D" parent="."]
+
+[node name="NpcSpot_pantry" type="Marker3D" parent="Anchors"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, 20.7500, 0.0000, -10.2000)
+gizmo_extents = 0.3
+
+[node name="Entry_pantry_from_corridor" type="Marker3D" parent="Anchors"]
+transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -0.0000, 19.7000, 0.0000, -10.2000)
+gizmo_extents = 0.3
+
+[node name="PuzzleSpots" type="Node3D" parent="."]
+
+[node name="PuzzleSpot_pantry_scales" type="Marker3D" parent="PuzzleSpots"]
+transform = Transform3D(0.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -1.0000, 0.0000, 0.0000, 21.7000, 1.1200, -10.2000)
+gizmo_extents = 0.3
+metadata/stand_x = 20.95
+metadata/stand_y = 0.0
+metadata/stand_z = -10.2
+metadata/floor = "ground"
+
+[node name="PuzzleSpot_pantry_jars" type="Marker3D" parent="PuzzleSpots"]
+transform = Transform3D(0.0000, 0.0000, 1.0000, -0.0000, 1.0000, -0.0000, -1.0000, 0.0000, 0.0000, 21.8600, 1.4200, -9.3000)
+gizmo_extents = 0.3
+metadata/stand_x = 20.95
+metadata/stand_y = 0.0
+metadata/stand_z = -9.3
+metadata/floor = "ground"
+
+[node name="PuzzleSpot_pantry_icebox" type="Marker3D" parent="PuzzleSpots"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, 20.9000, 1.1000, -11.3800)
+gizmo_extents = 0.3
+metadata/stand_x = 20.9
+metadata/stand_y = 0.0
+metadata/stand_z = -10.75
+metadata/floor = "ground"
+
+[node name="PuzzleSpot_pantry_lift" type="Marker3D" parent="PuzzleSpots"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 19.6000, 1.2400, -8.5000)
+gizmo_extents = 0.3
+metadata/stand_x = 19.6
+metadata/stand_y = 0.0
+metadata/stand_z = -9.3
+metadata/floor = "ground"
+
+[node name="Occluders" type="Node3D" parent="."]
+
+[node name="Occluder00" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 20.9400, 1.6000, -8.4550)
+occluder = SubResource("occ_0")
+
+[node name="Occluder01" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 21.1550, 1.6000, -12.1300)
+occluder = SubResource("occ_1")
+
+[node name="Occluder02" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 19.8000, 2.7600, -12.1300)
+occluder = SubResource("occ_2")
+
+[node name="Occluder03" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 18.9700, 1.6000, -11.3550)
+occluder = SubResource("occ_3")
+
+[node name="Occluder04" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 18.9700, 1.6000, -9.0950)
+occluder = SubResource("occ_4")
+
+[node name="Occluder05" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 18.9700, 2.8100, -10.2000)
+occluder = SubResource("occ_5")
+
+[node name="Occluder06" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 22.0800, 1.6000, -9.2200)
+occluder = SubResource("occ_6")
+
+[node name="Occluder07" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 22.0800, 1.6000, -11.2800)
+occluder = SubResource("occ_7")
+
+[node name="Occluder08" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 20.5500, 3.3750, -10.2500)
+occluder = SubResource("occ_8")
+
+[node name="View_pantry_scales" type="Marker3D" parent="PuzzleSpots/PuzzleSpot_pantry_scales"]
+transform = Transform3D(-1.0000, 0.0000, 0.0000, 0.0000, 0.9326, 0.3610, 0.0000, 0.3610, -0.9326, 0.0000, 0.2400, -0.6200)
+gizmo_extents = 0.1
+
+[node name="View_pantry_jars" type="Marker3D" parent="PuzzleSpots/PuzzleSpot_pantry_jars"]
+transform = Transform3D(-1.0000, 0.0000, 0.0000, 0.0000, 0.9545, 0.2983, 0.0000, 0.2983, -0.9545, 0.0000, 0.2000, -0.6400)
+gizmo_extents = 0.1
+
+[node name="View_pantry_icebox" type="Marker3D" parent="PuzzleSpots/PuzzleSpot_pantry_icebox"]
+transform = Transform3D(-1.0000, 0.0000, 0.0000, 0.0000, 0.6571, 0.7538, 0.0000, 0.7538, -0.6571, 0.0000, 0.6800, -0.6600)
+gizmo_extents = 0.1
+
+[node name="View_pantry_lift" type="Marker3D" parent="PuzzleSpots/PuzzleSpot_pantry_lift"]
+transform = Transform3D(-0.9998, 0.0010, 0.0206, 0.0000, 0.9988, -0.0495, -0.0207, -0.0495, -0.9986, 0.3800, 0.3600, -2.4200)
+gizmo_extents = 0.1
+
+[node name="View_pantry_lift_hatch" type="Marker3D" parent="PuzzleSpots/PuzzleSpot_pantry_lift"]
+transform = Transform3D(-0.9992, -0.0122, 0.0394, 0.0000, 0.9554, 0.2952, -0.0412, 0.2950, -0.9546, 0.0200, 0.2600, -0.9200)
+gizmo_extents = 0.1
+
+[node name="Tone_ice" type="Node3D" parent="."]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 21.0500, 0.1000, -11.3500)
+script = ExtResource("tone")
+Kind = 1
+LevelDb = -18.0
