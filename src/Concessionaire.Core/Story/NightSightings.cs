@@ -139,10 +139,18 @@ internal static class NightSightings
         },
         new(Person.Gamal, Place.Hall, Crash)
         {
-            Told = [.. Offline("a.gamal.night", "When the glass broke upstairs I was coming in."), .. Offline("a.nawal.crash", "Gamal came in from the terrace just as it fell.")],
+            Told =
+            [
+                .. Offline("a.gamal.night", "When the glass broke upstairs I was coming in."),
+                .. Offline("a.nawal.crash", "Gamal came in from the terrace just as it fell."),
+                new(GamalsFile, "knows", "When the crash came you were downstairs."),
+            ],
         },
         new(Person.Nawal, Place.Hall, Crash) { Told = Offline("a.nawal.crash", "The rest of us simply stood there") },
-        new(Person.Samir, Place.Hall, Crash) { Told = Offline("a.samir.night", "in the middle of the hall") },
+        new(Person.Samir, Place.Hall, Crash)
+        {
+            Told = [.. Offline("a.samir.night", "in the middle of the hall"), new(SamirsFile, "knows", "When the crash came you were in the hall.")],
+        },
         new(Person.Nadia, Place.Office, Crash.AddMinutes(1), StillAlive)
         {
             With = [Person.Metwally, Person.Alexandrian],
@@ -155,6 +163,8 @@ internal static class NightSightings
             [
                 .. Offline("a.nawal.crash", "He only ran for the stairs later, when they were found."),
                 .. Offline("a.gamal.night", "When they were found, I ran. I was not quick enough."),
+                new(GamalsFile, "knows", "You ran up only later, when the three were found, and you came too late."),
+                new(SamirsFile, "knows", "Gamal ran up only later, when the three were found."),
             ],
         },
     ];

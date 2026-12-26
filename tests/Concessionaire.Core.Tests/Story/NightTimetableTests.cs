@@ -24,6 +24,7 @@ public sealed class NightTimetableTests
         ("prologue/agents/samir.json", "knows", "At about nine you asked Metwally, quietly, for money", "no place told"),
         ("investigation/agents/samir.json", "s.samir.silence", "At about nine tonight you asked him", "no place told"),
         ("investigation/agents/gamal.json", "s.gamal.window", "you were away from the hall", "says where he was not"),
+        ("investigation/agents/samir.json", "s.samir.window", "you were away from the hall", "says where he was not"),
     ];
 
     private static readonly Regex Clock = new(
