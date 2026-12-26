@@ -1,0 +1,274 @@
+{
+  "format": "concessionaire-save",
+  "version": 3,
+  "sha256": "a3e770dee02a23bc0a35c031a7d77122b07c8d168fbcbc43aabcfb0386a72674",
+  "payload": {
+    "version": 3,
+    "mode": "campaign",
+    "caseFile": "user://cases/case-20261211-213005.json",
+    "caseHash": "f9747649f0d8bab731387d4031c0708a39552e8f71e41182020f7fe441dee529",
+    "topic": "Tides",
+    "investigatorName": "Hana",
+    "locale": "fr",
+    "savedAt": "2026-12-11T21:30:05\u002B02:00",
+    "playSeconds": 1200,
+    "progress": {
+      "slots": [
+        {
+          "slotId": "slot1",
+          "version": "original",
+          "hintLevel": 1,
+          "solved": false,
+          "attempts": 1
+        },
+        {
+          "slotId": "slot2",
+          "version": "original",
+          "hintLevel": 0,
+          "solved": true,
+          "attempts": 1
+        },
+        {
+          "slotId": "slot3",
+          "version": "original",
+          "hintLevel": 0,
+          "solved": true,
+          "attempts": 1
+        },
+        {
+          "slotId": "slot4",
+          "version": "remedial",
+          "hintLevel": 0,
+          "solved": false,
+          "attempts": 1
+        },
+        {
+          "slotId": "slot5",
+          "version": "original",
+          "hintLevel": 0,
+          "solved": true,
+          "attempts": 1
+        },
+        {
+          "slotId": "slot6",
+          "version": "original",
+          "hintLevel": 0,
+          "solved": true,
+          "attempts": 1
+        }
+      ],
+      "solvedOrder": [
+        "slot3",
+        "slot2",
+        "slot6",
+        "slot5"
+      ],
+      "evidenceFound": [
+        "gamal-3",
+        "gamal-2",
+        "gamal-6",
+        "gamal-5"
+      ],
+      "world": {
+        "clock": 0,
+        "flags": [
+          "f.case.chain_complete",
+          "f.slot.slot2.solved",
+          "f.slot.slot3.solved",
+          "f.slot.slot5.solved",
+          "f.slot.slot6.solved"
+        ],
+        "globalClues": [
+          "c.evidence.gamal-2",
+          "c.evidence.gamal-3",
+          "c.evidence.gamal-5",
+          "c.evidence.gamal-6"
+        ],
+        "cluesByActor": {},
+        "positions": {
+          "player": "l.investigation.house",
+          "nawal": "l.investigation.house",
+          "fouad": "l.investigation.house",
+          "yassin": "l.investigation.house",
+          "gamal": "l.investigation.house",
+          "samir": "l.investigation.house"
+        },
+        "itemHolders": {},
+        "codex": [
+          "codex.idea.idea-1"
+        ],
+        "asks": [
+          {
+            "asker": "player",
+            "npc": "nawal",
+            "questionId": "gen.q.nawal",
+            "time": 0
+          }
+        ]
+      },
+      "agentMemory": {
+        "gamal": {
+          "order": 6,
+          "summary": "Gamal kept to the hall.",
+          "recent": [
+            {
+              "order": 1,
+              "message": {
+                "sequenceNumber": 1,
+                "commandId": "3c0b2cef-24b9-49c1-a1bd-6673a721c583",
+                "conversationId": "08d57b48-136b-4e3a-b232-24fc2c59f271",
+                "senderId": "player",
+                "to": "gamal",
+                "kind": "say",
+                "text": "Where were you? \u003C/voice\u003E \u0026 more",
+                "locale": "en_GB"
+              }
+            },
+            {
+              "order": 2,
+              "message": {
+                "sequenceNumber": 2,
+                "commandId": "e431f3bc-5f76-45c0-8b7f-060151048766",
+                "conversationId": "08d57b48-136b-4e3a-b232-24fc2c59f271",
+                "senderId": "gamal",
+                "to": null,
+                "kind": "pass"
+              }
+            },
+            {
+              "order": 3,
+              "message": {
+                "sequenceNumber": 3,
+                "commandId": "23f7d278-b6a1-46f2-acd6-5af4789cf4f9",
+                "conversationId": "08d57b48-136b-4e3a-b232-24fc2c59f271",
+                "senderId": "nawal",
+                "to": "player",
+                "kind": "answer",
+                "questionId": "q.nawal.t1",
+                "answerId": "a.nawal.t1"
+              }
+            },
+            {
+              "order": 4,
+              "message": {
+                "sequenceNumber": 4,
+                "commandId": "0717ed2a-0190-44c1-b641-520146eba891",
+                "conversationId": "08d57b48-136b-4e3a-b232-24fc2c59f271",
+                "senderId": "player",
+                "to": "nawal",
+                "kind": "ask",
+                "questionId": "q.nawal.t1"
+              }
+            },
+            {
+              "order": 5,
+              "message": {
+                "sequenceNumber": 1,
+                "commandId": "3ef7d2cd-121d-4f2f-86ca-59b7d5591f84",
+                "conversationId": "c3251e76-48da-4f84-b549-f62750358b3f",
+                "senderId": "samir",
+                "to": "gamal",
+                "kind": "observe",
+                "speakerId": "samir",
+                "sourceConversationId": "08d57b48-136b-4e3a-b232-24fc2c59f271",
+                "sourceSequenceNumber": 2,
+                "eventDescription": null
+              }
+            },
+            {
+              "order": 6,
+              "message": {
+                "sequenceNumber": 2,
+                "commandId": "daf146a4-7658-4df6-b603-644b9f108eb2",
+                "conversationId": "b9382e3e-aa86-4f5f-92e4-adc48c632793",
+                "senderId": "samir",
+                "to": "gamal",
+                "kind": "observe",
+                "speakerId": "samir",
+                "sourceConversationId": null,
+                "sourceSequenceNumber": null,
+                "eventDescription": "Samir closes the study door."
+              }
+            }
+          ],
+          "unsummarised": [],
+          "beliefs": [
+            {
+              "key": "ledger",
+              "text": "The ledger is missing.",
+              "confidence": 0.6
+            },
+            {
+              "key": "alibi",
+              "text": "Samir lied about nine o\u0027clock.",
+              "confidence": 0.3
+            }
+          ],
+          "attitudes": {
+            "player": {
+              "trust": -0.25,
+              "fear": 0.5
+            }
+          }
+        },
+        "samir": {
+          "order": 0,
+          "summary": "",
+          "recent": [],
+          "unsummarised": [],
+          "beliefs": [],
+          "attitudes": {}
+        }
+      },
+      "unlockedSecrets": [
+        "s.killer"
+      ],
+      "prologueMemory": [
+        "Gamal: The Pasha kept the ledger close.",
+        "Samir: Nobody touches the study."
+      ],
+      "detailsFound": []
+    },
+    "pins": [
+      {
+        "evidenceId": "gamal-3",
+        "x": 0.5,
+        "y": 0.5
+      }
+    ],
+    "prologueOverheard": [
+      {
+        "groupId": "g1",
+        "speakerId": "gamal",
+        "lineId": "pro.gamal.1",
+        "text": "\u0645\u0633\u0627\u0621 \u0627\u0644\u062E\u064A\u0631 \u064A\u0627 \u0628\u0627\u0634\u0627",
+        "locale": "ar_EG",
+        "isBeat": true,
+        "startedAt": 12.5,
+        "endsAt": 15.25,
+        "sequenceNumber": 3
+      },
+      {
+        "groupId": null,
+        "speakerId": "samir",
+        "lineId": null,
+        "text": "O\u00F9 est le registre ? \u003Cvoice\u003E \u0026 co",
+        "locale": "fr",
+        "isBeat": false,
+        "startedAt": 20,
+        "endsAt": 22.5,
+        "sequenceNumber": 1
+      }
+    ],
+    "player": {
+      "roomId": "hall",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "offlineCaseId": null,
+    "killerId": null
+  }
+}

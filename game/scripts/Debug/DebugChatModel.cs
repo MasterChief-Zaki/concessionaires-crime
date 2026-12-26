@@ -9,9 +9,9 @@ namespace Concessionaire.Game.Debug;
 
 /// <summary>
 /// TEST TOOL (debug builds, <c>--case=</c> runs only): a model that needs no network, so a saved case can be
-/// played through without one. The agents get the <see cref="ScriptedChatModel"/>'s placeholder turns; every
-/// puzzle answer is judged correct and every accusation's reasoning sound, with placeholder feedback. Never used
-/// for a real run: there is no offline mode.
+/// played through without one. An agent spoken to answers with a placeholder line, and otherwise takes the
+/// <see cref="ScriptedChatModel"/>'s turns; every puzzle answer is judged correct and every accusation's reasoning
+/// sound, with placeholder feedback. Never used for a real run: there is no offline mode.
 /// </summary>
 public sealed class DebugChatModel : IChatModel
 {
@@ -62,6 +62,12 @@ public sealed class DebugChatModel : IChatModel
             }
 
             return Call(AccusationTool, new { reasoningSound = true, feedback = "[PLACEHOLDER debug verdict]" });
+        }
+
+        // The conversation panel needs a reply to show, and the scripted model has none.
+        if (request.Turn is { ConversationId: not null, AddressedBy: { } to } turn && request.Messages[^1].Role != ChatRole.Tool)
+        {
+            return Call(AgentTools.Say, new { text = $"[PLACEHOLDER debug chatter {turn.AgentId} #{turn.ThoughtNumber}]", to });
         }
 
         return _agents.CompleteAsync(request, cancellationToken);
