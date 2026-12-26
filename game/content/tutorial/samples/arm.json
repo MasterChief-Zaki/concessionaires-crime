@@ -1,0 +1,130 @@
+{
+ "hands": [
+  {
+   "slotId": "slot1",
+   "version": "Original",
+   "mechanic": "arm",
+   "parts": [],
+   "turn": {
+    "en_GB": "The arm is made longer than the bench. What do you gain, what do you lose, and why?",
+    "ar_EG": "الدراع بقى أطول من البنك. تكسب إيه، وتخسر إيه، وليه؟",
+    "fr": "On fait le bras plus long que l'établi. Que gagne-t-on, que perd-on, et pourquoi ?",
+    "es": "El brazo se hace más largo que el banco. ¿Qué se gana, qué se pierde y por qué?",
+    "ru": "Рычаг сделали длиннее верстака. Что вы выигрываете, что теряете и почему?",
+    "zh_CN": "把长臂做得比工作台还长。你得到什么，失去什么，为什么？"
+   },
+   "turnAnswer": {
+    "en_GB": "I need less push, but my end must go further: the force I save is paid for in distance.",
+    "ar_EG": "هحتاج قوة أقل، بس طرفي لازم يمشي مسافة أكبر: القوة اللي وفّرتها بدفع تمنها مسافة.",
+    "fr": "Je pousse moins fort, mais mon bout descend plus loin : la force gagnée se paie en distance.",
+    "es": "Empujo con menos fuerza, pero mi extremo recorre más distancia: la fuerza que ahorro se paga en distancia.",
+    "ru": "Давить нужно слабее, но мой конец проходит дальше: выигрыш в силе оплачен расстоянием.",
+    "zh_CN": "我用的力更小，但我这一端要走得更远：省下的力要用距离来还。"
+   }
+  },
+  {
+   "slotId": "slot1",
+   "version": "Remedial",
+   "mechanic": "arm",
+   "easier": true,
+   "parts": [],
+   "turn": {
+    "en_GB": "The pivot moves closer to the load. What happens to your push, and to how far it goes?",
+    "ar_EG": "السند قرّب من الحِمل. إيه اللي يحصل لقوتك، وللمسافة اللي بتمشيها؟",
+    "fr": "Le pivot se rapproche de la charge. Que deviennent votre poussée et son trajet ?",
+    "es": "El apoyo se acerca a la carga. ¿Qué pasa con su empuje y con su recorrido?",
+    "ru": "Опору сдвинули ближе к грузу. Что станет с вашим усилием и с его путём?",
+    "zh_CN": "支点移得离重物更近。你用的力和它走的路会怎样？"
+   },
+   "turnAnswer": {
+    "en_GB": "The push gets lighter, but it must go further for the same lift.",
+    "ar_EG": "القوة بتخف، بس لازم تمشي مسافة أكبر علشان نفس الرفعة.",
+    "fr": "La poussée devient plus légère, mais elle descend plus loin pour la même levée, elle paie en distance.",
+    "es": "El empuje es más ligero, pero recorre más distancia para la misma subida.",
+    "ru": "Давить легче, но идти приходится дальше ради того же подъёма.",
+    "zh_CN": "用的力变小了，但要走得更远，才能抬起同样的高度。"
+   }
+  }
+ ],
+ "judge": {
+  "groups": [
+   {
+    "id": "reason",
+    "terms": {
+     "en_GB": [
+      "further",
+      "farther"
+     ],
+     "ar_EG": [
+      "مسافه اكبر"
+     ],
+     "fr": [
+      "plus loin"
+     ],
+     "es": [
+      "más distancia"
+     ],
+     "ru": [
+      "дальше"
+     ],
+     "zh_CN": [
+      "更远"
+     ]
+    }
+   }
+  ],
+  "misconceptions": [],
+  "feedback": {
+   "correct": {
+    "en_GB": "So it is.",
+    "ar_EG": "هو كده بالظبط.",
+    "fr": "C'est bien cela.",
+    "es": "Así es.",
+    "ru": "Так и есть.",
+    "zh_CN": "正是如此。"
+   },
+   "partial": {
+    "en_GB": "Part of it is there. Why is it so?",
+    "ar_EG": "جزء منها موجود. ليه بقى؟",
+    "fr": "Une partie y est. Pourquoi est-ce ainsi ?",
+    "es": "Una parte está. ¿Por qué es así?",
+    "ru": "Часть уже есть. Почему это так?",
+    "zh_CN": "你说对了一部分。为什么会这样？"
+   },
+   "misconception": {
+    "en_GB": "The machine showed something else. Look at it once more.",
+    "ar_EG": "الآلة ورّتك حاجة تانية. بص عليها كمان مرة.",
+    "fr": "La machine a montré autre chose. Regardez-la encore.",
+    "es": "La máquina mostró otra cosa. Mírela otra vez.",
+    "ru": "Машина показала другое. Взгляните на неё ещё раз.",
+    "zh_CN": "机器显示的不是这样。再看一看。"
+   }
+  },
+  "hints": [
+   {
+    "en_GB": "Look at what the machine showed you.",
+    "ar_EG": "بص على اللي الآلة ورّتهولك.",
+    "fr": "Regardez ce que la machine vous a montré.",
+    "es": "Mire lo que le mostró la máquina.",
+    "ru": "Посмотрите, что показала машина.",
+    "zh_CN": "看看机器给你显示了什么。"
+   },
+   {
+    "en_GB": "What was different from your forecast?",
+    "ar_EG": "إيه اللي طلع غير توقعك؟",
+    "fr": "Qu'est-ce qui différait de votre prévision ?",
+    "es": "¿Qué salió distinto de su previsión?",
+    "ru": "Что вышло не так, как вы предсказали?",
+    "zh_CN": "结果和你的预测有什么不同？"
+   },
+   {
+    "en_GB": "Say what stays the same, and what is still missing.",
+    "ar_EG": "قول إيه اللي بيفضل زي ما هو، وإيه اللي لسه ناقص.",
+    "fr": "Dites ce qui reste pareil, et ce qui manque encore.",
+    "es": "Diga qué sigue igual y qué falta todavía.",
+    "ru": "Скажите, что остаётся прежним и чего ещё не хватает.",
+    "zh_CN": "说说什么没有变，又还缺什么。"
+   }
+  ]
+ }
+}

@@ -1,0 +1,445 @@
+{
+ "hands": [
+  {
+   "slotId": "slot1",
+   "version": "Original",
+   "mechanic": "rods",
+   "tests": [
+    {
+     "en_GB": "For the trade?",
+     "ar_EG": "علشان الشغل؟",
+     "fr": "Pour le métier ?",
+     "es": "¿Es para el oficio?",
+     "ru": "Для дела?",
+     "zh_CN": "为了生意？"
+    },
+    {
+     "en_GB": "Used up within the year?",
+     "ar_EG": "بيخلص خلال السنة؟",
+     "fr": "Épuisé dans l'année ?",
+     "es": "¿Se gasta en el año?",
+     "ru": "Израсходовано за год?",
+     "zh_CN": "一年内用完？"
+    },
+    {
+     "en_GB": "Not a fine?",
+     "ar_EG": "مش غرامة؟",
+     "fr": "Autre chose qu'une amende ?",
+     "es": "¿No es una multa?",
+     "ru": "Это не штраф?",
+     "zh_CN": "不是罚款？"
+    }
+   ],
+   "parts": [
+    {
+     "id": "oven",
+     "text": {
+      "en_GB": "New oven",
+      "ar_EG": "فرن جديد",
+      "fr": "Un four neuf",
+      "es": "Un horno nuevo",
+      "ru": "Новая печь",
+      "zh_CN": "新烤炉"
+     },
+     "clue": {
+      "en_GB": "Bought in spring for the bakery. The maker expects twenty years of bread from it.",
+      "ar_EG": "اتشرى في الربيع للمخبز. اللي صنعه بيقول هيخبز عشرين سنة.",
+      "fr": "Acheté au printemps pour la boulangerie. Le fabricant lui promet vingt ans de pain.",
+      "es": "Comprado en primavera para la panadería. El fabricante le promete veinte años de pan.",
+      "ru": "Куплена весной для пекарни. Мастер обещает, что прослужит двадцать лет.",
+      "zh_CN": "春天为面包房买的。造炉的人说能烤上二十年。"
+     }
+    },
+    {
+     "id": "flour",
+     "text": {
+      "en_GB": "Flour",
+      "ar_EG": "دقيق",
+      "fr": "La farine",
+      "es": "La harina",
+      "ru": "Мука",
+      "zh_CN": "面粉"
+     },
+     "clue": {
+      "en_GB": "Forty sacks, all baked into bread and sold by December.",
+      "ar_EG": "أربعين شوال، اتخبزوا كلهم واتباعوا قبل آخر ديسمبر.",
+      "fr": "Quarante sacs, tous cuits en pain et vendus avant fin décembre.",
+      "es": "Cuarenta sacos, todos hechos pan y vendidos antes de fin de diciembre.",
+      "ru": "Сорок мешков: к концу декабря всё испечено и продано.",
+      "zh_CN": "四十袋，到十二月底全烤成面包卖掉了。"
+     }
+    },
+    {
+     "id": "speed",
+     "text": {
+      "en_GB": "Speeding fine",
+      "ar_EG": "غرامة السرعة",
+      "fr": "L'amende pour vitesse",
+      "es": "La multa por velocidad",
+      "ru": "Штраф за скорость",
+      "zh_CN": "超速罚单"
+     },
+     "clue": {
+      "en_GB": "He drove too fast on the way to the beach with the children.",
+      "ar_EG": "كان سايق بسرعة وهو رايح البحر مع الولاد.",
+      "fr": "Il roulait trop vite en menant les enfants à la plage.",
+      "es": "Iba demasiado rápido camino de la playa con los niños.",
+      "ru": "Он слишком быстро ехал с детьми на пляж.",
+      "zh_CN": "他带孩子们去海滩的路上开得太快。"
+     }
+    },
+    {
+     "id": "trip",
+     "text": {
+      "en_GB": "Family trip",
+      "ar_EG": "رحلة العيلة",
+      "fr": "Le voyage en famille",
+      "es": "El viaje en familia",
+      "ru": "Семейная поездка",
+      "zh_CN": "全家出游"
+     },
+     "clue": {
+      "en_GB": "Three days by the sea with the children in July.",
+      "ar_EG": "تلات أيام على البحر مع الولاد في يوليو.",
+      "fr": "Trois jours à la mer avec les enfants, en juillet.",
+      "es": "Tres días en el mar con los niños, en julio.",
+      "ru": "Три дня у моря с детьми в июле.",
+      "zh_CN": "七月带孩子们去海边住了三天。"
+     }
+    },
+    {
+     "id": "rent",
+     "text": {
+      "en_GB": "Shop rent",
+      "ar_EG": "إيجار الدكان",
+      "fr": "Le loyer de la boutique",
+      "es": "El alquiler de la tienda",
+      "ru": "Аренда лавки",
+      "zh_CN": "铺子的租金"
+     },
+     "clue": {
+      "en_GB": "Paid each month for the room with the counter and the ovens.",
+      "ar_EG": "بيتدفع كل شهر للمكان اللي فيه البنك والأفران.",
+      "fr": "Payé chaque mois pour la salle du comptoir et des fours.",
+      "es": "Se paga cada mes por el local del mostrador y los hornos.",
+      "ru": "Платится каждый месяц за помещение с прилавком и печами.",
+      "zh_CN": "每月付一次，租下摆柜台和烤炉的那间屋。"
+     }
+    },
+    {
+     "id": "street",
+     "text": {
+      "en_GB": "Street fine",
+      "ar_EG": "غرامة الرصيف",
+      "fr": "L'amende du trottoir",
+      "es": "La multa de la acera",
+      "ru": "Штраф за тротуар",
+      "zh_CN": "占道罚单"
+     },
+     "clue": {
+      "en_GB": "The delivery cart blocked the pavement, and the police made him pay.",
+      "ar_EG": "عربية التوصيل سدّت الرصيف، والبوليس دفّعه.",
+      "fr": "La charrette de livraison bloquait le trottoir ; la police l'a fait payer.",
+      "es": "El carro de reparto cerraba la acera y la policía le hizo pagar.",
+      "ru": "Тележка с хлебом перегородила тротуар, и полиция взяла с него деньги.",
+      "zh_CN": "送货车堵了人行道，警察让他交了钱。"
+     }
+    }
+   ],
+   "grid": [
+    {
+     "part": "oven",
+     "passes": [
+      true,
+      false,
+      true
+     ]
+    },
+    {
+     "part": "flour",
+     "passes": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "part": "speed",
+     "passes": [
+      false,
+      true,
+      false
+     ]
+    },
+    {
+     "part": "trip",
+     "passes": [
+      false,
+      true,
+      true
+     ]
+    },
+    {
+     "part": "rent",
+     "passes": [
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "part": "street",
+     "passes": [
+      true,
+      true,
+      false
+     ]
+    }
+   ],
+   "turn": {
+    "en_GB": "The baker does not buy the oven: he hires one for this year only. What changes, and why?",
+    "ar_EG": "الخباز ما اشتراش الفرن: أجّر واحد للسنة دي بس. إيه اللي يتغير، وليه؟",
+    "fr": "Le boulanger n'achète pas le four : il en loue un pour cette année seulement. Qu'est-ce qui change, et pourquoi ?",
+    "es": "El panadero no compra el horno: alquila uno solo para este año. ¿Qué cambia y por qué?",
+    "ru": "Пекарь не покупает печь, а берёт её внаём только на этот год. Что меняется и почему?",
+    "zh_CN": "面包师不买烤炉，只租一台用这一年。什么变了，为什么？"
+   },
+   "turnAnswer": {
+    "en_GB": "Now it counts: the hire is for the trade, it is no fine, and it is used up when the year ends, which the bought oven was not.",
+    "ar_EG": "دلوقتي تتحسب: الإيجار علشان الشغل، ومش غرامة، وبيخلص مع آخر السنة، والفرن اللي اتشرى ما كانش كده.",
+    "fr": "Maintenant il compte : la location sert au métier, n'est pas une amende, et elle est épuisée à la fin de l'année, ce que le four acheté n'était pas.",
+    "es": "Ahora cuenta: el alquiler es para el oficio, no es una multa y se gasta al acabar el año, cosa que el horno comprado no hacía.",
+    "ru": "Теперь расход считается: наём нужен для дела, это не штраф, и к концу года он израсходован, а купленная печь — нет.",
+    "zh_CN": "现在可以算了：租金是为了生意，也不是罚款，而且年底就用完了，买来的烤炉却不是这样。"
+   }
+  },
+  {
+   "slotId": "slot1",
+   "version": "Remedial",
+   "mechanic": "rods",
+   "easier": true,
+   "tests": [
+    {
+     "en_GB": "For the trade?",
+     "ar_EG": "علشان الشغل؟",
+     "fr": "Pour le métier ?",
+     "es": "¿Es para el oficio?",
+     "ru": "Для дела?",
+     "zh_CN": "为了生意？"
+    },
+    {
+     "en_GB": "Used up within the year?",
+     "ar_EG": "بيخلص خلال السنة؟",
+     "fr": "Épuisé dans l'année ?",
+     "es": "¿Se gasta en el año?",
+     "ru": "Израсходовано за год?",
+     "zh_CN": "一年内用完？"
+    }
+   ],
+   "parts": [
+    {
+     "id": "piano",
+     "text": {
+      "en_GB": "Piano",
+      "ar_EG": "بيانو",
+      "fr": "Un piano",
+      "es": "Un piano",
+      "ru": "Пианино",
+      "zh_CN": "钢琴"
+     },
+     "clue": {
+      "en_GB": "It stands in his parlour at home, and his grandchildren will still play it.",
+      "ar_EG": "واقف في صالون بيته، وأحفاده لسه هيعزفوا عليه.",
+      "fr": "Il est dans son salon, et ses petits-enfants en joueront encore.",
+      "es": "Está en la sala de su casa, y sus nietos aún lo tocarán.",
+      "ru": "Стоит у него дома в гостиной, и на нём сыграют ещё его внуки.",
+      "zh_CN": "摆在他家客厅里，将来孙辈还能弹。"
+     }
+    },
+    {
+     "id": "oven",
+     "text": {
+      "en_GB": "New oven",
+      "ar_EG": "فرن جديد",
+      "fr": "Un four neuf",
+      "es": "Un horno nuevo",
+      "ru": "Новая печь",
+      "zh_CN": "新烤炉"
+     },
+     "clue": {
+      "en_GB": "Bought in spring for the bakery. The maker expects twenty years of bread from it.",
+      "ar_EG": "اتشرى في الربيع للمخبز. اللي صنعه بيقول هيخبز عشرين سنة.",
+      "fr": "Acheté au printemps pour la boulangerie. Le fabricant lui promet vingt ans de pain.",
+      "es": "Comprado en primavera para la panadería. El fabricante le promete veinte años de pan.",
+      "ru": "Куплена весной для пекарни. Мастер обещает, что прослужит двадцать лет.",
+      "zh_CN": "春天为面包房买的。造炉的人说能烤上二十年。"
+     }
+    },
+    {
+     "id": "flour",
+     "text": {
+      "en_GB": "Flour",
+      "ar_EG": "دقيق",
+      "fr": "La farine",
+      "es": "La harina",
+      "ru": "Мука",
+      "zh_CN": "面粉"
+     },
+     "clue": {
+      "en_GB": "Forty sacks, all baked into bread and sold by December.",
+      "ar_EG": "أربعين شوال، اتخبزوا كلهم واتباعوا قبل آخر ديسمبر.",
+      "fr": "Quarante sacs, tous cuits en pain et vendus avant fin décembre.",
+      "es": "Cuarenta sacos, todos hechos pan y vendidos antes de fin de diciembre.",
+      "ru": "Сорок мешков: к концу декабря всё испечено и продано.",
+      "zh_CN": "四十袋，到十二月底全烤成面包卖掉了。"
+     }
+    },
+    {
+     "id": "trip",
+     "text": {
+      "en_GB": "Family trip",
+      "ar_EG": "رحلة العيلة",
+      "fr": "Le voyage en famille",
+      "es": "El viaje en familia",
+      "ru": "Семейная поездка",
+      "zh_CN": "全家出游"
+     },
+     "clue": {
+      "en_GB": "Three days by the sea with the children in July.",
+      "ar_EG": "تلات أيام على البحر مع الولاد في يوليو.",
+      "fr": "Trois jours à la mer avec les enfants, en juillet.",
+      "es": "Tres días en el mar con los niños, en julio.",
+      "ru": "Три дня у моря с детьми в июле.",
+      "zh_CN": "七月带孩子们去海边住了三天。"
+     }
+    }
+   ],
+   "grid": [
+    {
+     "part": "piano",
+     "passes": [
+      false,
+      false
+     ]
+    },
+    {
+     "part": "oven",
+     "passes": [
+      true,
+      false
+     ]
+    },
+    {
+     "part": "flour",
+     "passes": [
+      true,
+      true
+     ]
+    },
+    {
+     "part": "trip",
+     "passes": [
+      false,
+      true
+     ]
+    }
+   ],
+   "turn": {
+    "en_GB": "He burns coal in the ovens all winter. Does the coal count, and why?",
+    "ar_EG": "بيحرق فحم في الأفران طول الشتا. الفحم يتحسب؟ وليه؟",
+    "fr": "Il brûle du charbon dans ses fours tout l'hiver. Le charbon compte-t-il, et pourquoi ?",
+    "es": "Quema carbón en los hornos todo el invierno. ¿Cuenta el carbón y por qué?",
+    "ru": "Всю зиму он топит печи углём. Считается ли уголь и почему?",
+    "zh_CN": "他整个冬天都在炉子里烧煤。煤算不算，为什么？"
+   },
+   "turnAnswer": {
+    "en_GB": "Yes: the coal is for the trade and it is used up the same year, so it meets both tests.",
+    "ar_EG": "أيوه: الفحم علشان الشغل وبيخلص في نفس السنة، يعني عدّى الاختبارين.",
+    "fr": "Oui : le charbon sert au métier et il est épuisé la même année, il passe donc les deux épreuves.",
+    "es": "Sí: el carbón es para el oficio y se gasta en el mismo año, así que pasa las dos pruebas.",
+    "ru": "Да: уголь нужен для дела и израсходован в том же году, значит, он проходит обе проверки.",
+    "zh_CN": "算：煤是为了生意，而且当年就用完了，两项都通过。"
+   }
+  }
+ ],
+ "judge": {
+  "groups": [
+   {
+    "id": "reason",
+    "terms": {
+     "en_GB": [
+      "used up"
+     ],
+     "ar_EG": [
+      "بيخلص"
+     ],
+     "fr": [
+      "épuisé"
+     ],
+     "es": [
+      "se gasta"
+     ],
+     "ru": [
+      "израсходован"
+     ],
+     "zh_CN": [
+      "用完"
+     ]
+    }
+   }
+  ],
+  "misconceptions": [],
+  "feedback": {
+   "correct": {
+    "en_GB": "So it is.",
+    "ar_EG": "هو كده بالظبط.",
+    "fr": "C'est bien cela.",
+    "es": "Así es.",
+    "ru": "Так и есть.",
+    "zh_CN": "正是如此。"
+   },
+   "partial": {
+    "en_GB": "Part of it is there. Why is it so?",
+    "ar_EG": "جزء منها موجود. ليه بقى؟",
+    "fr": "Une partie y est. Pourquoi est-ce ainsi ?",
+    "es": "Una parte está. ¿Por qué es así?",
+    "ru": "Часть уже есть. Почему это так?",
+    "zh_CN": "你说对了一部分。为什么会这样？"
+   },
+   "misconception": {
+    "en_GB": "The machine showed something else. Look at it once more.",
+    "ar_EG": "الآلة ورّتك حاجة تانية. بص عليها كمان مرة.",
+    "fr": "La machine a montré autre chose. Regardez-la encore.",
+    "es": "La máquina mostró otra cosa. Mírela otra vez.",
+    "ru": "Машина показала другое. Взгляните на неё ещё раз.",
+    "zh_CN": "机器显示的不是这样。再看一看。"
+   }
+  },
+  "hints": [
+   {
+    "en_GB": "Look at what the machine showed you.",
+    "ar_EG": "بص على اللي الآلة ورّتهولك.",
+    "fr": "Regardez ce que la machine vous a montré.",
+    "es": "Mire lo que le mostró la máquina.",
+    "ru": "Посмотрите, что показала машина.",
+    "zh_CN": "看看机器给你显示了什么。"
+   },
+   {
+    "en_GB": "What was different from your forecast?",
+    "ar_EG": "إيه اللي طلع غير توقعك؟",
+    "fr": "Qu'est-ce qui différait de votre prévision ?",
+    "es": "¿Qué salió distinto de su previsión?",
+    "ru": "Что вышло не так, как вы предсказали?",
+    "zh_CN": "结果和你的预测有什么不同？"
+   },
+   {
+    "en_GB": "Say what stays the same, and what is still missing.",
+    "ar_EG": "قول إيه اللي بيفضل زي ما هو، وإيه اللي لسه ناقص.",
+    "fr": "Dites ce qui reste pareil, et ce qui manque encore.",
+    "es": "Diga qué sigue igual y qué falta todavía.",
+    "ru": "Скажите, что остаётся прежним и чего ещё не хватает.",
+    "zh_CN": "说说什么没有变，又还缺什么。"
+   }
+  ]
+ }
+}

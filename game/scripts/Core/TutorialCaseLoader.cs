@@ -53,8 +53,21 @@ public static class TutorialCaseLoader
     /// <paramref name="killerId"/> as the killer and the player's <paramref name="investigatorName"/> when given.
     /// Throws if the content is missing or does not hold together.
     /// </summary>
-    public static TutorialCase Load(string caseId, string killerId, string? locale = null, string? investigatorName = null) =>
-        TutorialCase.Load(Read, Info(caseId), locale ?? TranslationServer.GetLocale(), new GodotLineText(), killerId, investigatorName);
+    public static TutorialCase Load(string caseId, string killerId, string? locale = null, string? investigatorName = null)
+    {
+        var (info, read) = WithSample(Info(caseId));
+        return TutorialCase.Load(read, info, locale ?? TranslationServer.GetLocale(), new GodotLineText(), killerId, investigatorName);
+    }
+
+    /// <summary>
+    /// In a debug build <c>--hand-sample=MECHANIC</c> lays that puzzle's sample hands into the case (see <see cref="SampleHands"/>).
+    /// </summary>
+    private static (OfflineCaseInfo Info, Func<string, string> Read) WithSample(OfflineCaseInfo info)
+    {
+        const string flag = "--hand-sample=";
+        var sample = OS.IsDebugBuild() ? OS.GetCmdlineUserArgs().LastOrDefault(a => a.StartsWith(flag, StringComparison.Ordinal)) : null;
+        return sample is null ? (info, Read) : SampleHands.Lay(info, Read, sample[flag.Length..]);
+    }
 
     /// <summary>The case file of <paramref name="tutorial"/> in its language, as a Godot path: what a save points to.</summary>
     public static string CaseFile(TutorialCase tutorial) => ContentRoot + tutorial.Info.CasePath(tutorial.Case.Locale);

@@ -1,0 +1,129 @@
+{
+ "hands": [
+  {
+   "slotId": "slot1",
+   "version": "Original",
+   "mechanic": "knight",
+   "parts": [],
+   "turn": {
+    "en_GB": "Can the knight visit all 25 squares once each and then jump home? Prove it.",
+    "ar_EG": "يقدر الحصان يزور الـ٢٥ مربع كلهم، كل واحد مرة، وبعدين ينط على بيته؟ أثبت ده.",
+    "fr": "Le cavalier peut-il visiter les 25 cases une fois chacune, puis sauter chez lui ? Prouvez-le.",
+    "es": "¿Puede el caballo visitar las 25 casillas una vez cada una y luego saltar a casa? Demuéstrelo.",
+    "ru": "Может ли конь побывать на всех 25 полях по разу и затем прыгнуть домой? Докажите.",
+    "zh_CN": "马能不能把25个格子各走一次，再跳回家？请证明。"
+   },
+   "turnAnswer": {
+    "en_GB": "No. That takes 25 jumps, every jump changes the colour, and 25 is odd, so he would stand on the other colour.",
+    "ar_EG": "لأ. ده محتاج ٢٥ نطة، وكل نطة بتغيّر اللون، و٢٥ عدد فردي، يعني هيقف على اللون التاني.",
+    "fr": "Non. Il faut 25 sauts, chaque saut change la couleur, et 25 est impair : il serait sur l'autre couleur.",
+    "es": "No. Hacen falta 25 saltos, cada salto cambia el color y 25 es impar, así que estaría en el otro color.",
+    "ru": "Нет. Нужно 25 прыжков, каждый меняет цвет, а 25 — нечётное число, и он окажется на другом цвете.",
+    "zh_CN": "不能。那要跳25次，每跳一次颜色就变，25是奇数，最后他站的是另一种颜色。"
+   }
+  },
+  {
+   "slotId": "slot1",
+   "version": "Remedial",
+   "mechanic": "knight",
+   "easier": true,
+   "parts": [],
+   "turn": {
+    "en_GB": "Can he come home in exactly seven jumps? Say why.",
+    "ar_EG": "يقدر يرجع بيته في سبع نطات بالظبط؟ قول ليه.",
+    "fr": "Peut-il rentrer en sept sauts exactement ? Dites pourquoi.",
+    "es": "¿Puede volver a casa en siete saltos justos? Diga por qué.",
+    "ru": "Может ли он вернуться домой ровно за семь прыжков? Объясните.",
+    "zh_CN": "他能正好跳七次回到家吗？说说为什么。"
+   },
+   "turnAnswer": {
+    "en_GB": "No: every jump changes the colour and seven is odd, so he ends on the other colour.",
+    "ar_EG": "لأ: كل نطة بتغيّر اللون وسبعة عدد فردي، فهيقف على اللون التاني.",
+    "fr": "Non : chaque saut change la couleur et sept est impair, il finit donc sur l'autre couleur.",
+    "es": "No: cada salto cambia el color y siete es impar, así que acaba en el otro color.",
+    "ru": "Нет: каждый прыжок меняет цвет, а семь — число нечётное, и он окажется на другом цвете.",
+    "zh_CN": "不能：每跳一次颜色就变，七是奇数，最后停在另一种颜色上。"
+   }
+  }
+ ],
+ "judge": {
+  "groups": [
+   {
+    "id": "reason",
+    "terms": {
+     "en_GB": [
+      "=odd"
+     ],
+     "ar_EG": [
+      "فردي"
+     ],
+     "fr": [
+      "impair"
+     ],
+     "es": [
+      "impar"
+     ],
+     "ru": [
+      "нечётн"
+     ],
+     "zh_CN": [
+      "奇数"
+     ]
+    }
+   }
+  ],
+  "misconceptions": [],
+  "feedback": {
+   "correct": {
+    "en_GB": "So it is.",
+    "ar_EG": "هو كده بالظبط.",
+    "fr": "C'est bien cela.",
+    "es": "Así es.",
+    "ru": "Так и есть.",
+    "zh_CN": "正是如此。"
+   },
+   "partial": {
+    "en_GB": "Part of it is there. Why is it so?",
+    "ar_EG": "جزء منها موجود. ليه بقى؟",
+    "fr": "Une partie y est. Pourquoi est-ce ainsi ?",
+    "es": "Una parte está. ¿Por qué es así?",
+    "ru": "Часть уже есть. Почему это так?",
+    "zh_CN": "你说对了一部分。为什么会这样？"
+   },
+   "misconception": {
+    "en_GB": "The machine showed something else. Look at it once more.",
+    "ar_EG": "الآلة ورّتك حاجة تانية. بص عليها كمان مرة.",
+    "fr": "La machine a montré autre chose. Regardez-la encore.",
+    "es": "La máquina mostró otra cosa. Mírela otra vez.",
+    "ru": "Машина показала другое. Взгляните на неё ещё раз.",
+    "zh_CN": "机器显示的不是这样。再看一看。"
+   }
+  },
+  "hints": [
+   {
+    "en_GB": "Look at what the machine showed you.",
+    "ar_EG": "بص على اللي الآلة ورّتهولك.",
+    "fr": "Regardez ce que la machine vous a montré.",
+    "es": "Mire lo que le mostró la máquina.",
+    "ru": "Посмотрите, что показала машина.",
+    "zh_CN": "看看机器给你显示了什么。"
+   },
+   {
+    "en_GB": "What was different from your forecast?",
+    "ar_EG": "إيه اللي طلع غير توقعك؟",
+    "fr": "Qu'est-ce qui différait de votre prévision ?",
+    "es": "¿Qué salió distinto de su previsión?",
+    "ru": "Что вышло не так, как вы предсказали?",
+    "zh_CN": "结果和你的预测有什么不同？"
+   },
+   {
+    "en_GB": "Say what stays the same, and what is still missing.",
+    "ar_EG": "قول إيه اللي بيفضل زي ما هو، وإيه اللي لسه ناقص.",
+    "fr": "Dites ce qui reste pareil, et ce qui manque encore.",
+    "es": "Diga qué sigue igual y qué falta todavía.",
+    "ru": "Скажите, что остаётся прежним и чего ещё не хватает.",
+    "zh_CN": "说说什么没有变，又还缺什么。"
+   }
+  ]
+ }
+}
