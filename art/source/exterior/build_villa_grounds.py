@@ -56,7 +56,7 @@ def main() -> None:
             bpy.data.objects[name].rotation_euler = (0, 0, math.radians(turn))
     bpy.context.view_layer.update()
     shade = [o for o in raw if o.name in ("Court", "Terrace", "Hedges", "Ground_West", "Ground_Lower", "Yard", "Ground_East", "Ground_NorthEast")]
-    X.bake_form(worked, skip=("X_GlassColour", "X_Lattice", "X_Water"), extra=shade, rays=16)
+    X.bake_form(worked, skip=("X_GlassColour", "X_Lattice", "X_Water", "X_BasinWater"), extra=shade, rays=16)
     objects = raw + worked
     lift(worked)
     grain(objects)
@@ -64,7 +64,8 @@ def main() -> None:
     total = {o.name: X.triangles(o) for o in objects}
     for name, n in sorted(total.items(), key=lambda i: -i[1])[:45]:
         print(f"  {name:26s} {n:7d}")
-    print("triangles", sum(total.values()), "in", len(objects), "objects; always drawn:", sum(n for k, n in total.items() if "_Near" not in k))
+    print("triangles", sum(total.values()), "in", len(objects), "objects; always drawn:", sum(n for k, n in total.items() if "_Near" not in k and not k.startswith(("Railing_", "RiverRailing_", "Balusters_"))),
+          "meshes:", sum(X.triangles(o) for o in {o.data.name: o for o in objects}.values()))
     if "--no-export" not in args and only == ["works", "paving", "plants"]:
         X.export_glb("villa_grounds", objects)
         trunks = []

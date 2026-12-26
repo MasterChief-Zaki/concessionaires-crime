@@ -117,6 +117,11 @@ _subresources={
 "use_external/fallback_path": "res://art/exterior/materials/XG_TreeLeaves.tres",
 "use_external/path": "res://art/exterior/materials/XG_TreeLeaves.tres"
 },
+"X_BasinWater": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_BasinWater.tres",
+"use_external/path": "res://art/exterior/materials/X_BasinWater.tres"
+},
 "X_Brass": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/exterior/materials/X_Brass.tres",
@@ -162,6 +167,11 @@ _subresources={
 "use_external/fallback_path": "res://art/exterior/materials/X_Lattice.tres",
 "use_external/path": "res://art/exterior/materials/X_Lattice.tres"
 },
+"X_Petal": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Petal.tres",
+"use_external/path": "res://art/exterior/materials/X_Petal.tres"
+},
 "X_Setts": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/exterior/materials/X_Setts.tres",
@@ -172,6 +182,16 @@ _subresources={
 "use_external/fallback_path": "res://art/exterior/materials/X_Stone.tres",
 "use_external/path": "res://art/exterior/materials/X_Stone.tres"
 },
+"X_StonePlain": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_StonePlain.tres",
+"use_external/path": "res://art/exterior/materials/X_StonePlain.tres"
+},
+"X_StoneShade": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_StoneShade.tres",
+"use_external/path": "res://art/exterior/materials/X_StoneShade.tres"
+},
 "X_StuccoService": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/exterior/materials/X_StuccoService.tres",
@@ -181,6 +201,11 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/exterior/materials/X_StuccoSpine.tres",
 "use_external/path": "res://art/exterior/materials/X_StuccoSpine.tres"
+},
+"X_Tile": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/exterior/materials/X_Tile.tres",
+"use_external/path": "res://art/exterior/materials/X_Tile.tres"
 },
 "X_Water": {
 "use_external/enabled": true,

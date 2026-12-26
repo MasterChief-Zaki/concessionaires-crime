@@ -13,11 +13,15 @@ import exterior_layout as L
 from grounds_kit import TAU, Z, Raw, again, seeded, wave
 
 IRON, STONE, SPINE, SERVICE, WOOD, COPPER = "XG_Iron", "X_Stone", "X_StuccoSpine", "X_StuccoService", "XG_Timber", "X_Copper"
+SHADED = "X_StoneShade"  # for a wall that only ever sees the dark river
+PLAIN = "X_StonePlain"  # the same stone in one piece, with no joints in its texture
 
 
 # ------------------------------------------------------------------ forged iron
-def bar(m: X.XMesh, a, b, w: float = 0.018, d: float | None = None, twist: float = 0.0, up=None, mat: str = IRON, segs: int = 1) -> None:
-    """A square or flat bar from a to b; twist in whole turns, forged into the middle of its length."""
+def bar(m: X.XMesh, a, b, w: float = 0.018, d: float | None = None, twist: float = 0.0, up=None, mat: str = IRON, segs: int = 1,
+        caps: bool = True) -> None:
+    """A square or flat bar from a to b; twist in whole turns, forged into the middle of its length. Without caps
+    where both ends go into something else."""
     a, b = Vector(a), Vector(b)
     axis = (b - a).normalized()
     up = Vector(up) if up is not None else (Vector((0, 1, 0)) if abs(axis.y) < 0.9 else Vector((1, 0, 0)))
@@ -36,8 +40,9 @@ def bar(m: X.XMesh, a, b, w: float = 0.018, d: float | None = None, twist: float
             j = (i + 1) % 4
             mid = (r[i] + r[j] + q[i] + q[j]) / 4 - (sum(r, Vector()) + sum(q, Vector())) / 8
             m.face([r[i], r[j], q[j], q[i]], mat, facing=mid)
-    m.face(rings[0], mat, facing=-axis)
-    m.face(rings[-1], mat, facing=axis)
+    if caps:
+        m.face(rings[0], mat, facing=-axis)
+        m.face(rings[-1], mat, facing=axis)
 
 
 def collar(m: X.XMesh, p, w: float, h: float = 0.022, mat: str = IRON) -> None:
@@ -347,12 +352,12 @@ def railing_panel(name: str, length: float, z0: float, top: float, rings: bool =
     m = X.XMesh(name)
     rails = (z0 + 0.10, top - 0.40, top - 0.25)
     for z in rails:
-        m.block((0, -0.008, z - 0.016), (length, 0.008, z + 0.016), IRON, 0.003)
+        m.block((0, -0.008, z - 0.016), (length, 0.008, z + 0.016), IRON, 0.003, skip=("-x", "+x"))
     n = max(2, round(length / 0.128))
     p = length / n
     for i in range(n):
         x = p * (i + 0.5)
-        bar(m, (x, 0, z0 + 0.10), (x, 0, top - 0.13), 0.016)
+        bar(m, (x, 0, z0 + 0.10), (x, 0, top - 0.13), 0.016, caps=False)
         spear(m, (x, 0, top - 0.13), 0.13, 0.044, False)
         if rings:
             collar(m, (x, 0, z0 + 0.62), 0.026, 0.03)
@@ -360,12 +365,37 @@ def railing_panel(name: str, length: float, z0: float, top: float, rings: bool =
             c = Vector((p * i, 0, (rails[1] + rails[2]) / 2))
             r = 0.055
             ring = [c + Vector((math.cos(TAU * k / 8) * r, 0, math.sin(TAU * k / 8) * r)) for k in range(9)]
-            ribbon(m, ring, 0.012, 0.007, (0, 1, 0))
+            for a, b in zip(ring, ring[1:]):  # a flat hoop: its two faces, its inside and its outside
+                a1, b1 = c + (a - c) * 0.87, c + (b - c) * 0.87
+                d = Vector((0, 0.006, 0))
+                for s in (-1, 1):
+                    m.face([a + d * s, b + d * s, b1 + d * s, a1 + d * s], IRON, facing=(0, s, 0))
+                m.face([a - d, b - d, b + d, a + d], IRON, facing=a - c)
+                m.face([a1 - d, b1 - d, b1 + d, a1 + d], IRON, facing=c - a)
     # The standard at the bay's start, leaded into the coping.
     m.block((-0.020, -0.020, z0 - 0.02), (0.020, 0.020, top - 0.06), IRON, 0.005)
     m.lathe([(0.045, 0.0), (0.045, 0.012), (0.026, 0.03)], (0, 0, z0), IRON, segs=8)
     m.lathe([(0.020, 0), (0.030, 0.012), (0.018, 0.028), (0.032, 0.055), (0.030, 0.075), (0.012, 0.10), (0.0, 0.115)], (0, 0, top - 0.06), IRON, segs=8)
     ribbon(m, [(0, 0.02, z0 + 1.0), (0, 0.10, z0 + 0.62), (0, 0.155, z0 + 0.25), (0, 0.145, z0 + 0.0)], 0.022, 0.010, (1, 0, 0))
+    return m.finish()
+
+
+def railing_far(name: str, length: float, z0: float, top: float, rings: bool = True) -> object:
+    """The same bay for further off: its rails, and each bar with its point as one tapering blade."""
+    m = X.XMesh(name)
+    for z in (z0 + 0.10, top - 0.40, top - 0.25):
+        m.box((0, -0.008, z - 0.016), (length, 0.008, z + 0.016), IRON, skip=("-x", "+x"))
+    n = max(2, round(length / 0.128))
+    for i in range(n):
+        x = length / n * (i + 0.5)
+        for s in (-1, 1):
+            m.face([(x - 0.009, 0.007 * s, z0 + 0.10), (x + 0.009, 0.007 * s, z0 + 0.10), (x + 0.009, 0.007 * s, top - 0.12), (x - 0.009, 0.007 * s, top - 0.12)], IRON, facing=(0, s, 0))
+            m.face([(x - 0.018, 0.004 * s, top - 0.10), (x, 0.004 * s, top - 0.13), (x + 0.018, 0.004 * s, top - 0.10), (x, 0.004 * s, top)], IRON, facing=(0, s, 0))
+        if i and rings:
+            c = Vector((length / n * i, 0, top - 0.325))
+            for s in (-1, 1):
+                m.face([c + Vector((u * 0.05, 0.004 * s, v * 0.05)) for u, v in ((1, 0), (0, 1), (-1, 0), (0, -1))], IRON, facing=(0, s, 0))
+    m.box((-0.02, -0.02, z0 - 0.02), (0.02, 0.02, top + 0.04), IRON, skip=("-z",))
     return m.finish()
 
 
@@ -378,15 +408,16 @@ def street_wall() -> list:
         wall(m, (a, y), (b, y), t, -1.05, zt, 100 + k, SERVICE, -0.72)
         n = round((b - a) / 2.4)
         w = (b - a - 0.04) / n
-        first = None
-        for i in range(n):
-            name = f"Railing_{'W' if k == 0 else 'E'}{i + 1:02d}"
-            if first is None:
-                first = railing_panel(name, w, zt, top)
-                first.location = (a + 0.02, y, 0)
-                out.append(first)
-            else:
-                out.append(again(first, name, (a + 0.02 + w * i, y, 0)))
+        for build, tail in ((railing_panel, ""), (railing_far, "_Far")):
+            first = None
+            for i in range(n):
+                name = f"Railing_{'W' if k == 0 else 'E'}{i + 1:02d}{tail}"
+                if first is None:
+                    first = build(name, w, zt, top)
+                    first.location = (a + 0.02, y, 0)
+                    out.append(first)
+                else:
+                    out.append(again(first, name, (a + 0.02 + w * i, y, 0)))
     # Solid from the front garden's end to the corner: the yard is nobody's business.
     s = L.SERVICE_GATE
     g0, g1 = s["x"] - s["clear"] / 2, s["x"] + s["clear"] / 2
@@ -478,22 +509,34 @@ def yard_walls() -> list:
         for i in range(n):
             (xa, za), (xb, zb) = arc[i], arc[i + 1]
             m.face([(xa, y, za), (xb, y, zb), (xb, y, ztop), (xa, y, ztop)], SERVICE, facing=o)
-        # A ring of brick on edge, plaster gone from half of it.
-        for i in range(21):
-            t0, t1 = math.pi * i / 21 + 0.012, math.pi * (i + 1) / 21 - 0.012
-            q = [(c - math.cos(t) * rr, spring + math.sin(t) * rr) for t, rr in ((t0, r), (t1, r), (t1, r + 0.21), (t0, r + 0.21))]
-            e = f * (0.018 + 0.006 * wave(i, f, 1.7, 2.0))
-            pts = [(x, y + e, z) for x, z in q]
-            m.face(pts, "X_Brick", facing=o)
-            mid = sum((Vector(p) for p in pts), Vector()) / 4
+        # A ring of bricks on edge, each cut to point at the middle, in a bed of mortar.
+        for i in range(n):
+            t0, t1 = math.pi * i / n, math.pi * (i + 1) / n
+            m.face([(c - math.cos(t) * rr, y + f * 0.004, spring + math.sin(t) * rr) for t, rr in ((t0, r), (t1, r), (t1, r + 0.225), (t0, r + 0.225))], SERVICE, facing=o)
+        count = 27
+        for i in range(count):
+            gap = 0.0055
+            q = []
+            for t, rr, s in ((i, r + 0.004, 1), (i + 1, r + 0.004, -1), (i + 1, r + 0.218, -1), (i, r + 0.218, 1)):
+                a0 = math.pi * t / count + s * gap / rr
+                q.append((c - math.cos(a0) * rr, spring + math.sin(a0) * rr))
+            e = f * (0.020 + 0.006 * wave(i, f, 1.7, 2.0))
+            pts = [Vector((x, y + e, z)) for x, z in q]
+            mid = sum(pts, Vector()) / 4
+            top = [p + (mid - p).normalized() * 0.005 + o * 0.004 for p in pts]
+            m.face(top, "X_Tile", facing=o)
             for j in range(4):
-                u, v = Vector(pts[j]), Vector(pts[(j + 1) % 4])
-                m.face([u, v, v - o * 0.03, u - o * 0.03], "X_Brick", facing=(u + v) / 2 - mid)
+                u, v = pts[j], pts[(j + 1) % 4]
+                out_ = (u + v) / 2 - mid
+                m.paint = X.WORN
+                m.face([u, v, top[(j + 1) % 4], top[j]], "X_Tile", facing=out_ + o)
+                m.paint = X.BASE
+                m.face([u, v, v - o * 0.03, u - o * 0.03], "X_Tile", facing=out_)
     for x, f in ((c - r, 1), (c + r, -1)):
         skin(m, (x, y0), (x, y1), z0, spring, (f, 0, 0), SERVICE, 0.5, 0.5)
     for i in range(n):
         (xa, za), (xb, zb) = arc[i], arc[i + 1]
-        m.face([(xa, y0, za), (xb, y0, zb), (xb, y1, zb), (xa, y1, za)], "X_Brick", facing=(c - (xa + xb) / 2, 0, spring - (za + zb) / 2))
+        m.face([(xa, y0, za), (xb, y0, zb), (xb, y1, zb), (xa, y1, za)], SERVICE, facing=(c - (xa + xb) / 2, 0, spring - (za + zb) / 2))
     coping(m, (a.x0 + 0.02, yc), (a.x1, yc), (y1 - y0) / 2, a.z1 - 0.03, 150)
     m.block((c - r - 0.02, y0 - 0.04, -1.0), (c + r + 0.02, y1 + 0.04, L.Z_COURT + 0.012), STONE, 0.015, skip=("-z",))
     # Its lantern on a forged arm.
@@ -526,6 +569,9 @@ BALUSTER = [(0.062, 0.0), (0.062, 0.035), (0.040, 0.052), (0.038, 0.075), (0.066
             (0.049, 0.458), (0.049, 0.476), (0.038, 0.492), (0.062, 0.535), (0.062, 0.560)]
 
 
+BALUSTER_FAR = [(0.062, 0.0), (0.040, 0.06), (0.080, 0.19), (0.038, 0.42), (0.062, 0.56)]
+
+
 def balustrade() -> list:
     """The terrace's edge: bays of turned balusters between piers, on the line of the old one."""
     z0 = L.Z_TERRACE
@@ -553,22 +599,23 @@ def balustrade() -> list:
                 _rail(m, l0, l1, s, z0 - 0.02, [(0.15, 0.0), (0.15, 0.13), (0.135, 0.155), (0.105, 0.17), (0.105, 0.20)])
                 _rail(m, l0, l1, s, z0 + 0.76, [(0.085, 0.0), (0.085, 0.03), (0.11, 0.05), (0.15, 0.07), (0.17, 0.085), (0.17, 0.155), (0.155, 0.172)])
                 n = max(1, round(lng / 0.235))
-                key = round(lng, 2)
-                name = f"Balusters_{len(out) + 1:02d}"
+                key = f"{lng:.2f}"
+                name = f"Balusters_{len(out) // 2 + 1:02d}"
                 yaw = math.atan2(d.y, d.x)
-                if key not in bay:
-                    r = X.XMesh(name)
-                    rng = seeded(int(key * 100))
-                    for j in range(n):
-                        x = lng * (j + 0.5) / n
-                        k0 = rng.uniform(0.97, 1.03)
-                        r.lathe([(w * k0, h) for w, h in BALUSTER], (x, 0, 0.20), STONE, segs=9)
-                    bay[key] = r.finish()
-                    bay[key].location = l0 + Z * (z0 - 0.02)
-                    bay[key].rotation_euler = (0, 0, yaw)
-                    out.append(bay[key])
-                else:
-                    out.append(again(bay[key], name, l0 + Z * (z0 - 0.02), yaw))
+                for prof, segs, tail in ((BALUSTER, 9, ""), (BALUSTER_FAR, 5, "_Far")):
+                    if key + tail not in bay:
+                        r = X.XMesh(name + tail)
+                        rng = seeded(int(lng * 100))
+                        for j in range(n):
+                            x = lng * (j + 0.5) / n
+                            k0 = rng.uniform(0.97, 1.03)
+                            r.lathe([(w * k0, h) for w, h in prof], (x, 0, 0.20), STONE, segs=segs)
+                        bay[key + tail] = r.finish(smooth_angle=365 / segs)  # round, however few the sides
+                        bay[key + tail].location = l0 + Z * (z0 - 0.02)
+                        bay[key + tail].rotation_euler = (0, 0, yaw)
+                        out.append(bay[key + tail])
+                    else:
+                        out.append(again(bay[key + tail], name + tail, l0 + Z * (z0 - 0.02), yaw))
     return [m.finish(), *out]
 
 
@@ -594,13 +641,11 @@ def retaining_wall() -> list:
                 j, out = 0.013, face + 0.018 + rng.uniform(0, 0.014)
                 q = [(a, z0), (b, z0), (b, z1), (a, z1)]
                 p = [(a + j, z0 + j), (b - j, z0 + j), (b - j, z1 - j), (a + j, z1 - j)]
-                m.paint = X.BASE
-                m.face([(u, out, v) for u, v in p], STONE, facing=(0, 1, 0))
-                m.paint = X.WORN
+                m.paint = X.BASE  # no worn edges here: nothing walks by, and pale joints would read as light
+                m.face([(u, out, v) for u, v in p], SHADED, facing=(0, 1, 0))
                 for k in range(4):
                     g = (k + 1) % 4
-                    m.face([(q[k][0], face, q[k][1]), (q[g][0], face, q[g][1]), (p[g][0], out, p[g][1]), (p[k][0], out, p[k][1])], STONE, facing=(0, 1, 0))
-        m.paint = X.BASE
+                    m.face([(q[k][0], face, q[k][1]), (q[g][0], face, q[g][1]), (p[g][0], out, p[g][1]), (p[k][0], out, p[k][1])], SHADED, facing=(0, 1, 0))
         m.box((x0, back, foot), (x1, face, top - 0.02), STONE)
         coping(m, Vector((x0, (face + back) / 2, 0)), Vector((x1, (face + back) / 2, 0)), (face - back) / 2, top + 0.05, int(x0 * 10) % 97, 0.012)
     return [m.finish()]
@@ -732,7 +777,9 @@ def river_gate() -> list:
     out = []
     for s in (-1, 1):
         pier(m, s * 1.74, y, 0.24, -2.95, -0.18, STONE, 0.05, 0.14, 0.5)
-        m.lathe([(0.10, 0.0), (0.10, 0.03), (0.05, 0.06), (0.13, 0.16), (0.155, 0.25), (0.13, 0.35), (0.05, 0.43), (0.0, 0.45)], (s * 1.74, y, -0.16), STONE, segs=14)
+        ball = [(0.155 * math.sin(math.pi * i / 14), 0.265 - 0.155 * math.cos(math.pi * i / 14)) for i in range(1, 15)]
+        m.lathe([(0.115, 0.0), (0.115, 0.022), (0.105, 0.035), (0.075, 0.045), (0.055, 0.062), (0.052, 0.085), (0.062, 0.10), *[p for p in ball if p[1] > 0.122]],
+                (s * 1.74, y, -0.16), PLAIN, segs=28)
     top = L.RIVER_GATE["leaf_top"]
     z0 = zc + 0.07
     for k in (-1, 1):
@@ -754,26 +801,27 @@ def river_gate() -> list:
         m.cylinder(p, q, 0.008 if i % 2 else 0.011, IRON, 5, False)
     m.block((-0.03, y - 0.085, z0 + 0.97), (0.03, y - 0.055, z0 + 1.045), "X_Brass", 0.006)
     out.append(m.finish())
-    first = None
-    for a, b in ((-27.0, -1.98), (1.98, 30.85)):
-        n = round((b - a) / 2.5)
-        w = (b - a) / n
-        for i in range(n):
-            name = f"RiverRailing_{'W' if a < 0 else 'E'}{i + 1:02d}"
-            if first is None:
-                first = railing_panel(name, w, -1.95, -0.62, False)
-                first.location = (a, y, 0)
-                out.append(first)
-            else:
-                ob = again(first, name, (a + w * i, y, 0))
-                ob.scale = (w / 2.502, 1, 1)
-                out.append(ob)
+    for build, tail in ((railing_panel, ""), (railing_far, "_Far")):
+        first = None
+        for a, b in ((-27.0, -1.98), (1.98, 30.85)):
+            n = round((b - a) / 2.5)
+            w = (b - a) / n
+            for i in range(n):
+                name = f"RiverRailing_{'W' if a < 0 else 'E'}{i + 1:02d}{tail}"
+                if first is None:
+                    first = build(name, w, -1.95, -0.62, False)
+                    first.location = (a, y, 0)
+                    out.append(first)
+                else:
+                    ob = again(first, name, (a + w * i, y, 0))
+                    ob.scale = (w / 2.502, 1, 1)
+                    out.append(ob)
     return out
 
 
 # ------------------------------------------------------------------ kiosk
 def kiosk() -> list:
-    """An eight-sided garden house: the crown's shape in tin. Nobody has lit it for years."""
+    """An eight-sided garden house: the crown's shape in tin, with one lantern turned low."""
     b = L.KIOSK
     cx, cy, r = (b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.x1 - b.x0) / 2
     m = X.XMesh("Kiosk")
@@ -863,7 +911,9 @@ def kiosk() -> list:
     X.keel_dome(m, cx, cy, rings, 16, COPPER, bright=5, rib_w=0.035, swell=0.03, segs=2)
     zt = rings[-1][0] - 0.02
     m.lathe([(0.03, 0.0), (0.075, 0.05), (0.03, 0.10), (0.05, 0.135), (0.018, 0.17), (0.014, 0.28), (0.0, b.z1 - zt)], (cx, cy, zt), COPPER, segs=8)
-    return [m.finish(), lat.finish()]
+    lamp = X.XMesh("KioskLantern")
+    X.fanous(lamp, lamp, next(q for q in L.LAMPS if q.key == "kiosk_lantern").at, 0.25, high=0.24, hang_to=ze + 0.09)
+    return [m.finish(), lat.finish(), lamp.finish()]
 
 
 # ------------------------------------------------------------------ the yard

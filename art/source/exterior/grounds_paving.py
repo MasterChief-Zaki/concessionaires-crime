@@ -12,6 +12,7 @@ import exterior_layout as L
 from grounds_kit import Z, Raw, area, clamp, cut, minus, ramp, regular, rounded, seeded, shrink, to_path, wave
 
 FLAGS, KERB, GARDEN, SETTS = "XG_Flags", "XG_Kerb", "XG_Garden", "X_Setts"
+STONE_PLAIN = "X_StonePlain"
 JOINT = -0.020  # the bed between the stones, below their tops
 
 
@@ -204,7 +205,8 @@ def court() -> list:
 
 
 def basin() -> list:
-    """The octagonal basin: a moulded limestone rim round black water."""
+    """The octagonal basin: a moulded limestone rim round black water. Two stones to a side: the joints are cut, so
+    the stone's texture has none."""
     bx, by, r = L.BASIN
     m = X.XMesh("Basin")
     zc = L.z_court(by)
@@ -229,14 +231,19 @@ def basin() -> list:
             # Each side of the rim is two stones: cut the run so the joint can be seen.
             for f0, f1 in ((0.0, 0.497), (0.503, 1.0)) if 6 <= k <= 11 else ((0.0, 1.0),):
                 p, q, u, v = a[i].lerp(a[j], f0), a[i].lerp(a[j], f1), b[i].lerp(b[j], f1), b[i].lerp(b[j], f0)
-                m.face([p, q, u, v], "X_Stone", facing=n)
+                m.face([p, q, u, v], STONE_PLAIN, facing=n)
             if 6 <= k <= 11:
                 p, q, u, v = a[i].lerp(a[j], 0.497), a[i].lerp(a[j], 0.503), b[i].lerp(b[j], 0.503), b[i].lerp(b[j], 0.497)
                 s = n.normalized() * 0.006
                 m.paint = X.BASE
-                m.face([p - s, q - s, u - s, v - s], "X_Stone", facing=n)
-    # A plain raised panel on each side.
+                m.face([p - s, q - s, u - s, v - s], STONE_PLAIN, facing=n)
+    # The sawn ends of the stones, or one would see through the joints.
     m.paint = X.BASE
+    for i in range(8):
+        for f, way in ((0.497, 1), (0.503, -1)):
+            end = [(c := ring(rr, z))[i].lerp(c[(i + 1) % 8], f) for rr, z in profile[6:13]]
+            m.face(end, STONE_PLAIN, facing=(outer[(i + 1) % 8] - outer[i]) * way)
+    # A plain raised panel on each side.
     for i in range(8):
         a, b = ring(r - 0.09, 0)[i], ring(r - 0.09, 0)[(i + 1) % 8]
         out = ((a + b) / 2 - Vector((bx, by, 0))).normalized()
@@ -244,13 +251,13 @@ def basin() -> list:
         c = [a.lerp(b, 0.12) + Z * lo, a.lerp(b, 0.88) + Z * lo, a.lerp(b, 0.88) + Z * hi, a.lerp(b, 0.12) + Z * hi]
         mid = sum(c, Vector()) / 4
         face = [p + out * 0.014 + (mid - p).normalized() * 0.016 for p in c]
-        m.face(face, "X_Stone", facing=out)
+        m.face(face, STONE_PLAIN, facing=out)
         m.paint = X.WORN
         for k in range(4):
-            m.face([c[k], c[(k + 1) % 4], face[(k + 1) % 4], face[k]], "X_Stone", facing=out + (c[k] + c[(k + 1) % 4]) / 2 - mid)
+            m.face([c[k], c[(k + 1) % 4], face[(k + 1) % 4], face[k]], STONE_PLAIN, facing=out + (c[k] + c[(k + 1) % 4]) / 2 - mid)
         m.paint = X.BASE
     water = Raw("BasinWater")
-    water.face(ring(r - 0.32, top - 0.12), "X_Water", facing=Z)
+    water.face(ring(r - 0.32, top - 0.12), "X_BasinWater", facing=Z)
     return [m.finish(smooth_angle=20), water.finish()]
 
 

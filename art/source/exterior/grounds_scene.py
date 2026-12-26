@@ -15,8 +15,10 @@ import grounds_works as W
 from house_scene import KELVIN
 
 NEAR = 21.0  # metres: twigs on hedges, grass, fallen leaves
+FAR = {"Railing_": 24.0, "RiverRailing_": 24.0, "Balusters_": 16.0}  # from here on their *_Far twins stand in for them
+BELOW = ("RetainingWall",)  # what the lamps on the terrace above cannot reach (VillaExterior.BelowLayer)
 FADE = {"GardenTable": 60.0, "GardenChair": 45.0, "ClayPots": 60.0, "YardTap": 45.0, "TroughWater": 45.0, "ButtWater": 45.0, "PathEdges": 60.0,
-        "WashingPosts": 70.0, "Handcart": 70.0, "YardCrates": 60.0, "YardDrain": 55.0, "YardGrate": 40.0, "KioskLattice": 80.0}
+        "WashingPosts": 70.0, "Handcart": 70.0, "YardCrates": 60.0, "YardDrain": 55.0, "YardGrate": 40.0, "KioskLattice": 80.0, "KioskLantern": 60.0}
 # What the porch lantern and the one shadow-casting street light need.
 SHADOWS = ("Hedges", "Basin", "BitterOrange", "Palm_front_garden", "GatePiers", "Balustrade_Rail")
 GATE_OPEN = {"Gate_L": 75.0, "Gate_R": -62.0}  # degrees, seen from above, both inwards
@@ -205,9 +207,14 @@ def write(objects, trunks) -> None:
     out = ['[node name="VillaGrounds" instance=ExtResource("1_grounds")]', ""]
     for o in objects:
         name = o.name
-        out += [f'[node name="{name}" parent="."]', f"layers = {X.LAYER}"]
+        out += [f'[node name="{name}" parent="."]', f"layers = {X.LAYER << 1 if name in BELOW else X.LAYER}"]
         if name not in SHADOWS:
             out.append("cast_shadow = 0")
+        swap = next((v for k, v in FAR.items() if name.startswith(k)), 0)
+        if swap:
+            end = "begin" if name.endswith("_Far") else "end"
+            out += [f"visibility_range_{end} = {swap:g}", f"visibility_range_{end}_margin = 1.5", "visibility_range_fade_mode = 1", ""]
+            continue
         far = NEAR if "_Near" in name else next((v for k, v in FADE.items() if name.startswith(k)), 0)
         if far:
             out += [f"visibility_range_end = {far:g}", f"visibility_range_end_margin = {far * 0.15:.3g}", "visibility_range_fade_mode = 1"]
@@ -226,9 +233,9 @@ def write(objects, trunks) -> None:
         out += [f'[node name="{name}" type="Node3D" parent="GroundsLamps"]', f"transform = {X.transform(lamp.at)}", 'script = ExtResource("2_lamp")', "Kind = 3", "Height = 0.0",
                 "LightColor = Color(" + ", ".join(f"{c:g}" for c in KELVIN[lamp.kelvin]) + ", 1)", f"Energy = {lamp.energy:g}", f"Reach = {lamp.reach:g}", f"Falloff = {lamp.falloff:g}",
                 f"Glow = {1.0 if gate else 0.6:g}", f"Halo = {0.9 if gate else 0.6:g}", ""]
-    for i, at in enumerate(W.barrier_lamps(), 1):
+    for i, at in enumerate(W.barrier_lamps(), 1):  # two to a barrier: one light does for both
         out += [f'[node name="Barrier_{i}" type="Node3D" parent="GroundsLamps"]', f"transform = {X.transform((at[0], at[1], at[2] + 0.14))}", 'script = ExtResource("2_lamp")', "Kind = 3", "Height = 0.0",
-                "LightColor = Color(1, 0.16, 0.06, 1)", "Energy = 0.9", "Reach = 5.0", "Falloff = 1.0", "Glow = 0.0", "Halo = 0.35", ""]
+                "LightColor = Color(1, 0.16, 0.06, 1)", f"Energy = {1.3 if i % 2 else 0:g}", "Reach = 6.0", "Falloff = 1.0", "Glow = 0.0", "Halo = 0.35", ""]
     out += ['[node name="PlayerStart_gate" type="Marker3D" parent="."]', f"transform = {X.transform((0, -17.0, L.z_court(-17.0)))}", ""]
     for body, sol in (("GroundsCollision", s), ("StreetCollision", st)):
         back = {v: k for k, v in sol.kinds.items()}

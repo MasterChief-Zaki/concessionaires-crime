@@ -1,5 +1,5 @@
 """Everything that grows in the villa's grounds: clipped ficus hedges, date and royal palms, ficus, mango and a
-bare poinciana, borders, creepers, roses cut back for winter, grass and fallen leaves. Imported by
+bare poinciana, borders, creepers, late roses, grass and fallen leaves. Imported by
 build_villa_grounds.py inside Blender.
 
 A tree is one object with its origin at the foot, because the wind bends it by height above that point. What
@@ -17,6 +17,7 @@ from grounds_kit import TAU, Z, Raw, again, clamp, ramp, rounded, seeded, to_pat
 from grounds_paving import WALK, west_height, yard_height
 
 LEAF, TREE, CREEPER, HEDGE, LITTER, STEM, FROND = "XG_Leaves", "XG_TreeLeaves", "X_Creeper", "X_Hedge", "XG_Litter", "XG_Stem", "XG_Frond"
+PETAL = "X_Petal"
 GOLDEN = 2.399963
 
 
@@ -169,7 +170,7 @@ def hedges() -> list:
 
 # ------------------------------------------------------------------ broadleaf trees
 def limb(raw: Raw, rng, start: Vector, d: Vector, length: float, r: float, depth: int, tips: list, m: str, wander: float, lift: float, kids, spread,
-         twig_r: float = 0.010) -> None:
+         twig_r: float = 0.010, boughs: list | None = None) -> None:
     segs = 5 if depth >= 2 else (3 if depth else 2)
     path, radii = [start], [r]
     p, d0 = start.copy(), d.normalized()
@@ -178,6 +179,8 @@ def limb(raw: Raw, rng, start: Vector, d: Vector, length: float, r: float, depth
         p = p + d0 * length / segs
         path.append(p)
         radii.append(max(twig_r, r * (1 - 0.55 * i / segs)))
+    if boughs is not None and depth >= 2:
+        boughs.append((path, radii))
     flutter = 0.5 if depth <= 0 else (0.15 if depth == 1 else 0.0)
     raw.tube(path, radii, (3, 4, 6, 8, 9)[min(depth, 4)], m, (flutter, 0.0, 1.0, clamp(rng.gauss(0.5, 0.08))), around=max(0.25, TAU * r), flow=rng.uniform(0, 3))
     if depth <= 0:
@@ -189,7 +192,7 @@ def limb(raw: Raw, rng, start: Vector, d: Vector, length: float, r: float, depth
         nd = (d0 + unit(rng) * rng.uniform(*spread)).normalized()
         if nd.z < -0.05:
             nd.z = abs(nd.z) * 0.5
-        limb(raw, rng, path[i], nd, length * rng.uniform(0.58, 0.78), radii[i] * rng.uniform(0.62, 0.8), depth - 1, tips, m, wander, lift, kids, spread, twig_r)
+        limb(raw, rng, path[i], nd, length * rng.uniform(0.58, 0.78), radii[i] * rng.uniform(0.62, 0.8), depth - 1, tips, m, wander, lift, kids, spread, twig_r, boughs)
 
 
 def broadleaf(name: str, pos, height: float, crown: float, seed: int, keys, card: float, per_tip: int, leaf_shade: float = 0.5, headroom: float = 0.0,
@@ -201,22 +204,24 @@ def broadleaf(name: str, pos, height: float, crown: float, seed: int, keys, card
     bark = "XG_BarkFicus"
     tr = clamp(height * 0.036, 0.16, 0.50)
     top = o + Vector((rng.uniform(-0.25, 0.25), rng.uniform(-0.25, 0.25), height * trunk_at))
-    path = [o - Z * 0.15, o + Z * 0.05, o + Z * 0.35, o.lerp(top, 0.35), o.lerp(top, 0.7) + unit(rng) * 0.06, top]
-    radii = [tr * 1.9, tr * 1.65, tr * 1.22, tr * 1.02, tr * 0.96, tr * 1.02]
+    # The last three rings close the trunk inside the crotch, where the limbs come out of it.
+    path = [o - Z * 0.15, o + Z * 0.05, o + Z * 0.35, o.lerp(top, 0.35), o.lerp(top, 0.7) + unit(rng) * 0.06, top - Z * tr * 0.4, top + Z * tr * 0.35, top + Z * tr * 0.9, top + Z * tr * 1.25]
+    radii = [tr * 1.9, tr * 1.65, tr * 1.22, tr * 1.02, tr * 0.96, tr * 1.06, tr * 1.02, tr * 0.66, tr * 0.12]
 
     def flute(i: int, a: float) -> float:
-        deep = (0.34, 0.32, 0.20, 0.10, 0.07, 0.05)[i]
+        deep = (0.34, 0.32, 0.20, 0.10, 0.07, 0.10, 0.14, 0.14, 0.05)[i]
         return 1 + deep * (math.sin(a * flutes + seed) * 0.6 + math.sin(a * (flutes - 2) + seed * 2.1) * 0.4)
 
-    raw.tube(path, radii, 18, bark, lambda i, a: (0, 0, (0.45, 0.6, 0.9, 1, 1, 1)[i], 0.5 + 0.06 * math.sin(a * 3)), around=TAU * tr * 1.2, shape=flute)
+    raw.tube(path, radii, 18, bark, lambda i, a: (0, 0, (0.45, 0.6, 0.9, 1, 1, 1, 0.8, 0.5, 0.4)[i], 0.5 + 0.06 * math.sin(a * 3)), around=TAU * tr * 1.2, shape=flute)
     tips: list = []
+    boughs: list = []
     base = seeded(seed + 1).uniform(0, TAU)
     centre = o + Z * (height - crown * 0.72)
     for i in range(limbs):
         a = base + TAU * i / limbs + rng.uniform(-0.3, 0.3)
         d = flat(a, 1.0 / rng.uniform(0.55, 1.05))
         reach = (centre + Vector((math.cos(a) * crown * 0.62, math.sin(a) * crown * 0.62, crown * 0.12)) - top).length
-        limb(raw, rng, top - Z * rng.uniform(0.0, 0.25), d, reach * 0.62, tr * rng.uniform(0.5, 0.68), 3, tips, bark, 0.16, 0.05, (2, 3), (0.45, 0.85))
+        limb(raw, rng, top - Z * rng.uniform(0.0, 0.25), d, reach * 0.62, tr * rng.uniform(0.5, 0.68), 3, tips, bark, 0.16, 0.05, (2, 3), (0.45, 0.85), boughs=boughs)
     floor = o.z + headroom
     # Pull the twigs into the crown's outline.
     n = 0
@@ -241,19 +246,92 @@ def broadleaf(name: str, pos, height: float, crown: float, seed: int, keys, card
         for k in range(2):
             _spray(raw, rng, q, (u + unit(rng) * 0.6).normalized(), centre, crown, keys, card, leaf_shade, floor)
         n += 2
-    for k in range(roots):  # aerial roots, some of them grown into props
-        a = rng.uniform(0, TAU)
-        far = rng.uniform(0.25, 0.8) if k % 3 else rng.uniform(0.9, 1.7)
-        z1 = height * trunk_at + rng.uniform(0.1, 1.0) * (1 + far * 0.4)
-        foot = o + flat(a) * (tr * 1.2 + far)
-        prop = k % 3 == 0
-        end = foot - Z * 0.1 if prop or k % 2 else foot + Z * rng.uniform(0.7, 1.6)
-        w = rng.uniform(0.028, 0.055) if prop else rng.uniform(0.005, 0.012)
-        up = o + flat(a) * (tr * 0.8 + far * 0.95) + Z * z1
-        mid = up.lerp(end, 0.5) + unit(rng) * 0.05
-        raw.tube([up, up.lerp(mid, 0.5), mid, mid.lerp(end, 0.6), end], [w, w * 0.85, w * 0.9, w, w * (1.9 if prop else 0.7)], 6 if prop else 3, bark, (0, 0, 0.8, 0.55), around=0.3)
+    if roots:
+        aerial_roots(raw, seeded(seed + 7), o, tr, top, boughs, roots, max(headroom, 1.0), bark)
     print(f"{name}: {len(tips)} twigs, {n} sprays, {raw.triangles()} triangles")
     return raw.finish()
+
+
+def aerial_roots(raw: Raw, rng, o: Vector, tr: float, top: Vector, boughs: list, count: int, headroom: float, bark: str) -> None:
+    """What a ficus lets down: a beard of thin roots from its boughs, a few that have reached the ground close to the
+    trunk and grown into props, and ropes of them run together on the trunk itself."""
+    colour = (0, 0, 0.8, 0.5)
+
+    def bough_at(lo: float, hi: float):
+        """A place on the underside of a bough, that far from the trunk's axis."""
+        spots = []
+        for path, radii in boughs:
+            for p, q, r0, r1 in zip(path, path[1:], radii, radii[1:]):
+                for f in (0.0, 0.25, 0.5, 0.75):
+                    s = p.lerp(q, f)
+                    if lo < math.hypot(s.x - o.x, s.y - o.y) < hi:
+                        spots.append((s, r0 + (r1 - r0) * f))
+        return rng.choice(spots) if spots else None
+
+    taken: list[Vector] = []
+    for _ in range(count * 3):
+        if len(taken) >= max(2, count // 7):
+            break
+        spot = bough_at(tr * 1.9, tr * 1.9 + 0.75)
+        if spot is None:
+            break
+        head, r = spot
+        out = Vector((head.x - o.x, head.y - o.y, 0))
+        a = math.atan2(out.y, out.x)
+        if any((out.normalized() - t).length < 0.7 for t in taken) or out.length < 1e-3:
+            continue
+        taken.append(out.normalized())
+        # It leans in towards the trunk, wanders on its way down and splays where it goes into the ground.
+        foot = o + flat(a + rng.uniform(-0.25, 0.25)) * (tr * 1.75 + rng.uniform(0.05, 0.30)) - Z * 0.12
+        side = flat(a + math.pi / 2)
+        thick = min(r * 0.62, rng.uniform(0.045, 0.075))
+        n = 11
+        sway = (rng.uniform(-0.09, 0.09), rng.uniform(-0.07, 0.07), rng.uniform(0, TAU))
+        for strand in range(3):  # a stout one with two thinner ones wound round it
+            path, radii = [], []
+            for i in range(n + 1):
+                f = i / n
+                p = head.lerp(foot, f)
+                bow = math.sin(math.pi * f)
+                p += side * (sway[0] * bow + 0.03 * math.sin(f * 9 + sway[2]) * bow) + flat(a) * (sway[1] * bow + 0.025 * math.sin(f * 7 + sway[2] * 2) * bow)
+                g = thick * (0.95 - 0.35 * bow + 1.25 * max(0.0, f - 0.86) / 0.14 + 0.5 * max(0.0, 0.12 - f) / 0.12)
+                if strand:
+                    turn = strand * math.pi + f * (5.0 if strand == 1 else -4.0) + sway[2]
+                    p += (side * math.cos(turn) + flat(a) * math.sin(turn)) * g * (0.95 + 1.2 * max(0.0, f - 0.88) / 0.12)
+                    g *= 0.42
+                path.append(p)
+                radii.append(g)
+            raw.tube(path, radii, 8 if strand == 0 else 5, bark, colour, around=0.4,
+                     shape=(lambda i, v: 1 + 0.16 * math.sin(v * 3 + i * 0.6) + 0.08 * math.sin(v * 5 - i)) if strand == 0 else None)
+    # Ropes on the trunk, from the crotch down to the root collar.
+    for k in range(count // 3):
+        a = TAU * k / (count // 3) + rng.uniform(-0.35, 0.35)
+        drift = rng.uniform(-0.6, 0.6)
+        w = rng.uniform(0.018, 0.042)
+        path, radii = [], []
+        for i in range(9):
+            f = i / 8
+            z = (1 - f)
+            axis = o.lerp(top, z)
+            girth = tr * (1.0 + 0.62 * max(0.0, 1 - z * 9) + 0.06)
+            path.append(axis + flat(a + drift * f + 0.12 * math.sin(f * 8 + k)) * girth + Z * (-0.05 if i == 8 else 0.0))
+            radii.append(w * (0.7 + 0.5 * f + (0.5 if i == 8 else 0)))
+        raw.tube(path, radii, 5, bark, colour, around=0.25)
+    for _ in range(count):  # the beard
+        spot = bough_at(tr * 1.5, tr * 1.5 + 2.6)
+        if spot is None:
+            break
+        head, r = spot
+        close = math.hypot(head.x - o.x, head.y - o.y) < tr + 0.7
+        room = head.z - o.z - (0.7 if close else headroom)
+        if room < 0.3:
+            continue
+        for _ in range(rng.randint(2, 4)):
+            length = room * rng.uniform(0.35, 0.95)
+            p = head + Vector((rng.uniform(-0.10, 0.10), rng.uniform(-0.10, 0.10), 0))
+            bend = unit(rng) * 0.05
+            w = rng.uniform(0.004, 0.010)
+            raw.tube([p, p - Z * length * 0.35 + bend, p - Z * length * 0.7 - bend * 0.5, p - Z * length], [w, w * 0.85, w * 0.7, w * 0.3], 3, bark, (0.05, 0, 0.8, 0.5), around=0.1)
 
 
 def _spray(raw: Raw, rng, q: Vector, grow: Vector, centre: Vector, crown: float, keys, card: float, shade: float, floor: float) -> None:
@@ -551,22 +629,66 @@ def creeper(leaves: Raw, stems: Raw, origin, along, out, width: float, height: f
         climb(width * ((i + 0.5) / roots - 0.5) * 0.7 + rng.uniform(-0.15, 0.15), 0.0, math.pi / 2 + rng.uniform(-0.5, 0.5), height * 1.35, 0.016, 3)
 
 
-def rose(raw: Raw, pos, seed: int) -> None:
-    """A bush rose cut back hard for the winter."""
+def rose(raw: Raw, leaves: Raw, pos, seed: int) -> None:
+    """A bush rose in a mild winter: arching canes that fork, most of their leaves still on, hips, now and then a
+    last flower."""
     rng = seeded(seed)
     o = Vector(pos)
-    for i in range(rng.randint(4, 6)):
-        a = TAU * i / 5 + rng.uniform(-0.4, 0.4)
-        h = rng.uniform(0.28, 0.52)
-        end = o + flat(a) * h * 0.55 + Z * h
-        raw.tube([o + flat(a) * 0.02 - Z * 0.04, o.lerp(end, 0.55) + flat(a) * 0.03, end], [0.012, 0.009, 0.007], 5, STEM, (0, 0.35 * rng.random(), 0.9, 0.45), around=0.1, cap=True)
-        for _ in range(3):
-            p = o.lerp(end, rng.uniform(0.35, 0.95))
-            d = (unit(rng) + Z * 0.3).normalized()
-            raw.face([p, p + d * 0.018 + Z * 0.004, p + Z * 0.008], STEM, (0, 0.3, 1, 0.7))
-        if rng.random() < 0.5:
-            p = o.lerp(end, 0.8)
-            raw.card(p, flat(a + 0.8, 0.5), Z, 0.12, 0.12, "ficus_b", LEAF, Z, (0.7, 1.0))
+    ends = []
+    turn = rng.uniform(0, TAU)
+
+    def cane(start: Vector, a: float, rise: float, length: float, r: float, forks: int) -> None:
+        path, radii = [start], [r]
+        n = 4 if forks else 3
+        ang = rise
+        for i in range(1, n + 1):
+            a += rng.uniform(-0.22, 0.22)
+            path.append(path[-1] + (flat(a) * math.cos(ang) + Z * math.sin(ang)) * length / n)
+            radii.append(r * (1 - 0.6 * i / n))
+            ang -= rng.uniform(0.18, 0.42)
+        raw.tube(path, radii, 4 if forks else 3, STEM, (0.1, 0.30 * rng.random(), 0.85, 0.40), around=0.1)
+        for i in range(1, n + 1):
+            p, along = path[i], (path[i] - path[i - 1]).normalized()
+            if forks and i >= 2 and rng.random() < 0.75:
+                cane(p, a + rng.choice((-1, 1)) * rng.uniform(0.5, 1.2), ang + rng.uniform(0.3, 0.8), length * rng.uniform(0.35, 0.55), radii[i], forks - 1)
+            for _ in range(2 if i > 1 or not forks else 1):
+                if rng.random() < 0.18:
+                    continue
+                b = rng.uniform(0, TAU)
+                d = (flat(b, rng.uniform(-0.1, 0.55)) + along * 0.5).normalized()
+                s = rng.uniform(0.11, 0.18)
+                leaves.card(p - along * length / n * rng.uniform(0, 0.8), d, Z + unit(rng) * 0.4, s, s, "jasmine", LEAF, Z + d * 0.4,
+                            (clamp(rng.gauss(0.40, 0.16)), clamp(0.55 + 0.12 * i)), bend=-rng.uniform(0.3, 1.0), segs=1, flutter=(0.0, 0.6))
+        ends.append((path[-1], along))
+
+    for i in range(rng.randint(4, 5)):
+        a = turn + TAU * i / 5 + rng.uniform(-0.35, 0.35)
+        cane(o + flat(a) * 0.025 - Z * 0.04, a, rng.uniform(1.05, 1.40), rng.uniform(0.42, 0.72), rng.uniform(0.007, 0.010), 1)
+    rng.shuffle(ends)
+    for p, d in ends[:rng.choice((0, 0, 1, 2))]:  # hips
+        k = p + d * 0.012
+        r = rng.uniform(0.008, 0.012)
+        ring = [k + Vector((math.cos(TAU * i / 5) * r, math.sin(TAU * i / 5) * r, 0)) for i in range(5)]
+        for i in range(5):
+            for tip in (k + Z * r * 1.2, k - Z * r):
+                raw.face([ring[i], ring[(i + 1) % 5], tip], PETAL, (1, 1, 0.6, 0.0), facing=(ring[i] + ring[(i + 1) % 5]) / 2 - k + (tip - k) * 0.6)
+    if rng.random() < 0.42 and ends:  # a flower, half open, its petals bruised by the rain
+        p, d = max(ends, key=lambda e: e[0].z)
+        d = (d + Z * 0.8).normalized()
+        u = d.orthogonal().normalized()
+        v = d.cross(u)
+        size = rng.uniform(0.032, 0.044)
+        for whorl, (count, open_) in enumerate(((6, 1.0), (5, 0.62), (3, 0.30))):
+            for i in range(count):
+                b = TAU * (i + 0.5 * whorl) / count + rng.uniform(-0.12, 0.12)
+                h = u * math.cos(b) + v * math.sin(b)
+                s = d.cross(h) * size * (0.60 if whorl < 2 else 0.42)
+                foot, belly = p + h * size * 0.10, p + h * size * 0.75 * open_ + d * size * 0.45
+                lip = p + h * size * (1.15 * open_ + 0.05) + d * size * (0.85 - 0.25 * open_ + 0.1 * whorl)
+                n = (h + d * 0.9).normalized()
+                for q in ([foot - s * 0.3, foot + s * 0.3, belly + s, belly - s], [belly - s, belly + s, lip + s * 0.6, lip - s * 0.6]):
+                    raw.face(q, PETAL, (0.75 + 0.1 * whorl, 1, 0.5, 1.0), normals=n, facing=d)
+                    raw.face(q, PETAL, (0.6, 1, 0.3, 1.0), normals=-h, facing=-d)
 
 
 def borders() -> list:
@@ -625,13 +747,13 @@ def borders() -> list:
     creeper(lv, st, (-12.0, 23.91, L.Z_LOWER_TOP), (1, 0, 0), (0, 1, 0), 9.0, 1.35, ("ivy_a", "ivy_b"), 612, 8, 0.34, 1.0, 1.3, 0.0)
     creeper(lv, st, (10.0, 23.91, L.Z_LOWER_TOP), (1, 0, 0), (0, 1, 0), 11.0, 1.35, ("ivy_a", "ivy_b"), 613, 8, 0.34, 1.0, 1.3, 0.0)
     pergola_vine(lv, st)
-    # Roses: four beds, cut back.
+    # Roses: four beds.
     for bx in (-5.2, 5.2):
         for by in (30.6, 41.2):
             for i in range(7):
                 for j in range(2):
                     x, y = bx - 1.75 + 0.58 * i + rng.uniform(-0.08, 0.08), by - 0.4 + 0.8 * j + rng.uniform(-0.08, 0.08)
-                    rose(st, (x, y, L.z_lower(y) + 0.06), k)
+                    rose(st, lv, (x, y, L.z_lower(y) + 0.06), k)
                     k += 1
     # What grows in the pots.
     from grounds_works import POTS
@@ -706,7 +828,7 @@ def grass() -> list:
         for _ in range(rng.randint(6, 8)):
             a = rng.uniform(0, TAU)
             d = flat(a)
-            side = Vector((-d.y, d.x, 0)) * rng.uniform(0.0038, 0.0070)
+            side = Vector((-d.y, d.x, 0)) * rng.uniform(0.0044, 0.0082)
             o = Vector((x, y, z - 0.015)) + flat(rng.uniform(0, TAU)) * h * 0.28 * rng.random() ** 0.5
             tall, lean = h * rng.uniform(0.55, 1.15), rng.uniform(0.15, 0.75)
             mid = o + Z * tall * 0.62 + d * tall * lean * 0.35
@@ -719,7 +841,7 @@ def grass() -> list:
             raw.face([mid - side * 0.8, mid + side * 0.8, tip], "XG_Grass", [c1, c1, c2], [(0.25, 0.6), (0.75, 0.6), (0.5, 1)], n)
 
     west = Raw("Grass_West_Near")
-    for _ in range(5200):
+    for _ in range(3700):
         x, y = rng.uniform(-26.7, -9.2), rng.uniform(-17.0, 23.3)
         if x > -18.1 and y > -0.2:
             continue
@@ -732,7 +854,7 @@ def grass() -> list:
         tuft(west, x, y, west_height(x, y), rng.uniform(0.07, 0.13) if edge else rng.uniform(0.09, 0.20), 0.5)
     out += west.chunks()
     ne = Raw("Grass_NorthEast_Near")
-    for _ in range(1500):
+    for _ in range(1050):
         x, y = rng.uniform(19.9, 30.7), rng.uniform(17.4, 23.3)
         d, _t = to_path((x, y), [Vector((19.5, 21.9, 0)), Vector((24, 20.6, 0)), Vector((28.2, 19.2, 0)), Vector((28.8, 16.5, 0))])
         if d < 0.55 or (d < 1.1 and rng.random() < 0.6):
@@ -740,7 +862,7 @@ def grass() -> list:
         tuft(ne, x, y, L.Z_COURT, rng.uniform(0.16, 0.40), 0.55)
     out += ne.chunks()
     low = Raw("Grass_Lower_Near")
-    for _ in range(5200):
+    for _ in range(3700):
         x, y = rng.uniform(-26.8, 30.5), rng.uniform(24.4, 47.3)
         main, cr = abs(x) - 1.55, to_path((x, y), cross)[0] - 0.9
         d = min(main, cr)

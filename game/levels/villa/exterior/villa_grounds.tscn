@@ -1693,70 +1693,240 @@ cast_shadow = 0
 [node name="Railing_W01" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Railing_W02" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Railing_W03" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Railing_W04" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Railing_W05" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Railing_W06" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Railing_W07" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Railing_W08" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Railing_W09" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Railing_W10" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W01_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W02_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W03_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W04_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W05_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W06_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W07_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W08_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W09_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_W10_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Railing_E01" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Railing_E02" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Railing_E03" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Railing_E04" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Railing_E05" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Railing_E06" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Railing_E07" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E01_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E02_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E03_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E04_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E05_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E06_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Railing_E07_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="StreetWall" parent="."]
 layers = 131072
@@ -1788,53 +1958,173 @@ layers = 131072
 [node name="Balusters_01" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_01_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Balusters_02" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_02_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Balusters_03" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_03_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Balusters_04" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_04_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Balusters_05" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_05_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Balusters_06" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_06_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Balusters_07" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_07_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Balusters_08" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_08_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Balusters_09" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_09_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Balusters_10" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_10_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Balusters_11" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_11_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Balusters_12" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 16
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="Balusters_12_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 16
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RetainingWall" parent="."]
-layers = 131072
+layers = 262144
 cast_shadow = 0
 
 [node name="Pergola" parent="."]
@@ -1883,90 +2173,310 @@ cast_shadow = 0
 [node name="RiverRailing_W01" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_W02" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_W03" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_W04" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_W05" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_W06" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_W07" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_W08" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_W09" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_W10" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_E01" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_E02" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_E03" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_E04" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_E05" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_E06" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_E07" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_E08" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_E09" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_E10" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_E11" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="RiverRailing_E12" parent="."]
 layers = 131072
 cast_shadow = 0
+visibility_range_end = 24
+visibility_range_end_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W01_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W02_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W03_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W04_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W05_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W06_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W07_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W08_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W09_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_W10_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E01_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E02_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E03_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E04_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E05_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E06_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E07_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E08_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E09_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E10_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E11_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
+
+[node name="RiverRailing_E12_Far" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_begin = 24
+visibility_range_begin_margin = 1.5
+visibility_range_fade_mode = 1
 
 [node name="Kiosk" parent="."]
 layers = 131072
@@ -1977,6 +2487,13 @@ layers = 131072
 cast_shadow = 0
 visibility_range_end = 80
 visibility_range_end_margin = 12
+visibility_range_fade_mode = 1
+
+[node name="KioskLantern" parent="."]
+layers = 131072
+cast_shadow = 0
+visibility_range_end = 60
+visibility_range_end_margin = 9
 visibility_range_fade_mode = 1
 
 [node name="Handcart" parent="."]
@@ -2115,14 +2632,26 @@ Falloff = 1
 Glow = 0.6
 Halo = 0.6
 
+[node name="KioskLantern" type="Node3D" parent="GroundsLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0.3, -38.5)
+script = ExtResource("2_lamp")
+Kind = 3
+Height = 0.0
+LightColor = Color(1, 0.62, 0.3, 1)
+Energy = 0.8
+Reach = 7
+Falloff = 1.1
+Glow = 0.6
+Halo = 0.6
+
 [node name="Barrier_1" type="Node3D" parent="GroundsLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0.02, 23.508)
 script = ExtResource("2_lamp")
 Kind = 3
 Height = 0.0
 LightColor = Color(1, 0.16, 0.06, 1)
-Energy = 0.9
-Reach = 5.0
+Energy = 1.3
+Reach = 6.0
 Falloff = 1.0
 Glow = 0.0
 Halo = 0.35
@@ -2133,8 +2662,8 @@ script = ExtResource("2_lamp")
 Kind = 3
 Height = 0.0
 LightColor = Color(1, 0.16, 0.06, 1)
-Energy = 0.9
-Reach = 5.0
+Energy = 0
+Reach = 6.0
 Falloff = 1.0
 Glow = 0.0
 Halo = 0.35
@@ -2145,8 +2674,8 @@ script = ExtResource("2_lamp")
 Kind = 3
 Height = 0.0
 LightColor = Color(1, 0.16, 0.06, 1)
-Energy = 0.9
-Reach = 5.0
+Energy = 1.3
+Reach = 6.0
 Falloff = 1.0
 Glow = 0.0
 Halo = 0.35
@@ -2157,8 +2686,8 @@ script = ExtResource("2_lamp")
 Kind = 3
 Height = 0.0
 LightColor = Color(1, 0.16, 0.06, 1)
-Energy = 0.9
-Reach = 5.0
+Energy = 0
+Reach = 6.0
 Falloff = 1.0
 Glow = 0.0
 Halo = 0.35
@@ -2169,8 +2698,8 @@ script = ExtResource("2_lamp")
 Kind = 3
 Height = 0.0
 LightColor = Color(1, 0.16, 0.06, 1)
-Energy = 0.9
-Reach = 5.0
+Energy = 1.3
+Reach = 6.0
 Falloff = 1.0
 Glow = 0.0
 Halo = 0.35
@@ -2181,8 +2710,8 @@ script = ExtResource("2_lamp")
 Kind = 3
 Height = 0.0
 LightColor = Color(1, 0.16, 0.06, 1)
-Energy = 0.9
-Reach = 5.0
+Energy = 0
+Reach = 6.0
 Falloff = 1.0
 Glow = 0.0
 Halo = 0.35
