@@ -137,7 +137,9 @@ public partial class DiscoveryScene : Node3D
         Director = new PrologueDirector(_content, _clock, text, new NoGate(), new ScriptedAgentChatter(_content.AgentChatter, text))
         {
             Locale = SettingsService.Instance.CurrentLocale.Code,
+            Voices = AudioMix.Instance?.Voices,
         };
+        AudioMix.Instance?.Voices.Follow(Director, OfficeDoor + (Vector3.Up * 1.5f), Audibility);
 
         SpawnPlayer();
         BuildHud();
@@ -551,8 +553,11 @@ public partial class DiscoveryScene : Node3D
 
         // His voice in the dark.
         var text = new GodotLineText().Resolve(AfterLine, Director.Locale);
-        var seconds = 5.0;
-        _subtitles.Overhear(new OverheardLine(null, MetwallyId, AfterLine, text, Director.Locale, false, _clock.Now, _clock.Now + seconds, 0));
+        var seconds = AudioMix.Instance?.Voices.SecondsFor(AfterLine, Director.Locale) ?? 5.0;
+
+        // The caption stays on over the silence that follows: a translated one takes longer to read than he takes to say it.
+        _subtitles.Overhear(new OverheardLine(null, MetwallyId, AfterLine, text, Director.Locale, false, _clock.Now, _clock.Now + seconds + 1.0, 0));
+        AudioMix.Instance?.Voices.Say(AfterLine, Director.Locale);
         Beat?.Invoke("voice");
         await Seconds(seconds + 1.4);
         if (!Alive)
