@@ -26,6 +26,8 @@ public partial class EvidenceBoard : Control
     private const int Down = 3;
     private const int Pitch = 356;
     private const int Step = 284;
+    private const float Nudge = 0.1f;
+    private const int PinDrop = 11;
     private const int Width = Across * Pitch;
     private const int Height = Down * Step;
     private static readonly Vector2 Page = new(1920, 1080);
@@ -41,6 +43,8 @@ public partial class EvidenceBoard : Control
     private Control _paper = null!;
     private Control _field = null!;
     private Control _threads = null!;
+    private Control _over = null!;
+    private readonly Dictionary<string, Control> _papers = new(StringComparer.Ordinal);
     private CardButton _back = null!;
     private CardButton _accuse = null!;
     private RichTextLabel _detail = null!;
@@ -50,23 +54,27 @@ public partial class EvidenceBoard : Control
     private bool _rtl;
     private bool _pad;
     private int _cursor;
+    private string? _card;
+    private BoardSpot _held;
+    private Vector2 _grip;
     private int _firstRow;
     private Tool _tool;
     private string? _source;
     private Vector2? _press;
     private Vector2? _pull;
     private bool _drag;
-    private int _returnCell;
     private float _edgeTime;
     private int _stick;
+    private Vector2I _lean;
+    private float _leanTime;
     private string? _reading;
     private bool InTray => _tool == Tool.Add;
     private bool Header => _back.HasFocus() || _accuse.HasFocus();
     private int Rows => InTray ? Math.Max(Down, (_tray.Count + Across - 1) / Across) : _layout.Rows;
     private int Sign => _rtl ? -1 : 1;
-    private string? Id(int cell) => InTray ? _tray.ElementAtOrDefault(cell)
-        : _layout.At(cell) is { } id && _cards.ContainsKey(id) ? id : null;
-    private string? Selected => Id(_cursor);
+    private string? Selected => InTray ? _tray.ElementAtOrDefault(_cursor)
+        : _card is not null && _cards.ContainsKey(_card) ? _card : null;
+    private bool Holding => _tool == Tool.Move && _source is not null;
     private string Number(int n) => NumberFormat.Integer(n, UiTheme.Locale);
     private string Digits(string value) => _rtl ? string.Concat(value.Select(c => char.IsAsciiDigit(c) ? (char)('٠' + c - '0') : c)) : value;
 
@@ -168,6 +176,9 @@ public partial class EvidenceBoard : Control
         _threads = new Control { Size = _field.Size, MouseFilter = MouseFilterEnum.Ignore };
         _threads.Draw += DrawThreads;
         _field.AddChild(_threads);
+        _over = new Control { Size = _field.Size, MouseFilter = MouseFilterEnum.Ignore };
+        _over.Draw += DrawOver;
+        _field.AddChild(_over);
         _back = new CardButton("ui.common.back");
         _back.Pressed += Close;
         _paper.AddChild(_back);
@@ -205,6 +216,7 @@ public partial class EvidenceBoard : Control
         _reading = null;
         _press = _pull = null;
         _cursor = _firstRow = _stick = 0;
+        _lean = Vector2I.Zero;
         Note = noteKey is null ? null : Tr(noteKey);
         _field.Position = Box(22, 106, Width, Height).Position;
         foreach (var button in new[] { _back, _accuse })
@@ -222,6 +234,7 @@ public partial class EvidenceBoard : Control
         _detail.AddThemeFontSizeOverride("normal_font_size", _rtl ? 33 : 28);
         IsOpen = Visible = true;
         ReadCards();
+        _card = First();
         (_accuse.Disabled ? _back : _accuse).GrabFocus();
         Refresh();
         UiSounds.Swish();
@@ -277,35 +290,60 @@ public partial class EvidenceBoard : Control
         var samples = evidence.Select(id => "case.evidence." + id)
             .Concat(Enumerable.Range(1, 6).SelectMany(i => new[] { $"case.evidence.gamal-{i}", $"case.evidence.samir-{i}" }))
             .Concat(["prologue.g1.beat1", "prologue.g2.beat2", "prologue.g3.beat1"]).ToArray();
+        var places = new List<string>();
+        void Up(string id)
+        {
+            _layout.Pin(id);
+            places.Add(id);
+        }
+
         for (var i = 0; i < (many ? samples.Length : 4); i++)
         {
+            if (i == 1)
+            {
+                Up(BoardLayout.Person("nawal"));
+            }
+            else if (i == 5)
+            {
+                Up(BoardLayout.Person("samir"));
+            }
+
             var index = i == 2 ? samples.Length - 1 : i == samples.Length - 1 ? 2 : i;
             var key = samples[index];
             var heard = key.StartsWith("prologue.", StringComparison.Ordinal);
             var id = BoardLayout.Clue(key);
             _cards[id] = new Slip(id, Tr(heard ? "ui.board.heard" : "ui.puzzle.evidence"), Digits(Tr(key)), Heard: heard);
-            _layout.Pin(id);
+            Up(id);
         }
 
-        var left = BoardLayout.Person("nawal");
-        var right = BoardLayout.Person("samir");
-        _layout.Pin(left);
-        _layout.Pin(right);
-        _layout.Move(left, 1);
-        _layout.Move(right, 6);
-        if (!many)
-        {
-            _layout.Move(_layout.At(2)!, 8);
-            _layout.Move(_layout.At(4)!, 9);
-        }
-
-        void Join(int a, int b, bool cross = false) => _layout.Tie(_layout.At(a)!, _layout.At(b)!, cross);
-        Join(0, 1);
-        Join(1, 8);
-        Join(3, 6);
-        Join(6, 9, true);
         if (many)
         {
+            _layout.Move(places[4], new BoardSpot(0.2f, 1.12f));
+            _layout.Move(places[7], new BoardSpot(2.86f, 0.92f));
+            _layout.Move(places[10], new BoardSpot(2.1f, 2));
+        }
+        else
+        {
+            Up(BoardLayout.Person("samir"));
+            _layout.Move(places[2], new BoardSpot(0.35f, 1.95f));
+            _layout.Move(places[3], new BoardSpot(2.8f, 0.15f));
+            _layout.Move(places[4], new BoardSpot(1.13f, 1.8f));
+            _layout.Move(places[5], new BoardSpot(2.15f, 1.1f));
+        }
+
+        void Join(int a, int b, bool cross = false) => _layout.Tie(places[a], places[b], cross);
+        Join(0, 1);
+        if (!many)
+        {
+            Join(1, 2);
+            Join(3, 5);
+            Join(5, 4, true);
+        }
+        else
+        {
+            Join(1, 8);
+            Join(3, 6);
+            Join(6, 9, true);
             Join(4, 8);
             Join(1, 5);
             Join(5, 10);
@@ -314,33 +352,66 @@ public partial class EvidenceBoard : Control
             Join(11, 15);
         }
 
-        SelectCell(0);
+        Select(places[0]);
     }
 
-    internal Vector2 SamplePin(int cell) => _paper.Position + _field.Position + Pin(cell);
+    internal Vector2 SamplePin(int number) => _paper.Position + _field.Position
+        + Pin(_cards.Keys.First(id => _layout.Number(id) == number));
+
+    internal Vector2 SamplePlace(BoardSpot spot) => _paper.Position + _field.Position + Pin(spot);
 
     private LayoutDirectionEnum Direction => _rtl ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr;
     private Rect2 Box(float x, float y, float w, float h) => new(_rtl ? Page.X - x - w : x, y, w, h);
 
-    private Vector2 Pin(int cell)
+    // Hung by hand: each card keeps its own small lean and offset, wherever it goes.
+    private Vector2 Pin(BoardSpot spot, int number = 0)
     {
-        var x = ((cell % Across) + 0.5f) * Pitch + ((cell * 13 % 23) - 11);
-        return new Vector2(_rtl ? Width - x : x, ((cell / Across - _firstRow) * Step) + 34 + (cell * 17 % 29));
+        var x = ((spot.X + 0.5f) * Pitch) + (number == 0 ? 0 : (number * 13 % 15) - 7);
+        return new Vector2(_rtl ? Width - x : x, ((spot.Y - _firstRow) * Step) + 32 + (number * 17 % 11));
     }
 
-    private int CellAt(Vector2 point)
+    private Vector2 Pin(string id) => InTray ? Pin(Place(_tray.IndexOf(id)))
+        : Pin(Holding && id == _source ? _held : _layout.Spot(id) ?? default, _layout.Number(id));
+
+    private static BoardSpot Place(int cell) => new(cell % Across, cell / Across);
+
+    /// <summary>The place whose pin would be at a point of the field.</summary>
+    private BoardSpot SpotAt(Vector2 pin, int number)
     {
-        var x = Math.Clamp((int)(point.X / Pitch), 0, Across - 1);
-        return (_firstRow + Math.Clamp((int)(point.Y / Step), 0, Down - 1)) * Across + (_rtl ? Across - 1 - x : x);
+        var none = Pin(default(BoardSpot), number);
+        return new BoardSpot((pin.X - none.X) * Sign / Pitch, (pin.Y - none.Y) / Step);
     }
+
+    /// <summary>The front card at a point of the field, and whether the point is on its pin.</summary>
+    private (string? Id, bool OnPin) Hit(Vector2 point)
+    {
+        for (var i = _field.GetChildCount() - 1; i >= 0; i--)
+        {
+            var paper = _field.GetChild<Control>(i);
+            if (_papers.FirstOrDefault(p => p.Value == paper).Key is not { } id)
+            {
+                continue;
+            }
+
+            var onPin = point.DistanceTo(Pin(id)) <= 26;
+            if (onPin || new Rect2(Vector2.Zero, paper.Size).HasPoint(paper.GetTransform().AffineInverse() * point))
+            {
+                return (id, onPin);
+            }
+        }
+
+        return (null, false);
+    }
+
+    private string? First() => _layout.Stack.Where(_cards.ContainsKey).OrderBy(id => _layout.Number(id)).FirstOrDefault();
 
     private void Refresh()
     {
         _firstRow = Math.Clamp(_firstRow, 0, Rows - Down);
-        _cursor = Math.Clamp(_cursor, _firstRow * Across, (_firstRow + Down) * Across - 1);
+        _papers.Clear();
         foreach (var child in _field.GetChildren())
         {
-            if (child != _threads)
+            if (child != _threads && child != _over)
             {
                 _field.RemoveChild(child);
                 child.QueueFree();
@@ -348,16 +419,17 @@ public partial class EvidenceBoard : Control
         }
 
         _tray.Clear();
-        _tray.AddRange(_cards.Keys.Where(id => _layout.Cell(id) < 0));
-        for (var cell = _firstRow * Across; cell < (_firstRow + Down) * Across; cell++)
+        _tray.AddRange(_cards.Keys.Where(id => _layout.Spot(id) is null));
+        foreach (var id in InTray ? _tray : _layout.Stack.Where(_cards.ContainsKey))
         {
-            if (Id(cell) is { } id)
+            var pin = Pin(id);
+            if (pin.Y is > -Step and < Height + 40)
             {
-                Mount(_cards[id], cell);
+                Mount(_cards[id], pin, InTray ? _tray.IndexOf(id) + 1 : _layout.Number(id));
             }
         }
 
-        _field.MoveChild(_threads, -1);
+        _field.MoveChild(_over, -1);
         var detail = Note ?? ((Selected ?? _source) is { } key ? _cards[key].Text : InTray ? Tr("ui.board.choose")
             : Pins.Count == 0 ? Tr("ui.board.none_found") : Tr("ui.board.help"));
         if (detail != _reading)
@@ -370,7 +442,13 @@ public partial class EvidenceBoard : Control
         _detail.Size = new Vector2(376, 392);
         _detail.Position = Box(1496, 229, 376, 392).Position;
         _paper.QueueRedraw();
+        RedrawStrings();
+    }
+
+    private void RedrawStrings()
+    {
         _threads.QueueRedraw();
+        _over.QueueRedraw();
     }
 
     private void Print(string text, Rect2 box, int size, Color ink, bool painted = false)
@@ -469,7 +547,7 @@ public partial class EvidenceBoard : Control
         {
             var tag = Box(x, 680, 54, 38);
             _paper.DrawRect(tag, ties[i].Contradiction ? Red : Ink);
-            var number = Number(_layout.Cell(ties[i].From == id ? ties[i].To : ties[i].From) + 1);
+            var number = Number(_layout.Number(ties[i].From == id ? ties[i].To : ties[i].From));
             Print((ties[i].Contradiction ? "×" : string.Empty) + number, tag, 22, Cream);
         }
 
@@ -611,7 +689,7 @@ public partial class EvidenceBoard : Control
         }
     }
 
-    private void Mount(Slip slip, int cell)
+    private void Mount(Slip slip, Vector2 pin, int number)
     {
         var photo = slip.Portrait is not null;
         var w = photo ? 254 : 310;
@@ -622,12 +700,14 @@ public partial class EvidenceBoard : Control
             MouseFilter = MouseFilterEnum.Ignore,
             LayoutDirection = LayoutDirectionEnum.Ltr,
             Size = new Vector2(w, h),
-            PivotOffset = new Vector2(w / 2, 17),
-            RotationDegrees = (((cell * 37 + 3) % 19) - 9) * 0.55f * Sign,
+            PivotOffset = new Vector2(w / 2, PinDrop),
+            RotationDegrees = ((((number - 1) * 37 + 3) % 19) - 9) * 0.55f * Sign,
         };
         _field.AddChild(paper);
+        _papers[slip.Id] = paper;
+        var tied = !InTray && Links.Any(l => l.From == slip.Id || l.To == slip.Id);
         // Set offsets only after parenting. Before that Godot uses the locale's global direction.
-        paper.Position = Pin(cell) - paper.PivotOffset;
+        paper.Position = pin - paper.PivotOffset;
         paper.Draw += () =>
         {
             var rect = new Rect2(Vector2.Zero, paper.Size);
@@ -635,12 +715,13 @@ public partial class EvidenceBoard : Control
             paper.DrawRect(rect.Grow(2), Ink with { A = 0.38f });
             paper.DrawRect(rect, Cream);
             paper.DrawTextureRect(photo ? _stock : _sheet, rect, true, photo || slip.Heard ? Buff : Cream);
-            if (cell == _cursor || slip.Id == _source)
+            if (slip.Id == Selected || slip.Id == _source)
             {
                 paper.DrawRect(rect.Grow(4), Red, false, 7);
                 paper.DrawRect(rect.Grow(9), Cream, false, 3);
             }
 
+            DrawPin(paper, paper.PivotOffset, number, tied);
             if (photo)
             {
                 return;
@@ -682,17 +763,17 @@ public partial class EvidenceBoard : Control
                 LayoutDirection = LayoutDirectionEnum.Ltr,
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
-                Size = new Vector2(190, 158),
+                Size = new Vector2(186, 146),
                 Modulate = Cream,
                 MouseFilter = MouseFilterEnum.Ignore,
             };
             paper.AddChild(print);
-            print.Position = new Vector2((w - print.Size.X) / 2, 10);
-            Letter(paper, slip.Text, new Rect2(5, 170, w - 10, 50), 24, Ink, true);
+            print.Position = new Vector2((w - print.Size.X) / 2, 31);
+            Letter(paper, slip.Text, new Rect2(5, 179, w - 10, 43), 24, Ink, true);
         }
         else
         {
-            Letter(paper, slip.Caption, new Rect2(10, 28, w - 20, 41), 21, Red, true);
+            Letter(paper, slip.Caption, new Rect2(10, 31, w - 20, 38), 21, Red, true);
             Letter(paper, slip.Text, new Rect2(16, 75, w - 32, 117), 23, Ink, false);
         }
     }
@@ -737,83 +818,130 @@ public partial class EvidenceBoard : Control
         label.Position = rect.Position;
     }
 
+    /// <summary>The strings run behind every card and come out at the edges, so they never cross any writing.</summary>
     private void DrawThreads()
     {
-        if (!InTray)
+        if (InTray)
         {
-            foreach (var link in Links)
-            {
-                var a = _layout.Cell(link.From);
-                var b = _layout.Cell(link.To);
-                var selected = a == _cursor || b == _cursor;
-                Cord(Pin(a), Pin(b), link.Contradiction, selected);
-            }
+            return;
         }
 
-        if (_source is not null)
+        foreach (var link in Links.Where(l => _cards.ContainsKey(l.From) && _cards.ContainsKey(l.To)))
         {
-            var end = _pull ?? Pin(_cursor);
-            if (_tool == Tool.Move)
-            {
-                _threads.DrawRect(new Rect2(Pin(_cursor) - new Vector2(157, 19), new Vector2(314, 210)), Cream, false, 5);
-            }
-            else if (end != Pin(_layout.Cell(_source)))
-            {
-                Cord(Pin(_layout.Cell(_source)), end, _tool == Tool.Contradict, true);
-                _threads.DrawCircle(end, 12, Cream, false, 3, true);
-            }
-        }
-
-        for (var cell = _firstRow * Across; cell < (_firstRow + Down) * Across; cell++)
-        {
-            var at = Pin(cell);
-            if (Id(cell) is null)
-            {
-                if (cell == _cursor)
-                {
-                    _threads.DrawRect(new Rect2(at - new Vector2(146, 14), new Vector2(292, 195)), Buff, false, 3);
-                }
-
-                continue;
-            }
-
-            _threads.DrawCircle(at + new Vector2(3, 6), 15, Ink with { A = 0.6f }, antialiased: true);
-            _threads.DrawCircle(at, 16, Red.Darkened(0.45f), antialiased: true);
-            _threads.DrawCircle(at - new Vector2(1, 2), 14, Red, antialiased: true);
-            _threads.DrawCircle(at - new Vector2(5, 7), 4, Cream with { A = 0.8f }, antialiased: true);
-            var mark = at + new Vector2(-70 * Sign, -4);
-            _threads.DrawRect(new Rect2(mark - new Vector2(23, 17), new Vector2(46, 34)), Ink);
-            var font = UiTheme.Shared.GetFont("font", "OptionLabel");
-            _threads.DrawString(font, mark + new Vector2(-23, 8), Number(cell + 1), HorizontalAlignment.Center, 46, 22, Cream);
+            Cord(_threads, Pin(link.From), Pin(link.To), link.Contradiction, link.From == Selected || link.To == Selected);
         }
     }
 
-    private void Cord(Vector2 a, Vector2 b, bool crossed, bool selected)
+    /// <summary>What lies in front of the cards: the contradiction marks and whatever is in the player's hand.</summary>
+    private void DrawOver()
+    {
+        if (InTray)
+        {
+            return;
+        }
+
+        foreach (var link in Links.Where(l => l.Contradiction && _cards.ContainsKey(l.From) && _cards.ContainsKey(l.To)))
+        {
+            Cross(Knot(Pin(link.From), Pin(link.To)));
+        }
+
+        if (_source is not { } source)
+        {
+            return;
+        }
+
+        if (Holding)
+        {
+            var rest = _layout.Settle(source, _held);
+            if (rest != _layout.Inside(_held) && _papers.TryGetValue(source, out var paper))
+            {
+                _over.DrawSetTransform(Pin(rest, _layout.Number(source)), paper.Rotation);
+                _over.DrawRect(new Rect2(-paper.PivotOffset, paper.Size), Cream, false, 4);
+                _over.DrawSetTransform(Vector2.Zero);
+            }
+
+            return;
+        }
+
+        var end = _pull ?? (Selected is { } target ? Pin(target) : Pin(source));
+        if (end != Pin(source))
+        {
+            Cord(_over, Pin(source), end, _tool == Tool.Contradict, true);
+            _over.DrawCircle(end, 12, Cream, false, 3, true);
+        }
+    }
+
+    private void DrawPin(Control on, Vector2 at, int number, bool tied)
+    {
+        if (tied)
+        {
+            // The string is wound once round the pin before it goes behind the paper.
+            on.DrawArc(at + new Vector2(0, 1), 17, 0, Mathf.Tau, 32, Ink with { A = 0.5f }, 7, true);
+            on.DrawArc(at, 17, 0, Mathf.Tau, 32, Red.Lightened(0.12f), 4, true);
+        }
+
+        on.DrawCircle(at + new Vector2(2, 4), 13, Ink with { A = 0.6f }, antialiased: true);
+        on.DrawCircle(at, 14, Red.Darkened(0.45f), antialiased: true);
+        on.DrawCircle(at - new Vector2(1, 2), 12, Red, antialiased: true);
+        on.DrawCircle(at - new Vector2(4, 6), 4, Cream with { A = 0.8f }, antialiased: true);
+        var mark = at + new Vector2(-70 * Sign, -4);
+        on.DrawRect(new Rect2(mark - new Vector2(23, 17), new Vector2(46, 34)), Ink);
+        var font = UiTheme.Shared.GetFont("font", "OptionLabel");
+        on.DrawString(font, mark + new Vector2(-23, 8), Number(number), HorizontalAlignment.Center, 46, 22, Cream);
+    }
+
+    private static Vector2 Along(Vector2 a, Vector2 b, float t) =>
+        a.Lerp(b, t) + (Vector2.Down * (4 * t * (1 - t) * Mathf.Clamp(a.DistanceTo(b) * 0.055f, 15, 54)));
+
+    /// <summary>The bare stretch of a string nearest its middle; if it has none, where the mark covers least of a card.</summary>
+    private Vector2 Knot(Vector2 a, Vector2 b)
+    {
+        var best = Along(a, b, 0.5f);
+        var least = float.MaxValue;
+        for (var i = 0; i <= 44; i++)
+        {
+            var t = 0.5f + ((i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 0.02f);
+            var at = Along(a, b, t);
+            var cost = Math.Abs(t - 0.5f) * 8;
+            foreach (var paper in _papers.Values)
+            {
+                var local = paper.GetTransform().AffineInverse() * at;
+                var depth = Math.Min(Math.Min(local.X, paper.Size.X - local.X), Math.Min(local.Y, paper.Size.Y - local.Y));
+                cost += Math.Max(0, depth + 21);
+            }
+
+            if (cost < least)
+            {
+                (best, least) = (at, cost);
+            }
+        }
+
+        return best;
+    }
+
+    private void Cross(Vector2 knot)
+    {
+        _over.DrawCircle(knot, 20, Ink, antialiased: true);
+        foreach (var v in new[] { new Vector2(10, 10), new Vector2(-10, 10) })
+        {
+            _over.DrawLine(knot - v, knot + v, Cream, 5, true);
+        }
+    }
+
+    private static void Cord(Control on, Vector2 a, Vector2 b, bool crossed, bool selected)
     {
         var normal = (b - a).Normalized().Orthogonal();
-        var sag = Mathf.Clamp(a.DistanceTo(b) * 0.055f, 15, 54);
-        Vector2 Point(float t) => a.Lerp(b, t) + Vector2.Down * (4 * t * (1 - t) * sag);
         var points = new Vector2[25];
         for (var strand = crossed ? -1 : 0; strand <= 1; strand += 2)
         {
             for (var i = 0; i < points.Length; i++)
             {
                 var t = i / 24f;
-                points[i] = Point(t) + (normal * (strand * 6 * Mathf.Sin(t * Mathf.Pi)));
+                points[i] = Along(a, b, t) + (normal * (strand * 6 * Mathf.Sin(t * Mathf.Pi)));
             }
 
-            _threads.DrawPolyline(points, Ink with { A = 0.48f }, selected ? 9 : 6, true);
-            _threads.DrawPolyline(points, Red, selected ? 6 : 4, true);
-        }
-
-        if (crossed)
-        {
-            var knot = Point(0.5f);
-            _threads.DrawCircle(knot, 20, Ink, antialiased: true);
-            foreach (var v in new[] { new Vector2(10, 10), new Vector2(-10, 10) })
-            {
-                _threads.DrawLine(knot - v, knot + v, Cream, 5, true);
-            }
+            on.DrawPolyline(points, Ink with { A = 0.48f }, selected ? 9 : 6, true);
+            on.DrawPolyline(points, Red, selected ? 6 : 4, true);
         }
     }
 
@@ -821,9 +949,54 @@ public partial class EvidenceBoard : Control
     {
         GetViewport().GuiReleaseFocus();
         Note = null;
-        _cursor = Math.Clamp(cell, 0, Rows * Across - 1);
+        _cursor = Math.Clamp(cell, 0, Math.Max(0, _tray.Count - 1));
         _firstRow = Math.Clamp(_firstRow, _cursor / Across - Down + 1, _cursor / Across);
         Refresh();
+    }
+
+    private void Select(string? id, bool raise = true)
+    {
+        GetViewport().GuiReleaseFocus();
+        Note = null;
+        _card = id;
+        if (id is not null && _layout.Spot(id) is not null)
+        {
+            if (raise)
+            {
+                _layout.Raise(id);
+            }
+
+            // Nothing scrolls away from under the mouse.
+            if (_press is null)
+            {
+                Show(Holding && id == _source ? _held : _layout.Spot(id)!.Value);
+            }
+        }
+
+        Refresh();
+    }
+
+    private void Show(BoardSpot spot) => _firstRow = Math.Clamp(_firstRow,
+        (int)Math.Ceiling(spot.Y - 0.02f) - Down + 1, (int)Math.Floor(spot.Y + 0.02f));
+
+    /// <summary>Carries the held card about; it only comes to rest when it is let go.</summary>
+    private void Carry(BoardSpot spot)
+    {
+        _held = _layout.Inside(spot);
+        var row = _firstRow;
+        if (_pull is null)
+        {
+            Show(_held);
+        }
+
+        if (row != _firstRow || !_papers.TryGetValue(_source!, out var paper))
+        {
+            Refresh();
+            return;
+        }
+
+        paper.Position = Pin(_source!) - paper.PivotOffset;
+        RedrawStrings();
     }
 
     private void Begin(Tool tool)
@@ -836,7 +1009,6 @@ public partial class EvidenceBoard : Control
             }
 
             _source = null;
-            _returnCell = _cursor;
             _tool = tool;
             SelectCell(0);
         }
@@ -844,17 +1016,18 @@ public partial class EvidenceBoard : Control
         {
             _source = id;
             _tool = tool;
-            SelectCell(_cursor);
+            _held = _layout.Spot(id) ?? default;
+            Select(id);
         }
     }
 
     private void Cancel()
     {
-        var cell = InTray ? _returnCell : _source is null ? _cursor : _layout.Cell(_source);
+        var card = _source ?? _card;
         _tool = Tool.None;
         _press = _pull = null;
         _source = null;
-        SelectCell(cell);
+        Select(card);
     }
 
     private void Confirm()
@@ -867,11 +1040,12 @@ public partial class EvidenceBoard : Control
 
         if (InTray && Selected is { } option)
         {
-            _cursor = _layout.Pin(option);
+            _layout.Pin(option);
+            _card = option;
         }
         else if (_source is { } source && _tool == Tool.Move)
         {
-            _layout.Move(source, _cursor);
+            _layout.Move(source, _held);
         }
         else if (_source is { } from && Selected is { } to)
         {
@@ -896,7 +1070,7 @@ public partial class EvidenceBoard : Control
         _tool = Tool.None;
         _source = null;
         _press = _pull = null;
-        SelectCell(_cursor);
+        Select(_card);
     }
 
     private void Scroll(int delta)
@@ -905,8 +1079,24 @@ public partial class EvidenceBoard : Control
         if (next != _firstRow)
         {
             _firstRow = next;
-            SelectCell(_cursor + delta * Across);
+            if (InTray)
+            {
+                SelectCell(_cursor + (delta * Across));
+            }
+            else if (Holding && _pull is { } point)
+            {
+                _held = _layout.Inside(SpotAt(point + _grip, _layout.Number(_source!)));
+            }
+
+            Refresh();
         }
+    }
+
+    private void Lean(int dx, int dy)
+    {
+        _lean = _pad ? new Vector2I(dx, dy) : Vector2I.Zero;
+        _leanTime = -0.3f;
+        Navigate(dx, dy);
     }
 
     private void Navigate(int dx, int dy)
@@ -920,13 +1110,30 @@ public partial class EvidenceBoard : Control
                 return;
             }
 
-            SelectCell(_cursor);
+            Select(Selected ?? First());
             return;
         }
 
-        if (dy < 0 && _cursor < Across && _tool == Tool.None)
+        if (Holding)
         {
-            (_cursor % Across < 2 || _accuse.Disabled ? _back : _accuse).GrabFocus();
+            _pull = null;
+            Carry(new BoardSpot(_held.X + (dx * Nudge), _held.Y + (dy * Nudge)));
+            return;
+        }
+
+        if (!InTray)
+        {
+            var next = Selected is { } id ? _layout.Toward(id, dx, dy) : First();
+            if (next is not null)
+            {
+                Select(next);
+            }
+            else if (dy < 0 && _tool == Tool.None)
+            {
+                var left = Selected is null || _layout.Spot(Selected)!.Value.X < (Across - 1) / 2f;
+                (left || _accuse.Disabled ? _back : _accuse).GrabFocus();
+            }
+
             return;
         }
 
@@ -956,13 +1163,14 @@ public partial class EvidenceBoard : Control
                 if (Math.Abs(motion.AxisValue) < 0.3f && _stick == axis)
                 {
                     _stick = 0;
+                    _lean = Vector2I.Zero;
                 }
                 else if (_stick == 0 && Math.Abs(motion.AxisValue) > 0.65f)
                 {
                     _pad = true;
                     _stick = axis;
                     var step = Math.Sign(motion.AxisValue);
-                    Navigate(axis == 1 ? step : 0, axis == 2 ? step : 0);
+                    Lean(axis == 1 ? step : 0, axis == 2 ? step : 0);
                     _paper.QueueRedraw();
                 }
 
@@ -972,7 +1180,14 @@ public partial class EvidenceBoard : Control
             return;
         }
 
-        if (!@event.IsPressed() || @event.IsEcho())
+        if (@event is InputEventJoypadButton { Pressed: false })
+        {
+            _lean = Vector2I.Zero;
+        }
+
+        // A held card keeps going while its key is down.
+        if (!@event.IsPressed() || (@event.IsEcho() && !(Holding && _press is null
+            && (@event as InputEventKey)?.Keycode is Key.Left or Key.Right or Key.Up or Key.Down)))
         {
             return;
         }
@@ -1011,19 +1226,19 @@ public partial class EvidenceBoard : Control
         }
         else if (@event.IsActionPressed("ui_left") || pad == JoyButton.DpadLeft)
         {
-            Navigate(-1, 0);
+            Lean(-1, 0);
         }
         else if (@event.IsActionPressed("ui_right") || pad == JoyButton.DpadRight)
         {
-            Navigate(1, 0);
+            Lean(1, 0);
         }
         else if (@event.IsActionPressed("ui_up") || pad == JoyButton.DpadUp)
         {
-            Navigate(0, -1);
+            Lean(0, -1);
         }
         else if (@event.IsActionPressed("ui_down") || pad == JoyButton.DpadDown)
         {
-            Navigate(0, 1);
+            Lean(0, 1);
         }
         else if (key == Key.M || pad == JoyButton.X)
         {
@@ -1079,6 +1294,12 @@ public partial class EvidenceBoard : Control
             }
         }
 
+        if (Holding && _press is null && _lean != Vector2I.Zero && (_leanTime += (float)delta) > 0.05f)
+        {
+            _leanTime = 0;
+            Navigate(_lean.X, _lean.Y);
+        }
+
         if (_pull is not { } point || (point.Y > 24 && point.Y < Height - 24))
         {
             _edgeTime = 0;
@@ -1095,25 +1316,36 @@ public partial class EvidenceBoard : Control
         var local = mouse.Position - _paper.Position;
         var point = local - _field.Position;
         var inside = new Rect2(Vector2.Zero, _field.Size).HasPoint(point);
-        var cell = CellAt(point);
         if (mouse is InputEventMouseMotion && _press is { } start)
         {
             if (!_drag && start.DistanceTo(point) > 8)
             {
                 _drag = true;
                 Begin(Tool.Move);
+                _grip = Pin(_source!) - start;
             }
 
             if (_drag)
             {
                 _pull = point;
-                if (_cursor != cell)
+                if (Holding)
                 {
-                    SelectCell(cell);
+                    Carry(SpotAt(point + _grip, _layout.Number(_source!)));
+                }
+                else if ((Hit(point).Id ?? _source) is var over && over != _card)
+                {
+                    Select(over, raise: false);
                 }
 
-                _threads.QueueRedraw();
+                RedrawStrings();
             }
+        }
+        else if (mouse is InputEventMouseMotion && Holding)
+        {
+            // Taken up with the button in the tool bar: the card follows until the next click.
+            _pull = point;
+            _grip = Vector2.Zero;
+            Carry(SpotAt(point, _layout.Number(_source!)));
         }
         else if (mouse is InputEventMouseButton button)
         {
@@ -1125,10 +1357,15 @@ public partial class EvidenceBoard : Control
             }
             else if (button.ButtonIndex == MouseButton.Left && !button.Pressed && _press is not null)
             {
-                _press = _pull = null;
-                if (_drag && inside && (_tool == Tool.Move || Id(cell) is not null))
+                _press = null;
+                if (_drag && Holding)
                 {
-                    SelectCell(cell);
+                    Carry(SpotAt(point + _grip, _layout.Number(_source!)));
+                    Confirm();
+                }
+                else if (_drag && inside && Hit(point).Id is { } end)
+                {
+                    _card = end;
                     Confirm();
                 }
                 else if (_drag)
@@ -1148,17 +1385,28 @@ public partial class EvidenceBoard : Control
 
                     click();
                 }
-                else
+                else if (Holding)
                 {
-                    SelectCell(cell);
-                    if (_tool != Tool.None)
+                    Carry(SpotAt(point, _layout.Number(_source!)));
+                    Confirm();
+                }
+                else if (Hit(point) is { Id: { } id } hit)
+                {
+                    if (InTray)
                     {
+                        _cursor = _tray.IndexOf(id);
                         Confirm();
                     }
-                    else if (Selected is not null)
+                    else if (_tool != Tool.None)
+                    {
+                        _card = id;
+                        Confirm();
+                    }
+                    else
                     {
                         _press = point;
-                        _drag = point.DistanceTo(Pin(cell)) <= 31;
+                        Select(id);
+                        _drag = hit.OnPin;
                         if (_drag)
                         {
                             Begin(Tool.Tie);

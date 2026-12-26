@@ -266,7 +266,7 @@ ui.board.person,Portrait,صورة,Portrait,Retrato,Портрет,人物照
 ui.board.heard,Overheard,كلام سمعته,Entendu,De oídas,Подслушано,听到的话
 ui.board.choose,Choose a portrait or a line you overheard.,اختار صورة أو جملة سمعتها.,Choisissez un portrait ou une phrase entendue.,Elija un retrato o una frase que oyó.,Выберите портрет или услышанную фразу.,选择人物照或听到的话。
 ui.board.target,Choose the other pin.,اختار الدبوس التاني.,Choisissez l’autre épingle.,Elija la otra chincheta.,Выберите вторую булавку.,选择另一枚图钉。
-ui.board.place,Choose a space or swap cards.,اختار مكان فاضي أو بدّل ورقتين.,Choisissez une place ou échangez deux fiches.,Elija un hueco o intercambie fichas.,Выберите место или поменяйте карточки местами.,选择空位或交换卡片。
+ui.board.place,Put the card anywhere on the board.,حُط الورقة في أي مكان على اللوحة.,Placez la fiche où vous voulez sur le tableau.,Ponga la ficha en cualquier lugar del tablero.,Поместите карточку в любое место доски.,把卡片放在板上任意位置。
 ui.board.help,Drag a card to move it. Pull a string from its pin.,اسحب الورقة عشان تحرّكها. شدّ خيط من الدبوس.,Déplacez la fiche ou tirez un fil depuis son épingle.,Arrastre la ficha o tire del hilo desde la chincheta.,Тяните карточку для перемещения или нить от булавки.,拖动卡片调整位置。从图钉处拉出线。
 ui.board.connections,Tied to card,مربوطة بورقة,Reliée à la fiche,Unida a la ficha,Связана с карточкой,已连到卡片
 ui.board.untied,No string on this card.,مافيش خيط على الورقة دي.,Aucun fil sur cette fiche.,Esta ficha no tiene hilos.,На этой карточке нет нитей.,这张卡片上没有线。

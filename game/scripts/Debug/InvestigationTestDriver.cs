@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Save;
 using Concessionaire.Game.Core;
@@ -1749,7 +1750,7 @@ public partial class InvestigationTestDriver : Node
         _scene.Board.SetProcessInput(false);
         var board = new EvidenceBoard();
         _scene.Board.GetParent().AddChild(board);
-        board.Attach(_scene.Session!, Concessionaire.Core.Investigation.InvestigationCast.NameKey, []);
+        board.Attach(_scene.Session!, InvestigationCast.NameKey, []);
         foreach (var locale in new[] { "en_GB", "ar_EG" })
         {
             SettingsService.Instance.Update(s => s.WithLocale(locale));
@@ -1757,7 +1758,7 @@ public partial class InvestigationTestDriver : Node
             board.FillSample(false);
             await Seconds(1.2);
             var first = board.FindChild("Card_*earring", recursive: true, owned: false) as Control;
-            Require(first is not null && first.GetGlobalRect().Grow(30).HasPoint(board.SamplePin(0)), "paper separated from its pin");
+            Require(first is not null && first.GetGlobalRect().Grow(30).HasPoint(board.SamplePin(1)), "paper separated from its pin");
             Require(first!.GetChildren().OfType<Label>().All(l => new Rect2(Vector2.Zero, first.Size).Encloses(l.GetRect())), "writing slid off its paper");
             await Shot(locale + "_few");
             var next = locale == "ar_EG" ? "left" : "right";
@@ -1765,16 +1766,45 @@ public partial class InvestigationTestDriver : Node
             await KeyPresses.Send(this, next);
             await KeyPresses.Send(this, "enter");
             Require(board.Links.Count == 4, "a duplicate string went up");
-            board._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = board.SamplePin(3), Pressed = true });
-            board._Input(new InputEventMouseMotion { Position = board.SamplePin(5) + new Vector2(0, 116) });
+            board._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = board.SamplePin(4), Pressed = true });
+            board._Input(new InputEventMouseMotion { Position = board.SamplePlace(new BoardSpot(1.2f, 1.2f)) });
             await Seconds(0.3);
             await Shot(locale + "_pull");
-            board._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = board.SamplePin(0) });
+            board._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = board.SamplePin(1) });
             Require(board.Links.Count == 5, "pulling a string did not tie it");
-            board._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = board.SamplePin(3), Pressed = true });
-            board._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = board.SamplePin(5) });
+            board._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = board.SamplePin(4), Pressed = true });
+            board._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = board.SamplePlace(new BoardSpot(1.2f, 1.2f)) });
             await KeyPresses.Send(this, "enter");
             Require(board.Links.Count == 5, "a string dropped on bare cloth was tied");
+            await KeyPresses.Send(this, "esc");
+            var paper = new Vector2(0, 100);
+            async Task<BoardPin> Drag(int number, Vector2 to, string? shot = null)
+            {
+                BoardPin Card() => board.Pins.Concat(board.ExtraPins).First(p => p.Number == number);
+                var from = board.SamplePin(number);
+                board._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = from + paper, Pressed = true });
+                board._Input(new InputEventMouseMotion { Position = to + paper });
+                await Seconds(0.2);
+                if (shot is not null)
+                {
+                    await Shot(shot);
+                }
+
+                board._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = to + paper });
+                return Card();
+            }
+
+            var put = await Drag(1, board.SamplePlace(new BoardSpot(0.1f, 0.63f)));
+            Require(Math.Abs(put.X - 0.1f) < 0.05f && Math.Abs(put.Y - 0.63f) < 0.05f, $"the card did not stay where it was put: {put}");
+            var beside = await Drag(1, board.SamplePin(4) + new Vector2(20, 30), locale + "_drop");
+            var other = board.Pins.First(p => p.Number == 4);
+            Require(Math.Abs(beside.X - other.X) > 0.74f || Math.Abs(beside.Y - other.Y) > 0.73f, "a card was lost under another");
+            var edge = await Drag(1, new Vector2(-900, 4000));
+            Require(edge.X is >= 0 and <= 3 && edge.Y is >= 0 and <= 3, $"a card left the board: {edge}");
+            board._Input(new InputEventKey { Keycode = Key.M, Pressed = true });
+            await KeyPresses.Send(this, "up");
+            await KeyPresses.Send(this, "enter");
+            Require(Math.Abs(board.Pins[0].Y - edge.Y + 0.1f) < 0.02f, $"the key did not move the card a small step: {board.Pins[0]}");
             board.Close(true);
             board.FillSample(true);
             Require(board.Pins.Count == 25 && board.Links.Count == 10, "incomplete board sample");
@@ -1794,7 +1824,7 @@ public partial class InvestigationTestDriver : Node
             Pad(JoyButton.X);
             Pad(forward);
             Pad(JoyButton.A);
-            Require(board.Pins[0].X == 1, "the pad did not swap cards");
+            Require(Math.Abs(board.Pins[0].X - 0.1f) < 0.02f, "the pad did not move the card a small step");
             Pad(JoyButton.LeftShoulder);
             Pad(JoyButton.A);
             Require(board.ExtraPins.Count == 3, "the pad did not add a portrait");
