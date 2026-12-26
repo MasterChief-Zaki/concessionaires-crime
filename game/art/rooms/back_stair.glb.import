@@ -87,6 +87,11 @@ _subresources={
 "use_external/fallback_path": "res://art/rooms/materials/M_PaintGreen.tres",
 "use_external/path": "res://art/rooms/materials/M_PaintGreen.tres"
 },
+"M_Rope": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Rope.tres",
+"use_external/path": "res://art/rooms/materials/M_Rope.tres"
+},
 "M_Sky": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://art/rooms/materials/M_Sky.tres",

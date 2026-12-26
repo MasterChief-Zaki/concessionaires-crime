@@ -694,6 +694,7 @@ def stair() -> None:
     R.slot("enamel_pail", (20.32, 6.68, 0.0), scale=0.9)
     for m in (sh, trim, frames, glass):
         m.finish()
+    stair_rope()
     cords = Mesh("Detail_StairFlex")
     bulb(R, cords, "Bulb_well", (20.55, 5.7, 3.95), H, 3.0, 7.5, True, DIM, shade=False)
     bulb(R, cords, "Bulb_landing", (19.55, 5.4, 7.55), H, 1.1, 4.0, False, DIM, shade=False)
@@ -719,6 +720,44 @@ def stair() -> None:
         R.marker("Anchors", name, p, f, **meta)
     doors_of(R, "corridor_backstair")
     R.export()
+
+
+def stair_rope() -> None:
+    """The lift's second rope: out through the slats over the hatch, across a swivel block and down the open well to a cleat
+    at the foot of the stair, so whoever is below can hold the cage and see it move. Lift_StairPulley turns about its own Y;
+    Lift_Rope_Stair hangs from the block."""
+    start, block, r = Vector((19.80, 7.89, 7.94)), Vector((20.21, 6.85, 7.85)), 0.09
+    lead = Vector((block.x - start.x, block.y - start.y, 0.0)).normalized()
+    fixed = Bit("Stair_LiftGear")
+    fixed.rope(start, block + Vector((0, 0, r)), 0.008)
+    fixed.rod(block + Vector((0, 0, 0.13)), (block.x, block.y, 8.5), 0.011, "M_IronWorn", 8)
+    axle = Vector((-lead.y, lead.x, 0.0))
+    for s in (-1, 1):
+        fixed.rod(block + axle * 0.03 * s + Vector((0, 0, -0.03)), block + axle * 0.03 * s + Vector((0, 0, 0.13)), 0.008, "M_IronWorn", 7)
+    fixed.rod(block - axle * 0.035 + Vector((0, 0, 0.13)), block + axle * 0.035 + Vector((0, 0, 0.13)), 0.011, "M_IronWorn", 8)
+    fixed.rod(block - axle * 0.035, block + axle * 0.035, 0.009, "M_IronWorn", 8)
+    fall = block + lead * r
+    cleat = Vector((fall.x, WY1, 1.15))
+    fixed.box(cleat + Vector((-0.025, -0.008, -0.07)), cleat + Vector((0.025, 0, 0.07)), "M_IronWorn", 0.003)
+    fixed.rod(cleat, cleat + Vector((0, -0.05, 0)), 0.012, "M_IronWorn", 8)
+    fixed.rod(cleat + Vector((0, -0.05, -0.075)), cleat + Vector((0, -0.05, 0.075)), 0.009, "M_IronWorn", 8)
+    # Turns round the cleat and the spare rope hung on it.
+    for dz in (-0.022, 0.0, 0.022):
+        fixed.tube([cleat + Vector((0.026 * math.cos(a), -0.05 + 0.02 * math.sin(a), dz + 0.012 * math.sin(a * 2))) for a in [math.tau * i / 14 for i in range(14)]],
+                   0.008, "M_Rope", 6, closed=True, v_scale=0.05)
+    for k, (w, h) in enumerate(((0.075, 0.23), (0.092, 0.27), (0.066, 0.20))):
+        c = cleat + Vector((0.006 * k, -0.052 - 0.013 * k, 0.02 - h))
+        fixed.tube([c + Vector((w * math.sin(a) * (1 - 0.35 * math.cos(a)), 0.006 * math.sin(a * 3), h * math.cos(a))) for a in [math.tau * i / 26 for i in range(26)]],
+                   0.008, "M_Rope", 6, closed=True, v_scale=0.05)
+    pulley = Bit("Lift_StairPulley", block)
+    wheel(pulley, block, r, 0.03, 4, "M_IronWorn", "M_IronWorn", 22)
+    rope = Bit("Lift_Rope_Stair", fall)
+    rope.tube([fall, Vector((fall.x, fall.y, 1.75)), Vector((fall.x, (fall.y + WY1 - 0.05) / 2, 1.42)), Vector((fall.x, WY1 - 0.052, 1.20))], 0.0095, "M_Rope", 8, v_scale=0.06)
+    wrap = [block + lead * r * math.sin(a) + Vector((0, 0, r * math.cos(a))) for a in [math.pi / 2 * i / 8 for i in range(9)]]
+    fixed.tube(wrap, 0.008, "M_Rope", 7, v_scale=0.05)
+    obs = [b.done() for b in (fixed, pulley, rope)]
+    obs[1].rotation_euler = (0, 0, math.atan2(lead.y, lead.x))
+    S.settle(obs)
 
 
 def tread(m: Mesh, corner, along, going, width: float, run: float, z: float, worn: float) -> None:
@@ -786,11 +825,11 @@ def steps(sh: Mesh, trim: Mesh, R: ServiceRoom) -> None:
         sh.face([(*a, z - 0.27), (*b, z - 0.27), (*b, z - 0.004), (*a, z - 0.004)], plaster, facing=f)
     sh.face([(WX1, WY1, 0), (WX1, y1, 0), (WX1, y1, 2.52), (WX1, WY1, 2.52)], plaster, facing=(1, 0, 0))  # closes the space under the north flight
     # A plank door to the cupboard under the north flight, shut.
-    for i in range(5):
-        trim.box((20.24 + i * 0.13, WY1 - 0.028, 0.02), (20.365 + i * 0.13, WY1 - 0.004, 1.62), "M_PaintGreen")
+    for i in range(4):
+        trim.box((20.43 + i * 0.13, WY1 - 0.028, 0.02), (20.555 + i * 0.13, WY1 - 0.004, 1.62), "M_PaintGreen")
     for z in (0.30, 1.28):
-        trim.box((20.24, WY1 - 0.044, z), (20.885, WY1 - 0.026, z + 0.09), "M_PaintGreen")
-    trim.lathe([(0.0, -0.075), (0.016, -0.070), (0.018, -0.058), (0.007, -0.045), (0.007, -0.028)], (20.82, WY1, 0.98), "M_Brass", segs=12, axis="y")
+        trim.box((20.43, WY1 - 0.044, z), (20.945, WY1 - 0.026, z + 0.09), "M_PaintGreen")
+    trim.lathe([(0.0, -0.075), (0.016, -0.070), (0.018, -0.058), (0.007, -0.045), (0.007, -0.028)], (20.88, WY1, 0.98), "M_Brass", segs=12, axis="y")
     # Collision: ramps under the treads, boxes for the landings and the closed spaces.
     R.ramp(x0, WX0, 4.26, WY1, 0.0, 1.98)
     R.solid((x0, 5.2, 0), (WX0, WY1, 0.5))
