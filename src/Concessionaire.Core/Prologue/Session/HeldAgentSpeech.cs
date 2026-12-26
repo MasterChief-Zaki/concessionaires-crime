@@ -8,10 +8,9 @@ namespace Concessionaire.Core.Prologue.Session;
 /// <summary>
 /// The agents' <see cref="ISeamSender"/> in the prologue. Sends go through the
 /// <see cref="SeamRegistry"/>, except an agent's speech in a director-run group: the director
-/// paces those conversations, so the line is held until the agent's next speaking slot
-/// (<see cref="TakeHeld"/>), or handed over as a beat (<see cref="Claim"/>). One line is held
-/// per agent; a newer one replaces it, and the replaced line reads as rejected. A line longer
-/// than <see cref="PrologueLineLimit"/> allows is refused at once, so the agent hears why.
+/// paces those conversations, so the line is held until the agent's moment to speak
+/// (<see cref="TakeHeld"/>). One line is held per agent; a newer one replaces it, and the replaced line reads as
+/// rejected. A line <see cref="PrologueLineLimit"/> does not allow is refused at once, so the agent hears why.
 /// </summary>
 public sealed class HeldAgentSpeech : ISeamSender
 {
@@ -41,9 +40,9 @@ public sealed class HeldAgentSpeech : ISeamSender
             return _registry.Send(command);
         }
 
-        if (PrologueLineLimit.Check(say.Text) is { } tooLong)
+        if (PrologueLineLimit.Check(say.Text, say.Locale) is { } refused)
         {
-            _settled[command.CommandId] = new CommandResult(CommandStatus.Rejected, Rejection: tooLong);
+            _settled[command.CommandId] = new CommandResult(CommandStatus.Rejected, Rejection: refused);
             return _settled[command.CommandId];
         }
 
@@ -71,20 +70,4 @@ public sealed class HeldAgentSpeech : ISeamSender
 
     /// <summary>Takes the agent's held line, to be said now with its own command ID.</summary>
     public SendCommand? TakeHeld(string agentId) => _held.Remove(agentId, out var command) ? command : null;
-
-    /// <summary>
-    /// Takes a held line that is an authored beat: the director says the beat itself, so the
-    /// held copy is dropped and reads as committed in the director's hands.
-    /// </summary>
-    public bool Claim(string agentId, Guid commandId)
-    {
-        if (!_held.TryGetValue(agentId, out var command) || command.CommandId != commandId)
-        {
-            return false;
-        }
-
-        _held.Remove(agentId);
-        _settled[commandId] = new CommandResult(CommandStatus.Committed);
-        return true;
-    }
 }

@@ -75,6 +75,31 @@ public sealed class ShippedPromptTests : IDisposable
         }
     }
 
+    /// <summary>What the two did at the crash, and that Samir was away for a while, is not theirs to make up.</summary>
+    [Theory]
+    [InlineData("gamal")]
+    [InlineData("samir")]
+    public void The_suspects_know_where_they_were(string killer)
+    {
+        const string cover = "I never left the hall. Ask anyone. Well, ask anyone sober.";
+        using var session = Campaign(killer);
+        Say(session, "gamal", "Where were you when the tray fell?");
+        session.LeaveConversation();
+        _model.Calls(FakeChatModel.Tool(AgentTools.Say, new { text = cover, to = "player" }));
+        Say(session, "samir", "Did you leave the hall?");
+
+        Assert.Contains("- When the crash came you were downstairs. You took it for a dropped tray and did not go up.", LastPrompt("gamal"), StringComparison.Ordinal);
+        Assert.DoesNotContain("s.samir.window", LastPrompt("gamal"), StringComparison.Ordinal);
+        var samir = LastPrompt("samir");
+        Assert.Contains("- When the crash came you were in the hall. Everyone took it for a dropped tray, and nobody ran up.", samir, StringComparison.Ordinal);
+        Assert.Contains("For a while before eleven o'clock you were away from the hall. You will not say where you were.", samir, StringComparison.Ordinal);
+        Assert.Contains($"tell your cover story: {cover}\n", samir, StringComparison.Ordinal);
+        // The guard lets the lie through, for a guilty man too.
+        Assert.Contains(
+            session.CurrentConversation!.Ledger,
+            m => m.Command is { SenderId: "samir", To: "player", Payload: MessagePayload.Say { Text: cover } });
+    }
+
     /// <summary>The player's name is theirs to type: whatever it is, the suspect reads who is really speaking.</summary>
     [Theory]
     [InlineData("Samir Dawoud", "Samir Dawoud, the investigator")]
@@ -162,9 +187,13 @@ public sealed class ShippedPromptTests : IDisposable
     {
         using var session = Prologue();
 
-        session.PlayerEnteredZone(session.Director.Content.Groups.Single(g => g.Id == group).ZoneId);
-        for (var i = 0; i < 160; i++)
+        for (var i = 0; i < 320; i++)
         {
+            if (i == 160)
+            {
+                session.PlayerEnteredZone(session.Director.Content.Groups.Single(g => g.Id == group).ZoneId);
+            }
+
             session.Update(0.25);
             _context.RunPending();
         }
@@ -174,6 +203,13 @@ public sealed class ShippedPromptTests : IDisposable
         Assert.Contains("# Setting\nNew Year's Eve, in Metwally's mansion in Zamalek, Cairo. It is raining.", prompt, StringComparison.Ordinal);
         Assert.Contains("Location: Your table in the grand hall\nThe party goes on around you.\n", prompt, StringComparison.Ordinal);
         Assert.Contains("- player: Nadia, a waitress (the player character)\n", prompt, StringComparison.Ordinal);
+        Assert.Contains("(at your table)\n", prompt, StringComparison.Ordinal);
+        Assert.Contains("# Still to be said at your table (written, and said without you)", prompt, StringComparison.Ordinal);
+        // He is asked for small talk, so he is told nothing he could let slip.
+        var profile = AgentProfile.FromJson(Read("prologue", "agents", agent == "agent:A" ? "gamal.json" : "samir.json"));
+        Assert.Contains(profile.Persona, prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain(profile.Background, prompt, StringComparison.Ordinal);
+        Assert.All(profile.Goals.Concat(profile.Knows), told => Assert.DoesNotContain(told, prompt, StringComparison.Ordinal));
         // Nobody is dead yet, so there is nobody to investigate and nothing to find.
         Assert.DoesNotContain("investigator", prompt, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("<speech from=\"Guest (filler:hall_guest)\" overheard=\"true\">", prompt, StringComparison.Ordinal);
@@ -257,6 +293,7 @@ public sealed class ShippedPromptTests : IDisposable
         var agents = PrologueAgents.Load(
             content.Groups.SelectMany(g => g.AgentSpeakers),
             "setting.json",
+            "unsaid.json",
             ["agents/gamal.json", "agents/samir.json"],
             path => Read("prologue", path),
             problem => Assert.Fail(problem));

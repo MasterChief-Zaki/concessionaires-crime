@@ -553,7 +553,7 @@ public partial class InvestigationScene : Node3D
             GD.PushError("[investigation] the scene has no PlayerStart_investigation marker.");
         }
 
-        Player.FocusChanged += focus => Prompt.Show(focus?.VerbKey);
+        Player.OfferChanged += () => Prompt.Show(Player.InReach?.VerbKey, dimmed: Player.Focus is null);
     }
 
     /// <summary>The yaw a marker faces (its -Z), ignoring any tilt.</summary>

@@ -15,6 +15,8 @@ namespace Concessionaire.Core.Tests.Prologue;
 
 public sealed class PrologueAgentHardeningTests : IDisposable
 {
+    private static readonly UnsaidWords Unsaid = new(["unsaid"]);
+
     private readonly ManualSynchronizationContext _context = new();
     private readonly ManualClock _clock = new();
     private readonly List<string> _log = [];
@@ -41,36 +43,58 @@ public sealed class PrologueAgentHardeningTests : IDisposable
     [Fact]
     public void TheLimitNamesWhatToChange()
     {
-        Assert.Null(PrologueLineLimit.Check("Look at them. Toasting a year they haven't paid for."));
+        Assert.Null(PrologueLineLimit.Check("Look at them. Toasting a year they haven't paid for.", "en_GB"));
 
-        var rejection = PrologueLineLimit.Check("One. Two. Three.");
+        var rejection = PrologueLineLimit.Check("One. Two. Three.", "en_GB");
         Assert.Equal(RejectionCode.TooLong, rejection!.Code);
         Assert.Contains("one or two short sentences", rejection.Message, StringComparison.Ordinal);
         Assert.Contains("3 sentences", rejection.Message, StringComparison.Ordinal);
 
-        Assert.NotNull(PrologueLineLimit.Check(new string('a', PrologueLineLimit.MaxCharacters + 1)));
+        Assert.NotNull(PrologueLineLimit.Check(new string('a', PrologueLineLimit.MaxCharacters + 1), "en_GB"));
+    }
+
+    [Theory]
+    [InlineData("*sighs* Rain again.", "en_GB")]
+    [InlineData("(quietly) Rain again.", "en_GB")]
+    [InlineData("\"Rain again.\"", "en_GB")]
+    [InlineData("Rain again.\nAnd again.", "en_GB")]
+    [InlineData("Rain, 7 hours of it.", "en_GB")]
+    [InlineData("Rain again.", "ar_EG")]
+    [InlineData("Rain again.", "ru")]
+    [InlineData("Rain again.", "zh_CN")]
+    [InlineData("مطر تاني.", "en_GB")]
+    public void OnlyWordsSaidAloudInTheGamesLanguageFit(string text, string locale)
+    {
+        Assert.Equal(RejectionCode.InvalidCommand, PrologueLineLimit.Check(text, locale)!.Code);
     }
 
     [Fact]
-    public void AnOverlongAgentLineIsRefusedWithAToolErrorAndNeverSaid()
+    public void ALineThatTakesTooLongToSayDoesNotFit()
+    {
+        // Short to write, but not to say.
+        const string text = "外头的雨下个不停，大厅里的人越挤越多，烟味也越来越重，乐声都快叫笑声给盖过去了，真叫人透不过气来。";
+
+        Assert.True(text.Length < PrologueLineLimit.MaxCharacters);
+        Assert.Equal(RejectionCode.TooLong, PrologueLineLimit.Check(text, "zh_CN")!.Code);
+    }
+
+    [Fact]
+    public void AnOverlongAgentLineIsNeverSaidNorAskedForAgain()
     {
         var model = new FakeChatModel();
         model.Calls(FakeChatModel.Tool(AgentTools.Say, new { text = "One. Two. Three. Four." }));
-        model.Default = _ => FakeChatModel.Result(FakeChatModel.Tool(AgentTools.Pass, new { }));
+        model.Default = _ => FakeChatModel.Result(FakeChatModel.Tool(AgentTools.Say, new { text = "Short." }));
         Start(AgentWithTwoBeats(), model);
 
         _session!.PlayerEnteredZone("Z2");
         Run(12);
 
-        var toolResults = model.Requests.SelectMany(r => r.Messages).Where(m => m.Role == ChatRole.Tool).Select(m => m.Content ?? string.Empty).ToArray();
-        Assert.Contains(toolResults, c => c.Contains("TooLong", StringComparison.Ordinal) && c.Contains("shorter", StringComparison.Ordinal));
-        Assert.DoesNotContain(
-            _session.Director.Conversation("g2").Ledger,
-            m => m.Command.Payload is MessagePayload.Say { Text: "One. Two. Three. Four." });
+        Assert.Single(model.Requests);
+        Assert.Equal(["b3@en_GB", "b4@en_GB"], _session.Director.Conversation("g2").Ledger.Select(m => m.Command.Payload).OfType<MessagePayload.Say>().Select(s => s.Text));
     }
 
     [Fact]
-    public void AgentsAreCuedOnlyAtATableThatStillHasBeatsForHer()
+    public void AnAgentIsNotAskedAgainWhenSheComesBack()
     {
         var model = new FakeChatModel { Default = _ => FakeChatModel.Result(FakeChatModel.Tool(AgentTools.Pass, new { })) };
         Start(model: model);
@@ -79,14 +103,13 @@ public sealed class PrologueAgentHardeningTests : IDisposable
         Run(4);
         _session.PlayerExitedZone("Z2");
         Run(5);
-        var calls = model.Requests.Count;
-        Assert.True(calls > 0);
+        Assert.Single(model.Requests);
         Assert.True(_session.Director.Progress[1].IsComplete);
 
         _session.PlayerEnteredZone("Z2");
-        Run(30);
+        Run(120);
 
-        Assert.Equal(calls, model.Requests.Count);
+        Assert.Single(model.Requests);
     }
 
     [Fact]
@@ -114,7 +137,7 @@ public sealed class PrologueAgentHardeningTests : IDisposable
     public void AnAgentWithoutAProfileIsNeverPutOnTheModelAndHisTableStillPlays(bool hasSetting)
     {
         var model = new FakeChatModel();
-        var agents = hasSetting ? new PrologueAgents(Fixtures.Setting, new Dictionary<string, AgentProfile>()) : null;
+        var agents = hasSetting ? new PrologueAgents(Fixtures.Setting, new Dictionary<string, AgentProfile>(), Unsaid) : null;
         _session = new PrologueSession(AgentWithTwoBeats(), _clock, new Text(), new Gate(), model, agents, log: _log.Add, tickSeconds: 5);
 
         _session.PlayerEnteredZone("Z1");
@@ -147,18 +170,10 @@ public sealed class PrologueAgentHardeningTests : IDisposable
         Assert.All(profiles.Values, p => Assert.Empty(p.Secrets));
     }
 
-    [Fact]
-    public void PrologueAgentsAreToldToKeepToTwoSentences()
-    {
-        var prefix = new PromptBuilder(Fixtures.Setting, PrologueLineLimit.MaxSentences).BuildStablePrefix(Fixtures.Profile("agent:A"));
-
-        Assert.Contains("one or two short sentences", prefix, StringComparison.Ordinal);
-    }
-
     private void Start(PrologueContent? content = null, IChatModel? model = null)
     {
         var profiles = new Dictionary<string, AgentProfile> { ["agent:A"] = Fixtures.Profile("agent:A") };
-        var agents = new PrologueAgents(Fixtures.Setting, profiles);
+        var agents = new PrologueAgents(Fixtures.Setting, profiles, Unsaid);
         _session = new PrologueSession(content ?? TwoGroups(), _clock, new Text(), new Gate(), model ?? new ScriptedChatModel(), agents, log: _log.Add)
         {
             PlayerEars = new Ears(),

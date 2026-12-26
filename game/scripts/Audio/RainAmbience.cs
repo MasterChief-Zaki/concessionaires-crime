@@ -13,6 +13,7 @@ namespace Concessionaire.Game.Audio;
 /// as she walks up to it and dulls with distance. Levels drift slowly so the rain gusts and
 /// settles rather than holding one flat level. Everything plays on the Ambience bus, which
 /// the mix ducks under speech, and fades in when the scene starts and out with the screen when it ends.
+/// Walking from room to room it eases to what each lets in (<see cref="RoomSoundscape"/>).
 /// </summary>
 public partial class RainAmbience : Node3D
 {
@@ -32,8 +33,12 @@ public partial class RainAmbience : Node3D
 
     private const double FadeInSeconds = 4;
 
+    /// <summary>How fast the rain follows the walk from one room to the next, in dB a second.</summary>
+    private const float RoomDbPerSecond = 5f;
+    private const float TonePitchPerSecond = 0.12f;
+
     private readonly IReadOnlyList<Node3D> _windows;
-    private readonly List<(Node Player, float BaseDb, double Period, float DepthDb, int Seed)> _voices = [];
+    private readonly List<(Node Player, Part Part, double Period, float DepthDb, int Seed)> _voices = [];
     private readonly Fade _fade = new(FadeInSeconds, fadingIn: true);
     private double _time;
     private SceneFader? _fader;
@@ -42,6 +47,11 @@ public partial class RainAmbience : Node3D
     private float _swellTo;
     private double _swellSeconds;
     private double _swellElapsed;
+    private AudioStreamPlayer _tone = null!;
+    private RoomSound? _room;
+    private float _bedRoomDb;
+    private float _glassRoomDb;
+    private float _toneRoomDb;
 
     /// <param name="windows">Where rain is heard on the glass; may be empty.</param>
     public RainAmbience(IEnumerable<Node3D> windows)
@@ -54,12 +64,19 @@ public partial class RainAmbience : Node3D
     {
     }
 
-    /// <summary>Nodes in <paramref name="level"/> that mark a window to hear rain on: any named <c>Window*</c> or <c>RainEmitter*</c>.</summary>
+    private enum Part
+    {
+        Bed,
+        Glass,
+        Tone,
+    }
+
+    /// <summary>Nodes in <paramref name="level"/> that mark a window to hear rain on: any named <c>Window_*</c> or <c>RainEmitter_*</c>.</summary>
     public static IEnumerable<Node3D> FindWindows(Node level)
     {
         ArgumentNullException.ThrowIfNull(level);
-        return level.FindChildren("Window*", "Node3D", recursive: true, owned: false)
-            .Concat(level.FindChildren("RainEmitter*", "Node3D", recursive: true, owned: false))
+        return level.FindChildren("Window_*", "Node3D", recursive: true, owned: false)
+            .Concat(level.FindChildren("RainEmitter_*", "Node3D", recursive: true, owned: false))
             .OfType<Node3D>();
     }
 
@@ -69,8 +86,9 @@ public partial class RainAmbience : Node3D
         var (bed, glass, room) = Render();
 
         // Gusts: the bed breathes ±2.5 dB over about ten seconds; the room tone barely moves.
-        Add(new AudioStreamPlayer { Name = "RainBed", Stream = bed, Bus = AudioMix.AmbienceBus }, BedDb, 9.7, 2.5f, 31);
-        Add(new AudioStreamPlayer { Name = "RoomTone", Stream = room, Bus = AudioMix.AmbienceBus }, RoomToneDb, 13.1, 1f, 37);
+        Add(new AudioStreamPlayer { Name = "RainBed", Stream = bed, Bus = AudioMix.AmbienceBus }, Part.Bed, 9.7, 2.5f, 31);
+        _tone = new AudioStreamPlayer { Name = "RoomTone", Stream = room, Bus = AudioMix.AmbienceBus };
+        Add(_tone, Part.Tone, 13.1, 1f, 37);
 
         var unitSize = AudioMath.UnitSizeFor(GlassReferenceDistance, GlassLevelAtReference);
         var index = 0;
@@ -93,15 +111,15 @@ public partial class RainAmbience : Node3D
             };
             AddChild(player);
             player.GlobalPosition = window.GlobalPosition;
-            _voices.Add((player, GlassDb, 6.3 + index, 2f, 41 + index));
+            _voices.Add((player, Part.Glass, 6.3 + index, 2f, 41 + index));
             index++;
         }
 
         // Different start points so several windows never play the same drops in step.
         var random = new Random(53);
-        foreach (var (player, baseDb, _, _, _) in _voices)
+        foreach (var (player, part, _, _, _) in _voices)
         {
-            Apply(player, baseDb + _fade.Db);
+            Apply(player, LevelDb(part) + _fade.Db);
             var length = ((AudioStream)player.Get(AudioStreamPlayer.PropertyName.Stream)).GetLength();
             player.Call(AudioStreamPlayer.MethodName.Play, (float)(random.NextDouble() * length));
         }
@@ -122,6 +140,7 @@ public partial class RainAmbience : Node3D
     public override void _Process(double delta)
     {
         _time += delta;
+        FollowRoom(delta);
         var fadeDb = _fade.Step(delta);
         if (_swellElapsed < _swellSeconds)
         {
@@ -131,10 +150,10 @@ public partial class RainAmbience : Node3D
         }
 
         fadeDb += _swellDb;
-        foreach (var (player, baseDb, period, depthDb, seed) in _voices)
+        foreach (var (player, part, period, depthDb, seed) in _voices)
         {
             var drift = AudioMath.Drift(_time, period, seed) * depthDb;
-            Apply(player, baseDb + drift + fadeDb);
+            Apply(player, LevelDb(part) + drift + fadeDb);
         }
     }
 
@@ -152,10 +171,35 @@ public partial class RainAmbience : Node3D
 
     private void OnFadingOut(double seconds) => _fade.Restart(seconds, fadingIn: false);
 
-    private void Add(AudioStreamPlayer player, float baseDb, double period, float depthDb, int seed)
+    private void Add(AudioStreamPlayer player, Part part, double period, float depthDb, int seed)
     {
         AddChild(player);
-        _voices.Add((player, baseDb, period, depthDb, seed));
+        _voices.Add((player, part, period, depthDb, seed));
+    }
+
+    private float LevelDb(Part part) => part switch
+    {
+        Part.Bed => BedDb + _bedRoomDb,
+        Part.Glass => GlassDb + _glassRoomDb,
+        _ => RoomToneDb + _toneRoomDb,
+    };
+
+    /// <summary>Eases to the room she is in; the first room is there at once, under the fade-in.</summary>
+    private void FollowRoom(double delta)
+    {
+        if (AudioMix.Instance is not { } mix)
+        {
+            return;
+        }
+
+        var room = mix.Room.Room;
+        var step = _room is null ? float.MaxValue : RoomDbPerSecond * (float)delta;
+        var pitch = _room is null ? float.MaxValue : TonePitchPerSecond * (float)delta;
+        _room = room;
+        _bedRoomDb = Mathf.MoveToward(_bedRoomDb, room.RainDb, step);
+        _glassRoomDb = Mathf.MoveToward(_glassRoomDb, room.GlassDb, step);
+        _toneRoomDb = Mathf.MoveToward(_toneRoomDb, room.ToneDb, step);
+        _tone.PitchScale = Mathf.MoveToward(_tone.PitchScale, room.TonePitch, pitch);
     }
 
     private static void Apply(Node player, float db) =>

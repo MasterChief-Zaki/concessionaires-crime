@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Concessionaire.Core.Prologue;
+using Concessionaire.Core.Voice;
 
 namespace Concessionaire.Core.Tests.Prologue;
 
@@ -43,8 +44,7 @@ internal static class PrologueFixtures
         ambient ?? []);
 
     /// <summary>
-    /// <see cref="TwoGroups"/> with a second beat b4 for agent:A in g2, so the agent has a slot
-    /// between its beats.
+    /// <see cref="TwoGroups"/> with a second beat b4 for agent:A in g2.
     /// </summary>
     public static PrologueContent AgentWithTwoBeats()
     {
@@ -66,6 +66,23 @@ internal static class PrologueFixtures
         public string Resolve(string lineId, string locale) => $"{lineId}@{locale}";
     }
 
+    /// <summary>Recorded lines, by line ID, in every locale.</summary>
+    public sealed class Clips(params (string LineId, double Seconds)[] clips) : IVoicedLines
+    {
+        public double? SecondsFor(string lineId, string locale)
+        {
+            foreach (var clip in clips)
+            {
+                if (clip.LineId == lineId)
+                {
+                    return clip.Seconds;
+                }
+            }
+
+            return null;
+        }
+    }
+
     public sealed class Gate : IStairGate
     {
         public int Opened { get; private set; }
@@ -85,7 +102,11 @@ internal static class PrologueFixtures
     {
         public bool Ready { get; set; }
 
+        public List<AgentChatterRequest> Asked { get; } = [];
+
         public List<AgentChatterRequest> Requests { get; } = [];
+
+        public void AskFor(AgentChatterRequest request) => Asked.Add(request);
 
         public bool TryGetChatter(AgentChatterRequest request, out AgentChatter chatter)
         {

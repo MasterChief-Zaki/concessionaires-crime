@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -23,6 +24,7 @@ public sealed class NightTimetableTests
         ("prologue/agents/samir.json", "knows", "At about nine you asked Metwally, quietly, for money", "no place told"),
         ("investigation/agents/samir.json", "s.samir.silence", "At about nine tonight you asked him", "no place told"),
         ("investigation/agents/gamal.json", "s.gamal.window", "you were away from the hall", "says where he was not"),
+        ("investigation/agents/samir.json", "s.samir.window", "you were away from the hall", "says where he was not"),
     ];
 
     private static readonly Regex Clock = new(
@@ -76,31 +78,46 @@ public sealed class NightTimetableTests
         Assert.True(alone < NightTimetable.TimeToPoison, $"Gamal has {alone} alone in the office.");
     }
 
-    // Known gap: nothing says where Samir was in the window when Gamal is the killer. Only his motive is explained away.
+    // The call misses three of the twenty minutes. The slate shuts the grand stair to him in them, and the way round by
+    // the servants' stair is too long, even if the call began late in its minute and he was back late in his.
     [Fact]
-    public void Known_gap_Samir_has_no_alibi_when_Gamal_is_the_killer()
+    public void Gamals_alibi_does_not_hang_on_the_exact_minutes()
+    {
+        var told = NightTimetable.For("samir");
+        var night = new NightTimetable(told.Killer, told.WentUp, told.CameDown, told.Sightings.Select(s => s switch
+        {
+            { Who: Person.Gamal, Where: Place.Library } => s with { From = s.From.AddMinutes(1) },
+            { Who: Person.Gamal, Where: Place.Hall } when s.From == NightTimetable.IceCameUp => s with { From = s.From.AddMinutes(1), To = s.To.AddMinutes(1) },
+            _ => s,
+        }));
+
+        var alone = night.LongestTimeAlone(Person.Gamal, Place.Office, NightTimetable.GlassesSetOut, NightTimetable.IceCameUp.AddMinutes(1));
+
+        Assert.True(alone < NightTimetable.TimeToPoison, $"Gamal has {alone} alone in the office.");
+    }
+
+    [Fact]
+    public void Samir_cannot_have_gone_up_to_the_glasses_when_Gamal_is_the_killer()
     {
         var alone = NightTimetable.For("gamal").LongestTimeAlone(
             Person.Samir, Place.Office, NightTimetable.GlassesSetOut, NightTimetable.IceCameUp);
 
-        Assert.True(alone >= NightTimetable.TimeToPoison, $"Samir has an alibi now ({alone}): take this gap off the list.");
+        Assert.Equal(TimeSpan.Zero, alone);
     }
 
-    // Known gap: the evidence ends the window when the ice comes up, but the office is empty again until Metwally and his
-    // guest go up at a quarter past eleven.
     [Theory]
     [InlineData("gamal")]
     [InlineData("samir")]
-    public void Known_gap_the_glasses_are_unwatched_after_the_ice(string killer)
+    public void Neither_suspect_can_reach_the_glasses_between_the_ice_and_the_toast(string killer)
     {
         var night = NightTimetable.For(killer);
 
         var next = night.Sightings.First(s => s.Where == Place.Office && s.From > NightTimetable.IceCameUp);
 
         Assert.Equal(new TimeOnly(23, 15), next.From);
-        Assert.True(
-            night.LongestTimeAlone(night.Killer, Place.Office, NightTimetable.IceCameUp, next.From) >= NightTimetable.TimeToPoison,
-            "Something watches the glasses now: take this gap off the list.");
+        Assert.All(
+            new[] { Person.Gamal, Person.Samir },
+            who => Assert.Equal(TimeSpan.Zero, night.LongestTimeAlone(who, Place.Office, NightTimetable.IceCameUp, next.From)));
     }
 
     [Fact]
@@ -252,6 +269,39 @@ public sealed class NightTimetableTests
         Assert.Contains(watched.Contradictions(), c => c.Kind == ContradictionKind.NoTimeToPoison);
         Assert.Contains(tooSoonBack.Contradictions(), c => c.Kind == ContradictionKind.NoTimeToPoison);
         Assert.Empty(Night().Contradictions());
+    }
+
+    [Theory]
+    [InlineData(Place.ServantsStair, "22:40", "23:00", 0)]
+    [InlineData(Place.Landing, "22:40", "23:00", 0)]
+    [InlineData(Place.Landing, "22:30", "23:10", 0)]
+    // The rope already keeps a guest off the grand stair, so a watch on it alone changes nothing; nor does half a watch.
+    [InlineData(Place.Hall, "22:40", "23:00", 20)]
+    [InlineData(Place.ServantsStair, "22:40", "22:50", 20)]
+    public void Someone_watched_for_all_the_time_cannot_have_gone_up(Place where, string from, string to, int minutesAlone)
+    {
+        var night = Night(new Sighting(Person.Housekeeper, where, TimeOnly.Parse(from, CultureInfo.InvariantCulture), TimeOnly.Parse(to, CultureInfo.InvariantCulture))
+        {
+            DidNotPass = [Person.Samir],
+        });
+
+        Assert.Equal(TimeSpan.FromMinutes(minutesAlone), Alone(Person.Samir));
+        Assert.Equal(TimeSpan.FromMinutes(20), Alone(Person.Gamal));
+
+        TimeSpan Alone(Person who) => night.LongestTimeAlone(who, Place.Office, NightTimetable.GlassesSetOut, NightTimetable.IceCameUp);
+    }
+
+    [Fact]
+    public void A_watched_stair_sends_him_round_by_the_other()
+    {
+        Sighting[] seen = [new(Person.Gamal, Place.Hall, new(22, 40)), new(Person.Gamal, Place.Hall, new(22, 50))];
+        var open = Night(seen);
+        var watched = Night([.. seen, new Sighting(Person.Footman, Place.Hall, new(22, 40), new(23, 0)) { DidNotPass = [Person.Gamal] }]);
+
+        Assert.Equal(TimeSpan.FromMinutes(9), Alone(open));
+        Assert.Equal(TimeSpan.FromMinutes(10) - TimeSpan.FromSeconds(2 * 80), Alone(watched));
+
+        static TimeSpan Alone(NightTimetable night) => night.LongestTimeAlone(Person.Gamal, Place.Office, new(22, 40), new(22, 50));
     }
 
     [Fact]

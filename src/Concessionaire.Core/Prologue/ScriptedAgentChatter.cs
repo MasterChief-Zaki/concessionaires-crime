@@ -22,6 +22,10 @@ public sealed class ScriptedAgentChatter : IAgentChatterSource
         _text = text;
     }
 
+    public void AskFor(AgentChatterRequest request)
+    {
+    }
+
     public bool TryGetChatter(AgentChatterRequest request, [MaybeNullWhen(false)] out AgentChatter chatter)
     {
         ArgumentNullException.ThrowIfNull(request);

@@ -2,10 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Text.Json;
 using Concessionaire.Core.Case;
 using Concessionaire.Core.Diagnostics;
 using Concessionaire.Core.Localization;
+using Concessionaire.Core.Voice;
+using Concessionaire.Game.Audio;
 using Concessionaire.Game.Investigation;
 using Concessionaire.Game.Prologue;
 using Godot;
@@ -29,7 +30,7 @@ public partial class SmokeCheck : Node
 
     private static readonly string[] RequiredAutoloads = ["Settings", "AudioMix", "Fader"];
     private static readonly string[] OptionalAutoloads = ["Cases"];
-    private static readonly string[] RequiredBuses = ["Music", "Ambience", "Voice", "SFX"];
+    private static readonly string[] RequiredBuses = ["Music", "Ambience", "Voice", "SFX", "Murmur", "Room", "Party"];
     private static readonly string[] LocaleCodes = [.. Locales.All.Select(l => l.Code)];
     private static readonly string[] FontExtensions = [".ttf", ".otf", ".woff", ".woff2"];
 
@@ -279,8 +280,24 @@ public partial class SmokeCheck : Node
             return;
         }
 
-        using var document = JsonDocument.Parse(ReadText(VoiceManifestPath) ?? string.Empty);
-        report.Pass("voice manifest", "parsed");
+        var manifest = VoiceManifest.Parse(ReadText(VoiceManifestPath) ?? string.Empty);
+        foreach (var clip in manifest.Clips)
+        {
+            var path = VoicePlayer.Folder + clip.File;
+            if (!ResourceLoader.Exists(path) || GD.Load<AudioStream>(path) is not { } stream)
+            {
+                report.Fail("voice manifest", $"{path} is not in this build");
+                return;
+            }
+
+            if (Math.Abs(stream.GetLength() - clip.Seconds) > 0.05)
+            {
+                report.Fail("voice manifest", $"{path} is {stream.GetLength():0.00} s, not {clip.Seconds:0.00} s");
+                return;
+            }
+        }
+
+        report.Pass("voice manifest", $"{manifest.Clips.Count} clips");
     }
 
     // Always passes: it records which renderer the run got, so a Vulkan-less machine shows its fallback.

@@ -7,8 +7,9 @@
 Writes into art/source/props/textures/ (story_*). In-world text is period French and Arabic, the
 same in every language (STORY-DRAFT, approved 2026-12-11). Quoted evidence keeps the exact wording
 of strings.csv (case.evidence.*); every other line is marked PROVISIONAL where it is written, for
-the user's review. Typed documents are in Courier Prime; written lines use Besley Italic (French)
-and Aref Ruqaa (Arabic) through textkit's Hand; chalk is Aref Ruqaa. Nothing is traced or downloaded.
+the user's review, until it is settled. Typed documents are in Courier Prime; written lines use
+Besley Italic (French) and Aref Ruqaa (Arabic) through textkit's Hand; chalk is Aref Ruqaa. Nothing
+is traced or downloaded.
 """
 
 from __future__ import annotations
@@ -342,8 +343,8 @@ SLATE_GAMAL = [("10:50", "الأستاذ جمال طلع، عشان ورق خط�
 def slate() -> None:
     """The stair footman's slate, chalk in Arabic (Aref Ruqaa), Eastern Arabic digits. Two versions:
     story_slate_gamal adds case.evidence.gamal-6's lines (ar_EG wording, exact); story_slate holds
-    only the shared entries. PROVISIONAL: the shared entries and the heading (the ice at eleven, the
-    Pasha and his guest at 11:15, Nadia with two glasses at 11:40, from the story bible's timeline)."""
+    only the shared entries: the ice at eleven, the Pasha and his guest at 11:15, Nadia with two
+    glasses at 11:40. They are settled: case.evidence.samir-4 rests on there being nothing before eleven."""
     w, h = SHEETS["slate"][2:]
     for name, rows in (("story_slate", SLATE_SHARED), ("story_slate_gamal", SLATE_GAMAL + SLATE_SHARED)):
         n1 = norm(fbm(w, h, 71, 6))

@@ -7,7 +7,7 @@ namespace Concessionaire.Game.Debug;
 /// <summary>
 /// TEST TOOL, not gameplay (debug builds only): presses keys as the player would, through the
 /// whole input pipeline (<see cref="Input.ParseInputEvent"/>), so focus, the GUI and unhandled
-/// input all see them. Names: up, down, left, right, tab, esc, enter, padback, padstart; <c>wait</c> pauses.
+/// input all see them. Names: up, down, left, right, tab, esc, enter, padback, padstart, padx; <c>wait</c> pauses.
 /// </summary>
 public static class KeyPresses
 {
@@ -36,6 +36,11 @@ public static class KeyPresses
             {
                 Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = JoyButton.Back, Pressed = true });
                 Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = JoyButton.Back, Pressed = false });
+            }
+            else if (name == "padx")
+            {
+                Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = JoyButton.X, Pressed = true });
+                Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = JoyButton.X, Pressed = false });
             }
             else
             {

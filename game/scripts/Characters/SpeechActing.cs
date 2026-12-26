@@ -4,6 +4,7 @@ using Concessionaire.Core.Animation;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Seam;
+using Concessionaire.Game.Audio;
 using Concessionaire.Game.Core;
 using Godot;
 
@@ -11,7 +12,8 @@ namespace Concessionaire.Game.Characters;
 
 /// <summary>
 /// Turns lines into acting. When someone with a body speaks, their <see cref="CharacterActor"/> moves its mouth over the
-/// line (<see cref="VisemeTrack"/> from the text, for as long as the line is shown: there is no recorded voice yet) and
+/// line (from its recorded voice where it has one, <see cref="VoicePlayer.MouthFor"/>, else <see cref="VisemeTrack"/> from
+/// the text, for as long as the line is shown) and
 /// gestures; everyone listening turns to them. When the line ends, or is cut short, the mouth closes and the listeners
 /// look about again.
 /// <list type="bullet">
@@ -252,6 +254,12 @@ public partial class SpeechActing : Node
     private void OnLineSpoken(OverheardLine line)
     {
         var elapsed = Math.Max(0, _directorNow() - line.StartedAt);
+        if (line.LineId is { } id && _actors.ContainsKey(line.SpeakerId) && AudioMix.Instance?.Voices.MouthFor(id, line.Locale) is { } voiced)
+        {
+            Speak(line.SpeakerId, voiced, elapsed);
+            return;
+        }
+
         Speak(line.SpeakerId, line.Text, line.Locale, line.EndsAt - line.StartedAt, elapsed);
     }
 

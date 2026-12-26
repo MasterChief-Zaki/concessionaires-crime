@@ -10,7 +10,8 @@ public sealed record VoiceLine(string LineId, string SpeakerId, string Locale, s
 
 /// <summary>
 /// A rendered clip. <paramref name="File"/> is relative to <c>game/audio/voice/</c>. The voice fields record what rendered it,
-/// so a recast (including a rate, pitch or style change) makes the clip stale.
+/// so a recast (including a rate, pitch or style change) makes the clip stale. A clip with <paramref name="EveryLocale"/> is
+/// heard in every language that has no clip of its own, under that language's captions.
 /// </summary>
 public sealed record VoiceClip(
     string LineId,
@@ -22,7 +23,8 @@ public sealed record VoiceClip(
     string VoiceName,
     double Rate = 1.0,
     double PitchSemitones = 0,
-    string? Style = null)
+    string? Style = null,
+    bool EveryLocale = false)
 {
     public bool IsRenderedWith(VoiceSpec voice) =>
         string.Equals(Provider, voice.Provider, StringComparison.OrdinalIgnoreCase)
@@ -88,6 +90,10 @@ public sealed class VoiceManifest
 
     public VoiceClip? Find(string lineId, string locale) =>
         _clips.TryGetValue((lineId, locale), out var clip) ? clip : null;
+
+    /// <summary>The clip to play for a line in a locale: that locale's own, else one that is heard in every language.</summary>
+    public VoiceClip? Heard(string lineId, string locale) =>
+        Find(lineId, locale) ?? Clips.FirstOrDefault(c => c.EveryLocale && string.Equals(c.LineId, lineId, StringComparison.Ordinal));
 
     /// <summary>Adds the clip, replacing any clip for the same line and locale.</summary>
     public void Put(VoiceClip clip)

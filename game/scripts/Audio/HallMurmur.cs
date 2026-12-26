@@ -8,16 +8,18 @@ using Godot;
 namespace Concessionaire.Game.Audio;
 
 /// <summary>
-/// The party heard, all synthesised: a soft crowd bed under the whole hall, and at each
-/// conversation table a wordless murmur of its voices, positioned in 3D. The murmur rolls off
-/// with distance on the scale of the table's hearing ring and stays dull from afar; it opens up
-/// as she steps into the ring (<see cref="MurmurMix"/>), which is how she finds the tables by ear.
+/// The party heard, all synthesised, and rendered ahead to loops so the scene does not wait for it: a soft
+/// crowd bed under the whole hall, and at each conversation table a wordless murmur of its voices,
+/// positioned in 3D. The murmur rolls off with distance on the scale of the table's hearing ring and
+/// stays dull from afar; it opens up as she steps into the ring (<see cref="MurmurMix"/>), which is
+/// how she finds the tables by ear.
 /// Murmurs play on the Murmur bus (under the Voice slider, and never mistaken for speech by the
 /// ducking); the crowd plays on Ambience, ducked with the rain under subtitles.
 /// </summary>
 public partial class HallMurmur : Node3D
 {
-    private const float RenderRmsDb = -20f;
+    // The loops were rendered with Synth.Crowd(61, 14 s) and Synth.Murmur(71 + i, 11 + i s), at −20 dBFS RMS.
+    private const int MurmurLoops = 4;
 
     // The crowd sits under the rain bed: present, never busy. Measured as a −20 dBFS RMS render, −14 dB places it
     // near −34 LUFS.
@@ -64,9 +66,7 @@ public partial class HallMurmur : Node3D
     public override void _Ready()
     {
         Name = "HallMurmur";
-        var crowd = Synth.Crowd(seed: 61, seconds: 14f);
-        Synth.Normalise(crowd, RenderRmsDb);
-        _crowd = new AudioStreamPlayer { Name = "CrowdBed", Stream = Wav.From(crowd, stereo: true, loop: true), Bus = AudioMix.AmbienceBus };
+        _crowd = new AudioStreamPlayer { Name = "CrowdBed", Stream = Loop("party_crowd"), Bus = AudioMix.AmbienceBus };
         AddChild(_crowd);
         _crowd.VolumeDb = CrowdDb + _fade.Db;
         _crowd.Play();
@@ -75,12 +75,10 @@ public partial class HallMurmur : Node3D
         for (var i = 0; i < _tables.Count; i++)
         {
             var table = _tables[i];
-            var murmur = Synth.Murmur(seed: 71 + i, seconds: 11f + i, voices: 2);
-            Synth.Normalise(murmur, RenderRmsDb);
             var player = new AudioStreamPlayer3D
             {
                 Name = $"Murmur_{table.GroupId}",
-                Stream = Wav.From(murmur, loop: true),
+                Stream = Loop($"party_murmur_{(i % MurmurLoops) + 1}"),
                 Bus = AudioMix.MurmurBus,
                 AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.InverseSquareDistance,
                 UnitSize = AudioMath.UnitSizeFor(table.Radius, RingEdgeLevelDb),
@@ -132,6 +130,23 @@ public partial class HallMurmur : Node3D
         player.AttenuationFilterCutoffHz = MurmurMix.CutoffHz(distance, table.Radius);
         var level = MurmurMix.LevelDb(_focused() == table.GroupId, _told(table.GroupId), _speech());
         player.VolumeDb = Math.Max(MurmurDb + level + fadeDb, AudioMath.SilenceDb);
+    }
+
+    /// <summary>Keeps the party unheard while something else has the scene (the opening film), until <see cref="Raise"/>.</summary>
+    public void Hold() => _fade.Restart(0, fadingIn: false);
+
+    /// <summary>Brings the voices up over <paramref name="seconds"/>.</summary>
+    public void Raise(double seconds) => _fade.Restart(seconds, fadingIn: true);
+
+    private static AudioStream Loop(string name)
+    {
+        var stream = GD.Load<AudioStream>($"res://audio/prologue/{name}.ogg");
+        if (stream is AudioStreamOggVorbis ogg)
+        {
+            ogg.Loop = true;
+        }
+
+        return stream;
     }
 
     private void OnFadingOut(double seconds) => _fade.Restart(seconds, fadingIn: false);

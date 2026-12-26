@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "clips": [
+    {
+      "lineId": "film.opening.ordered",
+      "locale": "ar_EG",
+      "file": "ar_EG/film.opening.ordered.ogg",
+      "textHash": "0541763d3e457889",
+      "seconds": 1.53,
+      "provider": "omnivoice",
+      "voiceName": "inspector",
+      "rate": 1,
+      "pitchSemitones": 0,
+      "style": null,
+      "everyLocale": true
+    },
+    {
+      "lineId": "film.opening.third",
+      "locale": "ar_EG",
+      "file": "ar_EG/film.opening.third.ogg",
+      "textHash": "658566cf2affe1fc",
+      "seconds": 2.334,
+      "provider": "omnivoice",
+      "voiceName": "inspector",
+      "rate": 1,
+      "pitchSemitones": 0,
+      "style": null,
+      "everyLocale": true
+    },
+    {
+      "lineId": "prologue.door.after1",
+      "locale": "ar_EG",
+      "file": "ar_EG/prologue.door.after1.ogg",
+      "textHash": "88782ab106a8947d",
+      "seconds": 3.871,
+      "provider": "omnivoice",
+      "voiceName": "metwally",
+      "rate": 1,
+      "pitchSemitones": 0,
+      "style": null,
+      "everyLocale": true
+    },
+    {
+      "lineId": "prologue.door.beat1",
+      "locale": "ar_EG",
+      "file": "ar_EG/prologue.door.beat1.ogg",
+      "textHash": "35e1188d90517ab1",
+      "seconds": 3.025,
+      "provider": "omnivoice",
+      "voiceName": "guest",
+      "rate": 1,
+      "pitchSemitones": 0,
+      "style": null,
+      "everyLocale": true
+    },
+    {
+      "lineId": "prologue.door.beat2",
+      "locale": "ar_EG",
+      "file": "ar_EG/prologue.door.beat2.ogg",
+      "textHash": "e9b67b587d594712",
+      "seconds": 4.324,
+      "provider": "omnivoice",
+      "voiceName": "metwally",
+      "rate": 1,
+      "pitchSemitones": 0,
+      "style": null,
+      "everyLocale": true
+    },
+    {
+      "lineId": "prologue.door.beat3",
+      "locale": "ar_EG",
+      "file": "ar_EG/prologue.door.beat3.ogg",
+      "textHash": "d4393fa33e9b1aa0",
+      "seconds": 4.621,
+      "provider": "omnivoice",
+      "voiceName": "guest",
+      "rate": 1,
+      "pitchSemitones": 0,
+      "style": null,
+      "everyLocale": true
+    },
+    {
+      "lineId": "prologue.door.beat4",
+      "locale": "ar_EG",
+      "file": "ar_EG/prologue.door.beat4.ogg",
+      "textHash": "e020c39c63677aac",
+      "seconds": 4.242,
+      "provider": "omnivoice",
+      "voiceName": "metwally",
+      "rate": 1,
+      "pitchSemitones": 0,
+      "style": null,
+      "everyLocale": true
+    },
+    {
+      "lineId": "prologue.nadia.order",
+      "locale": "ar_EG",
+      "file": "ar_EG/prologue.nadia.order.ogg",
+      "textHash": "a5b61039f0ff5853",
+      "seconds": 2.226,
+      "provider": "omnivoice",
+      "voiceName": "nadia",
+      "rate": 1,
+      "pitchSemitones": 0,
+      "style": null,
+      "everyLocale": true
+    },
+    {
+      "lineId": "prologue.nadia.two_glasses",
+      "locale": "ar_EG",
+      "file": "ar_EG/prologue.nadia.two_glasses.ogg",
+      "textHash": "b2b040bf91dce9bc",
+      "seconds": 2.18,
+      "provider": "omnivoice",
+      "voiceName": "nadia",
+      "rate": 1,
+      "pitchSemitones": 0,
+      "style": null,
+      "everyLocale": true
+    }
+  ]
+}
