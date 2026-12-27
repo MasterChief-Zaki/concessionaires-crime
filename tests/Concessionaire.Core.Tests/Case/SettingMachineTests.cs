@@ -15,7 +15,7 @@ using Xunit;
 
 namespace Concessionaire.Core.Tests.Case;
 
-/// <summary>The Slow Record, by its sample hands. What every machine shares is in <see cref="MachineTests"/>.</summary>
+/// <summary>The Slow Record and The Pin Drum, by their sample hands. What every machine shares is in <see cref="MachineTests"/>.</summary>
 public class SettingMachineTests
 {
     private const string Slot = "slot1";
@@ -25,9 +25,11 @@ public class SettingMachineTests
     {
         { "records", false, 2 * 3 * 4, 2 },
         { "records", true, 3 * 3, 1 },
+        { "drum", false, 255 * 8, 255 },
+        { "drum", true, 15 * 2, 15 },
     };
 
-    public static TheoryData<string> Machines => ["records"];
+    public static TheoryData<string> Machines => ["records", "drum"];
 
     [Theory]
     [MemberData(nameof(Searches))]
@@ -60,6 +62,40 @@ public class SettingMachineTests
         Assert.Equal(seconds, shown[RecordsMechanic.Length]);
         Assert.Equal(waves, RecordsMechanic.Waves(RecordsMechanic.Share(at)));
         Assert.Equal(RecordsMechanic.WavesAtFull * 3.0, RecordsMechanic.Waves(RecordsMechanic.Share(at)) * RecordsMechanic.Lasts(RecordsMechanic.Share(at)), 9);
+    }
+
+    /// <summary>Every way of pinning a flag, by the rule of the pins and by turning the drum pin for pin.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_odd_number_of_pins_turns_the_second_turn_upside_down(bool easier)
+    {
+        var hand = Hand("drum", easier);
+        var steps = DrumMechanic.Pattern(hand).Count;
+        for (var ways = 1; ways < 1 << steps; ways++)
+        {
+            var pins = Enumerable.Range(1, steps).Where(s => (ways & 1 << (s - 1)) != 0).ToList();
+            var at = HandArrangement.Of(Enumerable.Range(1, steps).Select(s => (DrumMechanic.Hole(s), pins.Contains(s) ? DrumMechanic.Pin : DrumMechanic.None)));
+            var (first, second) = DrumMechanic.Turns(hand, DrumMechanic.Own, at);
+            var up = false;
+            foreach (var (stands, step) in first.Concat(second).Zip(Enumerable.Range(1, steps).Concat(Enumerable.Range(1, steps))))
+            {
+                up = pins.Contains(step) ? !up : up;
+                Assert.Equal(up, stands);
+            }
+
+            var odd = pins.Count % 2 == 1;
+            Assert.Equal(first.Select(f => f != odd), second);
+            Assert.Equal(odd ? DrumMechanic.Over : DrumMechanic.Again, HandMechanics.Drum.Shows(hand, at)[DrumMechanic.Own]);
+        }
+
+        // Of the two flags pinned before, one of each kind; and the printed pattern can be pinned.
+        var none = HandMechanics.Drum.Start(hand);
+        Assert.False(HandMechanics.Drum.IsComplete(hand, none));
+        Assert.Equal(easier ? [] : [DrumMechanic.Over, DrumMechanic.Again], HandMechanics.Drum.Shows(hand, none).Where(f => f.Key != DrumMechanic.Own).Select(f => f.Value));
+        Assert.Contains("matches its printed pattern with pins at " + (easier ? "1, 3, 4" : "2, 4, 5, 7, 8"), HandMechanics.Drum.DescribeKey(hand), StringComparison.Ordinal);
+        var pinned = HandArrangement.Of((easier ? new[] { 1, 3, 4 } : [2, 4, 5, 7, 8]).Select(s => (DrumMechanic.Hole(s), DrumMechanic.Pin)));
+        Assert.Equal(DrumMechanic.Pattern(hand), DrumMechanic.Turns(hand, DrumMechanic.Own, pinned).First);
     }
 
     [Theory]
@@ -120,6 +156,7 @@ public class SettingMachineTests
 
     [Theory]
     [InlineData("records", "It is higher.")]
+    [InlineData("drum", "Set it to zero.")]
     public async Task An_answer_without_its_reason_opens_nothing(string id, string answer)
     {
         using var session = Load(id, "en_GB").StartSession(new ManualClock());
@@ -175,7 +212,7 @@ public class SettingMachineTests
     public void They_go_where_a_machine_may_go()
     {
         var template = CaseSamples.Template();
-        foreach (var id in new[] { "records" })
+        foreach (var id in new[] { "records", "drum" })
         {
             Assert.Equal(id, Chosen([id, "sheets"], [])[0]);
             Assert.Equal(id, Chosen([], [id])[4]);

@@ -1309,5 +1309,178 @@
         }
       ]
     }
+  },
+  {
+    "mechanic": "drum",
+    "slotId": "slot1",
+    "hands": [
+      {
+        "slotId": "slot1",
+        "version": "Original",
+        "mechanic": "drum",
+        "parts": [],
+        "turn": {
+          "en_GB": "A program counts a class rightly once. Run again, it gives double. Why, and what would you add?",
+          "ar_EG": "برنامج عدّ الفصل صح أول مرة. اشتغل تاني، طلّع الضعف. ليه، وتضيف إيه؟",
+          "fr": "Un programme compte bien une classe. Relancé, il donne le double. Pourquoi, et qu'ajouteriez-vous ?",
+          "es": "Un programa cuenta bien una clase. Al repetirlo, da el doble. ¿Por qué, y qué añadiría?",
+          "ru": "Программа верно сосчитала класс. При втором запуске вышло вдвое больше. Почему и что бы вы добавили?",
+          "zh_CN": "一个程序第一次把全班人数数对了，再运行一次却多了一倍。为什么？你会加上什么？"
+        },
+        "turnAnswer": {
+          "en_GB": "It goes on from the old count instead of from nothing. I would set the count back to zero before each run.",
+          "ar_EG": "بيكمّل على العدد القديم بدل ما يبدأ من الأول. أرجّع العدد لصفر قبل كل مرة.",
+          "fr": "Il repart de l'ancien compte au lieu de rien. Je remettrais le compte à zéro avant chaque passage.",
+          "es": "Sigue desde la cuenta anterior en vez de empezar de nuevo. Pondría la cuenta a cero antes de cada vez.",
+          "ru": "Она продолжает со старого счёта, а не с начала. Я бы ставил счёт на ноль перед каждым запуском.",
+          "zh_CN": "它接着原来的数往下数，没有从头开始。我会在每次运行之前把数清零。"
+        }
+      },
+      {
+        "slotId": "slot1",
+        "version": "Remedial",
+        "mechanic": "drum",
+        "easier": true,
+        "parts": [],
+        "turn": {
+          "en_GB": "You weigh flour, and the scale still shows the last bag. What goes wrong, and what do you do first?",
+          "ar_EG": "بتوزن دقيق، والميزان لسه عليه رقم الكيس اللي فات. إيه اللي يغلط، وتعمل إيه الأول؟",
+          "fr": "Vous pesez de la farine, et la balance affiche encore le sac d'avant. Qu'est-ce qui cloche, et que faire d'abord ?",
+          "es": "Pesa harina, y la balanza marca aún el saco anterior. ¿Qué sale mal y qué hace primero?",
+          "ru": "Вы взвешиваете муку, а весы ещё показывают прошлый мешок. Что выйдет не так и что сделать сначала?",
+          "zh_CN": "你称面粉，秤上还留着上一袋的数。会出什么错？先该做什么？"
+        },
+        "turnAnswer": {
+          "en_GB": "The old weight is counted in again. I set the scale back to zero first.",
+          "ar_EG": "الوزن القديم بيتحسب تاني. أرجّع الميزان لصفر الأول.",
+          "fr": "L'ancien poids est compté de nouveau. Je remets d'abord la balance à zéro.",
+          "es": "El peso anterior se cuenta otra vez. Primero pongo la balanza a cero.",
+          "ru": "Старый вес войдёт в счёт ещё раз. Сначала я ставлю весы на ноль.",
+          "zh_CN": "原来的重量又算了一遍。先把秤清零。"
+        }
+      }
+    ],
+    "judge": {
+      "groups": [
+        {
+          "id": "state",
+          "terms": {
+            "en_GB": [
+              "old count",
+              "old weight",
+              "last count",
+              "left over",
+              "left behind"
+            ],
+            "ar_EG": [
+              "العدد القديم",
+              "الوزن القديم",
+              "العدد اللي فات"
+            ],
+            "fr": [
+              "ancien compte",
+              "ancien poids",
+              "compte d'avant"
+            ],
+            "es": [
+              "cuenta anterior",
+              "peso anterior"
+            ],
+            "ru": [
+              "старого счет",
+              "старый вес",
+              "старый счет",
+              "прошлого счет"
+            ],
+            "zh_CN": [
+              "原来的数",
+              "原来的重量",
+              "上次的数"
+            ]
+          }
+        },
+        {
+          "id": "reset",
+          "terms": {
+            "en_GB": [
+              "zero",
+              "reset",
+              "set back"
+            ],
+            "ar_EG": [
+              "صفر"
+            ],
+            "fr": [
+              "zéro"
+            ],
+            "es": [
+              "cero"
+            ],
+            "ru": [
+              "ноль",
+              "нуля",
+              "нул"
+            ],
+            "zh_CN": [
+              "清零",
+              "归零"
+            ]
+          }
+        }
+      ],
+      "misconceptions": [],
+      "feedback": {
+        "correct": {
+          "en_GB": "So it is.",
+          "ar_EG": "هو كده بالظبط.",
+          "fr": "C'est bien cela.",
+          "es": "Así es.",
+          "ru": "Так и есть.",
+          "zh_CN": "正是如此。"
+        },
+        "partial": {
+          "en_GB": "Part of it is there. Why is it so?",
+          "ar_EG": "جزء منها موجود. ليه بقى؟",
+          "fr": "Une partie y est. Pourquoi est-ce ainsi ?",
+          "es": "Una parte está. ¿Por qué es así?",
+          "ru": "Часть уже есть. Почему это так?",
+          "zh_CN": "你说对了一部分。为什么会这样？"
+        },
+        "misconception": {
+          "en_GB": "The machine showed something else. Look at it once more.",
+          "ar_EG": "الآلة ورّتك حاجة تانية. بص عليها كمان مرة.",
+          "fr": "La machine a montré autre chose. Regardez-la encore.",
+          "es": "La máquina mostró otra cosa. Mírela otra vez.",
+          "ru": "Машина показала другое. Взгляните на неё ещё раз.",
+          "zh_CN": "机器显示的不是这样。再看一看。"
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Look at what the machine showed you.",
+          "ar_EG": "بص على اللي الآلة ورّتهولك.",
+          "fr": "Regardez ce que la machine vous a montré.",
+          "es": "Mire lo que le mostró la máquina.",
+          "ru": "Посмотрите, что показала машина.",
+          "zh_CN": "看看机器给你显示了什么。"
+        },
+        {
+          "en_GB": "What was different from your forecast?",
+          "ar_EG": "إيه اللي طلع غير توقعك؟",
+          "fr": "Qu'est-ce qui différait de votre prévision ?",
+          "es": "¿Qué salió distinto de su previsión?",
+          "ru": "Что вышло не так, как вы предсказали?",
+          "zh_CN": "结果和你的预测有什么不同？"
+        },
+        {
+          "en_GB": "Say what stays the same, and what is still missing.",
+          "ar_EG": "قول إيه اللي بيفضل زي ما هو، وإيه اللي لسه ناقص.",
+          "fr": "Dites ce qui reste pareil, et ce qui manque encore.",
+          "es": "Diga qué sigue igual y qué falta todavía.",
+          "ru": "Скажите, что остаётся прежним и чего ещё не хватает.",
+          "zh_CN": "说说什么没有变，又还缺什么。"
+        }
+      ]
+    }
   }
 ]

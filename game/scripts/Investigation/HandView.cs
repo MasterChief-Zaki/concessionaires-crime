@@ -42,6 +42,7 @@ public abstract partial class HandView : TryOutView
         KnightMechanic => new KnightView((KnightPlay)play),
         ArmMechanic => new ArmView((MachinePlay)play),
         RecordsMechanic => new RecordsView((MachinePlay)play),
+        DrumMechanic => new DrumView((MachinePlay)play),
         _ => null,
     };
 

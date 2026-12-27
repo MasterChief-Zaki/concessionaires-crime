@@ -20,6 +20,7 @@ public static class HandChoice
         HandMechanics.Knight,
         HandMechanics.Arm,
         HandMechanics.Records,
+        HandMechanics.Drum,
         HandMechanics.Rods,
         HandMechanics.Sheets,
     ];
@@ -31,6 +32,7 @@ public static class HandChoice
         HandMechanics.Knight,
         HandMechanics.Arm,
         HandMechanics.Records,
+        HandMechanics.Drum,
     ];
 
     /// <summary>The mechanic of every slot, in order; null where the slot stays on paper.</summary>

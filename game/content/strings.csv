@@ -320,6 +320,15 @@ ui.records.strip_full,One moment at full speed: {0} waves,لحظة واحدة ب
 ui.records.strip_slow,"The same moment, slower: {0} waves",نفس اللحظة، أبطأ: {0} موجات,"Le même instant, plus lent : {0} ondes","El mismo instante, más lento: {0} ondas","Тот же миг медленнее, волн: {0}",同一瞬间，放慢后：{0}个波
 ui.records.full,Full speed,السرعة الكاملة,Normal,Normal,Обычно,原速
 ui.records.slow,Slower,أبطأ,Plus lent,Más lento,Медленнее,放慢
+ui.drum.start,Pin the last flag by its dashed pattern: each pin turns its flag over. Then mark the second turn.,حُط مسامير العلم الأخير على الرسمة المنقّطة: كل مسمار بيقلب علمه. وبعدين علّم على اللفة التانية.,Piquez le dernier drapeau selon le tracé pointillé : chaque pointe retourne son drapeau. Puis marquez le second tour.,Ponga clavijas a la última bandera según el trazo: cada una le da la vuelta. Luego marque la segunda vuelta.,Расставьте штифты последнего флажка по пунктиру: каждый переворачивает флажок. Затем отметьте второй оборот.,照虚线给最后一面旗插销子：每根销子把旗翻一次。再标出第二圈。
+ui.drum.ready,Marked. Now turn the drum twice.,اتعلّمت. دلوقتي لف الطبلة لفتين.,C’est marqué. Faites faire deux tours au tambour.,Marcado. Ahora dé dos vueltas al tambor.,Отмечено. Теперь поверните барабан дважды.,标好了。现在把滚筒转两圈。
+ui.drum.turning,The drum turns. Every pin turns its flag over.,الطبلة بتلف. كل مسمار بيقلب علمه.,Le tambour tourne. Chaque pointe retourne son drapeau.,El tambor gira. Cada clavija da la vuelta a su bandera.,Барабан вращается. Каждый штифт переворачивает свой флажок.,滚筒在转。每根销子都把它的旗翻一次。
+ui.drum.shown,"Two turns, the same pins. Compare them with your marks.",لفتين، ونفس المسامير. قارنهم بعلاماتك.,"Deux tours, les mêmes pointes. Comparez avec vos marques.","Dos vueltas, las mismas clavijas. Compárelas con sus marcas.","Два оборота, штифты те же. Сравните их со своими отметками.",转了两圈，销子没有变。和你的标记比一比。
+ui.drum.second,In the second turn,في اللفة التانية,Au second tour,En la segunda vuelta,На втором обороте,第二圈里
+ui.drum.again,The same again,زي الأولى,Pareil,Lo mismo,То же самое,和上圈一样
+ui.drum.over,Upside down,بالمقلوب,À l’envers,Al revés,Наоборот,上下颠倒
+ui.drum.turn,Turn {0},لفة {0},Tour {0},Vuelta {0},Оборот {0},第{0}圈
+ui.drum.crank,Turn it twice,لفها لفتين,Deux tours,Dar dos vueltas,Два оборота,转两圈
 ui.puzzle.remedial,Another way in,من ناحية تانية,Sous un autre angle,Otro enfoque,Другой подход,换个思路
 ui.puzzle.answer,Your answer,إجابتك,Votre réponse,Su respuesta,Ваш ответ,你的回答
 ui.puzzle.placeholder,Write it in your own words…,اكتبها بكلامك…,Écrivez-la avec vos propres mots…,Escríbala con sus propias palabras…,Напишите своими словами…,用你自己的话写……

@@ -76,6 +76,38 @@ public partial class InvestigationTestDriver
         return view;
     }
 
+    private async Task PlayDrum(MachinePlay play, MachineView view)
+    {
+        // The pattern's pins: the first by mouse, the second by keys, the others with the pad, which then goes on to the last flag's marks.
+        var pattern = DrumMechanic.Pattern(play.Hand);
+        var pins = Enumerable.Range(1, pattern.Count).Where(s => pattern[s - 1] != (s > 1 && pattern[s - 2])).ToList();
+        await Click(Named<Control>("Hole_" + DrumMechanic.Hole(pins[0])));
+        await KeyPresses.Send(this, string.Join(',', Enumerable.Repeat(Forward, pins[1] - pins[0]).Append("enter")));
+        await Pad([.. pins.Skip(2).Zip(pins.Skip(1)).SelectMany(p => Enumerable.Repeat(Ahead, p.First - p.Second).Append(JoyButton.A)), Ahead, JoyButton.A]);
+        Require(DrumMechanic.Pins(play.Hand, DrumMechanic.Own, play.Arrangement).SequenceEqual(pins), $"the pins are not where they were put ({play.Arrangement.Signature})");
+        Require(play.PlaceOf(DrumMechanic.Own) == DrumMechanic.Again && play.CanWork == play.Hand.Easier, "the pad did not mark the last flag");
+        if (!play.Hand.Easier)
+        {
+            await Click(Named<Control>("first_again"));
+            await Click(Named<Control>("second_again"));
+        }
+
+        CheckMachine(view);
+        await Shot("drum_forecast");
+        await Click(Named<Control>("Handle"));
+        await Finish(view, 9);
+        Require(play.Shown[DrumMechanic.Own] == DrumMechanic.Over && (play.Hand.Easier || play.Shown[DrumMechanic.Second] == DrumMechanic.Again), "the drum turned wrongly");
+        CheckMachine(view);
+        await Shot("drum_ran");
+
+        // A new mark turns the drum back; from it the keys go down to the crank.
+        await Click(Named<Control>("own_over"));
+        Require(view.Progress == 0, "a new mark did not turn the drum back");
+        await KeyPresses.Send(this, "down,enter");
+        await Finish(view, 9);
+        CheckMachine(view);
+    }
+
     private string Forward => _locale == "ar_EG" ? "left" : "right";
 
     private JoyButton Behind => _locale == "ar_EG" ? JoyButton.DpadRight : JoyButton.DpadLeft;

@@ -219,9 +219,9 @@ public static class HandChecks
 
         var key = mechanic.KeyFaults(hand, easier).ToList();
         faults.AddRange(key);
-        if (key.Count == 0 && mechanic.CanBeWorked)
+        if (key.Count == 0 && mechanic is { CanBeWorked: true, KeyIsWritten: true })
         {
-            // Every arrangement is tried: a hand that accepts none cannot be settled, and one that accepts many teaches nothing.
+            // A calculated key has one right forecast for each setting. Under a written one every arrangement is tried: a hand that accepts none cannot be settled, and one that accepts many teaches nothing.
             var accepted = mechanic.Arrangements(hand).Count(a => mechanic.Accepts(hand, a));
             var most = mechanic.MaxAccepted(easier);
             if (accepted == 0 || accepted > most)

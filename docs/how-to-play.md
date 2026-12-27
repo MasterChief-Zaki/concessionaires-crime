@@ -115,6 +115,7 @@ A puzzle or two may lie in a room next door. Any other topic uses the hall, the 
   | The Knight's Errand | Predict where a chess knight will stand, then make the jumps | Campaign |
   | The Long Arm | Place a pivot, predict how far each end moves, then push | Campaign |
   | The Slow Record | Predict how a record sounds when it turns slower, then play it and count the waves | Campaign |
+  | The Pin Drum | Pin a flag to a pattern, predict the drum's second turn, then crank it twice | Campaign |
   | The lever | Slide the block under a beam and push | Simple Machines |
 
   In the Tutorial they need no AI. In the Campaign the model writes them for your topic, so a case has only those that suit it. They are new: no real player and no real AI model has tested them yet.
