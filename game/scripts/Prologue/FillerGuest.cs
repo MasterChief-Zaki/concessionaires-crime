@@ -17,6 +17,9 @@ public partial class FillerGuest : Node3D
     /// <summary>Beyond this distance a guest's animation sleeps (as do the main characters' faces at 16 m).</summary>
     public const float SleepDistance = 22f;
 
+    /// <summary>Beyond this distance a guest's loose strands are not drawn.</summary>
+    private const float StrandDistance = 5f;
+
     private const string Materials = "res://art/characters/fillers/materials/";
 
     /// <summary>The neutral cloth patterns are light grey: tints are divided by this (linear) to land on their colour.</summary>
@@ -257,6 +260,12 @@ public partial class FillerGuest : Node3D
             if (strands || part is "Lashes" or "Spectacles")
             {
                 mesh.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+            }
+
+            // Single flyaway strands are thinner than a pixel from across a table.
+            if (part.StartsWith("HairLoose_", StringComparison.Ordinal))
+            {
+                mesh.VisibilityRangeEnd = StrandDistance;
             }
 
             if (part is "Skin" or "Lashes" || part.StartsWith("Moustache_", StringComparison.Ordinal))
