@@ -239,7 +239,7 @@ does the door to the roof terrace. With the option View from the windows on Simp
 
 ## Lighting budget
 
-- Real-time lights for now: about 25 in the hall, 14 in the library, 8 in the office and 6 on the landing. Each room has two shadow casters. The music room has 12, one of them (the chandelier) with a shadow. The service wing has 38 more, 9 of them with shadows: 9 in the kitchen, 3 in the pantry, 4 in the servery, 9 in the service corridor, 5 on the servants' stair and 8 in the upper east corridor and lobby. A lamp under an enamel shade is a spot light pointing down, for crisp shadows, with a weak shadowless light below it for what the room throws back. All of them fade out with distance. Most fixtures are emissive props with no light of their own; their neighbours light them.
+- Real-time lights for now: about 25 in the hall, 15 in the library, 8 in the office and 6 on the landing. Each room has two shadow casters. The music room has 12, one of them (the chandelier) with a shadow. The service wing has 38 more, 9 of them with shadows: 9 in the kitchen, 3 in the pantry, 4 in the servery, 9 in the service corridor, 5 on the servants' stair and 8 in the upper east corridor and lobby. A lamp under an enamel shade is a spot light pointing down, for crisp shadows, with a weak shadowless light below it for what the room throws back. All of them fade out with distance. Most fixtures are emissive props with no light of their own; their neighbours light them.
 - Static room geometry is imported with UV2 and set to baked lighting, ready for a `LightmapGI` bake. None is baked yet.
 
 ## Placeholders and open questions

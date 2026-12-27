@@ -1,4 +1,4 @@
-[gd_scene load_steps=41 format=3]
+[gd_scene load_steps=42 format=3]
 
 [ext_resource type="PackedScene" path="res://art/rooms/library.glb" id="model"]
 
@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://art/props/gilded_frame_nile/gilded_frame_nile.tscn" id="prop_gilded_frame_nile"]
 
 [ext_resource type="PackedScene" path="res://art/props/gilded_frame_cairo/gilded_frame_cairo.tscn" id="prop_gilded_frame_cairo"]
+
+[ext_resource type="PackedScene" path="res://art/rooms/props/hearth_fire.tscn" id="prop_hearth_fire"]
 
 [ext_resource type="PackedScene" path="res://art/props/crystal_glass/crystal_glass.tscn" id="prop_crystal_glass"]
 
@@ -486,6 +488,45 @@ distance_fade_enabled = true
 distance_fade_begin = 22.0
 distance_fade_length = 4.0
 
+[node name="Decal14" type="Decal" parent="Decals"]
+transform = Transform3D(-1.0000, -0.0000, -0.0000, 0.0000, 0.0000, -1.0000, 0.0000, -1.0000, 0.0000, -12.2500, 0.8000, -0.5400)
+size = Vector3(1.500, 0.300, 1.700)
+texture_albedo = ExtResource("tex_2")
+modulate = Color(1.000, 1.000, 1.000, 0.950)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="Decal15" type="Decal" parent="Decals"]
+transform = Transform3D(0.0000, 1.0000, -0.0000, -0.0000, 0.0000, -1.0000, -1.0000, 0.0000, 0.0000, -12.7020, 0.7500, -0.6700)
+size = Vector3(0.700, 0.100, 1.500)
+texture_albedo = ExtResource("tex_2")
+modulate = Color(1.000, 1.000, 1.000, 0.900)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
+[node name="Decal16" type="Decal" parent="Decals"]
+transform = Transform3D(0.0000, -1.0000, -0.0000, 0.0000, 0.0000, -1.0000, 1.0000, 0.0000, 0.0000, -11.7980, 0.7500, -0.6700)
+size = Vector3(0.700, 0.100, 1.500)
+texture_albedo = ExtResource("tex_2")
+modulate = Color(1.000, 1.000, 1.000, 0.900)
+albedo_mix = 1.0
+upper_fade = 0.2
+lower_fade = 0.2
+cull_mask = 1024
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 4.0
+
 [node name="Probes" type="Node3D" parent="."]
 
 [node name="Probe_library_aisle" type="ReflectionProbe" parent="Probes"]
@@ -534,6 +575,13 @@ gizmo_extents = 0.15
 metadata/kit_prop = "gilded_frame_cairo"
 
 [node name="Prop" parent="PropSlots/PropSlot_gilded_frame_cairo_01" instance=ExtResource("prop_gilded_frame_cairo")]
+
+[node name="PropSlot_hearth_fire_01" type="Marker3D" parent="PropSlots"]
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, -1.0000, -12.2500, 0.1700, -0.7700)
+gizmo_extents = 0.15
+metadata/kit_prop = "hearth_fire"
+
+[node name="Prop" parent="PropSlots/PropSlot_hearth_fire_01" instance=ExtResource("prop_hearth_fire")]
 
 [node name="PropSlot_crystal_glass_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -12.8700, 1.4000, -0.9600)

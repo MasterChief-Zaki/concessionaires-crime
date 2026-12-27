@@ -1,5 +1,5 @@
 """The library's lights, probes, dust, occluders and markers. A dark storm outside, a few warm lamps,
-dark between them: fourteen lights, two with shadows. Those two are points (size 0): a soft-edged
+dark between them: fourteen lights and the fire, two with shadows. Those two are points (size 0): a soft-edged
 shadow costs about 1 ms more in every view of the room, and with their blur the eye hardly sees it."""
 
 from __future__ import annotations
