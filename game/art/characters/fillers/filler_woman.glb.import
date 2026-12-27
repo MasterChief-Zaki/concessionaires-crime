@@ -6210,6 +6210,103 @@ _subresources={
 "slice_99/start_frame": 0,
 "slices/amount": 0
 }
+},
+"materials": {
+"FillerWoman_Bag": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerwoman_bag.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerwoman_bag.tres"
+},
+"FillerWoman_BagFrame": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerwoman_bagframe.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerwoman_bagframe.tres"
+},
+"FillerWoman_CapeLining_Cape_Tint": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerwoman_capelining_cape_tint.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerwoman_capelining_cape_tint.tres"
+},
+"FillerWoman_Cape_Tint": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerwoman_cape_tint.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerwoman_cape_tint.tres"
+},
+"FillerWoman_Cornea": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerwoman_cornea.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerwoman_cornea.tres"
+},
+"FillerWoman_Eyes": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerwoman_eyes.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerwoman_eyes.tres"
+},
+"FillerWoman_Frames": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerwoman_frames.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerwoman_frames.tres"
+},
+"FillerWoman_Gown_Tint": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerwoman_gown_tint.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerwoman_gown_tint.tres"
+},
+"FillerWoman_Hands": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerwoman_hands.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerwoman_hands.tres"
+},
+"FillerWoman_Hat_Tint": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerwoman_hat_tint.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerwoman_hat_tint.tres"
+},
+"FillerWoman_Lashes": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerwoman_lashes.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerwoman_lashes.tres"
+},
+"FillerWoman_MouthInside": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerwoman_mouthinside.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerwoman_mouthinside.tres"
+},
+"FillerWoman_Pearl": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerwoman_pearl.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerwoman_pearl.tres"
+},
+"FillerWoman_Shoes_Tint": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerwoman_shoes_tint.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerwoman_shoes_tint.tres"
+},
+"FillerWoman_Smooth_Skin": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerwoman_smooth_skin.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerwoman_smooth_skin.tres"
+},
+"FillerWoman_Turban_Tint": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerwoman_turban_tint.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerwoman_turban_tint.tres"
+},
+"Guest_Hair": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/guest_hair.tres",
+"use_external/path": "res://art/characters/fillers/materials/guest_hair.tres"
+},
+"Guest_HairCap": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/guest_haircap.tres",
+"use_external/path": "res://art/characters/fillers/materials/guest_haircap.tres"
+},
+"Guest_HairLoose": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/guest_hairloose.tres",
+"use_external/path": "res://art/characters/fillers/materials/guest_hairloose.tres"
+}
 }
 }
 gltf/naming_version=2

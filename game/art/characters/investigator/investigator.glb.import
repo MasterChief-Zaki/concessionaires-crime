@@ -6210,6 +6210,88 @@ _subresources={
 "slice_99/start_frame": 0,
 "slices/amount": 0
 }
+},
+"materials": {
+"Investigator_Coat": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/investigator/materials/investigator_coat.tres",
+"use_external/path": "res://art/characters/investigator/materials/investigator_coat.tres"
+},
+"Investigator_CoatLining": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/investigator/materials/investigator_coatlining.tres",
+"use_external/path": "res://art/characters/investigator/materials/investigator_coatlining.tres"
+},
+"Investigator_Cornea": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/investigator/materials/investigator_cornea.tres",
+"use_external/path": "res://art/characters/investigator/materials/investigator_cornea.tres"
+},
+"Investigator_Eyes": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/investigator/materials/investigator_eyes.tres",
+"use_external/path": "res://art/characters/investigator/materials/investigator_eyes.tres"
+},
+"Investigator_Hair": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/investigator/materials/investigator_hair.tres",
+"use_external/path": "res://art/characters/investigator/materials/investigator_hair.tres"
+},
+"Investigator_HairCap": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/investigator/materials/investigator_haircap.tres",
+"use_external/path": "res://art/characters/investigator/materials/investigator_haircap.tres"
+},
+"Investigator_Hands": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/investigator/materials/investigator_hands.tres",
+"use_external/path": "res://art/characters/investigator/materials/investigator_hands.tres"
+},
+"Investigator_Knit": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/investigator/materials/investigator_knit.tres",
+"use_external/path": "res://art/characters/investigator/materials/investigator_knit.tres"
+},
+"Investigator_Lashes": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/investigator/materials/investigator_lashes.tres",
+"use_external/path": "res://art/characters/investigator/materials/investigator_lashes.tres"
+},
+"Investigator_Leather": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/investigator/materials/investigator_leather.tres",
+"use_external/path": "res://art/characters/investigator/materials/investigator_leather.tres"
+},
+"Investigator_MufflerCloth": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/investigator/materials/investigator_mufflercloth.tres",
+"use_external/path": "res://art/characters/investigator/materials/investigator_mufflercloth.tres"
+},
+"Investigator_ShirtCloth": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/investigator/materials/investigator_shirtcloth.tres",
+"use_external/path": "res://art/characters/investigator/materials/investigator_shirtcloth.tres"
+},
+"Investigator_Skin": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/investigator/materials/investigator_skin.tres",
+"use_external/path": "res://art/characters/investigator/materials/investigator_skin.tres"
+},
+"Investigator_Sole": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/investigator/materials/investigator_sole.tres",
+"use_external/path": "res://art/characters/investigator/materials/investigator_sole.tres"
+},
+"Investigator_Thread": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/investigator/materials/investigator_thread.tres",
+"use_external/path": "res://art/characters/investigator/materials/investigator_thread.tres"
+},
+"Investigator_Trousers": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/investigator/materials/investigator_trousers.tres",
+"use_external/path": "res://art/characters/investigator/materials/investigator_trousers.tres"
+}
 }
 }
 gltf/naming_version=2

@@ -4154,6 +4154,128 @@ _subresources={
 "slice_99/start_frame": 0,
 "slices/amount": 0
 }
+},
+"materials": {
+"Fouad_Bib": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_bib.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_bib.tres"
+},
+"Fouad_Cornea": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_cornea.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_cornea.tres"
+},
+"Fouad_Eyes": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_eyes.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_eyes.tres"
+},
+"Fouad_Frames": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_frames.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_frames.tres"
+},
+"Fouad_Hair": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_hair.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_hair.tres"
+},
+"Fouad_HairCap": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_haircap.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_haircap.tres"
+},
+"Fouad_HairLoose": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_hairloose.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_hairloose.tres"
+},
+"Fouad_Hands": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_hands.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_hands.tres"
+},
+"Fouad_Lashes": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_lashes.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_lashes.tres"
+},
+"Fouad_Leather": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_leather.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_leather.tres"
+},
+"Fouad_Lens": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_lens.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_lens.tres"
+},
+"Fouad_Lining": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_lining.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_lining.tres"
+},
+"Fouad_Moustache": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_moustache.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_moustache.tres"
+},
+"Fouad_MouthInside": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_mouthinside.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_mouthinside.tres"
+},
+"Fouad_Ribbed4": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_ribbed4.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_ribbed4.tres"
+},
+"Fouad_Sash": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_sash.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_sash.tres"
+},
+"Fouad_Sewing1": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_sewing1.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_sewing1.tres"
+},
+"Fouad_Shirt": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_shirt.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_shirt.tres"
+},
+"Fouad_Skin": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_skin.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_skin.tres"
+},
+"Fouad_Small1": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_small1.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_small1.tres"
+},
+"Fouad_Small2": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_small2.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_small2.tres"
+},
+"Fouad_Sock": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_sock.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_sock.tres"
+},
+"Fouad_Tropical": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_tropical.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_tropical.tres"
+},
+"Fouad_Trousers": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fouad/materials/fouad_trousers.tres",
+"use_external/path": "res://art/characters/fouad/materials/fouad_trousers.tres"
+}
 }
 }
 gltf/naming_version=2

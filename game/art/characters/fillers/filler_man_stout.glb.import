@@ -6210,6 +6210,123 @@ _subresources={
 "slice_99/start_frame": 0,
 "slices/amount": 0
 }
+},
+"materials": {
+"FillerStout_Barathea": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerstout_barathea.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerstout_barathea.tres"
+},
+"FillerStout_Cornea": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerstout_cornea.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerstout_cornea.tres"
+},
+"FillerStout_Eyes": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerstout_eyes.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerstout_eyes.tres"
+},
+"FillerStout_Facing_Tint": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerstout_facing_tint.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerstout_facing_tint.tres"
+},
+"FillerStout_Frames": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerstout_frames.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerstout_frames.tres"
+},
+"FillerStout_Hands": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerstout_hands.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerstout_hands.tres"
+},
+"FillerStout_Jacket_Tint": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerstout_jacket_tint.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerstout_jacket_tint.tres"
+},
+"FillerStout_Lashes": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerstout_lashes.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerstout_lashes.tres"
+},
+"FillerStout_Marcella": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerstout_marcella.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerstout_marcella.tres"
+},
+"FillerStout_MouthInside": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerstout_mouthinside.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerstout_mouthinside.tres"
+},
+"FillerStout_Ribbed": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerstout_ribbed.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerstout_ribbed.tres"
+},
+"FillerStout_Shirt": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerstout_shirt.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerstout_shirt.tres"
+},
+"FillerStout_Shoes": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerstout_shoes.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerstout_shoes.tres"
+},
+"FillerStout_Small2": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerstout_small2.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerstout_small2.tres"
+},
+"FillerStout_Smooth_Skin": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerstout_smooth_skin.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerstout_smooth_skin.tres"
+},
+"FillerStout_Tarboush": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerstout_tarboush.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerstout_tarboush.tres"
+},
+"FillerStout_Tassel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerstout_tassel.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerstout_tassel.tres"
+},
+"FillerStout_Thread": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/fillerstout_thread.tres",
+"use_external/path": "res://art/characters/fillers/materials/fillerstout_thread.tres"
+},
+"Guest_Hair": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/guest_hair.tres",
+"use_external/path": "res://art/characters/fillers/materials/guest_hair.tres"
+},
+"Guest_HairCap": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/guest_haircap.tres",
+"use_external/path": "res://art/characters/fillers/materials/guest_haircap.tres"
+},
+"Guest_HairLoose": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/guest_hairloose.tres",
+"use_external/path": "res://art/characters/fillers/materials/guest_hairloose.tres"
+},
+"Guest_HairSet": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/guest_hairset.tres",
+"use_external/path": "res://art/characters/fillers/materials/guest_hairset.tres"
+},
+"Guest_Moustache": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/fillers/materials/guest_moustache.tres",
+"use_external/path": "res://art/characters/fillers/materials/guest_moustache.tres"
+}
 }
 }
 gltf/naming_version=2
