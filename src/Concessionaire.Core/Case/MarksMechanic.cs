@@ -11,6 +11,9 @@ namespace Concessionaire.Core.Case;
 /// </summary>
 public abstract class MarksMechanic : HandMechanic
 {
+    /// <summary>A model that finds no true example for a mark tends to invent one.</summary>
+    protected const string TrueMarks = "Never bend a fact to fill a value: when the idea has no undoubted example of each of the three, leave the hand out. ";
+
     private const int MostArguable = 2;
 
     /// <summary>The three marks, each beside its neighbours.</summary>
@@ -50,6 +53,19 @@ public abstract class MarksMechanic : HandMechanic
     public override bool Accepts(PuzzleHand hand, HandArrangement arrangement) =>
         IsComplete(hand, arrangement)
         && arrangement.Places.All(p => (hand.Value ?? []).Concat(hand.Also ?? []).Contains(new HandValue(p.Key, p.Value)));
+
+    /// <summary>One mark beside the key's own is a matter of opinion and doubts no key: a model differed like that on right ones.</summary>
+    public override bool AgreesWith(PuzzleHand hand, HandArrangement solution)
+    {
+        if (!IsComplete(hand, solution))
+        {
+            return false;
+        }
+
+        var accepted = (hand.Value ?? []).Concat(hand.Also ?? []).ToList();
+        var other = solution.Places.Where(p => !accepted.Contains(new HandValue(p.Key, p.Value))).ToList();
+        return other.Count == 0 || (other.Count == 1 && accepted.Any(v => v.Part == other[0].Key && Neighbours(v.Value, other[0].Value)));
+    }
 
     public override IEnumerable<HandArrangement> Arrangements(PuzzleHand hand)
     {
@@ -147,6 +163,7 @@ public sealed class RemoveMechanic : MarksMechanic
         "Mechanic 'remove': about names one outcome, such as 'The loaf rises', and the parts are things that were there when it came about. " +
         "The player marks what becomes of the outcome without each. value gives every part one of: " +
         "fails (without it the outcome does not come about), weaker (it comes about weaker or later), same (nothing changes). " +
+        "Each part can be there or missing, and two parts never name one cause twice. " + TrueMarks +
         "The original hand has 5 parts, the remedial 3; each uses all three values. " +
         "In the original, also may name at most 2 parts for which a neighbouring value can be argued too, in the order fails, weaker, same; " +
         "if more than two parts are arguable, leave the hand out. The remedial has an empty also and names in given the one part marked from the start; " +
@@ -175,6 +192,7 @@ public sealed class SheetsMechanic : MarksMechanic
     public override string WriterRule =>
         "Mechanic 'sheets': about names one event or change, and the parts are things that were there before it. " +
         "The player marks what the change made of each. value gives every part one of: kept, changed, gone. " +
+        "Judge each part by the event itself, not by what came years later. " + TrueMarks +
         "The original hand has 5 parts, the remedial 3; each uses all three values. " +
         "In the original, also may name at most 2 parts for which a neighbouring value can be argued too, in the order kept, changed, gone; " +
         "if more than two parts are arguable, leave the hand out. The remedial has an empty also and names in given the one part marked from the start; " +

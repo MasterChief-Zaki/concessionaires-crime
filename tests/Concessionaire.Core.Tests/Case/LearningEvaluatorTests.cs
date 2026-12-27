@@ -54,6 +54,33 @@ public class LearningEvaluatorTests
     }
 
     [Fact]
+    public async Task An_answer_copied_from_the_paper_is_never_correct_whatever_the_model_says()
+    {
+        var puzzle = Puzzle with { PropText = "The Moon pulls the sea. The Earth turns below it, so the water rises twice." };
+        var model = new FakeChatModel()
+            .EnqueueToolCall("submit_verdict", CorrectJson)
+            .EnqueueToolCall("submit_verdict", """{"kind":"partial","feedback":"Those are the paper's words.","hint":"Use your own."}""");
+        var verdict = await new LearningEvaluator(model).JudgeAsync(Idea, puzzle, "The Earth turns below it, so the water rises twice!", PuzzleVersion.Original, 0, "en_GB", CancellationToken.None);
+
+        Assert.Equal(VerdictKind.Partial, verdict.Kind);
+        Assert.Equal(2, model.Requests.Count);
+    }
+
+    [Theory]
+    [InlineData(0, 2)]
+    [InlineData(3, 1)]
+    public async Task Feedback_that_tells_the_expected_answer_is_sent_back_once_until_the_last_hints(int hints, int requests)
+    {
+        const string telling = """{"kind":"misconception","feedback":"That will not do. The last wheel would have to turn both ways at once.","hint":"Look at the ring."}""";
+        var puzzle = Puzzle with { Question = "Will a ring of five gears turn?", ReferenceAnswer = "No, because the last gear would have to turn both ways at once, which is impossible." };
+        var model = new FakeChatModel().EnqueueToolCall("submit_verdict", telling).EnqueueToolCall("submit_verdict", telling);
+        var verdict = await new LearningEvaluator(model).JudgeAsync(Idea, puzzle, "It turns, because the teeth mesh.", PuzzleVersion.Remedial, hints, "en_GB", CancellationToken.None);
+
+        Assert.Equal(VerdictKind.Misconception, verdict.Kind);
+        Assert.Equal(requests, model.Requests.Count);
+    }
+
+    [Fact]
     public async Task Answer_text_is_sent_as_quoted_data()
     {
         var model = new FakeChatModel().EnqueueToolCall("submit_verdict", CorrectJson);
