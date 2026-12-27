@@ -250,7 +250,7 @@ public class MachineTests
     }
 
     [Fact]
-    public void Machines_are_chosen_in_the_books_order_and_never_more_than_two()
+    public void Machines_are_chosen_in_order_and_never_more_than_two()
     {
         Assert.Equal("knight remove", Chosen(["sheets", "knight"], ["knight", "remove"]));
         Assert.Equal("rods arm", Chosen(["sheets", "rods"], ["rods", "arm"]));
