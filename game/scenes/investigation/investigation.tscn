@@ -247,7 +247,7 @@ transform = Transform3D(-1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000,
 metadata/talk_fill = 0.25
 
 [node name="NpcSpot_nawal" type="Marker3D" parent="Markers/NpcSpots"]
-transform = Transform3D(-0.8211, 0.0000, -0.5708, 0.0000, 1.0000, 0.0000, 0.5708, 0.0000, -0.8211, -13.4260, 0.4800, -1.8930)
+transform = Transform3D(-0.8211, 0.0000, -0.5708, 0.0000, 1.0000, 0.0000, 0.5708, 0.0000, -0.8211, -13.3830, 0.4800, -1.8310)
 metadata/seated = true
 
 [node name="NpcSpot_fouad" type="Marker3D" parent="Markers/NpcSpots"]

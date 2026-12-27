@@ -795,7 +795,8 @@ def lounge() -> None:
     R.slot("tripod_table", (-6.05, 0.4, 0.0))
     R.slot("rotary_telephone", (-6.05, 0.4, 0.645), fwd=(-1, 0.4, 0))
     R.slot("book_stack", (-5.15, 1.95, 0.445))
-    for k, (x, y, yaw) in enumerate(((-6.0, 1.3, 0), (-6.0, 2.3, 0), (-4.35, 0.85, 160), (-4.35, 2.75, 200))):
+    # Well forward of the seats' middles: further back, the front of a cushion comes through a long skirt.
+    for k, (x, y, yaw) in enumerate(((-5.87, 1.3, 0), (-5.87, 2.3, 0), (-4.444, 0.884, 160), (-4.444, 2.716, 200))):
         R.marker("Prologue", f"FillerSpot_lounge_{'abcd'[k]}", (x, y, 0.45),
                  (math.cos(math.radians(yaw)), math.sin(math.radians(yaw)), 0))
     R.marker("Anchors", "NpcSpot_hall_lounge", (-5.0, 4.3, 0), (-0.3, -1, 0))

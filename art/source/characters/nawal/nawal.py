@@ -19,7 +19,9 @@ AGE = 65
 HANDS = dict(tris=10400, tendons=1.15, veins=1.0, knuckles=1.05, pads=0.7, slim=0.0003, wrinkles=1.35, blue=0.8, flush=0.35, spots=0.55,
              nail=dict(length=0.0016, point=0.45, rough=0.30))
 
-TEAL, IVORY = "1C587E", "E9DFC9"  # bluer than it should look: the house's yellow lamps turn 1B5C62 bottle green, and that is Samir's
+TEAL = "1C587E"  # bluer than it should look: the house's yellow lamps turn 1B5C62 bottle green, and that is Samir's
+IVORY, CORD = "BFB7A5", "B5AA90"  # ivory once the lamps are on it: any lighter burns out and glows. The model in the game has E9DFC9 and
+# DDCFB0 in its picture, and albedo_color 0.82 in the material brings it down to this
 KEEP = ()
 MAPS = "k"
 NECK_SEEN = 0.23  # a long neck, and a gown that closes low on it
@@ -147,7 +149,7 @@ def cords(info, kit, faille):
         mid = 0.5 * (p + q) + (0, -0.004, 0) + 1.6 * drop
         kit.kit_tube(geo, kit.kit_curve([p + a * 0.0022 + (0, 0, 0.003 * k), 0.70 * p + 0.30 * q + (0, -0.0055, 0) + drop, mid,
                                          0.30 * p + 0.70 * q + (0, -0.0055, 0) + drop, q + b * 0.0022 + (0, 0, 0.003 * k)], 22), 0.0014, 6, 0)
-    o = geo.obj(info, "CapeCord", [kit.kit_cloth(info, "CapeCord", "faille", "DDCFB0")])
+    o = geo.obj(info, "CapeCord", [kit.kit_cloth(info, "CapeCord", "faille", CORD)])
     kit.KitWeightsFrom(cape["obj"]).give(o)
     o["least_shade"] = 0.85
     return o
