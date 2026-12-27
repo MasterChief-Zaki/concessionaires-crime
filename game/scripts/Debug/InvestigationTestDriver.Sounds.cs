@@ -108,6 +108,28 @@ public partial class InvestigationTestDriver
         CheckMachine(view);
     }
 
+    private async Task PlayStar(MachinePlay play, MachineView view)
+    {
+        var (place, wrong) = play.Hand.Easier ? ("60", "90") : ("45", "60");
+        await Click(Named<Control>("place_" + place));
+        await KeyPresses.Send(this, $"down,{Forward},enter");
+        Require(play.PlaceOf(StarMechanic.Place) == place && play.PlaceOf(StarMechanic.Height) == wrong, $"the keys did not tilt the sight ({play.Arrangement.Signature})");
+        CheckMachine(view);
+        await Shot("star_forecast");
+        await Pad(JoyButton.DpadDown, JoyButton.A);
+        await Finish(view, 6);
+        Require(play.Shown[StarMechanic.Height] == place, "the star stands wrongly");
+        CheckMachine(view);
+        await Shot("star_ran");
+
+        await Click(Named<Control>("place_0"));
+        Require(view.Progress == 0, "a new place did not bring the traveller back");
+        await Click(Named<Control>("Handle"));
+        await Finish(view, 6);
+        Require(play.Shown[StarMechanic.Height] == "0", "the star does not touch the horizon at the equator");
+        CheckMachine(view);
+    }
+
     private string Forward => _locale == "ar_EG" ? "left" : "right";
 
     private JoyButton Behind => _locale == "ar_EG" ? JoyButton.DpadRight : JoyButton.DpadLeft;

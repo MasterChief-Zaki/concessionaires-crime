@@ -1482,5 +1482,165 @@
         }
       ]
     }
+  },
+  {
+    "mechanic": "star",
+    "slotId": "slot1",
+    "hands": [
+      {
+        "slotId": "slot1",
+        "version": "Original",
+        "mechanic": "star",
+        "parts": [],
+        "turn": {
+          "en_GB": "A ship sails south. Why do the stars of the south climb while the Pole Star sinks?",
+          "ar_EG": "مركب ماشية جنوب. ليه نجوم الجنوب بتعلى ونجم القطب بينزل؟",
+          "fr": "Un navire va vers le sud. Pourquoi les étoiles du sud montent-elles quand la Polaire descend ?",
+          "es": "Un barco navega hacia el sur. ¿Por qué suben las estrellas del sur mientras baja la Polar?",
+          "ru": "Корабль плывёт на юг. Почему южные звёзды поднимаются, а Полярная опускается?",
+          "zh_CN": "一艘船向南航行。为什么南边的星升高，北极星却降低？"
+        },
+        "turnAnswer": {
+          "en_GB": "The stars stay where they are. The ship's horizon tilts as it goes round the Earth: down in the south, up in the north.",
+          "ar_EG": "النجوم ثابتة مكانها. أفق المركب هو اللي بيميل وهي بتلف حوالين الأرض: بينزل في الجنوب ويعلى في الشمال.",
+          "fr": "Les étoiles ne bougent pas. L'horizon du navire s'incline autour de la Terre : il baisse au sud et monte au nord.",
+          "es": "Las estrellas no se mueven. El horizonte del barco se inclina al rodear la Tierra: baja en el sur y sube en el norte.",
+          "ru": "Звёзды остаются на месте. Наклоняется горизонт корабля, идущего вокруг Земли: на юге он опускается, на севере поднимается.",
+          "zh_CN": "星星没有动。船绕着地球走，是它的地平线倾斜了：南边低下去，北边抬起来。"
+        }
+      },
+      {
+        "slotId": "slot1",
+        "version": "Remedial",
+        "mechanic": "star",
+        "easier": true,
+        "parts": [],
+        "turn": {
+          "en_GB": "You travel ten degrees south of Cairo. What becomes of the Pole Star's height, and why?",
+          "ar_EG": "سافرت عشر درجات جنوب القاهرة. ارتفاع نجم القطب يحصل له إيه، وليه؟",
+          "fr": "Vous allez dix degrés au sud du Caire. Que devient la hauteur de la Polaire, et pourquoi ?",
+          "es": "Viaja diez grados al sur de El Cairo. ¿Qué pasa con la altura de la Polar, y por qué?",
+          "ru": "Вы едете на десять градусов южнее Каира. Что станет с высотой Полярной звезды и почему?",
+          "zh_CN": "你从开罗往南走十度。北极星的高度会怎样？为什么？"
+        },
+        "turnAnswer": {
+          "en_GB": "It sinks by ten degrees, because my horizon tilts by as much as I travel round the Earth.",
+          "ar_EG": "بينزل عشر درجات، علشان الأفق بتاعي بيميل قد ما بمشي حوالين الأرض.",
+          "fr": "Elle baisse de dix degrés, car mon horizon s'incline d'autant que j'avance autour de la Terre.",
+          "es": "Baja diez grados, porque mi horizonte se inclina tanto como avanzo alrededor de la Tierra.",
+          "ru": "Она опустится на десять градусов: мой горизонт наклоняется настолько же, насколько я прошёл вокруг Земли.",
+          "zh_CN": "它会降低十度，因为我绕地球走了多少，我的地平线就倾斜多少。"
+        }
+      }
+    ],
+    "judge": {
+      "groups": [
+        {
+          "id": "horizon",
+          "terms": {
+            "en_GB": [
+              "horizon"
+            ],
+            "ar_EG": [
+              "افق",
+              "الافق"
+            ],
+            "fr": [
+              "horizon"
+            ],
+            "es": [
+              "horizonte"
+            ],
+            "ru": [
+              "горизонт"
+            ],
+            "zh_CN": [
+              "地平线"
+            ]
+          }
+        },
+        {
+          "id": "tilts",
+          "terms": {
+            "en_GB": [
+              "tilt",
+              "lean",
+              "turns with"
+            ],
+            "ar_EG": [
+              "بيميل",
+              "يميل",
+              "مال"
+            ],
+            "fr": [
+              "incline",
+              "penche"
+            ],
+            "es": [
+              "inclina"
+            ],
+            "ru": [
+              "наклон"
+            ],
+            "zh_CN": [
+              "倾斜"
+            ]
+          }
+        }
+      ],
+      "misconceptions": [],
+      "feedback": {
+        "correct": {
+          "en_GB": "So it is.",
+          "ar_EG": "هو كده بالظبط.",
+          "fr": "C'est bien cela.",
+          "es": "Así es.",
+          "ru": "Так и есть.",
+          "zh_CN": "正是如此。"
+        },
+        "partial": {
+          "en_GB": "Part of it is there. Why is it so?",
+          "ar_EG": "جزء منها موجود. ليه بقى؟",
+          "fr": "Une partie y est. Pourquoi est-ce ainsi ?",
+          "es": "Una parte está. ¿Por qué es así?",
+          "ru": "Часть уже есть. Почему это так?",
+          "zh_CN": "你说对了一部分。为什么会这样？"
+        },
+        "misconception": {
+          "en_GB": "The machine showed something else. Look at it once more.",
+          "ar_EG": "الآلة ورّتك حاجة تانية. بص عليها كمان مرة.",
+          "fr": "La machine a montré autre chose. Regardez-la encore.",
+          "es": "La máquina mostró otra cosa. Mírela otra vez.",
+          "ru": "Машина показала другое. Взгляните на неё ещё раз.",
+          "zh_CN": "机器显示的不是这样。再看一看。"
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Look at what the machine showed you.",
+          "ar_EG": "بص على اللي الآلة ورّتهولك.",
+          "fr": "Regardez ce que la machine vous a montré.",
+          "es": "Mire lo que le mostró la máquina.",
+          "ru": "Посмотрите, что показала машина.",
+          "zh_CN": "看看机器给你显示了什么。"
+        },
+        {
+          "en_GB": "What was different from your forecast?",
+          "ar_EG": "إيه اللي طلع غير توقعك؟",
+          "fr": "Qu'est-ce qui différait de votre prévision ?",
+          "es": "¿Qué salió distinto de su previsión?",
+          "ru": "Что вышло не так, как вы предсказали?",
+          "zh_CN": "结果和你的预测有什么不同？"
+        },
+        {
+          "en_GB": "Say what stays the same, and what is still missing.",
+          "ar_EG": "قول إيه اللي بيفضل زي ما هو، وإيه اللي لسه ناقص.",
+          "fr": "Dites ce qui reste pareil, et ce qui manque encore.",
+          "es": "Diga qué sigue igual y qué falta todavía.",
+          "ru": "Скажите, что остаётся прежним и чего ещё не хватает.",
+          "zh_CN": "说说什么没有变，又还缺什么。"
+        }
+      ]
+    }
   }
 ]

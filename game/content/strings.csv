@@ -329,6 +329,20 @@ ui.drum.again,The same again,زي الأولى,Pareil,Lo mismo,То же сам�
 ui.drum.over,Upside down,بالمقلوب,À l’envers,Al revés,Наоборот,上下颠倒
 ui.drum.turn,Turn {0},لفة {0},Tour {0},Vuelta {0},Оборот {0},第{0}圈
 ui.drum.crank,Turn it twice,لفها لفتين,Deux tours,Dar dos vueltas,Два оборота,转两圈
+ui.star.start,Choose a place. Then mark how high the Pole Star will stand over its horizon.,اختار مكان. وبعدين علّم نجم القطب هيبقى عالي قد إيه فوق الأفق هناك.,Choisissez un lieu. Marquez ensuite la hauteur de l’étoile Polaire sur son horizon.,Elija un lugar. Luego marque a qué altura estará la Estrella Polar sobre su horizonte.,"Выберите место. Затем отметьте, как высоко там стоит над горизонтом Полярная звезда.",先选一个地方，再标出北极星在那里离地平线有多高。
+ui.star.ready,Marked. Now set off from the equator.,اتعلّمت. دلوقتي ابدأ الرحلة من خط الاستواء.,C’est marqué. Partez de l’équateur.,Marcado. Ahora parta del ecuador.,Отмечено. Теперь в путь от экватора.,标好了。现在从赤道出发。
+ui.star.going,The journey goes north. Watch the horizon and the star.,الرحلة ماشية شمال. بص على الأفق وعلى النجم.,Le voyage va vers le nord. Regardez l’horizon et l’étoile.,El viaje va hacia el norte. Mire el horizonte y la estrella.,Путь ведёт на север. Следите за горизонтом и звездой.,一路向北。看着地平线和那颗星。
+ui.star.shown,From every place the star lies in the same direction. Compare the two arcs.,النجم في نفس الاتجاه من أي مكان. قارن القوسين.,"De partout, l’étoile est dans la même direction. Comparez les deux arcs.",Desde cualquier lugar la estrella está en la misma dirección. Compare los dos arcos.,Отовсюду звезда видна в одном и том же направлении. Сравните две дуги.,无论在哪里，这颗星都在同一个方向。比一比两道弧。
+ui.star.place,Where the journey ends,الرحلة هتخلص فين,Où finit le voyage,Dónde acaba el viaje,Где закончится путь,旅程的终点
+ui.star.height,How high the star will stand there,النجم هيبقى عالي قد إيه هناك,Hauteur de l’étoile là-bas,A qué altura estará allí la estrella,Как высоко там будет звезда,那里的北极星有多高
+ui.star.degrees,{0}°,{0}°,{0}°,{0}°,{0}°,{0}°
+ui.star.north,{0} north,{0} شمال,{0} nord,{0} norte,{0} с. ш.,北纬{0}
+ui.star.equator,The equator,خط الاستواء,L’équateur,El ecuador,Экватор,赤道
+ui.star.cairo,Cairo,القاهرة,Le Caire,El Cairo,Каир,开罗
+ui.star.pole,The North Pole,القطب الشمالي,Le pôle Nord,El Polo Norte,Северный полюс,北极
+ui.star.sky,"The sky there, to the north",السما هناك، ناحية الشمال,"Le ciel de là-bas, au nord","El cielo de allí, al norte","Небо там, к северу",那里北边的天空
+ui.star.stands,The star stands at about {0},النجم على ارتفاع {0} تقريبًا,L’étoile est à {0} environ,La estrella está a unos {0},Высота звезды — около {0},这颗星高约{0}
+ui.star.go,Set off,ابدأ الرحلة,Partir,Partir,В путь,出发
 ui.puzzle.remedial,Another way in,من ناحية تانية,Sous un autre angle,Otro enfoque,Другой подход,换个思路
 ui.puzzle.answer,Your answer,إجابتك,Votre réponse,Su respuesta,Ваш ответ,你的回答
 ui.puzzle.placeholder,Write it in your own words…,اكتبها بكلامك…,Écrivez-la avec vos propres mots…,Escríbala con sus propias palabras…,Напишите своими словами…,用你自己的话写……

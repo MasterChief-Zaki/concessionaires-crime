@@ -15,7 +15,7 @@ using Xunit;
 
 namespace Concessionaire.Core.Tests.Case;
 
-/// <summary>The Slow Record and The Pin Drum, by their sample hands. What every machine shares is in <see cref="MachineTests"/>.</summary>
+/// <summary>The Slow Record, The Pin Drum and The Height of a Star, by their sample hands. What every machine shares is in <see cref="MachineTests"/>.</summary>
 public class SettingMachineTests
 {
     private const string Slot = "slot1";
@@ -27,9 +27,11 @@ public class SettingMachineTests
         { "records", true, 3 * 3, 1 },
         { "drum", false, 255 * 8, 255 },
         { "drum", true, 15 * 2, 15 },
+        { "star", false, 7 * 7, 7 },
+        { "star", true, 4 * 4, 4 },
     };
 
-    public static TheoryData<string> Machines => ["records", "drum"];
+    public static TheoryData<string> Machines => ["records", "drum", "star"];
 
     [Theory]
     [MemberData(nameof(Searches))]
@@ -98,6 +100,22 @@ public class SettingMachineTests
         Assert.Equal(DrumMechanic.Pattern(hand), DrumMechanic.Turns(hand, DrumMechanic.Own, pinned).First);
     }
 
+    /// <summary>The height by geometry: the angle between the star and the level ground to the north, at any latitude.</summary>
+    [Fact]
+    public void The_pole_star_stands_as_high_as_the_latitude()
+    {
+        for (var latitude = -90; latitude <= 90; latitude += 5)
+        {
+            // The level ground to the north, at right angles to the way up, against the axis, which points straight up.
+            var north = latitude * Math.PI / 180 + Math.PI / 2;
+            var across = Math.Atan2(1, 0) - north;
+            Assert.Equal(latitude, StarMechanic.HeightAt(latitude), 6);
+            Assert.Equal(Math.Abs(across) * 180 / Math.PI, Math.Abs(StarMechanic.HeightAt(latitude)), 6);
+        }
+
+        Assert.Equal("30", HandMechanics.Star.Shows(Hand("star"), HandMechanics.Star.Start(Hand("star")))[StarMechanic.Height]);
+    }
+
     [Theory]
     [MemberData(nameof(Machines))]
     public void It_is_latched_until_a_forecast_never_gives_a_verdict_and_is_saved(string id)
@@ -157,6 +175,7 @@ public class SettingMachineTests
     [Theory]
     [InlineData("records", "It is higher.")]
     [InlineData("drum", "Set it to zero.")]
+    [InlineData("star", "The stars of the south move up.")]
     public async Task An_answer_without_its_reason_opens_nothing(string id, string answer)
     {
         using var session = Load(id, "en_GB").StartSession(new ManualClock());
@@ -212,7 +231,7 @@ public class SettingMachineTests
     public void They_go_where_a_machine_may_go()
     {
         var template = CaseSamples.Template();
-        foreach (var id in new[] { "records", "drum" })
+        foreach (var id in new[] { "records", "drum", "star" })
         {
             Assert.Equal(id, Chosen([id, "sheets"], [])[0]);
             Assert.Equal(id, Chosen([], [id])[4]);

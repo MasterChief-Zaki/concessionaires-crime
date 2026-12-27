@@ -89,6 +89,9 @@ public partial class InvestigationTestDriver
             case DrumView:
                 await PlayDrum(play, view);
                 break;
+            case StarView:
+                await PlayStar(play, view);
+                break;
             default:
                 throw new DriveFailure($"no drive for {view.Name}");
         }
