@@ -32,6 +32,7 @@ HAND_CUT = 0.058  # the hands run this far up the forearm from the wrist crease,
 HAND_STRIP = 0.955  # the hands' islands fill the map up to here; the nails lie in the strip above
 HAND_DEFAULTS = dict(
     tris=12000, size=2048,  # a guest wants about 5500 and 1024
+    cut=HAND_CUT,  # more for sleeves that end higher: the forearm is then the hands' too
     tendons=1.0, veins=1.0, knuckles=1.0, pads=1.0,  # relief, 1.0 is a lean working man of 45
     slim=0.0,  # metres taken off each finger's thickness
     wrinkles=1.0, blue=0.6, flush=0.5,  # the skin's fine folds; how far the veins colour it; warmth at the knuckles, 1.0 is +4 a*
@@ -349,7 +350,7 @@ def build_hands(info, spec):
                and ("LowerArm" in g.name or g.name[len(side):].startswith(("Hand",) + HAND_FINGERS))}
         arm = np.array([sum(g.weight for g in v.groups if g.group in idx) for v in body.data.vertices])
         whole = np.array([all(arm[i] > 0.5 for i in p.vertices) for p in body.data.polygons])
-        hk_keep_faces(o, lambda c, n, H=H, whole=whole: whole & ((c - H.wrist) @ H.fore > -HAND_CUT - 0.012))
+        hk_keep_faces(o, lambda c, n, H=H, whole=whole: whole & ((c - H.wrist) @ H.fore > -K["cut"] - 0.012))
         hand_seams(o, H)
         parts.append(o)
     hand_unwrap(parts)

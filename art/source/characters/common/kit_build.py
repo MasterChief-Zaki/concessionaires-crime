@@ -150,9 +150,12 @@ def save_kit_blend(npc_id, rig, actions):
             continue
         if not im.packed_file:
             im.pack()
-        im.filepath_raw = "//" + os.path.basename(im.filepath_raw.replace("\\", "/"))
+        name = "//" + os.path.basename(im.filepath_raw.replace("\\", "/"))
+        im.filepath_raw = "//" + "x" * 1000  # a shorter name would leave the rest of the old one behind it
+        im.filepath_raw = name
         for q in im.packed_files:
-            q.filepath = im.filepath_raw
+            q.filepath = "//" + "x" * 1000
+            q.filepath = name
     for screen in bpy.data.screens:  # the file browser of a workspace remembers the folder it opened in
         for area in screen.areas:
             for space in area.spaces:
