@@ -54,6 +54,19 @@ public abstract class MarksMechanic : HandMechanic
         IsComplete(hand, arrangement)
         && arrangement.Places.All(p => (hand.Value ?? []).Concat(hand.Also ?? []).Contains(new HandValue(p.Key, p.Value)));
 
+    /// <summary>One mark beside the key's own is a matter of opinion and doubts no key: a model differed like that on right ones.</summary>
+    public override bool AgreesWith(PuzzleHand hand, HandArrangement solution)
+    {
+        if (!IsComplete(hand, solution))
+        {
+            return false;
+        }
+
+        var accepted = (hand.Value ?? []).Concat(hand.Also ?? []).ToList();
+        var other = solution.Places.Where(p => !accepted.Contains(new HandValue(p.Key, p.Value))).ToList();
+        return other.Count == 0 || (other.Count == 1 && accepted.Any(v => v.Part == other[0].Key && Neighbours(v.Value, other[0].Value)));
+    }
+
     public override IEnumerable<HandArrangement> Arrangements(PuzzleHand hand)
     {
         ArgumentNullException.ThrowIfNull(hand);
