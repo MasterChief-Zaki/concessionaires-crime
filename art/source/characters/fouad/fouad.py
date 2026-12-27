@@ -45,7 +45,7 @@ ACTING = dict(amp=0.7, head=1.1)
 
 def dress(info, kit):
     black = kit.kit_cloth(info, "Trousers", "worsted", "141214")
-    ivory = kit.kit_cloth(info, "Tropical", "tropical", "D3C7AC")  # ivory once the lamps are on it: any lighter burns out
+    ivory = kit.kit_cloth(info, "Tropical", "tropical", "BDA981")  # ivory once the lamps are on it: any lighter burns out
     shirt = kit.kit_shirt(info, dict(studs=2), dict(
         cloth=kit.kit_cloth(info, "Shirt", "poplin", "E9E4D8"), thread=kit.kit_thread(info, "ShirtThread", "E9E4D8"),
         button=kit.kit_plain(info, "Stud", "1A1718", 0.22, 0.6), bib=kit.kit_cloth(info, "Bib", "pleated", "E9E4D8")))
@@ -58,7 +58,7 @@ def dress(info, kit):
         lace=kit.kit_plain(info, "Lace", "0E0B09", 0.8, 0.2), sock=kit.kit_cloth(info, "Sock", "jersey", "121110")))
     jacket = kit.kit_jacket(info, dict(lapel="shawl", width=0.080, buttons=1, waist=0.0, strain=1.4, pockets="jetted", ease=0.011, cuff_buttons=3, cutaway=0.045,
                                        hem_shape=lambda a: 0.012 * float(kit.kit_bell(a, 0.7))),
-                            dict(cloth=ivory, facing=ivory, lining=kit.kit_cloth(info, "Lining", "lining", "CDBFA2"), thread=kit.kit_thread(info, "Thread", "CFC4AA"),
+                            dict(cloth=ivory, facing=ivory, lining=kit.kit_cloth(info, "Lining", "lining", "B5A27C"), thread=kit.kit_thread(info, "Thread", "B8A67F"),
                                  button=kit.kit_plain(info, "Horn", "C9B58E", 0.35, 0.5)))
     return {"Clothes": shirt + bow + trousers + sash + jacket, "Shoes": shoes}
 
