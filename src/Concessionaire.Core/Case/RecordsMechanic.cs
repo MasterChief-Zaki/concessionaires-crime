@@ -90,7 +90,7 @@ public sealed class RecordsMechanic : MachineMechanic
         };
     }
 
-    public override IEnumerable<string> KeyFaults(PuzzleHand hand, bool easier) => base.KeyFaults(hand, easier).Concat(TurnChecks.Faults(hand));
+    public override IEnumerable<string> KeyFaults(PuzzleHand hand, bool easier) => base.KeyFaults(hand, easier).Concat(TurnFaults(hand));
 
     public override string DescribeKey(PuzzleHand hand) =>
         $"At full speed the tune lasts {RecordTune.Seconds} seconds and one short moment of a held note has {WavesAtFull} waves; "

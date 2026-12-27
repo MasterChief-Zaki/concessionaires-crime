@@ -125,7 +125,7 @@ public sealed class DrumMechanic : MachineMechanic
     public override IReadOnlyDictionary<string, string> Shows(PuzzleHand hand, HandArrangement arrangement) =>
         Flags(hand).ToDictionary(f => f, f => Turns(hand, f, arrangement) is var (first, second) && first.SequenceEqual(second) ? Again : Over, StringComparer.Ordinal);
 
-    public override IEnumerable<string> KeyFaults(PuzzleHand hand, bool easier) => base.KeyFaults(hand, easier).Concat(TurnChecks.Faults(hand));
+    public override IEnumerable<string> KeyFaults(PuzzleHand hand, bool easier) => base.KeyFaults(hand, easier).Concat(TurnFaults(hand));
 
     public override string DescribeKey(PuzzleHand hand)
     {

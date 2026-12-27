@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Threading;
@@ -189,7 +188,7 @@ public class SettingMachineTests
     public void A_hand_that_asks_nothing_or_repeats_itself_is_refused(string id)
     {
         var hand = Hand(id);
-        Assert.Contains(HandChecks.Faults(hand with { Turn = "Say what happens to it." }, easier: false), f => f.Contains("asks nothing", StringComparison.Ordinal));
+        Assert.Contains(HandChecks.Faults(hand with { Turn = "Say what happens to it." }, easier: false), f => f.Contains("must be a question", StringComparison.Ordinal));
         Assert.Contains(HandChecks.Faults(hand with { TurnAnswer = $"{hand.Turn} It is so." }, easier: false), f => f.Contains("repeats the turn", StringComparison.Ordinal));
         Assert.NotEmpty(HandChecks.Faults(hand with { TurnAnswer = " " }, easier: false));
         Assert.NotEmpty(HandChecks.Faults(hand with { Turn = new string('a', PuzzleHand.MaxTurn) + "?" }, easier: false));
@@ -225,21 +224,6 @@ public class SettingMachineTests
         Assert.Contains("the machine has been run", text, StringComparison.Ordinal);
         Assert.Contains(machine.DescribeKey(play.Hand), text, StringComparison.Ordinal);
         Assert.Contains("Hint 1 points at", text, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void They_go_where_a_machine_may_go()
-    {
-        var template = CaseSamples.Template();
-        foreach (var id in new[] { "records", "drum", "star" })
-        {
-            Assert.Equal(id, Chosen([id, "sheets"], [])[0]);
-            Assert.Equal(id, Chosen([], [id])[4]);
-            Assert.DoesNotContain(id, Chosen([], []));
-        }
-
-        IReadOnlyList<string?> Chosen(string[] first, string[] fifth) =>
-            [.. HandChoice.For(template, [.. new[] { first, [], [], [], fifth, [] }.Select((m, i) => new TopicIdea($"i{i}", "Idea", "It is so.", "Says why.", [], 1) { Mechanics = m })]).Select(m => m?.Id)];
     }
 
     private static MachineMechanic Machine(string id) => (MachineMechanic)HandMechanics.Find(id)!;

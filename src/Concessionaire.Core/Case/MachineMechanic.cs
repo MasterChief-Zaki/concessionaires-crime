@@ -128,13 +128,18 @@ public abstract class MachineMechanic : HandMechanic
             + Beside(arrangement) + ".";
     }
 
-    /// <summary>What Core can see of a turn that is no use beside a machine: it must ask something.</summary>
+    /// <summary>What Core can see of a turn that is no use beside a machine: it must ask something, and its answer must be more than the turn said again.</summary>
     protected static IEnumerable<string> TurnFaults(PuzzleHand hand)
     {
         ArgumentNullException.ThrowIfNull(hand);
         if (!string.IsNullOrWhiteSpace(hand.Turn) && hand.Turn.IndexOfAny(['?', '؟', '？']) < 0)
         {
             yield return "The turn must be a question about the new situation.";
+        }
+
+        if (!string.IsNullOrWhiteSpace(hand.Turn) && !string.IsNullOrWhiteSpace(hand.TurnAnswer) && HandChecks.Holds(hand.TurnAnswer, hand.Turn))
+        {
+            yield return "The turnAnswer only repeats the turn: it must answer it and say why.";
         }
     }
 

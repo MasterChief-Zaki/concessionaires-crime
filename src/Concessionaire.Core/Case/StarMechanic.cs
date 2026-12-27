@@ -75,7 +75,7 @@ public sealed class StarMechanic : MachineMechanic
         return new Dictionary<string, string>(StringComparer.Ordinal) { [Height] = Math.Round(height).ToString("0", CultureInfo.InvariantCulture) };
     }
 
-    public override IEnumerable<string> KeyFaults(PuzzleHand hand, bool easier) => base.KeyFaults(hand, easier).Concat(TurnChecks.Faults(hand));
+    public override IEnumerable<string> KeyFaults(PuzzleHand hand, bool easier) => base.KeyFaults(hand, easier).Concat(TurnFaults(hand));
 
     public override string DescribeKey(PuzzleHand hand) =>
         "The Pole Star stands " + string.Join("; ", At(hand).Select(p => $"about {Shows(hand, HandArrangement.Of([(Place, p)]))[Height]} degrees high at latitude {p} north"));
