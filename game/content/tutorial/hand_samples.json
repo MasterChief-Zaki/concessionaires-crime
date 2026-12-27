@@ -1127,5 +1127,152 @@
         }
       ]
     }
+  },
+  {
+    "mechanic": "taps",
+    "slotId": "slot1",
+    "hands": [
+      {
+        "slotId": "slot1",
+        "version": "Original",
+        "mechanic": "taps",
+        "parts": [],
+        "turn": {
+          "en_GB": "A town's population has not changed for years. Does nobody arrive or leave? Explain.",
+          "ar_EG": "عدد سكان بلد ما اتغيرش من سنين. يعني محدش بييجي ولا بيمشي؟ اشرح.",
+          "fr": "La population d'une ville n'a pas changé depuis des années. Personne n'arrive ni ne part ? Expliquez.",
+          "es": "La población de una ciudad no cambia desde hace años. ¿Nadie llega ni se va? Explíquelo.",
+          "ru": "Население города не меняется уже много лет. Значит, никто не приезжает и не уезжает? Объясните.",
+          "zh_CN": "一座城的人口多年没变。难道没有人来，也没有人走吗？请解释。"
+        },
+        "turnAnswer": {
+          "en_GB": "People do arrive and leave, but as many leave as arrive, so the number holds still.",
+          "ar_EG": "لأ، فيه ناس بتيجي وناس بتمشي، بس اللي بيمشوا قد اللي بييجوا، فالعدد ثابت.",
+          "fr": "Des gens arrivent et partent, mais il en part autant qu'il en arrive : le nombre ne bouge pas.",
+          "es": "La gente llega y se va, pero se van tantos como llegan, así que el número no cambia.",
+          "ru": "Люди приезжают и уезжают, но уезжает столько же, сколько приезжает, поэтому число не меняется.",
+          "zh_CN": "有人来，也有人走，只是走的和来的一样多，所以人数不变。"
+        }
+      },
+      {
+        "slotId": "slot1",
+        "version": "Remedial",
+        "mechanic": "taps",
+        "easier": true,
+        "parts": [],
+        "turn": {
+          "en_GB": "A brook runs into a pond, yet the pond never gets deeper. What else must be happening, and how much?",
+          "ar_EG": "ترعة صغيرة بتصب في بركة، ومع كده البركة عمرها ما بتغوط. إيه اللي لازم بيحصل كمان، وبقد إيه؟",
+          "fr": "Un ruisseau se jette dans un étang qui ne monte jamais. Que se passe-t-il d'autre, et en quelle quantité ?",
+          "es": "Un arroyo entra en un estanque que nunca sube de nivel. ¿Qué más ocurre, y en qué cantidad?",
+          "ru": "Ручей впадает в пруд, но пруд не становится глубже. Что ещё происходит и в каком количестве?",
+          "zh_CN": "一条小溪流进池塘，池塘却从不变深。还发生了什么？数量是多少？"
+        },
+        "turnAnswer": {
+          "en_GB": "As much water must run out as the brook brings in, so the level stays the same.",
+          "ar_EG": "لازم تطلع من البركة مية قد اللي داخلة فيها، فالمستوى بيفضل ثابت.",
+          "fr": "Il sort de l'étang autant d'eau que le ruisseau en apporte, donc le niveau ne change pas.",
+          "es": "Sale tanta agua como trae el arroyo, así que el nivel no cambia.",
+          "ru": "Из пруда вытекает столько же воды, сколько приносит ручей, поэтому уровень не меняется.",
+          "zh_CN": "流出去的水和小溪带来的一样多，所以水面不变。"
+        }
+      }
+    ],
+    "judge": {
+      "groups": [
+        {
+          "id": "reason",
+          "terms": {
+            "en_GB": [
+              "as many",
+              "as much",
+              "same number",
+              "same amount",
+              "equal"
+            ],
+            "ar_EG": [
+              "قد اللي",
+              "نفس العدد",
+              "نفس الكميه",
+              "بيساوي"
+            ],
+            "fr": [
+              "autant",
+              "même nombre",
+              "même quantité"
+            ],
+            "es": [
+              "tantos como",
+              "tanto como",
+              "tanta agua como",
+              "mismo número",
+              "misma cantidad"
+            ],
+            "ru": [
+              "столько же",
+              "поровну"
+            ],
+            "zh_CN": [
+              "一样多",
+              "相等",
+              "同样多"
+            ]
+          }
+        }
+      ],
+      "misconceptions": [],
+      "feedback": {
+        "correct": {
+          "en_GB": "So it is.",
+          "ar_EG": "هو كده بالظبط.",
+          "fr": "C'est bien cela.",
+          "es": "Así es.",
+          "ru": "Так и есть.",
+          "zh_CN": "正是如此。"
+        },
+        "partial": {
+          "en_GB": "Part of it is there. Why is it so?",
+          "ar_EG": "جزء منها موجود. ليه بقى؟",
+          "fr": "Une partie y est. Pourquoi est-ce ainsi ?",
+          "es": "Una parte está. ¿Por qué es así?",
+          "ru": "Часть уже есть. Почему это так?",
+          "zh_CN": "你说对了一部分。为什么会这样？"
+        },
+        "misconception": {
+          "en_GB": "The machine showed something else. Look at it once more.",
+          "ar_EG": "الآلة ورّتك حاجة تانية. بص عليها كمان مرة.",
+          "fr": "La machine a montré autre chose. Regardez-la encore.",
+          "es": "La máquina mostró otra cosa. Mírela otra vez.",
+          "ru": "Машина показала другое. Взгляните на неё ещё раз.",
+          "zh_CN": "机器显示的不是这样。再看一看。"
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Look at both streams while the water stands still.",
+          "ar_EG": "بص على المية الداخلة والمية الطالعة والحوض ثابت.",
+          "fr": "Regardez les deux jets pendant que l'eau ne monte plus.",
+          "es": "Mire los dos chorros cuando el agua ya no sube.",
+          "ru": "Посмотрите на обе струи, когда вода уже стоит на месте.",
+          "zh_CN": "水面停住的时候，看看两股水流。"
+        },
+        {
+          "en_GB": "How much leaves when the bowl is fuller?",
+          "ar_EG": "لما الحوض يتملي أكتر، بيطلع منه قد إيه؟",
+          "fr": "Combien en sort-il quand la cuvette est plus pleine ?",
+          "es": "¿Cuánta sale cuando la pila está más llena?",
+          "ru": "Сколько вытекает, когда воды в чаше больше?",
+          "zh_CN": "盆里的水更满时，流出去多少？"
+        },
+        {
+          "en_GB": "Finish this: it holds still because what comes in...",
+          "ar_EG": "كمّل: هو ثابت علشان اللي بيدخل...",
+          "fr": "Complétez : rien ne bouge parce que ce qui entre...",
+          "es": "Complete: no cambia porque lo que entra...",
+          "ru": "Закончите: оно не меняется, потому что то, что приходит...",
+          "zh_CN": "把话说完：它不变，是因为进来的……"
+        }
+      ]
+    }
   }
 ]

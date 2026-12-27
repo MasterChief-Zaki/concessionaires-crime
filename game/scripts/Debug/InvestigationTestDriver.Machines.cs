@@ -11,7 +11,7 @@ using Godot;
 namespace Concessionaire.Game.Debug;
 
 /// <summary>
-/// <c>--machines-only[=rods,knight,arm]</c> lays the sample hands of each machine into the Game Development case and
+/// <c>--machines-only[=rods,knight,arm,taps]</c> lays the sample hands of each machine into the Game Development case and
 /// plays them: the latched handle, a forecast by mouse, keys and pad, the machine run twice, which must not open the
 /// evidence, and the written answer, which must; <c>--reduced-motion</c> steps through the still pictures
 /// and <c>--easier</c> takes the easier machine once it is offered. Each <c>--hand-repeat=LOCALE</c> plays them all again in that language.
@@ -82,6 +82,9 @@ public partial class InvestigationTestDriver
                 break;
             case ArmView:
                 await PlayArm(play, view);
+                break;
+            case TapsView:
+                await PlayTaps(play, view);
                 break;
             default:
                 throw new DriveFailure($"no drive for {view.Name}");
@@ -221,6 +224,48 @@ public partial class InvestigationTestDriver
         await Finish(view);
         Require(play.Shown[ArmMechanic.Load] == "0", "the weak push lifted the load");
         CheckMachine(view);
+    }
+
+    private async Task PlayTaps(MachinePlay play, MachineView view)
+    {
+        // One press lets in two cups more, and after the most the tap is shut again.
+        await Click(Named<Control>("Tap_left"));
+        Require(play.PlaceOf(TapsMechanic.Left) == (play.Hand.Easier ? "6" : "0"), "the mouse did not turn the tap");
+        await KeyPresses.Send(this, "enter,enter");
+        Require(play.PlaceOf(TapsMechanic.Left) == "4", "the keys did not turn the tap");
+        if (!play.Hand.Easier)
+        {
+            await Pad(Ahead, JoyButton.A, JoyButton.A);
+            Require(play.PlaceOf(TapsMechanic.Right) == "4", "the pad did not turn the other tap");
+        }
+
+        await Click(Named<Control>("Scale"));
+        Require(play.PlaceOf(TapsMechanic.Level) is { } mark && play.CanWork, "the mouse did not mark the scale");
+        await KeyPresses.Send(this, string.Join(',', Enumerable.Repeat("down", 8).Concat(Enumerable.Repeat("up", 6))));
+        Require(play.PlaceOf(TapsMechanic.Level) == "6", "the keys did not move the mark");
+        CheckMachine(view);
+        await Shot("taps_forecast");
+        await Pad(Ahead, JoyButton.A);
+        await Finish(view);
+        Require(play.Shown[TapsMechanic.Level] == (play.Hand.Easier ? "4" : "8"), "the water settled wrongly");
+        CheckMachine(view);
+        await Shot("taps_ran");
+        if (play.Hand.Easier)
+        {
+            return;
+        }
+
+        // Half the water, and then twice the drain.
+        await Click(Named<Control>("Tap_left"));
+        Require(view.Progress == 0 && play.PlaceOf(TapsMechanic.Left) == "0", "turning a tap did not empty the bowl");
+        await KeyPresses.Send(this, "down,enter");
+        Require(play.PlaceOf(TapsMechanic.Drain) == TapsMechanic.BothHoles, "the keys did not pull the second plug");
+        CheckMachine(view);
+        await Click(Named<Control>("Handle"));
+        await Finish(view);
+        Require(play.Shown[TapsMechanic.Level] == "2", "half the water over twice the drain settled wrongly");
+        CheckMachine(view);
+        await Shot("taps_again");
     }
 
     private string Back => _locale == "ar_EG" ? "right" : "left";

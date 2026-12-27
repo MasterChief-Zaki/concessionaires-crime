@@ -128,6 +128,16 @@ public abstract class MachineMechanic : HandMechanic
             + Beside(arrangement) + ".";
     }
 
+    /// <summary>What Core can see of a turn that is no use beside a machine: it must ask something.</summary>
+    protected static IEnumerable<string> TurnFaults(PuzzleHand hand)
+    {
+        ArgumentNullException.ThrowIfNull(hand);
+        if (!string.IsNullOrWhiteSpace(hand.Turn) && hand.Turn.IndexOfAny(['?', '؟', '？']) < 0)
+        {
+            yield return "The turn must be a question about the new situation.";
+        }
+    }
+
     /// <summary>A complete arrangement in words.</summary>
     protected abstract string Say(PuzzleHand hand, HandArrangement arrangement);
 
