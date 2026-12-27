@@ -24,7 +24,7 @@ public partial class TalkLight : OmniLight3D
         Name = "TalkLight";
         LightColor = new Color(1f, 0.87f, 0.72f);
         LightEnergy = 0f;
-        LightSpecular = 0.1f;
+        LightSpecular = 0.015f; // a glint in the eye, not a veil of glow over it
         LightSize = 0.25f;
         LightCullMask = PersonLayer;
         OmniRange = 2.4f;

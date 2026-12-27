@@ -26,6 +26,7 @@ X0, Y0, X1, Y1 = AREA.rect
 G, H = AREA.z, AREA.height
 DOORS = {d.key: d for d in L.doors_of(AREA.key)}
 LAYER = 1 << 14  # render layer 15: this room, lit by its own lamps alone (18 is the exterior's)
+PUZZLE = 1 << 20  # render layer 21, the puzzles' props (PuzzleProp). Not layer 1: a person walking by would have the lamp redraw its shadow in every frame
 WARM = (1.0, 0.86, 0.68)
 OAK, DARK, BRASS = "M_Joinery", "M_JoineryDark", "M_Brass"
 PAPER, RED, INK = "M_PaperTag", "M_Velvet", "M_Iron"
@@ -43,7 +44,9 @@ class Archive(K.Room):
         for ob in sorted(bpy.data.objects, key=lambda obj: obj.name):
             if ob.type == "MESH" and not ob.name.endswith("-colonly"):
                 mask = 1 | LAYER | (K.SHELL_LAYER if ob.name == "Archive_Shell" else 0)
-                layers.append(f'[node name="{ob.name}" parent="Model"]\nlayers = {mask}')
+                layers.append(f'[node name="{ob.name}" parent="Model"]\nlayers = {mask}'
+                              + ('\nsurface_material_override/0 = ExtResource("opal_lit")' if ob.name == "OpalDrop" else ""))
+        body = body.replace('id="room"]\n', 'id="room"]\n\n[ext_resource type="Material" path="res://art/rooms/materials/M_OpalLit.tres" id="opal_lit"]\n', 1)
         body = body.replace('[node name="Lights"', "\n\n".join(layers) + '\n\n[node name="Lights"')
         scene.write_text(body + '\n[editable path="Model"]\n', encoding="utf8", newline="\n")
 
@@ -294,7 +297,7 @@ def loose(m, x, y, base):
 def task_lamp(s, x, y, z, label, twist):
     prop("banker_lamp", s.at(x,y,z), s.angle+twist)
     R.light(label, s.at(x,y-.084,z+.278), energy=.78, rng=2.35, color=WARM, specular=.14,
-            size=.07, cull=LAYER, fog=.15)
+            size=.07, cull=LAYER | PUZZLE, fog=.15)
 
 
 def west():
@@ -541,10 +544,13 @@ def light():
     m.cylinder((x,y,z-.016),(x,y,z+.001),.172,BRASS,20)
     m.finish()
     R.light("Opal", (x,y,z-.198), color=WARM, energy=1.8, rng=6.0, size=.14, shadow=True,
-            attenuation=.72, cull=LAYER)
-    R.light("Parquet_bounce",(x,y,G+.49), color=WARM, energy=.46, rng=4.1,
+            attenuation=.72, specular=.3, cull=LAYER | PUZZLE)
+    R.light("Parquet_bounce",(x,y,G+.49), color=WARM, energy=.55, rng=4.1,
             attenuation=.65, specular=.04, fog=0, cull=LAYER)
-    R.light("Upper_bounce",(x,y,G+3.28), color=WARM, energy=.66, rng=4.2,
+    R.light("Upper_bounce",(x,y,G+3.28), color=WARM, energy=.5, rng=4.2,
+            attenuation=.67, specular=0, fog=0, cull=LAYER)
+    # Off the pale wall by the door, on the end of the big shelf.
+    R.light("Door_bounce",(-15.0,10.45,G+1.8), color=WARM, energy=1.5, rng=3.0,
             attenuation=.67, specular=0, fog=0, cull=LAYER)
 
 
@@ -559,6 +565,8 @@ def main():
     press()
     light()
     bpy.context.view_layer.update()
+    R.root = {"RoomLayer": LAYER}
+    R.probe("Probe_archive", (X0, Y0, G), (X1, Y1, G + H))
     R.export()
 
 

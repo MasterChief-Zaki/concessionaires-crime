@@ -31,6 +31,13 @@ public class LlmOptionsTests
     }
 
     [Fact]
+    public void HandsAreCheckedOnlyWhenTheFileSaysSo()
+    {
+        Assert.False(LlmOptions.Load("{}", _ => null).CheckHands);
+        Assert.True(LlmOptions.Load("""{"checkHands":true}""", _ => null).ForRole(LlmRole.Generation).CheckHands);
+    }
+
+    [Fact]
     public void LoadsJson()
     {
         var options = LlmOptions.Load(Json, _ => null);

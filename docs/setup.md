@@ -139,6 +139,7 @@ A model is needed for Campaign: generating cases from a topic, judging answers a
 - `"provider": "openrouter"` fills in the base URL, the `OPENROUTER_API_KEY` variable name and the routing settings below.
 - `model` and `fallbackModels` name the model for the suspects and the models tried if it fails.
 - `roles` gives the writing (`generation`), judging (`judge`) and model-check (`probe`) calls their own model, token limit, timeout or reasoning effort. A role field you leave out keeps the top-level value. When the writing has a model of its own, the check before a new case asks that one too.
+- `checkHands` (`false` unless you set it) asks the model to solve a new case's card puzzles without their keys and drops those it disagrees with. It costs one more request per case and has not been measured yet.
 - `openRouter` holds `dataCollection`, `requireParameters`, `forceToolChoice` and `sendAttribution`.
 
 Leave `temperature` out for OpenRouter. OpenAI and Anthropic models do not list it, and with `requireParameters` on (the default) OpenRouter then finds no provider. The same can happen with `reasoningEffort` on a model that does not support it, which gives a 503 "no provider" error. If you see that, remove the setting or turn `requireParameters` off.
@@ -293,6 +294,7 @@ Arguments after `--` are passed to the game. They are for developers and are rea
 | `--stage=2` | Show the interface as it looks in a later act (1 to 3). |
 | `--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn` | Debug builds only. A test tool plays the prologue with simulated input, saves captures to DIR, then quits. |
 | `--flow-drive=PART,PART --shots=DIR` | Debug builds only. A test tool plays the order of a run from the menu: the prologue and the ways to skip it, what to learn, the case and its save. The parts are listed in `game/scripts/Debug/FlowTestDriver.cs`. Add `--save-dir=user://NAME` for a clean start. |
+| `--hand-sample=ID` | Debug builds only. Lays a hand puzzle with its sample data into the Game Development case, for example `sheets`, or `trays:slot1` to choose the slot. Add it to a test drive with `--hand-only` to have it played. |
 | `--timescale=3` | Run the game that many times faster. |
 | `--demo=SEGMENT` | Debug builds only. Plays one segment of the demo reel (for example `menu_en`, `story` or `investigate`) at a human pace, for recording with Godot's `--write-movie`. |
 | `--hold-loading=0.6` | Debug builds only. Holds the loading card part way through the next scene change, so it can be captured. |

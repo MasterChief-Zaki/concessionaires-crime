@@ -84,6 +84,11 @@ public sealed class TutorialCase
         }
 
         var shipped = CaseJson.DeserializeCase(read(info.CasePath(locale))) with { Field = info.Field };
+        if (info.Hands is not null)
+        {
+            shipped = AuthoredHands.Attach(shipped, read(info.Hands));
+        }
+
         if (!string.IsNullOrWhiteSpace(investigatorName))
         {
             shipped = shipped with { InvestigatorName = investigatorName.Trim() };
@@ -100,6 +105,12 @@ public sealed class TutorialCase
         foreach (var variant in variants)
         {
             problems.AddRange(CaseValidator.Validate(variant, template).Select(p => $"{variant.KillerId} run, {p.Path}: {p.Message}"));
+        }
+
+        if (shipped.Slots.Any(s => new[] { s.Original.Hand, s.Remedial.Hand }.Any(h => h?.Mechanic == HandMechanics.Arm.Id))
+            && PuzzleTryOut.Load(info, read).OfType<LeverModel>().Any())
+        {
+            problems.Add("The Long Arm cannot be in a case that has the lever's paper.");
         }
 
         problems.AddRange(judge.Validate([shipped], killers, template));
@@ -155,9 +166,9 @@ public sealed class TutorialCase
                 var spoken = AnswerText.Normalise(line);
                 foreach (var slot in c.Slots)
                 {
-                    foreach (var puzzle in new[] { slot.Original, slot.Remedial })
+                    foreach (var answer in new[] { slot.Original, slot.Remedial }.SelectMany(p => new[] { p.ReferenceAnswer, p.Hand?.TurnAnswer }).OfType<string>())
                     {
-                        var reference = AnswerText.Normalise(puzzle.ReferenceAnswer);
+                        var reference = AnswerText.Normalise(answer);
                         if (reference.Trim().Length > 0 && spoken.Contains(reference, StringComparison.Ordinal))
                         {
                             problems.Add($"Line '{id}' ({locale.Code}) holds the reference answer of {slot.SlotId}.");
