@@ -124,10 +124,14 @@ def key_fingers(rig, side, curls, frame, spread=0.0):
             key_rot(rig, name, q, frame)
 
 
-HOLD_UNDER = {"Thumb": (-30, -12, -12), "Index": (-12, -10, -6), "Middle": (-11, -10, -6), "Ring": (-9, -9, -6), "Little": (-6, -8, -5)}
-HOLD_RIM = {"Thumb": (-10, 10, 15), "Index": (35, 40, 20), "Middle": (40, 45, 20), "Ring": (45, 45, 20), "Little": (50, 45, 20)}
-# Right hand laid over the rim from above: fingers relaxed on the tray, thumb tucked under the rim.
-HOLD_TOP = {"Thumb": (-15, 0, 5), "Index": (2, 6, 4), "Middle": (3, 7, 4), "Ring": (4, 8, 5), "Little": (6, 9, 5)}
+# Both holds are solved against the tray's shape: no point of a hand lies inside it, and the pads touch it within 2 mm.
+# The thumb's fourth number turns it in the palm's plane (kit_hands.py).
+# The flat of the hand under the tray, the finger pads against it.
+HOLD_UNDER = {"Thumb": (-19.9, -9.9, 12.9, -8.7), "Index": (-2.5, 15.0, 8.2), "Middle": (1.2, 14.9, 8.2), "Ring": (7.3, 14.6, 8.0), "Little": (15.2, 13.5, 7.4)}
+UNDER_SPREAD, UNDER_DEPTH, UNDER_PITCH, UNDER_ROLL = 13.6, -0.0277, -0.134, -0.121
+# The right hand at the edge: the fingers under the tray, the rim before the ball of the thumb, the thumb on top of it.
+HOLD_RIM = {"Thumb": (17.0, -15.0, -18.9, 22.0), "Index": (-10.5, 2.4, 1.3), "Middle": (1.0, 9.8, 5.4), "Ring": (8.7, 14.9, 8.2), "Little": (17.3, 17.9, 9.8)}
+RIM_SPREAD, RIM_PLACE, RIM_FINGERS, RIM_PALM = 4.2, (-0.2135, 0.1109, -0.0045), (0.586, -0.777, -0.230), (0.452, 0.079, 0.888)
 
 
 # ------------------------------------------------------------------ controls
@@ -211,33 +215,35 @@ class Controls:
 
     # -------------------------------------------------------------- per-frame setters
     def set_tray(self, pos, tilt=(0.0, 0.0, 0.0), yaw=0.0, frame=0):
+        self.yaw = yaw
         q = eul(z=yaw) @ eul(*tilt)
         key_obj(self.tray, Matrix.Translation(pos) @ q.to_matrix().to_4x4(), frame)
 
+    def flat_under(self, side, x, y, heading):
+        """Place and rotation, in the tray's space, of a hand that lies flat under it with its fingers along `heading`."""
+        h = Vector((*heading, 0.0)).normalized()
+        thumb = Vector((0, 0, 1)).cross(h) * (1 if side == "Left" else -1)
+        q = hand_target_rot(self.rig, side, h + Vector((0, 0, UNDER_PITCH)), Vector((0, 0, 1)) + thumb * UNDER_ROLL)
+        return Vector((x, y, UNDER_DEPTH)), q
+
     def set_hands(self, frame, fp=False):
-        """Both palms flat under the tray: the left near the centre, the right under the right rim."""
+        """Full body: both palms flat under the tray. First person: the left under it, the right at its near-right edge."""
         rig = self.rig
         tq = self.tray.matrix_world.to_quaternion()
         tp = self.tray.matrix_world.to_translation()
         if fp:
-            # Left palm under the tray's left side; right hand over the near-right rim.
-            left_off = Vector((0.085, 0.045, -0.021))
-            rim = Vector((-0.78, 0.62, 0.0)).normalized()
-            right_off = rim * 0.225 + Vector((0, 0, 0.040))
-            lq = hand_target_rot(rig, "Left", Vector((-0.30, -0.95, 0.02)), Vector((0, -0.03, 1)))
-            rq = hand_target_rot(rig, "Right", Vector((-rim.x, -rim.y, -0.10)), Vector((0.05, 0.05, -1)))
+            place = {"Left": self.flat_under("Left", 0.080, 0.075, (-0.36, -0.93)),
+                     "Right": (Vector(RIM_PLACE), hand_target_rot(rig, "Right", Vector(RIM_FINGERS), Vector(RIM_PALM)))}
         else:
-            left_off = Vector((0.03, 0.05, -0.021))
-            right_off = Vector((-0.125, 0.03, -0.021))
-            lq = hand_target_rot(rig, "Left", Vector((-0.35, -0.94, -0.03)), Vector((0, -0.03, 1)))
-            rq = hand_target_rot(rig, "Right", Vector((0.45, -0.89, -0.03)), Vector((0, -0.03, 1)))
-        key_obj(self.hand["Left"], Matrix.Translation(tp + tq @ left_off) @ (tq @ lq).to_matrix().to_4x4(), frame)
-        key_obj(self.hand["Right"], Matrix.Translation(tp + tq @ right_off) @ (tq @ rq).to_matrix().to_4x4(), frame)
+            place = {"Left": self.flat_under("Left", 0.055, 0.055, (-0.25, -0.97)),
+                     "Right": self.flat_under("Right", -0.120, 0.060, (0.20, -0.98))}
         for side, s in (("Left", 1), ("Right", -1)):
+            off, q = place[side]
+            key_obj(self.hand[side], Matrix.Translation(tp + tq @ off) @ (tq @ q).to_matrix().to_4x4(), frame)
             pole = Vector((s * 0.55, 0.55, -0.35)) if not fp else Vector((s * 0.7, 0.35, -0.45))
-            key_obj(self.pole_arm[side], Matrix.Translation(tp + pole), frame)
-        key_fingers(rig, "Left", HOLD_UNDER, frame, spread=6)
-        key_fingers(rig, "Right", HOLD_TOP if fp else HOLD_UNDER, frame, spread=6)
+            key_obj(self.pole_arm[side], Matrix.Translation(tp + eul(z=self.yaw) @ pole), frame)
+        key_fingers(rig, "Left", HOLD_UNDER, frame, spread=UNDER_SPREAD)
+        key_fingers(rig, "Right", HOLD_RIM if fp else HOLD_UNDER, frame, spread=RIM_SPREAD if fp else UNDER_SPREAD)
 
     def set_foot(self, side, ankle, yaw=0.0, pitch=0.0, frame=0, toe=0.0):
         rig = self.rig
@@ -573,6 +579,23 @@ CLIPS = [
 BAKE_BONES = None
 
 
+def share_twist(rig, frames, share=0.45):
+    """Turns the forearms with the hands. The IK leaves the whole turn of a raised palm to the wrist, which wrings its skin
+    and the wrap; here the forearm takes `share` of it from the elbow on. The hands stay where they are."""
+    for f in frames:
+        bpy.context.scene.frame_set(f)
+        for side in ("Left", "Right"):
+            arm, hand = rig.pose.bones[f"{side}LowerArm"], rig.pose.bones[f"{side}Hand"]
+            rest = (arm.bone.matrix_local.inverted() @ hand.bone.matrix_local).to_quaternion()
+            turn = rest @ hand.rotation_quaternion @ rest.inverted()
+            angle = (2 * math.atan2(turn.y, turn.w) + math.pi) % (2 * math.pi) - math.pi
+            q = Quaternion((0, 1, 0), share * angle)
+            arm.rotation_quaternion = arm.rotation_quaternion @ q
+            hand.rotation_quaternion = rest.inverted() @ q.inverted() @ turn @ rest
+            for pb in (arm, hand):
+                pb.keyframe_insert("rotation_quaternion", frame=f, group=pb.name)
+
+
 def bake_clips(rig, only=None):
     add_tray_anchor(rig)
     ctl = Controls(rig)
@@ -603,6 +626,7 @@ def bake_clips(rig, only=None):
                          clear_constraints=False, clear_parents=False, use_current_action=False,
                          bake_types={"POSE"})
         bpy.ops.object.mode_set(mode="OBJECT")
+        share_twist(rig, range(n + 1))
         act = rig.animation_data.action
         act.name = name
         act.use_fake_user = True
