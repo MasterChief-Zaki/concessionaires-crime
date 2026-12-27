@@ -13,6 +13,7 @@ using Concessionaire.Game.Audio;
 using Concessionaire.Game.Characters;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Investigation;
+using Concessionaire.Game.Levels.Villa;
 using Concessionaire.Game.Player;
 using Concessionaire.Game.Ui;
 using Concessionaire.Llm;
@@ -71,9 +72,15 @@ public partial class PrologueScene : Node3D
     /// <summary>The hall's marker in the open door from the gallery to the upper landing.</summary>
     public const string LandingDoorMarker = "Door_gallery_landing";
 
+    /// <summary>Middle of the office's inner window, in the depth of the hall's west wall over the gallery.</summary>
+    private static readonly Vector3 OfficeWindow = new(-6.73f, 7.3f, -15.3f);
+
     private const float DefaultZoneRadius = 2.4f;
     private const float OpeningWidth = 1.8f;
     private const float StopHeight = 2.4f;
+
+    /// <summary>How deep the hall's side of a doorway is, from its wall to the marker.</summary>
+    private const float WallDepth = 0.25f;
 
     /// <summary>How long past its own length the film may hold the scene before it is stopped, in seconds.</summary>
     private const double FilmGrace = 5;
@@ -188,8 +195,9 @@ public partial class PrologueScene : Node3D
             Locale = SettingsService.Instance.CurrentLocale.Code,
         };
 
-        StopOpening(this, LibraryArchMarker);
-        StopOpening(this, LandingDoorMarker);
+        ShutOpening(this, LibraryArchMarker);
+        ShutOpening(this, LandingDoorMarker);
+        ScreenOfficeWindow();
         SpawnPlayer();
         SpawnNpcs(content);
         BindZones();
@@ -488,11 +496,70 @@ public partial class PrologueScene : Node3D
     }
 
     /// <summary>
-    /// An invisible stop across one of the hall's open doorways, for a scene that does not load the room behind it: there is
-    /// no floor beyond. It is built by the scene, not in the hall, because the investigation loads those rooms too and
-    /// lets the player through.
+    /// Shuts one of the hall's open doorways, for a scene that does not load the room behind it: there is no floor beyond,
+    /// and the garden would show where that room should be. The leaves are those of the same door in the wall opposite,
+    /// turned round. It is done by the scene, not in the hall, because the investigation loads those rooms too and lets the
+    /// player through.
     /// </summary>
-    internal static void StopOpening(Node3D scene, string marker)
+    internal static void ShutOpening(Node3D scene, string marker)
+    {
+        StopOpening(scene, marker);
+        var (key, head) = marker == LibraryArchMarker ? ("hall_salon", "Hall_SalonLattice") : ("gallery_east_corridor", null);
+        if (scene.FindChild(marker, recursive: true, owned: false) is not Node3D opening
+            || scene.FindChild($"Door_{key}", recursive: true, owned: false) is not Node3D opposite
+            || scene.FindChild($"Swing_{key}", recursive: true, owned: false) is not VillaDoor door)
+        {
+            GD.PushError($"The level has no door {key} to shut {marker} with.");
+            return;
+        }
+
+        var across = opening.GlobalTransform * new Transform3D(new Basis(Vector3.Up, Mathf.Pi), Vector3.Zero) * opposite.GlobalTransform.AffineInverse();
+        Node?[] parts =
+        [
+            .. door.Leaves.Select(door.GetNodeOrNull), door.GetNodeOrNull(door.Dark), door.GetNodeOrNull("Shut"),
+            head is null ? null : scene.FindChild(head, recursive: true, owned: false),
+        ];
+        foreach (var part in parts.OfType<Node3D>())
+        {
+            var copy = (Node3D)part.Duplicate();
+            copy.Name = $"{part.Name}_{marker}";
+            scene.AddChild(copy);
+            copy.GlobalTransform = across * part.GlobalTransform;
+        }
+
+        // The threshold, too, belongs to the room behind: without it the garden shows under the leaves.
+        var threshold = new MeshInstance3D
+        {
+            Name = $"Threshold_{marker}",
+            Mesh = new PlaneMesh { Size = new Vector2(WidthOf(opening), WallDepth), Material = GD.Load<Material>("res://art/rooms/materials/M_MarbleWhite.tres") },
+        };
+        scene.AddChild(threshold);
+        threshold.GlobalTransform = opening.GlobalTransform.TranslatedLocal(new Vector3(0, 0, -WallDepth / 2));
+    }
+
+    /// <summary>
+    /// The lattice in the office's inner window on to the west gallery, with darkness behind it. Both belong to the office,
+    /// which this scene does not load either.
+    /// </summary>
+    private void ScreenOfficeWindow()
+    {
+        var lattice = (BaseMaterial3D)GD.Load<Material>("res://art/rooms/materials/M_Mashrabiya.tres").Duplicate();
+        lattice.Uv1Scale = new Vector3(2f, 3.6f, 1f);
+        var dark = GD.Load<Material>("res://art/rooms/materials/M_Void.tres");
+        foreach (var (material, depth) in new[] { (lattice, 0f), (dark, 0.05f) })
+        {
+            AddChild(new MeshInstance3D
+            {
+                Name = depth > 0 ? "OfficeWindowDark" : "OfficeWindowLattice",
+                Mesh = new QuadMesh { Size = new Vector2(1f, 1.8f), Material = material },
+                Position = OfficeWindow + (Vector3.Left * depth),
+                Rotation = new Vector3(0, Mathf.Pi / 2, 0),
+            });
+        }
+    }
+
+    /// <summary>An invisible stop across one of the hall's doorways.</summary>
+    private static void StopOpening(Node3D scene, string marker)
     {
         if (scene.FindChild(marker, recursive: true, owned: false) is not Node3D opening)
         {
@@ -501,16 +568,17 @@ public partial class PrologueScene : Node3D
         }
 
         // The marker stands on the floor at the middle of the opening, facing through it; the stop laps the jambs.
-        var width = opening.HasMeta("width") ? opening.GetMeta("width").AsSingle() : OpeningWidth;
         var stop = new StaticBody3D { Name = $"Stop_{marker}" };
         stop.AddChild(new CollisionShape3D
         {
-            Shape = new BoxShape3D { Size = new Vector3(width + 0.1f, StopHeight, 0.12f) },
+            Shape = new BoxShape3D { Size = new Vector3(WidthOf(opening) + 0.1f, StopHeight, 0.12f) },
             Position = new Vector3(0, StopHeight / 2, 0),
         });
         scene.AddChild(stop);
         stop.GlobalTransform = opening.GlobalTransform;
     }
+
+    private static float WidthOf(Node3D opening) => opening.HasMeta("width") ? opening.GetMeta("width").AsSingle() : OpeningWidth;
 
     private void SpawnPlayer()
     {
