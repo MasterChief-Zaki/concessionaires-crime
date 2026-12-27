@@ -491,7 +491,7 @@ def build_hair(info):
 
 # ------------------------------------------------------------------ finishing
 # These work on the hair as built (the under-cap, the cards, the band and the skin under them), not on the scalp it
-# was grown from, so refit_nadia.py can run them on a saved build as well: the same code either way.
+# was grown from.
 def cap_edge(bm):
     """The under-cap's lower edge: its longest boundary loop, as (edge, the vertex it is walked from)."""
     best, best_len, seen = [], 0.0, set()

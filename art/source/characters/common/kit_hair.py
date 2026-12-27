@@ -1623,3 +1623,27 @@ HAIR_STYLES["fringe"] = dict(
     shell=dict(frac=0.55, shade=0.8), loose=dict(count=40, reach=0.004, stray=0.3), hairline={}, edge={},
     layers=[dict(gap=0.072, width=(0.009, 0.013), frac=0.68, shade=0.82, segs=4, stray=0.12, rise=0.2),
         dict(gap=0.060, width=(0.007, 0.010), frac=0.95, frac_var=0.14, shade=0.98, clump=0.16, gather=0.35, segs=5, stray=0.18, tilt=0.35, taper=0.8)])
+
+
+def _day_knot(hair, under, scalp, info, spec, rng):
+    """The day waves' bun: large and low, with a turn of hair round it, and curls let down before the ears."""
+    d = hk_dir(math.pi, -0.34)
+    c = scalp.surf(d[None], h=0.014)[0]
+    set_knot(under, c, d + np.array([0, 0.25, -0.12]), (0, 0, 1), (0.060, 0.045, 0.042), rng, high=0.013)
+    knot_hairs(hair, scalp, c, d, 0.060, rng, 14)
+    for side, reach, turns in ((-1, 0.105, 2.1), (1, 0.080, 1.6)):
+        top = scalp.surf(hk_dir(side * 1.12, 0.10)[None], h=0.010)[0]
+        t = np.linspace(0, 1, 18)
+        swing = 2 * math.pi * turns * t + (0.6 if side > 0 else 0.0)
+        r = 0.0070 * np.clip(t * 4, 0, 1) * (1 - 0.35 * t)
+        P = top + np.stack([side * (0.006 * np.sin(t * 2.2) + r * np.cos(swing)), -0.004 * t + r * np.sin(swing), -reach * t], 1)
+        N = hk_unit(np.stack([side * np.cos(swing) + side * 0.6, np.sin(swing) - 0.2, 0 * t], 1))
+        bundle(hair, P, N, rng, 6, 0.0026, (0.0030, 0.0052), shade=1.0, cells="dense", close=0.8)
+        bundle(hair, P + N * 0.0008, N, rng, 2, 0.0036, (0.0018, 0.0030), shade=1.06, cells="wisp", close=0.4, jitter=0.0015)
+
+
+HAIR_STYLES["day_waves"] = dict(
+    HAIR_STYLES["set_waves"], line=[(0, 0.44), (0.20, 0.44), (0.45, 0.39), (0.70, 0.285), (0.90, 0.165), (1.08, 0.03)] + _EARS_W,
+    thick=lambda a, e, z: (0.0125 + 0.0135 * _st(1.9, 0.2, a) * _g(e, 0.84, 0.34) + 0.007 * _st(0.8, 1.3, e) + 0.0085 * _g(a, 1.45, 0.55)
+                           + 0.0090 * _set_on(a, e) * (_set_crest(a, e, z) - 0.35)),
+    extras=[_day_knot], loose=dict(count=170, reach=0.005, stray=0.26, length=0.4, within=(0.06, 0.95)), rough=0.52, spec=0.30, back=None, deep=1.0)

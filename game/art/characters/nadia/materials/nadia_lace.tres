@@ -5,15 +5,16 @@
 
 [resource]
 resource_name = "Nadia_Lace"
-transparency = 2
-alpha_scissor_threshold = 0.5
-cull_mode = 2
 albedo_texture = ExtResource("1_albedo")
-metallic_specular = 0.3
-roughness = 0.75
+cull_mode = 2
+roughness = 0.78
+metallic_specular = 0.35
 normal_enabled = true
 normal_scale = 0.6
 normal_texture = ExtResource("2_normal")
-backlight_enabled = true
-backlight = Color(0.35, 0.33, 0.3, 1)
+rim_enabled = true
+rim = 0.15
+rim_tint = 0.6
+transparency = 2
+alpha_scissor_threshold = 0.45
 texture_filter = 5

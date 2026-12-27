@@ -378,7 +378,7 @@ def guest_picture(im):
         return _guest_written[im.name]
     folder = im.get("shared")
     res = folder or f"res://art/characters/{_guest_folder}/{im.name.split('.')[0]}"
-    alpha = im.name.endswith(("_locks", "_moustache", "_thread_alb"))
+    alpha = im.name.endswith(("_locks", "_moustache", "_thread_alb", "_lace_diff"))
     ext = "png" if alpha else "jpg"
     path = os.path.join(GAME, *f"{res[6:]}.{ext}".split("/"))
     if not (folder and os.path.exists(path) and path in _guest_fresh):

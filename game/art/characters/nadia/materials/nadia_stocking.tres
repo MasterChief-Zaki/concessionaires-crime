@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/characters/common/weaves/weave_poplin_alb.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/common/weaves/weave_poplin_nor.jpg" id="2_normal"]
+
+[resource]
+resource_name = "Nadia_Stocking"
+albedo_texture = ExtResource("1_albedo")
+vertex_color_use_as_albedo = true
+roughness = 0.62
+metallic_specular = 0.30
+cull_mode = 2
+normal_enabled = true
+normal_scale = 0.25
+normal_texture = ExtResource("2_normal")
+rim_enabled = true
+rim = 0.10
+rim_tint = 0.60
+albedo_color = Color(0.7325, 0.5335, 0.3950, 1)
+texture_filter = 5

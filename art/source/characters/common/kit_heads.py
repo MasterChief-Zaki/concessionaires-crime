@@ -321,3 +321,28 @@ HEADS["filler_woman"]["FACES"] = [
      ("nose/nose-curve-concave", 0.2), ("mouth/mouth-scale-horiz-incr", 0.35), ("mouth/mouth-upperlip-volume-incr", 0.8),
      ("mouth/mouth-lowerlip-volume-incr", 0.8), *pair("cheek/cheek-bones-incr", 0.7), ("chin/chin-prominent-incr", 0.15),
      *pair("ears/ear-wing-decr", 0.3)]]
+
+# The waitress of the prologue. MACRO is the body she has always had: her skeleton, and with it her grip on the tray, hangs on it.
+HEADS["nadia"] = dict(
+    SEX="female", HEIGHT=1.62, AGE=24,
+    MACRO=[("macrodetails/caucasian-female-young", 0.55), ("macrodetails/african-female-young", 0.25), ("macrodetails/asian-female-young", 0.20),
+           ("macrodetails/universal-female-young-averagemuscle-averageweight", 0.75), ("macrodetails/universal-female-young-averagemuscle-minweight", 0.25),
+           ("macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions", 0.6),
+           ("breast/female-young-averagemuscle-averageweight-mincup-averagefirmness", 0.7), ("torso/measure-waist-circ-decr", 0.35), ("hip/hip-scale-horiz-incr", 0.10),
+           ("neck/neck-scale-horiz-decr", 0.15), ("neck/neck-scale-vert-incr", 0.15)],
+    DETAIL=[
+        ("head/head-oval", 0.75), ("head/head-scale-horiz-decr", 0.12), ("head/head-age-decr", 0.25), ("head/head-scale-vert-incr", 0.06),
+        ("eyebrows/eyebrows-trans-down", 0.05), ("eyebrows/eyebrows-angle-up", 0.10), *pair("eyes/eye-scale-incr", 0.75), *pair("eyes/eye-corner1-up", 0.10),
+        *pair("eyes/eye-corner2-up", 0.30), *pair("eyes/eye-eyefold-down", 0.30), *pair("eyes/eye-bag-decr", 0.40), *pair("eyes/eye-trans-out", 0.15),
+        ("nose/nose-scale-vert-incr", 0.20), ("nose/nose-point-width-decr", 0.35), ("nose/nose-width1-decr", 0.20), ("nose/nose-width2-decr", 0.25),
+        ("nose/nose-greek-incr", 0.15), ("nose/nose-point-up", 0.10), ("mouth/mouth-upperlip-volume-incr", 0.50), ("mouth/mouth-lowerlip-volume-incr", 0.65),
+        ("mouth/mouth-cupidsbow-incr", 0.40), ("mouth/mouth-angles-up", 0.50), ("expression/units/caucasian/mouth-corner-puller", 0.42),
+        *pair("cheek/cheek-bones-incr", 0.50), *pair("cheek/cheek-volume-decr", 0.10), ("chin/chin-width-decr", 0.45), ("chin/chin-triangle", 0.25),
+        ("chin/chin-prominent-incr", 0.15), *pair("ears/ear-wing-decr", 0.3)],
+    SKIN_TONE="B37E5A", SKIN=dict(under_eye=0.08, sockets=0.55, marks=0.35, pores=0.4, powder=0.2, shine=0.6, mottle=0.6, moles=[(-0.0325, -0.0615, 0.0013)]),
+    FEATURES=dict(ear=0.5, lips=0.9),
+    LINES=dict(lid=0.45),
+    LIPS=dict(col="A04E45", k=0.85, rough=0.46), IRIS="4A2E1B", EYES=dict(dull=0.0, veins=0.15), LASH=dict(count=62, length=9.0, liner=1.0),
+    LIDS=dict(top=1.0, low=0.2),
+    BROW=dict(inner=0.0145, lift=0.0196, arch=0.0034, length=0.044, thick=0.0050, drop=0.0036, hairs=560, col="1A100A", shade=0.95),
+    HAIR_COLS=("2A1910", "543520", "86603F", "543520"), HAIR=dict(style="day_waves"))

@@ -2,11 +2,27 @@
 
 [ext_resource type="PackedScene" path="res://art/characters/nadia/nadia.glb" id="1_model"]
 [ext_resource type="PackedScene" path="res://art/props/serving_tray/serving_tray.tscn" id="2_tray"]
-[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_skin.tres" id="3_skin"]
-[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_hair.tres" id="4_hair"]
-[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_hair_cap.tres" id="5_cap"]
-[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_wool.tres" id="6_wool"]
-[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_lace.tres" id="7_lace"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_apron.tres" id="m_nadia_apron"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_buttons.tres" id="m_nadia_buttons"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_collar.tres" id="m_nadia_collar"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_cornea.tres" id="m_nadia_cornea"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_dark_thread.tres" id="m_nadia_dark_thread"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_dress.tres" id="m_nadia_dress"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_eyes.tres" id="m_nadia_eyes"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_hair.tres" id="m_nadia_hair"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_hairloose.tres" id="m_nadia_hairloose"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_hairset.tres" id="m_nadia_hairset"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_hands.tres" id="m_nadia_hands"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_lace.tres" id="m_nadia_lace"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_lashes.tres" id="m_nadia_lashes"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_mouthinside.tres" id="m_nadia_mouthinside"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_papers_placeholder.tres" id="m_nadia_papers_placeholder"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_shoes.tres" id="m_nadia_shoes"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_skin.tres" id="m_nadia_skin"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_sole.tres" id="m_nadia_sole"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_stocking.tres" id="m_nadia_stocking"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_white_thread.tres" id="m_nadia_white_thread"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_wrap.tres" id="m_nadia_wrap"]
 
 [sub_resource type="AnimationNodeAnimation" id="Anim_idle"]
 animation = &"Idle_Tray"
@@ -85,46 +101,79 @@ bone_name = "TrayAnchor"
 
 [node name="ServingTray" parent="Model/Nadia/Skeleton3D/TraySocket" instance=ExtResource("2_tray")]
 
-[node name="Nadia_Head" parent="Model/Nadia/Skeleton3D"]
-surface_material_override/0 = ExtResource("3_skin")
-layers = 2
+[node name="Nadia_Apron" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_nadia_apron")
+surface_material_override/1 = ExtResource("m_nadia_white_thread")
+
+[node name="Nadia_Arms" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_nadia_hands")
+layers = 4
+
+[node name="Nadia_Buttons" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_nadia_buttons")
+surface_material_override/1 = ExtResource("m_nadia_dark_thread")
+
+[node name="Nadia_Collar" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_nadia_collar")
+surface_material_override/1 = ExtResource("m_nadia_white_thread")
+
+[node name="Nadia_Dress" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_nadia_dress")
+surface_material_override/1 = ExtResource("m_nadia_dark_thread")
 
 [node name="Nadia_Eyes" parent="Model/Nadia/Skeleton3D"]
-layers = 2
-
-[node name="Nadia_Lashes" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_nadia_eyes")
+surface_material_override/1 = ExtResource("m_nadia_cornea")
 layers = 2
 
 [node name="Nadia_Hair" parent="Model/Nadia/Skeleton3D"]
-surface_material_override/0 = ExtResource("4_hair")
+surface_material_override/0 = ExtResource("m_nadia_hair")
 layers = 2
 
 [node name="Nadia_HairCap" parent="Model/Nadia/Skeleton3D"]
-surface_material_override/0 = ExtResource("5_cap")
+surface_material_override/0 = ExtResource("m_nadia_hairset")
+layers = 2
+
+[node name="Nadia_HairLoose" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_nadia_hairloose")
+cast_shadow = 0
+layers = 2
+
+[node name="Nadia_Head" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_nadia_skin")
+surface_material_override/1 = ExtResource("m_nadia_mouthinside")
 layers = 2
 
 [node name="Nadia_Headband" parent="Model/Nadia/Skeleton3D"]
-surface_material_override/0 = ExtResource("7_lace")
+surface_material_override/0 = ExtResource("m_nadia_lace")
 layers = 2
 
-[node name="Nadia_Arms" parent="Model/Nadia/Skeleton3D"]
-surface_material_override/0 = ExtResource("3_skin")
-layers = 4
+[node name="Nadia_Lashes" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_nadia_lashes")
+cast_shadow = 0
+layers = 2
+
+[node name="Nadia_Legs" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_nadia_stocking")
+
+[node name="Nadia_Papers" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_nadia_papers_placeholder")
+
+[node name="Nadia_Shoes" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_nadia_shoes")
+surface_material_override/1 = ExtResource("m_nadia_sole")
+surface_material_override/2 = ExtResource("m_nadia_stocking")
+
+[node name="Nadia_Skirt" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_nadia_dress")
 
 [node name="Nadia_Sleeves" parent="Model/Nadia/Skeleton3D"]
-surface_material_override/0 = ExtResource("6_wool")
+surface_material_override/0 = ExtResource("m_nadia_dress")
+surface_material_override/1 = ExtResource("m_nadia_dark_thread")
 layers = 4
 
 [node name="Nadia_Wrap" parent="Model/Nadia/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_nadia_wrap")
 layers = 4
-
-[node name="Nadia_Legs" parent="Model/Nadia/Skeleton3D"]
-surface_material_override/0 = ExtResource("3_skin")
-
-[node name="Nadia_Dress" parent="Model/Nadia/Skeleton3D"]
-surface_material_override/0 = ExtResource("6_wool")
-
-[node name="Nadia_Skirt" parent="Model/Nadia/Skeleton3D"]
-surface_material_override/0 = ExtResource("6_wool")
 
 [editable path="Model"]
