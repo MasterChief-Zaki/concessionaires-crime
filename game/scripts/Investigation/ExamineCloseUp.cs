@@ -50,7 +50,10 @@ public partial class ExamineCloseUp : Node3D
     /// The fill that rides with the camera: faint, warm, with no shadows or highlights, up and to the left of the lens
     /// and well back from the prop, so it lifts the shadow side without flattening the room's own light.
     /// </summary>
-    private const float FillEnergy = 0.18f;
+    private const float FillEnergy = 0.26f;
+
+    /// <summary>The same over a puzzle, whose own key light is out in the close-up; its marker may ask for more.</summary>
+    private const float PuzzleFillEnergy = 0.6f;
 
     /// <summary>The close-up's exposure, against the room's.</summary>
     private const float CloseUpExposure = 0.8f;
@@ -178,7 +181,7 @@ public partial class ExamineCloseUp : Node3D
         var reach = target.Origin.DistanceTo(Centre(points));
         _fill.Position = FillDirection * Mathf.Max(reach * 0.8f, 0.6f);
         _fill.OmniRange = Mathf.Max(reach * 4f, 2.5f);
-        _fill.LightEnergy = prop is PuzzleProp { CloseUpFill: { } own } ? own : FillEnergy;
+        _fill.LightEnergy = prop is PuzzleProp puzzle ? puzzle.CloseUpFill ?? PuzzleFillEnergy : FillEnergy;
         _fill.Visible = !mounted;
 
         var start = eyes.GlobalTransform;

@@ -1,8 +1,10 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://art/rooms/archive/archive.glb" id="model"]
 
 [ext_resource type="Script" path="res://levels/villa/scripts/VillaRoom.cs" id="room"]
+
+[ext_resource type="Material" path="res://art/rooms/materials/M_OpalLit.tres" id="opal_lit"]
 
 [ext_resource type="PackedScene" path="res://art/props/banker_lamp/banker_lamp.glb" id="prop_banker_lamp"]
 
@@ -14,6 +16,7 @@
 
 [node name="Archive" type="Node3D"]
 script = ExtResource("room")
+RoomLayer = 16384
 
 [node name="Model" parent="." instance=ExtResource("model")]
 
@@ -45,6 +48,7 @@ layers = 16385
 layers = 16385
 
 [node name="OpalDrop" parent="Model"]
+surface_material_override/0 = ExtResource("opal_lit")
 layers = 16385
 
 [node name="PlanDrawer_Copy0_1" parent="Model"]
@@ -157,7 +161,7 @@ light_volumetric_fog_energy = 0.15
 light_specular = 0.14
 light_bake_mode = 1
 shadow_enabled = false
-light_cull_mask = 16384
+light_cull_mask = 1064960
 omni_range = 2.350
 omni_attenuation = 1.20
 
@@ -170,7 +174,7 @@ light_volumetric_fog_energy = 0.15
 light_specular = 0.14
 light_bake_mode = 1
 shadow_enabled = false
-light_cull_mask = 16384
+light_cull_mask = 1064960
 omni_range = 2.350
 omni_attenuation = 1.20
 
@@ -180,7 +184,7 @@ light_color = Color(1.000, 0.860, 0.680, 1)
 light_energy = 1.800
 light_size = 0.140
 light_volumetric_fog_energy = 0.60
-light_specular = 0.90
+light_specular = 0.30
 light_bake_mode = 1
 shadow_enabled = true
 shadow_bias = 0.04
@@ -190,14 +194,14 @@ distance_fade_enabled = true
 distance_fade_begin = 40.0
 distance_fade_shadow = 18.0
 distance_fade_length = 6.0
-light_cull_mask = 16384
+light_cull_mask = 1064960
 omni_range = 6.000
 omni_attenuation = 0.72
 
 [node name="Parquet_bounce" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -15.6400, 5.8900, -12.9400)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 0.460
+light_energy = 0.550
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.04
@@ -210,7 +214,7 @@ omni_attenuation = 0.65
 [node name="Upper_bounce" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -15.6400, 8.6800, -12.9400)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 0.660
+light_energy = 0.500
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -219,6 +223,29 @@ shadow_enabled = false
 light_cull_mask = 16384
 omni_range = 4.200
 omni_attenuation = 0.67
+
+[node name="Door_bounce" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -15.0000, 7.2000, -10.4500)
+light_color = Color(1.000, 0.860, 0.680, 1)
+light_energy = 1.500
+light_size = 0.050
+light_volumetric_fog_energy = 0.00
+light_specular = 0.00
+light_bake_mode = 1
+shadow_enabled = false
+light_cull_mask = 16384
+omni_range = 3.000
+omni_attenuation = 0.67
+
+[node name="Probes" type="Node3D" parent="."]
+
+[node name="Probe_archive" type="ReflectionProbe" parent="Probes"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -15.6500, 7.5000, -13.1500)
+size = Vector3(3.7000, 4.2000, 5.7000)
+interior = true
+box_projection = true
+ambient_mode = 0
+mesh_lod_threshold = 4.0
 
 [node name="PropSlots" type="Node3D" parent="."]
 

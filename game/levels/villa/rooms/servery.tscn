@@ -97,7 +97,7 @@ script = ExtResource("room")
 [node name="Bulb_servery_west" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, -0.0000, 12.0000, 2.4300, -15.4000)
 light_color = Color(1.000, 0.900, 0.770, 1)
-light_energy = 2.600
+light_energy = 2.000
 light_size = 0.000
 light_volumetric_fog_energy = 0.60
 light_specular = 0.35
@@ -107,8 +107,8 @@ shadow_bias = 0.05
 shadow_normal_bias = 1.2
 shadow_blur = 1.6
 distance_fade_enabled = true
-distance_fade_begin = 40.0
-distance_fade_shadow = 10.0
+distance_fade_begin = 18.0
+distance_fade_shadow = 18.0
 distance_fade_length = 6.0
 spot_range = 5.500
 spot_angle = 68.00
@@ -118,7 +118,7 @@ spot_attenuation = 0.90
 [node name="Back_servery_west" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 12.0000, 1.5500, -15.4000)
 light_color = Color(1.000, 0.900, 0.770, 1)
-light_energy = 0.312
+light_energy = 0.240
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -126,11 +126,14 @@ light_bake_mode = 1
 shadow_enabled = false
 omni_range = 5.500
 omni_attenuation = 0.80
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
 
 [node name="Bulb_servery_east" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, -0.0000, 15.2000, 2.4300, -15.4000)
 light_color = Color(1.000, 0.900, 0.770, 1)
-light_energy = 2.600
+light_energy = 1.500
 light_size = 0.000
 light_volumetric_fog_energy = 0.60
 light_specular = 0.35
@@ -140,8 +143,8 @@ shadow_bias = 0.05
 shadow_normal_bias = 1.2
 shadow_blur = 1.6
 distance_fade_enabled = true
-distance_fade_begin = 40.0
-distance_fade_shadow = 10.0
+distance_fade_begin = 18.0
+distance_fade_shadow = 18.0
 distance_fade_length = 6.0
 spot_range = 5.500
 spot_angle = 68.00
@@ -151,7 +154,7 @@ spot_attenuation = 0.90
 [node name="Back_servery_east" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 15.2000, 1.5500, -15.4000)
 light_color = Color(1.000, 0.900, 0.770, 1)
-light_energy = 0.312
+light_energy = 0.180
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -159,6 +162,9 @@ light_bake_mode = 1
 shadow_enabled = false
 omni_range = 5.500
 omni_attenuation = 0.80
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
 
 [node name="Decals" type="Node3D" parent="."]
 
