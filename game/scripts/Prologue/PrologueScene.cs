@@ -79,6 +79,9 @@ public partial class PrologueScene : Node3D
     private const float OpeningWidth = 1.8f;
     private const float StopHeight = 2.4f;
 
+    /// <summary>How deep the hall's side of a doorway is, from its wall to the marker.</summary>
+    private const float WallDepth = 0.25f;
+
     /// <summary>How long past its own length the film may hold the scene before it is stopped, in seconds.</summary>
     private const double FilmGrace = 5;
 
@@ -523,6 +526,15 @@ public partial class PrologueScene : Node3D
             scene.AddChild(copy);
             copy.GlobalTransform = across * part.GlobalTransform;
         }
+
+        // The threshold, too, belongs to the room behind: without it the garden shows under the leaves.
+        var threshold = new MeshInstance3D
+        {
+            Name = $"Threshold_{marker}",
+            Mesh = new PlaneMesh { Size = new Vector2(WidthOf(opening), WallDepth), Material = GD.Load<Material>("res://art/rooms/materials/M_MarbleWhite.tres") },
+        };
+        scene.AddChild(threshold);
+        threshold.GlobalTransform = opening.GlobalTransform.TranslatedLocal(new Vector3(0, 0, -WallDepth / 2));
     }
 
     /// <summary>
@@ -556,16 +568,17 @@ public partial class PrologueScene : Node3D
         }
 
         // The marker stands on the floor at the middle of the opening, facing through it; the stop laps the jambs.
-        var width = opening.HasMeta("width") ? opening.GetMeta("width").AsSingle() : OpeningWidth;
         var stop = new StaticBody3D { Name = $"Stop_{marker}" };
         stop.AddChild(new CollisionShape3D
         {
-            Shape = new BoxShape3D { Size = new Vector3(width + 0.1f, StopHeight, 0.12f) },
+            Shape = new BoxShape3D { Size = new Vector3(WidthOf(opening) + 0.1f, StopHeight, 0.12f) },
             Position = new Vector3(0, StopHeight / 2, 0),
         });
         scene.AddChild(stop);
         stop.GlobalTransform = opening.GlobalTransform;
     }
+
+    private static float WidthOf(Node3D opening) => opening.HasMeta("width") ? opening.GetMeta("width").AsSingle() : OpeningWidth;
 
     private void SpawnPlayer()
     {
