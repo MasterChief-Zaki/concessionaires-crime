@@ -573,7 +573,8 @@ public sealed class TutorialCaseTests : IDisposable
         Assert.Equal(VerdictKind.Misconception, misconception.Verdict!.Kind);
         Assert.Null(misconception.Verdict.Hint);
         Assert.Equal(PuzzleVersion.Remedial, session.Progress("slot5").Version);
-        var judge = tutorial.JudgeContent.Slots.Single(s => s.IdeaId == tutorial.Case.Slots.Single(slot => slot.SlotId == "slot5").IdeaId);
+        var idea = tutorial.Case.Slots.Single(slot => slot.SlotId == "slot5").IdeaId;
+        var judge = tutorial.JudgeContent.ForHand(idea) ?? tutorial.JudgeContent.Slots.Single(s => s.IdeaId == idea);
         Assert.Equal(new[] { 0, 1, 2, 2 }.Select(level => judge.Hints[level][locale]), hints);
         Assert.Equal(3, session.Progress("slot5").HintLevel);
         Assert.Distinct(hints.Take(3));
