@@ -475,7 +475,7 @@ def lamps(room):
     room.slot("caged_pendant",(X,3.63,F+H-.002),lamp=True)
     room.slot("banker_lamp",(12.166,.774,T+.003),front=(.36,1),lamp=True)
     room.light("Survey",(X,3.63,F+2.215),"spot",energy=4.3,rng=5.06,angle=73,
-               shadow=True,size=.12,color=(1,.86,.68),cull=MASK|1)
+               shadow=True,size=.12,color=(1,.86,.68),specular=.12,cull=MASK|1)
     for name,y,z,e,r in [("Canopy",3.73,2.61,1.4,4.4),("DoorReturn",6.012,1.97,.8,3.6),
                           ("ChartBounce",1.79,1.94,.9,3.4)]:
         room.light(name,(X,y,F+z),energy=e,rng=r,size=.21,color=(1,.84,.65),specular=0,fog=0,cull=MASK,fade=(12,3))

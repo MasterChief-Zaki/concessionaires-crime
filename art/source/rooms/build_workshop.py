@@ -508,7 +508,7 @@ def lighting(room):
             (19.121,-1.433,2.014)],.009,IR,10)
     m.finish()
     room.light("Enamel",(x,y,2.066),"spot",energy=4.05,rng=4.25,shadow=True,angle=71,
-               color=(1,.86,.66),size=.086,cull=MASK|1)
+               color=(1,.86,.66),specular=.3,size=.086,cull=MASK|1)
     room.light("Bounce",(20.464,.89,2.436),energy=1.4,rng=4.4,color=(1,.86,.68),specular=0,fog=0,cull=MASK)
     room.light("YardEnd",(20.558,-1.189,2.04),energy=.7,rng=3.4,color=(1,.82,.62),specular=0,fog=0,cull=MASK)
     room.light("Return",(20.253,1.977,1.966),energy=.6,rng=2.96,color=(1,.82,.62),specular=0,fog=0,cull=MASK)

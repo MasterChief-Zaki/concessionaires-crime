@@ -72,6 +72,9 @@ def walls() -> None:
 def floors() -> None:
     f = Mesh("Library_Floor")
     f.face([(X0, Y0, 0), (X1, Y0, 0), (X1, Y1, 0), (X0, Y1, 0)], "M_Parquet", facing=Z)
+    jib = X1 - DOOR_GARDEN.s
+    f.face([(jib - DOOR_GARDEN.a, Y1, 0), (jib + DOOR_GARDEN.a, Y1, 0), (jib + DOOR_GARDEN.a, Y1 + 0.25, 0),
+            (jib - DOOR_GARDEN.a, Y1 + 0.25, 0)], "M_Parquet", facing=Z)
     f.face([(X1, 4.5, 0), (X1 + 0.5, 4.5, 0), (X1 + 0.5, 6.3, 0), (X1, 6.3, 0)], "M_MarbleWhite", facing=Z)
     f.finish()
 

@@ -450,7 +450,7 @@ def palm(m, p, r, height, count, seed):
                 span = r*rng.uniform(.73,1.12)*(1.43-s)
                 tip = mid + (side*t+u*.45)*span + Z*(rise*.074-span*.62)
                 bend = mid.lerp(tip,.51)+Z*span*.24
-                mat = rng.choice(("M_Greens","M_PaintGreen","M_LeatherGreen"))
+                mat = rng.choice(("M_Greens","M_PaintGreen","M_Greens"))
                 for k in (-1,1):
                     edge = bend+k*(stem(s+.04)-mid)*.84-Z*.013
                     for pts in ([mid,edge,bend], [bend,edge,tip]):
@@ -505,10 +505,10 @@ def lighting(room):
     m.lathe([(0,-.102),(.037,-.072),(.021,-.039),(.054,-.02),(.049,.019)],p,B,12)
     m.finish()
     room.light("Pendant",p-Z*.156,"spot",energy=3.7,rng=4.6,angle=72,shadow=True,
-               color=(1,.82,.6),size=.116,cull=MASK|1)
-    room.light("Bounce",p+Z*.143,energy=1.4,rng=4.6,color=(1,.83,.64),specular=0,fog=0,cull=MASK)
+               color=(1,.82,.6),specular=.12,size=.116,cull=MASK|1)
+    room.light("Globe",p+Z*.143,energy=3,rng=5.6,color=(1,.86,.68),specular=.05,fog=.2,cull=MASK)
     room.light("Reading",(-14.58,12.46,1.361),energy=1.2,rng=3.2,color=(1,.82,.55),specular=.1,cull=MASK)
-    room.light("Arch",(CX,15.883,1.973),energy=2.22,rng=3.37,color=(.46,.702,1),specular=.08,cull=MASK)
+    room.light("Arch",(CX,15.883,1.973),energy=1.6,rng=3.37,color=(.46,.702,1),specular=.08,cull=MASK)
     room.light("Sill",(-17.381,11.618,1.702),energy=1.48,rng=3.24,color=(.48,.683,1),specular=.08,cull=MASK)
     room.light("Reflected",(-15.104,11.41,2.174),energy=.8,rng=3.8,color=(1,.83,.64),specular=0,fog=0,cull=MASK)
 
@@ -589,7 +589,7 @@ def cuttings():
                 f = (j+.16)/9
                 t = (-Z+u*((-1)**j)*rng.uniform(.4,2)+front*.52).normalized()
                 leaf(stem(f),t.cross(front).normalized(),t,(.186-.097*f)*rng.uniform(.81,1.25),
-                     rng.choice(("M_Greens","M_LeatherGreen","M_PaintGreen")))
+                     rng.choice(("M_Greens","M_Greens","M_PaintGreen")))
     for i in range(6):
         a = i*2.37
         leaf(v(-16.68+.093*cos(a),14.27+.382*sin(a),.005),
