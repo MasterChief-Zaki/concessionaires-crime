@@ -158,7 +158,9 @@ public static class CaseValidator
         }
         else if (slot.Type == PuzzleType.Match && (items.Count % 2 != 0 || !DistinctEntries(items, 4)))
         {
-            problems.Add(new(CaseProblemCode.PuzzleItems, path, $"The {Version(path)} puzzle of slot '{slot.Id}' is a Match puzzle: list at least two pairs, with distinct, non-empty sides."));
+            var twice = items.Where(i => !Blank(i)).GroupBy(i => i, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1)?.Key;
+            problems.Add(new(CaseProblemCode.PuzzleItems, path, $"The {Version(path)} puzzle of slot '{slot.Id}' is a Match puzzle: list at least two pairs, with distinct, non-empty sides."
+                + (twice is null ? string.Empty : $" '{twice}' stands there more than once, so nobody can tell which pair is meant: give every entry its own text, which says something only that one pair shares.")));
         }
         else if (!needsItems && items.Count > 0)
         {

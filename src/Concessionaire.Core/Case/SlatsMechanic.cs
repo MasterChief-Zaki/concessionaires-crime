@@ -21,6 +21,11 @@ public sealed class SlatsMechanic : HandMechanic
 
     public override bool HoldsOne(string place) => place != Falling;
 
+    public override IReadOnlyList<string> PaperNever { get; } =
+    [
+        "slat", "slats", "شريحة", "شرائح", "الشريحة", "الشرائح", "la latte", "les lattes", "listón", "listones", "рейка", "рейки", "木条",
+    ];
+
     public override string KeySchema => """
         "breakId":{"type":"string"},
         "repairs":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"text":{"type":"string"},"clue":{"type":"string"}},"required":["id","text","clue"]}},

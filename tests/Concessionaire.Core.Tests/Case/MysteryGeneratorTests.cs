@@ -245,7 +245,7 @@ public class MysteryGeneratorTests
         var c = await Generate(model, template);
 
         Assert.Equal(4, model.Requests.Count);
-        Assert.Contains(nameof(CaseProblemCode.AnswerInPropText), AllText(model.Requests[2]));
+        Assert.Contains("states its reference answer in the prop text", AllText(model.Requests[2]));
         Assert.Equal("Prop for slot1 original", c.Slots[0].Original.PropText);
     }
 

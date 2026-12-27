@@ -23,6 +23,8 @@ internal static class HandWriter
     /// <summary>A hand as the model sent it for one puzzle, and what is wrong with it.</summary>
     internal sealed record Draft(string SlotId, bool Easier, string Json, IReadOnlyList<string> Faults);
 
+    private const string ShortTexts = "Count before you send: most languages fit six or seven short words into a card's text, so write a label and not a full sentence. ";
+
     public static string Schema(IEnumerable<HandMechanic> mechanics) =>
         """{"type":"object","properties":{"mechanic":{"type":"string"},"parts":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"text":{"type":"string"},"clue":{"type":"string"}},"required":["id","text","clue"]}},"turn":{"type":"string"},"turnAnswer":{"type":"string"},"""
         + string.Join(',', mechanics.Select(m => m.KeySchema).Where(s => s.Length > 0).Distinct(StringComparer.Ordinal)) + """},"required":["mechanic","parts","turn","turnAnswer"]}""";
@@ -30,9 +32,10 @@ internal static class HandWriter
     /// <summary>What the writer is told about hands; empty when no slot asks for one.</summary>
     public static string Rules(IReadOnlyCollection<HandMechanic> mechanics) => mechanics.Count == 0 ? string.Empty :
         "Some slots name a hand mechanic. There, give both puzzles a hand as well: cards the player arranges before answering in writing. " +
-        "The rest of the puzzle must still work without it. A hand has: mechanic, the name given; " +
+        "The rest of the puzzle must still work without it: write the paper first, as if there were no hand, and never mention the hand's objects there. A hand has: mechanic, the name given; " +
         $"parts, the cards, each with a short id, a text of at most {PuzzleHand.MaxText} characters and a clue of at most {PuzzleHand.MaxClue} characters. " +
-        "The clue is one more fact about its own card, shown after a wrong try. It never tells the card's place and never contains another card's text. " +
+        ShortTexts +
+        "The clue is one more true fact about its own card, shown after a wrong try. It never tells the card's place, never says that a card is false, a mistake or no part of it, and never contains another card's text. " +
         $"turn, a question of at most {PuzzleHand.MaxTurn} characters about a new situation that neither the cards nor the prop show; " +
         "turnAnswer, one or two sentences that answer it with the reasoning. " +
         "Use no dates and no order words such as 'first' or 'then' on the cards, and no words that name the rule behind them. " +
@@ -41,11 +44,11 @@ internal static class HandWriter
         string.Concat(mechanics.Select(m => m.WriterRule));
 
     /// <summary>
-    /// Reads one hand and lays its cards out in an order the key does not accept. Returns null, with a draft added when
-    /// there was something to repair, if it cannot be played.
+    /// Reads one hand and lays its cards out in an order the key does not accept; null when it cannot be played. A draft
+    /// is added when there is something to repair, also for a hand that can be played but is weakly written.
     /// </summary>
     public static PuzzleHand? Read(
-        JsonElement? sent, CaseTemplate template, IReadOnlyList<TopicIdea> ideas, int index, bool easier, Random random, List<Draft> drafts)
+        JsonElement? sent, CaseTemplate template, IReadOnlyList<TopicIdea> ideas, int index, bool easier, Random random, ForeignWords foreign, List<Draft> drafts)
     {
         if (HandChoice.For(template, ideas)[index] is not { } mechanic || sent is not { ValueKind: not (JsonValueKind.Null or JsonValueKind.Undefined) } json)
         {
@@ -78,19 +81,25 @@ internal static class HandWriter
             faults = HandChecks.CaseFaults(hand!, template.Slots.Take(index).Select(s => s.Id));
         }
 
-        if (faults.Count == 0)
+        var plays = faults.Count == 0;
+        if (plays)
+        {
+            faults = WritingChecks.Hand(hand!, foreign).ToList();
+        }
+
+        if (plays && faults.Count == 0)
         {
             return Shuffle(hand!, mechanic, random);
         }
 
         drafts.Add(new Draft(template.Slots[index].Id, easier, json.GetRawText(), faults));
-        return null;
+        return plays ? Shuffle(hand!, mechanic, random) : null;
     }
 
-    /// <summary>One request that names the faults of every faulty hand. Hands that are right now join their slots; the rest stay paper.</summary>
+    /// <summary>One request that names the faults of every faulty hand. Hands that are right now join their slots; the rest stay as they were.</summary>
     public static async Task<IReadOnlyList<SlotContent>> RepairAsync(
         IChatModel model, IReadOnlyList<SlotContent> slots, CaseTemplate template, IReadOnlyList<TopicIdea> ideas,
-        IReadOnlyList<Draft> drafts, string language, Random random, CancellationToken ct)
+        IReadOnlyList<Draft> drafts, string language, Random random, ForeignWords foreign, CancellationToken ct)
     {
         if (drafts.Count == 0)
         {
@@ -137,7 +146,7 @@ internal static class HandWriter
             var entry = drafts.Any(d => d.SlotId == slotId && d.Easier == easier)
                 ? entries.FirstOrDefault(e => e?.SlotId == slotId && (e.Version == "remedial") == easier)
                 : null;
-            return entry is null ? puzzle : puzzle with { Hand = Read(entry.Hand, template, ideas, index, easier, random, []) };
+            return entry is not null && Read(entry.Hand, template, ideas, index, easier, random, foreign, []) is { } better ? puzzle with { Hand = better } : puzzle;
         }
 
         return slots.Select((s, i) => s with
