@@ -316,7 +316,7 @@ light_color = Color(1.000, 0.860, 0.680, 1)
 light_energy = 7.500
 light_size = 0.250
 light_volumetric_fog_energy = 0.30
-light_specular = 0.18
+light_specular = 0.05
 light_bake_mode = 1
 shadow_enabled = true
 shadow_bias = 0.04
@@ -408,7 +408,7 @@ omni_attenuation = 1.00
 [node name="Pendant_Landing" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 0.0000, 5.9250, -16.8000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 2.200
+light_energy = 3.000
 light_size = 0.150
 light_volumetric_fog_energy = 0.10
 light_specular = 0.40
@@ -416,6 +416,18 @@ light_bake_mode = 1
 shadow_enabled = false
 omni_range = 6.500
 omni_attenuation = 1.20
+
+[node name="Stair_bounce" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 0.0000, 3.9000, -14.2000)
+light_color = Color(1.000, 0.900, 0.800, 1)
+light_energy = 1.500
+light_size = 0.150
+light_volumetric_fog_energy = 0.00
+light_specular = 0.25
+light_bake_mode = 1
+shadow_enabled = false
+omni_range = 6.000
+omni_attenuation = 1.00
 
 [node name="Pendant_aisle_w_0" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -5.1000, 4.1375, -1.8000)
@@ -567,7 +579,7 @@ light_color = Color(1.000, 0.800, 0.570, 1)
 light_energy = 1.800
 light_size = 0.150
 light_volumetric_fog_energy = 0.00
-light_specular = 0.12
+light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
 omni_range = 4.200
@@ -780,7 +792,7 @@ omni_attenuation = 1.20
 [node name="Window_Storm" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 0.0000, 4.0000, -17.6000)
 light_color = Color(0.500, 0.580, 0.720, 1)
-light_energy = 0.150
+light_energy = 0.500
 light_size = 0.050
 light_volumetric_fog_energy = 0.05
 light_specular = 0.30
@@ -795,7 +807,7 @@ light_color = Color(0.620, 0.720, 0.950, 1)
 light_energy = 24.000
 light_size = 0.050
 light_volumetric_fog_energy = 2.60
-light_specular = 0.60
+light_specular = 0.30
 light_bake_mode = 1
 shadow_enabled = true
 shadow_bias = 0.04
