@@ -11,7 +11,7 @@ using Godot;
 namespace Concessionaire.Game.Debug;
 
 /// <summary>
-/// <c>--machines-only[=rods,knight,arm]</c> lays the sample hands of each machine into the Game Development case and
+/// <c>--machines-only[=rods,knight,arm,...]</c> lays the sample hands of each machine into the Game Development case and
 /// plays them: the latched handle, a forecast by mouse, keys and pad, the machine run twice, which must not open the
 /// evidence, and the written answer, which must; <c>--reduced-motion</c> steps through the still pictures
 /// and <c>--easier</c> takes the easier machine once it is offered. Each <c>--hand-repeat=LOCALE</c> plays them all again in that language.
@@ -82,6 +82,9 @@ public partial class InvestigationTestDriver
                 break;
             case ArmView:
                 await PlayArm(play, view);
+                break;
+            case RecordsView records:
+                view = await PlayRecords(play, records);
                 break;
             default:
                 throw new DriveFailure($"no drive for {view.Name}");
@@ -228,7 +231,7 @@ public partial class InvestigationTestDriver
     private JoyButton Ahead => _locale == "ar_EG" ? JoyButton.DpadLeft : JoyButton.DpadRight;
 
     /// <summary>Waits for the machine to have shown what happens; with reduced motion steps through its still pictures.</summary>
-    private async Task Finish(MachineView view)
+    private async Task Finish(MachineView view, double seconds = 4)
     {
         if (UiTheme.ReducedMotion)
         {
@@ -239,7 +242,7 @@ public partial class InvestigationTestDriver
             }
         }
 
-        await WaitFor(() => view.Progress >= 1, 4, "the machine did not run to its end");
+        await WaitFor(() => view.Progress >= 1, seconds, "the machine did not run to its end");
         await Frames(3);
     }
 

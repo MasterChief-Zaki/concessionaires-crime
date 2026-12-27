@@ -1127,5 +1127,187 @@
         }
       ]
     }
+  },
+  {
+    "mechanic": "records",
+    "slotId": "slot1",
+    "hands": [
+      {
+        "slotId": "slot1",
+        "version": "Original",
+        "mechanic": "records",
+        "parts": [],
+        "turn": {
+          "en_GB": "The disc spins at double speed. What becomes of a note and of a three-minute song, and why?",
+          "ar_EG": "الأسطوانة بتلف بضعف السرعة. إيه اللي يحصل لنغمة، ولأغنية تلات دقايق، وليه؟",
+          "fr": "Le disque tourne deux fois trop vite. Que deviennent une note et une chanson de trois minutes, et pourquoi ?",
+          "es": "El disco gira al doble de velocidad. ¿Qué pasa con una nota y con una canción de tres minutos, y por qué?",
+          "ru": "Диск вращается вдвое быстрее. Что станет с нотой и с песней на три минуты, и почему?",
+          "zh_CN": "唱片用两倍速度转。一个音和一首三分钟的歌会怎样？为什么？"
+        },
+        "turnAnswer": {
+          "en_GB": "The note is higher and the song is over in a minute and a half: the same waves pass in half the time.",
+          "ar_EG": "النغمة تبقى أرفع والأغنية تخلص في دقيقة ونص: نفس الموجات بتعدّي في نص الوقت.",
+          "fr": "La note est plus aiguë et la chanson finit en une minute et demie : les mêmes ondes passent en deux fois moins de temps.",
+          "es": "La nota es más aguda y la canción acaba en minuto y medio: las mismas ondas pasan en la mitad del tiempo.",
+          "ru": "Нота станет выше, а песня кончится за полторы минуты: те же волны проходят за половину времени.",
+          "zh_CN": "音变高，歌一分半就放完了：同样的波只用一半的时间就过去了。"
+        }
+      },
+      {
+        "slotId": "slot1",
+        "version": "Remedial",
+        "mechanic": "records",
+        "easier": true,
+        "parts": [],
+        "turn": {
+          "en_GB": "The disc turns a little too slowly. How does a singer's voice change, and why?",
+          "ar_EG": "الأسطوانة بتلف أبطأ من اللازم بشوية. صوت المطربة يتغير إزاي، وليه؟",
+          "fr": "Le disque tourne un peu trop lentement. Comment change la voix de la chanteuse, et pourquoi ?",
+          "es": "El disco gira algo más despacio de lo debido. ¿Cómo cambia la voz de la cantante, y por qué?",
+          "ru": "Диск вращается чуть медленнее, чем надо. Как изменится голос певицы и почему?",
+          "zh_CN": "唱片转得稍微慢了一点。歌手的声音会怎么变？为什么？"
+        },
+        "turnAnswer": {
+          "en_GB": "Her voice sounds lower, because fewer waves pass in the same moment.",
+          "ar_EG": "صوتها يبقى أغلظ، علشان موجات أقل بتعدّي في نفس اللحظة.",
+          "fr": "Sa voix est plus grave, car moins d'ondes passent dans le même instant.",
+          "es": "Su voz suena más grave, porque pasan menos ondas en el mismo instante.",
+          "ru": "Голос станет ниже, потому что за тот же миг проходит меньше волн.",
+          "zh_CN": "声音会变低，因为同一瞬间里过去的波变少了。"
+        }
+      }
+    ],
+    "judge": {
+      "groups": [
+        {
+          "id": "pitch",
+          "terms": {
+            "en_GB": [
+              "higher",
+              "lower",
+              "deeper"
+            ],
+            "ar_EG": [
+              "ارفع",
+              "اغلظ"
+            ],
+            "fr": [
+              "plus aigu",
+              "plus grave"
+            ],
+            "es": [
+              "más agud",
+              "más grave"
+            ],
+            "ru": [
+              "выше",
+              "ниже"
+            ],
+            "zh_CN": [
+              "变高",
+              "变低",
+              "更高",
+              "更低"
+            ]
+          }
+        },
+        {
+          "id": "reason",
+          "terms": {
+            "en_GB": [
+              "half the time",
+              "twice as many",
+              "fewer waves",
+              "more waves"
+            ],
+            "ar_EG": [
+              "نص الوقت",
+              "موجات اقل",
+              "موجات اكتر",
+              "ضعف الموجات"
+            ],
+            "fr": [
+              "moins de temps",
+              "moins d'ondes",
+              "plus d'ondes",
+              "moitié du temps"
+            ],
+            "es": [
+              "mitad del tiempo",
+              "menos ondas",
+              "más ondas",
+              "doble de ondas"
+            ],
+            "ru": [
+              "половину времени",
+              "меньше волн",
+              "больше волн",
+              "вдвое больше волн"
+            ],
+            "zh_CN": [
+              "一半的时间",
+              "波变少",
+              "波变多",
+              "波更少",
+              "波更多"
+            ]
+          }
+        }
+      ],
+      "misconceptions": [],
+      "feedback": {
+        "correct": {
+          "en_GB": "So it is.",
+          "ar_EG": "هو كده بالظبط.",
+          "fr": "C'est bien cela.",
+          "es": "Así es.",
+          "ru": "Так и есть.",
+          "zh_CN": "正是如此。"
+        },
+        "partial": {
+          "en_GB": "Part of it is there. Why is it so?",
+          "ar_EG": "جزء منها موجود. ليه بقى؟",
+          "fr": "Une partie y est. Pourquoi est-ce ainsi ?",
+          "es": "Una parte está. ¿Por qué es así?",
+          "ru": "Часть уже есть. Почему это так?",
+          "zh_CN": "你说对了一部分。为什么会这样？"
+        },
+        "misconception": {
+          "en_GB": "The machine showed something else. Look at it once more.",
+          "ar_EG": "الآلة ورّتك حاجة تانية. بص عليها كمان مرة.",
+          "fr": "La machine a montré autre chose. Regardez-la encore.",
+          "es": "La máquina mostró otra cosa. Mírela otra vez.",
+          "ru": "Машина показала другое. Взгляните на неё ещё раз.",
+          "zh_CN": "机器显示的不是这样。再看一看。"
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Look at what the machine showed you.",
+          "ar_EG": "بص على اللي الآلة ورّتهولك.",
+          "fr": "Regardez ce que la machine vous a montré.",
+          "es": "Mire lo que le mostró la máquina.",
+          "ru": "Посмотрите, что показала машина.",
+          "zh_CN": "看看机器给你显示了什么。"
+        },
+        {
+          "en_GB": "What was different from your forecast?",
+          "ar_EG": "إيه اللي طلع غير توقعك؟",
+          "fr": "Qu'est-ce qui différait de votre prévision ?",
+          "es": "¿Qué salió distinto de su previsión?",
+          "ru": "Что вышло не так, как вы предсказали?",
+          "zh_CN": "结果和你的预测有什么不同？"
+        },
+        {
+          "en_GB": "Say what stays the same, and what is still missing.",
+          "ar_EG": "قول إيه اللي بيفضل زي ما هو، وإيه اللي لسه ناقص.",
+          "fr": "Dites ce qui reste pareil, et ce qui manque encore.",
+          "es": "Diga qué sigue igual y qué falta todavía.",
+          "ru": "Скажите, что остаётся прежним и чего ещё не хватает.",
+          "zh_CN": "说说什么没有变，又还缺什么。"
+        }
+      ]
+    }
   }
 ]

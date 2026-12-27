@@ -301,6 +301,25 @@ ui.arm.rises,The load rises. Compare how far each end went.,الحِمل طلع.
 ui.arm.stays,Nothing moves: here this push is too weak for the load.,مفيش حاجة اتحركت: القوة دي هنا أضعف من الحِمل.,"Rien ne bouge : ici, cette poussée est trop faible.",Nada se mueve: aquí este empuje es demasiado débil.,Ничего не движется: здесь этого усилия мало.,纹丝不动：支点在这里，这点力压不起重物。
 ui.arm.load,The load,الحِمل,La charge,La carga,Груз,重物
 ui.arm.push,Your push,قوتك,Votre poussée,Su empuje,Ваше усилие,你的力
+ui.records.start,Mark how the note will sound and how long the tune will last when the disc turns slower.,علّم النغمة هتبقى إزاي والمقطوعة هتاخد قد إيه لما الأسطوانة تلف أبطأ.,Marquez comment sonnera la note et combien durera l’air quand le disque tourne plus lentement.,Marque cómo sonará la nota y cuánto durará la melodía cuando el disco gire más despacio.,"Отметьте, какой будет нота и сколько продлится мелодия, когда диск вращается медленнее.",标出唱片转慢时，音会变成怎样，曲子会放多久。
+ui.records.ready,Marked. Now play it slowly.,اتعلّمت. دلوقتي شغّلها بالبطيء.,C’est marqué. Passez le disque au ralenti.,Marcado. Ahora póngalo despacio.,Отмечено. Теперь включите медленно.,标好了。现在慢速播放。
+ui.records.playing,The disc turns slowly. Watch the waves being drawn.,الأسطوانة بتلف ببطء. بص على الموجات وهي بتترسم.,Le disque tourne lentement. Regardez les ondes se dessiner.,El disco gira despacio. Mire cómo se dibujan las ondas.,"Диск вращается медленно. Смотрите, как рисуются волны.",唱片慢慢地转。看波一点点画出来。
+ui.records.shown,"Count the waves in the same moment, and compare how long the tune lasts.",عِدّ الموجات في نفس اللحظة، وقارن المقطوعة بتاخد قد إيه.,"Comptez les ondes du même instant, et comparez les durées.",Cuente las ondas del mismo instante y compare las duraciones.,Сосчитайте волны за тот же миг и сравните длительность.,数一数同一瞬间里的波，再比一比曲子的长短。
+ui.records.half,Half speed,نص السرعة,Demi-vitesse,Media velocidad,Половина скорости,半速
+ui.records.three_quarters,Three quarters,تلات تربع السرعة,Trois quarts,Tres cuartos,Три четверти,四分之三速
+ui.records.listen,Hear it as recorded,اسمعها زي ما اتسجلت,Écouter à la vitesse normale,Oír a velocidad normal,Послушать как записано,听原来的速度
+ui.records.play,Play it slowly,شغّلها بالبطيء,Passer au ralenti,Poner despacio,Включить медленно,慢速播放
+ui.records.stop,Stop,وقّف,Arrêter,Parar,Стоп,停下
+ui.records.note,The note will sound,النغمة هتبقى,La note sera,La nota sonará,Нота будет,音会
+ui.records.lower,Lower,أغلظ,Plus grave,Más grave,Ниже,变低
+ui.records.same,The same,زي ما هي,Pareille,Igual,Такой же,不变
+ui.records.higher,Higher,أرفع,Plus aiguë,Más aguda,Выше,变高
+ui.records.time,The tune will last,المقطوعة هتاخد,L’air durera,La melodía durará,Мелодия продлится,曲子会放
+ui.records.seconds,{0} s,{0} ث,{0} s,{0} s,{0} с,{0} 秒
+ui.records.strip_full,One moment at full speed: {0} waves,لحظة واحدة بالسرعة الكاملة: {0} موجات,Un instant à pleine vitesse : {0} ondes,Un instante a velocidad normal: {0} ondas,"Миг на полной скорости, волн: {0}",原速下的一瞬间：{0}个波
+ui.records.strip_slow,"The same moment, slower: {0} waves",نفس اللحظة، أبطأ: {0} موجات,"Le même instant, plus lent : {0} ondes","El mismo instante, más lento: {0} ondas","Тот же миг медленнее, волн: {0}",同一瞬间，放慢后：{0}个波
+ui.records.full,Full speed,السرعة الكاملة,Normal,Normal,Обычно,原速
+ui.records.slow,Slower,أبطأ,Plus lent,Más lento,Медленнее,放慢
 ui.puzzle.remedial,Another way in,من ناحية تانية,Sous un autre angle,Otro enfoque,Другой подход,换个思路
 ui.puzzle.answer,Your answer,إجابتك,Votre réponse,Su respuesta,Ваш ответ,你的回答
 ui.puzzle.placeholder,Write it in your own words…,اكتبها بكلامك…,Écrivez-la avec vos propres mots…,Escríbala con sus propias palabras…,Напишите своими словами…,用你自己的话写……

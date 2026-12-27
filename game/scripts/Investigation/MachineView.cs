@@ -64,6 +64,9 @@ public abstract partial class MachineView : HandView
     /// <summary>The seconds the machine takes.</summary>
     protected virtual float Duration => 1.1f;
 
+    /// <summary>How it gathers speed and slows down again.</summary>
+    protected virtual Tween.TransitionType Pace => Tween.TransitionType.Sine;
+
     public override void _Ready()
     {
         AddThemeConstantOverride("separation", 6);
@@ -247,7 +250,7 @@ public abstract partial class MachineView : HandView
 
         _motion = CreateTween();
         _motion.TweenMethod(Callable.From<float>(SetProgress), Progress, to, Duration * Mathf.Abs(to - Progress))
-            .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+            .SetTrans(Pace).SetEase(Tween.EaseType.InOut);
     }
 
     private void SetProgress(float progress)

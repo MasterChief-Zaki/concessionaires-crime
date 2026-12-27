@@ -85,7 +85,7 @@ public partial class InvestigationTestDriver
             var play = _scene.Desk!.Hand(slotId)!;
             if (play is MachinePlay machine)
             {
-                foreach (var mark in machine.Machine.Marks(play.Hand))
+                foreach (var mark in machine.Machine.Settings(play.Hand).Concat(machine.Machine.Marks(play.Hand)))
                 {
                     machine.Put(mark.Id, mark.Values[^1]);
                 }
