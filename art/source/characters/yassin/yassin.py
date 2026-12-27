@@ -55,8 +55,8 @@ def dress(info, kit):
     shoes = kit.kit_shoes(info, dict(style="oxford", creases=0.4), dict(
         leather=kit.kit_cloth(info, "Leather", "calf", "0E0D0D", rough=0.14), sole=kit.kit_plain(info, "Sole", "120D0A", 0.6, 0.3),
         lace=kit.kit_plain(info, "Lace", "0E0B09", 0.8, 0.2), sock=kit.kit_cloth(info, "Sock", "jersey", "121110")))
-    jacket = kit.kit_jacket(info, dict(lapel="peak", width=0.095, buttons=1, waist=0.016, rope=0.0022, shoulder=0.005, pad=0.010, sleeve=(1.07, 0.0, 0.0460),
-                                       pockets="jetted", square="flat", stitch=False, cuff_buttons=4, gorge=0.64, ease=0.013),
+    jacket = kit.kit_jacket(info, dict(lapel="peak", width=0.095, buttons=1, waist=0.016, rope=0.0022, shoulder=0.0, pad=0.005, sleeve=(1.07, 0.0, 0.0460),
+                                       pockets="jetted", square="flat", stitch=False, cuff_buttons=4, gorge=0.64, ease=0.011),
                             dict(cloth=barathea, facing=ribbed, lining=kit.kit_cloth(info, "Lining", "lining", "16141A"),
                                  thread=kit.kit_thread(info, "Thread", "0C0C0F"), button=covered, piping=barathea,
                                  square=kit.kit_cloth(info, "Linen", "poplin", "F0EDE4")))
