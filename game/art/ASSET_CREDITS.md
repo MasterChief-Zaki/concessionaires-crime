@@ -39,9 +39,10 @@ The lettering on the villa's maps, safe and day-book (`art/source/rooms/make_roo
 
 ## Villa rooms (`game/art/rooms/`)
 
-Textures built by `art/source/rooms/make_room_textures.py` from these sources; everything else in
-the rooms (mosaic, damask, scagliola, maps, mashrabiya, book spines, backdrops, grime decals and the
-window-light projector) is drawn by that script.
+Textures built by `art/source/rooms/make_room_textures.py` and `make_service_textures.py` from these sources. The
+music room's pictures are the team's own drawings; the archive, games room, workshop, winter garden and map room
+reuse these maps. Everything else in the rooms (mosaic, damask, scagliola, maps, mashrabiya, book spines, backdrops, grime decals and the
+window-light projector) is drawn by those scripts.
 
 | Asset | Author | Licence | Source | Used in |
 | --- | --- | --- | --- | --- |

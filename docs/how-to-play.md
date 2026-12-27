@@ -1,6 +1,6 @@
 # How to play
 
-Concessionaire's Crime is a first-person mystery in which you learn a topic by investigating a murder. This guide describes the v0.4.0 build. A few things are planned but not built, and they are listed at the end. For installation, see [setup.md](setup.md).
+Concessionaire's Crime is a first-person mystery in which you learn a topic by investigating a murder. This guide describes the current game; the v0.4.0 package is older and lacks some of it, such as the walk to the villa, the hands-on puzzles and the strings on the board. A few things are planned but not built, and they are listed at the end. For installation, see [setup.md](setup.md).
 
 ## Controls
 
@@ -11,9 +11,10 @@ Concessionaire's Crime is a first-person mystery in which you learn a topic by i
 | Examine a prop or talk to a person | E | X |
 | Evidence board (investigation) | Tab | Back |
 | Put the puzzle cards aside to look at the prop, and back | Tab | Y |
+| Turn a puzzle paper over to its cards or machine, and back | F2 | X |
 | Put an examined prop down | Esc | B |
 | Pause card | Esc | Start |
-| Skip the prologue, once you have finished it before | Hold Enter | Hold Y |
+| Skip the walk to the villa, or the prologue once you have finished it before | Hold Enter | Hold Y |
 | Submit a puzzle answer, or go on from an accusation explanation | Ctrl+Enter | Start |
 
 There is no jump or sprint key. Nothing in the game moves or turns you: you always control where you go and where you look. Mouse sensitivity is set under Options.
@@ -35,7 +36,7 @@ In menus:
 
 ![The main menu: the title over the dark hall, with Campaign, Tutorial, Options, Credits and Quit game, and the Enter and Esc hints](media/menu-en.jpg)
 
-The entries are Campaign, Tutorial, Options, Credits and Quit Game. Options holds the language, five volume sliders (Master volume, Music, Ambience, Voices and Effects), the display mode (windowed or fullscreen), mouse sensitivity and Reduced motion. With Reduced motion on, the view and the cards cut or fade instead of moving; it is off to begin with. Options are saved between sessions.
+The entries are Campaign, Tutorial, Options, Credits and Quit Game. Options holds the language, five volume sliders (Master volume, Music, Ambience, Voices and Effects), the display mode (windowed or fullscreen), the view from the windows, mouse sensitivity and Reduced motion. The view is the full garden or a simple one; choose Simple on a weak graphics card. With Reduced motion on, the view and the cards cut or fade instead of moving; it is off to begin with. Options are saved between sessions.
 
 ### 2. Campaign
 
@@ -55,7 +56,10 @@ Campaign starts the full case: first the prologue, then you choose what to learn
   When you have heard them all, the stair opens, and you go up. At the head of the stair you reach the office door. A short cutscene follows, you discover three people dead, and the house is sealed. No one leaves before morning.
 - **Skipping the prologue.** Once you have played the prologue to its end, in Campaign or Tutorial, a small line in the bottom corner names the key to skip it: hold Enter, or Y on a gamepad, for a second. The line shows while the prologue loads, through the film and for your first few seconds in the hall, then goes by itself. Nothing stops while it is there, and you can ignore it. The hold also works later in the prologue, and the pause card has a Skip prologue entry. Skipping loses nothing from the case: the suspects still remember what was said at the party.
 - **Topic and name.** After the prologue, a screen asks "What do you want to learn?" and what your investigator is called. Type any topic, from a historical period to how a piece of technology works, and press Begin. The game checks the model once more. If it does not answer, the screen says why and keeps what you typed: wait a moment, then press Begin again. Back returns to the menu.
-- **Waiting card.** Your case is then written, which can take a few minutes. A card shows how far it is and how long you have waited, and the investigation opens by itself when the case is ready. Back stops the writing and returns to your topic. If a model call fails in a way that can clear by itself (a server error, a dropped connection or a slow reply), the game tries it again on its own. If the case still could not be written, the card says so and offers Try again, which carries on from what was already written, Change the topic and Back to menu.
+- **The arrival.** While your case is written, you stand at the villa's gate in the rain as the investigator. Walk where you like: the street, the forecourt, the garden, the terrace. The lamp over the front door comes on when the case is ready; press E at the door to go in. Before that, the door tells you how far the writing is. Hold Enter (Y on a gamepad) to skip the walk and wait on a card instead. The Tutorial has nothing to wait for, so it goes straight to the investigation. With the simple window view there is no walk, only the card.
+
+  ![The striped front of the villa at night in the rain, seen through the open gate](media/villa-night.jpg)
+- **Waiting card.** Writing can take a few minutes. The card shows how far it is and how long you have waited, and the investigation opens by itself when the case is ready. Back stops the writing and returns to your topic. If a model call fails in a way that can clear by itself (a server error, a dropped connection or a slow reply), the game tries it again on its own. If the case still could not be written, the card says so and offers Try again, which carries on from what was already written, Change the topic and Back to menu.
 - Press Esc in the prologue to open the pause card. It has Resume, Options, Skip prologue (once you have finished it before) and Back to menu. Back to menu abandons the run, because nothing is saved before the investigation.
 
 **Loading card.** When the game moves between chapters (the menu, the prologue and the investigation), a painted title card names the chapter while it loads, and fills its pips as the loading goes on.
@@ -66,9 +70,25 @@ Campaign starts the full case: first the prologue, then you choose what to learn
 
 You play the investigator you named, in first person, in the sealed villa. The villa is lit by its lamps and the window light, and its rooms are finished in marble, brass, terrazzo and old plaster.
 
+**Where the puzzles are.** The grand hall and the office hold a puzzle in every case with a topic the game recognises. The topic decides the other rooms:
+
+| Topic | Main rooms |
+| --- | --- |
+| History, languages | Library |
+| Business, law | Archive and library |
+| Art, music, film | Music room |
+| Maths, logic, games | Games room |
+| Computing | Games room and workshop |
+| Physics, engineering | Workshop |
+| Chemistry, food | Kitchen and pantry |
+| Biology, medicine | Winter garden |
+| Geography, astronomy | Map room |
+
+A puzzle or two may lie in a room next door. Any other topic uses the hall, the library, the office and the upper landing. All rooms are open to walk in, whatever the topic. The winter garden has a hidden door: look for it in the library. The roof terrace is locked.
+
 **Saving.** The game saves your case as you play: when you find evidence, when an answer is judged, when you close a conversation or the evidence board, and every two minutes while you explore. A small "Saved" tag shows in the corner. If a save fails, the tag says "Not saved" instead, and the game tries again after half a minute of exploring, and every half minute after that until a save works. The tag does not come back for each failed try. Nothing is saved while you make your accusation, and the save is removed once the case is judged. Press Esc to open the pause card: Resume, Options (the same settings as the main menu) and Save and return to menu. If saving fails, the card says so and keeps your case, so you can resume and try again.
 
-**Continue.** When a saved case exists, Campaign opens a card with Continue and New case, and Tutorial a list of the saved cases, each with such a card, and New case. Continue shows your investigator, the topic, how many puzzles you have solved and when the case was saved, then puts you back where you were. A Campaign case checks the model first. New case starts again from the prologue. The game asks you to confirm before a new case replaces a saved one (in the Tutorial, when you choose the case), and the saved case stays until the new investigation begins. If a save is damaged, comes from a newer version of the game, or points to a case file that is missing, the card says so and offers New case.
+**Continue.** When a saved case exists, Campaign opens a card with Continue and New case, and Tutorial a list of the saved cases, each with such a card, and New case. Continue shows your investigator, the topic, how many puzzles you have solved and when the case was saved, then puts you back where you were, with your evidence, your board and any puzzle cards you had moved. Saves from older versions still open. A Campaign case checks the model first. New case starts again from the prologue. The game asks you to confirm before a new case replaces a saved one (in the Tutorial, when you choose the case), and the saved case stays until the new investigation begins. If a save is damaged, comes from a newer version of the game, or points to a case file that is missing, the card says so and offers New case.
 
 - **Examining a prop.** Aim at a clue prop and press E (X on a gamepad). The view moves in and frames the prop alone, then the puzzle cards slide in over it; press Enter or E, or click, to bring them in sooner. Press Tab (Y) to put the cards aside and look at the prop, and Tab again to bring them back; what you have typed is kept. Press Esc (B) to put the prop down, and the view returns exactly where you were standing and looking.
 
@@ -79,6 +99,25 @@ You play the investigator you named, in first person, in the sealed villa. The v
   [Watch the first puzzle in Game Development (MP4, 26 s)](media/gameplay.mp4). The investigator gives a partial answer and gets a hint.
 
 - **Topic puzzles.** Puzzles are placed in rooms, easiest first. The cards show you something to read, or items to put in order or to pair up, and ask a question. You answer in your own words; there is no menu of choices and no fixed phrase to find. An AI evaluator judges the meaning of what you wrote. A correct answer gives you a piece of evidence.
+- **Hands-on puzzles.** On many papers, choose Use the cards or Use the machine (F2, or X on a gamepad) to turn the paper over. Drag the cards, or move them with the arrows and Enter, then work the object and see what it does. If it does not settle, a card gives you a clue, and after a few misses you may be offered an easier one. Then write your answer: only the answer opens the evidence, and you can write it without using the cards at all.
+
+  ![A hands-on puzzle: six cards beside the empty shelves of a lift, a peg and a crank, with the question on the right](media/hands-on-puzzle.jpg)
+
+  | Puzzle | What you do | Where it appears |
+  | --- | --- | --- |
+  | The Run | Put steps on a lift's shelves in the order they need each other | Game Development, Campaign |
+  | The Two Trays | Find the rule that divides two trays, and file the cards | Game Development, Campaign |
+  | The Hanging Slats | Find the false slat of a sign, and hang the repair | Game Development, Campaign |
+  | Take One Away | Say what happens to a result without each of its causes | Game Development, Campaign |
+  | In Your Own Words | Join your own earlier answers to explain something new | Game Development, Campaign |
+  | The Three Sheets | Mark what a change kept, altered or removed | Campaign |
+  | The Notched Cards | Predict which cards pass every test, then lift the rods | Campaign |
+  | The Knight's Errand | Predict where a chess knight will stand, then make the jumps | Campaign |
+  | The Long Arm | Place a pivot, predict how far each end moves, then push | Campaign |
+  | The lever | Slide the block under a beam and push | Simple Machines |
+
+  In the Tutorial they need no AI. In the Campaign the model writes them for your topic, so a case has only those that suit it. They are new: no real player and no real AI model has tested them yet.
+- **Things to examine.** Some objects in the house hold evidence without a puzzle. Examine one, then turn it, move it or open it until the detail shows. Hold Q (Y on a gamepad) if you need help.
 - **Hints and retries.** If your answer is close but incomplete, you get a hint and try again. If it shows a misunderstanding, a short in-world explanation follows and the puzzle comes back from another angle. There is no limit on tries. Each retry gives more direct help, but you always have to put the idea into your own words to move on. If the evaluator cannot be reached, the panel says so and you can try again.
 
 #### Questioning people
@@ -96,9 +135,18 @@ In the Tutorial you also choose questions from a menu when talking to suspects. 
 
 #### Reviewing evidence
 
-Press **Tab** to open the evidence board. Review the notes under each suspect, then choose **Accuse** when you are ready.
+Press **Tab** to open the evidence board. New evidence is pinned for you. Drag a card to put it anywhere, and pull a string from its pin to another pin to connect the two. The strings are your own notes: the game does not judge them. Choose **Accuse** when you are ready.
 
-![The evidence board after two puzzles, with one note under each suspect and the Accuse button at the bottom right](media/evidence-board.jpg)
+| Action | Keyboard | Gamepad |
+| --- | --- | --- |
+| Choose a card | Arrow keys | D-pad |
+| Tie a string | Enter | A |
+| Move a card | M | X |
+| Mark a contradiction between two cards | C | Y |
+| Cut a string | Delete | RB |
+| Pin a portrait or a line you overheard | P | LB |
+
+![The evidence board with notes and two portraits pinned to it, joined by red strings](media/evidence-board.jpg)
 
 ### 4. The accusation
 
@@ -143,5 +191,5 @@ Open Options and change Language to cycle between English, Egyptian Arabic, Fren
 
 These are not built yet:
 
-- voice acting beyond the scene at the office door;
+- voice acting beyond a few lines in the opening film, the prologue and the scene at the office door;
 - the investigator's first-person arms.
