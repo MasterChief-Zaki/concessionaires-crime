@@ -280,7 +280,7 @@ def furniture(room):
     m.finish()
     room.slot("side_chair",(11.78,1.97,F+.004),front=(.28,-1))
     room.slot("damask_runner",(12.74,4.32,F+.002),scale=1.26)
-    for x,y,z in [(13.81,.86,T+.002),(11.681,.858,T+.002)]:
+    for x,y,z in [(11.681,.858,T+.002)]:
         room.slot("book_stack",(x,y,z),fwd=(.19,1,0),lamp=True)
     room.decal("decal_scuff.png",(X,1.93,F),Z,(1.45,.75),depth=.11,alpha=.72,up=(0,1,0))
     room.decal("decal_scuff.png",(X,6.86,F),Z,(1.04,.7),depth=.11,alpha=.58,up=(0,1,0))
@@ -479,7 +479,7 @@ def lamps(room):
     for name,y,z,e,r in [("Canopy",3.73,2.61,1.4,4.4),("DoorReturn",6.012,1.97,.8,3.6),
                           ("ChartBounce",1.79,1.94,.9,3.4)]:
         room.light(name,(X,y,F+z),energy=e,rng=r,size=.21,color=(1,.84,.65),specular=0,fog=0,cull=MASK,fade=(12,3))
-    room.light("GreenShade",(12.261,.954,T+.277),energy=.78,rng=2.41,
+    room.light("GreenShade",(12.25,1.05,T+.3),energy=.45,rng=2.6,specular=.1,
                color=(1,.791,.493),size=.086,cull=MASK,fade=(10,3))
 
 
