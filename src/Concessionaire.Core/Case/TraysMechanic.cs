@@ -24,6 +24,13 @@ public sealed class TraysMechanic : HandMechanic
 
     public override bool UsesPeg => true;
 
+    public override IReadOnlyList<string> PaperNever { get; } =
+    [
+        "tray a", "tray b", "trays a", "trays", "right tray", "correct tray", "shown cards", "open card", "open cards",
+        "الصينية أ", "الصينية ب", "الصينيتين", "صينيتان", "الصندوقين", "صندوقان", "بطاقة مفتوحة", "بطاقات مفتوحة", "البطاقات المفتوحة",
+        "plateau a", "plateau b", "les deux plateaux", "bandeja a", "bandeja b", "las dos bandejas", "лоток а", "лоток б", "два лотка", "托盘",
+    ];
+
     public override string KeySchema => """
         "shown":{"type":"array","items":{"type":"object","properties":{"text":{"type":"string"},"tray":{"type":"string","enum":["a","b"]},"surface":{"type":"string","enum":["a","b"]}},"required":["text","tray","surface"]}},
         "tray":{"type":"array","items":{"type":"object","properties":{"part":{"type":"string"},"value":{"type":"string","enum":["a","b"]}},"required":["part","value"]}},
@@ -37,7 +44,8 @@ public sealed class TraysMechanic : HandMechanic
         "surface gives the tray where a tempting but wrong rule, a look or a habit, would put it. " +
         "For every shown card tray and surface are the same, so that both rules explain them. " +
         "For the open cards they differ on at least 2 parts of the original and on exactly 1 of the remedial. " +
-        "No card names either rule. The turn asks where a new case goes, and by what rule. ";
+        "No card names either rule. Check every clue against its card's true tray: a clue that speaks for the other tray is an error. " +
+        "Every card, shown or open, must fall under one of the two rules without doubt; when the idea has three kinds, choose cards of two of them. The turn asks where a new case goes, and by what rule. ";
 
     public override string SolverRule =>
         "Work out the one property that truly divides trays 'a' and 'b' from the cards already there, and place every card in 'a' or 'b'. ";

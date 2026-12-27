@@ -41,7 +41,7 @@ public sealed class RodsMechanic : MachineMechanic
         "The parts are cases, 6 in the original and 4 in the remedial, named as things or events and never as judgements. " +
         "Here the clue is read beside its card from the start: it gives the plain facts needed to judge the case, and never repeats a test or says whether it is met. " +
         "grid has one entry per part with passes, one true or false for each test in order. " +
-        "1 to 3 cases pass every test (1 or 2 in the remedial), and each test is the only one that some case fails. Use no case on which experts disagree. " +
+        "1 to 3 cases pass every test (1 or 2 in the remedial), and each test is the only one that some case fails: when no real case does that for a test, leave the hand out. Use no case on which experts disagree. " +
         "The turn changes one fact of one case and asks what changes and why. ";
 
     protected override string Judging =>

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Concessionaire.Core.Agents;
@@ -49,7 +50,7 @@ public static class StructuredCall
             }
             else
             {
-                problems = Check(call.ArgumentsJson, parse, validate, out var value);
+                problems = Check(call.ArgumentsJson, tool, parse, validate, out var value);
                 if (problems.Count == 0)
                 {
                     return value!;
@@ -87,12 +88,12 @@ public static class StructuredCall
             problems);
     }
 
-    private static IReadOnlyList<string> Check<T>(string json, Func<string, T> parse, Func<T, IReadOnlyList<string>> validate, out T? value)
+    private static IReadOnlyList<string> Check<T>(string json, ToolDefinition tool, Func<string, T> parse, Func<T, IReadOnlyList<string>> validate, out T? value)
     {
         value = default;
         try
         {
-            var parsed = parse(json);
+            var parsed = parse(ModelJson.Mend(json, tool.ParametersJsonSchema));
             var problems = validate(parsed);
             if (problems.Count == 0)
             {
@@ -103,7 +104,14 @@ public static class StructuredCall
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            return new[] { $"The arguments could not be read: {ex.Message}" };
+            return new[]
+            {
+                ModelJson.TextInsteadOfJson(json, tool.ParametersJsonSchema) is { } name
+                    ? $"'{name}' was sent as text in quotes, with a bracket missing or added inside. Send '{name}' as plain JSON, not as a string."
+                    : ex is JsonException unread
+                        ? $"The arguments are not the JSON the tool asks for, near '{unread.Path}'. Close every bracket, and send lists and objects as plain JSON."
+                        : $"The arguments could not be read: {ex.Message}",
+            };
         }
     }
 }
