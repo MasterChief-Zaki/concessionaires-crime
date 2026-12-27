@@ -34,6 +34,20 @@ It exits 0 on success. On failure it prints one line starting `BUILD FAILED:` an
 
 If Godot ever writes a `data_*` folder beside the exe, the script warns and ships it inside the zip; it must stay next to the exe.
 
+### Shader baking
+
+Godot can bake shaders into an export (`shader_baker/enabled` in the preset), but these builds leave it off. Measured on 27 December 2026 with an RTX 5070 Laptop, from an empty user folder and an empty driver cache:
+
+| | Without baking | With baking |
+| --- | --- | --- |
+| Prologue, first load | 40.0 s | 35.4 s |
+| Investigation, first load | 20.5 s | 19.7 s |
+| Peak memory (reserved) | 9.3 GB | 9.0 GB |
+| Size of the exe | 1,012 MB | 1,074 MB |
+| Export time | 124 s | 190 s |
+
+Most of the wait is the graphics driver building its own pipelines, which cannot be baked. Baking also needs an export with a graphics window, not `--headless`.
+
 ## Smoke check
 
 Any build of the game runs the smoke check when started with `--smoke` after `--`:
