@@ -28,6 +28,9 @@ public sealed class MysteryGenerator(IChatModel model, Random random, TimeProvid
 {
     public const int CaseVersion = 1;
 
+    /// <summary>One more than elsewhere: the later answers bring only the slots still wanting, and the case is lost without them.</summary>
+    private const int PuzzleRepairs = 3;
+
     private const string PuzzlesTool = "submit_puzzles";
     private const string LinesTool = "submit_npc_lines";
 
@@ -133,14 +136,23 @@ public sealed class MysteryGenerator(IChatModel model, Random random, TimeProvid
             var mechanics = HandWriter.Asked(template, ideas);
             var foreign = new ForeignWords(request.Locale, request.Topic, ideas);
             var reader = new PuzzleReader(draft, template, foreign, _random);
-            slots = await StructuredCall.CallAsync(
-                _model,
-                PuzzleSystem(language, HandWriter.Rules(mechanics)),
-                PuzzleUser(topic, template, ideas, language),
-                PuzzleTool(mechanics),
-                reader.Read,
-                _ => reader.Problems(),
-                ct).ConfigureAwait(false);
+            try
+            {
+                slots = await StructuredCall.CallAsync(
+                    _model,
+                    PuzzleSystem(language, HandWriter.Rules(mechanics)),
+                    PuzzleUser(topic, template, ideas, language),
+                    PuzzleTool(mechanics),
+                    reader.Read,
+                    _ => reader.Problems(),
+                    ct,
+                    PuzzleRepairs).ConfigureAwait(false);
+            }
+            catch (CaseGenerationException) when (reader.CanBePlayed)
+            {
+                // Only weaknesses were left, and those cost no case.
+                slots = reader.Slots;
+            }
 
             // The papers stand. A faulty hand is asked for once more, alone, and otherwise left out.
             slots = await HandWriter.RepairAsync(_model, slots, template, ideas, reader.FaultyHands, language, _random, foreign, ct).ConfigureAwait(false);

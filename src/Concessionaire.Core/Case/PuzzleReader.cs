@@ -21,6 +21,12 @@ internal sealed class PuzzleReader(GeneratedCase draft, CaseTemplate template, F
     public IReadOnlyList<HandWriter.Draft> FaultyHands => _best.Values.SelectMany(e => e.Faulty).ToList();
 
     /// <summary>The best entry so far of every slot, in the template's order.</summary>
+    public IReadOnlyList<SlotContent> Slots => template.Slots.Where(s => _best.ContainsKey(s.Id)).Select(s => _best[s.Id].Slot).ToList();
+
+    /// <summary>Whether every slot can be played, weak or not.</summary>
+    public bool CanBePlayed => template.Slots.All(s => _best.TryGetValue(s.Id, out var entry) && entry.Faults.Count == 0);
+
+    /// <summary>Takes in one answer and returns <see cref="Slots"/>.</summary>
     public IReadOnlyList<SlotContent> Read(string json)
     {
         var payload = JsonSerializer.Deserialize<SlotsPayload>(json, JsonOptions);
@@ -40,7 +46,7 @@ internal sealed class PuzzleReader(GeneratedCase draft, CaseTemplate template, F
             }
         }
 
-        return template.Slots.Where(s => _best.ContainsKey(s.Id)).Select(s => _best[s.Id].Slot).ToList();
+        return Slots;
     }
 
     /// <summary>What to send back, by the slots' names; empty when every slot can be taken.</summary>

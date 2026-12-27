@@ -134,6 +134,23 @@ public class WritingChecksTests
         Assert.Equal(3, model.Requests.Count);
     }
 
+    [Fact]
+    public async Task A_case_whose_last_answer_is_only_weak_is_kept()
+    {
+        var model = new FakeChatModel().EnqueueToolCall("submit_ideas", CaseSamples.IdeasJson(_template.Slots.Count));
+        for (var i = 0; i < 3; i++)
+        {
+            model.EnqueueToolCall("submit_puzzles", "nothing readable");
+        }
+
+        model.EnqueueToolCall("submit_puzzles", Payload((HandSamples.SlotIndex(_template), "تجربة")))
+            .EnqueueToolCall("submit_npc_lines", CaseSamples.NpcLinesJson(_template));
+        var c = await new MysteryGenerator(model, new Random(1)).GenerateAsync(new CaseRequest("Plants", "en_GB", "Hana"), _template, null, CancellationToken.None);
+
+        Assert.Equal(6, model.Requests.Count);
+        Assert.Equal(_template.Slots.Count, c.Slots.Count);
+    }
+
     private string Payload((int Slot, string Text) tweak)
     {
         var payload = JsonNode.Parse(HandSamples.PuzzlesJson(_template, HandSamples.Original, HandSamples.Easier))!;

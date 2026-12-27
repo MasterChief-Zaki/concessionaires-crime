@@ -268,7 +268,7 @@ public class MysteryGeneratorTests
     {
         var template = CaseSamples.Template();
         var model = new FakeChatModel().EnqueueToolCall("submit_ideas", CaseSamples.IdeasJson(template.Slots.Count));
-        for (var i = 0; i < 3; i++)
+        for (var i = 0; i < 4; i++)
         {
             model.EnqueueToolCall("submit_puzzles", """{"slots":[]}""");
         }
