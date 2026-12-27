@@ -529,6 +529,44 @@ public static class Synth
     }
 
     /// <summary>
+    /// A low fire in a grate, for a looping bed: a faint breath of air, small dry crackles in loose bunches, and now and
+    /// then a soft knock as a log settles. Mono, seamless.
+    /// </summary>
+    public static float[] LowFire(int seed, float seconds)
+    {
+        const int Crossfade = SampleRate / 2;
+        var random = new Random(seed);
+        var samples = new float[(int)(SampleRate * seconds) + Crossfade];
+        var low = 0f;
+        var lower = 0f;
+        for (var i = 0; i < samples.Length; i++)
+        {
+            var s = (float)i / SampleRate;
+            low += ((random.NextSingle() * 2f) - 1f - low) * OnePole(420f);
+            lower += (low - lower) * OnePole(70f);
+            samples[i] = (low - lower) * 0.05f * (1f + (0.35f * MathF.Sin(s * 1.9f)) + (0.2f * MathF.Sin(s * 4.3f)));
+        }
+
+        for (var at = 0.2f; at < seconds; at += 0.15f + (1.1f * random.NextSingle()))
+        {
+            var grains = 1 + random.Next(5);
+            var t = at;
+            for (var g = 0; g < grains && t < seconds; g++, t += 0.012f + (0.09f * random.NextSingle()))
+            {
+                var loud = random.NextSingle();
+                Grain(samples, t, 1500f + (3200f * random.NextSingle()), 0.0008f + (0.0018f * random.NextSingle()), 0.04f + (0.2f * loud * loud * loud));
+            }
+        }
+
+        for (var at = 2.5f; at < seconds; at += 4f + (5f * random.NextSingle()))
+        {
+            Grain(samples, at, 210f + (120f * random.NextSingle()), 0.012f, 0.09f);
+        }
+
+        return LoopCrossfade(samples, 1, Crossfade);
+    }
+
+    /// <summary>
     /// Makes a buffer loop without a click: the extra <paramref name="crossfadeFrames"/> at the
     /// end are blended into the start with an equal-power curve, then dropped. The result is
     /// <paramref name="crossfadeFrames"/> frames shorter than the input.
