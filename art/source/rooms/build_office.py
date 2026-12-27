@@ -300,7 +300,7 @@ def fan_and_lights() -> None:
     m.finish()
     # No shine of its own: it burnt white spots into the glass and the door frame.
     R.light("Fan_bowl", (cx, cy, z - 1.05), energy=2.6, rng=9.0, shadow=True, color=WARM, size=0.25, fog=0.3, specular=0.0)
-    R.light("Fill_office", (-10.25, 11.3, GZ + 3.4), energy=1.0, rng=5.5, color=WARM, specular=0.0, fog=0.0)
+    R.light("Fill_office", (-10.25, 11.3, GZ + 3.4), energy=1.7, rng=5.5, color=WARM, specular=0.0, fog=0.0)
     # The street lamps on the Nile road, through the rain on the balcony door and window.
     R.light("Street_Nile", (-10.6, Y1 + 4.0, GZ + 3.2), kind="spot", fwd=(0.0, -1.0, -0.35), angle=34, energy=9.0,
             rng=12.0, shadow=True, color=(0.62, 0.72, 0.95), fog=1.8, specular=0.0, projector="rain_projector.png")
@@ -311,7 +311,7 @@ def fan_and_lights() -> None:
     for i, (x, y) in enumerate(((X1 - 0.02, 14.4),)):
         p = Vector((x, y, GZ + 2.0))
         R.slot("milk_glass_sconce", p, fwd=(1, 0, 0), lamp=True)
-        R.light(f"Sconce_office_{i + 1}", p + Vector((-0.7, 0, 0.15)), energy=1.0, rng=5.0, color=(1.0, 0.80, 0.57),
+        R.light(f"Sconce_office_{i + 1}", p + Vector((-0.7, 0, 0.15)), energy=1.9, rng=6.0, color=(1.0, 0.80, 0.57),
                 specular=0.0)
 
 
