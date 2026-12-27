@@ -19,7 +19,7 @@ corridors and the back stair meet without steps. The one exception is the librar
 
 | Floor | Built now | Planned |
 | --- | --- | --- |
-| Ground (+0.00) | Grand hall (13.0 x 18.0 m, 9.0 m high) with its service lobby; library (10.5 x 9.0 m, two floors, 9.35 m high over its well); servery, service corridor, kitchen (6.9 x 4.1 m, 3.6 m high), pantry and servants' stair; music room (9.5 x 7.5 m, 5.0 m high); winter garden (3.7 x 6.0 m, 4.6 m high); workshop (2.9 x 5.4 m, 3.2 m high) | Vestibule, cloakroom, porter; dining room; smoking room; service passage; terrace and garden |
+| Ground (+0.00) | Grand hall (13.0 x 18.0 m, 9.0 m high) with its service lobby; library (10.5 x 9.0 m, two floors, 9.35 m high over its well); servery, service corridor, kitchen (6.9 x 4.1 m, 3.6 m high), pantry and servants' stair; music room (9.5 x 7.5 m, 5.0 m high); winter garden (3.7 x 6.0 m, 4.6 m high); workshop (2.9 x 5.4 m, 3.2 m high) | Vestibule, cloakroom, porter; dining room; smoking room; service passage |
 | Upper (+5.40) | U gallery round the hall's void; west landing and bedroom corridor (3.4 m); office (6.5 x 5.7 m, 4.2 m high); upper east corridor (3.4 m) with the lobby at the head of the servants' stair; secretary's archive (3.7 x 5.7 m); games room over the vestibule (6 x 4.5 m); map room in the middle guest bedroom (2.9 x 6.8 m) | The other two guest bedrooms; family bedrooms, to be planned in the east wing |
 
 The uses given to future rooms (smoking room and so on) are
@@ -83,7 +83,7 @@ once the story needs those rooms.
   - The office's mashrabiya screen overlooks the west gallery and the stair head.
 - **Lockable doors as gates.** Every door between streaming cells can be locked.
   - Open now: the hall to the library, the hall to the service lobby, the gallery to the landing, and the landing to the office.
-  - Open in the investigation and shut in the prologue: the service lobby to the servery, and the gallery to the upper east corridor.
+  - Open in the investigation and shut in the prologue: the service lobby to the servery, the gallery to the upper east corridor, the hall to the music room, the gallery to the games room, the bedroom corridor to the archive, the library to the winter garden, the service corridor to the workshop, and the upper east corridor to the map room.
   - Locked now: everything else. These are the chapter gates.
 
 ## The service wing
@@ -129,6 +129,13 @@ none of them gives anybody another way through the house.
 - **Benches.** The workshop's bench tops and the machines on them have separate collisions, so that things can lie between them.
 - **Beside the jib door.** A small cupboard stands next to it. `CupboardByTheHiddenDoor` in `villa.tscn` keeps the routes clear of it.
 - **Mechanisms.** Each room has four `PuzzleSpot_*` markers, made like the service wing's. Nothing is wired to them.
+
+## Where a case's puzzles lie
+
+`game/content/investigation/room_mix.json` lists the rooms of each field of topics and the places in them: `PuzzleRest_*`
+markers, and two of the library's older `marker_slot*`. The hall and the office keep a puzzle in every case. A field
+with one room puts up to three there and one next door; a field with two puts up to two in each. The `PuzzleSpot_*`
+markers in this document are something else: moving parts for later, not wired.
 
 ## The music room
 
@@ -187,9 +194,11 @@ No dialogue or story objects are placed; the markers only say where people can b
 
 ## The outside
 
-The house is modelled on all four sides, with its forecourt, gardens, terrace and service yard, and can
-be walked from the street to the river gate. It is a separate scene. The game's rooms still look out on
-`villa_exterior.tscn`, which has no house and only a rough plot.
+The house is modelled on all four sides, with its forecourt, gardens, terrace and service yard. The player
+walks there during the arrival (`game/scenes/arrival/arrival.tscn`), from the street to the front door, while the
+case is written. In the investigation the outside is seen through the windows; the doors to it stay shut, and so
+does the door to the roof terrace. With the option View from the windows on Simple, `WindowOutlook` loads
+`villa_exterior.tscn` instead, which has no house and only a rough plot, and there is no arrival.
 
 - **Scenes** (`game/levels/villa/exterior/`).
   - `villa_house.tscn`: the shell, its doors, lamps and collision. The openings of built rooms are left open, so it needs the floor scenes inside it.
@@ -197,7 +206,6 @@ be walked from the street to the river gate. It is a separate scene. The game's 
   - `villa_outside.tscn`: both, with the sky, rain, river, streets, neighbours and lamps round them. It has the same root script as `villa_exterior.tscn` and the same coordinates, so it can take that scene's place.
   - `villa_outside_environment.tres`: exposure, glow and grade for a camera out of doors.
 - **Sources.** `art/source/exterior/exterior_layout.py` holds the measurements and takes the plan from `villa_layout.py`. `build_villa_house.py` and `build_villa_grounds.py`, run in Blender, write the models and the two scenes. Change the scripts, not those scenes; `villa_outside.tscn` is edited by hand.
-- **Service wing.** Its rooms are newer than the house, which still has opaque lit panes behind their openings. Before the two are shown together, give `kitchen_n1`, `kitchen_n2`, `kitchen_e`, `kitchen_s`, `pantry_e`, `stair_1` to `stair_3`, `stair_s`, `servery_1` to `servery_3`, `upper_east_e`, `upper_east_n1`, `upper_east_n2`, `upper_east_door` and `corridor_terrace` the status `built` and the light `real` in `exterior_layout.py`, and build the house again.
 - **Main line.** The side street, gate, basin, porch, front door, stair window, terrace steps and river gate lie on x 0. What is on this line is striped, arched and lit; the wings beside it are plain stucco and mostly dark.
 - **Levels.** The road is at -1.05, the forecourt and west garden at about -0.77, the terrace at -0.10 and the lower garden slopes from -1.45 to about -2.5. Steps carry ramps as collision.
 - **Way round.** Gate, forecourt, gap in the west hedge, west garden, terrace, then either the north steps to the lower garden and kiosk, or the east steps to the service yard. The service gate, the river gate and all the house doors are shut.
