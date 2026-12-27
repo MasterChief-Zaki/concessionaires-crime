@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/Debug/AnnexCheck.cs" id="1_check"]
+[ext_resource type="PackedScene" path="res://levels/annex/annex.tscn" id="2_annex"]
+
+[node name="AnnexCheck" type="Node"]
+script = ExtResource("1_check")
+
+[node name="Annex" parent="." instance=ExtResource("2_annex")]
