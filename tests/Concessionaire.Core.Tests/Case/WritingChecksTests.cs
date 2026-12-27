@@ -65,6 +65,7 @@ public class WritingChecksTests
 
     [Theory]
     [InlineData("s6", "This is a common misconception about the war.", "false or out of place")]
+    [InlineData("soil", "This is the mistaken claim.", "false or out of place")]
     [InlineData("soil", "فكرة شائعة بس مش صح", "false or out of place")]
     [InlineData("soil", "كوكب تاني لا علاقة له بأطوار القمر", "false or out of place")]
     [InlineData("split", "It follows the light.", "where its card goes")]

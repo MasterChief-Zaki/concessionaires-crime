@@ -22,7 +22,7 @@ internal static class WritingChecks
     /// <summary>Said in a clue, these tell that its card is the false one.</summary>
     private static readonly string[] Verdicts =
     [
-        "false", "incorrect", "misconception", "not true", "is wrong", "common mistake", "common belief", "not part of", "not a step", "not what happens", "nothing to do with", "plays no part",
+        "false", "incorrect", "misconception", "not true", "is wrong", "common mistake", "common belief", "not part of", "not a step", "not what happens", "nothing to do with", "plays no part", "mistaken", "wrong start",
         "خاطئ", "خاطئة", "خاطئه", "غلط", "غير صحيح", "غير صحيحة", "مش صحيح", "مش جزء", "ليس جزءا", "ليست جزءا", "اعتقاد شائع", "فكرة شائعة", "لا علاقة له", "لا علاقة لها", "ملوش علاقة", "ملهاش علاقة",
         "est faux", "est fausse", "incorrect", "incorrecte", "idée reçue", "ne fait pas partie", "aucun rapport",
         "es falso", "es falsa", "incorrecto", "incorrecta", "error común", "no forma parte", "nada que ver",
