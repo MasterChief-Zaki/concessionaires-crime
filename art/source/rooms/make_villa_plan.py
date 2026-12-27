@@ -492,9 +492,9 @@ def main() -> None:
         f'<rect width="{W}" height="{H}" fill="{PAPER}"/>',
         f'<text x="40" y="46" font-size="28" font-weight="bold" fill="{INK}">Metwally\'s villa, Zamalek</text>',
         f'<text x="40" y="74" font-size="14" fill="#5a4d3e" font-style="italic">Ground floor (+0.00). Built now: '
-        'grand hall with its service lobby, library, kitchen wing and servants&#8217; stair.</text>',
+        'grand hall with its service lobby, library, music room, winter garden, kitchen wing, workshop and servants&#8217; stair.</text>',
         f'<text x="40" y="1128" font-size="16" font-weight="bold" fill="{INK}">Upper floor (+5.40): '
-        "galleries, west landing, bedroom corridor, office, archive, games room, east corridor and the library's gallery (+4.86) built; the rest planned</text>",
+        "galleries, west landing, bedroom corridor, office, archive, games room, map room, east corridor and the library's gallery (+4.86) built; the rest planned</text>",
     ]
     body = g.out + u.out + legend(1000, 1170)
     notes = [
@@ -506,8 +506,8 @@ def main() -> None:
         "Proposal to confirm: library downstairs; office upstairs,",
         "private, overlooking the hall through a mashrabiya screen.",
         "Uses of future rooms are proposals, not story facts.",
-        "Loops: the U gallery and both stair returns; the library",
-        "jib door and the office's secretary door close loops later.",
+        "Loops: the U gallery and both stair returns; the office's",
+        "secretary door closes one more later.",
         "Prologue: dinner in the hall. The waitress enters from",
         "the servery (red), works the 4 tables and the buffet,",
         "and goes up only when the rope at the stair foot drops;",

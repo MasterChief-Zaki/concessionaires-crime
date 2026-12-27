@@ -1,4 +1,4 @@
-[gd_scene load_steps=36 format=3]
+[gd_scene load_steps=40 format=3]
 
 [ext_resource type="Texture2D" path="res://art/rooms/textures/decal_wet_orm.png" id="wet_orm"]
 
@@ -27,6 +27,17 @@
 [ext_resource type="Texture2D" path="res://art/rooms/textures/decal_damp.png" id="tex_2"]
 
 [ext_resource type="Texture2D" path="res://art/rooms/textures/decal_grime.png" id="tex_3"]
+
+[ext_resource type="Script" path="res://levels/villa/scripts/VillaDoor.cs" id="door"]
+
+[sub_resource type="BoxShape3D" id="stop_corridor_yard"]
+size = Vector3(0.2500, 2.4000, 1.0000)
+
+[sub_resource type="BoxOccluder3D" id="shut_corridor_yard"]
+size = Vector3(0.0700, 2.4000, 1.0000)
+
+[sub_resource type="BoxShape3D" id="leaf_corridor_yard_1"]
+size = Vector3(0.0800, 2.4000, 1.0000)
 
 [sub_resource type="BoxOccluder3D" id="occ_0"]
 size = Vector3(1.6000, 3.2000, 0.1800)
@@ -569,6 +580,32 @@ metadata/stand_x = 17.7
 metadata/stand_y = 0.0
 metadata/stand_z = -12.95
 metadata/floor = "ground"
+
+[node name="Swing_corridor_yard" type="Node3D" parent="Doors"]
+script = ExtResource("door")
+Key = "corridor_yard"
+Leaves = [NodePath("../../Model/DoorLeaf_corridor_yard")]
+OpenDegrees = PackedFloat32Array(-90)
+Dark = NodePath("../../Model/Void_corridor_yard")
+
+[node name="Stop" type="StaticBody3D" parent="Doors/Swing_corridor_yard"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 18.7250, 1.2000, -0.3000)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Doors/Swing_corridor_yard/Stop"]
+shape = SubResource("stop_corridor_yard")
+
+[node name="Shut" type="OccluderInstance3D" parent="Doors/Swing_corridor_yard"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 18.7950, 1.2000, -0.3000)
+occluder = SubResource("shut_corridor_yard")
+
+[node name="Leaf1" type="StaticBody3D" parent="Doors/Swing_corridor_yard"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 18.7250, 0.0000, 0.2000)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Doors/Swing_corridor_yard/Leaf1"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 1.2000, -0.5000)
+shape = SubResource("leaf_corridor_yard_1")
 
 [node name="Occluders" type="Node3D" parent="."]
 

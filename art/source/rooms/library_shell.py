@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 
 import villa_kit as K
-from library_common import (AISLE_H, AISLE_Y, BALCONY_Y, CEILING, COR_Y, DOOR_HALL, DOOR_SMOKING, GALLERY, GROUND,
+from library_common import (AISLE_H, AISLE_Y, BALCONY_Y, CEILING, COR_Y, DOOR_GARDEN, DOOR_HALL, DOOR_SMOKING, GALLERY, GROUND,
                             LND_X, LND_Y, R, SOFFIT, UPPER, V, WIN_S, WIN_US, WIN_UW, WIN_W, X0, X1, Y0, Y1)
 from villa_kit import Z, Mesh, Wall, architrave, build_wall, wall_box
 
@@ -33,10 +33,12 @@ def walls() -> None:
     trim = Mesh("Library_Trim")
     up = Mesh("Library_UpperShell")
     uptrim = Mesh("Library_UpperTrim")
-    ground = {"w": WIN_W, "s": WIN_S, "e": [DOOR_HALL], "n": [DOOR_SMOKING]}
+    ground = {"w": WIN_W, "s": WIN_S, "e": [DOOR_HALL], "n": [DOOR_SMOKING, DOOR_GARDEN]}
     for k, w in GROUND.items():
         build_wall(sh, w, 0.0, AISLE_H if k == "n" else SOFFIT, ground[k], "M_Damask", "M_Joinery")
         for o in ground[k]:
+            if o is DOOR_GARDEN:  # nothing on this side tells of it
+                continue
             architrave(trim, w, o, 0.12, 0.05, "M_Joinery")
     aisle = Y1 - AISLE_Y  # the west and east walls go on up to the aisle's own ceiling
     for w, s0, s1 in ((GROUND["w"], 0.0, aisle), (GROUND["e"], AISLE_Y - Y0, Y1 - Y0)):
@@ -70,6 +72,9 @@ def walls() -> None:
 def floors() -> None:
     f = Mesh("Library_Floor")
     f.face([(X0, Y0, 0), (X1, Y0, 0), (X1, Y1, 0), (X0, Y1, 0)], "M_Parquet", facing=Z)
+    jib = X1 - DOOR_GARDEN.s
+    f.face([(jib - DOOR_GARDEN.a, Y1, 0), (jib + DOOR_GARDEN.a, Y1, 0), (jib + DOOR_GARDEN.a, Y1 + 0.25, 0),
+            (jib - DOOR_GARDEN.a, Y1 + 0.25, 0)], "M_Parquet", facing=Z)
     f.face([(X1, 4.5, 0), (X1 + 0.5, 4.5, 0), (X1 + 0.5, 6.3, 0), (X1, 6.3, 0)], "M_MarbleWhite", facing=Z)
     f.finish()
 
@@ -80,7 +85,10 @@ def collision() -> None:
     R.solid((X0 - t, Y0 - t, 0), (X0, COR_Y, CEILING))
     R.solid((X0 - t, COR_Y, 0), (X0, Y1 + t, AISLE_H))
     R.solid((X0 - t, Y0 - t, 0), (X1 + t, Y0, CEILING))
-    R.solid((X0 - t, Y1, 0), (X1 + t, Y1 + t, AISLE_H))
+    jib = X1 - DOOR_GARDEN.s
+    R.solid((X0 - t, Y1, 0), (jib - DOOR_GARDEN.a, Y1 + t, AISLE_H))
+    R.solid((jib + DOOR_GARDEN.a, Y1, 0), (X1 + t, Y1 + t, AISLE_H))
+    R.solid((jib - DOOR_GARDEN.a, Y1, DOOR_GARDEN.zs), (jib + DOOR_GARDEN.a, Y1 + t, AISLE_H))
     # The hall wall, open only at the arch.
     R.solid((X1, Y0 - t, 0), (X1 + t, 4.5, CEILING))
     R.solid((X1, 6.3, 0), (X1 + t, Y1 + t, AISLE_H))

@@ -1,4 +1,4 @@
-[gd_scene load_steps=42 format=3]
+[gd_scene load_steps=38 format=3]
 
 [ext_resource type="PackedScene" path="res://art/exterior/villa_house.glb" id="1_house"]
 [ext_resource type="Script" path="res://levels/villa/exterior/ExteriorLamp.cs" id="2_lamp"]
@@ -325,10 +325,6 @@ cast_shadow = 0
 layers = 131072
 cast_shadow = 0
 
-[node name="garden_room_garden" parent="Windows_Dark"]
-layers = 131072
-cast_shadow = 0
-
 [node name="vestibule_l" parent="Windows_Lit"]
 layers = 131072
 cast_shadow = 0
@@ -398,18 +394,6 @@ layers = 131072
 cast_shadow = 0
 
 [node name="Shutter_secretary_w2_R" parent="Shutters"]
-layers = 131072
-cast_shadow = 0
-
-[node name="garden_room_w1" parent="Windows_Dark"]
-layers = 131072
-cast_shadow = 0
-
-[node name="garden_room_w2" parent="Windows_Dark"]
-layers = 131072
-cast_shadow = 0
-
-[node name="garden_room_n" parent="Windows_Dark"]
 layers = 131072
 cast_shadow = 0
 
@@ -494,10 +478,6 @@ layers = 131072
 cast_shadow = 0
 
 [node name="passage_3" parent="Windows_Dark"]
-layers = 131072
-cast_shadow = 0
-
-[node name="yard_room_e" parent="Windows_Lit"]
 layers = 131072
 cast_shadow = 0
 

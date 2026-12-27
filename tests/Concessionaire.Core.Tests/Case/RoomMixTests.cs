@@ -68,9 +68,10 @@ public class RoomMixTests
     [InlineData("chemistry", "grand_hall kitchen office pantry pantry kitchen")]
     [InlineData("music", "grand_hall salon office games salon salon")]
     [InlineData("law", "grand_hall archive office library library archive")]
-    [InlineData("computing", "grand_hall games office library games games")]
-    [InlineData("physics", "grand_hall library office kitchen library archive")]
-    [InlineData("biology", "grand_hall library office pantry pantry library")]
+    [InlineData("computing", "grand_hall games office workshop workshop games")]
+    [InlineData("physics", "grand_hall workshop office library workshop workshop")]
+    [InlineData("biology", "grand_hall winter_garden office library winter_garden winter_garden")]
+    [InlineData("geography", "grand_hall map_room office library map_room map_room")]
     public void The_mix_follows_the_field(string field, string rooms) =>
         Assert.Equal(rooms.Split(' '), RoomsOf(Mix.Place(Template, field, 7, InHouse)));
 
@@ -90,11 +91,15 @@ public class RoomMixTests
     [Fact]
     public void A_room_built_later_joins_by_its_entry()
     {
-        var workshop = new PuzzleRoom("workshop", [new RoomSpot("PuzzleSpot_workshop_vice"), new RoomSpot("PuzzleSpot_workshop_bench")]);
-        var mix = Mix with { Rooms = [.. Mix.Rooms, workshop] };
+        var cellar = new PuzzleRoom("cellar", [new RoomSpot("PuzzleRest_cellar_arch"), new RoomSpot("PuzzleRest_cellar_rack")]);
+        var mix = Mix with
+        {
+            Rooms = [.. Mix.Rooms, cellar],
+            Fields = [.. Mix.Fields.Select(f => f.Field == "food" ? f with { Rooms = ["kitchen", "cellar"] } : f)],
+        };
 
-        Assert.Equal(2, RoomsOf(mix.Place(Template, "physics", 7, _ => true)).Count(r => r == "workshop"));
-        Assert.DoesNotContain("workshop", RoomsOf(mix.Place(Template, "physics", 7, InHouse)));
+        Assert.Equal(2, RoomsOf(mix.Place(Template, "food", 7, _ => true)).Count(r => r == "cellar"));
+        Assert.DoesNotContain("cellar", RoomsOf(mix.Place(Template, "food", 7, InHouse)));
     }
 
     [Theory]

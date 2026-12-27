@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="PackedScene" path="res://art/rooms/upper_east.glb" id="model"]
 
@@ -25,6 +25,17 @@
 [ext_resource type="Texture2D" path="res://art/rooms/textures/decal_soot.png" id="tex_2"]
 
 [ext_resource type="Texture2D" path="res://art/rooms/textures/decal_scuff.png" id="tex_3"]
+
+[ext_resource type="Script" path="res://levels/villa/scripts/VillaDoor.cs" id="door"]
+
+[sub_resource type="BoxShape3D" id="stop_corridor_guest_2"]
+size = Vector3(0.9000, 2.5000, 0.2500)
+
+[sub_resource type="BoxOccluder3D" id="shut_corridor_guest_2"]
+size = Vector3(0.9000, 2.5000, 0.0700)
+
+[sub_resource type="BoxShape3D" id="leaf_corridor_guest_2_1"]
+size = Vector3(0.9000, 2.5000, 0.0800)
 
 [sub_resource type="BoxOccluder3D" id="occ_0"]
 size = Vector3(2.4400, 3.4000, 0.0300)
@@ -425,6 +436,32 @@ gizmo_extents = 0.3
 [node name="Entry_upper_east_from_stair" type="Marker3D" parent="Anchors"]
 transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.0000, 0.0000, -0.0000, 18.1000, 5.4000, -7.2000)
 gizmo_extents = 0.3
+
+[node name="Swing_corridor_guest_2" type="Node3D" parent="Doors"]
+script = ExtResource("door")
+Key = "corridor_guest_2"
+Leaves = [NodePath("../../Model/DoorLeaf_corridor_guest_2")]
+OpenDegrees = PackedFloat32Array(-90)
+Dark = NodePath("../../Model/Void_corridor_guest_2")
+
+[node name="Stop" type="StaticBody3D" parent="Doors/Swing_corridor_guest_2"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 12.7500, 6.6500, -7.6750)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Doors/Swing_corridor_guest_2/Stop"]
+shape = SubResource("stop_corridor_guest_2")
+
+[node name="Shut" type="OccluderInstance3D" parent="Doors/Swing_corridor_guest_2"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 12.7500, 6.6500, -7.6050)
+occluder = SubResource("shut_corridor_guest_2")
+
+[node name="Leaf1" type="StaticBody3D" parent="Doors/Swing_corridor_guest_2"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 12.3000, 5.4000, -7.6750)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Doors/Swing_corridor_guest_2/Leaf1"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.4500, 1.2500, -0.0000)
+shape = SubResource("leaf_corridor_guest_2_1")
 
 [node name="Occluders" type="Node3D" parent="."]
 

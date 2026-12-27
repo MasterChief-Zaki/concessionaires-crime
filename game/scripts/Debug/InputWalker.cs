@@ -217,7 +217,8 @@ public sealed class InputWalker(Node host, Func<(CharacterBody3D Body, Camera3D 
                 break;
             }
 
-            var ahead = Ahead(path, segment, pos, Mathf.Min(1.5f, remaining));
+            // Held up by a corner the view cuts: look at the way just before the feet instead.
+            var ahead = Ahead(path, segment, pos, Mathf.Min(clock - stuck.At > 1 ? 0.4f : 1.5f, remaining));
             var yaw = YawTo(ahead);
             var wantTurn = Mathf.Clamp(yaw * 1.8f, -0.95f, 0.95f);
             _turn = Mathf.Lerp(_turn, wantTurn, 1f - Mathf.Exp(-7f * dt));
