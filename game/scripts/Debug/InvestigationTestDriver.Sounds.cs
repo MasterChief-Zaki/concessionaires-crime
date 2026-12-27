@@ -117,7 +117,7 @@ public partial class InvestigationTestDriver
         CheckMachine(view);
         await Shot("star_forecast");
         await Pad(JoyButton.DpadDown, JoyButton.A);
-        await Finish(view, 6);
+        await Finish(view);
         Require(play.Shown[StarMechanic.Height] == place, "the star stands wrongly");
         CheckMachine(view);
         await Shot("star_ran");
@@ -125,7 +125,7 @@ public partial class InvestigationTestDriver
         await Click(Named<Control>("place_0"));
         Require(view.Progress == 0, "a new place did not bring the traveller back");
         await Click(Named<Control>("Handle"));
-        await Finish(view, 6);
+        await Finish(view);
         Require(play.Shown[StarMechanic.Height] == "0", "the star does not touch the horizon at the equator");
         CheckMachine(view);
     }

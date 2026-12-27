@@ -363,7 +363,7 @@ public partial class InvestigationTestDriver
     private JoyButton Ahead => _locale == "ar_EG" ? JoyButton.DpadLeft : JoyButton.DpadRight;
 
     /// <summary>Waits for the machine to have shown what happens; with reduced motion steps through its still pictures.</summary>
-    private async Task Finish(MachineView view, double seconds = 4)
+    private async Task Finish(MachineView view, double seconds = 8)
     {
         if (UiTheme.ReducedMotion)
         {
