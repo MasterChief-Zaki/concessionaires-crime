@@ -65,7 +65,7 @@ Not built yet:
 - English (`en_GB`), Egyptian Arabic (`ar_EG`, right to left, Eastern Arabic numerals), French (`fr`), Spanish (`es`), Russian (`ru`) and Simplified Chinese (`zh_CN`), switchable in game.
 - Offline Tutorial cases on "Game Development" and "Simple Machines" that need no model, no API key and no network.
 - Keyboard and mouse, or a gamepad.
-- Windows x64 and Linux x86_64 (experimental), packaged as v0.4.0.
+- Windows x64 and Linux x86_64 (experimental), packaged as v0.4.0. See [what your computer needs](docs/setup.md#what-your-computer-needs).
 
 ## Quick start
 

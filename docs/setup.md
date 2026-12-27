@@ -2,6 +2,16 @@
 
 How to build and run Concessionaire's Crime, and how to connect a language model.
 
+## What your computer needs
+
+| | Minimum | Recommended |
+| --- | --- | --- |
+| Memory | 16 GB | 32 GB, or 16 GB with nothing else open |
+| Graphics card | 4 GB, with Vulkan | 6 GB, with Vulkan |
+| Disk | SSD with about 1 GB free | the same |
+
+This is an estimate from one computer (RTX 5070 Laptop, 8 GB; 32 GB of memory), with a Windows export of the game as it was on 27 December 2026, at 1920 x 1080. The game used up to about 7 GB of memory (9 GB reserved) and 2.6 GB of graphics memory. The first start of the prologue took 41 seconds to load; later ones took about 5. Weaker computers have not been tested.
+
 ## Playing the packaged build
 
 The v0.4.0 packaged Windows build needs neither Godot nor the .NET SDK. Download `ConcessionairesCrime-0.4.0-win64.zip` and its checksum from the [project's Releases page](https://github.com/MasterChief-Zaki/concessionaires-crime/releases).
