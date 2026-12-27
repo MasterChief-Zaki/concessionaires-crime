@@ -92,6 +92,22 @@ light_cull_mask = 16384
 omni_range = 3.400
 omni_attenuation = 1.20
 
+[node name="DialBounce" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 12.9800, 6.7300, -4.9200)
+light_color = Color(1.000, 0.840, 0.650, 1)
+light_energy = 1.400
+light_size = 0.210
+light_volumetric_fog_energy = 0.00
+light_specular = 0.05
+light_bake_mode = 1
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 12.0
+distance_fade_length = 3.0
+light_cull_mask = 16384
+omni_range = 2.800
+omni_attenuation = 1.20
+
 [node name="GreenShade" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 12.2500, 6.5300, -1.0500)
 light_color = Color(1.000, 0.791, 0.493, 1)
@@ -223,13 +239,6 @@ metadata/stand_x = 13.58
 metadata/stand_y = 5.4
 metadata/stand_z = -1.97
 metadata/floor = "upper"
-
-[node name="Observing" type="Node3D" parent="."]
-
-[node name="Stand_map_room_sight" type="Marker3D" parent="Observing"]
-transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 12.7500, 5.3500, -12.8400)
-gizmo_extents = 0.3
-metadata/needs = "Optional outdoor use of the same carried sight, facing north."
 
 [node name="Placeholder_map_room_notes" type="Marker3D" parent="Placeholders"]
 transform = Transform3D(0.0000, 0.0000, -0.0000, 0.0000, 0.0000, -1.0000, 0.0000, 0.0000, 0.0000, 13.8350, 6.2290, -3.9400)

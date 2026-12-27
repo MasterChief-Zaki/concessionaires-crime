@@ -1,4 +1,5 @@
-"""Map room and detachable dining terrace. Blender -b --factory-startup -P art/source/rooms/build_map_room.py"""
+"""Map room. Blender -b --factory-startup -P art/source/rooms/build_map_room.py
+Add -- --terrace to write the dining roof as well, which the game does not use while its door is locked."""
 import math
 from pathlib import Path
 import random
@@ -26,6 +27,7 @@ ROOF = next(a for a in E.MASSES if a.key == "dining")
 F, H = BAY.z, BAY.height
 X, S, N = ENTRY.at[0], BAY.rect[1], BAY.rect[3]
 RECT = (11.30, S, 14.20, N)
+TERRACE = "--terrace" in sys.argv
 T = F + .83
 Z, U, Y = K.Z, V((1, 0, 0)), V((0, 1, 0))
 W, D, B, I = "M_WoodWarm", "M_Wood", "M_Brass", "M_Bone"
@@ -467,8 +469,9 @@ def sight(room):
     assert (ob.matrix_world@d-c-polar(P/6,1,u,Z)).length<.0001
     ob.rotation_euler.y = 0
     room.spot("map_room_sight",c,(13.58,1.97),(13.734,1.92,F+1.29),floor=F)
-    room.marker("Observing","Stand_map_room_sight",(X,12.84,5.35),(0,1,0),
-                needs="Optional outdoor use of the same carried sight, facing north.")
+    if TERRACE:
+        room.marker("Observing","Stand_map_room_sight",(X,12.84,5.35),(0,1,0),
+                    needs="Optional outdoor use of the same carried sight, facing north.")
 
 
 def lamps(room):
@@ -479,6 +482,8 @@ def lamps(room):
     for name,y,z,e,r in [("Canopy",3.73,2.61,1.4,4.4),("DoorReturn",6.012,1.97,.8,3.6),
                           ("ChartBounce",1.79,1.94,.9,3.4)]:
         room.light(name,(X,y,F+z),energy=e,rng=r,size=.21,color=(1,.84,.65),specular=0,fog=0,cull=MASK,fade=(12,3))
+    # The carpet and the wallpaper throw light back on the dial, its table and the floor beside it.
+    room.light("DialBounce",(12.98,4.92,F+1.33),energy=1.4,rng=2.8,size=.21,color=(1,.84,.65),specular=.05,fog=0,cull=MASK,fade=(12,3))
     room.light("GreenShade",(12.25,1.05,T+.3),energy=.45,rng=2.6,specular=.1,
                color=(1,.791,.493),size=.086,cull=MASK,fade=(10,3))
 
@@ -511,7 +516,7 @@ class MapRoom(ServiceRoom):
             count += light_layers(Path(K.PROPS_DIR)/prop/(prop+".glb"),f"PropSlots/{slot}/Prop"+("" if bare else "/Model"))
         shadows = sum(l["shadow"] for l in self.lights)
         print("Total including props and collision",count,"lights",len(self.lights),"shadows",shadows)
-        assert count<100000 and len(self.lights)<=5 and shadows<=1
+        assert count<100000 and len(self.lights)<=6 and shadows<=1
         path.write_text(text,encoding="utf8",newline="\n")
 
 
@@ -521,9 +526,10 @@ def main():
     dest = HERE.parents[2]/"game/art/rooms/map_room"
     dest.mkdir(parents=True,exist_ok=True)
     K.GLB_DIR = str(dest)
-    terrace()
-    K.reset()
-    K.MATS.clear()
+    if TERRACE:
+        terrace()
+        K.reset()
+        K.MATS.clear()
     room = MapRoom("map_room","MapRoom")
     shell(room)
     furniture(room)
