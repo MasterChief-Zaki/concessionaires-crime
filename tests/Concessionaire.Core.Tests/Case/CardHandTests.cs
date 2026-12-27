@@ -66,7 +66,7 @@ public class CardHandTests
         { "breakId must", false, () => CardHandSamples.Slats with { BreakId = "equal" } },
         { "not be the last", false, () => CardHandSamples.Slats with { BreakId = "orbit", Falls = ["sun"] } },
         { "Nothing above", false, () => CardHandSamples.Slats with { Falls = ["mass"] } },
-        { "at least one must stand", false, () => CardHandSamples.Slats with { Falls = [] } },
+        { "other parts must stand", false, () => CardHandSamples.Slats with { BreakId = "mass", Falls = ["sucks", "sun", "light", "orbit"] } },
         { "other parts than the false one", false, () => CardHandSamples.Slats with { Falls = ["sucks"] } },
         { "nothing falls", true, () => CardHandSamples.EasierSlats with { Falls = ["orbit"] } },
         { "at least 3 different", false, () => CardHandSamples.Own with { Uses = ["slot1", "slot2", "slot2"] } },
@@ -175,6 +175,16 @@ public class CardHandTests
             Assert.DoesNotContain("'own'", asked, StringComparison.Ordinal);
         }
     }
+
+    [Theory]
+    [InlineData("fails", "weaker", "weaker", "same", true)]
+    [InlineData("weaker", "weaker", "weaker", "same", true)]
+    [InlineData("fails", "weaker", "same", "same", true)]
+    [InlineData("weaker", "weaker", "same", "same", false)]
+    [InlineData("same", "weaker", "weaker", "same", false)]
+    public void One_mark_beside_the_keys_own_does_not_doubt_a_key(string yeast, string flour, string warm, string tin, bool agrees) =>
+        Assert.Equal(agrees, HandMechanics.Find("remove")!.AgreesWith(
+            CardHandSamples.Remove, HandArrangement.Of([("yeast", yeast), ("flour", flour), ("water", "fails"), ("warm", warm), ("tin", tin)])));
 
     [Fact]
     public async Task The_judge_sees_every_kind_of_arrangement_and_key_in_words()

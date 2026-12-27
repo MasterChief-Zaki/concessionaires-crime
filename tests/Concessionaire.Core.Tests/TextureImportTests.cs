@@ -39,9 +39,14 @@ public sealed partial class TextureImportTests
         "art/exterior/textures/grounds_leaves_nor.jpg",
     };
 
-    /// <summary>The grain of the skin, finer than a pixel in most views: smaller copies of it would average it away.</summary>
+    /// <summary>
+    /// The grain of the skin, finer than a pixel in most views: smaller copies of it would average it away. And the
+    /// annex's baked light, whose shader reads it at full size only: in smaller copies the light of one wall would run
+    /// into the next, and they would take a third more memory for nothing.
+    /// </summary>
     private static readonly HashSet<string> WithoutMipmaps = new(StringComparer.Ordinal)
     {
+        "art/annex/annex_light.exr",
         "art/characters/common/skin_detail_alb.png",
         "art/characters/common/skin_detail_nor.png",
     };

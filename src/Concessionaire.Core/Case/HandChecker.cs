@@ -11,8 +11,8 @@ namespace Concessionaire.Core.Case;
 
 /// <summary>
 /// A second opinion on a case's keys, in one model call: the hands are solved without their keys, and any that comes
-/// out differently, or touches a subject the game keeps off its cards, is dropped. How often it is right has not been
-/// measured, so it is off unless the model configuration turns it on (<c>checkHands</c>).
+/// out differently, or touches a subject the game keeps off its cards, is dropped. Tried once on six keys with a
+/// free model (docs/setup.md): it is slow, so it is off unless the model configuration turns it on (<c>checkHands</c>).
 /// </summary>
 public sealed class HandChecker(IChatModel model)
 {

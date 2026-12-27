@@ -5,8 +5,9 @@
   // Quality and uptime vary. Copy to llm.json. Never put an API key in this file.
   "provider": "openrouter",
   // List only ids ending in ":free". A paid fallback would bill you silently.
-  "model": "meta/muse-ember-1.1:free",
-  "fallbackModels": ["nvidia/nemotron-3.5-super-vl:free"],
+  // The list of free models changes often: see openrouter.ai/models if one is no longer there.
+  "model": "nvidia/nemotron-3.5-super-vl:free",
+  "fallbackModels": ["z-ai/glm-5.3:free"],
   // The same waits as the budget set: 30 seconds for the suspects, 40 for the judge. Free
   // models can be slower; if calls often time out, raise these.
   "timeoutSeconds": 30,
@@ -14,7 +15,8 @@
   // counts against maxTokens. At 800 a suspect's reply can be cut off and the turn passes.
   "maxTokens": 2400,
   "roles": {
-    "generation": { "maxTokens": 16000, "timeoutSeconds": 180 },
+    // Writing six puzzles took this model up to 29000 tokens and 370 seconds.
+    "generation": { "maxTokens": 32000, "timeoutSeconds": 540 },
     "judge": { "maxTokens": 3000, "timeoutSeconds": 40 },
     "probe": { "timeoutSeconds": 30, "maxTokens": 16 }
   },
