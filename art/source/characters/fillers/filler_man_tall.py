@@ -39,8 +39,8 @@ ACTING = dict(amp=0.55, head=0.8)
 
 def dress(info, kit):
     return men.dress(info, kit, bow=0.120, trousers=dict(crease=1.0, knee=0.225, hem=0.215), sash=True,
-                     single=dict(waist=0.006, shoulder=-0.008, pad=-0.005, width=0.094, sleeve=(1.08, 0.0, 0.0445), ease=0.011),
-                     double=dict(waist=-0.004, shoulder=-0.007, pad=-0.005, width=0.104, sleeve=(1.08, 0.0, 0.0445), ease=0.017))
+                     single=dict(waist=0.0, shoulder=-0.008, pad=-0.005, width=0.094, sleeve=(1.03, 0.0, 0.0445), ease=0.015),
+                     double=dict(waist=-0.004, shoulder=-0.007, pad=-0.005, width=0.104, sleeve=(1.03, 0.0, 0.0445), ease=0.017))
 
 
 def adorn(info, kit):

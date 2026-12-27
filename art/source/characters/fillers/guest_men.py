@@ -37,6 +37,25 @@ def behind(out, lean, neck):
                           Right=dict(wrist=("hip", -0.066, out + 0.080, 0.100), palm=(0.10, 1.0, 0.0), fingers=(0.93, 0.10, -0.32), hand="laid_over", pole=(-1.60, 0.10, 0.95))))
 
 
+def lap(kit, shell, rim, mid, high, hem, wrap=0.072):
+    """Takes away the right front where it lies under the left one: two cloths a millimetre apart come through each other."""
+    bm = kit.bmesh.new()
+    bm.from_mesh(shell.data)
+    near = {f for f in bm.faces if (c := f.calc_center_median()).y < mid and abs(c.x) < 0.16 and c.z < high}
+    todo = [f for f in near if f.calc_center_median().x < -wrap - 0.02]
+    right = set(todo)
+    while todo:
+        for e in todo.pop().edges:
+            for g in e.link_faces:
+                if g in near and g not in right:
+                    right.add(g)
+                    todo.append(g)
+    kit.bmesh.ops.delete(bm, geom=[f for f in right if f.calc_center_median().x > 0.02 - wrap], context="FACES")
+    bm.to_mesh(shell.data)
+    bm.free()
+    kit.kit_keep(rim, lambda c, n, m: not (c[1] < mid and 0.02 < c[0] < 0.11 and hem + 0.015 < c[2] < high))
+
+
 def dress(info, kit, bow, trousers, sash, single, double):
     """Black tie. The game shows one of the two jackets and gives it its colour; the facing's silk follows the cloth."""
     black = kit.kit_cloth(info, "Barathea", "barathea", "121115")
@@ -60,7 +79,14 @@ def dress(info, kit, bow, trousers, sash, single, double):
     mats = dict(cloth=cloth, facing=facing, lining=facing, thread=thread, button=facing, piping=facing)
     cut = dict(lapel="peak", pockets="jetted", stitch=False, cuff_buttons=3, rope=0.0012, tris=(8800, 7600))
     one = kit.kit_jacket(info, dict(cut, buttons=1, **single), mats, guest=True)
+    # Either jacket always covers the middle of the back: nothing left there may dent the second or come through it.
+    low, high, mid = info["lm"]["crotch_z"] + 0.05, kit.kit_joints(info)["Neck"][2] - 0.08, kit.kit_neck(info)["cy"] + 0.02
+    for o in out:
+        kit.kit_bury(o, [one[0]], few=99, only=lambda c: low < c[2] < high and c[1] > mid and abs(c[0]) < 0.13)
     two = kit.guest_again(info, lambda: kit.kit_jacket(info, dict(cut, front="double", buttons=2, wrap=0.072, cutaway=0.0, corner=0.012, **double), mats, guest=True))
+    shell, sewn, rim, lining = two
+    lap(kit, shell, rim, mid, kit.kit_joints(info)["Spine"][2] + 0.01, low - 0.055)
+    kit.kit_bury(lining, [shell, sewn, info["body"], *out], keep=0.045, few=1)
     return {"Clothes": out, "Shoes": shoes, "JacketButtons": one, "DoubleBreast": two}
 
 

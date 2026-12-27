@@ -75,7 +75,12 @@ def build_kit_character(npc_id, spec=None):
         finish_hands(info, spec)
     kit_skin_seen(info, spec)
     more = spec.adorn(info, kit) if hasattr(spec, "adorn") else {}
-    kit_finish(info, garments, [o for o in (info["body"], info.get("hands"), None if hasattr(spec, "VARIANTS") else info["hair"]) if o])
+    near = [o for o in (info["body"], info.get("hands"), None if hasattr(spec, "VARIANTS") else info["hair"]) if o]
+    swaps = [objs for n, objs in worn.items() if n.startswith(getattr(spec, "VARIANTS", ("-",)))]  # one of these is worn, so none may shade another
+    always = [o for o in garments if not any(o in objs for objs in swaps)]
+    kit_finish(info, always, near + (swaps[-1] if swaps else []))
+    for objs in swaps:
+        kit_finish(info, objs, near + always)
     for name, objs in worn.items():
         fur = [o for o in objs if "KitTone" in o.data.attributes]  # a fur's layers carry an attribute a join would lose
         plain = [o for o in objs if o not in fur]

@@ -1,12 +1,18 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://art/characters/common/guests/guest_hair_under.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/common/guests/guest_hair_set_under.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/common/guests/guest_hair_set_under_nor.jpg" id="2_normal"]
 
 [resource]
 resource_name = "Guest_HairCap"
 albedo_texture = ExtResource("1_albedo")
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+normal_scale = 0.45
 vertex_color_use_as_albedo = true
 cull_mode = 2
-metallic_specular = 0.20
-roughness = 0.85
+metallic_specular = 0.18
+roughness = 0.62
+backlight_enabled = true
+backlight = Color(0.09, 0.09, 0.08, 1)
 texture_filter = 5
