@@ -4154,6 +4154,98 @@ _subresources={
 "slice_99/start_frame": 0,
 "slices/amount": 0
 }
+},
+"materials": {
+"Gamal_Cornea": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/gamal/materials/gamal_cornea.tres",
+"use_external/path": "res://art/characters/gamal/materials/gamal_cornea.tres"
+},
+"Gamal_Eyes": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/gamal/materials/gamal_eyes.tres",
+"use_external/path": "res://art/characters/gamal/materials/gamal_eyes.tres"
+},
+"Gamal_Flannel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/gamal/materials/gamal_flannel.tres",
+"use_external/path": "res://art/characters/gamal/materials/gamal_flannel.tres"
+},
+"Gamal_Hair": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/gamal/materials/gamal_hair.tres",
+"use_external/path": "res://art/characters/gamal/materials/gamal_hair.tres"
+},
+"Gamal_HairCap": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/gamal/materials/gamal_haircap.tres",
+"use_external/path": "res://art/characters/gamal/materials/gamal_haircap.tres"
+},
+"Gamal_HairLoose": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/gamal/materials/gamal_hairloose.tres",
+"use_external/path": "res://art/characters/gamal/materials/gamal_hairloose.tres"
+},
+"Gamal_Hands": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/gamal/materials/gamal_hands.tres",
+"use_external/path": "res://art/characters/gamal/materials/gamal_hands.tres"
+},
+"Gamal_Lashes": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/gamal/materials/gamal_lashes.tres",
+"use_external/path": "res://art/characters/gamal/materials/gamal_lashes.tres"
+},
+"Gamal_Leather": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/gamal/materials/gamal_leather.tres",
+"use_external/path": "res://art/characters/gamal/materials/gamal_leather.tres"
+},
+"Gamal_Lining": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/gamal/materials/gamal_lining.tres",
+"use_external/path": "res://art/characters/gamal/materials/gamal_lining.tres"
+},
+"Gamal_MouthInside": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/gamal/materials/gamal_mouthinside.tres",
+"use_external/path": "res://art/characters/gamal/materials/gamal_mouthinside.tres"
+},
+"Gamal_Sewing1": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/gamal/materials/gamal_sewing1.tres",
+"use_external/path": "res://art/characters/gamal/materials/gamal_sewing1.tres"
+},
+"Gamal_Shirt": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/gamal/materials/gamal_shirt.tres",
+"use_external/path": "res://art/characters/gamal/materials/gamal_shirt.tres"
+},
+"Gamal_Skin": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/gamal/materials/gamal_skin.tres",
+"use_external/path": "res://art/characters/gamal/materials/gamal_skin.tres"
+},
+"Gamal_Small1": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/gamal/materials/gamal_small1.tres",
+"use_external/path": "res://art/characters/gamal/materials/gamal_small1.tres"
+},
+"Gamal_Small2": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/gamal/materials/gamal_small2.tres",
+"use_external/path": "res://art/characters/gamal/materials/gamal_small2.tres"
+},
+"Gamal_Sock": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/gamal/materials/gamal_sock.tres",
+"use_external/path": "res://art/characters/gamal/materials/gamal_sock.tres"
+},
+"Gamal_Tie": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/gamal/materials/gamal_tie.tres",
+"use_external/path": "res://art/characters/gamal/materials/gamal_tie.tres"
+}
 }
 }
 gltf/naming_version=2

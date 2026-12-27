@@ -6,4 +6,3 @@ albedo_color = Color(1.000, 1.000, 1.000, 1)
 vertex_color_use_as_albedo = true
 roughness = 0.28
 metallic_specular = 0.60
-texture_filter = 5
