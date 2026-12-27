@@ -21,7 +21,7 @@ public partial class WalkthroughTour : Node
         "Entry_salon_from_hall",
         "NpcSpot_hall_stair_foot", "NpcSpot_hall_landing", "Entry_games_from_gallery", "Entry_hall_stair_head_west",
         "NpcSpot_hall_gallery_west", "Entry_upper_from_gallery", "NpcSpot_upper_corridor_window", "Entry_archive_from_corridor",
-        "Entry_office_from_landing", "NpcSpot_office_window",
+        "Entry_office_from_landing", "NpcSpot_office_window", "Entry_map_room_from_corridor", "Entry_workshop_from_corridor",
     ];
 
     private readonly List<double> _frameTimes = [];
