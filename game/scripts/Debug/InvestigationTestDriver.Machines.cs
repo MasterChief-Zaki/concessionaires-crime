@@ -249,6 +249,8 @@ public partial class InvestigationTestDriver
         var cards = Named<Control>("Cards");
         Require(GetViewport().GetVisibleRect().Encloses(cards.GetGlobalRect()) && cards.Size.Y <= 842, $"the cards overflow in {_locale}: {cards.GetGlobalRect()}");
         var paper = Named<Control>("Document").GetGlobalRect();
+        var types = view.FindChildren("*", owned: false).OfType<Label>().Where(l => l.ClipText && l.Text.Length > 0 && l.IsVisibleInTree()).Select(l => l.GetThemeFontSize("font_size")).ToList();
+        GD.Print($"[test-drive] type {view.Name} {_locale}: {types.Min()} to {types.Max()}, question {HandView.QuestionType}, board {Named<Control>("Board").Size}");
         foreach (var part in view.FindChildren("*", owned: false).OfType<Control>().Where(c => c is MachinePart or Label && c.IsVisibleInTree()))
         {
             Require(paper.Encloses(part.GetGlobalRect()), $"{part.Name} lies off the paper in {_locale}: {part.GetGlobalRect()} on {paper}");

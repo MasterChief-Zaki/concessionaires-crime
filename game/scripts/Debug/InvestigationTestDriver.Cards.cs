@@ -93,11 +93,15 @@ public partial class InvestigationTestDriver
         {
             // An idea still open takes a line of the player's own.
             var open = play.Hand.Open[0];
-            Named<Control>("Card_" + open).GrabFocus();
-            await Frames(2);
+            Require(Named<Control>("OwnHow").IsVisibleInTree() || Named<Control>("OwnLine").IsVisibleInTree(), "nothing says how to write on an open card");
+            await Click(Named<Control>("Card_" + open));
             await Click(Named<Control>("OwnLine"));
             await KeyPresses.Type(this, "mm");
             Require(play.TextOf(open).EndsWith(": mm", StringComparison.Ordinal), "the line was not written on the card");
+            await Shot("own_line");
+            await KeyPresses.Send(this, "enter");
+            Require(GetViewport().GuiGetFocusOwner() is HandSlip { Part: null }, "Enter did not lead back to the panel");
+            await Click(Named<Control>("Card_" + open));
         }
 
         var useful = play.Hand.Uses!;

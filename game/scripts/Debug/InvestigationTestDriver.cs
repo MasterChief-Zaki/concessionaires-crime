@@ -220,6 +220,12 @@ public partial class InvestigationTestDriver : Node
         }
 
         await Seconds(2.0);
+        if (OS.GetCmdlineUserArgs().Contains("--hand-resume"))
+        {
+            await HandResume(tutorial);
+            return;
+        }
+
         if (HandOnly)
         {
             await HandDrive(killer);

@@ -2,18 +2,21 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Concessionaire.Core.Case;
+using Concessionaire.Core.Investigation;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Investigation;
+using Concessionaire.Game.Ui;
 using Godot;
 
 namespace Concessionaire.Game.Debug;
 
 /// <summary>
-/// <c>--hand-only</c> plays The Run of the Game Development case, <c>--hand-only=SLOT</c> the hand of that slot and
+/// <c>--hand-only</c> plays The Run of the Game Development case, <c>--hand-only=SLOT,SLOT</c> the hands of those slots and
 /// <c>--hand-sample=ID</c> the puzzle laid in by that switch: misses by mouse, keys and pad, a clue, the easier hand on
-/// offer, then settled, which must not open the evidence, and the written answer, which must. Each
+/// offer, then settled, which must not open the evidence, and the written answer, which must; <c>--reduced-motion</c> too. Each
 /// <c>--hand-repeat=LOCALE</c> plays it again in that language and takes the easier hand. <c>--play-hands</c> does the
-/// same with every hand of the case in the whole drive.
+/// same with every hand of the case in the whole drive. <c>--hand-resume</c> leaves two hands half played, the one of
+/// slot3 and the one laid into slot1 by <c>--hand-sample</c>, saves, continues, and plays both to their end.
 /// </summary>
 public partial class InvestigationTestDriver
 {
@@ -28,8 +31,14 @@ public partial class InvestigationTestDriver
     private async Task HandDrive(string killer)
     {
         Require(_offlineCase == "game-development", "--hand-only needs the Game Development case");
+        SettingsService.Instance.Update(s => s.WithReducedMotion(OS.GetCmdlineUserArgs().Contains("--reduced-motion")));
         FindHand();
         await SolveSlot(_handSlot, first: true);
+        foreach (var next in OS.GetCmdlineUserArgs().Where(a => a.StartsWith("--hand-only=", StringComparison.Ordinal)).SelectMany(a => a.Split('=')[1].Split(',').Skip(1)))
+        {
+            await SolveSlot(next, first: false);
+        }
+
         const string repeat = "--hand-repeat=";
         foreach (var arg in OS.GetCmdlineUserArgs().Where(a => a.StartsWith(repeat, StringComparison.Ordinal)))
         {
@@ -61,7 +70,102 @@ public partial class InvestigationTestDriver
         }
         else if (args.FirstOrDefault(a => a.StartsWith(slot, StringComparison.Ordinal)) is { } named)
         {
-            _handSlot = named[slot.Length..];
+            _handSlot = named[slot.Length..].Split(',')[0];
+        }
+    }
+
+    private async Task HandResume(bool tutorial)
+    {
+        string[] slots = ["slot3", "slot1"];
+        var left = new System.Collections.Generic.Dictionary<string, string>();
+        foreach (var slotId in slots)
+        {
+            await OpenSlot(slotId);
+            await KeyPresses.Send(this, "padx");
+            var play = _scene.Desk!.Hand(slotId)!;
+            if (play is MachinePlay machine)
+            {
+                foreach (var mark in machine.Machine.Marks(play.Hand))
+                {
+                    machine.Put(mark.Id, mark.Values[^1]);
+                }
+
+                await Press(OnPaper<HandView>().FirstControl, By.Mouse);
+                machine.Work();
+                if (machine is KnightPlay knight)
+                {
+                    while (!knight.WalkDone)
+                    {
+                        await Click(Named<Control>($"Square_{knight.Legal[0].Row}_{knight.Legal[0].Column}"));
+                    }
+
+                    await Click(Named<Control>("Tag"));
+                }
+            }
+            else
+            {
+                // A miss with its clue.
+                var right = Right(play);
+                await Lay(play, play.Mechanic.Arrangements(play.Hand).First(a => play.Mechanic.IsComplete(play.Hand, a) && !play.Mechanic.Accepts(play.Hand, a) && Apart(a, right) > 1), By.Mouse);
+                await Press(Handle(play), By.Mouse);
+                Require(play.Failures == 1, "the hand to be saved was not played wrong");
+            }
+
+            await Shot($"{slotId}_left");
+            left[slotId] = Signature(slotId);
+            await KeyPresses.Send(this, "esc");
+            await WaitFor(() => !_scene.PanelOpen, 5, $"Esc did not put {slotId} down");
+        }
+
+        await KeyPresses.Send(this, "esc");
+        await WaitFor(() => _scene.Pause is not null, 5, "Esc did not put the pause card up");
+        await FocusUntil(() => FocusName() == "SaveQuitButton", "focus did not reach Save and return to menu", "down");
+        await KeyPresses.Send(this, "enter");
+        await WaitFor(() => MainMenu.Current is not null, 20, "Save and return did not reach the menu");
+        await Seconds(2.5);
+        await OpenChoice(tutorial);
+        await KeyPresses.Send(this, "enter");
+        await WaitFor(() => InvestigationScene.Current is { Session: not null, Desk: not null } s && s != _scene && s.IsNodeReady(), 30, "Continue did not open the investigation");
+        _scene = InvestigationScene.Current!;
+        Require(_scene.ResumedFrom is not null, "the investigation did not resume the save");
+        await Seconds(1.5);
+        foreach (var slotId in slots)
+        {
+            Require(Signature(slotId) == left[slotId], $"{slotId} came back as {Signature(slotId)}, not {left[slotId]}");
+            GD.Print($"[test-drive] {slotId} came back: {left[slotId]}");
+            await OpenSlot(slotId);
+            await KeyPresses.Send(this, "padx");
+            await Frames(3);
+            await Shot($"{slotId}_back");
+            var play = _scene.Desk!.Hand(slotId)!;
+            if (play is not MachinePlay)
+            {
+                await Lay(play, Right(play), By.Mouse);
+                await Press(Handle(play), By.Mouse);
+                Require(play.Settled, "the hand that came back did not settle");
+            }
+
+            await Click(Named<TextEdit>("Answer"));
+            await KeyPresses.Type(this, play.Hand.TurnAnswer);
+            await KeyPresses.Send(this, "ctrl+enter");
+            await WaitFor(() => _scene.Session!.Progress(slotId).Solved, Patience, $"{slotId} was not solved after the save");
+            await Seconds(0.7);
+            await KeyPresses.Send(this, "esc");
+            await WaitFor(() => !_scene.PanelOpen, 5, $"Esc did not put {slotId} down");
+        }
+
+        async Task OpenSlot(string slotId)
+        {
+            await Stand(_scene.Props[slotId], $"the prop of {slotId}");
+            await KeyPresses.Send(this, "e");
+            await WaitFor(() => _scene.PuzzlePanel.OpenSlot == slotId, 12, $"the cards of {slotId} did not come up");
+            await Seconds(0.8);
+        }
+
+        string Signature(string slotId)
+        {
+            var play = _scene.Session!.HandInPlay(slotId)!;
+            return $"{play.Arrangement.Signature} | {play.Failures} | {string.Join(',', play.Clues)} | {play.ClueOf} | {(play as MachinePlay)?.HasRun}";
         }
     }
 
@@ -200,6 +304,28 @@ public partial class InvestigationTestDriver
         foreach (var slip in view.FindChildren("*", owned: false).OfType<HandSlip>().Where(s => s.Part is not null))
         {
             Require(slip.TextFits, $"the text of {slip.Part} does not fit in {_locale}: {slip.TextRect} on {slip.Size}");
+        }
+
+        // No card lies over another, not even one that has dropped.
+        var slips = view.FindChildren("*", owned: false).OfType<HandSlip>().Where(s => s.Part is not null && s.IsVisibleInTree()).ToList();
+        foreach (var (one, other) in slips.SelectMany((s, i) => slips.Skip(i + 1).Select(o => (s, o))))
+        {
+            Require(Geometry2D.IntersectPolygons(Outline(one), Outline(other)).Count == 0, $"{one.Name} lies over {other.Name} in {_locale}");
+        }
+
+        GD.Print($"[test-drive] type {view.Name} {_locale}: {slips.Min(s => s.TextType)}, question {HandView.QuestionType}, board {Named<Control>("Board").Size}");
+
+        foreach (var label in view.FindChildren("*", owned: false).OfType<Label>().Where(l => l.ClipText && l.Text.Length > 0 && l.IsVisibleInTree()))
+        {
+            var type = label.GetThemeFontSize("font_size");
+            Require(type >= 17, $"\"{label.Text}\" is set too small in {_locale}: {type}");
+        }
+
+        static Vector2[] Outline(HandSlip slip)
+        {
+            var box = new Rect2(Vector2.Zero, slip.Size).Grow(-3);
+            var at = slip.GetGlobalTransform();
+            return [at * box.Position, at * new Vector2(box.End.X, box.Position.Y), at * box.End, at * new Vector2(box.Position.X, box.End.Y)];
         }
     }
 
