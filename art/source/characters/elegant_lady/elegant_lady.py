@@ -34,7 +34,7 @@ POSE = dict(
                   Right=dict(wrist="thighR", palm=(0, 0.1, -1), fingers=(0.6, -0.8, -0.2), hand="relaxed", pole=(-0.5, 0.3, 0.75)))),
 )
 
-ACTING = dict(amp=0.85, head=1.0)
+ACTING = dict(amp=0.85, head=1.0, Talk_Seated_A=dict(amp=0.22), Talk_Seated_B=dict(amp=0.22))  # she sits close to a table
 
 
 def dress(info, kit):

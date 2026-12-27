@@ -36,7 +36,7 @@ POSE = dict(
                   Right=dict(wrist="thighR", palm=(0, 0.1, -1), fingers=(0.5, -0.85, -0.2), hand="relaxed", pole=(-0.5, 0.3, 0.75)))),
 )
 
-ACTING = dict(amp=0.72, head=1.0)
+ACTING = dict(amp=0.72, head=1.0, Talk_Seated_A=dict(amp=0.22), Talk_Seated_B=dict(amp=0.22))  # she sits close to a table
 GESTURES = (("Idle_Seated", 0.0), ("Talk_Seated_A", 0.5), ("Talk_Seated_B", 0.5), ("Idle_Seated_Adjust", 0.5), ("Talk_B", 0.5), ("Talk_C", 0.5))
 
 

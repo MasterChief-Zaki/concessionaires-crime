@@ -33,8 +33,8 @@ def seat(up, lean, spread):
 def behind(out, lean, neck):
     """Hands behind the back, one lying in the other; out: how far behind the hip."""
     return dict(inset=6, lean=lean, neck=neck, head=(0, 0, 0), sway=0.7, look=1.4, feet_yaw=9.0,
-                arms=dict(Left=dict(wrist=("hip", 0.060, out + 0.065, 0.020), palm=(-0.10, 1.0, 0.0), fingers=(-0.92, 0.10, -0.35), hand="laid_under", pole=(0.85, 0.40, 0.75)),
-                          Right=dict(wrist=("hip", -0.055, out + 0.100, 0.034), palm=(0.10, 1.0, 0.0), fingers=(0.93, 0.10, -0.32), hand="laid_over", pole=(-0.85, 0.40, 0.75))))
+                arms=dict(Left=dict(wrist=("hip", 0.072, out + 0.045, 0.085), palm=(-0.10, 1.0, 0.0), fingers=(-0.92, 0.10, -0.35), hand="laid_under", pole=(1.60, 0.10, 0.95)),
+                          Right=dict(wrist=("hip", -0.066, out + 0.080, 0.100), palm=(0.10, 1.0, 0.0), fingers=(0.93, 0.10, -0.32), hand="laid_over", pole=(-1.60, 0.10, 0.95))))
 
 
 def dress(info, kit, bow, trousers, sash, single, double):
