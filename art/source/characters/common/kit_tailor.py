@@ -997,6 +997,8 @@ def kit_jacket(info, cut, mats, guest=False):
     sewn = geo.obj(info, "JacketSewn", slots)
     lend = KitWeightsFrom(shell)
     kit_collar_weights(info, sewn, lend, sh)
+    kit_under_collar(shell, sewn, sh)
+    lend = KitWeightsFrom(shell)
     lining = kit_lining(info, sh, surf, C["thick"] + 0.0045, mats["lining"], 3 if guest else 2)
     lend.follow(info, lining, sink=0.016 if guest else 0.013)
     kit_reduce(shell, C["tris"][1 if guest else 0], kit_pits(sh, kit_arrays(shell)[0]))
@@ -1040,6 +1042,23 @@ def kit_collar_weights(info, o, lend, sh):
             W, T = (np.concatenate([a, np.zeros((len(co), 1))], 1) for a in (W, T))
         T[:, names.index(n)] += B[1][:, j]
     lend.follow(info, o, names, W * (1 - k) + T * k)
+
+
+def kit_under_collar(shell, sewn, sh):
+    """The cloth right under the collar goes with it: left to the shoulders it comes through when the head turns."""
+    co, _ = kit_arrays(shell)
+    names, W = kit_weights(shell)
+    over = KitWeightsFrom(sewn)
+    near = np.array([over.bvh.find_nearest(Vector(p))[3] for p in co])
+    k = (kit_ramp(0.045, 0.014, near) * kit_ramp(sh.N[2] - 0.075, sh.N[2] - 0.040, co[:, 2]))[:, None]
+    T = np.zeros((len(co), len(over.names)))
+    seen = k[:, 0] > 0
+    T[seen] = over.at(co[seen])
+    names += [n for n in over.names if n not in names]
+    W = np.pad(W, ((0, 0), (0, len(names) - W.shape[1])))
+    U = np.zeros_like(W)
+    U[:, [names.index(n) for n in over.names]] = T
+    kit_give(shell, names, W * (1 - k) + U * k)
 
 
 def kit_jacket_details(info, geo, sh, form, surf, C, ix, mats):

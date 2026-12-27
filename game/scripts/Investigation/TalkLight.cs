@@ -11,7 +11,7 @@ namespace Concessionaire.Game.Investigation;
 /// </summary>
 public partial class TalkLight : OmniLight3D
 {
-    // One of the low bits: this renderer drops the high ones from a light's cull mask.
+    // Not one of the exterior's layers: the exterior takes those out of the cull mask of every light indoors.
     private const uint PersonLayer = 1u << 5;
     private const float FullEnergy = 3.2f;
     private const double FadeTime = 0.45;
