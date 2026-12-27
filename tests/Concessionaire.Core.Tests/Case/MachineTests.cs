@@ -31,6 +31,12 @@ public class MachineTests
         { "knight", true, 8, 1 },
         { "arm", false, 5 * 36, 5 },
         { "arm", true, 3 * 36, 3 },
+        { "taps", false, 18 * 9, 18 },
+        { "taps", true, 3 * 9, 3 },
+        { "valves", false, 9 * 4, 9 },
+        { "valves", true, 3 * 4, 3 },
+        { "shadows", false, 7 * 7 * 7, 1 },
+        { "shadows", true, 7, 1 },
     };
 
     public static TheoryData<string, string> Everywhere
@@ -129,6 +135,9 @@ public class MachineTests
     [Theory]
     [InlineData("rods")]
     [InlineData("arm")]
+    [InlineData("taps")]
+    [InlineData("valves")]
+    [InlineData("shadows")]
     public void The_handle_is_latched_until_a_forecast_and_then_free_without_a_verdict(string id)
     {
         var play = (MachinePlay)HandPlay.For(Hand(id), hasEasier: true);
@@ -269,15 +278,62 @@ public class MachineTests
             [.. named.Select((m, i) => new TopicIdea($"i{i}", "Idea", "It is so.", "Says why.", [], 1) { Mechanics = m })];
     }
 
+    /// <summary>
+    /// The model that knows the topic names the machines by the line each one gives of itself; the game lays out only those.
+    /// So each line must hold the words of its own idea and of no other machine's, and a machine nobody named stays away.
+    /// </summary>
+    [Fact]
+    public void Each_machine_is_chosen_for_its_own_idea_and_for_no_neighbours()
+    {
+        var ideas = new Dictionary<string, string[]>
+        {
+            ["rods"] = ["definition", "every test"],
+            ["knight"] = ["two states", "odd number"],
+            ["arm"] = ["lever", "saves force"],
+            ["taps"] = ["flows", "settles"],
+            ["valves"] = ["valves", "one direction"],
+            ["shadows"] = ["shadow", "a light"],
+            ["records"] = ["pitch", "wave"],
+            ["drum"] = ["instructions", "program"],
+            ["star"] = ["latitude", "Pole Star"],
+        };
+        var machines = HandMechanics.All.OfType<MachineMechanic>().ToList();
+        Assert.Equal(ideas.Keys.Order(StringComparer.Ordinal), machines.Select(m => m.Id).Order(StringComparer.Ordinal));
+        foreach (var machine in machines)
+        {
+            foreach (var word in ideas[machine.Id])
+            {
+                Assert.Equal([machine.Id], machines.Where(m => m.Suits.Contains(word, StringComparison.OrdinalIgnoreCase)).Select(m => m.Id));
+            }
+
+            // Before the cards, wherever a machine may lie, and never beside a topic that named only another.
+            // The Notched Cards test a definition, so they lie only where one is asked for.
+            Assert.Equal(machine.Id, Chosen(["sheets", machine.Id], [])[0]?.Id);
+            Assert.Equal(machine.Id == "rods" ? null : machine.Id, Chosen([], [machine.Id])[4]?.Id);
+            foreach (var neighbour in machines.Where(m => m != machine))
+            {
+                Assert.Equal([neighbour.Id], Chosen([neighbour.Id], []).OfType<MachineMechanic>().Select(m => m.Id));
+            }
+        }
+
+        Assert.Empty(Chosen([], []).OfType<MachineMechanic>());
+
+        static IReadOnlyList<HandMechanic?> Chosen(string[] first, string[] fifth) =>
+            HandChoice.For(Template, [.. new[] { first, [], [], [], fifth, [] }.Select((m, i) => new TopicIdea($"i{i}", "Idea", "It is so.", "Says why.", [], 1) { Mechanics = m })]);
+    }
+
     [Theory]
     [InlineData("rods")]
     [InlineData("arm")]
     [InlineData("knight")]
+    [InlineData("taps")]
+    [InlineData("valves")]
+    [InlineData("shadows")]
     public void A_machine_is_saved_with_its_forecast_its_runs_and_its_tag(string id)
     {
         var play = (MachinePlay)HandPlay.For(Hand(id), hasEasier: true);
         Assert.Null(play.Capture(Slot, PuzzleVersion.Original));
-        foreach (var mark in play.Machine.Marks(play.Hand).Take(2))
+        foreach (var mark in play.Machine.Marks(play.Hand))
         {
             play.Put(mark.Id, mark.Values[^1]);
         }
@@ -317,6 +373,12 @@ public class MachineTests
     [InlineData("knight", "yes", true)]
     [InlineData("knight", "no", false)]
     [InlineData("arm", "", false)]
+    [InlineData("taps", "yes", true)]
+    [InlineData("taps", "no", false)]
+    [InlineData("valves", "yes", true)]
+    [InlineData("valves", "no", false)]
+    [InlineData("shadows", "yes", true)]
+    [InlineData("shadows", "no", false)]
     public async Task The_checking_call_solves_the_whole_grid_and_doubts_a_question_that_does_not_fit(string id, string solution, bool kept)
     {
         var hand = Hand(id);
@@ -359,13 +421,13 @@ public class MachineTests
         Assert.Contains(doubted ? "may be wrong" : "calculated and right", text, StringComparison.Ordinal);
     }
 
-    private static TutorialCase Load(string mechanic, string locale, string caseId = OfflineCaseIndex.DefaultId)
+    internal static TutorialCase Load(string mechanic, string locale, string caseId = OfflineCaseIndex.DefaultId)
     {
         var (info, read) = HandSample.Lay(TutorialContent.Index.Find(caseId)!, TutorialContent.Read, mechanic);
         return TutorialCase.Load(read, info, locale, new NoText(), "samir");
     }
 
-    private static PuzzleHand Hand(string mechanic, bool easier = false)
+    internal static PuzzleHand Hand(string mechanic, bool easier = false)
     {
         var slot = Load(mechanic, "en_GB").Case.Slots.Single(s => s.SlotId == Slot);
         return (easier ? slot.Remedial : slot.Original).Hand!;

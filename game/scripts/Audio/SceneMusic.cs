@@ -36,6 +36,8 @@ public partial class SceneMusic : Node
     private const float OpenHz = 20500f;
     private const float BelowHz = 420f;
     private const float BelowDb = -3f;
+    private const float HushDb = -40f;
+    private const double HushSeconds = 0.6;
 
     // Levels are before the sliders, the ducking and the lift on Master (AudioMix); each note gives the track as measured (EBU R128).
     private static readonly Dictionary<MusicCue, Track> Tracks = new()
@@ -72,6 +74,10 @@ public partial class SceneMusic : Node
     private float _liftDb;
     private double _liftSeconds;
     private double _lifted;
+    private float _hush;
+
+    /// <summary>Set while something in the room makes music of its own: the scene's music gives way, and comes back after.</summary>
+    public bool Hushed { get; set; }
 
     /// <summary>The music playing, or on its way in.</summary>
     public MusicCue Cue => _cue;
@@ -143,10 +149,11 @@ public partial class SceneMusic : Node
 
         SinkThroughTheFloor(delta);
         _lifted += delta;
+        _hush = Mathf.MoveToward(_hush, Hushed ? 1f : 0f, (float)(delta / HushSeconds));
         var party = (BelowDb * _below) + (_liftDb * (1f - Mathf.SmoothStep(0f, 1f, (float)(_lifted / Math.Max(_liftSeconds, 0.01)))));
         foreach (var voice in _voices.Values)
         {
-            voice.Process(delta, MusicCues.SameMusic(voice.Cue, MusicCue.Party) ? party : 0f);
+            voice.Process(delta, MusicCues.SameMusic(voice.Cue, MusicCue.Party) ? party : HushDb * _hush);
         }
     }
 

@@ -301,6 +301,47 @@ ui.arm.rises,The load rises. Compare how far each end went.,الحِمل طلع.
 ui.arm.stays,Nothing moves: here this push is too weak for the load.,مفيش حاجة اتحركت: القوة دي هنا أضعف من الحِمل.,"Rien ne bouge : ici, cette poussée est trop faible.",Nada se mueve: aquí este empuje es demasiado débil.,Ничего не движется: здесь этого усилия мало.,纹丝不动：支点在这里，这点力压不起重物。
 ui.arm.load,The load,الحِمل,La charge,La carga,Груз,重物
 ui.arm.push,Your push,قوتك,Votre poussée,Su empuje,Ваше усилие,你的力
+ui.records.start,Mark how the note will sound and how long the tune will last when the disc turns slower.,علّم النغمة هتبقى إزاي والمقطوعة هتاخد قد إيه لما الأسطوانة تلف أبطأ.,Marquez comment sonnera la note et combien durera l’air quand le disque tourne plus lentement.,Marque cómo sonará la nota y cuánto durará la melodía cuando el disco gire más despacio.,"Отметьте, какой будет нота и сколько продлится мелодия, когда диск вращается медленнее.",标出唱片转慢时，音会变成怎样，曲子会放多久。
+ui.records.ready,Marked. Now play it slowly.,اتعلّمت. دلوقتي شغّلها بالبطيء.,C’est marqué. Passez le disque au ralenti.,Marcado. Ahora póngalo despacio.,Отмечено. Теперь включите медленно.,标好了。现在慢速播放。
+ui.records.playing,The disc turns slowly. Watch the waves being drawn.,الأسطوانة بتلف ببطء. بص على الموجات وهي بتترسم.,Le disque tourne lentement. Regardez les ondes se dessiner.,El disco gira despacio. Mire cómo se dibujan las ondas.,"Диск вращается медленно. Смотрите, как рисуются волны.",唱片慢慢地转。看波一点点画出来。
+ui.records.shown,"Count the waves in the same moment, and compare how long the tune lasts.",عِدّ الموجات في نفس اللحظة، وقارن المقطوعة بتاخد قد إيه.,"Comptez les ondes du même instant, et comparez les durées.",Cuente las ondas del mismo instante y compare las duraciones.,Сосчитайте волны за тот же миг и сравните длительность.,数一数同一瞬间里的波，再比一比曲子的长短。
+ui.records.half,Half speed,نص السرعة,Demi-vitesse,Media velocidad,Половина скорости,半速
+ui.records.three_quarters,Three quarters,تلات تربع السرعة,Trois quarts,Tres cuartos,Три четверти,四分之三速
+ui.records.listen,Hear it as recorded,اسمعها زي ما اتسجلت,Écouter à la vitesse normale,Oír a velocidad normal,Послушать как записано,听原来的速度
+ui.records.play,Play it slowly,شغّلها بالبطيء,Passer au ralenti,Poner despacio,Включить медленно,慢速播放
+ui.records.stop,Stop,وقّف,Arrêter,Parar,Стоп,停下
+ui.records.note,The note will sound,النغمة هتبقى,La note sera,La nota sonará,Нота будет,音会
+ui.records.lower,Lower,أغلظ,Plus grave,Más grave,Ниже,变低
+ui.records.same,The same,زي ما هي,Pareille,Igual,Такой же,不变
+ui.records.higher,Higher,أرفع,Plus aiguë,Más aguda,Выше,变高
+ui.records.time,The tune will last,المقطوعة هتاخد,L’air durera,La melodía durará,Мелодия продлится,曲子会放
+ui.records.seconds,{0} s,{0} ث,{0} s,{0} s,{0} с,{0} 秒
+ui.records.strip_full,One moment at full speed: {0} waves,لحظة واحدة بالسرعة الكاملة: {0} موجات,Un instant à pleine vitesse : {0} ondes,Un instante a velocidad normal: {0} ondas,"Миг на полной скорости, волн: {0}",原速下的一瞬间：{0}个波
+ui.records.strip_slow,"The same moment, slower: {0} waves",نفس اللحظة، أبطأ: {0} موجات,"Le même instant, plus lent : {0} ondes","El mismo instante, más lento: {0} ondas","Тот же миг медленнее, волн: {0}",同一瞬间，放慢后：{0}个波
+ui.records.full,Full speed,السرعة الكاملة,Normal,Normal,Обычно,原速
+ui.records.slow,Slower,أبطأ,Plus lent,Más lento,Медленнее,放慢
+ui.drum.start,Pin the last flag by its dashed pattern: each pin turns its flag over. Then mark the second turn.,حُط مسامير العلم الأخير على الرسمة المنقّطة: كل مسمار بيقلب علمه. وبعدين علّم على اللفة التانية.,Piquez le dernier drapeau selon le tracé pointillé : chaque pointe retourne son drapeau. Puis marquez le second tour.,Ponga clavijas a la última bandera según el trazo: cada una le da la vuelta. Luego marque la segunda vuelta.,Расставьте штифты последнего флажка по пунктиру: каждый переворачивает флажок. Затем отметьте второй оборот.,照虚线给最后一面旗插销子：每根销子把旗翻一次。再标出第二圈。
+ui.drum.ready,Marked. Now turn the drum twice.,اتعلّمت. دلوقتي لف الطبلة لفتين.,C’est marqué. Faites faire deux tours au tambour.,Marcado. Ahora dé dos vueltas al tambor.,Отмечено. Теперь поверните барабан дважды.,标好了。现在把滚筒转两圈。
+ui.drum.turning,The drum turns. Every pin turns its flag over.,الطبلة بتلف. كل مسمار بيقلب علمه.,Le tambour tourne. Chaque pointe retourne son drapeau.,El tambor gira. Cada clavija da la vuelta a su bandera.,Барабан вращается. Каждый штифт переворачивает свой флажок.,滚筒在转。每根销子都把它的旗翻一次。
+ui.drum.shown,"Two turns, the same pins. Compare them with your marks.",لفتين، ونفس المسامير. قارنهم بعلاماتك.,"Deux tours, les mêmes pointes. Comparez avec vos marques.","Dos vueltas, las mismas clavijas. Compárelas con sus marcas.","Два оборота, штифты те же. Сравните их со своими отметками.",转了两圈，销子没有变。和你的标记比一比。
+ui.drum.second,In the second turn,في اللفة التانية,Au second tour,En la segunda vuelta,На втором обороте,第二圈里
+ui.drum.again,The same again,زي الأولى,Pareil,Lo mismo,То же самое,和上圈一样
+ui.drum.over,Upside down,بالمقلوب,À l’envers,Al revés,Наоборот,上下颠倒
+ui.drum.turn,Turn {0},لفة {0},Tour {0},Vuelta {0},Оборот {0},第{0}圈
+ui.drum.crank,Turn it twice,لفها لفتين,Deux tours,Dar dos vueltas,Два оборота,转两圈
+ui.star.start,Choose a place. Then mark how high the Pole Star will stand over its horizon.,اختار مكان. وبعدين علّم نجم القطب هيبقى عالي قد إيه فوق الأفق هناك.,Choisissez un lieu. Marquez ensuite la hauteur de l’étoile Polaire sur son horizon.,Elija un lugar. Luego marque a qué altura estará la Estrella Polar sobre su horizonte.,"Выберите место. Затем отметьте, как высоко там стоит над горизонтом Полярная звезда.",先选一个地方，再标出北极星在那里离地平线有多高。
+ui.star.ready,Marked. Now set off from the equator.,اتعلّمت. دلوقتي ابدأ الرحلة من خط الاستواء.,C’est marqué. Partez de l’équateur.,Marcado. Ahora parta del ecuador.,Отмечено. Теперь в путь от экватора.,标好了。现在从赤道出发。
+ui.star.going,The journey goes north. Watch the horizon and the star.,الرحلة ماشية شمال. بص على الأفق وعلى النجم.,Le voyage va vers le nord. Regardez l’horizon et l’étoile.,El viaje va hacia el norte. Mire el horizonte y la estrella.,Путь ведёт на север. Следите за горизонтом и звездой.,一路向北。看着地平线和那颗星。
+ui.star.shown,From every place the star lies in the same direction. Compare the two arcs.,النجم في نفس الاتجاه من أي مكان. قارن القوسين.,"De partout, l’étoile est dans la même direction. Comparez les deux arcs.",Desde cualquier lugar la estrella está en la misma dirección. Compare los dos arcos.,Отовсюду звезда видна в одном и том же направлении. Сравните две дуги.,无论在哪里，这颗星都在同一个方向。比一比两道弧。
+ui.star.place,Where the journey ends,الرحلة هتخلص فين,Où finit le voyage,Dónde acaba el viaje,Где закончится путь,旅程的终点
+ui.star.height,How high the star will stand there,النجم هيبقى عالي قد إيه هناك,Hauteur de l’étoile là-bas,A qué altura estará allí la estrella,Как высоко там будет звезда,那里的北极星有多高
+ui.star.north,{0} north,{0} شمال,{0} nord,{0} norte,{0} с. ш.,北纬{0}
+ui.star.equator,The equator,خط الاستواء,L’équateur,El ecuador,Экватор,赤道
+ui.star.cairo,Cairo,القاهرة,Le Caire,El Cairo,Каир,开罗
+ui.star.pole,The North Pole,القطب الشمالي,Le pôle Nord,El Polo Norte,Северный полюс,北极
+ui.star.sky,"The sky there, to the north",السما هناك، ناحية الشمال,"Le ciel de là-bas, au nord","El cielo de allí, al norte","Небо там, к северу",那里北边的天空
+ui.star.stands,The star stands at about {0},النجم على ارتفاع {0} تقريبًا,L’étoile est à {0} environ,La estrella está a unos {0},Высота звезды — около {0},这颗星高约{0}
+ui.star.go,Set off,ابدأ الرحلة,Partir,Partir,В путь,出发
 ui.puzzle.remedial,Another way in,من ناحية تانية,Sous un autre angle,Otro enfoque,Другой подход,换个思路
 ui.puzzle.answer,Your answer,إجابتك,Votre réponse,Su respuesta,Ваш ответ,你的回答
 ui.puzzle.placeholder,Write it in your own words…,اكتبها بكلامك…,Écrivez-la avec vos propres mots…,Escríbala con sus propias palabras…,Напишите своими словами…,用你自己的话写……
@@ -490,3 +531,38 @@ case.inspect.moneylender_letter.debt,"Inside Samir’s overcoat is a demand in w
 ui.inspect.name.velvet_thread,A caught thread,فتلة متعلّقة,Un fil accroché,Un hilo enganchado,Зацепившаяся нитка,一根钩住的丝线
 case.evidence.velvet_thread,A thread on the brass hinge of the glass cabinet matches the bottle-green velvet of Samir’s dinner jacket.,فتلة القطيفة العالقة في مفصلة دولاب الكاسات نفس الأخضر الغامق بتاع جاكت سمير.,Un fil pris dans la charnière de la vitrine est du même velours vert bouteille que le smoking de Samir.,Un hilo en la bisagra de latón de la vitrina coincide con el terciopelo verde botella del esmoquin de Samir.,"Нитка на латунной петле шкафчика с бокалами — от того же бутылочно-зелёного бархата, что и смокинг Самира.",玻璃柜黄铜合页上的丝线，与萨米尔晚礼服的墨绿色天鹅绒一致。
 case.inspect.velvet_thread.fibre,"The light picks out the pile of the velvet. It’s the same bottle green as Samir’s dinner jacket.",النور مبيّن وبر القطيفة. نفس الأخضر الغامق بتاع جاكت سمير.,La lumière révèle le poil du velours. Le même vert bouteille que le smoking de Samir.,La luz resalta el pelo del terciopelo. Es el mismo verde botella del esmoquin de Samir.,"На свету виден ворс бархата. Тот же бутылочно-зелёный цвет, что у смокинга Самира.",灯光照出了天鹅绒的绒毛。正是萨米尔晚礼服的那种墨绿色。
+ui.taps.start,Press the taps and the drain to set them. Then mark how high the water will settle.,اضغط على الحنفيات والتصريف علشان تظبطهم. وبعدين علّم المية هتثبت لحد فين.,Réglez les robinets et la bonde. Marquez ensuite où l’eau s’arrêtera.,Ajuste los grifos y el desagüe. Luego marque hasta dónde subirá el agua.,"Настройте краны и слив. Затем отметьте, на какой высоте остановится вода.",点按水龙头和排水口来调节，再标出水面会停在多高。
+ui.taps.ready,Marked. Now let it run.,اتعلّمت. دلوقتي سيبها تجري.,C’est marqué. Faites couler.,Marcado. Ahora abra el agua.,Отмечено. Теперь пустите воду.,标好了。现在放水吧。
+ui.taps.filling,The water rises: more comes in than goes out.,المية بتعلى: اللي داخل أكتر من اللي طالع.,L’eau monte : il en entre plus qu’il n’en sort.,El agua sube: entra más de la que sale.,"Вода поднимается: втекает больше, чем вытекает.",水面在上升：流进来的比流出去的多。
+ui.taps.still,The water no longer rises. Look at both streams.,المية بطّلت تعلى. بص على اللي داخل وعلى اللي طالع.,L’eau ne monte plus. Regardez les deux jets.,El agua ya no sube. Mire los dos chorros.,Вода больше не поднимается. Посмотрите на обе струи.,水面不再上升了。看看两股水流。
+ui.taps.dry,Both taps are shut: the bowl stays empty.,الحنفيتين مقفولين: الحوض فاضل فاضي.,Les deux robinets sont fermés : la cuvette reste vide.,Los dos grifos están cerrados: la pila sigue vacía.,Оба крана закрыты: чаша остаётся пустой.,两个水龙头都关着：盆还是空的。
+ui.taps.run,Let it run,سيبها تجري,Faire couler,Abrir el agua,Пустить воду,放水
+ui.taps.empty,Empty it,فضّي الحوض,Vider,Vaciar,Слить воду,放空
+ui.taps.in,"Cups in, each minute: {0}",كوبايات داخلة كل دقيقة: {0},Tasses entrant par minute : {0},Tazas que entran por minuto: {0},Втекает чашек в минуту: {0},每分钟流入杯数：{0}
+ui.taps.out,"Cups out, each minute: {0}",كوبايات طالعة كل دقيقة: {0},Tasses sortant par minute : {0},Tazas que salen por minuto: {0},Вытекает чашек в минуту: {0},每分钟流出杯数：{0}
+ui.taps.level,The water settled at: {0},المية ثبتت عند: {0},L’eau s’est arrêtée à : {0},El agua se quedó en: {0},Вода остановилась на: {0},水面停在：{0}
+ui.taps.one,One hole open,فتحة واحدة مفتوحة,Un trou ouvert,Un agujero abierto,Открыто одно отверстие,开着一个孔
+ui.taps.two,Both holes open,الفتحتين مفتوحين,Les deux trous ouverts,Los dos agujeros abiertos,Открыты оба отверстия,两个孔都开着
+ui.valves.start,Press a valve to turn it round or take it out. Then mark where the bead will go.,اضغط على الصمام علشان تلفّه أو تشيله. وبعدين علّم الخرزة هتروح فين.,Touchez une valve pour la retourner ou l’ôter. Marquez ensuite où ira la perle.,Pulse una válvula para girarla o quitarla. Luego marque adónde irá la cuenta.,"Нажмите на клапан, чтобы повернуть его или убрать. Затем отметьте путь бусины.",点按阀门可以调头或取下，再标出珠子会往哪里走。
+ui.valves.ready,Marked. Now squeeze the bulb.,اتعلّمت. دلوقتي اعصر الكورة.,C’est marqué. Pressez la poire.,Marcado. Ahora apriete la pera.,Отмечено. Теперь сожмите грушу.,标好了。现在捏皮球吧。
+ui.valves.push,The bulb is squeezed: water leaves by every open way.,الكورة بتتعصر: المية طالعة من كل سكة مفتوحة.,On presse la poire : l’eau sort par toute voie ouverte.,Se aprieta la pera: el agua sale por toda vía abierta.,Груша сжата: вода уходит всеми открытыми путями.,皮球被捏紧：水从每条开着的路流出。
+ui.valves.fill,The bulb fills again: water comes in by every open way.,الكورة بتتملي تاني: المية داخلة من كل سكة مفتوحة.,La poire se remplit : l’eau entre par toute voie ouverte.,La pera se llena: el agua entra por toda vía abierta.,Груша наполняется: вода входит всеми открытыми путями.,皮球又鼓起来：水从每条开着的路流入。
+ui.valves.shut,Both valves shut the way out: the bulb will not give.,الصمامين قافلين سكة الخروج: الكورة مش راضية تتعصر.,Les deux valves ferment la sortie : la poire ne cède pas.,Las dos válvulas cierran la salida: la pera no cede.,Оба клапана закрыли выход: груша не поддаётся.,两个阀门都堵住了出口：皮球捏不动。
+ui.valves.flat,Both valves shut the way in: the bulb stays flat.,الصمامين قافلين سكة الدخول: الكورة فضلت مفعّصة.,Les deux valves ferment l’entrée : la poire reste plate.,Las dos válvulas cierran la entrada: la pera queda aplastada.,Оба клапана закрыли вход: груша осталась сплющенной.,两个阀门都堵住了入口：皮球一直瘪着。
+ui.valves.end,Three squeezes. The numbers show where the bead stood after each.,تلات عصرات. الأرقام بتوري الخرزة وقفت فين بعد كل واحدة.,Trois pressions. Les chiffres montrent où était la perle après chacune.,Tres apretones. Los números muestran dónde quedó la cuenta tras cada uno.,"Три сжатия. Цифры показывают, где бусина стояла после каждого.",捏了三次。数字标出每次之后珠子停在哪里。
+ui.valves.squeeze,Squeeze three times,اعصر تلات مرات,Presser trois fois,Apretar tres veces,Сжать три раза,捏三次
+ui.valves.again,Put the bead back,رجّع الخرزة,Remettre la perle,Devolver la cuenta,Вернуть бусину,把珠子放回去
+ui.valves.where,Where will the bead go?,الخرزة هتروح فين؟,Où ira la perle ?,¿Adónde irá la cuenta?,Куда пойдёт бусина?,珠子会往哪里走？
+ui.valves.forward,With the arrow,مع السهم,Avec la flèche,Con la flecha,По стрелке,顺着箭头
+ui.valves.backward,Against it,عكس السهم,À contresens,En contra,Против неё,逆着箭头
+ui.valves.out,No valve,من غير صمام,Sans valve,Sin válvula,Без клапана,没有阀门
+ui.valves.goes_forward,"On, with the arrow",لقدام مع السهم,"En avant, avec la flèche",Avanza con la flecha,"Вперёд, по стрелке",顺着箭头前进
+ui.valves.goes_backward,"Back, against the arrow",لورا عكس السهم,"En arrière, à contresens","Retrocede, contra la flecha","Назад, против стрелки",逆着箭头后退
+ui.valves.goes_rocks,To and fro on the spot,رايحة جاية في مكانها,Va-et-vient sur place,Va y viene en su sitio,Туда и обратно на месте,在原地来回晃
+ui.valves.goes_stops,It comes to a stop,هتقف,Elle s’arrête,Se detiene,Остановится,停住不动
+ui.shadows.start,The bird is {0} cm tall. Chalk how tall its shadow will be when it stands at each stud.,الطير طوله {0} سم. علّم بالطباشير ضله هيبقى طوله قد إيه عند كل مسمار.,L’oiseau mesure {0} cm. Marquez à la craie la hauteur de son ombre à chaque clou.,El pájaro mide {0} cm. Marque con tiza cuánto medirá su sombra en cada clavo.,"Высота птицы {0} см. Отметьте мелом, какой высоты будет её тень у каждой кнопки.",鸟高{0}厘米。用粉笔标出它站在每个铜钉处时影子有多高。
+ui.shadows.ready,Chalked. Now slide the bird towards the lamp.,اتعلّمت. دلوقتي حرّك الطير ناحية اللمبة.,C’est marqué. Glissez l’oiseau vers la lampe.,Marcado. Ahora acerque el pájaro a la lámpara.,Отмечено. Теперь двигайте птицу к лампе.,标好了。现在把鸟儿滑向灯。
+ui.shadows.slides,The bird goes towards the lamp. The cloth stays where it is.,الطير رايح ناحية اللمبة. القماشة في مكانها.,L’oiseau va vers la lampe. La toile ne bouge pas.,El pájaro va hacia la lámpara. La tela no se mueve.,Птица идёт к лампе. Полотно остаётся на месте.,鸟儿移向灯，布留在原处。
+ui.shadows.end,"Compare how far the lamp is from the bird, and how far from the cloth.",قارن بُعد اللمبة عن الطير، وبُعدها عن القماشة.,Comparez la distance de la lampe à l’oiseau et à la toile.,Compare la distancia de la lámpara al pájaro y a la tela.,"Сравните, как далеко лампа от птицы и как далеко от полотна.",比一比灯到鸟有多远，灯到布又有多远。
+ui.shadows.slide,Slide the bird,حرّك الطير,Glisser l’oiseau,Mover el pájaro,Двинуть птицу,滑动鸟儿
+ui.shadows.back,Slide it back,رجّعه,Le ramener,Devolverlo,Вернуть её,滑回去

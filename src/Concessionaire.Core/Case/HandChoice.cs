@@ -19,6 +19,12 @@ public static class HandChoice
     [
         HandMechanics.Knight,
         HandMechanics.Arm,
+        HandMechanics.Taps,
+        HandMechanics.Valves,
+        HandMechanics.Shadows,
+        HandMechanics.Records,
+        HandMechanics.Drum,
+        HandMechanics.Star,
         HandMechanics.Rods,
         HandMechanics.Sheets,
     ];
@@ -29,6 +35,12 @@ public static class HandChoice
         HandMechanics.Remove,
         HandMechanics.Knight,
         HandMechanics.Arm,
+        HandMechanics.Taps,
+        HandMechanics.Valves,
+        HandMechanics.Shadows,
+        HandMechanics.Records,
+        HandMechanics.Drum,
+        HandMechanics.Star,
     ];
 
     /// <summary>The mechanic of every slot, in order; null where the slot stays on paper.</summary>
