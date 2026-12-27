@@ -28,6 +28,7 @@ F, H = ROOM.z, ROOM.height
 Y = -2.91
 T = F + .743
 MASK = 1 << 15  # render layer 16, this room's own (18 is the exterior's, which no indoor lamp may light)
+PUZZLE = 1 << 20  # render layer 21, the puzzles' props (PuzzleProp). Not layer 1: a person walking by would have the lamp redraw its shadow in every frame
 W, D, B, I = "M_WoodWarm", "M_Wood", "M_Brass", "M_PaintIvory"
 GREEN, RED = "M_LeatherGreen", "M_Leather"
 Z = K.Z
@@ -521,10 +522,10 @@ def pendant(room):
         m.lathe([(.004,-.036),(.013,-.016),(.006,0)],polar(.403,2.001,TAU/32),B,8)
     m.finish()
     room.light("Pendant",(0,Y,F+1.966),"spot",energy=4.5,rng=4.8,shadow=True,angle=69,
-               color=(1,.814,.564),size=.09,specular=.4,attenuation=1.0,fog=.3,cull=MASK | 1)
-    room.light("Canopy",(0,Y,F+2.48),energy=1.6,rng=5.5,attenuation=.5,specular=.1,fog=.1,color=(1,.8,.56),cull=MASK | 1,fade=(11,3))
+               color=(1,.814,.564),size=.09,specular=.4,attenuation=1.0,fog=.3,cull=MASK | PUZZLE)
+    room.light("Canopy",(0,Y,F+2.48),energy=1.6,rng=5.5,attenuation=.5,specular=.1,fog=.1,color=(1,.8,.56),cull=MASK | PUZZLE,fade=(11,3))
     # What the bright table and carpet throw back on to the chests at the sides.
-    room.light("Carpet_bounce",(0,Y,F+.6),energy=1.3,rng=4.5,attenuation=.7,specular=0,fog=0,color=(1,.8,.56),cull=MASK | 1,fade=(11,3))
+    room.light("Carpet_bounce",(0,Y,F+.6),energy=1.3,rng=4.5,attenuation=.7,specular=0,fog=0,color=(1,.8,.56),cull=MASK | PUZZLE,fade=(11,3))
     for name,x,y,direction in (("Street",0,-4.82,(0,.93,-.37)),("West",-2.91,-2.75,(1,0,-.56)),
                                ("East",2.91,-2.75,(-1,0,-.56))):
         room.light(name,(x,y,F+2.23),"spot",energy=6.0 if x else 5.0,rng=4.5 if x else 4.2,specular=.3,angle=62,

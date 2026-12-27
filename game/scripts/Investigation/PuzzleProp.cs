@@ -23,7 +23,10 @@ public partial class PuzzleProp : Interactable
     private const float KeyEnergy = 0.6f;
     private const float KeyRange = 1.3f;
 
-    /// <summary>Render layer (21) the prop is on as well, for its key light alone: what stands behind the prop is not lit with it.</summary>
+    /// <summary>
+    /// Render layer (21) the prop is on as well. Its key light lights this layer alone, so what stands behind the prop is not
+    /// lit with it; the lamps of the rooms with a layer of their own (archive, games room) reach the prop through it.
+    /// </summary>
     private const uint KeyLayer = 1u << 20;
 
     private int _waitFrames = 2;

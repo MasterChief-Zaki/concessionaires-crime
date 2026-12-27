@@ -26,6 +26,7 @@ X0, Y0, X1, Y1 = AREA.rect
 G, H = AREA.z, AREA.height
 DOORS = {d.key: d for d in L.doors_of(AREA.key)}
 LAYER = 1 << 14  # render layer 15: this room, lit by its own lamps alone (18 is the exterior's)
+PUZZLE = 1 << 20  # render layer 21, the puzzles' props (PuzzleProp). Not layer 1: a person walking by would have the lamp redraw its shadow in every frame
 WARM = (1.0, 0.86, 0.68)
 OAK, DARK, BRASS = "M_Joinery", "M_JoineryDark", "M_Brass"
 PAPER, RED, INK = "M_PaperTag", "M_Velvet", "M_Iron"
@@ -296,7 +297,7 @@ def loose(m, x, y, base):
 def task_lamp(s, x, y, z, label, twist):
     prop("banker_lamp", s.at(x,y,z), s.angle+twist)
     R.light(label, s.at(x,y-.084,z+.278), energy=.78, rng=2.35, color=WARM, specular=.14,
-            size=.07, cull=LAYER, fog=.15)
+            size=.07, cull=LAYER | PUZZLE, fog=.15)
 
 
 def west():
@@ -543,7 +544,7 @@ def light():
     m.cylinder((x,y,z-.016),(x,y,z+.001),.172,BRASS,20)
     m.finish()
     R.light("Opal", (x,y,z-.198), color=WARM, energy=1.8, rng=6.0, size=.14, shadow=True,
-            attenuation=.72, specular=.3, cull=LAYER | 1)  # 1: people and the things a puzzle leaves here
+            attenuation=.72, specular=.3, cull=LAYER | PUZZLE)
     R.light("Parquet_bounce",(x,y,G+.49), color=WARM, energy=.55, rng=4.1,
             attenuation=.65, specular=.04, fog=0, cull=LAYER)
     R.light("Upper_bounce",(x,y,G+3.28), color=WARM, energy=.5, rng=4.2,

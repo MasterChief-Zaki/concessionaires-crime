@@ -38,7 +38,7 @@ distance_fade_enabled = true
 distance_fade_begin = 40.0
 distance_fade_shadow = 14.0
 distance_fade_length = 6.0
-light_cull_mask = 32769
+light_cull_mask = 1081344
 spot_range = 4.800
 spot_angle = 69.00
 spot_attenuation = 1.00
@@ -55,7 +55,7 @@ shadow_enabled = false
 distance_fade_enabled = true
 distance_fade_begin = 11.0
 distance_fade_length = 3.0
-light_cull_mask = 32769
+light_cull_mask = 1081344
 omni_range = 5.500
 omni_attenuation = 0.50
 
@@ -71,7 +71,7 @@ shadow_enabled = false
 distance_fade_enabled = true
 distance_fade_begin = 11.0
 distance_fade_length = 3.0
-light_cull_mask = 32769
+light_cull_mask = 1081344
 omni_range = 4.500
 omni_attenuation = 0.70
 
