@@ -278,6 +278,50 @@ public class MachineTests
             [.. named.Select((m, i) => new TopicIdea($"i{i}", "Idea", "It is so.", "Says why.", [], 1) { Mechanics = m })];
     }
 
+    /// <summary>
+    /// The model that knows the topic names the machines by the line each one gives of itself; the game lays out only those.
+    /// So each line must hold the words of its own idea and of no other machine's, and a machine nobody named stays away.
+    /// </summary>
+    [Fact]
+    public void Each_machine_is_chosen_for_its_own_idea_and_for_no_neighbours()
+    {
+        var ideas = new Dictionary<string, string[]>
+        {
+            ["rods"] = ["definition", "every test"],
+            ["knight"] = ["two states", "odd number"],
+            ["arm"] = ["lever", "saves force"],
+            ["taps"] = ["flows", "settles"],
+            ["valves"] = ["valves", "one direction"],
+            ["shadows"] = ["shadow", "a light"],
+            ["records"] = ["pitch", "wave"],
+            ["drum"] = ["instructions", "program"],
+            ["star"] = ["latitude", "Pole Star"],
+        };
+        var machines = HandMechanics.All.OfType<MachineMechanic>().ToList();
+        Assert.Equal(ideas.Keys.Order(StringComparer.Ordinal), machines.Select(m => m.Id).Order(StringComparer.Ordinal));
+        foreach (var machine in machines)
+        {
+            foreach (var word in ideas[machine.Id])
+            {
+                Assert.Equal([machine.Id], machines.Where(m => m.Suits.Contains(word, StringComparison.OrdinalIgnoreCase)).Select(m => m.Id));
+            }
+
+            // Before the cards, wherever a machine may lie, and never beside a topic that named only another.
+            // The Notched Cards test a definition, so they lie only where one is asked for.
+            Assert.Equal(machine.Id, Chosen(["sheets", machine.Id], [])[0]?.Id);
+            Assert.Equal(machine.Id == "rods" ? null : machine.Id, Chosen([], [machine.Id])[4]?.Id);
+            foreach (var neighbour in machines.Where(m => m != machine))
+            {
+                Assert.Equal([neighbour.Id], Chosen([neighbour.Id], []).OfType<MachineMechanic>().Select(m => m.Id));
+            }
+        }
+
+        Assert.Empty(Chosen([], []).OfType<MachineMechanic>());
+
+        static IReadOnlyList<HandMechanic?> Chosen(string[] first, string[] fifth) =>
+            HandChoice.For(Template, [.. new[] { first, [], [], [], fifth, [] }.Select((m, i) => new TopicIdea($"i{i}", "Idea", "It is so.", "Says why.", [], 1) { Mechanics = m })]);
+    }
+
     [Theory]
     [InlineData("rods")]
     [InlineData("arm")]
