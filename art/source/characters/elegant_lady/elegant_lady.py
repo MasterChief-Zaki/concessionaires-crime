@@ -1,5 +1,5 @@
-"""The elegant lady at the fourth table. About 31, long-necked, with the largest eyes of the party. A sapphire gown of heavy
-silk satin closed at the collarbone, a pleated fichu of the same silk round the shoulders, black gloves over the elbow and
+"""The elegant lady at the fourth table. About 31, long-necked, with the largest eyes of the party. A gown of deep evening
+blue silk crepe closed at the collarbone, a pleated fichu of the same silk round the shoulders, black gloves over the elbow and
 near-black hair set in waves and wound into a coil high on the back of the crown. No jewels: earrings belong to the evidence.
 
 Built by ../common/build_npc.py with the kits, as a guest (../common/kit_guests.py): her head is HEADS["elegant_lady"] in
@@ -12,7 +12,7 @@ AGE = 31
 GUEST = True
 GLOVES = 0.250  # metres up from the wrist
 
-SAPPHIRE = "1B3A7A"
+EVENING = "13203F"
 NECK_SEEN = 0.24
 GOWN = dict(neckline=(0.030, "round"), sleeve=(1.10, 0.002, 0.040), cuff=0.120, width=0.56, spread=0.24, power=1.5, folds=10, depth=0.050, fold_top=0.24,
             waist=0.010, creases=1.0, instep=0.022, tris=(15000, 9600))
@@ -38,7 +38,7 @@ ACTING = dict(amp=0.85, head=1.0, Talk_Seated_A=dict(amp=0.22), Talk_Seated_B=di
 
 
 def dress(info, kit):
-    silk = kit.kit_cloth(info, "Gown", "satin", SAPPHIRE, rough=0.42)
+    silk = kit.kit_cloth(info, "Gown", "crepe", EVENING, rough=0.58, spec=0.30, rim=0.08)
     shoes = kit.kit_shoes(info, dict(style="court", heel=0.030), dict.fromkeys(("leather", "sole", "lace", "sock"), kit.kit_cloth(info, "Shoes", "satin", "1A0E10")), guest=True)
     gown = kit.kit_gown(info, GOWN, dict(cloth=silk), guest=True)
     fichu = kit.kit_fichu(info, dict(width=0.095, low=0.150), dict(cloth=silk), guest=True)

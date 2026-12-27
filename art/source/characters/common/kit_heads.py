@@ -205,7 +205,7 @@ HEADS["confidante"] = dict(
     LIPS=dict(col="96504C", k=0.85, rough=0.55), IRIS="3B2A1C", EYES=dict(dull=0.3, veins=0.5), LASH=dict(count=52, length=7.5, liner=0.25),
     LIDS=dict(top=2.0, low=0.4, left_top=0.2),
     BROW=dict(inner=0.013, lift=0.016, arch=0.0045, length=0.042, thick=0.0042, drop=0.002, hairs=320, col="352720"),
-    HAIR_COLS=("251A14", "4A362A", "6E5341", "9A8C7E"), HAIR=dict(style="permed", lod=1.45))
+    HAIR_COLS=("251A14", "4A362A", "6E5341", "9A8C7E"), HAIR=dict(style="permed", lod=1.28))
 HEADS["filler_woman"] = dict(
     SEX="female", HEIGHT=1.6, AGE=40, WEIGHT=0.2, MUSCLE=-0.3, PROPORTIONS=0.4,
     MIX=dict(caucasian=0.35, african=0.3, asian=0.35),
@@ -230,6 +230,7 @@ HEADS["filler_man_tall"] = dict(
     DETAIL=[
         ("head/head-diamond", 0.3), ("head/head-scale-depth-incr", 0.2), ("head/head-back-scale-depth-incr", 0.25),
         ("head/head-scale-horiz-decr", 0.35), ("forehead/forehead-trans-backward", 0.35), ("forehead/forehead-scale-vert-incr", 0.2),
+        ("torso/torso-scale-horiz-decr", 0.45), ("torso/torso-vshape-decr", 0.6),
         ("eyebrows/eyebrows-trans-forward", 0.5), ("eyebrows/eyebrows-trans-down", 0.25), *pair("eyes/eye-push1-in", 0.5),
         *pair("eyes/eye-trans-in", 0.2), *pair("eyes/eye-bag-incr", 0.4), ("nose/nose-scale-depth-incr", 0.75), ("nose/nose-hump-incr", 0.85),
         ("nose/nose-curve-convex", 0.6), ("nose/nose-scale-vert-incr", 0.45), ("nose/nose-point-down", 0.35), ("nose/nose-flaring-incr", 0.25),

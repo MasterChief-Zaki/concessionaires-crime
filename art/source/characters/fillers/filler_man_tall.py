@@ -1,5 +1,5 @@
 """The tall guest: one of the three bodies the hall is filled with, see ../common/kit_guests.py. The longest, narrowest skull,
-a hooked nose and ears that stand out; a square dinner jacket, single or double-breasted, a wing collar, now and then a
+a hooked nose and ears that stand out; a narrow dinner jacket, single or double-breasted, a wing collar, now and then a
 tarboush. FillerGuest.cs dresses each guest from what is built here.
 
     blender --background --python ../common/build_npc.py -- filler_man_tall"""
@@ -39,8 +39,8 @@ ACTING = dict(amp=0.55, head=0.8)
 
 def dress(info, kit):
     return men.dress(info, kit, bow=0.120, trousers=dict(crease=1.0, knee=0.225, hem=0.215), sash=True,
-                     single=dict(waist=0.004, shoulder=0.004, pad=0.006, width=0.100, sleeve=(1.10, 0.0, 0.0465), ease=0.014),
-                     double=dict(waist=0.002, shoulder=0.005, pad=0.006, width=0.110, sleeve=(1.10, 0.0, 0.0465), ease=0.015))
+                     single=dict(waist=0.006, shoulder=-0.008, pad=-0.005, width=0.094, sleeve=(1.08, 0.0, 0.0445), ease=0.011),
+                     double=dict(waist=-0.004, shoulder=-0.007, pad=-0.005, width=0.104, sleeve=(1.08, 0.0, 0.0445), ease=0.017))
 
 
 def adorn(info, kit):

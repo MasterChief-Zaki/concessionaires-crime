@@ -158,8 +158,8 @@ public static class GuestWardrobe
     /// <summary>Evening hats: black, midnight, ivory, plum.</summary>
     public static IReadOnlyList<string> Hats { get; } = ["151215", "1B2238", "E4DAC6", "4B2440"];
 
-    /// <summary>Evening bags: black, gilt, ivory.</summary>
-    public static IReadOnlyList<string> Bags { get; } = ["141112", "B8964F", "E4DAC6"];
+    /// <summary>Evening bags: black, wine, midnight.</summary>
+    public static IReadOnlyList<string> Bags { get; } = ["141112", "2A1519", "191D2C"];
 
     /// <summary>Spectacle frames: black, gold.</summary>
     public static IReadOnlyList<string> Frames { get; } = ["1A1614", "B08D57"];

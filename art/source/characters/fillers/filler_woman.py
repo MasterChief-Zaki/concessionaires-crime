@@ -71,7 +71,7 @@ def adorn(info, kit):
     frame.data.materials.append(kit.kit_plain(info, "Frames", "FFFFFF", 0.30, 0.5))
     felt = kit.kit_cloth(info, "Hat_Tint", "felt", "E6E6E6")
     turban, keep = kit.turban(rig, kit.GuestCutShape(cuts["chignon"]), f"{name}_Turban", kit.kit_cloth(info, "Turban_Tint", "crepe", "E6E6E6", rough=0.62))
-    out = {"Spectacles": [frame], "Turban": [turban], "Pearls": [kit.guest_pearls(info)], "Bag": [kit.guest_bag(info, kit.kit_plain(info, "Bag", "FFFFFF", 0.38, 0.5))],
+    out = {"Spectacles": [frame], "Turban": [turban], "Pearls": [kit.guest_pearls(info)], "Bag": [kit.guest_bag(info, kit.kit_plain(info, "Bag", "FFFFFF", 0.62, 0.35), kit.kit_plain(info, "BagFrame", "9C8048", 0.50, 0.5, metal=1.0))],
            "Hat_chignon": [kit.pillbox(rig, kit.GuestCutShape(cuts["chignon"]), f"{name}_Hat_chignon", felt)],
            "Hat_waves": [kit.tilt_hat(rig, kit.GuestCutShape(cuts["waves"]), f"{name}_Hat_waves", felt)]}
     kit.guest_trim(info, info["spec"], keep)

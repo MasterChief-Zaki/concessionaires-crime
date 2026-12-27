@@ -1,5 +1,5 @@
-"""The elegant lady's confidante, beside her at the fourth table. About 49, soft and square, chestnut hair in a short perm
-that is widest at the ears. A dusty rose gown of matt crepe gathered at the left hip under a square black cape. No jewels.
+"""The elegant lady's confidante, beside her at the fourth table. About 49, soft and square, chestnut hair in a short set,
+brushed out and widest at the ears. A dusty rose gown of matt crepe gathered at the left hip under a square black cape. No jewels.
 
 Built by ../common/build_npc.py with the kits, as a guest (../common/kit_guests.py): her head is HEADS["confidante"] in
 ../common/kit_heads.py and dress() cuts her clothes."""

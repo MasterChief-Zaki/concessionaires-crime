@@ -319,26 +319,29 @@ def guest_trim(info, spec, keep):
     info["scalp"], spec.HAIR, spec.BEARD = was
 
 
-def guest_bag(info, mat):
-    """An evening bag held by its frame in the right hand, hanging below the fingers."""
+def guest_bag(info, mat, metal):
+    """A small evening bag of dull silk, gathered into a metal frame with a clasp, held in the right hand by its cord."""
     b = info["rig"].data.bones["RightHand"]
     along = kit_unit(np.array(b.tail_local) - np.array(b.head_local))
     out = np.array((-1.0, 0, 0)) - along * (-along[0])
     out = kit_unit(out)
     wide = np.cross(along, out)
-    top = np.array(b.tail_local) + along * 0.045 + out * 0.012
+    top = np.array(b.tail_local) + along * 0.062 + out * 0.012
     n, V, F = 20, [], []
-    prof = [(0.0, 0.62, 0.30), (0.012, 0.80, 0.34), (0.030, 0.90, 0.70), (0.065, 1.0, 1.0), (0.100, 0.97, 0.92), (0.120, 0.82, 0.55), (0.126, 0.55, 0.12)]
+    prof = [(0.0, 0.70, 0.26), (0.010, 0.74, 0.40), (0.026, 0.88, 0.80), (0.050, 1.0, 1.0), (0.074, 0.96, 0.92), (0.088, 0.80, 0.60), (0.093, 0.50, 0.14)]
     for h, w, t in prof:
         for a in np.linspace(0, 2 * math.pi, n, endpoint=False):
             c, s = math.cos(a), math.sin(a)
-            V.append(top + along * h + wide * 0.085 * w * math.copysign(abs(c) ** 0.7, c) + out * 0.021 * t * s)
+            V.append(top + along * h + wide * 0.062 * w * math.copysign(abs(c) ** 0.8, c) + out * (0.019 * t * s * (1 + 0.10 * math.cos(5 * a) * (0 < h < 0.08))))
     F = [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(len(prof) - 1) for i in range(n)]
     F += [tuple(range(n - 1, -1, -1)), tuple((len(prof) - 1) * n + i for i in range(n))]
     geo = KitGeo()
     geo.add(V, F, [[(0, 0)] * len(f) for f in F], 0)
-    kit_tube(geo, [top + wide * 0.056 * q + along * (0.001 - 0.010 * math.sqrt(max(0.0, 1 - q * q))) for q in np.linspace(-1, 1, 11)], 0.0032, 6, 0)
-    o = geo.obj(info, "Bag", [mat])
+    kit_tube(geo, [top + wide * 0.036 * q - along * 0.030 * math.sqrt(max(0.0, 1 - q * q)) for q in np.sin(np.linspace(-1, 1, 13) * math.pi / 2)], 0.0016, 6, 0)
+    for s in (1, -1):  # the frame's two bars and the clasp's knobs
+        kit_tube(geo, [top + wide * 0.044 * q + out * 0.0036 * s - along * 0.002 * (1 - q * q) for q in np.linspace(-1, 1, 9)], 0.0022, 6, 1)
+        kit_tube(geo, [top - along * z + out * 0.0030 * s for z in (0.001, 0.004, 0.0075, 0.009)], 0.0030, 6, 1)
+    o = geo.obj(info, "Bag", [mat, metal])
     set_weights(o, lambda co: {"RightHand": 1.0})
     return o
 

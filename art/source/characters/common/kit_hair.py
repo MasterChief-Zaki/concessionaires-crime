@@ -1397,26 +1397,6 @@ def _high_coil(hair, under, scalp, info, spec, rng):
     knot_hairs(hair, scalp, c, d, 0.040, rng, 12)
 
 
-def _perm(hair, under, scalp, info, spec, rng):
-    """Soft set curls from temple to temple: smooth thick locks in two or three waves each, three rows like tiles, the
-    ends turned in under the next row."""
-    for e0, drop, h, a0 in ((0.00, 0.95, 0.005, 1.10), (0.24, 0.58, 0.007, 1.02)):
-        m = int((2 * math.pi - 2 * a0) / 0.27)
-        for k in range(m + 1):
-            a = a0 + (2 * math.pi - 2 * a0) * np.clip((k + rng.uniform(-0.16, 0.16) + (0.5 if h > 0.006 and k < m else 0.0)) / m, 0, 1)
-            a = (a + math.pi) % (2 * math.pi) - math.pi
-            top = e0 + rng.normal(0, 0.05)
-            low = max(top - drop * rng.uniform(0.80, 1.15), float(scalp.line(np.array(a))) + 0.05)
-            s = np.linspace(0, 1, 13)
-            el = top + (low - top) * s
-            az = a + 0.075 * np.sin(_perm_phase(abs(a), el)) * np.sign(a or 1) * (0.5 + 0.5 * s)  # neighbours swing together, as one wave
-            D = hk_dir(az, el)
-            up = -0.004 + (h + 0.004) * hk_step(0, 0.35, s) - 0.009 * hk_step(0.80, 1.0, s) + 0.0026 * np.cos(_perm_phase(abs(a), el) - 1.2)
-            P = scalp.surf(D, h=up, f=0.85)
-            coil(under, P, scalp.normal(D), 0.0160 * rng.uniform(0.85, 1.12), 0.0085 * rng.uniform(0.85, 1.15), rng.uniform(0.94, 1.04), 7, shift=rng.random())
-            bundle(hair, P + scalp.normal(D) * 0.0088, scalp.normal(D), rng, 1, 0.006, (0.0025, 0.0045), shade=1.05, cells="wisp", close=0.2, jitter=0.004)
-
-
 def _victory(hair, under, scalp, info, spec, rng):
     """Two rolls lifted off the brow, open in front."""
     for s in (1, -1):
@@ -1556,20 +1536,6 @@ HAIR_STYLES["high_coil"] = dict(
     extras=[_high_coil], loose=dict(count=60, reach=0.006, stray=0.20, length=0.4), rough=0.45, spec=0.36, shine=0.35, bump=0.6, over=0.05, grow=0.09,
     hairline=dict(length=0.06, where=lambda a, e: a < 1.9), edge=dict(length=0.11, where=lambda a, e: a < 1.9))
 
-_perm_phase = lambda a, e: e * 12.0 + a
-HAIR_STYLES["permed"] = dict(
-    line=[(0, 0.38), (0.4, 0.36), (0.8, 0.26), (1.05, -0.02), (1.22, -0.38), (1.5, -0.52), (1.9, -0.62), (2.3, -0.82), (2.8, -0.92), (math.pi, -0.95)],
-    set=dict(lock=0.0003), crest=lambda a, e, z: 0.5 + 0.5 * np.cos(_perm_phase(a, e) - 1.2),
-    thick=lambda a, e, z: 0.009 + 0.006 * _g(a, 1.55, 0.8) * _g(e, -0.22, 0.40) + 0.004 * _st(0.5, 1.2, e) + 0.007 * _st(0.9, 0.1, a) * _g(e, 0.6, 0.3)
-        + 0.0028 * np.cos(_perm_phase(a, e) - 1.2) * _st(1.25, 0.8, e),
-    flow=_waved(lambda D, az, el: hk_mix((np.ones_like(az), np.stack([1.1 * D[..., 0], 0.55 + 0 * az, -0.55 + 0 * az], -1)),
-        (_st(0.8, 0.1, np.abs(az)) * _st(1.2, 0.5, el), (0.0, 0.8, 0.9))), 0.45, lambda a, e, z: _perm_phase(a, e)),
-    length=lambda a, e: 0.30 + 0 * a,
-    layers=[dict(gap=0.115, width=(0.0022, 0.0040), frac=1.03, frac_var=0.04, shade=1.05, shade_var=0.05, dark_root=1.0, cells="wisp", across=2, segs=12,
-                 stray=0.06, tilt=0.12, band=0.34, climb=0.016, length=0.6, soften=0.9)],
-    extras=[_perm], loose=dict(count=110, reach=0.007, stray=0.5, wave=(0.003, 0.03), length=0.35), rough=0.58, spec=0.30, over=0.05, grow=0.22, lip=0.16,
-    paint=0.80, hairline=dict(length=0.07), edge=dict(length=0.11))
-
 _BOB_LINE = [(0, 0.42), (0.45, 0.42), (0.8, 0.30), (1.05, 0.02), (1.25, -0.45), (1.5, -0.60), (1.9, -0.75), (2.3, -0.90), (2.8, -0.96), (math.pi, -1.0)]
 HAIR_STYLES["bob"] = dict(
     line=_BOB_LINE, part=dict(x=0.020, end=0.1, soft=0.010, away=1.2, clear=0.38, low=0.42),
@@ -1588,6 +1554,16 @@ HAIR_STYLES["bob"] = dict(
                 fall=True)],
     curtain=(1.34, 2 * math.pi - 1.34), loose=dict(count=100, reach=0.009, stray=0.30, length=0.4), rough=0.60, spec=0.27, over=0.04,
     hairline=dict(length=0.06), edge=dict(length=0.11))
+
+# A short set, brushed out: parted on the right, soft waves back over the ears and loose ends at the nape, widest at the ears.
+HAIR_STYLES["permed"] = dict(
+    HAIR_STYLES["bob"], part=dict(x=-0.026, slant=0.004, end=0.15, soft=0.012, away=1.4, clear=0.42, low=0.40),
+    thick=lambda a, e, z: 0.0085 + 0.0020 * _g(e, 0.75, 0.35) + 0.0050 * _st(0.6, 1.2, e) + 0.0085 * _st(0.8, 1.4, a) * _g(e, -0.05, 0.45) + 0.0030 * np.sin(e * 7.5 + 0.8 * a) * _st(0.4, 0.8, a),
+    flow=_waved(lambda D, az, el: np.stack([1.1 * D[..., 0], 0.30 + 0.35 * _st(0.9, 1.7, np.abs(az)), -0.70 + 0 * az],
+        -1) + hk_mix((_st(0.8, 0.1, np.abs(az)) * _st(1.2, 0.5, el), (0.0, 0.7, 0.85))), 0.44, lambda a, e, z: e * 7.5 + 0.8 * a + 1.57),
+    fall=dict(leave=lambda a: np.where(a > 1.10, -0.10 + 0.08 * _st(1.5, 1.15, a), -9.0), end=lambda a: -0.040 - 0.012 * _st(1.6, 2.6, a) + 0.006 * np.sin(a * 17),
+        radius=lambda a: 0.0125 + 0.0050 * _st(1.2, 1.7, a), turns=1.5, out=0.006, wave=(0.0050, 0.074), ragged=0.014),
+    curtain=(1.36, 2 * math.pi - 1.36), loose=dict(count=170, reach=0.010, stray=0.42, wave=(0.003, 0.03), length=0.45), rough=0.62, spec=0.25)
 
 HAIR_STYLES["low_roll"] = dict(
     HAIR_STYLES["bob"], line=[(0, 0.42), (0.5, 0.40), (0.9, 0.28), (1.1, 0.05)] + _EARS_W,
