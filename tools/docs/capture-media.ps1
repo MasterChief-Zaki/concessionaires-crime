@@ -18,7 +18,7 @@
       puzzle-card.jpg      the puzzle cards over the close-up
       samir.jpg            Samir answering a question in the Tutorial
       samir.mp4            23 s of the conversation (H.264, 1280x720)
-      evidence-board.jpg   the evidence board, two puzzles into the Tutorial
+      evidence-board.jpg   the evidence board with a few sample cards and strings
       gameplay.mp4         26 s of the Tutorial investigation (H.264, 1280x720)
       gameplay.gif         an 8 s loop from the same take, for the top of the README
 
@@ -67,9 +67,9 @@
 param(
     [string]$Godot = $env:GODOT,
     [string]$Only = 'menu,picker,loading,prologue,investigation,conversation,board,clip',
-    [double]$ClipStart = 2,
+    [double]$ClipStart = 4,
     [double]$ClipLength = 26,
-    [double]$GifStart = 4.5,
+    [double]$GifStart = 9.5,
     [double]$GifLength = 8,
     [switch]$ReuseTake,
     [switch]$SkipImport
@@ -90,7 +90,7 @@ $Game = Join-Path $Repo 'game'
 $Media = Join-Path $Repo 'docs\media'
 $Scratch = Join-Path $Repo 'build\media-capture'
 $Size = '1920x1080'
-$MaxStillBytes = 400KB
+$MaxStillBytes = 350KB
 $RunTimeoutSeconds = 600
 
 function Stop-Capture([string]$Reason) {
@@ -151,12 +151,12 @@ function Find-Shot([string]$Dir, [string]$Pattern) {
     return $shot.FullName
 }
 
-# Re-encodes a PNG to docs/media/<Name>.jpg at 1920x1080, about quality 85, under $MaxStillBytes.
+# Re-encodes a PNG to docs/media/<Name>.jpg at 1600x900, about quality 85, under $MaxStillBytes.
 function Publish-Still([string]$Png, [string]$Name) {
     $jpg = Join-Path $Media "$Name.jpg"
     # ffmpeg's -q:v runs 2 (best) to 31; 4 is roughly JPEG quality 85.
     foreach ($q in 4..12) {
-        & ffmpeg -hide_banner -loglevel error -y -i $Png -vf "scale=1920:1080:flags=lanczos" -q:v $q $jpg
+        & ffmpeg -hide_banner -loglevel error -y -i $Png -vf "scale=1600:900:flags=lanczos" -q:v $q $jpg
         if ($LASTEXITCODE -ne 0) { Stop-Capture "ffmpeg could not encode $Png." }
         if ((Get-Item -LiteralPath $jpg).Length -le $MaxStillBytes) { break }
     }
@@ -234,20 +234,20 @@ if ($Selected -contains 'prologue') {
     Write-Step 'Prologue hall and conversation'
     $group = Get-Take 'group' @('--scene=res://scenes/prologue/prologue.tscn')
     # Start as Nadia reaches the table and keep the first stamp on the order card.
-    Publish-Clip $group 'prologue' 17.4 25
-    Publish-Frame $group 'prologue-hall' 23
+    Publish-Clip $group 'prologue' 18 25
+    Publish-Frame $group 'prologue-hall' 25
 }
 
 $tutorial = @('--scene=res://scenes/investigation/investigation.tscn', '--tutorial')
 if ($Selected -contains 'investigation' -or $Selected -contains 'clip') {
     Write-Step 'Tutorial investigation'
     # Only record through the last requested cut, with a little room for trimming.
-    $end = [Math]::Max(28.0, [Math]::Max($ClipStart + $ClipLength, $GifStart + $GifLength))
+    $end = [Math]::Max(30.0, [Math]::Max($ClipStart + $ClipLength, $GifStart + $GifLength))
     $avi = Get-Take 'investigate' $tutorial ([Math]::Ceiling(($end + 2) * 30))
     if ($Selected -contains 'investigation') {
-        Publish-Frame $avi 'villa-room' 8.5
-        Publish-Frame $avi 'examine-closeup' 10
-        Publish-Frame $avi 'puzzle-card' 13
+        Publish-Frame $avi 'villa-room' 13.2
+        Publish-Frame $avi 'examine-closeup' 14.5
+        Publish-Frame $avi 'puzzle-card' 18
     }
 }
 
@@ -259,10 +259,10 @@ if ($Selected -contains 'conversation') {
 }
 
 if ($Selected -contains 'board') {
-    Write-Step 'Evidence board, two puzzles in'
-    # The save drive opens the board after two puzzles, which gives away less of the Tutorial than the full board.
-    $dir = Invoke-Drive 'board' @('--locale=en_GB', '--scene=res://scenes/investigation/investigation.tscn', '--tutorial', '--save-resume')
-    Publish-Still (Find-Shot $dir '_board_pinned\.png$') 'evidence-board'
+    Write-Step 'Evidence board with strings'
+    # A sample board, which gives away less than a real one with every card.
+    $dir = Invoke-Drive 'board' @('--locale=en_GB', '--scene=res://scenes/investigation/investigation.tscn', '--tutorial', '--board-sample')
+    Publish-Still (Find-Shot $dir '_en_GB_few\.png$') 'evidence-board'
 }
 
 if ($Selected -contains 'clip') {

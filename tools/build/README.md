@@ -60,11 +60,11 @@ Use `-Only` with a comma-separated list to refresh part of the set. For example,
 | `investigation` | The Examine prompt, books and puzzle cards in three stills. |
 | `clip` | The same investigation take in `gameplay.mp4` and the shorter `gameplay.gif`. |
 | `conversation` | Samir answers a question in `samir.mp4` and `samir.jpg`. |
-| `menu`, `picker`, `loading`, `board` | English and Arabic menus, Tutorial picker, loading card and evidence board, respectively. |
+| `menu`, `picker`, `loading`, `board` | English and Arabic menus, Tutorial picker, loading card and a sample evidence board, respectively. |
 
 Raw recordings and logs stay in `build/media-capture/`. Use `-ReuseTake` to re-encode existing recordings. The investigation cut accepts `-ClipStart`, `-ClipLength`, `-GifStart` and `-GifLength` in seconds. Record again if you need a longer take. Leave the game windows alone during capture and review the stills, subtitles and cuts before committing.
 
-The cast strip is a separate studio render. For `cast.jpg`, arrange the five Godot portraits in the order Gamal, Samir, Nawal, Fouad and Yassin, each 360 × 420 pixels.
+The script does not make three of the pictures. `villa-night.jpg` is the start of the arrival scene, and `hands-on-puzzle.jpg` comes from a test drive with `--hand-only` (see [setup](../../docs/setup.md#6-command-line-flags-and-headless-runs)). The cast strip is a separate studio render. For `cast.jpg`, arrange five Godot portraits in the order Gamal, Samir, Nawal, Fouad and Yassin, in one row 1600 pixels wide.
 
 # Linux build (experimental)
 
