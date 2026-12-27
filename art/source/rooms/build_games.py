@@ -411,7 +411,7 @@ def sideboards(room):
                 if s>0:
                     knob=[(r,-u) for r,u in reversed(knob)]
                 m.lathe(knob,(x-s*.292,a,h),B,12,axis="x",cap_top=s<0,cap_bottom=s>0)
-        room.solid((s*(2.26 if s<0 else 2.36),y-.751,F),(s*2.98,y+.751,F+(.98 if s<0 else .87)))
+        room.solid((s*(2.26 if s<0 else 2.36),y-.751,F),(s*2.98,y+.751,F+.87))
         # Scuffed, slightly skewed stacks of shut game cases, no marks or labels.
         for t in (-1,1):
             h=F+.837

@@ -366,10 +366,11 @@ def plinth() -> None:
 # timber lies over them, in as far as the frame.
 LININGS = {"hall_terrace_w": (0.195, "X_StonePlain"), "hall_terrace_e": (0.195, "X_StonePlain"), "great_window": (0.150, "X_Wood"),
            **{k: (0.036, "X_Trim") for k in ("library_w1", "library_w2", "library_w3", "library_s1", "library_s2", "office_balcony",
-                                             "office_window", "corridor_w", "master_w1", "master_w2", "master_s", "dressing_s")}}
+                                             "office_window", "corridor_w", "master_w1", "master_w2", "master_s", "dressing_s")},
+           **{k: (0.24, "X_Trim") for k in ("garden_room_garden", "garden_room_w1", "garden_room_w2", "garden_room_n")}}
 # The service wing's windows reach only this far behind the rooms' wall faces (OUT in build_service_wing.py): the
 # rest of the reveal, and the outer face of the casement, are the house's.
-SERVICE_WING = ("kitchen", "pantry", "back_stair", "servery", "upper_east")
+SERVICE_WING = ("kitchen", "pantry", "back_stair", "servery", "upper_east", "service_yard")
 CASEMENT = 0.27
 # The games room's arcades stand near its own wall face: the reveal in front of them is the house's.
 ARCADES = {"landing_s": (0.48, "X_Wood"), "landing_w": (0.28, "X_Trim"), "landing_e": (0.28, "X_Trim")}

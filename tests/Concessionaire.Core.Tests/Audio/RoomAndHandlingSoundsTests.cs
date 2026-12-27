@@ -15,7 +15,7 @@ public class RoomAndHandlingSoundsTests
         RoomSounds.Hall, RoomSounds.Library, RoomSounds.Office, RoomSounds.Landing, RoomSounds.Kitchen, RoomSounds.Pantry,
         RoomSounds.Servery, RoomSounds.ServiceCorridor, RoomSounds.BackStair, RoomSounds.UpperEast,
         RoomSounds.MusicRoom,
-        RoomSounds.Archive, RoomSounds.Games,
+        RoomSounds.Archive, RoomSounds.Games, RoomSounds.Workshop, RoomSounds.WinterGarden, RoomSounds.MapRoom,
     ];
 
     [Fact]

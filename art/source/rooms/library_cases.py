@@ -6,8 +6,11 @@ from __future__ import annotations
 
 import math
 
+import bmesh
+import bpy
+
 import villa_kit as K
-from library_common import CEILING, DOOR_HALL, GALLERY, GROUND, R, SOFFIT, UPPER, V, X0, X1, Y0, Y1, solid_on
+from library_common import CEILING, DOOR_GARDEN, DOOR_HALL, GALLERY, GROUND, R, SOFFIT, UPPER, V, X0, X1, Y0, Y1, solid_on
 from villa_kit import Z, Mesh, Wall, wall_box
 
 SPINES = "M_BookRun"  # the kit's spine atlas: 16 bindings side by side, page edges along the bottom
@@ -306,11 +309,12 @@ def lattice_door(m: Mesh, at, a: float, b: float, z0: float, z1: float, o: float
 
 def aisle_run(name: str, w: Wall, bays, seed: int) -> None:
     """A run of bays that differ in width, in what is below their shelves, and in how they are filled."""
-    m, b = Mesh(name), Mesh(f"{name}_Books")
+    fixed = Mesh(name), Mesh(f"{name}_Books")
     rng = K.seeded(seed)
     at = lambda u, z, o: w.at(u, z, o)  # noqa: E731
     top, foot = AISLE_TOP - 0.14, 0.10
-    for i, (s0, s1, kind) in enumerate(bays):
+    for s0, s1, kind in bays:
+        m, b = (Mesh("Jib"), Mesh("Jib_Books")) if kind == "jib" else fixed
         middle = kind == "middle"
         depth = AISLE_D + (0.05 if middle else 0.0)
         t = top + (0.24 if middle else 0.0)
@@ -335,6 +339,7 @@ def aisle_run(name: str, w: Wall, bays, seed: int) -> None:
         elif kind == "open":
             gaps = [0.52, 0.44] + pitches(t - 0.02 - shelf0 - 0.96)
         z = shelf0
+        above = next((h for h in (shelf0 + sum(gaps[:j]) for j in range(len(gaps))) if h > DOOR_GARDEN.zs), t)
         spare = rng.randrange(2, len(gaps) - 1) if kind in ("open", "drawers") else -1  # one shelf is nearly bare
         for j, p in enumerate(gaps):
             if j:
@@ -359,8 +364,10 @@ def aisle_run(name: str, w: Wall, bays, seed: int) -> None:
         m.chamfer_box((s0 - side, t + 0.09, 0.0), (s1 + side, t + 0.14, depth + 0.050), "M_JoineryDark", 0.012, at=at)
         if middle:
             cresting(m, at, s0, s1, t + 0.14, depth + 0.036, 0.9)
-    m.finish()
-    b.finish()
+        if kind == "jib":
+            jib(w, m, b, s0, s1, above - 0.022, *fixed)
+    for mesh in fixed:
+        mesh.finish()
 
 
 def aisle(w: Wall) -> None:
@@ -368,20 +375,64 @@ def aisle(w: Wall) -> None:
     aisle_run("Library_AisleLong", w, LONG, 11)
     # The body keeps the plan it always had, so that every way past it is the same.
     solid_on(w, 0.12, SHORT[-1][1], 0.0, SOLID_TOP, SOLID_D)
-    solid_on(w, LONG[0][0], LONG[-1][1], 0.0, SOLID_TOP, SOLID_D)
+    solid_on(w, LONG[0][0], JIB_S - 0.46, 0.0, SOLID_TOP, SOLID_D)
+    solid_on(w, JIB_S + 0.46, LONG[-1][1], 0.0, SOLID_TOP, SOLID_D)
+    solid_on(w, JIB_S - 0.46, JIB_S + 0.46, DOOR_GARDEN.zs, SOLID_TOP, SOLID_D)
 
 
-def jib(w: Wall) -> None:
-    """The hidden door into the garden room: a bay of the bookcase on hinges, seams only."""
-    m = Mesh("DoorLeaf_library_garden_room")
-    d = AISLE_D
-    for s in (JIB_S - 0.46, JIB_S + 0.46):
-        west = s > JIB_S  # the bay beyond has nothing closed below, so the seam there is a corner
-        for z0, z1, o in ((0.0, 0.10, d + 0.035), (0.10, COUNTER, d + 0.05), (COUNTER, COUNTER + 0.035, d + 0.072), (COUNTER + 0.035, AISLE_TOP - 0.14, d + 0.014),
-                          (AISLE_TOP - 0.14, AISLE_TOP - 0.05, d + 0.018), (AISLE_TOP - 0.05, AISLE_TOP, d + 0.050)):
-            if not west or z0 > COUNTER:
-                wall_box(m, w, s - 0.0025, s + 0.0025, z0, z1, 0.30, o + 0.0008, "M_Void")
-    m.finish()
+def part(src: Mesh, name: str, origin, *cuts) -> Mesh:
+    """What is left of a mesh after some cuts, each a point and the way to what goes."""
+    out = Mesh(name, origin)
+    out.bm.free()
+    out.bm = src.bm.copy()
+    out.uv = out.bm.loops.layers.uv["UVMap"]
+    out.mats = list(src.mats)
+    for co, no in cuts:
+        bmesh.ops.bisect_plane(out.bm, geom=[*out.bm.verts, *out.bm.edges, *out.bm.faces], plane_co=co, plane_no=no, clear_outer=True)
+    bmesh.ops.translate(out.bm, verts=out.bm.verts, vec=-out.origin)
+    return out
+
+
+def merge(into: Mesh, piece: Mesh) -> None:
+    index = [into._mi(m) for m in piece.mats]
+    for f in piece.bm.faces:
+        f.material_index = index[f.material_index]
+    me = bpy.data.meshes.new("piece")
+    piece.bm.to_mesh(me)
+    piece.bm.free()
+    into.bm.from_mesh(me)
+    bpy.data.meshes.remove(me)
+
+
+def jib(w: Wall, case: Mesh, books: Mesh, s0: float, s1: float, top: float, fixed: Mesh, fixed_books: Mesh) -> None:
+    """The hidden door into the winter garden: the front of a bay of the bookcase on hinges, its books cut short behind.
+    Shut, only the seams show. Above it the bay is a real one."""
+    key, d = "library_garden_room", AISLE_D
+    name = f"DoorLeaf_{key}"
+    skin, back = 0.275, 0.258  # the leaf's shelves end at skin, its boarding at back
+    hinge = w.at(s1, 0.0, 0.40)
+    cuts = ((w.at(0, top), Z), (w.at(0, 0.012), -Z), (w.at(0, 0, skin), -w.n))
+    leaf, spines = part(case, name, hinge, *cuts), part(books, f"{name}_Books", hinge, *cuts)
+    for src, into in ((case, fixed), (books, fixed_books)):
+        merge(into, part(src, "above", (0, 0, 0), (w.at(0, top), -Z)))
+        src.bm.free()
+    a, b, foot, head = s0 + 0.003, s1 - 0.003, 0.012, top - 0.003
+    wall_box(leaf, w, a, b, foot, head, back, skin, "M_Joinery")
+    for u0, u1, z0, z1 in ((a, a + 0.09, foot, head), (b - 0.09, b, foot, head), (a + 0.09, b - 0.09, foot, 0.16),
+                           (a + 0.09, b - 0.09, 1.02, 1.12), (a + 0.09, b - 0.09, top - 0.10, head)):  # its framed back
+        wall_box(leaf, w, u0, u1, z0, z1, back - 0.016, back + 0.001, "M_JoineryDark")
+    wall_box(leaf, w, a, b, top - 0.012, head, skin, d + 0.012, "M_JoineryDark")
+    ring_pull(leaf, lambda u, z, o: w.at(u, z, back - 0.016 - o), s0 + 0.05, 1.07, 0.0)
+    for s, inner in ((s0, 0.004), (s1, -0.004)):  # the seams, dark, on the leaf's own edges
+        for z0, z1, o in ((foot, 0.10, d + 0.035), (0.10, COUNTER, d + 0.05), (COUNTER, COUNTER + 0.035, d + 0.072), (COUNTER + 0.035, top, d + 0.014)):
+            if s == s0 or z0 > COUNTER:  # the bay beyond has nothing closed below, so the seam there is a corner
+                wall_box(leaf, w, min(s, s + inner), max(s, s + inner), z0, z1, 0.30, o + 0.0008, "M_Void")
+    wall_box(leaf, w, s0, s1, top - 0.004, top, 0.30, d + 0.0148, "M_Void")
+    K.join(name, [leaf.finish(), spines.finish()])
+    x0, x1 = sorted((w.at(s0, 0).x, w.at(s1, 0).x))
+    y = w.p0.y
+    R.swing_door(key, [(name, tuple(hinge), tuple(-w.d), s1 - s0, top, -100)],
+                 ((x0, y - SOLID_D, 0.0), (x1, y + 0.25, DOOR_GARDEN.zs)), ((x0, y - back + 0.03, 0.0), (x1, y + 0.2, top)))
 
 
 def wall_case(w: Wall, s0: float, s1: float) -> None:
@@ -431,7 +482,6 @@ def wall_case(w: Wall, s0: float, s1: float) -> None:
 def build() -> None:
     n, w, s = GROUND["n"], GROUND["w"], GROUND["s"]
     aisle(n)
-    jib(n)
     wall_case(GROUND["e"], CASE_S0, Y1 - Y0 - 0.12)
 
     def west(y0: float, y1: float) -> tuple[float, float]:
