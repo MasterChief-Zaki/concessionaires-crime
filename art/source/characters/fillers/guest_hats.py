@@ -1,9 +1,24 @@
-"""Guest headwear, fitted to the head a cut is built on (guest_hair.HeadField, GuestCut): a tarboush, a wound turban,
+"""Guest headwear, fitted to the head a cut is built on : a tarboush, a wound turban,
 and two small evening hats (a pillbox and a brimmed tilt hat) set in the hair. Each is shaped from the head's own outline where it sits, so none
 floats, none is widened to clear hair it cannot see, and none lets the skull through.
 
-Exec'd by build_fillers.py after guest_hair.py.
+cut is a kit_guests.GuestCutShape. Exec'd by kit_guests.main_guest.
 """
+
+
+def sstep(e0, e1, x):
+    t = np.clip((x - e0) / (e1 - e0), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def _line_fn(line):
+    """Elevation of a hairline [(|azimuth|, elevation)] by azimuth, its corners rounded."""
+    a, e = np.array([p[0] for p in line], float), np.array([p[1] for p in line], float)
+
+    def f(az):
+        x = np.abs(((np.asarray(az, float) + math.pi) % (2 * math.pi)) - math.pi)
+        return (np.interp(x - 0.07, a, e) + 2 * np.interp(x, a, e) + np.interp(x + 0.07, a, e)) / 4
+    return f
 
 
 def _hat_object(rig, name, verts, faces, n_first, mats, uv_of):
@@ -25,7 +40,7 @@ def _hat_object(rig, name, verts, faces, n_first, mats, uv_of):
             uv.data[li].uv = uv_of(me.vertices[me.loops[li].vertex_index].co)
     g = obj.vertex_groups.new(name="Head")
     g.add(list(range(len(me.vertices))), 1.0, "REPLACE")
-    skin_to(obj, rig)
+    skin(obj, rig)
     return obj
 
 
@@ -61,10 +76,10 @@ def _oval(Q, centre, harmonics=3):
     return centre + rel / r[:, None] * r2[:, None]
 
 
-def tarboush(rig, cut, name):
+def tarboush(rig, cut, name, felt, silk):
     """A felt tarboush: a stiff, slightly tapered drum of red felt worn level on the crown, its rim across the top of
     the forehead and well above the ears, a black silk tassel from the centre of its flat top down the back.
-    cut is the wearer's hair combed flat (guest_hair.flat_cut). Returns (object, keep): keep(P) -> which points of
+    cut is the wearer's hair combed flat . Returns (object, keep): keep(P) -> which points of
     the hair the tarboush leaves showing."""
     f = cut.f
     z0, slope, seg = 0.031, -0.07, 48
@@ -106,11 +121,6 @@ def tarboush(rig, cut, name):
     _tube(tv, tf, edge - n * 0.012, hang, 0.0045, 0.0085, seg=10, cap=True)
     verts += [np.array(v) for v in tv]
     faces += [tuple(i + top_c + 1 for i in fc) for fc in tf]
-    felt = bpy.data.materials.get("Filler_TarboushFelt") or cloth_material("Filler_TarboushFelt", "flannel", "8A2220", 0.92,
-                                                                          normal_strength=0.4)
-    silk = bpy.data.materials.get("Filler_TarboushTassel") or material("Filler_TarboushTassel", color="121012", rough=0.45,
-                                                                       spec=0.5)
-    silk["cloth_kind"] = "satin"
 
     def uv_of(co):
         rel = np.array(co) - c0

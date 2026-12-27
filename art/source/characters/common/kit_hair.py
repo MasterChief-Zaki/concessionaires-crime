@@ -1000,6 +1000,9 @@ def hair_materials(info, spec, style, tag=""):
     return out
 
 
+_own_hair_materials = hair_materials  # kit_guests.py puts its own in place of it
+
+
 # ------------------------------------------------------------------ growing it
 def grow_hair(info, spec, style=None, part="", trim=None):
     """The hair of spec.HAIR["style"] (or `style`): info["hair"], info["hair_cap"] (the dark under-layer),
@@ -1403,7 +1406,7 @@ def _perm(hair, under, scalp, info, spec, rng):
             a = a0 + (2 * math.pi - 2 * a0) * np.clip((k + rng.uniform(-0.16, 0.16) + (0.5 if h > 0.006 and k < m else 0.0)) / m, 0, 1)
             a = (a + math.pi) % (2 * math.pi) - math.pi
             top = e0 + rng.normal(0, 0.05)
-            low = max(top - drop * rng.uniform(0.80, 1.15), float(scalp.line(np.array(a))) - 0.05)
+            low = max(top - drop * rng.uniform(0.80, 1.15), float(scalp.line(np.array(a))) + 0.05)
             s = np.linspace(0, 1, 13)
             el = top + (low - top) * s
             az = a + 0.075 * np.sin(_perm_phase(abs(a), el)) * np.sign(a or 1) * (0.5 + 0.5 * s)  # neighbours swing together, as one wave

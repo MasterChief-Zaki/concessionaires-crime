@@ -2,7 +2,7 @@
 
 [resource]
 resource_name = "FillerWoman_MouthInside"
-roughness = 0.55
-metallic = 0.00
-albedo_color = Color(0.299, 0.176, 0.169, 1)
+albedo_color = Color(0.24, 0.09, 0.08, 1)
+roughness = 0.6
+metallic_specular = 0.25
 texture_filter = 5

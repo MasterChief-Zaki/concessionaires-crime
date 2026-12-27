@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/characters/common/guests/guest_hair_locks.png" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/common/guests/guest_hair_nor.jpg" id="2_normal"]
+
+[resource]
+resource_name = "Confidante_HairLoose"
+albedo_texture = ExtResource("1_albedo")
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+normal_scale = 0.45
+transparency = 4
+cull_mode = 2
+vertex_color_use_as_albedo = true
+metallic_specular = 0.20
+roughness = 0.58
+backlight_enabled = true
+backlight = Color(0.05, 0.04, 0.035, 1)
+albedo_color = Color(0.3258, 0.2393, 0.1874, 1)
+texture_filter = 5

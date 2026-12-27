@@ -270,3 +270,53 @@ HEADS["filler_man_stout"] = dict(
     BROW=dict(inner=0.01, lift=0.0135, arch=0.0015, length=0.046, thick=0.0095, drop=0.004, hairs=460, col="3B342F", grey=0.5, wild=1.0),
     HAIR_COLS=("5E5953", "8A847C", "B9B3AA", "CBC6BE"), HAIR=dict(style="swept_back", lod=1.45),
     MOUSTACHE=dict(kind="full", width=0.068, height=0.014, col="6E6963", grey=0.5, grey_col="A09A92", count=340, length=0.011, over=0.002, sweep=0.8))
+
+# The other faces of the three bodies the hall is filled with, each on its own body and none a share of a named person's. Their
+# own face is the first; only targets of the head, forehead, brows, nose, mouth, chin, cheeks and ears, so the eyes stay.
+HEADS["filler_man_tall"]["FACES"] = [
+    [("head/head-round", 0.65), ("head/head-scale-vert-decr", 0.2), ("nose/nose-scale-vert-decr", 0.35), ("nose/nose-scale-horiz-incr", 0.55),
+     ("nose/nose-flaring-incr", 0.5), ("nose/nose-point-width-incr", 0.5), ("mouth/mouth-upperlip-volume-incr", 0.6),
+     ("mouth/mouth-lowerlip-volume-incr", 0.6), *pair("cheek/cheek-volume-incr", 0.6), ("chin/chin-width-incr", 0.2),
+     *pair("ears/ear-scale-decr", 0.4), *pair("ears/ear-wing-decr", 0.4), ("eyebrows/eyebrows-trans-up", 0.4)],
+    [("head/head-rectangular", 0.6), ("nose/nose-greek-incr", 0.5), ("nose/nose-scale-vert-incr", 0.6), ("nose/nose-width2-decr", 0.4),
+     ("nose/nose-point-width-decr", 0.4), ("mouth/mouth-upperlip-volume-decr", 0.5), ("mouth/mouth-scale-horiz-incr", 0.3),
+     *pair("cheek/cheek-volume-decr", 0.7), ("chin/chin-height-incr", 0.6), ("chin/chin-prominent-incr", 0.5), *pair("ears/ear-scale-vert-incr", 0.4),
+     ("eyebrows/eyebrows-angle-down", 0.3)],
+    [("head/head-square", 0.5), ("head/head-scale-horiz-incr", 0.25), ("forehead/forehead-scale-vert-decr", 0.4),
+     ("eyebrows/eyebrows-trans-down", 0.6), ("eyebrows/eyebrows-trans-forward", 0.5), ("nose/nose-scale-vert-decr", 0.2),
+     ("nose/nose-width1-incr", 0.5), ("nose/nose-width2-incr", 0.6), ("nose/nose-volume-incr", 0.5), ("mouth/mouth-scale-horiz-incr", 0.4),
+     ("chin/chin-width-incr", 0.7), ("chin/chin-bones-incr", 0.6), ("chin/chin-cleft-incr", 0.5), *pair("ears/ear-wing-incr", 0.2)],
+    [("head/head-invertedtriangular", 0.55), ("forehead/forehead-scale-vert-incr", 0.4), ("forehead/forehead-temple-incr", 0.3),
+     ("nose/nose-hump-incr", 0.35), ("nose/nose-point-up", 0.4), ("nose/nose-width2-decr", 0.4), ("mouth/mouth-scale-horiz-decr", 0.45),
+     ("mouth/mouth-cupidsbow-incr", 0.4), *pair("cheek/cheek-bones-incr", 0.6), ("chin/chin-triangle", 0.6), ("chin/chin-height-decr", 0.35),
+     *pair("ears/ear-wing-incr", 0.6), ("eyebrows/eyebrows-angle-up", 0.4)]]
+HEADS["filler_man_stout"]["FACES"] = [
+    [("head/head-round", 0.8), ("nose/nose-scale-vert-decr", 0.55), ("nose/nose-point-up", 0.45), ("nose/nose-point-width-incr", 0.5),
+     ("nose/nose-curve-concave", 0.4), *pair("cheek/cheek-volume-incr", 0.8), ("mouth/mouth-scale-horiz-decr", 0.35),
+     ("mouth/mouth-lowerlip-volume-incr", 0.4), ("chin/chin-height-decr", 0.45), ("chin/chin-prominent-decr", 0.3), *pair("ears/ear-scale-decr", 0.3),
+     ("eyebrows/eyebrows-trans-up", 0.4)],
+    [("head/head-diamond", 0.3), ("head/head-scale-horiz-incr", 0.2), *pair("cheek/cheek-bones-incr", 0.9), ("nose/nose-scale-horiz-incr", 0.7),
+     ("nose/nose-flaring-incr", 0.7), ("nose/nose-width3-incr", 0.4), ("mouth/mouth-scale-horiz-incr", 0.5),
+     ("mouth/mouth-upperlip-volume-incr", 0.7), ("mouth/mouth-lowerlip-volume-incr", 0.6), ("chin/chin-width-decr", 0.2),
+     *pair("ears/ear-wing-decr", 0.4)],
+    [("head/head-rectangular", 0.55), ("nose/nose-scale-vert-incr", 0.6), ("nose/nose-hump-incr", 0.8), ("nose/nose-curve-convex", 0.4),
+     ("nose/nose-point-down", 0.5), ("nose/nose-scale-depth-incr", 0.4), ("mouth/mouth-angles-down", 0.4), ("mouth/mouth-upperlip-volume-decr", 0.5),
+     *pair("cheek/cheek-trans-down", 0.6), ("chin/chin-jaw-drop-incr", 0.5), ("chin/chin-height-incr", 0.4), *pair("ears/ear-scale-incr", 0.6),
+     *pair("ears/ear-lobe-incr", 0.6)],
+    [("head/head-oval", 0.8), ("forehead/forehead-trans-backward", 0.4), ("nose/nose-width2-decr", 0.4), ("nose/nose-scale-depth-incr", 0.35),
+     ("nose/nose-point-width-decr", 0.3), ("mouth/mouth-scale-horiz-decr", 0.3), ("chin/chin-prominent-decr", 0.8), ("chin/chin-width-decr", 0.5),
+     ("chin/chin-prognathism-decr", 0.5), *pair("ears/ear-wing-incr", 0.7), ("eyebrows/eyebrows-angle-up", 0.4)]]
+HEADS["filler_woman"]["FACES"] = [
+    [("head/head-oval", 0.8), ("head/head-scale-horiz-decr", 0.3), ("nose/nose-hump-incr", 0.55), ("nose/nose-scale-vert-incr", 0.5),
+     ("nose/nose-width2-decr", 0.4), ("nose/nose-point-width-decr", 0.4), ("mouth/mouth-upperlip-volume-decr", 0.3),
+     *pair("cheek/cheek-volume-decr", 0.5), ("chin/chin-height-incr", 0.35), ("chin/chin-prominent-incr", 0.3), ("eyebrows/eyebrows-angle-up", 0.3)],
+    [("head/head-square", 0.45), ("nose/nose-greek-incr", 0.4), ("nose/nose-width1-incr", 0.3), ("mouth/mouth-scale-horiz-incr", 0.5),
+     ("mouth/mouth-lowerlip-volume-incr", 0.3), ("chin/chin-width-incr", 0.5), ("chin/chin-bones-incr", 0.35), *pair("ears/ear-scale-incr", 0.2),
+     ("eyebrows/eyebrows-trans-down", 0.4)],
+    [("head/head-invertedtriangular", 0.7), *pair("cheek/cheek-bones-incr", 0.8), *pair("cheek/cheek-trans-up", 0.4),
+     ("nose/nose-scale-vert-decr", 0.3), ("nose/nose-point-up", 0.5), ("nose/nose-point-width-decr", 0.4), ("mouth/mouth-cupidsbow-incr", 0.5),
+     ("mouth/mouth-lowerlip-volume-incr", 0.5), ("chin/chin-triangle", 0.7), ("chin/chin-width-decr", 0.5), ("eyebrows/eyebrows-trans-up", 0.5)],
+    [("head/head-diamond", 0.25), ("head/head-scale-horiz-incr", 0.2), ("nose/nose-scale-horiz-incr", 0.6), ("nose/nose-flaring-incr", 0.6),
+     ("nose/nose-curve-concave", 0.2), ("mouth/mouth-scale-horiz-incr", 0.35), ("mouth/mouth-upperlip-volume-incr", 0.8),
+     ("mouth/mouth-lowerlip-volume-incr", 0.8), *pair("cheek/cheek-bones-incr", 0.7), ("chin/chin-prominent-incr", 0.15),
+     *pair("ears/ear-wing-decr", 0.3)]]

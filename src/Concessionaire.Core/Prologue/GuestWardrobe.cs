@@ -50,11 +50,11 @@ public enum GuestWrap
 /// <param name="Face">The face mostly worn (0 to <see cref="GuestWardrobe.Faces"/> - 1).</param>
 /// <param name="SecondFace">Another face blended in (never <paramref name="Face"/>).</param>
 /// <param name="Blend">How much of <paramref name="SecondFace"/>, 0.15 to 0.45.</param>
-/// <param name="Skin">Whose painted skin the face wears (a character ID).</param>
+/// <param name="Skin">Which of the body's two painted skins the face wears: smooth or lined.</param>
 /// <param name="Tone">The skin tone, 0 to <see cref="GuestWardrobe.Tones"/> - 1: light olive, wheat, medium tan, warm
 /// brown, deeper brown.</param>
 /// <param name="Hair">The cut (one of the body's <see cref="GuestWardrobe.CutsFor"/>).</param>
-/// <param name="HairShade">The strand atlas: black, dark or silver.</param>
+/// <param name="HairShade">The hair's own colour: black, dark or silver.</param>
 /// <param name="HairTint">A colour over silver hair, or null to leave it as it is.</param>
 /// <param name="Headwear">A tarboush, turban, hat or nothing.</param>
 /// <param name="HeadwearColour">The turban's or hat's colour (the tarboush keeps its own).</param>
@@ -117,16 +117,13 @@ public static class GuestWardrobe
     /// <summary>Faces per body (shape keys Face0 to Face4).</summary>
     public const int Faces = 5;
 
-    /// <summary>Skin tones per skin (materials <c>..._skin_t0</c> to <c>_t4</c>): light olive, wheat, medium tan, warm
+    /// <summary>Skin tones: light olive, wheat, medium tan, warm
     /// brown, deeper brown.</summary>
     public const int Tones = 5;
 
     // The tones dealt in turn: neighbours never share one, the first five guests cover all five, and across a hall
     // the light and medium tones outnumber the browns (three, four, four, two and one in every fourteen).
     private static readonly int[] ToneDeal = [1, 3, 0, 2, 4, 1, 0, 2, 1, 3, 0, 2, 1, 2];
-
-    // The men's skins with dark hair painted under the hairline; Fouad's is bare on top and grey at the sides.
-    private static readonly string[] DarkSkins = ["yassin", "gamal", "samir"];
 
     /// <summary>The face's feature shape keys on every guest body, in the order <see cref="GuestLook.Features"/> weighs
     /// them.</summary>
@@ -197,12 +194,8 @@ public static class GuestWardrobe
         _ => ["chignon", "victory", "waves"],
     };
 
-    /// <summary>Whose painted skins a body's faces can wear.</summary>
-    public static IReadOnlyList<string> SkinsFor(GuestBody body) => body switch
-    {
-        GuestBody.Woman => ["nadia", "nawal"],
-        _ => ["yassin", "gamal", "samir", "fouad"],
-    };
+    /// <summary>The painted skins of every body: smooth, with dark roots under the hairline, and lined, with grey ones.</summary>
+    public static IReadOnlyList<string> Skins { get; } = ["smooth", "lined"];
 
     /// <summary>The look for the guest dealt <paramref name="ordinal"/>th: the same ordinal gives the same guest.</summary>
     public static GuestLook ForGuest(int ordinal, bool seated)
@@ -259,9 +252,9 @@ public static class GuestWardrobe
         var (cut, shade, tarboush) = deck[j % deck.Count];
         var headwear = tarboush ? GuestHeadwear.Tarboush : GuestHeadwear.None;
         var older = cut is "crop" or "receding" or "fringe" || shade == "silver";
-        // A bare crown, or silver hair worn open, needs the one skin with no dark hair painted on it.
+        // A bare crown, or silver hair worn open, needs the skin with no dark roots painted on it.
         var bare = cut == "fringe" || (shade == "silver" && !tarboush);
-        var skin = bare ? "fouad" : DarkSkins[(j + (j / DarkSkins.Length)) % DarkSkins.Length];
+        var skin = bare ? "lined" : "smooth";
         var moustache = ((j + (body == GuestBody.StoutMan ? 2 : 0)) % 5) switch
         {
             1 => "full",
@@ -269,13 +262,8 @@ public static class GuestWardrobe
             4 => "clipped",
             _ => null,
         };
-        // Two of the skins have a moustache painted on: a real one goes over it.
-        moustache ??= skin switch
-        {
-            "samir" => "pencil",
-            "fouad" => "clipped",
-            _ => null,
-        };
+        // No old man of this party is clean-shaven.
+        moustache ??= bare ? "clipped" : null;
         // The balding stout man keeps his eyes bare: with spectacles he would be Fouad's double.
         var spectacles = cut != "fringe" && random.NextDouble() < (older ? 0.55 : 0.12) ? Frames[j % Frames.Count] : null;
         // One dinner jacket in three is double-breasted.
@@ -315,8 +303,8 @@ public static class GuestWardrobe
         };
         var (shade, tint) = WomensHair[hair];
         var grey = shade == "silver" && tint is null;
-        // Grey heads wear the older woman's skin; of the rest, one in three does (lined, under hair kept dark).
-        var skin = grey || j % 3 == 2 ? "nawal" : "nadia";
+        // Grey heads wear the lined skin; of the rest, one in three does.
+        var skin = grey || j % 3 == 2 ? "lined" : "smooth";
         var gown = Gowns[((j * 3) + 2) % Gowns.Count];
         // Every woman covers her shoulders: a capelet, a bolero or a stole, in turn.
         var wrap = (j % 3) switch
