@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Nawal_Sole"
+albedo_color = Color(0.165, 0.125, 0.094, 1)
+vertex_color_use_as_albedo = true
+roughness = 0.60
+metallic_specular = 0.30
+texture_filter = 5

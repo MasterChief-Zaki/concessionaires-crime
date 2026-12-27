@@ -215,7 +215,7 @@ def clip_npc(poser, n, seated, act=None):
             hips = (off.x + 0.003 * shift, off.y, off.z)
             hip_rot = (P.get("pelvis", -6.0), 0.6 * shift, 0)
         else:
-            hips = (0.010 * shift * P.get("sway", 1.0) + cock * 0.012, 0.0, -0.004 - abs(cock) * 0.006)
+            hips = (0.010 * shift * P.get("sway", 1.0) + cock * 0.012, 0.0, P.get("up", 0.0) - 0.004 - abs(cock) * 0.006)
             hip_rot = (0, 1.2 * shift * P.get("sway", 1.0), -cock * 4.0)
         hx = x.get("hips", (0, 0, 0))
         hips = (hips[0] + hx[0], hips[1] + hx[1], hips[2] + hx[2])
@@ -278,8 +278,9 @@ def clip_npc(poser, n, seated, act=None):
         key_loc(rig, "Root", (0, 0, -SEAT_Z if seated else 0.0), f)
 
 
-def bake_npc_clips(rig, info, spec):
-    """Keys the clips straight onto the rig (no constraints to bake): the two idles, then the acting clips."""
+def bake_npc_clips(rig, info, spec, layers=None, poser=None):
+    """Keys the clips straight onto the rig (no constraints to bake): the two idles, then the acting clips, which come from
+    layers(name, style), acting_layer unless told otherwise; so does the poser, NpcPoser."""
     scene = bpy.context.scene
     scene.render.fps = FPS
     rig.animation_data_create()
@@ -288,11 +289,11 @@ def bake_npc_clips(rig, info, spec):
     for a in list(bpy.data.actions):
         if a.name.split(".")[0] in ("Idle_Stand", "Idle_Seated") or a.name.split(".")[0] in ACTING_CLIPS:
             bpy.data.actions.remove(a)
-    poser = NpcPoser(rig, info, spec)
+    poser = poser or NpcPoser(rig, info, spec)
     actions = {}
     style = getattr(spec, "ACTING", {})
     clips = [(name, 180, seated, None) for name, seated in (("Idle_Stand", False), ("Idle_Seated", True))]
-    clips += [(name, n, seated, acting_layer(name, style)) for name, (n, seated) in ACTING_CLIPS.items()]
+    clips += [(name, n, seated, (layers or acting_layer)(name, style)) for name, (n, seated) in ACTING_CLIPS.items()]
     for name, n, seated, layer in clips:
         pose_clear(rig)
         act = bpy.data.actions.new(name)

@@ -1,8 +1,9 @@
-"""Dr Fouad (placeholder name), static NPC: the compromised inspector. About 52, short and
-heavy, round-shouldered. An ivory shawl-collar dinner jacket a little tight over the belly,
-black trousers, a bow tie a touch askew, round tortoiseshell spectacles, a thick moustache,
-thinning hair combed across, a sweat sheen, a cigarette held up by the chest.
-Built by ../common/build_npc.py; see the design sheet for the reasoning."""
+"""Dr Fouad Mansour, static NPC: the compromised inspector. 52, short, round, his shoulders drawn up. An ivory dinner jacket
+that strains at its one button over the belly, a black sash, a bow a little askew; round wire spectacles, two tufts of wiry
+grey-black hair beside a bare crown, a thick moustache, a sheen of sweat, a cigarette held up by the chest.
+
+Built by ../common/build_npc.py with the kits: his head is HEADS["fouad"] in ../common/kit_heads.py, dress() cuts his
+clothes, adorn() gives him what he wears and holds."""
 
 import math
 
@@ -10,100 +11,17 @@ NAME = "Fouad"
 HEIGHT = 1.66
 SEX = "male"
 AGE = 52
+MAPS = "k"  # the guests still wear the skin and hair maps of the old model: these must not take their names
 
-MIX = {"caucasian": 0.45, "african": 0.4, "asian": 0.15}
-WEIGHT, MUSCLE = 0.75, -0.3
+# Short and plump, dimples for knuckles.
+HANDS = dict(tendons=0.25, veins=0.35, knuckles=0.45, pads=1.6, slim=-0.0010, wrinkles=1.1, blue=0.3, flush=0.5, spots=0.4,
+             hairs=160, hair_col="241C17", nail=dict(length=0.0003, rough=0.45), stain=("Right", "6A4420", 0.45))
 
-# Round and fleshy, worried brows (inner ends up), a broad nose, a soft jaw, a thick neck.
-DETAIL = [
-    ("head/head-round", 0.45),
-    ("head/head-fat-incr", 0.35),
-    ("eyebrows/eyebrows-angle-up", 0.15),
-    ("expression/units/caucasian/eyebrows-left-inner-up", 0.45),
-    ("expression/units/caucasian/eyebrows-right-inner-up", 0.45),
-    ("eyes/l-eye-bag-incr", 0.35), ("eyes/r-eye-bag-incr", 0.35),
-    ("eyes/l-eye-scale-decr", 0.1), ("eyes/r-eye-scale-decr", 0.1),
-    ("nose/nose-scale-horiz-incr", 0.3),
-    ("nose/nose-flaring-incr", 0.25),
-    ("nose/nose-volume-incr", 0.3),
-    ("mouth/mouth-lowerlip-volume-incr", 0.3),
-    ("mouth/mouth-angles-down", 0.15),
-    ("cheek/l-cheek-volume-incr", 0.4), ("cheek/r-cheek-volume-incr", 0.4),
-    ("chin/chin-width-incr", 0.25),
-    ("neck/neck-double-incr", 0.4),
-    ("neck/measure-neck-circ-incr", 0.3),
-    ("stomach/stomach-pregnant-incr", 0.25),
-    ("neck/neck-double-incr", 0.25),
-    ("nose/nose-point-width-incr", 0.3), ("nose/nose-scale-depth-incr", 0.1),
-    ("eyes/l-eye-scale-decr", 0.1), ("eyes/r-eye-scale-decr", 0.1),
-    ("eyes/l-eye-eyefold-down", 0.35), ("eyes/r-eye-eyefold-down", 0.35),
-    ("ears/l-ear-lobe-incr", 0.4), ("ears/r-ear-lobe-incr", 0.4),
-    ("ears/l-ear-scale-incr", 0.15), ("ears/r-ear-scale-incr", 0.15),
-    ("forehead/forehead-scale-vert-incr", 0.2),
-    ("mouth/mouth-laugh-lines-in", 0.3),
-]
+NECK_SEEN = 0.20
 
-# Heavy and soft: jowls, full cheeks, a fold under the chin, a fleshy nose.
-SCULPT = [
-    ((0.045, 0.01, -0.1), (0.004, -0.002, -0.004), 0.02),
-    ((0.04, -0.008, -0.05), (0.002, -0.003, -0.001), 0.018),
-    ((0.0, 0.03, -0.14), (0.0, -0.006, -0.002), 0.025),
-    ((0.0, -0.03, -0.045), (0.0, -0.0015, -0.001), 0.01),
-]
-IRIS = "36261C"
-
-SKIN_SRC = "middleage_caucasian_male"
-SKIN_TONE = "8A5A40"
-LASHES = "eyelashes01"
-LASH_COL = "201814"
-BROWS = None
-BROW = dict(col="1C1410", thick=0.0060, arch=0.0025, lift=0.0150, length=0.044, arch_at=0.6, inner_up=0.004)
-STUBBLE = 0.45
-UNDER_EYE = 0.2
-LIPS = dict(col="7A4438", k=0.3)
-MOUSTACHE = dict(col="1A1310", k=0.9, span=0.027, height=0.0085, gap=0.0, droop=1.0, cards=True, len=0.012,
-                 thick=0.0026, width=0.006)
-AGE_LINES = 0.6
-SWEAT = 1.0
-SCLERA_DULL = 0.6
-
-HAIR_COLS = ("15100D", "2A211B", "554539", "A7A29C")
-HAIR_PAINT = "2A221D"
-HAIR = dict(
-    kind="short",
-    # Receded: a high forehead, a bare crown, the sides and back kept; a few long strands from a
-    # low parting combed across the top.
-    hairline=[(0.0, 0.80), (0.5, 0.76), (0.9, 0.56), (1.2, 0.33), (1.5, 0.16), (1.75, 0.10),
-              (2.0, -0.10), (2.4, -0.42), (2.8, -0.55), (math.pi, -0.6)],
-    bald=(0.72, 0.12),
-    combover=(64, 0.4, 1.7),
-    top=0.005, side=0.006, back=0.006, front_lift=0.0,
-    rough=0.5,
-    seed=52,
-    grey=dict(temples=0.6, all=0.25),
-    style=dict(back=0.6, down=0.4, part=0.06, across=1.3, len_top=0.13, len_side=0.03, messy=0.08,
-               clumps=200, base_cards=210, edge_cards=140, strays=30, per_clump=(2, 4), width=(0.004, 0.007)),
-    # Short back and sides, scissor-cut: short sideburns, over the ears, down to a natural nape line.
-    taper=dict(hairline=[(1.2, 0.18), (1.36, -0.22), (1.47, -0.06), (1.85, -0.08), (1.95, -0.45), (2.2, -0.75),
-                         (2.8, -0.95), (math.pi, -0.97)],
-               top=0.12, len=0.028, cards=800, lift=0.0025),
-)
-
-OUTFIT = dict(
-    kind="suit",
-    jacket=dict(col="E2D8C1", cloth="wool", rough=0.8, lapel="shawl", facing_kind="satin", facing_col="E8DFCA",
-                facing_rough=0.3, buttons=1, hem=0.43, button=0.565, ease=0.013, pads=0.004, flare=0.03, lapel_w=0.066,
-                v_top=0.075, cutaway=0.04, flaps=False),
-    trousers=dict(col="141214", cloth="wool", stripe=True, hem_r=0.078, thigh_r=0.1),
-    shirt=dict(col="EFEBE2"),
-    bib=True,
-    neck=dict(kind="bow", col="0D0C0F", cloth="satin", askew=9.0, scale=0.9, fwd=0.014),
-    waist=dict(kind="cummerbund", cloth="pleats", col="141215"),
-    shoes=dict(col="0B0A0B", rough=0.18),
-    button_col="1A1714",
-)
-
-PROPS = [("cigarette", "Right"), ("spectacles",)]
+FINGERS = {"cigarette": {"Thumb": (4, -14, -18, 30), "Index": (10, 18, 12), "Middle": (14, 22, 14), "Ring": (34, 46, 28), "Little": (40, 50, 30)},
+           "relaxed": {"Thumb": (-16, -10, -12, 10), "Index": (12, 18, 10), "Middle": (16, 22, 12), "Ring": (20, 26, 14), "Little": (24, 28, 14)},
+           "flat": {"Thumb": (0, -4, -6, 14), "Index": (6, 8, 4), "Middle": (6, 8, 4), "Ring": (8, 10, 5), "Little": (10, 10, 6)}}
 
 # Shoulders up and forward, the cigarette held up by the chest, the left hand pressed to his
 # middle. Seated: hunched forward, the cigarette hand up, the other on the knee.
@@ -123,3 +41,28 @@ POSE = dict(
 
 # Nervous: small, quick gestures kept close to the body.
 ACTING = dict(amp=0.7, head=1.1)
+
+
+def dress(info, kit):
+    black = kit.kit_cloth(info, "Trousers", "worsted", "141214")
+    ivory = kit.kit_cloth(info, "Tropical", "tropical", "D3C7AC")  # ivory once the lamps are on it: any lighter burns out
+    shirt = kit.kit_shirt(info, dict(studs=2), dict(
+        cloth=kit.kit_cloth(info, "Shirt", "poplin", "E9E4D8"), thread=kit.kit_thread(info, "ShirtThread", "E9E4D8"),
+        button=kit.kit_plain(info, "Stud", "1A1718", 0.22, 0.6), bib=kit.kit_cloth(info, "Bib", "pleated", "E9E4D8")))
+    bow = kit.kit_bow_tie(info, dict(width=0.110, height=0.046, turn=math.radians(9)), dict(silk=kit.kit_cloth(info, "Bow", "ribbed", "0F0E11")))
+    trousers = kit.kit_trousers(info, dict(crease=0.6, stripe=0.020, knees=0.4, pleats=2),
+                                dict(cloth=black, stripe=kit.kit_cloth(info, "Stripe", "ribbed", "141215")))
+    sash = kit.kit_cummerbund(info, {}, dict(silk=kit.kit_cloth(info, "Sash", "satin", "141215", rough=0.45)))
+    shoes = kit.kit_shoes(info, dict(style="oxford", creases=1.0), dict(
+        leather=kit.kit_cloth(info, "Leather", "calf", "17110E", rough=None), sole=kit.kit_plain(info, "Sole", "120D0A", 0.6, 0.3),
+        lace=kit.kit_plain(info, "Lace", "0E0B09", 0.8, 0.2), sock=kit.kit_cloth(info, "Sock", "jersey", "121110")))
+    jacket = kit.kit_jacket(info, dict(lapel="shawl", width=0.080, buttons=1, waist=0.0, strain=1.4, pockets="jetted", ease=0.011, cuff_buttons=3, cutaway=0.045,
+                                       hem_shape=lambda a: 0.012 * float(kit.kit_bell(a, 0.7))),
+                            dict(cloth=ivory, facing=ivory, lining=kit.kit_cloth(info, "Lining", "lining", "CDBFA2"), thread=kit.kit_thread(info, "Thread", "CFC4AA"),
+                                 button=kit.kit_plain(info, "Horn", "C9B58E", 0.35, 0.5)))
+    return {"Clothes": shirt + bow + trousers + sash + jacket, "Shoes": shoes}
+
+
+def adorn(info, kit):
+    frame, lenses = kit.kit_spectacles(info)
+    return {"Cigarette": [kit.build_cigarette(info, "Right")], "Spectacles": [frame], "Lenses": [lenses]}
