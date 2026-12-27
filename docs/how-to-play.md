@@ -62,7 +62,7 @@ Campaign starts the full case: first the prologue, then you choose what to learn
 - **Waiting card.** Writing can take a few minutes. The card shows how far it is and how long you have waited, and the investigation opens by itself when the case is ready. Back stops the writing and returns to your topic. If a model call fails in a way that can clear by itself (a server error, a dropped connection or a slow reply), the game tries it again on its own. If the case still could not be written, the card says so and offers Try again, which carries on from what was already written, Change the topic and Back to menu.
 - Press Esc in the prologue to open the pause card. It has Resume, Options, Skip prologue (once you have finished it before) and Back to menu. Back to menu abandons the run, because nothing is saved before the investigation.
 
-**Loading card.** When the game moves between chapters (the menu, the prologue and the investigation), a painted title card names the chapter while it loads, and fills its pips as the loading goes on.
+**Loading card.** When the game moves between chapters (the menu, the prologue and the investigation), a painted title card names the chapter while it loads, and fills its pips as the loading goes on. The first time on a computer a chapter can take most of a minute, and the card says so; after that it takes a few seconds.
 
 ![The loading card: "Tutorial" painted on a crimson band over black, with "Lighting the lamps" and three pips beneath](media/loading-card.jpg)
 

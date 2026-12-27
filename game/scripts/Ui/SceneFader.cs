@@ -135,12 +135,12 @@ public partial class SceneFader : CanvasLayer
         var load = ahead ?? new SceneLoad(path, Companions(path));
 
         // A scene read ahead is ready at once, but its first frame is as slow as ever: it gets its card too.
-        var card = ahead is not null && title is not null ? RaiseCard(title) : null;
+        var card = ahead is not null && title is not null ? RaiseCard(title, FirstLoads.IsFirst(path)) : null;
         for (load.Poll(); !load.Done && Target == path; load.Poll())
         {
             if (card is null && title is not null && (hold || Time.GetTicksMsec() - started > CardDelayMs))
             {
-                card = RaiseCard(title);
+                card = RaiseCard(title, FirstLoads.IsFirst(path));
             }
 
             card?.Show(load.Fraction);
@@ -215,6 +215,7 @@ public partial class SceneFader : CanvasLayer
             await Settle(card);
         }
 
+        FirstLoads.MarkShown(path);
         load.Release();
         GD.Print($"[fader] {path}: loaded in {loaded} ms, on screen after {Time.GetTicksMsec() - started} ms{(card is null ? string.Empty : " (with the loading card)")}");
         return true;
@@ -420,9 +421,9 @@ public partial class SceneFader : CanvasLayer
         return null;
     }
 
-    private LoadingCard RaiseCard(string title)
+    private LoadingCard RaiseCard(string title, bool firstTime = false)
     {
-        var card = new LoadingCard(title);
+        var card = new LoadingCard(title, firstTime);
         AddChild(card);
         MoveChild(_skip, -1);
         return card;
