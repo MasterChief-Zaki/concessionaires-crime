@@ -549,6 +549,9 @@ def light():
             attenuation=.65, specular=.04, fog=0, cull=LAYER)
     R.light("Upper_bounce",(x,y,G+3.28), color=WARM, energy=.5, rng=4.2,
             attenuation=.67, specular=0, fog=0, cull=LAYER)
+    # Off the pale wall by the door, on the end of the big shelf.
+    R.light("Door_bounce",(-15.0,10.45,G+1.8), color=WARM, energy=1.5, rng=3.0,
+            attenuation=.67, specular=0, fog=0, cull=LAYER)
 
 
 def main():

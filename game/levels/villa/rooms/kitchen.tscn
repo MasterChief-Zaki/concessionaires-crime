@@ -252,7 +252,7 @@ omni_attenuation = 0.80
 [node name="Embers" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 25.4500, 1.1200, -15.7900)
 light_color = Color(1.000, 0.420, 0.140, 1)
-light_energy = 0.400
+light_energy = 0.260
 light_size = 0.150
 light_volumetric_fog_energy = 0.60
 light_specular = 0.00
@@ -267,7 +267,7 @@ omni_attenuation = 0.70
 [node name="Fire_mouth" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 24.9800, 0.5600, -15.1000)
 light_color = Color(1.000, 0.420, 0.140, 1)
-light_energy = 1.000
+light_energy = 0.700
 light_size = 0.120
 light_volumetric_fog_energy = 0.60
 light_specular = 0.00

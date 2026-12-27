@@ -418,8 +418,8 @@ def kitchen() -> None:
     bulb(R, cords, "Bulb_table_west", (22.05, 14.45, 2.42), H, 2.0, 8.5, True, fall=0.6, back=0.2)
     bulb(R, cords, "Bulb_table_east", (24.05, 14.45, 2.42), H, 2.0, 8.5, True, fall=0.6, back=0.2)
     cords.finish()
-    R.light("Embers", (25.45, 15.79, 1.12), energy=0.4, rng=2.6, color=(1.0, 0.42, 0.14), specular=0.0, size=0.15, attenuation=0.7)
-    R.light("Fire_mouth", (24.98, 15.10, 0.56), energy=1.0, rng=2.8, color=(1.0, 0.42, 0.14), specular=0.0, size=0.12)
+    R.light("Embers", (25.45, 15.79, 1.12), energy=0.26, rng=2.6, color=(1.0, 0.42, 0.14), specular=0.0, size=0.15, attenuation=0.7)
+    R.light("Fire_mouth", (24.98, 15.10, 0.56), energy=0.7, rng=2.8, color=(1.0, 0.42, 0.14), specular=0.0, size=0.12)
     R.light("Fill", (22.4, 14.4, 3.2), energy=0.3, rng=6.5, color=(1.0, 0.92, 0.80), specular=0.0, fog=0.0)
     for i, y in enumerate((13.35, 15.45)):  # what the pale floor throws back up, under the tables and on to the cupboards
         R.light(f"Floor_{i + 1}", (22.7, y, 0.35), energy=0.2, rng=4.0, color=(1.0, 0.89, 0.74), specular=0.0, fog=0.0, attenuation=0.6)
