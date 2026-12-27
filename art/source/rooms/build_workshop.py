@@ -503,7 +503,7 @@ def lighting(room):
     m.lathe([(.045,2.294),(.1,2.276),(.131,2.24),(.26,2.157),(.319,2.131)],p,"M_EnamelLit",48)
     m.lathe([(.317,2.13),(.33,2.132),(.331,2.146),(.322,2.151)],p,"M_EnamelRim",48)
     m.lathe([(.008,2.092),(.047,2.109),(.064,2.159),(.051,2.198),(.029,2.246),(.033,2.301)],
-            p,"M_Bulb",24,cap_bottom=True)
+            p,"M_BulbShaded",24,cap_bottom=True)
     m.pipe([(x,y,3.189),(x,.4,3.187),(x,-1.433,3.187),(19.121,-1.433,3.187),
             (19.121,-1.433,2.014)],.009,IR,10)
     m.finish()
@@ -513,7 +513,7 @@ def lighting(room):
     room.light("YardEnd",(20.558,-1.189,2.04),energy=.7,rng=3.4,color=(1,.82,.62),specular=0,fog=0,cull=MASK)
     room.light("Return",(20.253,1.977,1.966),energy=.6,rng=2.96,color=(1,.82,.62),specular=0,fog=0,cull=MASK)
     room.light("Window",(21.941,.3,1.946),"spot",energy=1.73,rng=3.39,angle=65,
-               color=(.51,.702,1),fwd=tuple(Vector((-1,0,-.879)).normalized()),size=.23,specular=.1,cull=MASK)
+               color=(.51,.702,1),fwd=tuple(Vector((-1,0,-.879)).normalized()),size=.23,specular=0,cull=MASK)
     for a,b in ((19.62,.31),(20.61,-.832),(20.49,1.487),(20.566,-2.01)):
         room.decal("decal_scuff.png",(a,b,0),Z,(1.09,.824),depth=.115,alpha=.76,up=(0,1,0))
     for v in (-1.353,1.298):
