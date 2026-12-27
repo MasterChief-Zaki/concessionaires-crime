@@ -292,7 +292,7 @@ public partial class ValvesView : MachineView
         Board.DrawColoredPolygon([tip, tip + new Vector2(-14, -22 * down), tip + new Vector2(14, -22 * down)], red);
     }
 
-    /// <summary>Where the bead began, and where it stood after each squeeze made so far, numbered on the inner side of the tube.</summary>
+    /// <summary>Where the bead began, and where it stood after each squeeze made so far, numbered beside the tube.</summary>
     private void DrawTrail()
     {
         var ink = UiTheme.Palette("ink");
@@ -304,11 +304,18 @@ public partial class ValvesView : MachineView
             var at = BeadStart + place.Key;
             var on = Along(RightTube, at);
             var along = (Along(RightTube, at + 2) - Along(RightTube, at - 2)).Normalized();
-            var inner = new Vector2(along.Y, -along.X);
-            Board.DrawLine(on + inner * (TubeHalf + 4), on + inner * (TubeHalf + 16), ink, 4, true);
+            var side = new Vector2(along.Y, -along.X);
+            if (RightTube.Skip(1).SkipLast(1).Any(corner => corner.DistanceTo(on) < TubeHalf + 14))
+            {
+                // In a corner the inner side lies under the other piece of tube.
+                side = -side;
+            }
+
+            Board.DrawLine(on + side * (TubeHalf + 4), on + side * (TubeHalf + 16), ink, 4, true);
             var text = string.Join(" ", place.Select(Number));
-            var room = Mathf.Abs(inner.X) > 0.5f ? new Vector2(-124, 9) : new Vector2(-60, 28);
-            Board.DrawString(font, on + inner * (TubeHalf + 20) + room, text, inner.X < -0.5f ? HorizontalAlignment.Right : HorizontalAlignment.Center, 120, 24, ink);
+            var upright = Mathf.Abs(side.X) > 0.5f;
+            var room = upright ? new Vector2(side.X < 0 ? -124 : 4, 9) : new Vector2(-60, side.Y > 0 ? 28 : -8);
+            Board.DrawString(font, on + side * (TubeHalf + 20) + room, text, !upright ? HorizontalAlignment.Center : side.X < 0 ? HorizontalAlignment.Right : HorizontalAlignment.Left, 120, 24, ink);
         }
     }
 
