@@ -116,7 +116,7 @@ public class GuestWardrobeTests
                 Assert.InRange(look.Blend, 0.15f, 0.45f);
                 Assert.InRange(look.Tone, 0, GuestWardrobe.Tones - 1);
                 Assert.Equal(GuestWardrobe.Features.Count, look.Features.Count);
-                Assert.Contains(look.Skin, GuestWardrobe.SkinsFor(look.Body));
+                Assert.Contains(look.Skin, GuestWardrobe.Skins);
                 Assert.Contains(look.Hair, GuestWardrobe.CutsFor(look.Body));
                 Assert.Contains(look.HairShade, new[] { "black", "dark", "silver" });
                 if (seated)
@@ -176,20 +176,18 @@ public class GuestWardrobeTests
             var look = GuestWardrobe.ForGuest(i, seated: i % 2 == 0);
             if (look.Body == GuestBody.Woman)
             {
-                // Nawal's skin is painted silver under the hairline; Nadia's dark.
+                // The lined skin has grey roots under the hairline, the smooth one dark ones.
                 if (look.HairShade == "silver" && look.HairTint is null)
                 {
-                    Assert.Equal("nawal", look.Skin);
+                    Assert.Equal("lined", look.Skin);
                 }
 
                 continue;
             }
 
-            // Fouad's skin is bare on top with grey sides; the other three have dark hair painted on.
             var bare = look.Hair == "fringe" || (look.HairShade == "silver" && look.Headwear == GuestHeadwear.None);
-            Assert.Equal(bare, look.Skin == "fouad");
-            // Fouad's and Samir's skins have a moustache painted on: a real one is worn over it.
-            if (look.Skin is "fouad" or "samir")
+            Assert.Equal(bare, look.Skin == "lined");
+            if (bare)
             {
                 Assert.NotNull(look.Moustache);
             }

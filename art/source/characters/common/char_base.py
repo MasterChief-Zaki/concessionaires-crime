@@ -23,6 +23,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 def load_spec(npc_id):
     path = os.path.join(HERE, "..", npc_id, f"{npc_id}.py")
+    if not os.path.exists(path):
+        path = os.path.join(HERE, "..", "fillers", f"{npc_id}.py")
     spec = importlib.util.spec_from_file_location(f"npc_spec_{npc_id}", path)
     mod = importlib.util.module_from_spec(spec)
     sys.dont_write_bytecode = True  # no __pycache__ beside the character sources

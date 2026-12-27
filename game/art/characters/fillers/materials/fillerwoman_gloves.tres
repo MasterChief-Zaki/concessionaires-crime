@@ -1,11 +1,15 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
+[ext_resource type="Texture2D" path="res://art/characters/common/weaves/weave_poplin_alb.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/common/weaves/weave_poplin_nor.jpg" id="2_normal"]
+
 [resource]
-albedo_color = Color(0.899, 0.899, 0.899, 1)
 resource_name = "FillerWoman_Gloves"
-cull_mode = 2
-roughness = 0.50
-metallic_specular = 0.6
-anisotropy_enabled = true
-anisotropy = 0.6
+albedo_texture = ExtResource("1_albedo")
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+normal_scale = 0.5
+roughness = 0.78
+metallic_specular = 0.3
+uv1_scale = Vector3(14, 14, 14)
 texture_filter = 5

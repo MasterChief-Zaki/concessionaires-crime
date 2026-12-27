@@ -107,6 +107,9 @@ def export_glb(path, objs):
 
 def main(npc_id=None, export=True):
     npc_id = npc_id or npc_id_from_argv()
+    if hasattr(load_spec(npc_id), "GUEST"):
+        load_kits()
+        return main_guest(npc_id, export)
     if hasattr(load_spec(npc_id), "dress"):
         return main_kit(npc_id, export)
     spec, info = build_character(npc_id)

@@ -6,7 +6,8 @@ for the clothes) and exports it. build_npc.py comes here when a spec has a dress
         return {"Gown": [objects], "Cape": [objects]}   # one mesh of the game each, <Name>_Gown ...
 
 A spec may also have adorn(info, kit), called with the finished head and hands, for jewellery, spectacles and what is held:
-it returns a dict in the same way. HEAD names another entry of kit_heads.HEADS than the character's own id. KEEP lists the
+it returns a dict in the same way. GUEST = True makes a guest of the party, see kit_guests.py; GLOVES (metres up from the wrist)
+says that gloves take the place of the hands. HEAD names another entry of kit_heads.HEADS than the character's own id. KEEP lists the
 endings of the materials the game tints, which must not be merged; FINGERS adds hand poses to char_anim's. GESTURES are
 the moments of the clips a wrap must clear the arms in, see kit_gesture_poses. MAPS is put into the names of the textures,
 for a character whose old ones are still on somebody else.
@@ -27,7 +28,7 @@ def load_kits(folder=None):
         with open(path, encoding="utf8") as fh:
             exec(compile(fh.read(), path, "exec"), globals())
     load_head_kit(folder)
-    for name in ("kit_hands.py", "kit_props.py", "kit_anim.py"):
+    for name in ("kit_hands.py", "kit_props.py", "kit_anim.py", "kit_guests.py"):
         path = os.path.join(folder, name)
         with open(path, encoding="utf8") as fh:
             exec(compile(fh.read(), path, "exec"), globals())
@@ -41,7 +42,7 @@ def kit_skin_seen(info, spec):
         kit_hide_skin(info, **dict(kit_gown_neck(info), wrist=-1))
     else:
         kit_hide_skin(info, wrist=-1)
-    finish_head(info, spec, neck=getattr(spec, "NECK_SEEN", 0.175))
+    (guest_head if hasattr(spec, "VARIANTS") else finish_head)(info, spec, neck=getattr(spec, "NECK_SEEN", 0.175))
 
 
 def build_kit_character(npc_id, spec=None):
@@ -57,27 +58,38 @@ def build_kit_character(npc_id, spec=None):
     bpy.context.scene.render.fps = FPS
     FINGER_POSES.update(getattr(spec, "FINGERS", {}))
     info = build_head_body(spec)
-    info["id"] = npc_id
+    info["id"], info["spec"] = npc_id, spec
     body_landmarks(info)
     kit_seat(info, spec)
     if hasattr(spec, "GESTURES"):
         kit_gesture_poses(info, spec, spec.GESTURES)
-    build_hands(info, spec)
-    grow_hair(info, spec)
+    gloved, guest = hasattr(spec, "GLOVES"), getattr(spec, "GUEST", False)
+    if not gloved:
+        build_hands(info, spec)
+    if guest:
+        globals()["hair_materials"] = guest_hair_materials
+    (guest_grow if hasattr(spec, "VARIANTS") else grow_hair)(info, spec)
     worn = spec.dress(info, kit)
     garments = [o for objs in worn.values() for o in objs]
-    finish_hands(info, spec)
+    if not gloved:
+        finish_hands(info, spec)
     kit_skin_seen(info, spec)
     more = spec.adorn(info, kit) if hasattr(spec, "adorn") else {}
-    kit_finish(info, garments, [info["body"], info["hands"], info["hair"]])
+    near = [o for o in (info["body"], info.get("hands"), None if hasattr(spec, "VARIANTS") else info["hair"]) if o]
+    swaps = [objs for n, objs in worn.items() if n.startswith(getattr(spec, "VARIANTS", ("-",)))]  # one of these is worn, so none may shade another
+    always = [o for o in garments if not any(o in objs for objs in swaps)]
+    kit_finish(info, always, near + (swaps[-1] if swaps else []))
+    for objs in swaps:
+        kit_finish(info, objs, near + always)
     for name, objs in worn.items():
         fur = [o for o in objs if "KitTone" in o.data.attributes]  # a fur's layers carry an attribute a join would lose
         plain = [o for o in objs if o not in fur]
         if plain:
             whole = kit_join(info, name, plain)
             kit_fewer(info, whole, getattr(spec, "KEEP", ()))
-            if "kit_trousers" in info and name == "Clothes":  # the seams between the legs, which no single garment could lift
-                kit_on_seat(info, whole)
+            if "kit_trousers" in info and name != "Shoes":  # the seams between the legs, which no single garment could lift
+                kit_on_seat(info, whole, rounds=3 if name == "Clothes" else 10)
+            if "kit_trousers" in info and name == "Clothes":
                 kit_even_weave(whole)
     for name, objs in more.items():
         o = kit_join(info, name, objs) if len(objs) > 1 else objs[0]
