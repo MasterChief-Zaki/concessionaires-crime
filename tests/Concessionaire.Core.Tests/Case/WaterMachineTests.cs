@@ -24,6 +24,7 @@ public class WaterMachineTests
             foreach (var locale in Locales.All)
             {
                 data.Add("taps", locale.Code);
+                data.Add("valves", locale.Code);
             }
 
             return data;
@@ -93,6 +94,7 @@ public class WaterMachineTests
 
     [Theory]
     [InlineData("taps", "Forecast: with 4 cups a minute coming in and one hole open, the water settles at mark 8; the machine has been run", "mark 4")]
+    [InlineData("valves", "with no valve before the bulb and no valve after it, the bead comes to a stop; the machine has been run", "a valve opening along the arrow before the bulb and a valve opening along the arrow after it: goes on along the arrow")]
     public async Task The_judge_is_told_the_settings_the_forecast_and_the_rule(string id, string forecast, string key)
     {
         var play = (MachinePlay)HandPlay.For(MachineTests.Hand(id));
@@ -117,12 +119,56 @@ public class WaterMachineTests
 
     [Theory]
     [InlineData("taps")]
+    [InlineData("valves")]
     public void A_turn_that_asks_nothing_or_brings_cards_is_refused(string id)
     {
         var hand = MachineTests.Hand(id);
         Assert.Contains(HandChecks.Faults(hand with { Turn = "The town stays as it is." }, easier: false), f => f.Contains("must be a question", StringComparison.Ordinal));
         Assert.NotEmpty(HandChecks.Faults(hand with { Turn = null! }, easier: false));
         Assert.NotEmpty(HandChecks.Faults(hand with { Parts = [new HandPart("a", "A tap", "It is brass.")] }, easier: false));
+    }
+
+    [Theory]
+    [InlineData("forward", "forward", "forward", 3)]
+    [InlineData("backward", "backward", "backward", -3)]
+    [InlineData("out", "out", "rocks", 0)]
+    [InlineData("forward", "backward", "stops", 0)]
+    [InlineData("backward", "forward", "stops", 0.5)]
+    [InlineData("forward", "out", "forward", 1.5)]
+    [InlineData("out", "forward", "forward", 1.5)]
+    [InlineData("backward", "out", "backward", -1.5)]
+    [InlineData("out", "backward", "backward", -1.5)]
+    public void Each_pair_of_valves_sends_the_bead_its_own_way(string left, string right, string journey, double bulbfuls)
+    {
+        var arrangement = HandArrangement.Of([(ValvesMechanic.Left, left), (ValvesMechanic.Right, right)]);
+        Assert.Equal(journey, ValvesMechanic.Journey(arrangement));
+        Assert.Equal(bulbfuls, ValvesMechanic.At(arrangement, ValvesMechanic.Strokes).Bead, 9);
+        Assert.Equal(journey, HandMechanics.Valves.Shows(MachineTests.Hand("valves"), arrangement)[ValvesMechanic.Bead]);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void No_water_is_lost_and_none_passes_a_shut_valve(bool easier)
+    {
+        foreach (var arrangement in Settings(MachineTests.Hand("valves", easier)))
+        {
+            var states = Enumerable.Range(0, 61).Select(i => ValvesMechanic.At(arrangement, i / 20.0)).ToList();
+            foreach (var (before, after) in states.Zip(states.Skip(1)))
+            {
+                var (right, left) = (after.Bead - before.Bead, after.LeftWater - before.LeftWater);
+
+                // What the bulb gives out goes up the right-hand tube along the arrow or up the left-hand one against it.
+                Assert.Equal(before.Bulb - after.Bulb, right - left, 9);
+                Assert.InRange(after.Bulb, -1e-9, 1 + 1e-9);
+                Assert.True(ValvesMechanic.LetsOut(arrangement, ValvesMechanic.Right) || right < 1e-9);
+                Assert.True(ValvesMechanic.LetsIn(arrangement, ValvesMechanic.Right) || right > -1e-9);
+                Assert.True(ValvesMechanic.LetsIn(arrangement, ValvesMechanic.Left) || left < 1e-9);
+                Assert.True(ValvesMechanic.LetsOut(arrangement, ValvesMechanic.Left) || left > -1e-9);
+            }
+        }
+
+        Assert.Equal(["forward", "backward", "rocks"], Settings(MachineTests.Hand("valves", easier: true)).Select(ValvesMechanic.Journey));
     }
 
     /// <summary>Every way to set the machine, without a forecast.</summary>

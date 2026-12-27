@@ -1274,5 +1274,153 @@
         }
       ]
     }
+  },
+  {
+    "mechanic": "valves",
+    "slotId": "slot1",
+    "hands": [
+      {
+        "slotId": "slot1",
+        "version": "Original",
+        "mechanic": "valves",
+        "parts": [],
+        "turn": {
+          "en_GB": "You must stand for hours. How can tensing your legs help the blood climb, and what if a valve in a vein leaks?",
+          "ar_EG": "لازم تقف ساعات. إزاي شدّ عضلات رجليك يساعد الدم يطلع لفوق، وإيه اللي يحصل لو صمام في وريد بيسرّب؟",
+          "fr": "Vous devez rester debout des heures. Comment tendre les jambes aide-t-il le sang à monter, et si une valvule fuit ?",
+          "es": "Debe estar de pie durante horas. ¿Cómo ayuda tensar las piernas a que suba la sangre, y si una válvula pierde?",
+          "ru": "Вам стоять часами. Как напряжение мышц ног помогает крови подниматься и что будет, если клапан вены протекает?",
+          "zh_CN": "你得站上几个小时。绷紧腿部肌肉怎么能帮血液上升？要是静脉里有个瓣膜漏了呢？"
+        },
+        "turnAnswer": {
+          "en_GB": "The muscles squeeze the veins and push the blood, and the valves stop it falling back. If one leaks, some falls back between squeezes.",
+          "ar_EG": "العضلات بتعصر الأوردة فتزق الدم، والصمامات بتمنعه يرجع لتحت. لو واحد بيسرّب، جزء من الدم بيرجع بين كل عصرة والتانية.",
+          "fr": "Les muscles pressent les veines et poussent le sang, et les valvules l'empêchent de redescendre. Si l'une fuit, il en retombe entre deux pressions.",
+          "es": "Los músculos aprietan las venas y empujan la sangre, y las válvulas no la dejan volver a bajar. Si una pierde, parte cae entre apretón y apretón.",
+          "ru": "Мышцы сжимают вены и толкают кровь, а клапаны не дают ей стечь назад. Если один протекает, часть крови стекает между сжатиями.",
+          "zh_CN": "肌肉挤压静脉，把血往前推，瓣膜不让血倒流。要是有一个漏了，每次挤压之间就有一部分血流回去。"
+        }
+      },
+      {
+        "slotId": "slot1",
+        "version": "Remedial",
+        "mechanic": "valves",
+        "easier": true,
+        "parts": [],
+        "turn": {
+          "en_GB": "You move a hand pump up and down. Why does the water only climb, and not go up and down with your hand?",
+          "ar_EG": "بتحرّك طلمبة إيد لفوق ولتحت. ليه المية بتطلع بس، ومابتطلعش وتنزل مع إيدك؟",
+          "fr": "Vous actionnez une pompe à main de haut en bas. Pourquoi l'eau ne fait-elle que monter, sans suivre votre main ?",
+          "es": "Mueve una bomba de mano arriba y abajo. ¿Por qué el agua solo sube y no va y viene con su mano?",
+          "ru": "Вы качаете ручной насос вверх и вниз. Почему вода только поднимается, а не ходит вслед за рукой?",
+          "zh_CN": "你上下压动手摇水泵。为什么水只往上走，而不跟着你的手一上一下？"
+        },
+        "turnAnswer": {
+          "en_GB": "Each stroke moves the water, and a flap closes behind it so that it cannot fall back.",
+          "ar_EG": "كل حركة بتزق المية، وفيه صمام بيقفل وراها ومابيخليهاش ترجع.",
+          "fr": "Chaque coup déplace l'eau, et un clapet se ferme derrière elle et l'empêche de redescendre.",
+          "es": "Cada golpe mueve el agua, y una válvula se cierra tras ella y no la deja volver.",
+          "ru": "Каждый ход толкает воду, а клапан закрывается за ней и не даёт ей уйти назад.",
+          "zh_CN": "每压一下就推动一次水，活门在水后面关上，不让水流回去。"
+        }
+      }
+    ],
+    "judge": {
+      "groups": [
+        {
+          "id": "reason",
+          "terms": {
+            "en_GB": [
+              "fall back",
+              "falling back",
+              "falls back",
+              "flow back",
+              "go back",
+              "one way"
+            ],
+            "ar_EG": [
+              "يرجع",
+              "ترجع",
+              "بيرجع",
+              "اتجاه واحد"
+            ],
+            "fr": [
+              "empêche",
+              "empêchent",
+              "un seul sens",
+              "redescendre"
+            ],
+            "es": [
+              "no la dejan",
+              "no la deja",
+              "un solo sentido",
+              "volver a bajar"
+            ],
+            "ru": [
+              "назад",
+              "в одну сторону"
+            ],
+            "zh_CN": [
+              "流回去",
+              "倒流",
+              "一个方向"
+            ]
+          }
+        }
+      ],
+      "misconceptions": [],
+      "feedback": {
+        "correct": {
+          "en_GB": "So it is.",
+          "ar_EG": "هو كده بالظبط.",
+          "fr": "C'est bien cela.",
+          "es": "Así es.",
+          "ru": "Так и есть.",
+          "zh_CN": "正是如此。"
+        },
+        "partial": {
+          "en_GB": "Part of it is there. Why is it so?",
+          "ar_EG": "جزء منها موجود. ليه بقى؟",
+          "fr": "Une partie y est. Pourquoi est-ce ainsi ?",
+          "es": "Una parte está. ¿Por qué es así?",
+          "ru": "Часть уже есть. Почему это так?",
+          "zh_CN": "你说对了一部分。为什么会这样？"
+        },
+        "misconception": {
+          "en_GB": "The machine showed something else. Look at it once more.",
+          "ar_EG": "الآلة ورّتك حاجة تانية. بص عليها كمان مرة.",
+          "fr": "La machine a montré autre chose. Regardez-la encore.",
+          "es": "La máquina mostró otra cosa. Mírela otra vez.",
+          "ru": "Машина показала другое. Взгляните на неё ещё раз.",
+          "zh_CN": "机器显示的不是这样。再看一看。"
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Watch the bead between two squeezes.",
+          "ar_EG": "بص على الخرزة بين عصرة والتانية.",
+          "fr": "Observez la perle entre deux pressions.",
+          "es": "Observe la cuenta entre dos apretones.",
+          "ru": "Следите за бусиной между двумя сжатиями.",
+          "zh_CN": "看看两次挤压之间的珠子。"
+        },
+        {
+          "en_GB": "What stops it from falling back?",
+          "ar_EG": "إيه اللي بيمنعها ترجع؟",
+          "fr": "Qu'est-ce qui l'empêche de retomber ?",
+          "es": "¿Qué le impide volver atrás?",
+          "ru": "Что мешает ей уйти назад?",
+          "zh_CN": "是什么不让它退回去？"
+        },
+        {
+          "en_GB": "Finish this: the squeeze pushes, and the valve...",
+          "ar_EG": "كمّل: العصرة بتزق، والصمام...",
+          "fr": "Complétez : la pression pousse, et le clapet...",
+          "es": "Complete: el apretón empuja, y la válvula...",
+          "ru": "Закончите: сжатие толкает, а клапан...",
+          "zh_CN": "把话说完：挤压是推，而阀门……"
+        }
+      ]
+    }
   }
 ]

@@ -113,6 +113,7 @@ public static class HandMechanics
     public static readonly KnightMechanic Knight = new();
     public static readonly ArmMechanic Arm = new();
     public static readonly TapsMechanic Taps = new();
+    public static readonly ValvesMechanic Valves = new();
 
     public static IReadOnlyList<HandMechanic> All { get; } =
     [
@@ -126,6 +127,7 @@ public static class HandMechanics
         Knight,
         Arm,
         Taps,
+        Valves,
     ];
 
     public static HandMechanic? Find(string? id) => All.FirstOrDefault(m => m.Id == id);

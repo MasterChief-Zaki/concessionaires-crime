@@ -502,3 +502,20 @@ ui.taps.out,"Cups out, each minute: {0}",كوبايات طالعة كل دقيق
 ui.taps.level,The water settled at: {0},المية ثبتت عند: {0},L’eau s’est arrêtée à : {0},El agua se quedó en: {0},Вода остановилась на: {0},水面停在：{0}
 ui.taps.one,One hole open,فتحة واحدة مفتوحة,Un trou ouvert,Un agujero abierto,Открыто одно отверстие,开着一个孔
 ui.taps.two,Both holes open,الفتحتين مفتوحين,Les deux trous ouverts,Los dos agujeros abiertos,Открыты оба отверстия,两个孔都开着
+ui.valves.start,Press a valve to turn it round or take it out. Then mark where the bead will go.,اضغط على الصمام علشان تلفّه أو تشيله. وبعدين علّم الخرزة هتروح فين.,Touchez une valve pour la retourner ou l’ôter. Marquez ensuite où ira la perle.,Pulse una válvula para girarla o quitarla. Luego marque adónde irá la cuenta.,"Нажмите на клапан, чтобы повернуть его или убрать. Затем отметьте путь бусины.",点按阀门可以调头或取下，再标出珠子会往哪里走。
+ui.valves.ready,Marked. Now squeeze the bulb.,اتعلّمت. دلوقتي اعصر الكورة.,C’est marqué. Pressez la poire.,Marcado. Ahora apriete la pera.,Отмечено. Теперь сожмите грушу.,标好了。现在捏皮球吧。
+ui.valves.push,The bulb is squeezed: water leaves by every open way.,الكورة بتتعصر: المية طالعة من كل سكة مفتوحة.,On presse la poire : l’eau sort par toute voie ouverte.,Se aprieta la pera: el agua sale por toda vía abierta.,Груша сжата: вода уходит всеми открытыми путями.,皮球被捏紧：水从每条开着的路流出。
+ui.valves.fill,The bulb fills again: water comes in by every open way.,الكورة بتتملي تاني: المية داخلة من كل سكة مفتوحة.,La poire se remplit : l’eau entre par toute voie ouverte.,La pera se llena: el agua entra por toda vía abierta.,Груша наполняется: вода входит всеми открытыми путями.,皮球又鼓起来：水从每条开着的路流入。
+ui.valves.shut,Both valves shut the way out: the bulb will not give.,الصمامين قافلين سكة الخروج: الكورة مش راضية تتعصر.,Les deux valves ferment la sortie : la poire ne cède pas.,Las dos válvulas cierran la salida: la pera no cede.,Оба клапана закрыли выход: груша не поддаётся.,两个阀门都堵住了出口：皮球捏不动。
+ui.valves.flat,Both valves shut the way in: the bulb stays flat.,الصمامين قافلين سكة الدخول: الكورة فضلت مفعّصة.,Les deux valves ferment l’entrée : la poire reste plate.,Las dos válvulas cierran la entrada: la pera queda aplastada.,Оба клапана закрыли вход: груша осталась сплющенной.,两个阀门都堵住了入口：皮球一直瘪着。
+ui.valves.end,Three squeezes. The numbers show where the bead stood after each.,تلات عصرات. الأرقام بتوري الخرزة وقفت فين بعد كل واحدة.,Trois pressions. Les chiffres montrent où était la perle après chacune.,Tres apretones. Los números muestran dónde quedó la cuenta tras cada uno.,"Три сжатия. Цифры показывают, где бусина стояла после каждого.",捏了三次。数字标出每次之后珠子停在哪里。
+ui.valves.squeeze,Squeeze three times,اعصر تلات مرات,Presser trois fois,Apretar tres veces,Сжать три раза,捏三次
+ui.valves.again,Put the bead back,رجّع الخرزة,Remettre la perle,Devolver la cuenta,Вернуть бусину,把珠子放回去
+ui.valves.where,Where will the bead go?,الخرزة هتروح فين؟,Où ira la perle ?,¿Adónde irá la cuenta?,Куда пойдёт бусина?,珠子会往哪里走？
+ui.valves.forward,With the arrow,مع السهم,Avec la flèche,Con la flecha,По стрелке,顺着箭头
+ui.valves.backward,Against it,عكس السهم,À contresens,En contra,Против неё,逆着箭头
+ui.valves.out,No valve,من غير صمام,Sans valve,Sin válvula,Без клапана,没有阀门
+ui.valves.goes_forward,"On, with the arrow",لقدام مع السهم,"En avant, avec la flèche",Avanza con la flecha,"Вперёд, по стрелке",顺着箭头前进
+ui.valves.goes_backward,"Back, against the arrow",لورا عكس السهم,"En arrière, à contresens","Retrocede, contra la flecha","Назад, против стрелки",逆着箭头后退
+ui.valves.goes_rocks,To and fro on the spot,رايحة جاية في مكانها,Va-et-vient sur place,Va y viene en su sitio,Туда и обратно на месте,在原地来回晃
+ui.valves.goes_stops,It comes to a stop,هتقف,Elle s’arrête,Se detiene,Остановится,停住不动

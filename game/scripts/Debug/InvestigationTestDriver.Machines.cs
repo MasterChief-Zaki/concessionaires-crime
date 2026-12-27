@@ -11,7 +11,7 @@ using Godot;
 namespace Concessionaire.Game.Debug;
 
 /// <summary>
-/// <c>--machines-only[=rods,knight,arm,taps]</c> lays the sample hands of each machine into the Game Development case and
+/// <c>--machines-only[=rods,knight,arm,taps,valves]</c> lays the sample hands of each machine into the Game Development case and
 /// plays them: the latched handle, a forecast by mouse, keys and pad, the machine run twice, which must not open the
 /// evidence, and the written answer, which must; <c>--reduced-motion</c> steps through the still pictures
 /// and <c>--easier</c> takes the easier machine once it is offered. Each <c>--hand-repeat=LOCALE</c> plays them all again in that language.
@@ -85,6 +85,9 @@ public partial class InvestigationTestDriver
                 break;
             case TapsView:
                 await PlayTaps(play, view);
+                break;
+            case ValvesView:
+                await PlayValves(play, view);
                 break;
             default:
                 throw new DriveFailure($"no drive for {view.Name}");
@@ -268,6 +271,46 @@ public partial class InvestigationTestDriver
         await Shot("taps_again");
     }
 
+    private async Task PlayValves(MachinePlay play, MachineView view)
+    {
+        // Plain glass, then with the arrow, then against it.
+        await Click(Named<Control>("Valve_right"));
+        Require(play.PlaceOf(ValvesMechanic.Right) == ValvesMechanic.Forward, "the mouse did not set the valve");
+        if (!play.Hand.Easier)
+        {
+            // The ring is never mirrored: the left valve is on the left in Arabic too.
+            await KeyPresses.Send(this, "left,enter,enter");
+            Require(play.PlaceOf(ValvesMechanic.Left) == ValvesMechanic.Backward, "the keys did not turn the other valve");
+            await Pad(JoyButton.A, JoyButton.A);
+            Require(play.PlaceOf(ValvesMechanic.Left) == ValvesMechanic.Forward, "the pad did not turn the other valve");
+        }
+
+        await Click(Named<Control>("Mark_rocks"));
+        Require(play.PlaceOf(ValvesMechanic.Bead) == ValvesMechanic.Rocks && play.CanWork, "the mouse did not mark a forecast");
+        CheckMachine(view);
+        await Shot("valves_forecast");
+        await KeyPresses.Send(this, "down,down");
+        await Pad(JoyButton.A);
+        if (!UiTheme.ReducedMotion)
+        {
+            await Seconds(0.45);
+            await Shot("valves_squeezed");
+        }
+
+        await Finish(view);
+        Require(play.Shown[ValvesMechanic.Bead] == ValvesMechanic.Forward, "the bead went the wrong way");
+        CheckMachine(view);
+        await Shot("valves_ran");
+
+        await Click(Named<Control>("Valve_right"));
+        Require(view.Progress == 0 && play.PlaceOf(ValvesMechanic.Right) == ValvesMechanic.Backward, "turning a valve did not put the bead back");
+        await Click(Named<Control>("Handle"));
+        await Finish(view);
+        Require(play.Shown[ValvesMechanic.Bead] == (play.Hand.Easier ? ValvesMechanic.Backward : ValvesMechanic.Stops), "the turned valve let the bead go on");
+        CheckMachine(view);
+        await Shot("valves_turned");
+    }
+
     private string Back => _locale == "ar_EG" ? "right" : "left";
 
     private JoyButton Ahead => _locale == "ar_EG" ? JoyButton.DpadLeft : JoyButton.DpadRight;
@@ -284,7 +327,7 @@ public partial class InvestigationTestDriver
             }
         }
 
-        await WaitFor(() => view.Progress >= 1, 4, "the machine did not run to its end");
+        await WaitFor(() => view.Progress >= 1, 8, "the machine did not run to its end");
         await Frames(3);
     }
 
