@@ -89,6 +89,9 @@ public abstract class HandMechanic
     /// <summary>Whether a model wrote the key, which may then be wrong; else it is calculated.</summary>
     public virtual bool KeyIsWritten => true;
 
+    /// <summary>Words that speak of its objects, which the paper beside it may not send the player to.</summary>
+    public virtual IReadOnlyList<string> PaperNever => [];
+
     /// <summary>What the judge is told beyond the shared rule for hands.</summary>
     public virtual string JudgeRule => string.Empty;
 
@@ -112,6 +115,9 @@ public static class HandMechanics
     public static readonly RodsMechanic Rods = new();
     public static readonly KnightMechanic Knight = new();
     public static readonly ArmMechanic Arm = new();
+    public static readonly TapsMechanic Taps = new();
+    public static readonly ValvesMechanic Valves = new();
+    public static readonly ShadowsMechanic Shadows = new();
     public static readonly RecordsMechanic Records = new();
     public static readonly DrumMechanic Drum = new();
     public static readonly StarMechanic Star = new();
@@ -127,6 +133,9 @@ public static class HandMechanics
         Rods,
         Knight,
         Arm,
+        Taps,
+        Valves,
+        Shadows,
         Records,
         Drum,
         Star,
@@ -147,6 +156,13 @@ public sealed class RunMechanic : HandMechanic
 
     public override bool UsesPeg => true;
 
+    /// <summary>Every step on the paper belongs; the card that does not is only in the hand.</summary>
+    public override IReadOnlyList<string> PaperNever { get; } =
+    [
+        "does not belong", "do not belong", "doesn't belong", "odd one out", "stray card",
+        "لا تنتمي", "لا ينتمي", "مش من الخطوات", "الكارت الزيادة", "n'appartient pas", "l'intrus", "no pertenece", "лишняя карточка", "не относится", "不属于",
+    ];
+
     public override string KeySchema => """
         "needs":{"type":"array","items":{"type":"object","properties":{"part":{"type":"string"},"needs":{"type":"string"}},"required":["part","needs"]}},
         "stray":{"type":["string","null"]}
@@ -157,13 +173,14 @@ public sealed class RunMechanic : HandMechanic
         "a popular false belief about the idea or a thing that plays no part in it, named by its id in stray. " +
         "The remedial hand has 4 parts, all steps, and stray is null. " +
         "needs lists the pairs where one step (part) cannot happen without another (needs). 'Needs' means 'cannot happen without', " +
-        "never 'came earlier'. List at least 3, never in a circle and never with the stray. " +
+        "never 'came earlier'. What happens at the same moment, such as pressing one end of a bar down and the other end rising, is one step or has no need between the two. " +
+        "A lesson, a rule or a result that is always true is no step. List at least 3, never in a circle and never with the stray. " +
         "The original's needs must leave at most 6 possible orders; the remedial's must leave exactly one. " +
         "The turn makes one step fail or change and asks what still happens and why. ";
 
     public override string SolverRule =>
         "Place each step at '1' (first), '2' and so on, so that nothing comes before a step it cannot happen without. " +
-        "When there are 6 cards exactly one of them is no real step: leave that one out of the placements. ";
+        "Two things that happen at the same moment may go either way. When there are 6 cards exactly one of them is no real step: leave that one out of the placements. ";
 
     public override int PartCount(bool easier) => easier ? 4 : 6;
 

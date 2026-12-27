@@ -64,7 +64,7 @@ public abstract partial class MachineView : HandView
     /// <summary>The seconds the machine takes.</summary>
     protected virtual float Duration => 1.1f;
 
-    /// <summary>How it gathers speed and slows down again.</summary>
+    /// <summary>Slow at both ends, unless the machine does the same several times over.</summary>
     protected virtual Tween.TransitionType Pace => Tween.TransitionType.Sine;
 
     public override void _Ready()

@@ -31,6 +31,12 @@ public class MachineTests
         { "knight", true, 8, 1 },
         { "arm", false, 5 * 36, 5 },
         { "arm", true, 3 * 36, 3 },
+        { "taps", false, 18 * 9, 18 },
+        { "taps", true, 3 * 9, 3 },
+        { "valves", false, 9 * 4, 9 },
+        { "valves", true, 3 * 4, 3 },
+        { "shadows", false, 7 * 7 * 7, 1 },
+        { "shadows", true, 7, 1 },
     };
 
     public static TheoryData<string, string> Everywhere
@@ -129,6 +135,9 @@ public class MachineTests
     [Theory]
     [InlineData("rods")]
     [InlineData("arm")]
+    [InlineData("taps")]
+    [InlineData("valves")]
+    [InlineData("shadows")]
     public void The_handle_is_latched_until_a_forecast_and_then_free_without_a_verdict(string id)
     {
         var play = (MachinePlay)HandPlay.For(Hand(id), hasEasier: true);
@@ -273,11 +282,14 @@ public class MachineTests
     [InlineData("rods")]
     [InlineData("arm")]
     [InlineData("knight")]
+    [InlineData("taps")]
+    [InlineData("valves")]
+    [InlineData("shadows")]
     public void A_machine_is_saved_with_its_forecast_its_runs_and_its_tag(string id)
     {
         var play = (MachinePlay)HandPlay.For(Hand(id), hasEasier: true);
         Assert.Null(play.Capture(Slot, PuzzleVersion.Original));
-        foreach (var mark in play.Machine.Marks(play.Hand).Take(2))
+        foreach (var mark in play.Machine.Marks(play.Hand))
         {
             play.Put(mark.Id, mark.Values[^1]);
         }
@@ -317,6 +329,12 @@ public class MachineTests
     [InlineData("knight", "yes", true)]
     [InlineData("knight", "no", false)]
     [InlineData("arm", "", false)]
+    [InlineData("taps", "yes", true)]
+    [InlineData("taps", "no", false)]
+    [InlineData("valves", "yes", true)]
+    [InlineData("valves", "no", false)]
+    [InlineData("shadows", "yes", true)]
+    [InlineData("shadows", "no", false)]
     public async Task The_checking_call_solves_the_whole_grid_and_doubts_a_question_that_does_not_fit(string id, string solution, bool kept)
     {
         var hand = Hand(id);
@@ -359,13 +377,13 @@ public class MachineTests
         Assert.Contains(doubted ? "may be wrong" : "calculated and right", text, StringComparison.Ordinal);
     }
 
-    private static TutorialCase Load(string mechanic, string locale, string caseId = OfflineCaseIndex.DefaultId)
+    internal static TutorialCase Load(string mechanic, string locale, string caseId = OfflineCaseIndex.DefaultId)
     {
         var (info, read) = HandSample.Lay(TutorialContent.Index.Find(caseId)!, TutorialContent.Read, mechanic);
         return TutorialCase.Load(read, info, locale, new NoText(), "samir");
     }
 
-    private static PuzzleHand Hand(string mechanic, bool easier = false)
+    internal static PuzzleHand Hand(string mechanic, bool easier = false)
     {
         var slot = Load(mechanic, "en_GB").Case.Slots.Single(s => s.SlotId == Slot);
         return (easier ? slot.Remedial : slot.Original).Hand!;

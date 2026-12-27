@@ -11,7 +11,7 @@ using Godot;
 namespace Concessionaire.Game.Debug;
 
 /// <summary>
-/// <c>--machines-only[=rods,knight,arm,...]</c> lays the sample hands of each machine into the Game Development case and
+/// <c>--machines-only[=rods,knight,arm,taps,valves,shadows,records,drum,star]</c> lays the sample hands of each machine into the Game Development case and
 /// plays them: the latched handle, a forecast by mouse, keys and pad, the machine run twice, which must not open the
 /// evidence, and the written answer, which must; <c>--reduced-motion</c> steps through the still pictures
 /// and <c>--easier</c> takes the easier machine once it is offered. Each <c>--hand-repeat=LOCALE</c> plays them all again in that language.
@@ -82,6 +82,15 @@ public partial class InvestigationTestDriver
                 break;
             case ArmView:
                 await PlayArm(play, view);
+                break;
+            case TapsView:
+                await PlayTaps(play, view);
+                break;
+            case ValvesView:
+                await PlayValves(play, view);
+                break;
+            case ShadowsView:
+                await PlayShadows(play, view);
                 break;
             case RecordsView records:
                 view = await PlayRecords(play, records);
@@ -229,6 +238,123 @@ public partial class InvestigationTestDriver
         await Click(Named<Control>("Handle"));
         await Finish(view);
         Require(play.Shown[ArmMechanic.Load] == "0", "the weak push lifted the load");
+        CheckMachine(view);
+    }
+
+    private async Task PlayTaps(MachinePlay play, MachineView view)
+    {
+        // One press lets in two cups more, and after the most the tap is shut again.
+        await Click(Named<Control>("Tap_left"));
+        Require(play.PlaceOf(TapsMechanic.Left) == (play.Hand.Easier ? "6" : "0"), "the mouse did not turn the tap");
+        await KeyPresses.Send(this, "enter,enter");
+        Require(play.PlaceOf(TapsMechanic.Left) == "4", "the keys did not turn the tap");
+        if (!play.Hand.Easier)
+        {
+            await Pad(Ahead, JoyButton.A, JoyButton.A);
+            Require(play.PlaceOf(TapsMechanic.Right) == "4", "the pad did not turn the other tap");
+        }
+
+        await Click(Named<Control>("Scale"));
+        Require(play.PlaceOf(TapsMechanic.Level) is { } mark && play.CanWork, "the mouse did not mark the scale");
+        await KeyPresses.Send(this, string.Join(',', Enumerable.Repeat("down", 8).Concat(Enumerable.Repeat("up", 6))));
+        Require(play.PlaceOf(TapsMechanic.Level) == "6", "the keys did not move the mark");
+        CheckMachine(view);
+        await Shot("taps_forecast");
+        await Pad(Ahead, JoyButton.A);
+        await Finish(view);
+        Require(play.Shown[TapsMechanic.Level] == (play.Hand.Easier ? "4" : "8"), "the water settled wrongly");
+        CheckMachine(view);
+        await Shot("taps_ran");
+        if (play.Hand.Easier)
+        {
+            return;
+        }
+
+        // Half the water, and then twice the drain.
+        await Click(Named<Control>("Tap_left"));
+        Require(view.Progress == 0 && play.PlaceOf(TapsMechanic.Left) == "0", "turning a tap did not empty the bowl");
+        await KeyPresses.Send(this, "down,enter");
+        Require(play.PlaceOf(TapsMechanic.Drain) == TapsMechanic.BothHoles, "the keys did not pull the second plug");
+        CheckMachine(view);
+        await Click(Named<Control>("Handle"));
+        await Finish(view);
+        Require(play.Shown[TapsMechanic.Level] == "2", "half the water over twice the drain settled wrongly");
+        CheckMachine(view);
+        await Shot("taps_again");
+    }
+
+    private async Task PlayValves(MachinePlay play, MachineView view)
+    {
+        // Plain glass, then with the arrow, then against it.
+        await Click(Named<Control>("Valve_right"));
+        Require(play.PlaceOf(ValvesMechanic.Right) == ValvesMechanic.Forward, "the mouse did not set the valve");
+        if (!play.Hand.Easier)
+        {
+            // The ring is never mirrored: the left valve is on the left in Arabic too.
+            await KeyPresses.Send(this, "left,enter,enter");
+            Require(play.PlaceOf(ValvesMechanic.Left) == ValvesMechanic.Backward, "the keys did not turn the other valve");
+            await Pad(JoyButton.A, JoyButton.A);
+            Require(play.PlaceOf(ValvesMechanic.Left) == ValvesMechanic.Forward, "the pad did not turn the other valve");
+        }
+
+        await Click(Named<Control>("Mark_rocks"));
+        Require(play.PlaceOf(ValvesMechanic.Bead) == ValvesMechanic.Rocks && play.CanWork, "the mouse did not mark a forecast");
+        CheckMachine(view);
+        await Shot("valves_forecast");
+        await KeyPresses.Send(this, "down,down");
+        await Pad(JoyButton.A);
+        if (!UiTheme.ReducedMotion)
+        {
+            await Seconds(0.45);
+            await Shot("valves_squeezed");
+        }
+
+        await Finish(view);
+        Require(play.Shown[ValvesMechanic.Bead] == ValvesMechanic.Forward, "the bead went the wrong way");
+        CheckMachine(view);
+        await Shot("valves_ran");
+
+        await Click(Named<Control>("Valve_right"));
+        Require(view.Progress == 0 && play.PlaceOf(ValvesMechanic.Right) == ValvesMechanic.Backward, "turning a valve did not put the bead back");
+        await Click(Named<Control>("Handle"));
+        await Finish(view);
+        Require(play.Shown[ValvesMechanic.Bead] == (play.Hand.Easier ? ValvesMechanic.Backward : ValvesMechanic.Stops), "the turned valve let the bead go on");
+        CheckMachine(view);
+        await Shot("valves_turned");
+    }
+
+    private async Task PlayShadows(MachinePlay play, MachineView view)
+    {
+        var studs = play.Machine.Marks(play.Hand).Select(m => m.Id).ToList();
+        await Click(Named<Control>("Strip_" + studs[0]));
+        Require(play.PlaceOf(studs[0]) is not null, "the mouse did not chalk the cloth");
+        await KeyPresses.Send(this, "down,down,down,down,down,down,up");
+        Require(play.PlaceOf(studs[0]) == "15", "the keys did not move the chalk mark");
+        if (!play.Hand.Easier)
+        {
+            // The tempting guess: as much again at every step.
+            await Pad(Ahead, JoyButton.DpadUp, JoyButton.DpadUp, JoyButton.DpadUp);
+            Require(play.PlaceOf(studs[1]) == "20" && !play.CanWork, "the pad did not chalk the second strip");
+            await KeyPresses.Send(this, $"{(Back == "left" ? "right" : "left")},up,up,up,up");
+        }
+
+        Require(play.CanWork, "the forecast is not whole");
+        CheckMachine(view);
+        await Shot("shadows_forecast");
+        await Pad(Ahead, JoyButton.A);
+        if (!UiTheme.ReducedMotion)
+        {
+            await Seconds(1.9);
+            await Shot("shadows_half");
+        }
+
+        await Finish(view);
+        Require(play.Shown[studs[^1]] == (play.Hand.Easier ? "20" : "30"), "the last shadow has the wrong height");
+        CheckMachine(view);
+        await Shot("shadows_ran");
+        await Click(Named<Control>("Strip_" + studs[^1]));
+        await KeyPresses.Send(this, "up");
+        Require(view.Progress == 0, "a new mark did not put the bird back");
         CheckMachine(view);
     }
 

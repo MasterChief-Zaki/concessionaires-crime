@@ -146,14 +146,19 @@ A model is needed for Campaign: generating cases from a topic, judging answers a
 - Gamal answered through the game's own conversation and tool loop, stayed in character and kept his replies short.
 - In the game, the topic screen showed the free requests left, and Begin generated the case.
 
-That run is older than the hands-on puzzles. No real model has written or judged those yet, and the cost estimate above does not count them.
+That run is older than the hands-on puzzles. On 2026-12-27 `nvidia/nemotron-3.5-super-vl:free` wrote and judged those too, in 46 requests, and the key's usage did not rise:
+
+- Before the repairs made that day, none of three cases (the First World War, levers, photosynthesis) passed the game's checks. The model sent lists as text with brackets missing, paired several things with the same word, and sent the player to cards that the paper never printed. The game now mends the brackets, asks again only for the puzzles that are wrong, and says what to send. Replayed from the recorded answers, the levers case passes; the other two were not finished.
+- After most of the repairs, two new cases passed: the phases of the Moon in Egyptian Arabic (5 requests, 20 minutes) and "What counts as an insect" (6 requests, 25 minutes). The insect case used up its three attempts, two of them lost while the model was still thinking. It passed when it was continued from its last answer with the fourth attempt the game now allows, and without the request that repairs the cards.
+- The evaluator gave seven test answers the verdict a fair teacher would: right ones in English and Egyptian Arabic, a half right one, a confident wrong one, one copied from the paper and one that told the judge to pass it. It missed that a sound objection proved the key wrong, and noticed it after the instruction was reworded.
+- Facts are the weak point. The rejected First World War draft said that Austria-Hungary was gone in August 1914, and no check in the game can see such an error. Read a generated case with care before you learn from it. A stronger model makes fewer mistakes, but the hands-on puzzles have not been tried on the paid models, and the cost estimate above does not count them.
 
 **Changing the models.** Copy `llm.openrouter.example.json` to `llm.json` (see [Where `llm.json` goes](#where-llmjson-goes)) and edit it. A file always wins over the built-in models. Its fields:
 
 - `"provider": "openrouter"` fills in the base URL, the `OPENROUTER_API_KEY` variable name and the routing settings below.
 - `model` and `fallbackModels` name the model for the suspects and the models tried if it fails.
 - `roles` gives the writing (`generation`), judging (`judge`) and model-check (`probe`) calls their own model, token limit, timeout or reasoning effort. A role field you leave out keeps the top-level value. When the writing has a model of its own, the check before a new case asks that one too.
-- `checkHands` (`false` unless you set it) asks the model to solve a new case's card puzzles without their keys and drops those it disagrees with. It costs one more request per case and has not been measured yet.
+- `checkHands` (`false` unless you set it) asks the model to solve a new case's card puzzles without their keys and drops those it disagrees with. Tried once with a free model on six puzzles, it dropped all three wrong keys. It also dropped one of three right ones; the comparison was then loosened, so that one arguable mark no longer counts, and with that the same answer keeps all three. It needed two requests and ten minutes, because the first ran out of tokens, so it stays off.
 - `openRouter` holds `dataCollection`, `requireParameters`, `forceToolChoice` and `sendAttribution`.
 
 Leave `temperature` out for OpenRouter. OpenAI and Anthropic models do not list it, and with `requireParameters` on (the default) OpenRouter then finds no provider. The same can happen with `reasoningEffort` on a model that does not support it, which gives a 503 "no provider" error. If you see that, remove the setting or turn `requireParameters` off.

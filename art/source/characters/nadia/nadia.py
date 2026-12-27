@@ -22,7 +22,7 @@ WRAP = (0.012, 0.112)  # the wrap's ends, metres above the wrist
 AXIS = -0.030  # the skirt's middle, front to back
 
 HANDS = dict(tris=15000, size=2048, cut=0.200, tendons=0.55, veins=0.35, knuckles=0.75, pads=1.0, slim=0.0004, wrinkles=0.8, blue=0.35, flush=0.45,
-             spots=0.0, marks=0.4, nail=dict(length=0.0012, point=0.25, rough=0.32))
+             spots=0.0, marks=0.4, nail=dict(length=0.0005, rough=0.32))
 NECK_SEEN = 0.23
 GOWN = dict(neckline=(0.034, "round"), sleeve=(1.10, 0.003, 0.045), cuff=SLEEVE_END, waist=0.006, hem=0.10, width=0.44, folds=9, depth=0.010, seams=4,
             creases=1.25, instep=0.0, tris=(21000, 9000))

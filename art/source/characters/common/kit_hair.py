@@ -1633,13 +1633,13 @@ def _day_knot(hair, under, scalp, info, spec, rng):
     knot_hairs(hair, scalp, c, d, 0.060, rng, 14)
     for side, reach, turns in ((-1, 0.105, 2.1), (1, 0.080, 1.6)):
         top = scalp.surf(hk_dir(side * 1.12, 0.10)[None], h=0.010)[0]
-        t = np.linspace(0, 1, 18)
+        t = np.linspace(0, 1, 32)
         swing = 2 * math.pi * turns * t + (0.6 if side > 0 else 0.0)
-        r = 0.0070 * np.clip(t * 4, 0, 1) * (1 - 0.35 * t)
+        r = 0.0062 * hk_step(0.0, 0.30, t) * (1 - 0.40 * t)
         P = top + np.stack([side * (0.006 * np.sin(t * 2.2) + r * np.cos(swing)), -0.004 * t + r * np.sin(swing), -reach * t], 1)
-        N = hk_unit(np.stack([side * np.cos(swing) + side * 0.6, np.sin(swing) - 0.2, 0 * t], 1))
-        bundle(hair, P, N, rng, 6, 0.0026, (0.0030, 0.0052), shade=1.0, cells="dense", close=0.8)
-        bundle(hair, P + N * 0.0008, N, rng, 2, 0.0036, (0.0018, 0.0030), shade=1.06, cells="wisp", close=0.4, jitter=0.0015)
+        N = np.repeat([[side * 1.0, -0.35, 0.0]], len(t), 0)
+        rope(hair, None, P, N, rng, half=0.0046, high=0.0036, n=7, twist=0.5, taper=0.72, round_=True, full=1.1)
+        bundle(hair, P, N, rng, 4, 0.0034, (0.0016, 0.0026), shade=1.06, cells="wisp", close=0.5, jitter=0.0012)
 
 
 HAIR_STYLES["day_waves"] = dict(

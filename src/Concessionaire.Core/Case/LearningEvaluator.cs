@@ -83,8 +83,8 @@ public sealed class LearningEvaluator : ILearningJudge
         "An answer that only repeats a text from <shown_to_learner> is at most 'partial'. Never quote the key in the feedback or hint. ";
 
     private const string WrittenKeyRule =
-        "The key to the cards was written by a model and may be wrong. If the answer gives a sound reason against the key, " +
-        "the verdict is 'correct' and keyWrong is true; in every other case keyWrong is false. ";
+        "The key to the cards was written by a model and may be wrong. If the answer objects to what the key says of any card, decide that by the subject itself, never by the key. " +
+        "When the objection is sound, the verdict is 'correct' and keyWrong is true, also when the question itself was about something else; in every other case keyWrong is false. ";
 
     private const string CalculatedKeyRule = "The key is calculated and right, so keyWrong is always false. ";
 
@@ -162,6 +162,8 @@ public sealed class LearningEvaluator : ILearningJudge
         var hand = report is null ? null : report.Dealt ?? puzzle.Hand;
         var mechanic = HandMechanics.Find(hand?.Mechanic);
         var repeated = hand is not null && report!.IsRepeat(answer);
+        var copied = WritingChecks.OnlyCopies(answer, puzzle.PropText);
+        var toldOnce = false;
 
         var system =
             "You are the examiner in a detective game where the player learns a topic by solving puzzles. " +
@@ -243,12 +245,30 @@ public sealed class LearningEvaluator : ILearningJudge
             _ => 0,
         };
 
+        IReadOnlyList<string> CheckVerdict(VerdictPayload p)
+        {
+            if ((repeated || copied) && ToKind(p.Kind) == VerdictKind.Correct)
+            {
+                return [$"The answer only repeats a text from <{(repeated ? "shown_to_learner" : "prop")}>: the verdict is at most 'partial'."];
+            }
+
+            var problems = ValidateVerdict(p, LevelFor);
+
+            // Asked for once only: a told answer is a smaller loss than no verdict.
+            if (problems.Count == 0 && !toldOnce && ToKind(p.Kind) is { } kind and not VerdictKind.Correct && LevelFor(kind) < NearExplaining
+                && WritingChecks.Tells($"{p.Feedback} {p.Hint}", hand?.TurnAnswer ?? puzzle.ReferenceAnswer, [answer, hand?.Turn ?? puzzle.Question]))
+            {
+                toldOnce = true;
+                return ["The feedback or hint tells the learner the reference answer. Say what is still missing without stating it."];
+            }
+
+            return problems;
+        }
+
         var payload = await WithinTimeout(
             token => StructuredCall.CallAsync(
                 _model, system, user.ToString(), hand is null ? VerdictTool : HandVerdictTool, ParseVerdict,
-                p => repeated && ToKind(p.Kind) == VerdictKind.Correct
-                    ? ["The answer only repeats a text from <shown_to_learner>: the verdict is at most 'partial'."]
-                    : ValidateVerdict(p, LevelFor),
+                CheckVerdict,
                 token),
             ct).ConfigureAwait(false);
 
@@ -330,6 +350,9 @@ public sealed class LearningEvaluator : ILearningJudge
 
         return new AccusationVerdict(killerCorrect, payload.ReasoningSound!.Value, payload.Feedback!.Trim());
     }
+
+    /// <summary>The hint level from which the examiner may nearly explain the idea.</summary>
+    private const int NearExplaining = 3;
 
     internal const string NeverGiveRule = "The feedback and hint must never give the reference answer or state the missing point outright. ";
 
