@@ -114,6 +114,9 @@ A puzzle or two may lie in a room next door. Any other topic uses the hall, the 
   | The Notched Cards | Predict which cards pass every test, then lift the rods | Campaign |
   | The Knight's Errand | Predict where a chess knight will stand, then make the jumps | Campaign |
   | The Long Arm | Place a pivot, predict how far each end moves, then push | Campaign |
+  | Two Taps and a Drain | Set the taps, predict where the water settles, then let it run | Campaign |
+  | The One-Way Water | Turn the valves, predict where a bead goes, then squeeze | Campaign |
+  | The Growing Shadow | Chalk how tall a shadow will be, then slide the bird towards the lamp | Campaign |
   | The lever | Slide the block under a beam and push | Simple Machines |
 
   In the Tutorial they need no AI. In the Campaign the model writes them for your topic, so a case has only those that suit it. They are new: no real player and no real AI model has tested them yet.
