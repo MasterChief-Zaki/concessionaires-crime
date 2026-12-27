@@ -11,7 +11,7 @@ using Godot;
 namespace Concessionaire.Game.Debug;
 
 /// <summary>
-/// <c>--machines-only[=rods,knight,arm,taps,valves]</c> lays the sample hands of each machine into the Game Development case and
+/// <c>--machines-only[=rods,knight,arm,taps,valves,shadows]</c> lays the sample hands of each machine into the Game Development case and
 /// plays them: the latched handle, a forecast by mouse, keys and pad, the machine run twice, which must not open the
 /// evidence, and the written answer, which must; <c>--reduced-motion</c> steps through the still pictures
 /// and <c>--easier</c> takes the easier machine once it is offered. Each <c>--hand-repeat=LOCALE</c> plays them all again in that language.
@@ -88,6 +88,9 @@ public partial class InvestigationTestDriver
                 break;
             case ValvesView:
                 await PlayValves(play, view);
+                break;
+            case ShadowsView:
+                await PlayShadows(play, view);
                 break;
             default:
                 throw new DriveFailure($"no drive for {view.Name}");
@@ -309,6 +312,41 @@ public partial class InvestigationTestDriver
         Require(play.Shown[ValvesMechanic.Bead] == (play.Hand.Easier ? ValvesMechanic.Backward : ValvesMechanic.Stops), "the turned valve let the bead go on");
         CheckMachine(view);
         await Shot("valves_turned");
+    }
+
+    private async Task PlayShadows(MachinePlay play, MachineView view)
+    {
+        var studs = play.Machine.Marks(play.Hand).Select(m => m.Id).ToList();
+        await Click(Named<Control>("Strip_" + studs[0]));
+        Require(play.PlaceOf(studs[0]) is not null, "the mouse did not chalk the cloth");
+        await KeyPresses.Send(this, "down,down,down,down,down,down,up");
+        Require(play.PlaceOf(studs[0]) == "15", "the keys did not move the chalk mark");
+        if (!play.Hand.Easier)
+        {
+            // The tempting guess: as much again at every step.
+            await Pad(Ahead, JoyButton.DpadUp, JoyButton.DpadUp, JoyButton.DpadUp);
+            Require(play.PlaceOf(studs[1]) == "20" && !play.CanWork, "the pad did not chalk the second strip");
+            await KeyPresses.Send(this, $"{(Back == "left" ? "right" : "left")},up,up,up,up");
+        }
+
+        Require(play.CanWork, "the forecast is not whole");
+        CheckMachine(view);
+        await Shot("shadows_forecast");
+        await Pad(Ahead, JoyButton.A);
+        if (!UiTheme.ReducedMotion)
+        {
+            await Seconds(1.9);
+            await Shot("shadows_half");
+        }
+
+        await Finish(view);
+        Require(play.Shown[studs[^1]] == (play.Hand.Easier ? "20" : "30"), "the last shadow has the wrong height");
+        CheckMachine(view);
+        await Shot("shadows_ran");
+        await Click(Named<Control>("Strip_" + studs[^1]));
+        await KeyPresses.Send(this, "up");
+        Require(view.Progress == 0, "a new mark did not put the bird back");
+        CheckMachine(view);
     }
 
     private string Back => _locale == "ar_EG" ? "right" : "left";

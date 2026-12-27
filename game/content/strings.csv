@@ -519,3 +519,9 @@ ui.valves.goes_forward,"On, with the arrow",لقدام مع السهم,"En avant
 ui.valves.goes_backward,"Back, against the arrow",لورا عكس السهم,"En arrière, à contresens","Retrocede, contra la flecha","Назад, против стрелки",逆着箭头后退
 ui.valves.goes_rocks,To and fro on the spot,رايحة جاية في مكانها,Va-et-vient sur place,Va y viene en su sitio,Туда и обратно на месте,在原地来回晃
 ui.valves.goes_stops,It comes to a stop,هتقف,Elle s’arrête,Se detiene,Остановится,停住不动
+ui.shadows.start,The bird is {0} cm tall. Chalk how tall its shadow will be when it stands at each stud.,الطير طوله {0} سم. علّم بالطباشير ضله هيبقى طوله قد إيه عند كل مسمار.,L’oiseau mesure {0} cm. Marquez à la craie la hauteur de son ombre à chaque clou.,El pájaro mide {0} cm. Marque con tiza cuánto medirá su sombra en cada clavo.,"Высота птицы {0} см. Отметьте мелом, какой высоты будет её тень у каждой кнопки.",鸟高{0}厘米。用粉笔标出它站在每个铜钉处时影子有多高。
+ui.shadows.ready,Chalked. Now slide the bird towards the lamp.,اتعلّمت. دلوقتي حرّك الطير ناحية اللمبة.,C’est marqué. Glissez l’oiseau vers la lampe.,Marcado. Ahora acerque el pájaro a la lámpara.,Отмечено. Теперь двигайте птицу к лампе.,标好了。现在把鸟儿滑向灯。
+ui.shadows.slides,The bird goes towards the lamp. The cloth stays where it is.,الطير رايح ناحية اللمبة. القماشة في مكانها.,L’oiseau va vers la lampe. La toile ne bouge pas.,El pájaro va hacia la lámpara. La tela no se mueve.,Птица идёт к лампе. Полотно остаётся на месте.,鸟儿移向灯，布留在原处。
+ui.shadows.end,"Compare how far the lamp is from the bird, and how far from the cloth.",قارن بُعد اللمبة عن الطير، وبُعدها عن القماشة.,Comparez la distance de la lampe à l’oiseau et à la toile.,Compare la distancia de la lámpara al pájaro y a la tela.,"Сравните, как далеко лампа от птицы и как далеко от полотна.",比一比灯到鸟有多远，灯到布又有多远。
+ui.shadows.slide,Slide the bird,حرّك الطير,Glisser l’oiseau,Mover el pájaro,Двинуть птицу,滑动鸟儿
+ui.shadows.back,Slide it back,رجّعه,Le ramener,Devolverlo,Вернуть её,滑回去

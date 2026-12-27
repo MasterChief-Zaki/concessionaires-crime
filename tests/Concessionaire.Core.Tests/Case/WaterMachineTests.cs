@@ -25,6 +25,7 @@ public class WaterMachineTests
             {
                 data.Add("taps", locale.Code);
                 data.Add("valves", locale.Code);
+                data.Add("shadows", locale.Code);
             }
 
             return data;
@@ -95,6 +96,7 @@ public class WaterMachineTests
     [Theory]
     [InlineData("taps", "Forecast: with 4 cups a minute coming in and one hole open, the water settles at mark 8; the machine has been run", "mark 4")]
     [InlineData("valves", "with no valve before the bulb and no valve after it, the bead comes to a stop; the machine has been run", "a valve opening along the arrow before the bulb and a valve opening along the arrow after it: goes on along the arrow")]
+    [InlineData("shadows", "80 cm from the lamp its shadow is 40 cm tall; 60 cm from the lamp its shadow is 40 cm tall; 40 cm from the lamp its shadow is 40 cm tall; the machine has been run", "60 cm from the lamp its shadow is 20 cm tall")]
     public async Task The_judge_is_told_the_settings_the_forecast_and_the_rule(string id, string forecast, string key)
     {
         var play = (MachinePlay)HandPlay.For(MachineTests.Hand(id));
@@ -120,6 +122,7 @@ public class WaterMachineTests
     [Theory]
     [InlineData("taps")]
     [InlineData("valves")]
+    [InlineData("shadows")]
     public void A_turn_that_asks_nothing_or_brings_cards_is_refused(string id)
     {
         var hand = MachineTests.Hand(id);
@@ -169,6 +172,40 @@ public class WaterMachineTests
         }
 
         Assert.Equal(["forward", "backward", "rocks"], Settings(MachineTests.Hand("valves", easier: true)).Select(ValvesMechanic.Journey));
+    }
+
+    [Fact]
+    public void Equal_steps_towards_the_lamp_make_the_shadow_grow_unequally()
+    {
+        var shown = HandMechanics.Shadows.Shows(MachineTests.Hand("shadows"), HandArrangement.Empty);
+        Assert.Equal(["15", "20", "30"], shown.OrderByDescending(s => int.Parse(s.Key)).Select(s => s.Value));
+        Assert.Equal("20", Assert.Single(HandMechanics.Shadows.Shows(MachineTests.Hand("shadows", easier: true), HandArrangement.Empty)).Value);
+        Assert.Equal(ShadowsMechanic.BirdCm, ShadowsMechanic.Shadow(ShadowsMechanic.LampToClothCm));
+
+        // Half the distance, twice the shadow, wherever the bird stands: the triangles from the lamp are alike.
+        foreach (var distance in new[] { 120.0, 90, 80, 50, 31 })
+        {
+            Assert.Equal(2 * ShadowsMechanic.Shadow(distance), ShadowsMechanic.Shadow(distance / 2), 9);
+            Assert.Equal(ShadowsMechanic.BirdCm / distance, ShadowsMechanic.Shadow(distance) / ShadowsMechanic.LampToClothCm, 9);
+        }
+    }
+
+    [Fact]
+    public void A_question_that_tells_its_own_answer_is_sent_back_once()
+    {
+        var foreign = new ForeignWords("en_GB", "Water", []);
+        foreach (var machine in HandMechanics.All.OfType<MachineMechanic>())
+        {
+            Assert.Empty(WritingChecks.Hand(MachineTests.Hand(machine.Id), foreign));
+            Assert.Empty(WritingChecks.Hand(MachineTests.Hand(machine.Id, easier: true), foreign));
+        }
+
+        var told = MachineTests.Hand("valves") with
+        {
+            Turn = "The muscles squeeze the veins and push the blood while valves stop it falling back between squeezes. Why, and what if one leaks?",
+        };
+        Assert.Empty(HandChecks.Faults(told, easier: false));
+        Assert.Contains(WritingChecks.Hand(told, foreign), f => f.Contains("without telling", StringComparison.Ordinal));
     }
 
     /// <summary>Every way to set the machine, without a forecast.</summary>

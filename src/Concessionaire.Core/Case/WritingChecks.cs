@@ -86,6 +86,12 @@ internal static class WritingChecks
             }
         }
 
+        // Beside a machine the question is all the model writes, so it is all that can give the idea away.
+        if (HandMechanics.Find(hand.Mechanic) is MachineMechanic && Share(hand.TurnAnswer, hand.Turn) >= Copied)
+        {
+            yield return "The turn already says nearly the whole turnAnswer. Ask about the situation without telling why it is so.";
+        }
+
         if (foreign.In([.. cards.SelectMany(c => new[] { c.Text, c.Clue }), .. (hand.Shown ?? []).Select(s => s.Text), .. hand.Tests ?? [], hand.About, hand.Turn, hand.TurnAnswer]) is { } stray)
         {
             yield return ForeignWord(stray);

@@ -1422,5 +1422,152 @@
         }
       ]
     }
+  },
+  {
+    "mechanic": "shadows",
+    "slotId": "slot1",
+    "hands": [
+      {
+        "slotId": "slot1",
+        "version": "Original",
+        "mechanic": "shadows",
+        "parts": [],
+        "turn": {
+          "en_GB": "Now the lamp is as far away as the sun. Why does sliding the bird hardly change its shadow any more?",
+          "ar_EG": "دلوقتي اللمبة بعيدة زي الشمس. ليه تحريك الطير بقى يا دوب يغيّر ضله؟",
+          "fr": "La lampe est maintenant aussi loin que le soleil. Pourquoi déplacer l'oiseau ne change-t-il presque plus son ombre ?",
+          "es": "Ahora la lámpara está tan lejos como el sol. ¿Por qué mover el pájaro ya casi no cambia su sombra?",
+          "ru": "Теперь лампа далека, как солнце. Почему тень птицы почти не меняется, когда птицу двигают?",
+          "zh_CN": "现在灯像太阳一样远。为什么移动鸟儿，影子几乎不再变化？"
+        },
+        "turnAnswer": {
+          "en_GB": "Bird and cloth are now almost equally far from the lamp, so the ratio of the two distances stays close to one.",
+          "ar_EG": "الطير والقماشة بقوا على نفس البعد تقريباً من اللمبة، فالنسبة بين المسافتين بتفضل قريبة من واحد.",
+          "fr": "L'oiseau et la toile sont presque à la même distance de la lampe : le rapport des deux distances reste proche de un.",
+          "es": "El pájaro y la tela están casi a la misma distancia de la lámpara, así que la proporción entre ambas sigue cerca de uno.",
+          "ru": "Птица и полотно теперь почти одинаково далеки от лампы, поэтому отношение двух расстояний остаётся близким к единице.",
+          "zh_CN": "鸟和布离灯几乎一样远，所以两个距离之比始终接近一。"
+        }
+      },
+      {
+        "slotId": "slot1",
+        "version": "Remedial",
+        "mechanic": "shadows",
+        "easier": true,
+        "parts": [],
+        "turn": {
+          "en_GB": "Now the bird stands at a quarter of the way from the lamp to the cloth. How tall is its shadow, and why?",
+          "ar_EG": "دلوقتي الطير على ربع المسافة من اللمبة للقماشة. ضله طوله قد إيه، وليه؟",
+          "fr": "L'oiseau est maintenant au quart du chemin de la lampe à la toile. Quelle est la hauteur de son ombre, et pourquoi ?",
+          "es": "Ahora el pájaro está a un cuarto del camino de la lámpara a la tela. ¿Cuánto mide su sombra y por qué?",
+          "ru": "Теперь птица стоит на четверти пути от лампы к полотну. Какой высоты её тень и почему?",
+          "zh_CN": "现在鸟儿站在从灯到布的四分之一处。它的影子有多高？为什么？"
+        },
+        "turnAnswer": {
+          "en_GB": "Four times as tall as the bird, because the cloth is four times as far from the lamp as the bird is.",
+          "ar_EG": "أربع مرات طول الطير، علشان القماشة أبعد من اللمبة أربع مرات من بعد الطير.",
+          "fr": "Quatre fois la hauteur de l'oiseau, car la toile est quatre fois plus loin de la lampe que lui.",
+          "es": "Cuatro veces la altura del pájaro, porque la tela está cuatro veces más lejos de la lámpara que él.",
+          "ru": "Вчетверо выше птицы, потому что полотно вчетверо дальше от лампы, чем птица.",
+          "zh_CN": "是鸟的四倍高，因为布离灯的距离是鸟离灯的四倍。"
+        }
+      }
+    ],
+    "judge": {
+      "groups": [
+        {
+          "id": "reason",
+          "terms": {
+            "en_GB": [
+              "ratio",
+              "equally far",
+              "same distance",
+              "four times",
+              "proportion"
+            ],
+            "ar_EG": [
+              "النسبه",
+              "نفس البعد",
+              "اربع مرات"
+            ],
+            "fr": [
+              "rapport",
+              "même distance",
+              "quatre fois"
+            ],
+            "es": [
+              "proporción",
+              "misma distancia",
+              "cuatro veces"
+            ],
+            "ru": [
+              "отношение",
+              "одинаково далеки",
+              "вчетверо",
+              "четыре раза"
+            ],
+            "zh_CN": [
+              "之比",
+              "一样远",
+              "四倍",
+              "比例"
+            ]
+          }
+        }
+      ],
+      "misconceptions": [],
+      "feedback": {
+        "correct": {
+          "en_GB": "So it is.",
+          "ar_EG": "هو كده بالظبط.",
+          "fr": "C'est bien cela.",
+          "es": "Así es.",
+          "ru": "Так и есть.",
+          "zh_CN": "正是如此。"
+        },
+        "partial": {
+          "en_GB": "Part of it is there. Why is it so?",
+          "ar_EG": "جزء منها موجود. ليه بقى؟",
+          "fr": "Une partie y est. Pourquoi est-ce ainsi ?",
+          "es": "Una parte está. ¿Por qué es así?",
+          "ru": "Часть уже есть. Почему это так?",
+          "zh_CN": "你说对了一部分。为什么会这样？"
+        },
+        "misconception": {
+          "en_GB": "The machine showed something else. Look at it once more.",
+          "ar_EG": "الآلة ورّتك حاجة تانية. بص عليها كمان مرة.",
+          "fr": "La machine a montré autre chose. Regardez-la encore.",
+          "es": "La máquina mostró otra cosa. Mírela otra vez.",
+          "ru": "Машина показала другое. Взгляните на неё ещё раз.",
+          "zh_CN": "机器显示的不是这样。再看一看。"
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Look at the lamp, not at the cloth.",
+          "ar_EG": "بص على اللمبة مش على القماشة.",
+          "fr": "Regardez la lampe, pas la toile.",
+          "es": "Mire la lámpara, no la tela.",
+          "ru": "Смотрите на лампу, а не на полотно.",
+          "zh_CN": "看灯，别看布。"
+        },
+        {
+          "en_GB": "How far is the lamp from the bird, and how far from the cloth?",
+          "ar_EG": "اللمبة بعيدة قد إيه عن الطير، وقد إيه عن القماشة؟",
+          "fr": "À quelle distance la lampe est-elle de l'oiseau, et de la toile ?",
+          "es": "¿A qué distancia está la lámpara del pájaro, y de la tela?",
+          "ru": "Как далеко лампа от птицы и как далеко от полотна?",
+          "zh_CN": "灯离鸟有多远，离布又有多远？"
+        },
+        {
+          "en_GB": "Finish this: at half the distance, the shadow...",
+          "ar_EG": "كمّل: على نص المسافة، الضل...",
+          "fr": "Complétez : à la moitié de la distance, l'ombre...",
+          "es": "Complete: a la mitad de la distancia, la sombra...",
+          "ru": "Закончите: на половине расстояния тень...",
+          "zh_CN": "把话说完：距离减半时，影子……"
+        }
+      ]
+    }
   }
 ]

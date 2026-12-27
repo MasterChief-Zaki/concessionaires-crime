@@ -35,6 +35,8 @@ public class MachineTests
         { "taps", true, 3 * 9, 3 },
         { "valves", false, 9 * 4, 9 },
         { "valves", true, 3 * 4, 3 },
+        { "shadows", false, 7 * 7 * 7, 1 },
+        { "shadows", true, 7, 1 },
     };
 
     public static TheoryData<string, string> Everywhere
@@ -135,6 +137,7 @@ public class MachineTests
     [InlineData("arm")]
     [InlineData("taps")]
     [InlineData("valves")]
+    [InlineData("shadows")]
     public void The_handle_is_latched_until_a_forecast_and_then_free_without_a_verdict(string id)
     {
         var play = (MachinePlay)HandPlay.For(Hand(id), hasEasier: true);
@@ -281,11 +284,12 @@ public class MachineTests
     [InlineData("knight")]
     [InlineData("taps")]
     [InlineData("valves")]
+    [InlineData("shadows")]
     public void A_machine_is_saved_with_its_forecast_its_runs_and_its_tag(string id)
     {
         var play = (MachinePlay)HandPlay.For(Hand(id), hasEasier: true);
         Assert.Null(play.Capture(Slot, PuzzleVersion.Original));
-        foreach (var mark in play.Machine.Marks(play.Hand).Take(2))
+        foreach (var mark in play.Machine.Marks(play.Hand))
         {
             play.Put(mark.Id, mark.Values[^1]);
         }
@@ -329,6 +333,8 @@ public class MachineTests
     [InlineData("taps", "no", false)]
     [InlineData("valves", "yes", true)]
     [InlineData("valves", "no", false)]
+    [InlineData("shadows", "yes", true)]
+    [InlineData("shadows", "no", false)]
     public async Task The_checking_call_solves_the_whole_grid_and_doubts_a_question_that_does_not_fit(string id, string solution, bool kept)
     {
         var hand = Hand(id);
