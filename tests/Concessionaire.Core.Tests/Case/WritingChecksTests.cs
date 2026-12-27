@@ -116,6 +116,24 @@ public class WritingChecksTests
         Assert.Contains("tells that its card is false", model.Requests[2].Messages.Last(m => m.Role == ChatRole.User).Content!, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Cards_named_by_their_text_are_understood_and_missing_steps_are_taken_from_the_cards()
+    {
+        var byText = HandSamples.Easier with { Needs = [.. HandSamples.Easier.Needs!.Select(n => new HandNeed(HandSamples.Easier.TextOf(n.Part), HandSamples.Easier.TextOf(n.Needs)))] };
+        var payload = JsonNode.Parse(HandSamples.PuzzlesJson(_template, HandSamples.Original, byText))!;
+        payload["slots"]![HandSamples.SlotIndex(_template)]!["remedial"]!["items"] = new JsonArray();
+        var model = new FakeChatModel()
+            .EnqueueToolCall("submit_ideas", CaseSamples.IdeasJson(_template.Slots.Count))
+            .EnqueueToolCall("submit_puzzles", payload.ToJsonString())
+            .EnqueueToolCall("submit_npc_lines", CaseSamples.NpcLinesJson(_template));
+        var c = await new MysteryGenerator(model, new Random(1)).GenerateAsync(new CaseRequest("Plants", "en_GB", "Hana"), _template, null, CancellationToken.None);
+
+        var easier = c.Slots[HandSamples.SlotIndex(_template)].Remedial;
+        Assert.Equal(HandSamples.Easier.Needs, easier.Hand!.Needs);
+        Assert.Equal(HandSamples.RightOrder.Take(4).Select(HandSamples.Easier.TextOf).Order(), easier.Items.Order());
+        Assert.Equal(3, model.Requests.Count);
+    }
+
     private string Payload((int Slot, string Text) tweak)
     {
         var payload = JsonNode.Parse(HandSamples.PuzzlesJson(_template, HandSamples.Original, HandSamples.Easier))!;

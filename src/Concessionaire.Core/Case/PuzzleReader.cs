@@ -78,16 +78,28 @@ internal sealed class PuzzleReader(GeneratedCase draft, CaseTemplate template, F
         var weak = new List<string>();
         PuzzleContent Read(PuzzlePayload? p, bool easier)
         {
-            var puzzle = ToPuzzle(p, slot.Type, random);
-            weak.AddRange(WritingChecks.Paper(puzzle, slot, (p?.Items ?? []).OfType<string>().ToList(), _mechanics[index], foreign)
+            var hand = HandWriter.Read(p?.Hand, template, draft.Ideas, index, easier, random, foreign, faulty);
+            var sentSteps = p?.Items is { Count: > 0 } ? p.Items : slot.Type == PuzzleType.Sequence ? StepsOf(hand) : [];
+            var puzzle = ToPuzzle(p is null ? null : p with { Items = sentSteps }, slot.Type, random);
+            weak.AddRange(WritingChecks.Paper(puzzle, slot, sentSteps.OfType<string>().ToList(), _mechanics[index], foreign)
                 .Select(w => $"The {(easier ? "remedial" : "original")} puzzle of slot '{slot.Id}': {w}"));
-            return puzzle with { Hand = HandWriter.Read(p?.Hand, template, draft.Ideas, index, easier, random, foreign, faulty) };
+            return puzzle with { Hand = hand };
         }
 
         var content = new SlotContent(slot.Id, idea.Id, Read(sent.Original, easier: false), Read(sent.Remedial, easier: true));
         var faults = CaseValidator.ValidateSlots(draft with { Slots = [content], Ideas = [idea] }, template with { Slots = [slot] }).Select(p => p.Message).ToList();
         return new Entry(content, faults, weak, faulty);
     }
+
+    /// <summary>
+    /// The steps of the hand in their order, when it has only one: a model that wrote them on the cards often leaves the
+    /// paper's own list empty.
+    /// </summary>
+    private static List<string> StepsOf(PuzzleHand? hand) =>
+        hand is not null && HandMechanics.Find(hand.Mechanic) is RunMechanic run
+        && run.Arrangements(hand).Where(a => run.Accepts(hand, a)).Take(2).ToList() is [var only]
+            ? only.Places.OrderBy(p => p.Value, StringComparer.Ordinal).Select(p => hand.TextOf(p.Key)).ToList()
+            : [];
 
     /// <summary>Sequence steps arrive in order and are shuffled; Match pairs arrive in order and their right side is scrambled.</summary>
     private static PuzzleContent ToPuzzle(PuzzlePayload? p, PuzzleType type, Random random)

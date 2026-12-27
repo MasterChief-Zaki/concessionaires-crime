@@ -23,7 +23,7 @@ internal static class HandWriter
     /// <summary>A hand as the model sent it for one puzzle, and what is wrong with it.</summary>
     internal sealed record Draft(string SlotId, bool Easier, string Json, IReadOnlyList<string> Faults);
 
-    private const string ShortTexts = "Count before you send: most languages fit six or seven short words into a card's text, so write a label and not a full sentence. ";
+    private const string ShortTexts = "A card's text is a label of at most six short words, not a full sentence. ";
 
     public static string Schema(IEnumerable<HandMechanic> mechanics) =>
         """{"type":"object","properties":{"mechanic":{"type":"string"},"parts":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"text":{"type":"string"},"clue":{"type":"string"}},"required":["id","text","clue"]}},"turn":{"type":"string"},"turnAnswer":{"type":"string"},"""
@@ -40,7 +40,7 @@ internal static class HandWriter
         "turnAnswer, one or two sentences that answer it with the reasoning. " +
         "Use no dates and no order words such as 'first' or 'then' on the cards, and no words that name the rule behind them. " +
         "No card mentions killing, poison, weapons, wills, inheritance, debt or forged papers. " +
-        "If the idea does not fit the mechanic, or cannot be told without those subjects, leave hand out. " +
+        "If the idea does not fit the mechanic, cannot be told without those subjects, or offers too few true cards for these rules, leave hand out and go on at once: a puzzle without a hand is a good one, a false card never is. " +
         string.Concat(mechanics.Select(m => m.WriterRule));
 
     /// <summary>
@@ -66,11 +66,8 @@ internal static class HandWriter
         }
 
         // An empty stray or given means none, and only the game says which machine is the easier one.
-        hand = hand is null ? null : hand with
+        hand = hand is null ? null : ByIds(hand with { Parts = hand.Parts ?? [] }) with
         {
-            Parts = hand.Parts ?? [],
-            Stray = string.IsNullOrWhiteSpace(hand.Stray) ? null : hand.Stray,
-            Given = string.IsNullOrWhiteSpace(hand.Given) ? null : hand.Given,
             Easier = easier && mechanic.IsMachine,
         };
         IReadOnlyList<string> faults = hand is not null && hand.Mechanic != mechanic.Id
@@ -94,6 +91,31 @@ internal static class HandWriter
 
         drafts.Add(new Draft(template.Slots[index].Id, easier, json.GetRawText(), faults));
         return plays ? Shuffle(hand!, mechanic, random) : null;
+    }
+
+    /// <summary>The key with every card it names by its text named by its id instead, as the game needs it.</summary>
+    private static PuzzleHand ByIds(PuzzleHand hand)
+    {
+        var cards = hand.Parts.Concat(hand.Repairs ?? []).Where(c => c?.Id is not null).ToList();
+        return hand with
+        {
+            Needs = hand.Needs?.Select(n => n is null ? n! : new HandNeed(Id(n.Part)!, Id(n.Needs)!)).ToList(),
+            Tray = Values(hand.Tray),
+            Surface = Values(hand.Surface),
+            Value = Values(hand.Value),
+            Also = Values(hand.Also),
+            Grid = hand.Grid?.Select(r => r is null ? r! : r with { Part = Id(r.Part)! }).ToList(),
+            Falls = hand.Falls?.Select(f => Id(f)!).ToList(),
+            BreakId = Id(hand.BreakId),
+            Fits = Id(hand.Fits),
+            Stray = string.IsNullOrWhiteSpace(hand.Stray) ? null : Id(hand.Stray),
+            Given = string.IsNullOrWhiteSpace(hand.Given) ? null : Id(hand.Given),
+        };
+
+        List<HandValue>? Values(IReadOnlyList<HandValue>? values) => values?.Select(v => v is null ? v! : v with { Part = Id(v.Part)! }).ToList();
+
+        string? Id(string? named) =>
+            named is null || cards.Any(c => c.Id == named) || cards.Where(c => c.Text == named).ToList() is not [var card] ? named : card.Id;
     }
 
     /// <summary>One request that names the faults of every faulty hand. Hands that are right now join their slots; the rest stay as they were.</summary>
