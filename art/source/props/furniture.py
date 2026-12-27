@@ -82,7 +82,7 @@ def camel_sofa(prop, Light, GLOW) -> None:
     @prop("camel_sofa")
     def build():
         """Replaces camel_sofa() in build_grand_hall.py (the lounge, -6.0, 1.8): 1.9 m long by
-        0.84 deep, seat at 0.5, camel hump to 0.97 with the lotus crest at 1.03."""
+        0.84 deep, seat at 0.47, camel hump to 0.91 with the lotus crest at 0.97."""
         p = K.Part("camel_sofa")
         soft = K.Part("Upholstery")
         W, D = 1.9, 0.84
@@ -159,7 +159,7 @@ def camel_sofa(prop, Light, GLOW) -> None:
                              (0.86, 0.36, 1, 1), (-0.3, -0.42, 0, -1), (0.3, -0.42, 0, -1)):
             p.add(U.cabriole(V((x, y, 0.23)), V((ox, oy, 0)), 0.23, knee=0.025, thick=0.03, ankle=0.014),
                   "M_Walnut")
-        return [p.finish(40), soft.finish(50)]
+        return lower_seat([p.finish(40), soft.finish(50)], 0.060, 0.20)
 
 
 # ================================================================== club chair
@@ -293,12 +293,21 @@ def to_oval(hx: float, hz: float) -> U.Deform:
     return fn
 
 
+def lower_seat(objs: list, by: float, legs: float) -> list:
+    """Brings a finished seat down by so many metres: what is above `legs` moves as it is, the legs are shortened. The people
+    of the house are posed on a seat of 0.45 with their feet on the floor, so a cushion's crown belongs at 0.47."""
+    for o in objs:
+        for v in o.data.vertices:
+            v.co.z -= by * min(v.co.z / legs, 1.0)
+    return objs
+
+
 # ================================================================== reception chair
 def ballroom_chair(prop, Light, GLOW) -> None:
     @prop("ballroom_chair")
     def build():
         """Replaces chair_gilt() in villa_kit.py (the 16 prologue dinner chairs, Chair_t*_*):
-        0.45 x 0.45, seat at 0.525, oval medallion back to 1.01. The gilded 'Louis Farouk'
+        0.45 x 0.45, seat at 0.47, oval medallion back to 0.94. The gilded 'Louis Farouk'
         reception chair of Cairo weddings and soirees, in crimson velvet."""
         p = K.Part("ballroom_chair")
         soft = K.Part("Upholstery")
@@ -341,7 +350,7 @@ def ballroom_chair(prop, Light, GLOW) -> None:
             up = K.bezier((sx * 0.18, 0.17, 0.46), (sx * 0.185, 0.18, 0.54), tuple(place(V((sx * 0.15, 0, -0.17)))),
                           tuple(place(V((sx * ox * 0.97, 0, -0.06)))), 10)
             p.add(U.swap_uv(K.tube(up, 0.0145, 10, shape=U.squarish(3.0))), g)
-        return [p.finish(40), soft.finish(50)]
+        return lower_seat([p.finish(40), soft.finish(50)], 0.074, 0.40)
 
 
 # ================================================================== library side chair

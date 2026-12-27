@@ -754,7 +754,9 @@ def prologue_furniture() -> None:
             face = a + math.pi
             R.slot("ballroom_chair", (px, py, 0.0), front=(math.cos(face), math.sin(face)))
             R.solid((px - 0.22, py - 0.22, 0), (px + 0.22, py + 0.22, 0.95))
-            R.marker("Prologue", f"NpcSeat_{key}_{'abcd'[k]}", (px, py, 0.45), (math.cos(face), math.sin(face), 0))
+            # A little in front of the chair's middle, so that a broad back stays off the medallion.
+            sx, sy = cx + 0.705 * math.cos(a), cy + 0.705 * math.sin(a)
+            R.marker("Prologue", f"NpcSeat_{key}_{'abcd'[k]}", (sx, sy, 0.45), (math.cos(face), math.sin(face), 0))
             R.slot("crystal_glass", (cx + 0.3 * math.cos(a), cy + 0.3 * math.sin(a), 0.762))
     # Buffet sideboard against the east aisle wall, between the pilasters (kit; origin at its back).
     bx, by = L.PROLOGUE_BUFFET
