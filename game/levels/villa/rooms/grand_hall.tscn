@@ -2299,19 +2299,19 @@ transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.0000, 1.0000, -0.0000, -1.000
 gizmo_extents = 0.3
 
 [node name="FillerSpot_lounge_a" type="Marker3D" parent="Prologue"]
-transform = Transform3D(0.0000, -0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, 0.0000, 0.0000, -6.0000, 0.4500, -1.3000)
+transform = Transform3D(0.0000, -0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, 0.0000, 0.0000, -5.8700, 0.4500, -1.3000)
 gizmo_extents = 0.3
 
 [node name="FillerSpot_lounge_b" type="Marker3D" parent="Prologue"]
-transform = Transform3D(0.0000, -0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, 0.0000, 0.0000, -6.0000, 0.4500, -2.3000)
+transform = Transform3D(0.0000, -0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.0000, 0.0000, 0.0000, -5.8700, 0.4500, -2.3000)
 gizmo_extents = 0.3
 
 [node name="FillerSpot_lounge_c" type="Marker3D" parent="Prologue"]
-transform = Transform3D(0.3420, 0.0000, 0.9397, -0.0000, 1.0000, -0.0000, -0.9397, 0.0000, 0.3420, -4.3500, 0.4500, -0.8500)
+transform = Transform3D(0.3420, 0.0000, 0.9397, -0.0000, 1.0000, -0.0000, -0.9397, 0.0000, 0.3420, -4.4440, 0.4500, -0.8840)
 gizmo_extents = 0.3
 
 [node name="FillerSpot_lounge_d" type="Marker3D" parent="Prologue"]
-transform = Transform3D(-0.3420, 0.0000, 0.9397, 0.0000, 1.0000, -0.0000, -0.9397, 0.0000, -0.3420, -4.3500, 0.4500, -2.7500)
+transform = Transform3D(-0.3420, 0.0000, 0.9397, 0.0000, 1.0000, -0.0000, -0.9397, 0.0000, -0.3420, -4.4440, 0.4500, -2.7160)
 gizmo_extents = 0.3
 
 [node name="Anchors" type="Node3D" parent="."]
