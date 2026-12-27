@@ -66,7 +66,7 @@ public class CardHandTests
         { "breakId must", false, () => CardHandSamples.Slats with { BreakId = "equal" } },
         { "not be the last", false, () => CardHandSamples.Slats with { BreakId = "orbit", Falls = ["sun"] } },
         { "Nothing above", false, () => CardHandSamples.Slats with { Falls = ["mass"] } },
-        { "at least one must stand", false, () => CardHandSamples.Slats with { Falls = [] } },
+        { "other parts must stand", false, () => CardHandSamples.Slats with { BreakId = "mass", Falls = ["sucks", "sun", "light", "orbit"] } },
         { "other parts than the false one", false, () => CardHandSamples.Slats with { Falls = ["sucks"] } },
         { "nothing falls", true, () => CardHandSamples.EasierSlats with { Falls = ["orbit"] } },
         { "at least 3 different", false, () => CardHandSamples.Own with { Uses = ["slot1", "slot2", "slot2"] } },

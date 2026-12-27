@@ -38,13 +38,15 @@ public sealed class SlatsMechanic : HandMechanic
         "Exactly one is false, a common wrong belief: breakId names it. The original hand has 5 parts, the remedial 4. " +
         "repairs are statements that could replace the false one, each with an id, a text and a clue like a part: 3 in the original, 2 in the remedial. " +
         "Only one of them is true and mends the sign: fits names it. " +
-        "falls lists the other parts that would only be so if the false one were true: at least one, and at least one other part must stand. " +
-        "In the original the false part is never the last, and nothing above it falls. In the remedial falls is empty and all other parts are true. " +
+        "Every other part and every clue is true, except the parts in falls: those rest on the false one and are untrue without it. " +
+        "A part that is true by itself, or that contradicts the false one, never falls. For 'All metals are magnetic', 'So a magnet lifts a copper coin' falls and 'Copper is a metal' stands. " +
+        "Leave falls empty rather than name a true part; at least one other part must stand. " +
+        "In the original the false part is never the last, and nothing above it falls. In the remedial falls is empty. " +
         "The turn puts the false belief to the test in a new case. ";
 
     public override string SolverRule =>
         "One slat of the sign is false: place it 'out'. Place the one true repair 'hung'. " +
-        "Place 'falls' every slat that would only be so if the false one were true. Leave all other cards out of the placements. ";
+        "Place 'falls' every other slat that is untrue because it rests on the false one; a slat that is true by itself never falls, and there may be none. Leave all other cards out of the placements. ";
 
     public override string SolverSetting(PuzzleHand hand)
     {
@@ -151,9 +153,9 @@ public sealed class SlatsMechanic : HandMechanic
             yield return "Nothing above the false part may fall.";
         }
 
-        if (falls.Count == 0 || falls.Count == ids.Count - 1)
+        if (falls.Count == ids.Count - 1)
         {
-            yield return "At least one of the other parts must fall and at least one must stand.";
+            yield return "At least one of the other parts must stand.";
         }
     }
 
