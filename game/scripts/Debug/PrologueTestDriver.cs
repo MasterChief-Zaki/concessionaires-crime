@@ -777,7 +777,7 @@ public partial class PrologueTestDriver : Node
     }
 
     /// <summary>
-    /// The prologue loads only the hall, so there is no floor beyond its open library arch or its hinged doors. The
+    /// The prologue loads only the hall, so there is no floor beyond its library arch or its hinged doors. The
     /// doors must all be shut, and three seconds of the forward key into the arch and into each door on this floor
     /// must leave her standing in the hall.
     /// </summary>
