@@ -66,6 +66,7 @@ public class WritingChecksTests
     [Theory]
     [InlineData("s6", "This is a common misconception about the war.", "false or out of place")]
     [InlineData("soil", "فكرة شائعة بس مش صح", "false or out of place")]
+    [InlineData("soil", "كوكب تاني لا علاقة له بأطوار القمر", "false or out of place")]
     [InlineData("split", "It follows the light.", "where its card goes")]
     [InlineData("split", "It leaves a gas behind.", null)]
     public void A_clue_that_gives_its_card_away_is_weak(string id, string clue, string? told)
@@ -122,6 +123,7 @@ public class WritingChecksTests
         var byText = HandSamples.Easier with { Needs = [.. HandSamples.Easier.Needs!.Select(n => new HandNeed(HandSamples.Easier.TextOf(n.Part), HandSamples.Easier.TextOf(n.Needs)))] };
         var payload = JsonNode.Parse(HandSamples.PuzzlesJson(_template, HandSamples.Original, byText))!;
         payload["slots"]![HandSamples.SlotIndex(_template)]!["remedial"]!["items"] = new JsonArray();
+        payload["slots"]![HandSamples.SlotIndex(_template)]!["original"]!["items"]!.AsArray().Add("Plants eat soil");
         var model = new FakeChatModel()
             .EnqueueToolCall("submit_ideas", CaseSamples.IdeasJson(_template.Slots.Count))
             .EnqueueToolCall("submit_puzzles", payload.ToJsonString())
@@ -131,6 +133,7 @@ public class WritingChecksTests
         var easier = c.Slots[HandSamples.SlotIndex(_template)].Remedial;
         Assert.Equal(HandSamples.Easier.Needs, easier.Hand!.Needs);
         Assert.Equal(HandSamples.RightOrder.Take(4).Select(HandSamples.Easier.TextOf).Order(), easier.Items.Order());
+        Assert.DoesNotContain("Plants eat soil", c.Slots[HandSamples.SlotIndex(_template)].Original.Items);
         Assert.Equal(3, model.Requests.Count);
     }
 

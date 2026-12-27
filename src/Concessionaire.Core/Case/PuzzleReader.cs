@@ -85,7 +85,11 @@ internal sealed class PuzzleReader(GeneratedCase draft, CaseTemplate template, F
         PuzzleContent Read(PuzzlePayload? p, bool easier)
         {
             var hand = HandWriter.Read(p?.Hand, template, draft.Ideas, index, easier, random, foreign, faulty);
-            var sentSteps = p?.Items is { Count: > 0 } ? p.Items : slot.Type == PuzzleType.Sequence ? StepsOf(hand) : [];
+
+            // The card that is no step belongs to the hand alone: on the paper it would have to be put in order too.
+            var stray = hand?.Stray is { } id ? hand.TextOf(id) : null;
+            var sentSteps = p?.Items is { Count: > 0 } ? p.Items.Where(i => stray is null || i != stray).ToList()
+                : slot.Type == PuzzleType.Sequence ? StepsOf(hand) : [];
             var puzzle = ToPuzzle(p is null ? null : p with { Items = sentSteps }, slot.Type, random);
             weak.AddRange(WritingChecks.Paper(puzzle, slot, sentSteps.OfType<string>().ToList(), _mechanics[index], foreign)
                 .Select(w => $"The {(easier ? "remedial" : "original")} puzzle of slot '{slot.Id}': {w}"));

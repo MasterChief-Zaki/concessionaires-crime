@@ -22,18 +22,18 @@ internal static class WritingChecks
     /// <summary>Said in a clue, these tell that its card is the false one.</summary>
     private static readonly string[] Verdicts =
     [
-        "false", "incorrect", "misconception", "not true", "is wrong", "common mistake", "common belief", "not part of", "not a step", "not what happens",
-        "خاطئ", "خاطئة", "خاطئه", "غلط", "غير صحيح", "غير صحيحة", "مش صحيح", "مش جزء", "ليس جزءا", "ليست جزءا", "اعتقاد شائع", "فكرة شائعة",
-        "est faux", "est fausse", "incorrect", "incorrecte", "idée reçue", "ne fait pas partie",
-        "es falso", "es falsa", "incorrecto", "incorrecta", "error común", "no forma parte",
-        "неверно", "ошибочно", "заблуждение", "не входит в", "错误", "误解", "不正确", "不属于",
+        "false", "incorrect", "misconception", "not true", "is wrong", "common mistake", "common belief", "not part of", "not a step", "not what happens", "nothing to do with", "plays no part",
+        "خاطئ", "خاطئة", "خاطئه", "غلط", "غير صحيح", "غير صحيحة", "مش صحيح", "مش جزء", "ليس جزءا", "ليست جزءا", "اعتقاد شائع", "فكرة شائعة", "لا علاقة له", "لا علاقة لها", "ملوش علاقة", "ملهاش علاقة",
+        "est faux", "est fausse", "incorrect", "incorrecte", "idée reçue", "ne fait pas partie", "aucun rapport",
+        "es falso", "es falsa", "incorrecto", "incorrecta", "error común", "no forma parte", "nada que ver",
+        "неверно", "ошибочно", "заблуждение", "не входит в", "не имеет отношения", "错误", "误解", "不正确", "不属于", "无关",
     ];
 
     /// <summary>Said in a clue of The Run, these tell where its card goes.</summary>
     private static readonly string[] Order =
     [
         "it follows", "follows the", "comes after", "comes before", "comes first", "comes last", "happens first", "happens last", "first step", "last step",
-        "يأتي بعد", "تأتي بعد", "ييجي بعد", "بييجي بعد", "بتيجي بعد", "يأتي قبل", "تأتي قبل", "الخطوة الأولى", "الخطوة الأخيرة", "أول خطوة", "آخر خطوة",
+        "يأتي بعد", "تأتي بعد", "ييجي بعد", "بييجي بعد", "بتيجي بعد", "يأتي قبل", "تأتي قبل", "الخطوة الأولى", "الخطوة الأخيرة", "أول خطوة", "آخر خطوة", "في البداية", "في النهاية", "في نهاية الدورة",
         "vient après", "vient avant", "première étape", "dernière étape", "viene después", "viene antes", "primer paso", "último paso",
         "идет после", "идёт после", "первый шаг", "последний шаг", "第一步", "最后一步",
     ];
