@@ -1,7 +1,8 @@
 """Nadia's uniform, after the reference sheet: a dark plum-black dress (fitted bodice, front
 buttons, three-quarter sleeves, full midi skirt), a white pointed collar, a white half apron with
 a front pocket and a big bow at the back, the cream wrap on her left forearm, and black flats.
-Exec'd by build_nadia.py (needs nadia_lib and nadia_body in globals)."""
+Exec'd by common/char_base.py (needs nadia_lib in globals). She wears the clothes of nadia.py today; the helpers
+here still serve the other characters."""
 
 WAIST_Z = 1.025
 HEM_Z = 0.315
@@ -230,8 +231,7 @@ def structure_bodice(dress, followers=()):
     point at the tip of the bust and no dip between the breasts. Only depth (y) moves, over the front panel:
     the small forms are smoothed away, then each horizontal slab is filled out to its convex front, so the cloth
     bridges the centre. Followers (the buttons on the panel) move with the cloth under them.
-    Runs on the fresh dress in a full build, and on a saved dress in a refit: once only, as it smooths further each
-    time it is run, so it marks the dress and refit_nadia.py leaves a marked one alone."""
+    To be run once only, as it smooths further each time: it marks the dress."""
     me = dress.data
     n = len(me.vertices)
     co = np.array([v.co[:] for v in me.vertices])

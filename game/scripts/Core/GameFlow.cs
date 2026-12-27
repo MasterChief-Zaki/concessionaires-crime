@@ -1,6 +1,8 @@
 using System;
 using Concessionaire.Core.Flow;
 using Concessionaire.Core.Save;
+using Concessionaire.Core.Settings;
+using Concessionaire.Game.Arrival;
 using Concessionaire.Game.Prologue;
 using Concessionaire.Game.Ui;
 using Godot;
@@ -15,11 +17,22 @@ namespace Concessionaire.Game.Core;
 public static class GameFlow
 {
     /// <summary>The step of the scene on the screen, or of the one being changed to.</summary>
-    public static RunStep Step => StepOf(SceneFader.Instance is { IsBusy: true, Target: { } target }
-        ? target
-        : (Engine.GetMainLoop() as SceneTree)?.CurrentScene?.SceneFilePath);
+    public static RunStep Step => SceneFader.Instance is { IsBusy: true, Target: { } target } ? StepOf(target)
+        : ArrivalScene.Current is { Skipped: true } ? RunStep.Case
+        : StepOf((Engine.GetMainLoop() as SceneTree)?.CurrentScene?.SceneFilePath);
 
-    /// <summary>Whether this player may skip what is on the screen: the prologue, once they have finished it before.</summary>
+    /// <summary>What was written at the topic before the arrival, for a player who comes back to change it.</summary>
+    private static (string Topic, string Name)? _written;
+
+    /// <summary>Whether the house's front is there to walk up to. The simple view, for weak cards, has none.</summary>
+    public static bool ShowsHouse => SettingsService.Instance.Current.WindowView == WindowView.Full && !DebugNoArrival;
+
+    /// <summary>TEST TOOL: leaves the arrival out, to compare with it.</summary>
+    public static bool DebugNoArrival { get; set; }
+
+    /// <summary>
+    /// Whether this player may skip what is on the screen: the arrival, or the prologue once they have finished it before.
+    /// </summary>
     public static bool CanSkip => RunOrder.OffersSkip(Step, SaveService.Instance.PrologueFinished);
 
     /// <summary>
@@ -35,6 +48,7 @@ public static class GameFlow
         }
 
         CaseGenerationService.Instance.BeginRun(mode);
+        _written = null;
         fader.SkipLine.Restart();
 
         // The button pressed for it stays behind the black: it must not answer a key held to skip.
@@ -57,7 +71,7 @@ public static class GameFlow
     /// </summary>
     public static void SkipPrologue()
     {
-        if (!CanSkip)
+        if (!CanSkip || !RunOrder.IsPrologue(Step))
         {
             return;
         }
@@ -76,15 +90,68 @@ public static class GameFlow
         }
     }
 
+    /// <summary>Skips what is on the screen, if this player may: the arrival, or the prologue.</summary>
+    public static void Skip()
+    {
+        if (Step == RunStep.Arrival)
+        {
+            ArrivalScene.Current?.Wait();
+        }
+        else
+        {
+            SkipPrologue();
+        }
+    }
+
     /// <summary>
     /// The topic is sent and its case under way (at once ready, in the Tutorial). The only place that says what comes
-    /// between the topic and the investigation: today the waiting card, on the same screen. A scene that covers the
-    /// wait opens from here, and ends on that card, which goes on, waits or reports as the case stands.
+    /// between the topic and the investigation (<see cref="RunOrder.AfterTopic"/>): the arrival at the house, or the
+    /// waiting card on the same screen, which goes on, waits or reports as the case stands.
     /// </summary>
     public static void CaseChosen(TopicScreen screen)
     {
         ArgumentNullException.ThrowIfNull(screen);
-        screen.ShowCase();
+        if (RunOrder.AfterTopic(CaseGenerationService.Instance.ActiveCase is not null, ShowsHouse) != RunStep.Arrival)
+        {
+            screen.ShowCase();
+            return;
+        }
+
+        _written = screen.Topic?.Lines;
+        var fader = SceneFader.Instance;
+        fader.SkipLine.Restart();
+        fader.GetViewport().GuiReleaseFocus();
+        fader.ChangeScene(SceneOf(RunStep.Arrival));
+    }
+
+    /// <summary>From the arrival back to the topic: the case is called off, and what was written is there again.</summary>
+    public static void AskTopicAgain()
+    {
+        CaseGenerationService.Instance.Cancel();
+        SceneFader.Instance.ChangeScene(SceneOf(RunStep.Topic));
+    }
+
+    /// <summary>What was written at the topic when it was last sent in this run, once.</summary>
+    public static (string Topic, string Name)? TakeWritten()
+    {
+        var written = _written;
+        _written = null;
+        return written;
+    }
+
+    /// <summary>The case is ready and wanted: on to the investigation. Should that scene be missing, a card stands in for it.</summary>
+    public static void OpenCase()
+    {
+        CaseGenerationService.Instance.MarkHandedOff();
+        if (ResourceLoader.Exists(MainMenu.InvestigationScene))
+        {
+            SceneFader.Instance.ChangeScene(MainMenu.InvestigationScene);
+            return;
+        }
+
+        GD.Print($"[cases] {MainMenu.InvestigationScene} is not built yet; showing the chapter placeholder.");
+        ChapterPlaceholder.ChapterKey = "ui.case.investigation";
+        SceneFader.Instance.ChangeScene(MainMenu.PlaceholderScene);
     }
 
     private static RunStep StepOf(string? scene) => scene switch
@@ -92,6 +159,7 @@ public static class GameFlow
         MainMenu.PrologueScene => RunStep.Prologue,
         DiscoveryScene.ScenePath => RunStep.Door,
         MainMenu.TopicScene => RunStep.Topic,
+        ArrivalScene.ScenePath => RunStep.Arrival,
         MainMenu.InvestigationScene => RunStep.Investigation,
         _ => RunStep.Menu,
     };
@@ -101,6 +169,7 @@ public static class GameFlow
         RunStep.Prologue => MainMenu.PrologueScene,
         RunStep.Door => DiscoveryScene.ScenePath,
         RunStep.Topic or RunStep.Case => MainMenu.TopicScene,
+        RunStep.Arrival => ArrivalScene.ScenePath,
         RunStep.Investigation => MainMenu.InvestigationScene,
         _ => PauseCard.MenuScene,
     };

@@ -4,11 +4,24 @@ using System.Linq;
 using Concessionaire.Core.Case;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Localization;
+using Concessionaire.Core.Tutorial;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Ui;
 using Godot;
 
 namespace Concessionaire.Game.Investigation;
+
+/// <summary>An experiment can use the document's space and receive focus, without access to the desk.</summary>
+public abstract partial class TryOutView : VBoxContainer
+{
+    public abstract Control FirstControl { get; }
+
+    public static TryOutView? Create(PuzzleTryOut? experiment) => experiment switch
+    {
+        LeverModel lever => new LeverTryOut(lever),
+        _ => null,
+    };
+}
 
 /// <summary>
 /// The puzzle the investigator has picked up, on two cards laid over the dimmed house:
@@ -35,6 +48,10 @@ public partial class PuzzlePanel : Control
     private const float CardHeight = 840f;
     private const float DocumentWidth = 700f;
     private const float QuestionWidth = 840f;
+
+    /// <summary>The document's width with a hand on its back; the question gives up the difference.</summary>
+    private const float HandWidth = 1000f;
+    private const float TurnWidth = 700f;
 
     /// <summary>The typed document's size, Latin pixels, and the smallest it shrinks to so that all of it shows.</summary>
     private const int MaxTypedSize = 23;
@@ -64,9 +81,15 @@ public partial class PuzzlePanel : Control
 
     private HBoxContainer _cards = null!;
     private PaperCard _document = null!;
+    private Control _paper = null!;
+    private HBoxContainer _turnRow = null!;
+    private CardButton _turn = null!;
+    private IReadOnlyList<PuzzleTryOut> _experiments = [];
+    private TryOutView? _tryOut;
     private Label _documentText = null!;
     private VBoxContainer _items = null!;
     private PaperCard _questionCard = null!;
+    private string OpenKey => _tryOut is HandView hand ? hand.OpenKey : "ui.tryout.open";
     private Control? _title;
     private string _titleKey = string.Empty;
     private Label _question = null!;
@@ -137,8 +160,9 @@ public partial class PuzzlePanel : Control
     }
 
     /// <summary>Connects the panel to the session it plays on. Call once, before <see cref="Open"/>.</summary>
-    public void Attach(InvestigationSession session, PuzzleDesk desk)
+    public void Attach(InvestigationSession session, PuzzleDesk desk, IReadOnlyList<PuzzleTryOut>? experiments = null)
     {
+        _experiments = experiments ?? [];
         _session = session;
         _desk = desk;
         _desk.Settled += OnSettled;
@@ -275,6 +299,12 @@ public partial class PuzzlePanel : Control
             GetViewport().SetInputAsHandled();
             SetPeeking(!Peeking, instant: false);
         }
+        else if (!Peeking && _tryOut is not null && (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.F2 }
+            || @event is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.X }))
+        {
+            GetViewport().SetInputAsHandled();
+            TurnPaper();
+        }
         else if (@event.IsActionPressed("ui_cancel"))
         {
             GetViewport().SetInputAsHandled();
@@ -407,9 +437,34 @@ public partial class PuzzlePanel : Control
         _cards.AddChild(_document);
         var scroll = _documentScroll = InkScroll();
         _document.Body.AddChild(Spacer(14));
-        var scrollBox = Indent(scroll, 26);
+        var scrollBox = _paper = Indent(scroll, 26);
         scrollBox.SizeFlagsVertical = SizeFlags.ExpandFill;
         _document.Body.AddChild(scrollBox);
+        _turnRow = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
+        _turnRow.AddThemeConstantOverride("separation", 16);
+        _document.Body.AddChild(_turnRow);
+        _turn = new CardButton("ui.tryout.open");
+        _turn.Pressed += TurnPaper;
+        _turnRow.AddChild(_turn);
+        var shortcut = new Label
+        {
+            Name = "TryOutKey",
+            Text = "F2 / X",
+            TextDirection = TextDirection.Ltr,
+            AutoTranslateMode = AutoTranslateModeEnum.Disabled,
+            ThemeTypeVariation = "HintKey",
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            MouseFilter = MouseFilterEnum.Stop,
+            MouseDefaultCursorShape = CursorShape.PointingHand,
+        };
+        shortcut.GuiInput += input =>
+        {
+            if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
+            {
+                TurnPaper();
+            }
+        };
+        _turnRow.AddChild(shortcut);
         _document.Body.AddChild(Spacer(14));
         var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         column.AddThemeConstantOverride("separation", 0);
@@ -423,6 +478,73 @@ public partial class PuzzlePanel : Control
         _items = new VBoxContainer { Name = "Items", MouseFilter = MouseFilterEnum.Ignore };
         _items.AddThemeConstantOverride("separation", 8);
         column.AddChild(Indent(_items, 12));
+    }
+
+    /// <summary>Lays the slot's hand, or else its experiment, on the back of the paper. A hand already there stays as it is.</summary>
+    private void SetBack(HandPlay? play, PuzzleTryOut? experiment)
+    {
+        if (play is not null && _tryOut is HandView { Play: var shown } && shown == play)
+        {
+            return;
+        }
+
+        if (_tryOut is not null)
+        {
+            _document.Body.RemoveChild(_tryOut);
+            _tryOut.QueueFree();
+        }
+
+        _paper.Visible = true;
+        var hand = HandView.Create(play);
+        _tryOut = hand ?? TryOutView.Create(experiment);
+        if (hand is not null)
+        {
+            hand.EasierTaken += TakeEasier;
+        }
+
+        _document.CustomMinimumSize = new Vector2(hand is null ? DocumentWidth : HandWidth, CardHeight);
+        _questionCard.CustomMinimumSize = new Vector2(hand is null ? QuestionWidth : TurnWidth, CardHeight);
+        _turnRow.Visible = _tryOut is not null;
+        if (_tryOut is not null)
+        {
+            _tryOut.Visible = false;
+            _tryOut.SizeFlagsVertical = SizeFlags.ExpandFill;
+            _document.Body.AddChild(_tryOut);
+            _document.Body.MoveChild(_tryOut, _turnRow.GetIndex());
+            _turn.Text = OpenKey;
+        }
+    }
+
+    /// <summary>The slot turns to its easier puzzle, still on the back; what the player has written stays in the box.</summary>
+    private void TakeEasier()
+    {
+        if (_desk.TakeEasier(_slotId))
+        {
+            UiSounds.Swish();
+            ShowPuzzle();
+            TurnPaper();
+        }
+    }
+
+    private void TurnPaper()
+    {
+        if (!_open || Peeking || _tryOut is null)
+        {
+            return;
+        }
+
+        _tryOut.Visible = _paper.Visible;
+        _paper.Visible = !_tryOut.Visible;
+        _turn.Text = _paper.Visible ? OpenKey : "ui.tryout.paper";
+        if (_tryOut.Visible)
+        {
+            _tryOut.FirstControl.GrabFocus();
+        }
+        else
+        {
+            Refit();
+            FocusFirst();
+        }
     }
 
     private void BuildQuestion()
@@ -524,7 +646,10 @@ public partial class PuzzlePanel : Control
         Refit();
         var arabic = UiTheme.IsArabic;
         var puzzle = _session.CurrentPuzzle(_slotId);
-        var remedial = _session.Progress(_slotId).Version == PuzzleVersion.Remedial;
+        var version = _session.Progress(_slotId).Version;
+        var remedial = version == PuzzleVersion.Remedial;
+        var hand = _desk.Hand(_slotId);
+        SetBack(hand, _experiments.FirstOrDefault(e => e.SlotId == _slotId && e.Version == version));
         SetTitle(remedial ? "ui.puzzle.remedial" : "ui.puzzle.title");
 
         _typed.Clear();
@@ -535,9 +660,10 @@ public partial class PuzzlePanel : Control
         _documentText.AddThemeColorOverride("font_color", UiTheme.Palette("ink"));
         _documentText.AddThemeConstantOverride("line_spacing", arabic ? 2 : 7);
         _documentText.Text = puzzle.PropText;
-        FillItems(puzzle.Items);
+        FillItems(puzzle.Items, hand is not null);
 
-        _question.Text = puzzle.Question;
+        // With a hand in play the question is its turn: a new situation the cards never showed.
+        _question.Text = hand?.Hand.Turn ?? puzzle.Question;
         StyleAnswer(arabic);
         _answerBlock.Visible = true;
         _answer.Editable = true;
@@ -566,7 +692,7 @@ public partial class PuzzlePanel : Control
     /// The prop's items under a rule: lettered, to be put in order (Sequence); or the first half
     /// numbered and the second half lettered, to be paired (Match).
     /// </summary>
-    private void FillItems(IReadOnlyList<string> items)
+    private void FillItems(IReadOnlyList<string> items, bool hand)
     {
         foreach (var child in _items.GetChildren())
         {
@@ -596,7 +722,7 @@ public partial class PuzzlePanel : Control
             return;
         }
 
-        _items.AddChild(Caption(_type == PuzzleType.Sequence ? "ui.puzzle.items_sequence" : "ui.puzzle.items"));
+        _items.AddChild(Caption(_type == PuzzleType.Sequence && !hand ? "ui.puzzle.items_sequence" : "ui.puzzle.items"));
         _items.AddChild(ItemColumn(items, Letter));
     }
 
@@ -728,8 +854,16 @@ public partial class PuzzlePanel : Control
                 break;
             case { Status: AnswerStatus.Judged, Verdict: { } verdict }:
                 // A misconception may have turned the card to the remedial puzzle.
+                var onCards = _tryOut is OwnView { Visible: true };
                 ShowPuzzle();
                 ShowRetry(verdict);
+                if (onCards && _tryOut is OwnView { Visible: false })
+                {
+                    // The panel is the only one to say what was missing, so its easier hand stays on top.
+                    TurnPaper();
+                }
+
+                (_tryOut as HandView)?.AnswerFellShort();
                 Callable.From(FocusFirst).CallDeferred();
                 break;
             default:
@@ -809,6 +943,19 @@ public partial class PuzzlePanel : Control
     /// <summary>"Solved", painted, and the evidence the puzzle gave up. Live: just solved, so it puts itself down.</summary>
     private void ShowSolved(bool live)
     {
+        // An answer just accepted: the object plays its right ending beside it, unless the answer showed its key to be wrong.
+        if (live && _tryOut is HandView hand && _session.CurrentHand(_slotId) is not null)
+        {
+            _paper.Visible = false;
+            hand.Visible = true;
+            _turnRow.Visible = false;
+            hand.PlayEnding();
+        }
+        else
+        {
+            SetBack(null, null);
+        }
+
         Refit();
         ClearStatus();
         _answerBlock.Visible = false;

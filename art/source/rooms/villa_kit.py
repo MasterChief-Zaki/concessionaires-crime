@@ -996,6 +996,8 @@ class Room:
         self.decals: list[dict] = []
         self.swings: list[dict] = []
         self.counters: dict[str, int] = {}
+        self.root: dict[str, int] = {}  # further exported properties of the room's VillaRoom script
+        self.mesh_overrides: dict[str, dict] = {}  # mesh of the room's own model: {property: value}
         self.overrides: dict[str, dict[str, dict]] = {}  # prop slot: {node in its model: {property: value}}
 
     # ---------------------------------------------------------------- authoring
@@ -1157,6 +1159,7 @@ class Room:
             ext.append('[ext_resource type="Material" path="res://art/rooms/materials/M_Brass.tres" id="brass"]')
             ext.append('[ext_resource type="Material" path="res://art/rooms/materials/M_Velvet.tres" id="velvet"]')
         root = [f'[node name="{self.node_name}" type="Node3D"]', 'script = ExtResource("room")']
+        root += [f"{k} = {v}" for k, v in self.root.items()]
         if self.book_rows:
             root.append("BookRowStarts = PackedVector3Array(" + ", ".join(
                 f"{v:.4f}" for r in self.book_rows for v in g(r[0])) + ")")
@@ -1179,6 +1182,8 @@ class Room:
                 f"{v:.4f}" for r in self.baluster_runs for v in g(r[1])) + ")")
         nodes.append("\n".join(root))
         nodes.append('[node name="Model" parent="." instance=ExtResource("model")]')
+        nodes += [f'[node name="{n}" parent="Model"]\n' + "\n".join(f"{k} = {v}" for k, v in p.items())
+                  for n, p in self.mesh_overrides.items()]
 
         nodes.append('[node name="Lights" type="Node3D" parent="."]')
         for L in self.lights:
@@ -1311,6 +1316,7 @@ class Room:
         for i, gate in enumerate(self.gates):
             self._write_gate(i, gate, subs, nodes)
 
+        nodes += ['[editable path="Model"]'] if self.mesh_overrides else []
         nodes += [f'[editable path="PropSlots/{slot}/Prop"]' for slot in self.overrides]
         body = ext + subs
         text = f"[gd_scene load_steps={len(body) + 1} format=3]\n\n" + "\n\n".join(body) + "\n\n" + "\n\n".join(nodes) + "\n"

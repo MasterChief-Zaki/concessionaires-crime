@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Concessionaire.Core.Case;
 using Concessionaire.Core.Tutorial;
@@ -18,12 +19,33 @@ public static class TutorialCaseLoader
 
     private static OfflineCaseIndex? _index;
 
+    /// <summary>For the test drives: the mechanic whose sample hands the next case gets, before any <c>--hand-sample</c>.</summary>
+    internal static string? Sample { get; set; }
+
     /// <summary>The offline cases, read once. Throws if the index is missing or does not hold together.</summary>
     public static OfflineCaseIndex Index => _index ??= OfflineCaseIndex.Parse(Read(OfflineCaseIndex.Path));
 
     /// <summary>The case <paramref name="caseId"/> of the index; throws <see cref="InvalidOperationException"/> if it lists none.</summary>
     public static OfflineCaseInfo Info(string caseId) =>
         Index.Find(caseId) ?? throw new InvalidOperationException($"There is no offline case '{caseId}'.");
+
+    public static IReadOnlyList<PuzzleTryOut> TryOuts(string? caseId)
+    {
+        if (caseId is null)
+        {
+            return [];
+        }
+
+        try
+        {
+            return PuzzleTryOut.Load(Info(caseId), Read);
+        }
+        catch (Exception exception) when (exception is FormatException or InvalidOperationException)
+        {
+            GD.PushWarning($"Skipping optional try-outs: {exception.Message}");
+            return [];
+        }
+    }
 
     /// <summary>A killer for a new run of <paramref name="info"/>, drawn at random among its suspects.</summary>
     public static string ChooseKiller(OfflineCaseInfo info) =>
@@ -34,8 +56,21 @@ public static class TutorialCaseLoader
     /// <paramref name="killerId"/> as the killer and the player's <paramref name="investigatorName"/> when given.
     /// Throws if the content is missing or does not hold together.
     /// </summary>
-    public static TutorialCase Load(string caseId, string killerId, string? locale = null, string? investigatorName = null) =>
-        TutorialCase.Load(Read, Info(caseId), locale ?? TranslationServer.GetLocale(), new GodotLineText(), killerId, investigatorName);
+    public static TutorialCase Load(string caseId, string killerId, string? locale = null, string? investigatorName = null)
+    {
+        var (info, read) = WithSample(Info(caseId));
+        return TutorialCase.Load(read, info, locale ?? TranslationServer.GetLocale(), new GodotLineText(), killerId, investigatorName);
+    }
+
+    /// <summary>
+    /// TEST TOOL, debug builds only: <c>--hand-sample=ID</c> or <c>ID:SLOT</c> lays that hand puzzle into the case (<see cref="HandSample"/>).
+    /// </summary>
+    private static (OfflineCaseInfo Info, Func<string, string> Read) WithSample(OfflineCaseInfo info)
+    {
+        const string flag = "--hand-sample=";
+        var sample = Sample ?? OS.GetCmdlineUserArgs().LastOrDefault(a => a.StartsWith(flag, StringComparison.Ordinal))?[flag.Length..];
+        return sample is null || !OS.IsDebugBuild() ? (info, Read) : HandSample.Lay(info, Read, sample);
+    }
 
     /// <summary>The case file of <paramref name="tutorial"/> in its language, as a Godot path: what a save points to.</summary>
     public static string CaseFile(TutorialCase tutorial) => ContentRoot + tutorial.Info.CasePath(tutorial.Case.Locale);

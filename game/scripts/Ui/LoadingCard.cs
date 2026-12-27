@@ -39,6 +39,7 @@ public partial class LoadingCard : Control
     private static readonly string[] StepKeys = ["ui.loading.step.rooms", "ui.loading.step.curtain", "ui.loading.step.lamps"];
 
     private readonly string _titleKey;
+    private readonly bool _firstTime;
     private VBoxContainer _column = null!;
     private BrushTag? _title;
     private Label? _step;
@@ -48,9 +49,12 @@ public partial class LoadingCard : Control
     private float _shown;
     private int _index = -1;
 
-    public LoadingCard(string titleKey)
+    /// <param name="titleKey">The card's title.</param>
+    /// <param name="firstTime">Adds the line that only the first load is this long.</param>
+    public LoadingCard(string titleKey, bool firstTime = false)
     {
         _titleKey = titleKey;
+        _firstTime = firstTime;
     }
 
     public LoadingCard()
@@ -74,6 +78,7 @@ public partial class LoadingCard : Control
         return path switch
         {
             MainMenu.PrologueScene => cases.Mode == SaveMode.Tutorial ? "ui.menu.tutorial" : "ui.loading.prologue",
+            Arrival.ArrivalScene.ScenePath => "ui.loading.arrival",
             MainMenu.InvestigationScene => cases.Tutorial is not null ? "ui.menu.tutorial" : "ui.case.investigation",
             Prologue.CaseWaitCard.MenuScene => "ui.loading.menu",
             _ => null,
@@ -117,6 +122,11 @@ public partial class LoadingCard : Control
         line.AddChild(_step);
         _pips = new PipRow { Name = "Pips", RingColour = "text", SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
         line.AddChild(_pips);
+        if (_firstTime)
+        {
+            line.AddChild(new Label { Name = "FirstTime", Text = "ui.loading.first_time", ThemeTypeVariation = "Subtitle", MouseFilter = MouseFilterEnum.Ignore });
+        }
+
         _column.AddChild(Indented(line));
 
         _shown = _target = FirstReveal;

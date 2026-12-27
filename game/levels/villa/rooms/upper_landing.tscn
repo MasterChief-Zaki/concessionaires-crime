@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="PackedScene" path="res://art/rooms/upper_landing.glb" id="model"]
 
@@ -20,10 +20,21 @@
 
 [ext_resource type="Texture2D" path="res://art/rooms/textures/rain_projector.png" id="tex_0"]
 
+[ext_resource type="Script" path="res://levels/villa/scripts/VillaDoor.cs" id="door"]
+
 [sub_resource type="FogMaterial" id="haze_0"]
 density = 0.0200
 albedo = Color(0.800, 0.820, 0.860, 1)
 edge_fade = 0.40
+
+[sub_resource type="BoxShape3D" id="stop_corridor_secretary"]
+size = Vector3(0.9000, 2.5000, 0.2500)
+
+[sub_resource type="BoxOccluder3D" id="shut_corridor_secretary"]
+size = Vector3(0.9000, 2.5500, 0.1900)
+
+[sub_resource type="BoxShape3D" id="leaf_corridor_secretary_1"]
+size = Vector3(0.9000, 2.5000, 0.0800)
 
 [sub_resource type="BoxOccluder3D" id="occ_0"]
 size = Vector3(7.5000, 3.4000, 0.4000)
@@ -32,7 +43,13 @@ size = Vector3(7.5000, 3.4000, 0.4000)
 size = Vector3(3.0000, 3.4000, 0.4000)
 
 [sub_resource type="BoxOccluder3D" id="occ_2"]
-size = Vector3(8.3000, 3.4000, 0.4000)
+size = Vector3(1.4500, 3.4000, 0.4000)
+
+[sub_resource type="BoxOccluder3D" id="occ_3"]
+size = Vector3(5.9500, 3.4000, 0.4000)
+
+[sub_resource type="BoxOccluder3D" id="occ_4"]
+size = Vector3(0.9000, 0.9000, 0.4000)
 
 [node name="UpperLanding" type="Node3D"]
 script = ExtResource("room")
@@ -46,10 +63,10 @@ DustMax = PackedVector3Array(-7.3000, 8.5000, -8.1000)
 [node name="Pendant_landing" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -8.5000, 7.5000, -7.8000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 4.000
+light_energy = 3.000
 light_size = 0.250
 light_volumetric_fog_energy = 0.60
-light_specular = 0.90
+light_specular = 0.03
 light_bake_mode = 1
 shadow_enabled = true
 shadow_bias = 0.04
@@ -64,59 +81,59 @@ omni_attenuation = 1.20
 
 [node name="Sconce_corridor_1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -16.0000, 7.5000, -9.4800)
-light_color = Color(1.000, 0.860, 0.680, 1)
+light_color = Color(1.000, 0.800, 0.570, 1)
 light_energy = 1.100
 light_size = 0.050
 light_volumetric_fog_energy = 0.60
-light_specular = 0.50
+light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
 omni_range = 5.500
-omni_attenuation = 1.20
+omni_attenuation = 1.50
 
 [node name="Sconce_corridor_2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -13.2000, 7.5000, -9.4800)
-light_color = Color(1.000, 0.860, 0.680, 1)
+light_color = Color(1.000, 0.800, 0.570, 1)
 light_energy = 1.100
 light_size = 0.050
 light_volumetric_fog_energy = 0.60
-light_specular = 0.50
+light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
 omni_range = 5.500
-omni_attenuation = 1.20
+omni_attenuation = 1.50
 
 [node name="Sconce_corridor_3" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -10.8000, 7.5000, -9.4800)
-light_color = Color(1.000, 0.860, 0.680, 1)
+light_color = Color(1.000, 0.800, 0.570, 1)
 light_energy = 1.100
 light_size = 0.050
 light_volumetric_fog_energy = 0.60
-light_specular = 0.50
+light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
 omni_range = 5.500
-omni_attenuation = 1.20
+omni_attenuation = 1.50
 
 [node name="Fill_corridor" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -13.7000, 8.4000, -8.8000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 0.700
+light_energy = 0.250
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 8.000
+omni_range = 5.000
 omni_attenuation = 1.20
 
 [node name="Storm_corridor" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(0.0000, 0.3714, -0.9285, -0.0000, 0.9285, 0.3714, 1.0000, 0.0000, 0.0000, -20.5000, 8.6000, -8.8000)
 light_color = Color(0.600, 0.700, 0.920, 1)
-light_energy = 3.000
+light_energy = 6.000
 light_size = 0.050
 light_volumetric_fog_energy = 1.40
-light_specular = 0.90
+light_specular = 0.30
 light_bake_mode = 1
 shadow_enabled = false
 light_projector = ExtResource("tex_0")
@@ -307,6 +324,32 @@ metadata/locked = true
 metadata/open = false
 metadata/width = 0.9
 
+[node name="Swing_corridor_secretary" type="Node3D" parent="Doors"]
+script = ExtResource("door")
+Key = "corridor_secretary"
+Leaves = [NodePath("../../Model/DoorLeaf_corridor_secretary")]
+OpenDegrees = PackedFloat32Array(-90)
+Dark = NodePath("../../Model/Void_corridor_secretary")
+
+[node name="Stop" type="StaticBody3D" parent="Doors/Swing_corridor_secretary"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -15.6000, 6.6500, -9.9250)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Doors/Swing_corridor_secretary/Stop"]
+shape = SubResource("stop_corridor_secretary")
+
+[node name="Shut" type="OccluderInstance3D" parent="Doors/Swing_corridor_secretary"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -15.6000, 6.6250, -10.1550)
+occluder = SubResource("shut_corridor_secretary")
+
+[node name="Leaf1" type="StaticBody3D" parent="Doors/Swing_corridor_secretary"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -15.1500, 5.4000, -9.9250)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Doors/Swing_corridor_secretary/Leaf1"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -0.4500, 1.2500, -0.0000)
+shape = SubResource("leaf_corridor_secretary_1")
+
 [node name="Occluders" type="Node3D" parent="."]
 
 [node name="Occluder00" type="OccluderInstance3D" parent="Occluders"]
@@ -318,7 +361,15 @@ transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.000
 occluder = SubResource("occ_1")
 
 [node name="Occluder02" type="OccluderInstance3D" parent="Occluders"]
-transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -13.3500, 7.1000, -10.0500)
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -16.7750, 7.1000, -10.0500)
 occluder = SubResource("occ_2")
+
+[node name="Occluder03" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -12.1750, 7.1000, -10.0500)
+occluder = SubResource("occ_3")
+
+[node name="Occluder04" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -15.6000, 8.3500, -10.0500)
+occluder = SubResource("occ_4")
 
 [editable path="PropSlots/PropSlot_caged_pendant_01/Prop"]

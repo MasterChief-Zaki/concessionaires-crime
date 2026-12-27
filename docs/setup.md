@@ -2,6 +2,18 @@
 
 How to build and run Concessionaire's Crime, and how to connect a language model.
 
+## What your computer needs
+
+| | Minimum | Recommended |
+| --- | --- | --- |
+| Memory | 16 GB | 32 GB, or 16 GB with nothing else open |
+| Graphics card | 4 GB, with Vulkan | 6 GB, with Vulkan |
+| Disk | SSD with about 1.2 GB free | the same |
+
+This is an estimate from one computer (RTX 5070 Laptop, 8 GB; 32 GB of memory), with a Windows export of the game as it was on 27 December 2026, at 1920 x 1080. The game used up to about 7 GB of memory (9 GB reserved) and 2.6 GB of graphics memory. The game itself is 1 GB, and it writes about 0.2 GB of shader files on the first start.
+
+The first load is the longest, because the graphics driver prepares the shaders once: 40 seconds to the prologue and another 20 to the investigation on that computer. Loading them again in the same session took about 5 seconds. A new graphics driver can make it prepare them again. Expect longer on a weaker computer; none has been tested.
+
 ## Playing the packaged build
 
 The v0.4.0 packaged Windows build needs neither Godot nor the .NET SDK. Download `ConcessionairesCrime-0.4.0-win64.zip` and its checksum from the [project's Releases page](https://github.com/MasterChief-Zaki/concessionaires-crime/releases).
@@ -132,13 +144,16 @@ A model is needed for Campaign: generating cases from a topic, judging answers a
 - A full case was generated from the topic "Photosynthesis" in 3 requests, about 200 seconds in all, and passed the game's checks on the first attempt, with six puzzles.
 - The evaluator judged six test answers as expected: a correct answer, a correct paraphrase in Egyptian Arabic, a partial answer, a correct answer in Arabizi, and misconceptions in English and French. It wrote its feedback in the player's language.
 - Gamal answered through the game's own conversation and tool loop, stayed in character and kept his replies short.
-- In the game, the topic screen showed the free requests left, and Begin generated the case and started the prologue.
+- In the game, the topic screen showed the free requests left, and Begin generated the case.
+
+That run is older than the hands-on puzzles. No real model has written or judged those yet, and the cost estimate above does not count them.
 
 **Changing the models.** Copy `llm.openrouter.example.json` to `llm.json` (see [Where `llm.json` goes](#where-llmjson-goes)) and edit it. A file always wins over the built-in models. Its fields:
 
 - `"provider": "openrouter"` fills in the base URL, the `OPENROUTER_API_KEY` variable name and the routing settings below.
 - `model` and `fallbackModels` name the model for the suspects and the models tried if it fails.
 - `roles` gives the writing (`generation`), judging (`judge`) and model-check (`probe`) calls their own model, token limit, timeout or reasoning effort. A role field you leave out keeps the top-level value. When the writing has a model of its own, the check before a new case asks that one too.
+- `checkHands` (`false` unless you set it) asks the model to solve a new case's card puzzles without their keys and drops those it disagrees with. It costs one more request per case and has not been measured yet.
 - `openRouter` holds `dataCollection`, `requireParameters`, `forceToolChoice` and `sendAttribution`.
 
 Leave `temperature` out for OpenRouter. OpenAI and Anthropic models do not list it, and with `requireParameters` on (the default) OpenRouter then finds no provider. The same can happen with `reasoningEffort` on a model that does not support it, which gives a 503 "no provider" error. If you see that, remove the setting or turn `requireParameters` off.
@@ -292,7 +307,17 @@ Arguments after `--` are passed to the game. They are for developers and are rea
 | `--panel=options` | Open a menu panel (`options` or `credits`) before capturing. |
 | `--stage=2` | Show the interface as it looks in a later act (1 to 3). |
 | `--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn` | Debug builds only. A test tool plays the prologue with simulated input, saves captures to DIR, then quits. |
-| `--flow-drive=PART,PART --shots=DIR` | Debug builds only. A test tool plays the order of a run from the menu: the prologue and the ways to skip it, what to learn, the case and its save. The parts are listed in `game/scripts/Debug/FlowTestDriver.cs`. Add `--save-dir=user://NAME` for a clean start. |
+| `--flow-drive=PART,PART --shots=DIR` | Debug builds only. A test tool plays the order of a run from the menu: the prologue and the ways to skip it, what to learn, the case and its save. The parts are listed in `game/scripts/Debug/FlowTestDriver.cs`. |
+| `--hand-sample=ID` | Debug builds only. Lays a hand puzzle with its sample data into the Game Development case, for example `sheets`, or `trays:slot1` to choose the slot. Add it to a test drive with `--hand-only` to have it played. |
+| `--hand-only` | With a test drive: plays only the hand puzzles, then quits. |
+| `--lever-only --offline-case=simple-machines` | With a test drive: plays only the lever of Simple Machines, then quits. |
+| `--board-sample` | With a test drive: fills the evidence board with sample cards and strings, and saves pictures of it. |
+| `--save-resume` | With a test drive: saves a case, goes back to it from the menu, and tries damaged saves. |
+| `--talk-check` | With a test drive: checks that everyone can be talked to with their face in view. |
+| `--walk-route` | With a test drive: walks to every puzzle instead of standing at it. |
+| `--field=NAME` | Lays the puzzles as for a topic of that field, for example `geography`. The fields are in `game/content/investigation/room_mix.json`. |
+| `--killer=ID` | Fixes the Tutorial's killer (`gamal` or `samir`). |
+| `--save-dir=user://NAME` | Uses another folder for the saves. |
 | `--timescale=3` | Run the game that many times faster. |
 | `--demo=SEGMENT` | Debug builds only. Plays one segment of the demo reel (for example `menu_en`, `story` or `investigate`) at a human pace, for recording with Godot's `--write-movie`. |
 | `--hold-loading=0.6` | Debug builds only. Holds the loading card part way through the next scene change, so it can be captured. |
@@ -304,13 +329,26 @@ Example:
 godot --path game -- --shot=menu.png --locale=fr --size=1920x1080
 ```
 
+An investigation test drive needs `--scene=res://scenes/investigation/investigation.tscn` and `--tutorial`. For example, to play one hand puzzle from its sample:
+
+```sh
+godot --headless --path game -- --test-drive --tutorial --hand-only --hand-sample=sheets --shots=build/hand --scene=res://scenes/investigation/investigation.tscn
+```
+
 The test drive is a test tool, not gameplay: nothing in the game moves or steers the player. Its walking routes are written for a particular hall layout, so it may report that the end card did not show when the level changes. Treat its result as a development aid, not a pass or fail gate.
 
 To refresh the gameplay screenshots, GIF and three videos in `docs/media/`, follow the [documentation media instructions](../tools/build/README.md#documentation-media).
 
-The captures need a display. There is no supported headless play mode; the unit tests are the headless check.
+Pictures need a display. A test drive also runs with `--headless`, without pictures; `--talk-check` is a useful headless check beside the unit tests.
+
+### Saves
+
+Saves lie in the user data folder and carry a version, now 7. A save of any older version is brought up to date when it is opened. A save from a newer version, or a damaged one, is refused with a message. A save keeps the evidence, the board with its cards and strings, the puzzles' progress and rooms, moved puzzle cards, and what was said.
 
 ## Troubleshooting
+
+**The game runs slowly.**
+In Options, set View from the windows to Simple. The garden and the house front are then not loaded, and the walk to the villa is left out.
 
 **The waiting card says the case could not be written.**
 Press Try again. The game keeps what was already written and carries on from there. If it fails again, check the log for the model's error, and see the other entries here.

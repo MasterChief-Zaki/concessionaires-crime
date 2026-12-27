@@ -11,8 +11,12 @@ world-space age to the texture set; glass, metal, lamps and printed matter stay 
 from __future__ import annotations
 
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import salon_theatre as theatre  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 OUT = os.path.join(ROOT, "game", "art", "rooms", "materials")
 TEX = "res://art/rooms/textures/"
@@ -89,8 +93,8 @@ SPEC: dict[str, dict] = {
     "M_MapBlank": dict(albedo="map_blank_diff.jpg", rough=0.9, cull_off=True),
     "M_TracingCloth": dict(albedo="tracing_cloth_diff.png", alpha=1.0, rough=0.6, cull_off=True),
     "M_Globe": dict(albedo="globe_diff.jpg", rough=0.42),
-    "M_BookRun": dict(albedo="res://art/props/book_row_a/book_row_a_book_spines_diff.jpg",
-                      normal="res://art/props/book_row_a/book_row_a_book_spines_nor.jpg", nstrength=0.8, rough=0.72),
+    "M_BookRun": dict(albedo="res://art/props/textures/book_spines_diff.jpg",
+                      normal="res://art/props/textures/book_spines_nor.jpg", nstrength=0.8, rough=0.72),
     "M_PaperWrap": dict(albedo="linen_diff.jpg", color=(0.56, 0.46, 0.31), rough=0.95),
     "M_Bone": dict(color=(0.44, 0.35, 0.23), rough=0.5),
     "M_Joinery": dict(albedo="wood_joinery_diff.jpg", normal="wood_nor.jpg", rough=0.45),
@@ -227,6 +231,72 @@ SURFACE.update({
     "M_DishCloth": dict(tint=(0.86, 0.83, 0.77), blotch=0.3, rvar=0.05),
 })
 
+SPEC.update({  # the music room
+    "M_SalonWall": dict(albedo="plaster_diff.jpg", normal="plaster_nor.jpg", rough=0.92),
+    "M_SalonCream": dict(albedo="plaster_diff.jpg", normal="plaster_nor.jpg", rough=0.88),
+    "M_SalonRed": dict(albedo="plaster_diff.jpg", normal="plaster_nor.jpg", rough=0.85),
+    "M_SalonStone": dict(albedo="scagliola_diff.jpg", normal="plaster_nor.jpg", rough=0.5),
+    "M_SalonBand": dict(albedo="salon_band_diff.jpg", rough=0.9),
+    "M_SalonBandPlain": dict(albedo="salon_band_plain_diff.jpg", rough=0.9),
+    "M_SalonDoorPaint": dict(albedo="plaster_diff.jpg", normal="plaster_nor.jpg", rough=0.86),
+    "M_SalonDoorField": dict(albedo="plaster_diff.jpg", normal="plaster_nor.jpg", rough=0.88),
+    "M_SalonStarParquet": dict(albedo="salon_parquet_star_diff.jpg", rough=0.5),
+    "M_SalonCotton": dict(albedo="salon_cotton_diff.jpg", rough=0.95),
+    "M_SalonCarpet": dict(albedo="salon_carpet_diff.jpg", normal="rug_pile_nor.png", nstrength=0.5, rough=0.97),
+    "M_SalonRug": dict(albedo="rug_mamluk_diff.jpg", normal="rug_pile_nor.png", nstrength=0.5, rough=0.95),
+    "M_SalonPlates": dict(albedo="salon_plates_diff.jpg", color=(0.95, 0.95, 0.92), rough=0.24),
+    "M_SalonClay": dict(color=(0.52, 0.33, 0.22), rough=0.85),
+    "M_SalonBuff": dict(color=(0.66, 0.57, 0.42), rough=0.97),
+    "M_SalonLine": dict(color=(0.80, 0.72, 0.56), rough=0.85),
+    "M_SalonLineRed": dict(color=(0.44, 0.14, 0.12), rough=0.85),
+    "M_SalonSky": dict(albedo="salon_sky_diff.jpg", color=(0.95, 0.93, 0.90), rough=0.9),
+    "M_SalonShutter": dict(albedo="salon_shutter_diff.jpg", color=(0.95, 0.92, 0.88), rough=0.7),
+    "M_SalonShutterBack": dict(color=(0.16, 0.30, 0.33), rough=0.7),
+    "M_SalonPanes": dict(albedo="salon_lights_diff.jpg", normal="salon_lights_nor.png", rough=0.95, emission=(0.0, 0.0, 0.0),
+                         emission_tex="salon_lights_glow.jpg", eenergy=0.4, eadd=True),
+    "M_SalonMirror": dict(albedo="salon_mirror_diff.jpg", metal=1.0, rough=0.07),
+    "M_SalonInlay": dict(albedo="salon_inlay_diff.jpg", color=(0.88, 0.82, 0.76), rough=0.36),
+    "M_SalonOldGilt": dict(color=(0.50, 0.37, 0.22), metal=0.7, rough=0.55),
+    "M_SalonBakelite": dict(color=(0.10, 0.075, 0.065), rough=0.28),
+    "M_SalonTin": dict(color=(0.66, 0.65, 0.61), metal=0.55, rough=0.5),
+    "M_SalonSteel": dict(color=(0.70, 0.70, 0.68), metal=1.0, rough=0.25),
+    "M_SalonGlaze": dict(color=(0.16, 0.42, 0.50), rough=0.25),
+    "M_SalonGlazeGreen": dict(color=(0.24, 0.40, 0.28), rough=0.25),
+    "M_SalonGlazeCream": dict(color=(0.80, 0.74, 0.60), rough=0.25),
+    "M_SalonCutGlass": dict(color=(0.80, 0.74, 0.58), alpha=0.6, rough=0.1, clear=True, emission=(1.0, 0.80, 0.52), eenergy=0.10),
+    "M_SalonEbony": dict(albedo="wood_warm_diff.jpg", color=(0.42, 0.36, 0.34), normal="wood_nor.jpg", nstrength=0.25, rough=0.24),
+    "M_SalonPaleWood": dict(albedo="wood_warm_diff.jpg", color=(1.42, 1.36, 1.22), normal="wood_nor.jpg", nstrength=0.3, rough=0.5),
+    "M_SalonSkin": dict(color=(0.80, 0.70, 0.52), rough=0.7),
+    "M_SalonPaper": dict(color=(0.84, 0.78, 0.64), rough=0.95),
+    "M_SalonIvory": dict(color=(0.86, 0.80, 0.66), rough=0.35),
+    "M_SalonFrenchSilk": dict(albedo="res://art/props/bergere/bergere_fw_damask_buff_diff.jpg", normal="res://art/props/bergere/bergere_fw_damask_nor.jpg",
+                              rough=0.75),
+    "M_SalonGlobe": dict(color=(0.9, 0.8, 0.6), rough=0.5, emission=(1.0, 0.80, 0.52), eenergy=3.0),
+    "M_SalonDial": dict(color=(0.86, 0.72, 0.46), rough=0.4, emission=(1.0, 0.70, 0.36), eenergy=0.8),
+    "M_SalonShadowLamp": dict(color=(1.0, 0.86, 0.60), rough=0.5, emission=(1.0, 0.86, 0.60), eenergy=6.0),
+})
+for _name, _glass in (("Red", (0.75, 0.10, 0.08)), ("Amber", (0.92, 0.62, 0.14)), ("Green", (0.12, 0.55, 0.28)), ("Blue", (0.12, 0.28, 0.75)),
+                      ("Clear", (0.85, 0.88, 0.84))):
+    SPEC[f"M_SalonSlide{_name}"] = dict(color=_glass, rough=0.15, emission=_glass, eenergy=0.12)
+SURFACE.update({
+    # The house's lamps are so warm that this paint has to be far too blue: under them it is a soft blue-green.
+    "M_SalonWall": dict(tint=(0.50, 0.84, 1.0), nstrength=0.35, blotch=0.30, runs=0.20, dirt=0.30, rvar=0.1, spec=0.25),
+    "M_SalonCream": dict(tint=(0.93, 0.84, 0.68), nstrength=0.35, blotch=0.26, runs=0.30, rvar=0.1),
+    "M_SalonRed": dict(tint=(0.58, 0.24, 0.19), nstrength=0.3, blotch=0.30, runs=0.15, rvar=0.1),
+    "M_SalonStone": dict(tint=(0.86, 0.86, 0.82), nstrength=0.35, uv=(0.8, 0.8), blotch=0.34, dirt=0.30, rvar=0.2),
+    "M_SalonBand": dict(tint=(0.96, 0.90, 0.80), blotch=0.20, runs=0.30, rvar=0.1),
+    "M_SalonBandPlain": dict(tint=(0.96, 0.90, 0.80), blotch=0.20, runs=0.30, rvar=0.1),
+    "M_SalonDoorPaint": dict(tint=(0.93, 0.84, 0.68), nstrength=0.3, blotch=0.30, runs=0.30, dirt=0.40, rvar=0.1),
+    "M_SalonDoorField": dict(tint=(0.50, 0.74, 0.77), nstrength=0.3, blotch=0.32, runs=0.35, rvar=0.1),
+    "M_SalonStarParquet": dict(tint=(0.80, 0.74, 0.66), blotch=0.35, rvar=0.25),
+    "M_SalonCotton": dict(tint=(0.93, 0.90, 0.84), blotch=0.22, sheen=0.15, rvar=0.05),
+    "M_SalonCarpet": dict(tint=(0.90, 0.86, 0.82), uv=(1.0, 1.0), blotch=0.25, sheen=0.20, rvar=0.05),
+    "M_SalonRug": dict(tint=(0.80, 0.74, 0.68), blotch=0.25, sheen=0.20, rvar=0.05),
+    "M_SalonClay": dict(tint=(0.52, 0.33, 0.22), blotch=0.35),
+    "M_SalonBuff": dict(tint=(0.66, 0.57, 0.42), blotch=0.28, sheen=0.40, rvar=0.05),
+    "M_SalonSkin": dict(tint=(0.80, 0.70, 0.52), blotch=0.40),
+})
+
 
 def surface(name: str, p: dict) -> str:
     q = {**p, **SURFACE[name]}
@@ -316,7 +386,8 @@ def tres(name: str, p: dict) -> str:
             props.append(f"emission = Color({e[0]:.3f}, {e[1]:.3f}, {e[2]:.3f}, 1)")
             props.append(f"emission_energy_multiplier = {p.get('eenergy', 1.0):.3f}")
             if "emission_tex" in p:
-                props.append("emission_operator = 1")
+                if not p.get("eadd"):  # multiplied by the colour, unless the picture is the whole light
+                    props.append("emission_operator = 1")
                 props.append(f'emission_texture = ExtResource("{tex("emission", p["emission_tex"])}")')
     props.append("texture_filter = 5" if "albedo" in p else "texture_filter = 3")
     head = f'[gd_resource type="StandardMaterial3D" load_steps={len(ext) + 1} format=3]\n\n'
@@ -333,6 +404,28 @@ def book_material() -> str:
     ])
 
 
+def shadow_theatre() -> dict[str, str]:
+    """The cloth and the figures of the music room's shadow theatre, from the same places as the room's own figures."""
+    def head(name: str, shader: str) -> list[str]:
+        return ['[gd_resource type="ShaderMaterial" load_steps=3 format=3]', "",
+                f'[ext_resource type="Shader" path="res://levels/villa/shaders/{shader}.gdshader" id="1_shader"]',
+                f'[ext_resource type="Texture2D" path="{TEX}salon_figures.png" id="2_figures"]', "",
+                "[resource]", f'resource_name = "{name}"', 'shader = ExtResource("1_shader")',
+                'shader_parameter/figures = ExtResource("2_figures")']
+
+    def vectors(key: str, rows: list[tuple]) -> str:
+        return f"shader_parameter/{key} = PackedVector4Array(" + ", ".join(f"{v:.5f}" for r in rows for v in r) + ")"
+
+    figs = [theatre.figure(n) for n in theatre.SHADOWS]
+    x, y, z = theatre.LAMP
+    cloth = head("M_ShadowCloth", "shadow_cloth") + [
+        f"shader_parameter/lamp_pos = Vector3({x}, {z}, {-y})", f"shader_parameter/lamp_radius = {theatre.LAMP_RADIUS}",
+        "shader_parameter/lamp_energy = 2.3", f"shader_parameter/figure_count = {len(figs)}",
+        vectors("figure_place", [(f["x"], f["z"], -f["y"], f["turn"]) for f in figs]),
+        vectors("figure_size", [(*f["half"], 1.0, 0.0) for f in figs]), vectors("figure_rect", [f["rect"] for f in figs])]
+    return {"M_ShadowCloth": "\n".join(cloth) + "\n", "M_ShadowFigure": "\n".join(head("M_ShadowFigure", "shadow_figure")) + "\n"}
+
+
 def main() -> None:
     os.makedirs(OUT, exist_ok=True)
     for name, p in SPEC.items():
@@ -340,7 +433,10 @@ def main() -> None:
             f.write(surface(name, p) if name in SURFACE else tres(name, p))
     with open(os.path.join(OUT, "M_BookSpines.tres"), "w", encoding="utf-8", newline="\n") as f:
         f.write(book_material())
-    print("wrote", len(SPEC) + 1, "materials to", OUT)
+    for name, text in shadow_theatre().items():
+        with open(os.path.join(OUT, f"{name}.tres"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+    print("wrote", len(SPEC) + 3, "materials to", OUT)
 
 
 if __name__ == "__main__":

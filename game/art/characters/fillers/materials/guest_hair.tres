@@ -1,0 +1,22 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/characters/common/guests/guest_hair_locks.png" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/common/guests/guest_hair_nor.jpg" id="2_normal"]
+
+[resource]
+resource_name = "Guest_Hair"
+albedo_texture = ExtResource("1_albedo")
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+normal_scale = 0.45
+transparency = 2
+alpha_scissor_threshold = 0.42
+alpha_antialiasing_mode = 1
+alpha_antialiasing_edge = 0.25
+cull_mode = 0
+vertex_color_use_as_albedo = true
+metallic_specular = 0.18
+roughness = 0.62
+backlight_enabled = true
+backlight = Color(0.09, 0.09, 0.08, 1)
+texture_filter = 5

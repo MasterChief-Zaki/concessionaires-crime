@@ -1,6 +1,9 @@
 using System;
 using System.IO;
+using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Save;
+using Concessionaire.Core.Tests.Tutorial;
+using Concessionaire.Core.Tutorial;
 using Xunit;
 
 namespace Concessionaire.Core.Tests.Save;
@@ -25,6 +28,29 @@ public sealed class SaveStoreTests : IDisposable
         {
             Directory.Delete(_directory, recursive: true);
         }
+    }
+
+    [Fact]
+    public void Unfinished_machines_save_from_before_try_outs_continues()
+    {
+        var current = TutorialContent.LoadCase(TutorialContent.SimpleMachinesId, "en_GB");
+        var old = TutorialCase.Load(TutorialContent.Read, current.Info with { TryOuts = null }, "en_GB", current.Text, current.Case.KillerId);
+        using var session = old.StartSession(new ManualClock());
+        var path = old.Info.CasePath(old.Case.Locale);
+        var save = new SaveGame(SaveJson.CurrentVersion, SaveMode.Tutorial, "res://content/" + path,
+            SaveJson.Sha256(TutorialContent.Read(path)), old.Case.Topic, old.Case.InvestigatorName, old.Case.Locale,
+            SaveSamples.SavedAt, 120, session.Capture(), [], [], new PlayerPlace("study", 1, 0, 1, 0, 0))
+        {
+            OfflineCaseId = old.Info.Id,
+            KillerId = old.Case.KillerId,
+        };
+        var store = new SaveStore(_directory, SaveMode.Tutorial, old.Info.Id);
+        store.Write(save);
+        var load = store.Read(file => file == "res://content/" + current.Info.CasePath(save.Locale) ? TutorialContent.Read(path) : null);
+        Assert.Equal(SaveLoadStatus.Ok, load.Status);
+        using var resumed = current.ResumeSession(new ManualClock(), load.Game!.Progress);
+        Assert.Equal(session.CurrentPuzzle("slot1").Question, resumed.CurrentPuzzle("slot1").Question);
+        Assert.False(resumed.Progress("slot1").Solved);
     }
 
     [Fact]
@@ -97,7 +123,7 @@ public sealed class SaveStoreTests : IDisposable
         var text = File.ReadAllText(MainPath);
         var current = $"\"version\": {SaveJson.CurrentVersion},";
         var envelopeVersion = text.IndexOf(current, StringComparison.Ordinal);
-        File.WriteAllText(MainPath, text[..envelopeVersion] + "\"version\": 7," + text[(envelopeVersion + current.Length)..]);
+        File.WriteAllText(MainPath, text[..envelopeVersion] + $"\"version\": {SaveJson.CurrentVersion + 1}," + text[(envelopeVersion + current.Length)..]);
 
         var load = _store.Read(SaveSamples.ReadCase);
 

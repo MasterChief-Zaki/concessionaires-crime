@@ -45,7 +45,7 @@ def shell() -> None:
              (cw["n"], [secretary]), (cw["s"], []), (cw["w"], [window])]
     sh = Mesh("Upper_Shell")
     trim = Mesh("Upper_Trim")
-    void = Mesh("Upper_Void")
+    void = Mesh("Void_corridor_secretary")
     for w, ops in walls:
         build_wall(sh, w, 0.0, H, ops, "M_Damask", "M_WoodWarm", reveal=bool(ops) and ops[0].depth > 0)
         for o in ops:
@@ -60,10 +60,17 @@ def shell() -> None:
     K.wall_collision(R, lw["n"], H, [(to_office.s - 0.6, to_office.s + 0.6, 2.7)])
     K.wall_collision(R, lw["s"], H)
     K.wall_collision(R, lw["w"], H, [(0.0, cy1 - cy0, 2.85)])
-    K.wall_collision(R, cw["n"], H)
+    K.wall_collision(R, cw["n"], H, [(secretary.s - 0.45, secretary.s + 0.45, 2.5)])
     K.wall_collision(R, cw["s"], H)
     K.wall_collision(R, cw["w"], H)
-    K.closed_door(R, void, cw["n"], secretary.s, 0.9, 2.5, "DoorLeaf_corridor_secretary")
+    # The archive door, hinged on its east side and opening into the archive.
+    hinge = (-15.15, cy1 + 0.125, GZ)
+    K.door_leaf("DoorLeaf_corridor_secretary", Vector(hinge), Vector((-1, 0, 0)), 0.9, 2.5, 0.0, "M_Wood")
+    void.face([(-16.15, cy1 + 0.24, GZ), (-15.05, cy1 + 0.24, GZ), (-15.05, cy1 + 0.24, GZ + 2.6),
+               (-16.15, cy1 + 0.24, GZ + 2.6)], "M_Void", facing=(0, -1, 0))
+    R.swing_door("corridor_secretary", [("DoorLeaf_corridor_secretary", hinge, (-1, 0, 0), 0.9, 2.5, -90)],
+                 ((-16.05, cy1, GZ), (-15.15, cy1 + 0.25, GZ + 2.5)),
+                 ((-16.05, cy1 + 0.26, GZ - 0.05), (-15.15, cy1 + 0.45, GZ + 2.5)), "Void_corridor_secretary")
     # Header beam where the landing meets the corridor.
     trim.box((lx0 - 0.12, cy0, GZ + 2.85), (lx0 + 0.12, cy1, GZ + H), "M_WoodWarm")
     trim.box((lx0 - 0.14, cy0, GZ + 2.83), (lx0 + 0.14, cy1, GZ + 2.87), "M_Gilt")
@@ -78,6 +85,8 @@ def shell() -> None:
         R.solid((x0 - 0.25, y0 - 0.25, GZ - 0.4), (x1 + 0.55, y1 + 0.55, GZ))
     sh.face([(lx1, 8.4, GZ), (lx1 + 0.5, 8.4, GZ), (lx1 + 0.5, 9.6, GZ), (lx1, 9.6, GZ)], "M_MarbleWhite", facing=Z)
     sh.face([(-9.1, ly1, GZ), (-7.9, ly1, GZ), (-7.9, ly1 + 0.5, GZ), (-9.1, ly1 + 0.5, GZ)], "M_MarbleWhite",
+            facing=Z)
+    sh.face([(-16.05, cy1, GZ), (-15.15, cy1, GZ), (-15.15, cy1 + 0.5, GZ), (-16.05, cy1 + 0.5, GZ)], "M_MarbleWhite",
             facing=Z)
     # Ceiling rose on the landing.
     trim.lathe([(0.0, GZ + H), (0.42, GZ + H), (0.4, GZ + H - 0.03), (0.3, GZ + H - 0.05), (0.12, GZ + H - 0.08),
@@ -137,14 +146,14 @@ def furnish() -> None:
     rods.finish()
     # Its cage throws no shadow: hanging right over the light, it drew a black stripe down the picture.
     R.slot("caged_pendant", ((lx0 + lx1) / 2, 7.8, GZ + 2.75), lamp=True, scale=0.85, over={"caged_pendant": {"cast_shadow": 0}})
-    R.light("Pendant_landing", ((lx0 + lx1) / 2, 7.8, GZ + 2.1), energy=4.0, rng=9.0, shadow=True, color=WARM,
-            size=0.25)
+    R.light("Pendant_landing", ((lx0 + lx1) / 2, 7.8, GZ + 2.1), energy=3.0, rng=9.0, shadow=True, color=WARM,
+            size=0.25, specular=0.03)
     for i, x in enumerate((-16.0, -13.2, -10.8)):
         p = Vector((x, cy1 - 0.02, GZ + 1.95))
         R.slot("milk_glass_sconce", p, fwd=(0, 1, 0), lamp=True)
-        R.light(f"Sconce_corridor_{i + 1}", p + Vector((0, -0.3, 0.15)), energy=1.1, rng=5.5, color=WARM, specular=0.5)
-    R.light("Fill_corridor", (-13.7, 8.8, GZ + 3.0), energy=0.7, rng=8.0, color=WARM, specular=0.0, fog=0.0)
-    R.light("Storm_corridor", (cx0 - 3.0, 8.8, GZ + 3.2), kind="spot", fwd=(1.0, 0.0, -0.4), angle=30, energy=3.0,
+        R.light(f"Sconce_corridor_{i + 1}", p + Vector((0, -0.3, 0.15)), energy=1.1, rng=5.5, color=(1.0, 0.80, 0.57), specular=0.0, attenuation=1.5)  # any shine shows through the wall, in the glass of the office maps
+    R.light("Fill_corridor", (-13.7, 8.8, GZ + 3.0), energy=0.25, rng=5.0, color=WARM, specular=0.0, fog=0.0)
+    R.light("Storm_corridor", (cx0 - 3.0, 8.8, GZ + 3.2), kind="spot", fwd=(1.0, 0.0, -0.4), angle=30, energy=6.0, specular=0.3,
             rng=10.0, color=(0.6, 0.7, 0.92), fog=1.4, projector="rain_projector.png")
     R.probe("Probe_landing", (lx0, ly0, GZ), (lx1, ly1, GZ + H))
     R.probe("Probe_corridor", (cx0, cy0, GZ), (cx1, cy1, GZ + H))
@@ -168,7 +177,10 @@ def furnish() -> None:
     # Occluders on the outer walls.
     R.occluder((cx0, cy0 - 0.45, GZ), (lx0, cy0 - 0.05, GZ + H))
     R.occluder((lx0, ly0 - 0.45, GZ), (lx1, ly0 - 0.05, GZ + H))
-    R.occluder((cx0, cy1 + 0.05, GZ), (-9.2, cy1 + 0.45, GZ + H))
+    # North wall: around the hinged archive door (shut, its own occluder fills the gap).
+    R.occluder((cx0, cy1 + 0.05, GZ), (-16.05, cy1 + 0.45, GZ + H))
+    R.occluder((-15.15, cy1 + 0.05, GZ), (-9.2, cy1 + 0.45, GZ + H))
+    R.occluder((-16.05, cy1 + 0.05, GZ + 2.5), (-15.15, cy1 + 0.45, GZ + H))
 
 
 def main() -> None:

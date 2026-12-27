@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+albedo_color = Color(0.085, 0.237, 0.181, 1)
+resource_name = "Samir_Stone3"
+roughness = 0.03
+metallic_specular = 1.0
+clearcoat_enabled = true
+clearcoat = 1.0
+clearcoat_roughness = 0.0
+rim_enabled = true
+rim = 0.4
+rim_tint = 1.0

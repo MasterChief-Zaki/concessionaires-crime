@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Samir_MouthInside"
+albedo_color = Color(0.24, 0.09, 0.08, 1)
+roughness = 0.6
+metallic_specular = 0.25

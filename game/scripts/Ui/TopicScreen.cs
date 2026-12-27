@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using Concessionaire.Core.Save;
 using Concessionaire.Core.Settings;
+using Concessionaire.Game.Arrival;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Prologue;
 using Godot;
@@ -31,6 +32,7 @@ public partial class TopicScreen : Control
     private InputHints _hints = null!;
     private CancellationTokenSource? _check;
     private bool _keyDown;
+    private bool _readAhead;
 
     public static TopicScreen? Current { get; private set; }
 
@@ -101,6 +103,14 @@ public partial class TopicScreen : Control
 
     public override void _Process(double delta)
     {
+        if (!_readAhead && _topic is not null && WaitCard is null && GameFlow.ShowsHouse && !SceneFader.Instance.IsBusy)
+        {
+            // The street is read while the topic is thought about; going back lets it go. Not before the scene that was
+            // left is gone: the same resources would be let go and taken up again at once, on two threads.
+            _readAhead = true;
+            SceneFader.Instance.Preload(ArrivalScene.ScenePath);
+        }
+
         if (!_keyDown || Input.IsActionPressed(SkipLine.Action))
         {
             return;
@@ -167,6 +177,10 @@ public partial class TopicScreen : Control
         _card = _topic = new TopicCard { Name = "TopicCard" };
         AddChild(_topic);
         _topic.BeginRequested += Begin;
+        if (GameFlow.TakeWritten() is { } written)
+        {
+            _topic.Fill(written.Topic, written.Name);
+        }
 
         // Start side, about centred on the screen's height; Godot mirrors the anchors for RTL.
         // The top edge stays put and the card grows down, so a status line does not move it.

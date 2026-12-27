@@ -34,6 +34,20 @@ It exits 0 on success. On failure it prints one line starting `BUILD FAILED:` an
 
 If Godot ever writes a `data_*` folder beside the exe, the script warns and ships it inside the zip; it must stay next to the exe.
 
+### Shader baking
+
+Godot can bake shaders into an export (`shader_baker/enabled` in the preset), but these builds leave it off. Measured on 27 December 2026 with an RTX 5070 Laptop, from an empty user folder and an empty driver cache:
+
+| | Without baking | With baking |
+| --- | --- | --- |
+| Prologue, first load | 40.0 s | 35.4 s |
+| Investigation, first load | 20.5 s | 19.7 s |
+| Peak memory (reserved) | 9.3 GB | 9.0 GB |
+| Size of the exe | 1,012 MB | 1,074 MB |
+| Export time | 124 s | 190 s |
+
+Most of the wait is the graphics driver building its own pipelines, which cannot be baked. Baking also needs an export with a graphics window, not `--headless`.
+
 ## Smoke check
 
 Any build of the game runs the smoke check when started with `--smoke` after `--`:
@@ -60,11 +74,11 @@ Use `-Only` with a comma-separated list to refresh part of the set. For example,
 | `investigation` | The Examine prompt, books and puzzle cards in three stills. |
 | `clip` | The same investigation take in `gameplay.mp4` and the shorter `gameplay.gif`. |
 | `conversation` | Samir answers a question in `samir.mp4` and `samir.jpg`. |
-| `menu`, `picker`, `loading`, `board` | English and Arabic menus, Tutorial picker, loading card and evidence board, respectively. |
+| `menu`, `picker`, `loading`, `board` | English and Arabic menus, Tutorial picker, loading card and a sample evidence board, respectively. |
 
 Raw recordings and logs stay in `build/media-capture/`. Use `-ReuseTake` to re-encode existing recordings. The investigation cut accepts `-ClipStart`, `-ClipLength`, `-GifStart` and `-GifLength` in seconds. Record again if you need a longer take. Leave the game windows alone during capture and review the stills, subtitles and cuts before committing.
 
-The cast strip is a separate studio render. For `cast.jpg`, arrange the five Godot portraits in the order Gamal, Samir, Nawal, Fouad and Yassin, each 360 × 420 pixels.
+The script does not make three of the pictures. `villa-night.jpg` is the start of the arrival scene, and `hands-on-puzzle.jpg` comes from a test drive with `--hand-only` (see [setup](../../docs/setup.md#6-command-line-flags-and-headless-runs)). The cast strip is a separate studio render. For `cast.jpg`, arrange five Godot portraits in the order Gamal, Samir, Nawal, Fouad and Yassin, in one row 1600 pixels wide.
 
 # Linux build (experimental)
 

@@ -39,16 +39,40 @@ public sealed class StaticLearningJudge : ILearningJudge
         PuzzleVersion version,
         int currentHintLevel,
         string locale,
+        CancellationToken ct) => Judge(idea, puzzle, null, answer, version, currentHintLevel, locale, ct);
+
+    /// <summary>The turn is judged by its own authored words; a clue or hint repeated back is at most partial.</summary>
+    public Task<Verdict> JudgeHandAsync(
+        TopicIdea idea,
+        PuzzleContent puzzle,
+        HandReport report,
+        string answer,
+        PuzzleVersion version,
+        int currentHintLevel,
+        string locale,
         CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        return Judge(idea, puzzle, report, answer, version, currentHintLevel, locale, ct);
+    }
+
+    private Task<Verdict> Judge(
+        TopicIdea idea, PuzzleContent puzzle, HandReport? report, string answer, PuzzleVersion version, int currentHintLevel, string locale, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(idea);
         ArgumentNullException.ThrowIfNull(puzzle);
         ThrowIfRejected(answer, nameof(answer));
         ct.ThrowIfCancellationRequested();
-        var judge = _content.For(idea.Id)
+        var inHand = report is not null && puzzle.Hand is not null;
+        var judge = (inHand ? _content.ForHand(idea.Id) : null) ?? _content.For(idea.Id)
             ?? throw new ArgumentException($"There is no authored judge for idea '{idea.Id}'.", nameof(idea));
 
-        var kind = Classify(judge, puzzle, answer, locale);
+        var kind = Classify(judge, inHand ? puzzle with { Question = puzzle.Hand!.Turn } : puzzle, answer, locale);
+        if (kind == VerdictKind.Correct && report?.IsRepeat(answer) == true)
+        {
+            kind = VerdictKind.Partial;
+        }
+
         var level = SlotProgress.NextHintLevel(version, currentHintLevel, kind);
         var feedback = kind switch
         {

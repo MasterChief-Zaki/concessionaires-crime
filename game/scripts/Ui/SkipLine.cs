@@ -7,10 +7,17 @@ using Godot;
 namespace Concessionaire.Game.Ui;
 
 /// <summary>
-/// The one quiet line that names the key to skip the prologue, for a player who has finished it once: a key cap and a
-/// few words in the hint bar's type, in the bottom end corner where every card puts its hints. It lives on the fader's
-/// layer, above the loading card, so it carries over into the hall. It takes no focus and no click, handles no event
-/// and stops nothing; when it shows, and what a hold does, is <see cref="PrologueSkip"/>'s to say.
+/// The one quiet row that names the ways to skip, in the bottom end corner where every card puts its hints: key caps
+/// and a few words in the hint bar's type.
+/// <list type="bullet">
+/// <item>For everyone, while the opening film runs: the key that leaves it.</item>
+/// <item>For everyone, on the arrival: the key to hold to wait for the case on its card instead.</item>
+/// <item>For a player who has finished the prologue once: the key to hold to skip all of it. It keeps its place at the
+/// end of the row from the loading card into the hall; over the film the other stands before it.</item>
+/// </list>
+/// It lives on the fader's layer, above the loading card, so it carries over from scene to scene. It takes no focus and
+/// no click, handles no event and stops nothing. When the second is there, and what a press or a hold of its key does,
+/// is <see cref="PrologueSkip"/>'s to say.
 /// <para>
 /// Holding lays the sign-painter's crimson stroke behind the words from the reading start; letting go takes it off.
 /// With reduced motion the stroke moves in four whole steps. The key's state is read rather than its events, so nothing
@@ -26,6 +33,9 @@ public partial class SkipLine : Control
     private const float BandHeight = 46f;
     private const float KeyGap = 18f;
     private const float WordsGap = 22f;
+
+    /// <summary>After the words of the first of two: with the next key's own gap, the hint bar's space between pairs.</summary>
+    private const float BetweenGap = 12f;
     private const float RestAlpha = 0.82f;
     private const float DimAlpha = 0.6f;
     private const double FadeInSeconds = 0.14;
@@ -39,31 +49,35 @@ public partial class SkipLine : Control
     private const double DoneSeconds = 0.35;
 
     private readonly PrologueSkip _skip = new();
-    private Control _band = null!;
-    private Panel _ground = null!;
+    private Hint _film = null!;
+    private Hint _hold = null!;
     private BrushGround _brush = null!;
-    private HBoxContainer _pair = null!;
-    private Label _key = null!;
-    private Label _words = null!;
     private bool _gamepad;
     private bool _painted;
     private bool _heard;
+    private bool _besideHold;
     private double _black;
     private double _done;
 
     /// <summary>A hold is under way: a scene change waits for it to be let go or completed.</summary>
     public bool IsHeld => _skip.Holding;
 
-    /// <summary>How the line is shown, and how much of the stroke is laid (the test drives read them).</summary>
+    /// <summary>How the line about the prologue is shown, and how much of the stroke is laid (the test drives read them).</summary>
     public SkipLight Light => _skip.Light;
 
     public double Paint => _skip.Paint;
 
-    /// <summary>How far the line has faded in, 0 to 1.</summary>
-    public float Shown => _band.Modulate.A;
+    /// <summary>How far the line about the prologue has faded in, 0 to 1.</summary>
+    public float Shown => _hold.Band.Modulate.A;
 
-    /// <summary>Where the line is on the screen.</summary>
-    public Rect2 Band => _band.GetGlobalRect();
+    /// <summary>Where the line about the prologue is on the screen.</summary>
+    public Rect2 Band => _hold.Band.GetGlobalRect();
+
+    /// <summary>The key named for leaving the film, or null while that is not shown.</summary>
+    public string? FilmKey => _film.Band.Modulate.A > 0.5f ? _film.Key.Text : null;
+
+    /// <summary>Where the way out of the film is named on the screen.</summary>
+    public Rect2 FilmBand => _film.Band.GetGlobalRect();
 
     public override void _Ready()
     {
@@ -72,37 +86,14 @@ public partial class SkipLine : Control
         LayoutDirection = LayoutDirectionEnum.Ltr;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
-        _band = new Control { Name = "Band", MouseFilter = MouseFilterEnum.Ignore, Modulate = new Color(1, 1, 1, 0) };
-        AddChild(_band);
-        _ground = new Panel { Name = "Ground", MouseFilter = MouseFilterEnum.Ignore };
-        _ground.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = UiTheme.Palette("scrim") with { A = 0.72f } });
-        _band.AddChild(_ground);
+        _film = new Hint("FilmBand", "ui.hint.skip");
+        AddChild(_film.Band);
         _brush = new BrushGround(BrushRole.Tag, ninePatch: false) { Name = "Stroke" };
-        _band.AddChild(_brush);
-        _pair = new HBoxContainer { Name = "Pair", MouseFilter = MouseFilterEnum.Ignore };
-        _pair.AddThemeConstantOverride("separation", 10);
-        _band.AddChild(_pair);
-        _key = new Label
-        {
-            Name = "Key",
-            ThemeTypeVariation = "HintKey",
-            AutoTranslateMode = AutoTranslateModeEnum.Disabled,
-            VerticalAlignment = VerticalAlignment.Center,
-            SizeFlagsVertical = SizeFlags.ShrinkCenter,
-            TextDirection = TextDirection.Ltr,
-        };
-        _pair.AddChild(_key);
-        _words = new Label
-        {
-            Name = "Words",
-            Text = "ui.hint.skip_prologue",
-            ThemeTypeVariation = "HintLabel",
-            VerticalAlignment = VerticalAlignment.Center,
-            SizeFlagsVertical = SizeFlags.ShrinkCenter,
-        };
-        _pair.AddChild(_words);
+        _hold = new Hint("Band", "ui.hint.skip_prologue", _brush);
+        AddChild(_hold.Band);
 
-        _pair.MinimumSizeChanged += Arrange;
+        _film.Pair.MinimumSizeChanged += Arrange;
+        _hold.Pair.MinimumSizeChanged += Arrange;
         Resized += Arrange;
         SettingsService.Instance.Changed += OnSettingsChanged;
         UiTheme.Changed += Restyle;
@@ -121,7 +112,15 @@ public partial class SkipLine : Control
         if (pad != _gamepad)
         {
             _gamepad = pad;
-            RefreshKey();
+            NameKeys();
+        }
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationApplicationFocusOut || what == NotificationWMWindowFocusOut)
+        {
+            _skip.Forget();
         }
     }
 
@@ -135,17 +134,30 @@ public partial class SkipLine : Control
 
     public override void _Process(double delta)
     {
-        var moment = Moment();
+        var film = PrologueScene.Current?.Film;
+        var moment = Moment(film);
+        if (moment != SkipMoment.None)
+        {
+            _hold.Words.Text = GameFlow.Step == RunStep.Arrival ? "ui.hint.skip_arrival" : "ui.hint.skip_prologue";
+        }
+
         _black = moment == SkipMoment.Loading && SceneFader.Instance.IsDark ? _black + delta : 0;
-        if (_skip.Tick(delta, moment, Input.IsActionPressed(Action)))
+
+        // A tap between two frames is up again by now, and still counts.
+        if (_skip.Tick(delta, moment, Input.IsActionPressed(Action) || Input.IsActionJustPressed(Action)))
         {
             _done = DoneSeconds;
             UiSounds.Stamp();
-            GameFlow.SkipPrologue();
+            GameFlow.Skip();
+        }
+        else if (_skip.Tapped)
+        {
+            film?.Skip();
         }
 
         ShowPaint();
         ShowLine(moment, delta);
+        ShowFilmKey(film, delta);
         if (moment == SkipMoment.None && _skip.Done && Shown <= 0)
         {
             // Skipped, and the prologue is behind: ready for the next one.
@@ -153,8 +165,8 @@ public partial class SkipLine : Control
         }
     }
 
-    /// <summary>What is on the screen now.</summary>
-    private SkipMoment Moment()
+    /// <summary>What is on the screen now, for a player who may skip the prologue.</summary>
+    private SkipMoment Moment(OpeningFilm? film)
     {
         if (!GameFlow.CanSkip)
         {
@@ -162,6 +174,12 @@ public partial class SkipLine : Control
         }
 
         var fader = SceneFader.Instance;
+        if (fader.IsBusy && GameFlow.Step == RunStep.Arrival)
+        {
+            // The street is there first: its waiting card is put up in it.
+            return SkipMoment.None;
+        }
+
         if (fader.IsBusy)
         {
             return fader.IsSwapping ? SkipMoment.Frozen : SkipMoment.Loading;
@@ -172,7 +190,12 @@ public partial class SkipLine : Control
             return SkipMoment.None;
         }
 
-        return GetTree().Paused || GetViewport().GuiGetFocusOwner() is not null ? SkipMoment.Covered : SkipMoment.Playing;
+        if (GetTree().Paused || GetViewport().GuiGetFocusOwner() is not null)
+        {
+            return SkipMoment.Covered;
+        }
+
+        return film is { Running: true } ? SkipMoment.Film : SkipMoment.Playing;
     }
 
     private void ShowPaint()
@@ -181,13 +204,13 @@ public partial class SkipLine : Control
         {
             _painted = true;
             _brush.ShowTo((float)(UiTheme.ReducedMotion ? PrologueSkip.InSteps(_skip.Paint) : _skip.Paint));
-            _words.Modulate = Colors.White;
+            _hold.Words.Modulate = Colors.White;
         }
         else if (_painted)
         {
             _painted = false;
             _brush.Fade();
-            _words.Modulate = new Color(1, 1, 1, RestAlpha);
+            _hold.Words.Modulate = new Color(1, 1, 1, RestAlpha);
         }
 
         if (_skip.Meant && !_heard)
@@ -216,7 +239,7 @@ public partial class SkipLine : Control
             };
         }
 
-        var alpha = _band.Modulate.A;
+        var alpha = _hold.Band.Modulate.A;
         if (moment is SkipMoment.Frozen or SkipMoment.Covered)
         {
             // The next frame may stand for seconds, or a card has just gone up in the same corner: no fading here.
@@ -224,11 +247,29 @@ public partial class SkipLine : Control
         }
         else
         {
-            var seconds = UiTheme.ReducedMotion ? ReducedFadeSeconds : target > alpha ? FadeInSeconds : FadeOutSeconds;
-            alpha = Mathf.MoveToward(alpha, target, (float)(delta / seconds));
+            alpha = Fade(alpha, target, delta);
         }
 
-        _band.Modulate = new Color(1, 1, 1, alpha);
+        _hold.Band.Modulate = new Color(1, 1, 1, alpha);
+    }
+
+    /// <summary>The way out of the film is named while there is one, and goes with the film.</summary>
+    private void ShowFilmKey(OpeningFilm? film, double delta)
+    {
+        var shown = film is { ShowsWayOut: true };
+        if (shown && _besideHold != GameFlow.CanSkip)
+        {
+            _besideHold = GameFlow.CanSkip;
+            Arrange();
+        }
+
+        _film.Band.Modulate = new Color(1, 1, 1, Fade(_film.Band.Modulate.A, shown ? 1f : 0f, delta));
+    }
+
+    private static float Fade(float alpha, float target, double delta)
+    {
+        var seconds = UiTheme.ReducedMotion ? ReducedFadeSeconds : target > alpha ? FadeInSeconds : FadeOutSeconds;
+        return Mathf.MoveToward(alpha, target, (float)(delta / seconds));
     }
 
     private void OnSettingsChanged(GameSettings settings) => Restyle();
@@ -236,29 +277,93 @@ public partial class SkipLine : Control
     private void Restyle()
     {
         var rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
-        _pair.LayoutDirection = rtl ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr;
+        _film.Pair.LayoutDirection = _hold.Pair.LayoutDirection = rtl ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr;
         _brush.SetRtl(rtl);
-        _words.Modulate = new Color(1, 1, 1, _painted ? 1f : RestAlpha);
-        RefreshKey();
+        _film.Words.Modulate = new Color(1, 1, 1, RestAlpha);
+        _hold.Words.Modulate = new Color(1, 1, 1, _painted ? 1f : RestAlpha);
+        NameKeys();
         Callable.From(Arrange).CallDeferred();
     }
 
-    private void RefreshKey() => _key.Text = _gamepad ? "Y" : Tr("ui.key.enter").ToUpperInvariant();
+    private void NameKeys()
+    {
+        _film.Key.Text = _gamepad ? "B" : Tr("ui.key.esc").ToUpperInvariant();
+        _hold.Key.Text = _gamepad ? "Y" : Tr("ui.key.enter").ToUpperInvariant();
+    }
 
-    /// <summary>Places the band by its words, in screen terms: the end side is the left one in Arabic.</summary>
+    /// <summary>
+    /// Places the row by its words, from the end of the screen inwards, in screen terms: the end side is the left one in
+    /// Arabic. What stands beside each other touches, so the two grounds are one band.
+    /// </summary>
     private void Arrange()
     {
-        var rtl = _pair.LayoutDirection == LayoutDirectionEnum.Rtl;
-        var words = _pair.GetCombinedMinimumSize();
-        var size = new Vector2(KeyGap + words.X + WordsGap, BandHeight);
-        _band.Size = size;
-        _band.Position = new Vector2(rtl ? SideGap : Size.X - SideGap - size.X, Size.Y - FootGap - size.Y);
-        _ground.Size = size;
-        _pair.Size = words;
-        _pair.Position = new Vector2(rtl ? WordsGap : KeyGap, (size.Y - words.Y) / 2f);
+        var hold = Place(_hold, SideGap, WordsGap);
+        Place(_film, _besideHold ? SideGap + hold.X : SideGap, _besideHold ? BetweenGap : WordsGap);
 
         // The stroke bleeds past the band's start and edges, as a painter's does.
-        _brush.Size = new Vector2(size.X + 4f, size.Y + 6f);
-        _brush.Position = new Vector2(rtl ? 2f : -6f, -3f);
+        _brush.Size = new Vector2(hold.X + 4f, hold.Y + 6f);
+        _brush.Position = new Vector2(_brush.Rtl ? 2f : -6f, -3f);
+    }
+
+    /// <summary>Puts <paramref name="hint"/> so far from the screen's end side, and returns its size.</summary>
+    private Vector2 Place(Hint hint, float fromEnd, float afterWords)
+    {
+        var rtl = hint.Pair.LayoutDirection == LayoutDirectionEnum.Rtl;
+        var words = hint.Pair.GetCombinedMinimumSize();
+        var size = new Vector2(Mathf.Ceil(KeyGap + words.X + afterWords), BandHeight);
+        hint.Band.Size = hint.Ground.Size = size;
+        hint.Band.Position = new Vector2(rtl ? fromEnd : Size.X - fromEnd - size.X, Size.Y - FootGap - size.Y);
+        hint.Pair.Size = words;
+        hint.Pair.Position = new Vector2(rtl ? size.X - KeyGap - words.X : KeyGap, (size.Y - words.Y) / 2f);
+        return size;
+    }
+
+    /// <summary>One key cap and what it does, on its piece of the row's ground, with the stroke between if it has one.</summary>
+    private sealed class Hint
+    {
+        public Hint(string name, string words, BrushGround? stroke = null)
+        {
+            Band = new Control { Name = name, MouseFilter = MouseFilterEnum.Ignore, Modulate = new Color(1, 1, 1, 0) };
+            Ground = new Panel { Name = "Ground", MouseFilter = MouseFilterEnum.Ignore };
+            Ground.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = UiTheme.Palette("scrim") with { A = 0.72f } });
+            Band.AddChild(Ground);
+            if (stroke is not null)
+            {
+                Band.AddChild(stroke);
+            }
+
+            Pair = new HBoxContainer { Name = "Pair", MouseFilter = MouseFilterEnum.Ignore };
+            Pair.AddThemeConstantOverride("separation", 10);
+            Band.AddChild(Pair);
+            Key = new Label
+            {
+                Name = "Key",
+                ThemeTypeVariation = "HintKey",
+                AutoTranslateMode = AutoTranslateModeEnum.Disabled,
+                VerticalAlignment = VerticalAlignment.Center,
+                SizeFlagsVertical = SizeFlags.ShrinkCenter,
+                TextDirection = TextDirection.Ltr,
+            };
+            Pair.AddChild(Key);
+            Words = new Label
+            {
+                Name = "Words",
+                Text = words,
+                ThemeTypeVariation = "HintLabel",
+                VerticalAlignment = VerticalAlignment.Center,
+                SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            };
+            Pair.AddChild(Words);
+        }
+
+        public Control Band { get; }
+
+        public Panel Ground { get; }
+
+        public HBoxContainer Pair { get; }
+
+        public Label Key { get; }
+
+        public Label Words { get; }
     }
 }

@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Nadia_Buttons"
+albedo_color = Color(0.114, 0.090, 0.098, 1)
+vertex_color_use_as_albedo = true
+roughness = 0.42
+metallic_specular = 0.50
+texture_filter = 5

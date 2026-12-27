@@ -26,6 +26,15 @@ public static class RoomSounds
     public const string ServiceCorridor = "service_corridor";
     public const string BackStair = "back_stair";
     public const string UpperEast = "upper_east";
+    public const string MusicRoom = "salon";
+    public const string Archive = "archive";
+    public const string Games = "games";
+    public const string Workshop = "workshop";
+    public const string WinterGarden = "winter_garden";
+    public const string MapRoom = "map_room";
+
+    /// <summary>Not a room: the street and the garden.</summary>
+    public const string Outdoors = "outdoors";
 
     /// <summary>The tone of a room that has a steady sound of its own: well under anything heard.</summary>
     private const float NoToneDb = -24f;
@@ -36,12 +45,17 @@ public static class RoomSounds
     /// <summary>The hall during the reception: the talk and the oud cover the rain, and the guests take the ring off the marble.</summary>
     public static readonly RoomSound Reception = new(-5f, -4f, -2f, 1f, 0.11f, 0.7f);
 
+    /// <summary>Out in the rain: nothing between it and the ear, and nothing to give a step back but the house's front.</summary>
+    public static readonly RoomSound OutOfDoors = new(0f, 0f, NoToneDb, 1f, 0.02f, 0.3f);
+
     private static readonly Dictionary<string, RoomSound> ById = new(StringComparer.Ordinal)
     {
+        [Outdoors] = OutOfDoors,
+
         // Two storeys of marble under a tall window: the storm is close, and every step comes back.
         [Hall] = new RoomSound(0f, 0f, 0f, 1f, 0.16f, 0.78f),
 
-        // Books and carpet soak everything up; what is left is the clock on the chimneypiece.
+        // Books and carpet soak everything up; what is left is the clock on the chimneypiece and the low fire under it.
         [Library] = new RoomSound(-4f, 0f, 1f, 1.12f, 0.04f, 0.32f, -12f),
 
         // Small and closed in: the rain stays outside, and the room's own hum comes up.
@@ -67,6 +81,24 @@ public static class RoomSounds
 
         // Damask, boards and a long runner, dry after the stair.
         [UpperEast] = new RoomSound(-3f, 0f, 0f, 1.1f, 0.06f, 0.42f),
+
+        // Tall and shut in, its few lights high up: curtains, cushions and a carpet keep a note clear without killing it.
+        [MusicRoom] = new RoomSound(-6f, -2f, 0.5f, 0.98f, 0.09f, 0.5f),
+
+        // Paper to the ceiling behind shut shutters: the closest room in the house.
+        [Archive] = new RoomSound(-6.5f, -5f, 2f, 0.98f, 0.045f, 0.24f),
+
+        // Boards and panelling under a wide street window: the rain is near, and a step knocks.
+        [Games] = new RoomSound(-2f, 1f, 0f, 1.08f, 0.08f, 0.38f),
+
+        // Flags, tile and iron under one small window: hard and close, with the yard's rain beside it.
+        [Workshop] = new RoomSound(-3f, 0f, 0.5f, 0.98f, 0.09f, 0.34f),
+
+        // Four openings on the garden: the rain is all round it, and the leaves take the edge off everything else.
+        [WinterGarden] = new RoomSound(0f, 2f, 0f, 1.06f, 0.07f, 0.4f),
+
+        // Rolled paper, a runner and one shuttered window: a small dry study.
+        [MapRoom] = new RoomSound(-4.5f, -3f, 1f, 1.02f, 0.05f, 0.28f),
     };
 
     public static RoomSound For(string? roomId) =>

@@ -364,14 +364,14 @@ public partial class DemoReelDriver : Node
         // Upstairs: the paper that explains the false lead away, then the killer's physical evidence in the office.
         const string clears = "slot4";
         GD.Print($"[demo] MARK walk_to_{clears}");
-        await Approach(map, scene.Props[clears], $"the prop of {clears}", "DebugView_slot4");
+        await Approach(map, scene.Props[clears], $"the prop of {clears}");
         await Seconds(0.7);
         await Press(Godot.Key.E);
         await WaitFor(() => scene.PuzzlePanel.OpenSlot == clears, 8, $"E did not bring up the puzzle of {clears}");
         GD.Print($"[demo] MARK {clears}_open");
         await Seconds(3.0);
         Require(GetViewport().GuiGetFocusOwner() is TextEdit, $"the answer box of {clears} does not have focus");
-        await Type(session.CurrentPuzzle(clears).ReferenceAnswer);
+        await Type(session.CurrentHand(clears)?.TurnAnswer ?? session.CurrentPuzzle(clears).ReferenceAnswer);
         await Seconds(0.6);
         await Press(Godot.Key.Enter, ctrl: true);
         GD.Print($"[demo] MARK {clears}_answer");
@@ -568,6 +568,9 @@ public partial class DemoReelDriver : Node
     {
         await WaitFor(() => PrologueScene.Current is { } p && p.IsNodeReady(), 30, "the prologue did not open");
         var scene = PrologueScene.Current!;
+        await WaitFor(() => scene.Film is null or { Playing: true }, 30, "the opening film did not start");
+        scene.Film?.Skip();
+        await WaitFor(() => scene.Player.InputEnabled, 10, "the opening film did not go");
         var director = scene.Director;
         _view = () => new FirstPersonWalkerView(scene.Player, scene.Player.Camera);
         var map = await AddNavmesh(scene);
@@ -586,6 +589,8 @@ public partial class DemoReelDriver : Node
 
     private async Task Hall(PrologueScene scene)
     {
+        GD.Print("[demo] MARK film");
+        await WaitFor(() => scene.Player.InputEnabled, 60, "the opening film did not end");
         var director = scene.Director;
         _view = () => new FirstPersonWalkerView(scene.Player, scene.Player.Camera);
         director.BeatHeard += e => GD.Print($"[demo] heard {e.GroupId}/{e.Beat.LineId} at {scene.Now:0.0}s");

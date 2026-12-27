@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/characters/common/weaves/weave_felt_alb.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/common/weaves/weave_felt_nor.jpg" id="2_normal"]
+
+[resource]
+resource_name = "FillerStout_Tarboush"
+albedo_texture = ExtResource("1_albedo")
+vertex_color_use_as_albedo = true
+roughness = 0.94
+metallic_specular = 0.18
+cull_mode = 2
+normal_enabled = true
+normal_scale = 0.50
+normal_texture = ExtResource("2_normal")
+rim_enabled = true
+rim = 0.12
+rim_tint = 0.60
+albedo_color = Color(0.4816, 0.1182, 0.1355, 1)
+texture_filter = 5

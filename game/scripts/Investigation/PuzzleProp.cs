@@ -1,3 +1,4 @@
+using System.Linq;
 using Concessionaire.Core.Case;
 using Concessionaire.Core.Investigation;
 using Godot;
@@ -22,10 +23,22 @@ public partial class PuzzleProp : Interactable
     private const float KeyEnergy = 0.6f;
     private const float KeyRange = 1.3f;
 
+    /// <summary>
+    /// Render layer (21) the prop is on as well. Its key light lights this layer alone, so what stands behind the prop is not
+    /// lit with it; the lamps of the rooms with a layer of their own (archive, games room) reach the prop through it.
+    /// </summary>
+    private const uint KeyLayer = 1u << 20;
+
     private int _waitFrames = 2;
 
-    public PuzzleProp(string slotId, PuzzleType type)
+    private readonly string? _named;
+
+    /// <param name="slotId">The slot whose puzzle it holds.</param>
+    /// <param name="type">The kind of puzzle.</param>
+    /// <param name="named">A prop of the kit to show instead of the kind's usual one, or null.</param>
+    public PuzzleProp(string slotId, PuzzleType type, string? named = null)
     {
+        _named = named;
         SlotId = slotId;
         Type = type;
         Name = "Puzzle_" + slotId;
@@ -40,6 +53,9 @@ public partial class PuzzleProp : Interactable
 
     public PuzzleType Type { get; }
 
+    /// <summary>The energy of the close-up's fill light here, or null for the usual: more where the room's light falls behind the prop.</summary>
+    public float? CloseUpFill { get; init; }
+
     public override string VerbKey => "ui.interact.examine";
 
     /// <summary>The prop shown (the kit's scene, or a plain stand-in if it is missing).</summary>
@@ -47,7 +63,7 @@ public partial class PuzzleProp : Interactable
 
     public override void _Ready()
     {
-        var path = PuzzleProps.Scene(Type);
+        var path = _named is null ? PuzzleProps.Scene(Type) : PuzzleProps.Named(_named);
         if (ResourceLoader.Load<PackedScene>(path) is { } scene)
         {
             Model = scene.Instantiate<Node3D>();
@@ -66,6 +82,14 @@ public partial class PuzzleProp : Interactable
         AddChild(Model);
         AddReach(Bounds(this), 0.12f);
 
+        foreach (var node in Model.FindChildren("*", nameof(GeometryInstance3D), true, false).Append(Model))
+        {
+            if (node is GeometryInstance3D geometry)
+            {
+                geometry.Layers |= KeyLayer;
+            }
+        }
+
         // A faint warm key, so the prop reads in a dim room without looking spot-lit.
         var top = Bounds(this).End.Y;
         AddChild(new OmniLight3D
@@ -78,6 +102,7 @@ public partial class PuzzleProp : Interactable
             OmniAttenuation = 1.6f,
             ShadowEnabled = false,
             LightSpecular = 0.2f,
+            LightCullMask = KeyLayer,
         });
     }
 

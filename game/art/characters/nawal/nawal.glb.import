@@ -4154,6 +4154,113 @@ _subresources={
 "slice_99/start_frame": 0,
 "slices/amount": 0
 }
+},
+"materials": {
+"Nawal_CapeLining": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_capelining.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_capelining.tres"
+},
+"Nawal_Cornea": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_cornea.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_cornea.tres"
+},
+"Nawal_Crepe0": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_crepe0.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_crepe0.tres"
+},
+"Nawal_Eyes": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_eyes.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_eyes.tres"
+},
+"Nawal_Faille0": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_faille0.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_faille0.tres"
+},
+"Nawal_Hair": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_hair.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_hair.tres"
+},
+"Nawal_HairCap": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_haircap.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_haircap.tres"
+},
+"Nawal_HairLoose": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_hairloose.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_hairloose.tres"
+},
+"Nawal_Hands": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_hands.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_hands.tres"
+},
+"Nawal_Lashes": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_lashes.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_lashes.tres"
+},
+"Nawal_MouthInside": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_mouthinside.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_mouthinside.tres"
+},
+"Nawal_Pearl": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_pearl.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_pearl.tres"
+},
+"Nawal_Ruby": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_ruby.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_ruby.tres"
+},
+"Nawal_Shoes": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_shoes.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_shoes.tres"
+},
+"Nawal_Silk": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_silk.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_silk.tres"
+},
+"Nawal_Skin": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_skin.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_skin.tres"
+},
+"Nawal_Sole": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_sole.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_sole.tres"
+},
+"Nawal_Stocking": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_stocking.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_stocking.tres"
+},
+"Nawal_Stone0": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_stone0.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_stone0.tres"
+},
+"Nawal_Strand": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_strand.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_strand.tres"
+},
+"Nawal_Tortoiseshell": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/nawal/materials/nawal_tortoiseshell.tres",
+"use_external/path": "res://art/characters/nawal/materials/nawal_tortoiseshell.tres"
+}
 }
 }
 gltf/naming_version=2

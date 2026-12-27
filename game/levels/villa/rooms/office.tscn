@@ -65,7 +65,7 @@ light_color = Color(1.000, 0.860, 0.680, 1)
 light_energy = 0.600
 light_size = 0.050
 light_volumetric_fog_energy = 0.60
-light_specular = 0.90
+light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
 spot_range = 2.500
@@ -78,7 +78,7 @@ light_color = Color(1.000, 0.860, 0.680, 1)
 light_energy = 0.600
 light_size = 0.050
 light_volumetric_fog_energy = 0.60
-light_specular = 0.90
+light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
 spot_range = 2.500
@@ -91,7 +91,7 @@ light_color = Color(1.000, 0.860, 0.680, 1)
 light_energy = 0.600
 light_size = 0.050
 light_volumetric_fog_energy = 0.60
-light_specular = 0.90
+light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
 spot_range = 2.500
@@ -101,10 +101,10 @@ spot_attenuation = 1.20
 [node name="Fan_bowl" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -10.2500, 8.5500, -13.2000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 5.000
+light_energy = 2.600
 light_size = 0.250
-light_volumetric_fog_energy = 0.60
-light_specular = 0.90
+light_volumetric_fog_energy = 0.30
+light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = true
 shadow_bias = 0.04
@@ -120,22 +120,22 @@ omni_attenuation = 1.20
 [node name="Fill_office" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -10.2500, 8.8000, -11.3000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 3.000
+light_energy = 1.700
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 8.000
+omni_range = 5.500
 omni_attenuation = 1.20
 
 [node name="Street_Nile" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 0.9439, 0.3304, 0.0000, 0.3304, -0.9439, -10.6000, 8.6000, -20.0000)
 light_color = Color(0.620, 0.720, 0.950, 1)
-light_energy = 4.500
+light_energy = 9.000
 light_size = 0.050
-light_volumetric_fog_energy = 0.80
-light_specular = 0.90
+light_volumetric_fog_energy = 1.80
+light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = true
 shadow_bias = 0.04
@@ -152,14 +152,14 @@ spot_attenuation = 1.20
 
 [node name="Sconce_office_1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, -7.7200, 7.5500, -14.4000)
-light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 1.000
+light_color = Color(1.000, 0.800, 0.570, 1)
+light_energy = 1.900
 light_size = 0.050
 light_volumetric_fog_energy = 0.60
-light_specular = 0.40
+light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
-omni_range = 5.000
+omni_range = 6.000
 omni_attenuation = 1.20
 
 [node name="Probes" type="Node3D" parent="."]
@@ -194,6 +194,10 @@ gizmo_extents = 0.15
 metadata/kit_prop = "banker_lamp"
 
 [node name="Prop" parent="PropSlots/PropSlot_banker_lamp_01" instance=ExtResource("prop_banker_lamp")]
+
+[node name="Light" parent="PropSlots/PropSlot_banker_lamp_01/Prop"]
+light_energy = 1.2
+omni_range = 3.4
 
 [node name="PropSlot_rotary_telephone_01" type="Marker3D" parent="PropSlots"]
 transform = Transform3D(0.9578, -0.0000, -0.2873, 0.0000, 1.0000, -0.0000, 0.2873, 0.0000, 0.9578, -9.6300, 6.1830, -13.7500)
@@ -409,3 +413,5 @@ occluder = SubResource("occ_1")
 [node name="Occluder02" type="OccluderInstance3D" parent="Occluders"]
 transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, 0.0000, 1.0000, -6.7500, 7.5000, -12.6000)
 occluder = SubResource("occ_2")
+
+[editable path="PropSlots/PropSlot_banker_lamp_01/Prop"]

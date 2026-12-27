@@ -32,6 +32,10 @@ namespace Concessionaire.Game.Debug;
 /// of the crash, and logs its longest frame instead. <c>--tables=g3,g4,g2,g1</c> sets the order of the tables.
 /// </para>
 /// <para>
+/// The opening film comes first, and is watched; <c>--skip-film</c> leaves it at once, and <c>--film-check</c> checks
+/// every way out of it and plays nothing else (see the film part of this class).
+/// </para>
+/// <para>
 /// Only <see cref="ScreenshotRunner"/> creates it, and only in a debug build started with
 /// <c>--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn</c>. It lives on the
 /// tree's root, so it follows the run from the hall into the discovery scene: it climbs to the
@@ -83,6 +87,11 @@ public partial class PrologueTestDriver : Node
     /// <summary>Keeps the real mouse, keyboard and pad out of the run, so it plays the same each time.</summary>
     public override void _Input(InputEvent @event)
     {
+        if (_sending)
+        {
+            return;
+        }
+
         Input.MouseMode = Input.MouseModeEnum.Visible;
         GetViewport().SetInputAsHandled();
     }
@@ -121,9 +130,14 @@ public partial class PrologueTestDriver : Node
 
     private async Task<bool> Run()
     {
+        if (OS.GetCmdlineUserArgs().Contains("--film-check"))
+        {
+            return await CheckFilm();
+        }
+
         if (PrologueScene.Current is { } prologue)
         {
-            if (!await DriveHall(prologue))
+            if (!await PassFilm(prologue) || !await DriveHall(prologue))
             {
                 return false;
             }
@@ -298,6 +312,9 @@ public partial class PrologueTestDriver : Node
         cases.DebugHold(GenerationStage.WritingTestimony);
         GD.Print($"[test-drive] the case is held Running; it will be released into {(ready ? "the hand-off" : "the error card")}.");
         var heard = cases.PrologueLines.Count;
+
+        // With the simple view there is no house front to walk up to: the wait is on this screen.
+        SettingsService.Instance.Update(s => s.WithWindowView(Concessionaire.Core.Settings.WindowView.Simple));
         GameFlow.CaseChosen(screen);
         if (!await Waiting(screen, "12_waiting"))
         {
@@ -760,7 +777,7 @@ public partial class PrologueTestDriver : Node
     }
 
     /// <summary>
-    /// The prologue loads only the hall, so there is no floor beyond its open library arch or its hinged doors. The
+    /// The prologue loads only the hall, so there is no floor beyond its library arch or its hinged doors. The
     /// doors must all be shut, and three seconds of the forward key into the arch and into each door on this floor
     /// must leave her standing in the hall.
     /// </summary>

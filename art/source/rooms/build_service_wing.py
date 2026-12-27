@@ -40,8 +40,14 @@ HALL_WARM = (1.0, 0.86, 0.68)
 
 # ====================================================================== scene additions
 # How far each room's lamps light before they fade out, and over what distance, in metres. Just longer than the longest
-# view of the room, so the hall does not pay for lamps it cannot see. The servery is in view from the hall: it keeps the kit's.
-LAMP_REACH = {"kitchen": (17.0, 4.0), "pantry": (11.0, 2.5), "back_stair": (11.0, 2.5), "service_corridor": (17.0, 3.0), "upper_east": (17.0, 4.0)}
+# view of the room, so the hall does not pay for lamps it cannot see.
+# Render layer 22: workshop, winter garden and map room, too far apart for a lamp of one to reach another. Layers 13 to 16
+# belong to rooms that take them from every lamp outside, and 17 to 21 are in use (see VillaRoom, VillaExterior, PuzzleProp).
+OWN_LAYER = 1 << 21
+# The desk lamp's own glass is bright enough to burn out when its underside is seen.
+LAMP_GLASS_RESOURCE = '[ext_resource type="Material" path="res://art/rooms/materials/M_OpalLit.tres" id="lamp_glass"]\n'
+LAMP_GLASS = 'surface_material_override/0 = ExtResource("lamp_glass")\n'
+LAMP_REACH = {"servery": (18.0, 6.0), "kitchen": (17.0, 4.0), "pantry": (11.0, 2.5), "back_stair": (11.0, 2.5), "service_corridor": (17.0, 3.0), "upper_east": (17.0, 4.0)}
 
 
 SHADE = 68.0  # half the angle of light an enamel shade lets out, in degrees
@@ -81,7 +87,8 @@ class ServiceRoom(K.Room):
         path = os.path.join(K.SCENE_DIR, f"{self.key}.tscn")
         with open(path, encoding="utf-8") as f:
             text = f.read()
-        text = text.replace("distance_fade_shadow = 18.0", "distance_fade_shadow = 10.0")
+        # A lamp keeps its shadow for as long as its light: without it, it would shine through its own walls.
+        text = text.replace("distance_fade_shadow = 18.0", f"distance_fade_shadow = {LAMP_REACH.get(self.key, (14.0, 0))[0]:.1f}")
         # The kit's bias suits lamps in a hall nine metres high. Here a rope hangs a hand's breadth from the wall.
         text = text.replace("shadow_bias = 0.04\nshadow_normal_bias = 1.5\nshadow_blur = 1.5", "shadow_bias = 0.05\nshadow_normal_bias = 1.2\nshadow_blur = 1.6")
         text = text.replace(f"spot_angle = {SHADE:.2f}\n", f"spot_angle = {SHADE:.2f}\nspot_angle_attenuation = 0.35\n")
@@ -279,7 +286,7 @@ def strip(mesh: Mesh, w: Wall, holes, z0: float, z1: float, m: str, proud: float
 
 def block(r: K.Room, w: Wall, holes, h: float) -> None:
     """The wall's collision, open only at the ways through."""
-    K.wall_collision(r, w, h, [(o.s - o.a, o.s + o.a, o.apex()) for o in holes if o.fill == "way"])
+    K.wall_collision(r, w, h, [(o.s - o.a, o.s + o.a, o.apex()) for o in holes if o.fill in ("way", "hinged")])
 
 
 def hide(r: K.Room, w: Wall, holes, h: float, far: float = 0.22) -> None:
@@ -329,6 +336,22 @@ def shut(r: K.Room, void: Mesh, w: Wall, o: Hole, m: str, planks: bool = False) 
     void.face([w.at(o.s + s, z, -o.depth + 0.01) for s, z in ((-o.a - 0.1, 0.0), (o.a + 0.1, 0.0), (o.a + 0.1, o.zs + 0.3), (-o.a - 0.1, o.zs + 0.3))],
               "M_Void", facing=w.n)
     wall_box(void, w, o.s - o.a, o.s + o.a, -0.02, 0.0, -o.depth, 0.0, "M_Wood")  # a threshold, or the recess has no floor
+
+
+def hinged(r: K.Room, w: Wall, o: Hole, m: str, planks: bool = False) -> None:
+    """A door a scene can open, turning away from this room: shut in its reveal, darkness behind it, until it does."""
+    hinge, along = w.at(o.s - o.a, 0.0, -o.depth / 2), w.d
+    leaf(f"DoorLeaf_{o.key}", hinge, along, w.n, 2 * o.a, o.zs, m, planks)
+    void = Mesh(f"Void_{o.key}")
+    void.face([w.at(o.s + s, z, -o.depth + 0.01) for s, z in ((-o.a - 0.1, 0.0), (o.a + 0.1, 0.0), (o.a + 0.1, o.zs + 0.1), (-o.a - 0.1, o.zs + 0.1))],
+              "M_Void", facing=w.n)
+    void.finish()
+
+    def box(z0, z1, d0, d1):
+        p, q = w.at(o.s - o.a, z0, -d0), w.at(o.s + o.a, z1, -d1)
+        return (min(p.x, q.x), min(p.y, q.y), p.z), (max(p.x, q.x), max(p.y, q.y), q.z)
+    r.swing_door(o.key, [(f"DoorLeaf_{o.key}", tuple(hinge), tuple(along), 2 * o.a, o.zs, 90 if along.cross(-w.n).z > 0 else -90)],
+                 box(0.0, o.zs, 0.0, o.depth), box(0.0, o.zs, o.depth / 2 + 0.035, o.depth - 0.02), f"Void_{o.key}")
 
 
 def folded(r: K.Room, name: str, hinge, along, width: float, height: float, m: str) -> None:
@@ -414,14 +437,14 @@ def kitchen() -> None:
         m.finish()
     # Light: two shaded bulbs over the table, the glow of the coals, steam over the range and the sink.
     cords = Mesh("Detail_KitchenFlex")
-    bulb(R, cords, "Bulb_table_west", (22.05, 14.45, 2.42), H, 2.0, 8.5, True, fall=0.6, back=0.32)
-    bulb(R, cords, "Bulb_table_east", (24.05, 14.45, 2.42), H, 2.0, 8.5, True, fall=0.6, back=0.32)
+    bulb(R, cords, "Bulb_table_west", (22.05, 14.45, 2.42), H, 2.0, 8.5, True, fall=0.6, back=0.2)
+    bulb(R, cords, "Bulb_table_east", (24.05, 14.45, 2.42), H, 2.0, 8.5, True, fall=0.6, back=0.2)
     cords.finish()
-    R.light("Embers", (25.45, 15.79, 1.12), energy=0.11, rng=1.9, color=(1.0, 0.42, 0.14), specular=0.0, size=0.15, attenuation=0.7)
-    R.light("Fire_mouth", (24.98, 15.10, 0.56), energy=0.28, rng=1.6, color=(1.0, 0.42, 0.14), specular=0.0, size=0.12)
-    R.light("Fill", (22.4, 14.4, 3.2), energy=1.2, rng=6.5, color=(1.0, 0.92, 0.80), specular=0.0, fog=0.0)
+    R.light("Embers", (25.45, 15.79, 1.12), energy=0.26, rng=2.6, color=(1.0, 0.42, 0.14), specular=0.0, size=0.15, attenuation=0.7)
+    R.light("Fire_mouth", (24.98, 15.10, 0.56), energy=0.7, rng=2.8, color=(1.0, 0.42, 0.14), specular=0.0, size=0.12)
+    R.light("Fill", (22.4, 14.4, 3.2), energy=0.3, rng=6.5, color=(1.0, 0.92, 0.80), specular=0.0, fog=0.0)
     for i, y in enumerate((13.35, 15.45)):  # what the pale floor throws back up, under the tables and on to the cupboards
-        R.light(f"Floor_{i + 1}", (22.7, y, 0.35), energy=0.4, rng=4.0, color=(1.0, 0.89, 0.74), specular=0.0, fog=0.0, attenuation=0.6)
+        R.light(f"Floor_{i + 1}", (22.7, y, 0.35), energy=0.2, rng=4.0, color=(1.0, 0.89, 0.74), specular=0.0, fog=0.0, attenuation=0.6)
     R.haze("Steam_range", (24.9, 14.9, 1.05), (x1 - 0.05, y1 - 0.05, 2.7), 0.45, albedo=(0.92, 0.92, 0.90), edge_fade=0.7)
     R.haze("Steam_sink", (20.5, 15.6, 0.9), (22.2, y1 - 0.05, 2.4), 0.25, albedo=(0.92, 0.93, 0.93), edge_fade=0.6)
     R.steam("Steam_stockpot", (25.53, 15.62, 1.06), 1.25)
@@ -663,7 +686,7 @@ def pantry() -> None:
     cords = Mesh("Detail_PantryFlex")
     bulb(R, cords, "Bulb_pantry", (20.55, 10.0, 2.45), H, 2.2, 5.5, True)
     cords.finish()
-    R.light("Fill", (20.5, 10.4, 2.9), energy=0.4, rng=4.5, color=(0.9, 0.94, 1.0), specular=0.0, fog=0.0)
+    R.light("Fill", (20.5, 10.4, 2.9), energy=0.15, rng=4.5, color=(1.0, 0.86, 0.68), specular=0.0, fog=0.0)
     R.probe("Probe_pantry", (x0, y0, 0.0), (x1, y1, H))
     R.decal("decal_wet.png", (21.05, 11.15, 0.0), (0, 0, 1), (0.9, 0.6), depth=0.2, alpha=0.8, up=(0, 1, 0))
     R.decal("decal_damp.png", (x1 - 0.001, 9.2, 2.6), (-1, 0, 0), (1.3, 1.0), alpha=0.6)
@@ -842,13 +865,13 @@ def stair() -> None:
         m.finish()
     stair_rope()
     cords = Mesh("Detail_StairFlex")
-    bulb(R, cords, "Bulb_well", (20.55, 5.7, 3.95), H, 2.2, 7.5, True, DIM, shade=False)
+    bulb(R, cords, "Bulb_well", (20.55, 5.7, 3.95), H, 1.7, 7.5, True, DIM, shade=False)
     bulb(R, cords, "Bulb_landing", (19.55, 5.4, 7.55), H, 1.1, 4.0, False, DIM, shade=False)
     cords.finish()
     # What the bulb throws back off the walls, so the well under the stair is dim and not black.
-    R.light("Bounce_low", (20.7, 5.4, 1.3), energy=0.36, rng=4.2, color=DIM, specular=0.0, fog=0.0, attenuation=0.8)
+    R.light("Bounce_low", (20.7, 5.4, 1.3), energy=0.28, rng=4.2, color=DIM, specular=0.0, fog=0.0, attenuation=0.8)
     R.light("Bounce_high", (20.6, 6.0, 7.2), energy=0.28, rng=4.2, color=DIM, specular=0.0, fog=0.0, attenuation=0.8)
-    R.light("Storm_stair", (20.5, 1.2, 8.9), kind="spot", fwd=(0.0, 1.0, -0.55), angle=20, energy=3.0, rng=9.0, color=(0.6, 0.7, 0.92), fog=1.4,
+    R.light("Storm_stair", (20.5, 1.2, 8.9), kind="spot", fwd=(0.0, 1.0, -0.55), angle=20, energy=6.0, specular=0.3, rng=9.0, color=(0.6, 0.7, 0.92), fog=1.4,
             projector="rain_projector.png")
     R.probe("Probe_stair_low", (x0, y0, 0.0), (x1, y1, 4.2))
     R.probe("Probe_stair_high", (x0, y0, 4.2), (x1, y1, H))
@@ -1121,8 +1144,8 @@ def servery() -> None:
     for m in (sh, trim, frames, glass):
         m.finish()
     cords = Mesh("Detail_ServeryFlex")
-    bulb(R, cords, "Bulb_servery_west", (12.0, 15.4, 2.45), H, 2.6, 5.5, True)
-    bulb(R, cords, "Bulb_servery_east", (15.2, 15.4, 2.45), H, 2.6, 5.5, True)
+    bulb(R, cords, "Bulb_servery_west", (12.0, 15.4, 2.45), H, 2.0, 5.5, True)
+    bulb(R, cords, "Bulb_servery_east", (15.2, 15.4, 2.45), H, 1.5, 5.5, True)
     cords.finish()
     R.probe("Probe_servery", (x0, y0, 0.0), (x1, y1, H))
     R.decal("decal_scuff.png", (12.2, 15.5, 0.0), (0, 0, 1), (2.6, 1.0), depth=0.2, alpha=0.8, up=(0, 1, 0))
@@ -1148,7 +1171,7 @@ def corridor() -> None:
         "w": [("servery_corridor", "way", 15.5, 0.6, 0, 2.25, 0.2, "ellip", 0.2), ("dining_corridor", "shut", 11.0, 0.45, 0, 2.4, 0.25),
               ("passage_corridor", "shut", -1.7, 0.5, 0, 2.4, 0.2)],
         "e": [("corridor_kitchen", "way", 14.5, 0.6, 0, 2.4, 0.25), ("corridor_pantry", "way", 10.2, 0.5, 0, 2.4, 0.25),
-              ("corridor_backstair", "way", 4.0, 0.5, 0, 2.2, 0.25, "ellip", 0.2), ("corridor_yard", "shut", 0.3, 0.5, 0, 2.4, 0.25)],
+              ("corridor_backstair", "way", 4.0, 0.5, 0, 2.2, 0.25, "ellip", 0.2), ("corridor_yard", "hinged", 0.3, 0.5, 0, 2.4, 0.25)],
         "n": [("corridor_terrace", "shut", 17.8, 0.5, 0, 2.4, OUT)],
     })
     sh, trim, void = Mesh("Corridor_Shell"), Mesh("Corridor_Trim"), Mesh("Corridor_Void")
@@ -1161,7 +1184,9 @@ def corridor() -> None:
             if o.head == "flat":
                 architrave(trim, w, o, 0.08, 0.03, "M_PaintJoinery")
             if o.fill == "shut":
-                shut(R, void, w, o, "M_WoodWarm" if o.key == "dining_corridor" else "M_PaintJoinery", o.key in ("corridor_terrace", "corridor_yard"))
+                shut(R, void, w, o, "M_WoodWarm" if o.key == "dining_corridor" else "M_PaintJoinery", o.key == "corridor_terrace")
+            if o.fill == "hinged":
+                hinged(R, w, o, "M_PaintJoinery", True)
         block(R, w, holes, H)
         hide(R, w, holes, H, 0.12 if side == "n" else 0.18 if side == "w" else 0.22)
     flat(sh, COR, 0.0, "M_StoneFlag")
@@ -1169,7 +1194,7 @@ def corridor() -> None:
     slab(R, COR, 0.0, 0.25)
     R.occluder((x0, y0, H + 0.05), (x1, y1, H + 0.3))
     # Thresholds of all its open ways.
-    for rect in ((16.6, 14.9, 17.0, 16.1), (18.6, 13.9, 19.1, 15.1), (18.6, 9.7, 19.1, 10.7), (18.6, 3.5, 19.1, 4.5)):
+    for rect in ((16.6, 14.9, 17.0, 16.1), (18.6, 13.9, 19.1, 15.1), (18.6, 9.7, 19.1, 10.7), (18.6, 3.5, 19.1, 4.5), (18.6, -0.2, 18.85, 0.8)):  # the workshop has the rest of its own
         flat(trim, rect, 0.0, "M_StoneTread")
         slab(R, rect, 0.0)
     # Three plaster arches break the length.
@@ -1238,7 +1263,7 @@ def upper_east() -> None:
         "e": [("upper_east_e", "window", 9.2, 0.4, 0.8, 2.45, OUT, "round")],
         "n": [("upper_east_n1", "window", 9.3, 0.5, 0.8, 2.45, OUT, "round"), ("upper_east_door", "terrace", 12.75, 0.55, 0, 2.3, OUT, "round"),
               ("upper_east_n2", "window", 16.2, 0.5, 0.8, 2.45, OUT, "round")],
-        "s": [(f"corridor_guest_{i + 1}", "shut", x, 0.45, 0, 2.5, 0.25) for i, x in enumerate((9.9, 12.75, 15.6))] + [arch],
+        "s": [(f"corridor_guest_{i + 1}", "hinged" if i == 1 else "shut", x, 0.45, 0, 2.5, 0.25) for i, x in enumerate((9.9, 12.75, 15.6))] + [arch],
     })
     sh, trim, void = Mesh("East_Shell"), Mesh("East_Trim"), Mesh("East_Void")
     frames, glass = Mesh("East_Windows"), Mesh("East_Window_Glass")
@@ -1249,6 +1274,9 @@ def upper_east() -> None:
                 architrave(trim, w, o, 0.1, 0.04, "M_WoodWarm", zb=o.zb if o.fill == "window" else None)
             if o.fill == "shut":
                 shut(R, void, w, o, "M_Wood")
+            if o.fill == "hinged":  # the map room's
+                hinged(R, w, o, "M_Wood")
+                flat(sh, (x0 + o.s - o.a, y0 - o.depth, x0 + o.s + o.a, y0), UP, "M_MarbleWhite")
             if o.fill == "window":
                 window(frames, glass, w, o, "M_WoodWarm", bars=(1, 2))
         for a, b in K.spans_without(w, 0.0, w.length, holes, below=1.2):
@@ -1288,10 +1316,10 @@ def upper_east() -> None:
     for i, x in enumerate((11.2, 15.35)):
         p = Vector((x, y1 - 0.02, UP + 1.95))
         R.slot("milk_glass_sconce", p, fwd=(0, 1, 0), lamp=True)
-        R.light(f"Sconce_east_{i + 1}", p + Vector((0, -0.3, 0.15)), energy=1.0, rng=5.0, color=HALL_WARM, specular=0.5)
-    for i, (x, y, e) in enumerate(((13.3, 8.8, 0.35), (17.4, 8.8, 0.3), (18.0, 7.2, 0.25))):  # light thrown back low, on to the dado and the baize
+        R.light(f"Sconce_east_{i + 1}", p + Vector((0, -0.3, 0.15)), energy=1.6, rng=5.0, color=(1.0, 0.80, 0.57), specular=0.15, attenuation=1.5)
+    for i, (x, y, e) in enumerate(((13.3, 8.8, 0.55), (17.4, 8.8, 0.55), (18.0, 7.2, 0.3))):  # light thrown back low, on to the dado and the baize
         R.light(f"Bounce_east_{i + 1}", (x, y, UP + 1.1), energy=e, rng=3.6, color=HALL_WARM, specular=0.0, fog=0.0, attenuation=0.7)
-    R.light("Storm_east", (x1 + 2.8, 9.2, UP + 3.1), kind="spot", fwd=(-1.0, 0.0, -0.4), angle=26, energy=2.6, rng=10.0, color=(0.6, 0.7, 0.92), fog=1.4,
+    R.light("Storm_east", (x1 + 2.8, 9.2, UP + 3.1), kind="spot", fwd=(-1.0, 0.0, -0.4), angle=26, specular=0.3, energy=6.0, rng=10.0, color=(0.6, 0.7, 0.92), fog=1.4,
             projector="rain_projector.png")
     R.probe("Probe_east_a", (x0, y0, UP), (12.8, y1, UP + H))
     R.probe("Probe_east_b", (12.8, y0, UP), (x1, y1, UP + H))
@@ -1312,8 +1340,10 @@ def upper_east() -> None:
 def south_collision(R: ServiceRoom, w: Wall, holes, h: float) -> None:
     """The south wall is thick by the guest rooms and a thin partition by the lobby."""
     arch = next(o for o in holes if o.fill == "arch")
-    p, q = w.at(0.0, 0.0), w.at(arch.s - arch.a, h)
-    R.solid((p.x, p.y - 0.25, p.z), (q.x, q.y, q.z))
+    door = next(o for o in holes if o.fill == "hinged")
+    for s0, s1, z0 in ((0.0, door.s - door.a, 0.0), (door.s - door.a, door.s + door.a, door.zs), (door.s + door.a, arch.s - arch.a, 0.0)):
+        p, q = w.at(s0, z0), w.at(s1, h)
+        R.solid((p.x, p.y - 0.25, p.z), (q.x, q.y, q.z))
     p, q = w.at(arch.s - arch.a, arch.apex()), w.at(w.length, h)
     R.solid((p.x, p.y - 0.08, p.z), (q.x, q.y, q.z))
 

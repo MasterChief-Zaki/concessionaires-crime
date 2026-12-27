@@ -83,7 +83,12 @@ public sealed class TutorialCase
             throw new ArgumentException($"'{killerId}' is not a killer of the {info.Id} case; it has {string.Join(", ", killers)}.", nameof(killerId));
         }
 
-        var shipped = CaseJson.DeserializeCase(read(info.CasePath(locale)));
+        var shipped = CaseJson.DeserializeCase(read(info.CasePath(locale))) with { Field = info.Field };
+        if (info.Hands is not null)
+        {
+            shipped = AuthoredHands.Attach(shipped, read(info.Hands));
+        }
+
         if (!string.IsNullOrWhiteSpace(investigatorName))
         {
             shipped = shipped with { InvestigatorName = investigatorName.Trim() };
@@ -100,6 +105,12 @@ public sealed class TutorialCase
         foreach (var variant in variants)
         {
             problems.AddRange(CaseValidator.Validate(variant, template).Select(p => $"{variant.KillerId} run, {p.Path}: {p.Message}"));
+        }
+
+        if (shipped.Slots.Any(s => new[] { s.Original.Hand, s.Remedial.Hand }.Any(h => h?.Mechanic == HandMechanics.Arm.Id))
+            && PuzzleTryOut.Load(info, read).OfType<LeverModel>().Any())
+        {
+            problems.Add("The Long Arm cannot be in a case that has the lever's paper.");
         }
 
         problems.AddRange(judge.Validate([shipped], killers, template));
@@ -155,9 +166,9 @@ public sealed class TutorialCase
                 var spoken = AnswerText.Normalise(line);
                 foreach (var slot in c.Slots)
                 {
-                    foreach (var puzzle in new[] { slot.Original, slot.Remedial })
+                    foreach (var answer in new[] { slot.Original, slot.Remedial }.SelectMany(p => new[] { p.ReferenceAnswer, p.Hand?.TurnAnswer }).OfType<string>())
                     {
-                        var reference = AnswerText.Normalise(puzzle.ReferenceAnswer);
+                        var reference = AnswerText.Normalise(answer);
                         if (reference.Trim().Length > 0 && spoken.Contains(reference, StringComparison.Ordinal))
                         {
                             problems.Add($"Line '{id}' ({locale.Code}) holds the reference answer of {slot.SlotId}.");
@@ -170,13 +181,14 @@ public sealed class TutorialCase
         return problems.Distinct(StringComparer.Ordinal).ToList();
     }
 
-    /// <summary>Starts the offline investigation: no model is held or called.</summary>
-    public InvestigationSession StartSession(ManualClock clock, Action<string>? log = null) =>
-        InvestigationSession.Offline(Case, Template, Compiled, Judge, clock, log);
+    /// <summary>Starts the offline investigation, on <paramref name="placed"/> when the puzzles lie elsewhere than in <see cref="Template"/>: no model is held or called.</summary>
+    public InvestigationSession StartSession(ManualClock clock, Action<string>? log = null, CaseTemplate? placed = null) =>
+        InvestigationSession.Offline(Case, placed ?? Template, Compiled, Judge, clock, log);
 
     /// <summary>Continues a saved case offline: no model is held or called, and loading raises no events.</summary>
-    public InvestigationSession ResumeSession(ManualClock clock, InvestigationProgress progress, Action<string>? log = null, string? locale = null) =>
-        InvestigationSession.ResumeOffline(Case, Template, Compiled, Judge, clock, progress, log, locale);
+    public InvestigationSession ResumeSession(
+        ManualClock clock, InvestigationProgress progress, Action<string>? log = null, string? locale = null, CaseTemplate? placed = null) =>
+        InvestigationSession.ResumeOffline(Case, placed ?? Template, Compiled, Judge, clock, progress, log, locale);
 
     /// <summary>An NPC's display name in <paramref name="locale"/>.</summary>
     public string DisplayName(string npcId, string locale) => Text.Resolve(NameId(npcId), locale);

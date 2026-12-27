@@ -1,5 +1,5 @@
 """The library's lights, probes, dust, occluders and markers. A dark storm outside, a few warm lamps,
-dark between them: fourteen lights, two with shadows. Those two are points (size 0): a soft-edged
+dark between them: fourteen lights and the fire, two with shadows. Those two are points (size 0): a soft-edged
 shadow costs about 1 ms more in every view of the room, and with their blur the eye hardly sees it."""
 
 from __future__ import annotations
@@ -22,10 +22,10 @@ def lamps() -> None:
     for i, (x, y, top) in enumerate(((-9.0, 7.6, 4.5), (-12.25, 8.5, AISLE_H), (-15.9, 7.6, 4.5))):
         rods.cylinder((x, y, top), (x, y, 4.38), 0.010, "M_Iron", segs=6)
         R.slot("caged_pendant", (x, y, 4.40), lamp=True)
-        R.light(f"Aisle_{i + 1}", (x, y, 3.30), energy=2.8, rng=7.0, color=WARM, size=0.15, specular=0.0)
+        R.light(f"Aisle_{i + 1}", (x, y, 3.30), energy=3.0, rng=5.5, color=WARM, size=0.15, specular=0.0)
     for x, tag in ((-13.17, "l"), (-11.33, "r")):
         R.slot("milk_glass_sconce", (x, 0.8, 2.15), fwd=(0, -1, 0), lamp=True)
-        R.light(f"Hearth_{tag}", (x, 1.4, 2.3), energy=1.5, rng=5.0, color=WARM, size=0.1, specular=0.2)
+        R.light(f"Hearth_{tag}", (x, 1.4, 2.3), energy=2.3, rng=5.0, color=WARM, size=0.1, specular=0.2)
     # The lantern in the stair's eye: the reason to climb.
     rods.cylinder((-8.75, 2.55, CEILING - 0.02), (-8.75, 2.55, 4.72), 0.007, "M_Iron", segs=6)
     R.slot("stair_lantern", (-8.75, 2.55, 4.75), lamp=True, over={"stair_lantern": {"layers": FIXTURE}})
@@ -36,9 +36,9 @@ def lamps() -> None:
     R.light("Gallery_maps", (-15.25, 6.7, 7.05), energy=1.7, rng=5.5, color=WARM, size=0.1, specular=0.2, fade=FAR)
     rods.cylinder((-15.2, 1.25, CEILING - 0.02), (-15.2, 1.25, 7.98), 0.006, "M_Iron", segs=6)
     R.slot("cairene_lantern", (-15.2, 1.25, 8.0), lamp=True, scale=0.8)
-    R.light("CornerBay", (-15.2, 1.25, 7.55), energy=1.8, rng=5.5, color=AMBER, size=0.1, specular=0.6, fade=FAR)
-    R.light("Fill_west", (-16.2, 2.6, 3.6), energy=1.1, rng=5.5, color=WARM, specular=0.0, fog=0.0, fade=FAR)
-    R.light("Fill_entry", (-9.8, 3.6, 2.4), energy=2.3, rng=5.0, color=WARM, specular=0.0, fog=0.0)
+    R.light("CornerBay", (-15.2, 1.25, 7.55), energy=1.8, rng=5.5, color=AMBER, size=0.1, specular=0.2, fade=FAR)
+    R.light("Fill_west", (-16.2, 2.6, 3.6), energy=0.8, rng=5.5, color=WARM, specular=0.0, fog=0.0, fade=FAR)
+    R.light("Fill_entry", (-9.8, 3.6, 2.4), energy=1.6, rng=5.0, color=WARM, specular=0.0, fog=0.0)
     rods.finish()
 
 
@@ -52,8 +52,10 @@ def air() -> None:
 
 
 def markers() -> None:
-    for name, p, f in (("NpcSpot_library_reading", (-13.5, 2.0, 0.45), (0.57, -0.82, 0)),
-                       ("NpcSpot_library_reading_b", (-11.0, 2.0, 0.45), (-0.57, -0.82, 0))):
+    # In the front half of the deep club chairs and a little down in the leather: knees well over the edge (a gown
+    # falls close behind them: further back, the cushion's front comes through it), feet on the floor.
+    for name, p, f in (("NpcSpot_library_reading", (-13.383, 1.831, 0.48), (0.57, -0.82, 0)),
+                       ("NpcSpot_library_reading_b", (-11.117, 1.831, 0.48), (-0.57, -0.82, 0))):
         R.marker("Anchors", name, p, f, seated=True)
     for name, p, f in (("NpcSpot_library_map_table", (-12.25, 3.55, 0.0), (0, 1, 0)),
                        ("NpcSpot_library_window", (-15.8, 7.5, 0.0), (-1, 0, 0)),
@@ -72,7 +74,8 @@ def markers() -> None:
 
 def occluders() -> None:
     for mn, mx in (((X0 - 0.45, Y0, 0), (X0 - 0.05, COR_Y, CEILING)), ((X0, Y0 - 0.45, 0), (X1, Y0 - 0.05, CEILING)),
-                   ((X0, Y1 + 0.05, 0), (X1, Y1 + 0.45, AISLE_H)),
+                   ((X0, Y1 + 0.05, 0), (-16.35, Y1 + 0.45, AISLE_H)), ((-15.45, Y1 + 0.05, 0), (X1, Y1 + 0.45, AISLE_H)),
+                   ((-16.35, Y1 + 0.05, 2.35), (-15.45, Y1 + 0.45, AISLE_H)),
                    ((X1 + 0.05, Y0, 0), (X1 + 0.45, 4.3, CEILING)), ((X1 + 0.05, 4.3, 4.6), (X1 + 0.45, 5.3, CEILING)),
                    ((X1 + 0.05, 6.5, 0), (X1 + 0.45, Y1, AISLE_H)),
                    ((LND_X + 0.05, 5.4, 5.4), (LND_X + 0.45, 7.7, 8.8)),

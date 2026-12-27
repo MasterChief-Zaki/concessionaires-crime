@@ -22,6 +22,8 @@ uniform float refraction = 1.0;
 // The room's own haze, lit by the light through the window, hangs in front of the glass too:
 // borrow it from around the pane so a backlit window glows instead of reading as a black hole.
 uniform float room_haze = 0.55;
+/// The glow of the wet night held in the pane itself, for a window that lights a room.
+instance uniform float night = 0.0;
 
 varying vec3 world_pos;
 varying vec3 world_n;
@@ -147,7 +149,8 @@ void fragment() {
 	col = mix(col, col + room_glint * 0.012, misty);
 	vec3 veil = textureLod(screen_tex, SCREEN_UV, 6.5).rgb;
 	col += veil * room_haze;
+	col += vec3(0.32, 0.52, 1.0) * night * (0.7 + 0.6 * m);
 
 	ALBEDO = col;
-	ALPHA = clamp(max(max(mask, misty * 0.85), clear_alpha), 0.0, 1.0);
+	ALPHA = clamp(max(max(mask, misty * 0.85), max(clear_alpha, min(night * 8.0, 0.9))), 0.0, 1.0);
 }

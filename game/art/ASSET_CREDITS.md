@@ -13,7 +13,7 @@ Everything else under `game/art/` is original work, built by the scripts in `art
 | Asset | Author | Licence | Source | Used in |
 | --- | --- | --- | --- | --- |
 | MakeHuman base mesh, morph targets, Mixamo-style rig and weights | MakeHuman team | CC0 1.0 | https://github.com/makehumancommunity/mpfb2 | Nadia's body, face shape and skeleton (`characters/nadia/`) |
-| MakeHuman system assets: young female skin, low-poly eyes, eyelashes02 | MakeHuman team | CC0 1.0 | https://github.com/makehumancommunity/makehuman-assets | Nadia's skin texture base (re-toned and repainted), eyes and lashes. Her hair, brows, lace, papers drawing and fabric textures are procedural, made in-house |
+| MakeHuman system assets: young female skin, high-poly eyes (with cornea), eyelashes01 | MakeHuman team | CC0 1.0 | https://github.com/makehumancommunity/makehuman-assets | Nadia's skin texture base (re-toned and repainted), eyes and lashes. Her hair, brows, lace, papers drawing and fabric textures are procedural, made in-house, her hair and cloth shared with the party guests |
 | MakeHuman base mesh, morph targets, rig and weights (as above) | MakeHuman team | CC0 1.0 | https://github.com/makehumancommunity/mpfb2 | The party NPCs' bodies, faces and skeletons (`characters/yassin/`, `gamal/`, `samir/`, `fouad/`, `nawal/`), and through them the guests' (`characters/fillers/`, `elegant_lady/`, `confidante/`), whose faces blend theirs; the investigator (`characters/investigator/`) |
 | MakeHuman system assets: young, middle-aged and old male and female skins, high-poly eyes (with cornea), eyelashes01 and eyelashes02 | MakeHuman team | CC0 1.0 | https://github.com/makehumancommunity/makehuman-assets | The NPCs' skin texture bases (re-toned and repainted), eye meshes and lashes, which the guests reuse. Their irises, hair, brows, moustaches, skin pore detail (`characters/common/`), cloth, jewellery and props, and the guests' cuts, moustaches, tarboush, turban, hats, spectacles, evening bags and neutral cloth patterns (`characters/fillers/`), are procedural, made in-house. The investigator's (`characters/investigator/`) skin and eyes start from the middle-aged male skins and the high-poly eyes; his hair, brows, lashes, clothes, cloth, watch, notebook and pencil are procedural too |
 
@@ -39,9 +39,10 @@ The lettering on the villa's maps, safe and day-book (`art/source/rooms/make_roo
 
 ## Villa rooms (`game/art/rooms/`)
 
-Textures built by `art/source/rooms/make_room_textures.py` from these sources; everything else in
-the rooms (mosaic, damask, scagliola, maps, mashrabiya, book spines, backdrops, grime decals and the
-window-light projector) is drawn by that script.
+Textures built by `art/source/rooms/make_room_textures.py` and `make_service_textures.py` from these sources. The
+music room's pictures are the team's own drawings; the archive, games room, workshop, winter garden and map room
+reuse these maps. Everything else in the rooms (mosaic, damask, scagliola, maps, mashrabiya, book spines, backdrops, grime decals and the
+window-light projector) is drawn by those scripts.
 
 | Asset | Author | Licence | Source | Used in |
 | --- | --- | --- | --- | --- |

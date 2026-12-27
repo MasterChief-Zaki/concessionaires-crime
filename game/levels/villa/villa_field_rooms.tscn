@@ -1,0 +1,24 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/villa/rooms/workshop.tscn" id="1_workshop"]
+[ext_resource type="PackedScene" path="res://levels/villa/rooms/winter_garden.tscn" id="2_garden"]
+[ext_resource type="PackedScene" path="res://levels/villa/rooms/map_room.tscn" id="3_maps"]
+
+[node name="FieldRooms" type="Node3D"]
+
+[node name="Workshop" parent="." instance=ExtResource("1_workshop")]
+
+[node name="WinterGarden" parent="." instance=ExtResource("2_garden")]
+
+[node name="MapRoom" parent="." instance=ExtResource("3_maps")]
+
+[node name="Anchors" type="Node3D" parent="."]
+
+[node name="Entry_workshop_from_corridor" type="Marker3D" parent="Anchors"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20.1, 0, -0.35)
+
+[node name="Entry_winter_garden_from_library" type="Marker3D" parent="Anchors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.85, 0, -11)
+
+[node name="Entry_map_room_from_corridor" type="Marker3D" parent="Anchors"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12.75, 5.4, -6.5)

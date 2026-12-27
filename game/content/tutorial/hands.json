@@ -1,0 +1,1305 @@
+[
+  {
+    "slotId": "slot2",
+    "version": "Original",
+    "mechanic": "run",
+    "parts": [
+      {
+        "id": "aim",
+        "text": {
+          "en_GB": "The player improves his aim",
+          "ar_EG": "اللاعب بيحسّن تنشينته",
+          "fr": "Le joueur améliore sa visée",
+          "es": "El jugador mejora su puntería",
+          "ru": "Игрок целится точнее",
+          "zh_CN": "玩家瞄得更准"
+        },
+        "clue": {
+          "en_GB": "Someone who is only guessing cannot do this; he just hits harder.",
+          "ar_EG": "اللي بيخمّن بس ما يقدرش يعمل كده؛ بيضرب أجمد وخلاص.",
+          "fr": "Qui ne fait que deviner n'y arrive pas ; il frappe seulement plus fort.",
+          "es": "Quien solo adivina no puede hacerlo; golpea más fuerte y ya está.",
+          "ru": "Кто только гадает, тот так не может: он просто бьёт сильнее.",
+          "zh_CN": "光靠猜的人做不到，他只会打得更狠。"
+        }
+      },
+      {
+        "id": "strike",
+        "text": {
+          "en_GB": "The ball strikes a bumper",
+          "ar_EG": "الكورة بتخبط في المصدّ",
+          "fr": "La bille frappe un plot",
+          "es": "La bola golpea un tope",
+          "ru": "Шар ударяет в отбойник",
+          "zh_CN": "球打中弹柱"
+        },
+        "clue": {
+          "en_GB": "The player sends it there. The table only waits for it.",
+          "ar_EG": "اللاعب هو اللي بيبعتها هناك. الطاولة بتستناها بس.",
+          "fr": "C'est le joueur qui l'y envoie. La table, elle, ne fait qu'attendre.",
+          "es": "Es el jugador quien la manda allí. La mesa solo espera.",
+          "ru": "Его посылает туда игрок. Стол только ждёт.",
+          "zh_CN": "是玩家把它送过去的，台子只是等着。"
+        }
+      },
+      {
+        "id": "no-sign",
+        "text": {
+          "en_GB": "The player needs no sign from the table",
+          "ar_EG": "اللاعب مش محتاج أي إشارة من الطاولة",
+          "fr": "Le joueur n'a besoin d'aucun signe",
+          "es": "El jugador no necesita ninguna señal",
+          "ru": "Игроку не нужен никакой сигнал",
+          "zh_CN": "玩家不需要任何信号"
+        },
+        "clue": {
+          "en_GB": "The guests at the club were given none, and they walked away.",
+          "ar_EG": "ضيوف النادي ما جالهمش ولا واحدة، فسابوها ومشيوا.",
+          "fr": "Les invités du cercle n'en ont reçu aucun, et ils sont partis.",
+          "es": "Los invitados del club no recibieron ninguna, y se marcharon.",
+          "ru": "Гости клуба не получили ни одного и ушли.",
+          "zh_CN": "俱乐部的客人一个也没得到，便都走开了。"
+        }
+      },
+      {
+        "id": "know",
+        "text": {
+          "en_GB": "The player knows the shot counted",
+          "ar_EG": "اللاعب يعرف إن ضربته اتحسبت",
+          "fr": "Le joueur sait que son coup a compté",
+          "es": "El jugador sabe que el golpe ha contado",
+          "ru": "Игрок знает, что удар засчитан",
+          "zh_CN": "玩家知道这一下算数"
+        },
+        "clue": {
+          "en_GB": "The guests at the club could not: their table stayed silent.",
+          "ar_EG": "ضيوف النادي ما قدروش: طاولتهم كانت ساكتة.",
+          "fr": "Les invités du cercle ne le pouvaient pas : leur table restait muette.",
+          "es": "Los invitados del club no podían: su mesa seguía muda.",
+          "ru": "Гости клуба этого не могли: их стол молчал.",
+          "zh_CN": "俱乐部的客人做不到：他们那张台子一声不响。"
+        }
+      },
+      {
+        "id": "hammer",
+        "text": {
+          "en_GB": "The little hammer swings at the bell",
+          "ar_EG": "المطرقة الصغيرة بتتحرك ناحية الجرس",
+          "fr": "Le petit marteau part vers la sonnette",
+          "es": "El martillito va hacia la campanilla",
+          "ru": "Молоточек ударяет по звонку",
+          "zh_CN": "小锤敲向铃铛"
+        },
+        "clue": {
+          "en_GB": "It sits behind the bumpers and moves only when one of them is hit.",
+          "ar_EG": "مكانها ورا المصدّات، وما بتتحركش إلا لما حاجة تخبط فيهم.",
+          "fr": "Il se tient derrière les plots et ne bouge que si l'un d'eux est touché.",
+          "es": "Está detrás de los topes y solo se mueve cuando algo da en uno de ellos.",
+          "ru": "Он спрятан за отбойниками и движется, лишь когда по ним попадут.",
+          "zh_CN": "它藏在弹柱后面，弹柱挨了打它才会动。"
+        }
+      },
+      {
+        "id": "ring",
+        "text": {
+          "en_GB": "The bell rings and the lamp flashes",
+          "ar_EG": "الجرس بيرن ولمبة المصدّ بتنوّر",
+          "fr": "La sonnette retentit et la lampe clignote",
+          "es": "Suena la campanilla y parpadea la lámpara",
+          "ru": "Звенит звонок, вспыхивает лампочка",
+          "zh_CN": "铃响，弹柱灯闪亮"
+        },
+        "clue": {
+          "en_GB": "At the club this never came: a loose bell, and wires put in backwards.",
+          "ar_EG": "في النادي ده ما كانش بيحصل: جرس مفكوك، وسلوك متوصّلة بالمقلوب.",
+          "fr": "Au cercle, cela n'arrivait jamais : sonnette détachée, fils à l'envers.",
+          "es": "En el club no ocurría nunca: campanilla suelta y cables al revés.",
+          "ru": "В клубе этого не было: звонок соскочил, провода перепутаны.",
+          "zh_CN": "在俱乐部里从没有过：铃脱了节，线也接反了。"
+        }
+      }
+    ],
+    "needs": [
+      {
+        "part": "hammer",
+        "needs": "strike"
+      },
+      {
+        "part": "ring",
+        "needs": "hammer"
+      },
+      {
+        "part": "know",
+        "needs": "ring"
+      },
+      {
+        "part": "aim",
+        "needs": "know"
+      }
+    ],
+    "stray": "no-sign",
+    "turn": {
+      "en_GB": "Now the bell and lamps work, but five seconds late. What does the player do meanwhile, and why must the answer come at once?",
+      "ar_EG": "دلوقتي الجرس واللمبات شغّالين، بس متأخرين خمس ثواني. اللاعب هيعمل إيه في الوقت ده، وليه الرد لازم ييجي في ساعتها؟",
+      "fr": "La sonnette et les lampes ont cinq secondes de retard. Que fait le joueur en attendant, et pourquoi faut-il lui répondre aussitôt ?",
+      "es": "La campanilla y las lámparas van cinco segundos tarde. ¿Qué hace el jugador mientras tanto y por qué hay que responderle al instante?",
+      "ru": "Звонок и лампочки работают, но опаздывают на пять секунд. Что игрок делает всё это время и почему отвечать ему надо сразу?",
+      "zh_CN": "现在铃和灯都好了，却总晚五秒。这五秒里玩家会怎么做？为什么必须立刻回应他？"
+    },
+    "turnAnswer": {
+      "en_GB": "He strikes the bumper again or walks away, because without an immediate bell and light he cannot tell whether the shot counted. The answer must come at once so that he knows.",
+      "ar_EG": "هيضرب المصدّ تاني أو يسيب الطاولة ويمشي، لأن من غير جرس ونور في ساعتها ما يعرفش ضربته اتحسبت ولا لأ. لازم الرد ييجي فورًا علشان يعرف.",
+      "fr": "Il frappe encore le plot ou s'en va, car sans sonnette ni lumière immédiates il ne sait pas si son coup a compté. Il faut répondre aussitôt pour qu'il le sache.",
+      "es": "Vuelve a golpear el tope o se marcha, porque sin campanilla ni luz inmediatas no sabe si el golpe ha contado. Hay que responderle al instante para que lo sepa.",
+      "ru": "Он снова бьёт в отбойник или уходит: без немедленного звонка и света он не знает, засчитан ли удар. Отвечать надо сразу, чтобы он это понял.",
+      "zh_CN": "他会再打一次，或者干脆走开，因为没有即时的铃声和灯光，他不知道这一下算不算数。必须立刻回应，他才知道打中了。"
+    }
+  },
+  {
+    "slotId": "slot2",
+    "version": "Remedial",
+    "mechanic": "run",
+    "parts": [
+      {
+        "id": "gasp",
+        "text": {
+          "en_GB": "The audience gasps",
+          "ar_EG": "الجمهور بيشهق",
+          "fr": "Le public sursaute",
+          "es": "El público da un respingo",
+          "ru": "Зал ахает",
+          "zh_CN": "观众倒吸一口气"
+        },
+        "clue": {
+          "en_GB": "Last night the house sat silent instead, and laughed in the wrong place.",
+          "ar_EG": "امبارح الصالة سكتت بداله، وضحكت في غير وقتها.",
+          "fr": "Hier, la salle est restée muette et a ri au mauvais moment.",
+          "es": "Anoche la sala se quedó en silencio y se rio donde no debía.",
+          "ru": "Вчера зал сидел в тишине, а засмеялся не там, где надо.",
+          "zh_CN": "昨晚全场一片寂静，又在不该笑的地方笑了。"
+        }
+      },
+      {
+        "id": "carry-on",
+        "text": {
+          "en_GB": "The actor carries on with the scene",
+          "ar_EG": "الممثل بيكمّل المشهد",
+          "fr": "L'acteur poursuit la scène",
+          "es": "El actor continúa la escena",
+          "ru": "Актёр продолжает сцену",
+          "zh_CN": "演员接着往下演"
+        },
+        "clue": {
+          "en_GB": "Last night he could not: he thought nobody had noticed him.",
+          "ar_EG": "امبارح ما قدرش: افتكر إن محدش أخد باله منه.",
+          "fr": "Hier, il n'a pas pu : il croyait que personne ne l'avait remarqué.",
+          "es": "Anoche no pudo: creyó que nadie se había fijado en él.",
+          "ru": "Вчера он не смог: решил, что его никто не заметил.",
+          "zh_CN": "昨晚他没能做到：他以为谁也没注意到他。"
+        }
+      },
+      {
+        "id": "slam",
+        "text": {
+          "en_GB": "The actor slams the door",
+          "ar_EG": "الممثل بيرزع الباب",
+          "fr": "L'acteur claque la porte",
+          "es": "El actor da un portazo",
+          "ru": "Актёр хлопает дверью",
+          "zh_CN": "演员摔门"
+        },
+        "clue": {
+          "en_GB": "Mr Shukri does this himself, in the second act.",
+          "ar_EG": "الأستاذ شكري بيعملها بنفسه، في الفصل التاني.",
+          "fr": "M. Choukri le fait lui-même, au deuxième acte.",
+          "es": "El señor Shukri lo da él mismo, en el segundo acto.",
+          "ru": "Господин Шукри делает это сам, во втором акте.",
+          "zh_CN": "舒克里先生亲自动手，在第二幕。"
+        }
+      },
+      {
+        "id": "thunder",
+        "text": {
+          "en_GB": "The thunder-sheet booms",
+          "ar_EG": "لوح الرعد بيدوّي",
+          "fr": "La tôle à tonnerre gronde",
+          "es": "Retumba la plancha del trueno",
+          "ru": "Гремит громовой лист",
+          "zh_CN": "雷声板轰响"
+        },
+        "clue": {
+          "en_GB": "This is the effects boy's work. Last night he was two seconds late.",
+          "ar_EG": "ده شغل صبي المؤثرات. امبارح اتأخر ثانيتين.",
+          "fr": "C'est le travail du garçon des effets. Hier, il avait deux secondes de retard.",
+          "es": "Es cosa del chico de los efectos. Anoche llegó dos segundos tarde.",
+          "ru": "Это дело мальчика на шумах. Вчера он опоздал на две секунды.",
+          "zh_CN": "这是管效果的新人的活儿。昨晚他晚了两秒。"
+        }
+      }
+    ],
+    "needs": [
+      {
+        "part": "thunder",
+        "needs": "slam"
+      },
+      {
+        "part": "gasp",
+        "needs": "thunder"
+      },
+      {
+        "part": "carry-on",
+        "needs": "gasp"
+      }
+    ],
+    "turn": {
+      "en_GB": "Tonight the thunder is on time, but too soft for anyone to hear. What does the actor do? What would a game's player do, and why?",
+      "ar_EG": "الليلة الرعد جه في وقته، بس واطي ومحدش سمعه. الممثل هيعمل إيه؟ ولاعب في لعبة كان هيعمل إيه؟ وليه؟",
+      "fr": "Ce soir, le tonnerre vient à temps, mais si bas que nul ne l'entend. Que fait l'acteur ? Et que ferait le joueur d'un jeu ? Pourquoi ?",
+      "es": "Esta noche el trueno llega a tiempo, pero tan bajo que nadie lo oye. ¿Qué hace el actor? ¿Y qué haría quien juega a un juego? ¿Por qué?",
+      "ru": "Сегодня гром звучит вовремя, но так тихо, что его никто не слышит. Что сделает актёр? А игрок в игре? И почему?",
+      "zh_CN": "今晚雷声来得准时，却轻得谁也听不见。演员会怎么做？换成游戏里的玩家呢？为什么？"
+    },
+    "turnAnswer": {
+      "en_GB": "He slams the door again, because he thinks nobody noticed. A player would repeat the action too: without a sound or a light he cannot know that it registered.",
+      "ar_EG": "هيرزع الباب تاني، لأنه فاكر إن محدش أخد باله. واللاعب كمان هيعيد الحركة: من غير صوت يسمعه أو نور يشوفه، ما يعرفش إن فعله اتسجل.",
+      "fr": "Il claque la porte une seconde fois, car il croit être passé inaperçu. Un joueur recommencerait aussi : sans un son ou une lumière, il ne sait pas si son action a été prise en compte.",
+      "es": "Da otro portazo, porque cree que ha pasado inadvertido. Quien juega también repetiría la acción: sin un sonido o una luz, no sabe si ha servido.",
+      "ru": "Актёр снова хлопнет дверью: он решит, что его не заметили. Игрок тоже повторит действие: без звука или света он не знает, засчитано ли оно.",
+      "zh_CN": "演员会再摔一次门，因为他以为没人注意到。玩家也会重复同样的动作：听不到声音，看不见灯光，他就不知道动作有没有生效。"
+    }
+  },
+  {
+    "slotId": "slot3",
+    "version": "Original",
+    "mechanic": "trays",
+    "parts": [
+      {
+        "id": "water",
+        "text": {
+          "en_GB": "No boat may leave the water",
+          "ar_EG": "ممنوع أي مركب تطلع من الميّه",
+          "fr": "Aucun bateau ne peut quitter l'eau",
+          "es": "Ningún barco puede salir del agua",
+          "ru": "Лодке нельзя покидать воду",
+          "zh_CN": "船不可以离开水面"
+        },
+        "clue": {
+          "en_GB": "Madame Farag added it in her third version.",
+          "ar_EG": "مدام فرج زودتها في النسخة التالتة.",
+          "fr": "Madame Farag l'a ajouté dans sa troisième version.",
+          "es": "Madame Farag lo añadió en su tercera versión.",
+          "ru": "Мадам Фараг добавила это в третьей версии.",
+          "zh_CN": "法拉格夫人在第三版里才加上它。"
+        }
+      },
+      {
+        "id": "sail",
+        "text": {
+          "en_GB": "Turn the sail card",
+          "ar_EG": "تقلب بطاقة الشراع",
+          "fr": "Retourner la carte de voile",
+          "es": "Dar la vuelta a la carta de vela",
+          "ru": "Перевернуть карту паруса",
+          "zh_CN": "翻开船帆牌"
+        },
+        "clue": {
+          "en_GB": "The children do it again and again until dinner is cold.",
+          "ar_EG": "العيال بيعملوها مرة ورا مرة لحد ما العشا يبرد.",
+          "fr": "Les enfants le font encore et encore, jusqu'à ce que le dîner soit froid.",
+          "es": "Los niños lo hacen una y otra vez hasta que la cena se enfría.",
+          "ru": "Дети делают это снова и снова, пока не остынет ужин.",
+          "zh_CN": "孩子们一遍又一遍地做，直到晚饭都凉了。"
+        }
+      },
+      {
+        "id": "dice",
+        "text": {
+          "en_GB": "No move without the dice",
+          "ar_EG": "مفيش نقلة من غير الزهر",
+          "fr": "Pas de coup sans les dés",
+          "es": "No se mueve sin los dados",
+          "ru": "Без костей хода нет",
+          "zh_CN": "不掷骰子就不能走"
+        },
+        "clue": {
+          "en_GB": "When the schoolboys dropped it, the game was over in two minutes.",
+          "ar_EG": "لما التلامذة شالوها، اللعبة خلصت في دقيقتين.",
+          "fr": "Quand les écoliers l'ont supprimé, la partie a duré deux minutes.",
+          "es": "Cuando los escolares lo quitaron, la partida duró dos minutos.",
+          "ru": "Когда школьники это отменили, игра кончилась за две минуты.",
+          "zh_CN": "学生们不要它的时候，两分钟就下完了。"
+        }
+      },
+      {
+        "id": "bumper",
+        "text": {
+          "en_GB": "Send the ball into a bumper",
+          "ar_EG": "تبعت الكورة على المصدّ",
+          "fr": "Envoyer la bille contre un plot",
+          "es": "Mandar la bola contra un tope",
+          "ru": "Послать шар в отбойник",
+          "zh_CN": "把球打向弹柱"
+        },
+        "clue": {
+          "en_GB": "At the Pasha's club a guest did it twice, the second time harder.",
+          "ar_EG": "في نادي الباشا واحد من الضيوف عملها مرتين، والتانية أجمد.",
+          "fr": "Au club du pacha, un invité l'a fait deux fois, la seconde plus fort.",
+          "es": "En el club del bajá un invitado lo hizo dos veces, la segunda más fuerte.",
+          "ru": "В клубе паши гость сделал это дважды, во второй раз сильнее.",
+          "zh_CN": "在帕夏的俱乐部里，一位客人做了两次，第二次更用力。"
+        }
+      },
+      {
+        "id": "lift",
+        "text": {
+          "en_GB": "No lifting boats over what is in the way",
+          "ar_EG": "ممنوع ترفع المركب فوق اللي في السكة",
+          "fr": "Interdit de passer par-dessus un obstacle",
+          "es": "Prohibido saltar por encima de un obstáculo",
+          "ru": "Нельзя переносить лодку через преграду",
+          "zh_CN": "不许把船提起来越过障碍"
+        },
+        "clue": {
+          "en_GB": "In the second version the nephews did just that, and it was over in a moment.",
+          "ar_EG": "في النسخة التانية ولاد أخوها عملوا كده بالظبط، وخلصت في لحظة.",
+          "fr": "Dans la deuxième version, les neveux faisaient justement cela, et tout finissait en un instant.",
+          "es": "En la segunda versión los sobrinos hacían justo eso, y todo acababa en un momento.",
+          "ru": "Во второй версии племянники так и делали, и всё кончалось в один миг.",
+          "zh_CN": "第二版里侄子们正是这么干的，一下子就玩完了。"
+        }
+      }
+    ],
+    "shown": [
+      {
+        "text": {
+          "en_GB": "Push the boats about the board",
+          "ar_EG": "تزق المراكب على اللوح",
+          "fr": "Pousser les bateaux sur le plateau",
+          "es": "Empujar los barcos por el tablero",
+          "ru": "Двигать лодки по доске",
+          "zh_CN": "在棋盘上推船"
+        },
+        "tray": "a",
+        "surface": "a"
+      },
+      {
+        "text": {
+          "en_GB": "Move the pieces round the board",
+          "ar_EG": "تلف بالقشاط على الطاولة",
+          "fr": "Faire avancer les pions",
+          "es": "Mover las fichas por el tablero",
+          "ru": "Вести шашки по доске",
+          "zh_CN": "让棋子绕着棋盘走"
+        },
+        "tray": "a",
+        "surface": "a"
+      },
+      {
+        "text": {
+          "en_GB": "The wind card sets the distance",
+          "ar_EG": "بطاقة الريح هي اللي بتحدد المسافة",
+          "fr": "La carte du vent fixe la distance",
+          "es": "La carta del viento fija la distancia",
+          "ru": "Карта ветра задаёт расстояние",
+          "zh_CN": "风牌决定走多远"
+        },
+        "tray": "b",
+        "surface": "b"
+      },
+      {
+        "text": {
+          "en_GB": "No more steps than the dice allow",
+          "ar_EG": "ما تزيدش عن اللي الزهر سمح بيه",
+          "fr": "Pas plus de cases que les dés",
+          "es": "No más pasos de los que dan los dados",
+          "ru": "Не больше шагов, чем выпало на костях",
+          "zh_CN": "步数不能超过骰子的点数"
+        },
+        "tray": "b",
+        "surface": "b"
+      }
+    ],
+    "tray": [
+      {
+        "part": "water",
+        "value": "b"
+      },
+      {
+        "part": "sail",
+        "value": "a"
+      },
+      {
+        "part": "dice",
+        "value": "b"
+      },
+      {
+        "part": "bumper",
+        "value": "a"
+      },
+      {
+        "part": "lift",
+        "value": "b"
+      }
+    ],
+    "surface": [
+      {
+        "part": "water",
+        "value": "a"
+      },
+      {
+        "part": "sail",
+        "value": "b"
+      },
+      {
+        "part": "dice",
+        "value": "b"
+      },
+      {
+        "part": "bumper",
+        "value": "a"
+      },
+      {
+        "part": "lift",
+        "value": "a"
+      }
+    ],
+    "turn": {
+      "en_GB": "A new game has a card that says: 'One minute for each player.' Which tray does it go in, and what is such a card good for?",
+      "ar_EG": "لعبة جديدة فيها كارت مكتوب عليه: «دقيقة واحدة لكل لاعب». يروح في أنهي صينية، والكارت اللي زي ده لازمته إيه؟",
+      "fr": "Un nouveau jeu a une carte : « Une minute par joueur. » Dans quel plateau va-t-elle, et à quoi sert une telle carte ?",
+      "es": "Un juego nuevo tiene una carta: «Un minuto por jugador». ¿En qué bandeja va, y para qué sirve una carta así?",
+      "ru": "В новой игре есть карточка: «Минута на каждого игрока». На какой поднос её положить и зачем нужны такие карточки?",
+      "zh_CN": "一个新游戏里有张卡片写着：“每人限时一分钟。”它该放进哪个托盘？这样的卡片有什么用？"
+    },
+    "turnAnswer": {
+      "en_GB": "With the rules: it does not say what to do, it limits what the player may do. Without limits the goal is too easy and there is no challenge.",
+      "ar_EG": "مع القواعد: مش بيقول اللاعب يعمل إيه، ده بيحدد المسموح له. من غير حدود الهدف يبقى سهل قوي ومفيش تحدي.",
+      "fr": "Avec les règles : elle ne dit pas quoi faire, elle limite ce que le joueur peut faire. Sans limites, le but est trop facile et il n'y a pas de défi.",
+      "es": "Con las reglas: no dice qué hacer, limita lo que el jugador puede hacer. Sin límites la meta es demasiado fácil y no hay reto.",
+      "ru": "К правилам: она не говорит, что делать, а ограничивает игрока. Без ограничений цель слишком легка и нет вызова.",
+      "zh_CN": "和规则放在一起：它不是告诉玩家做什么，而是限制玩家能做什么。没有限制，目标太容易，就没有挑战。"
+    }
+  },
+  {
+    "slotId": "slot3",
+    "version": "Remedial",
+    "mechanic": "trays",
+    "parts": [
+      {
+        "id": "first",
+        "text": {
+          "en_GB": "Nothing moves until a card is turned",
+          "ar_EG": "مفيش حاجة تتحرك قبل ما بطاقة تتقلب",
+          "fr": "Rien ne bouge avant qu'une carte soit tournée",
+          "es": "Nada se mueve hasta dar la vuelta a una carta",
+          "ru": "Ничто не движется, пока не открыта карта",
+          "zh_CN": "没翻牌之前什么都不能动"
+        },
+        "clue": {
+          "en_GB": "It was not so in Madame Farag's first version.",
+          "ar_EG": "في أول نسخة لمدام فرج ما كانش الموضوع كده.",
+          "fr": "Ce n'était pas le cas dans la première version de Madame Farag.",
+          "es": "No era así en la primera versión de Madame Farag.",
+          "ru": "В первой версии мадам Фараг было не так.",
+          "zh_CN": "法拉格夫人的第一版不是这样的。"
+        }
+      },
+      {
+        "id": "bumper",
+        "text": {
+          "en_GB": "Send the ball into a bumper",
+          "ar_EG": "تبعت الكورة على المصدّ",
+          "fr": "Envoyer la bille contre un plot",
+          "es": "Mandar la bola contra un tope",
+          "ru": "Послать шар в отбойник",
+          "zh_CN": "把球打向弹柱"
+        },
+        "clue": {
+          "en_GB": "At the Pasha's club a guest did it twice, the second time harder.",
+          "ar_EG": "في نادي الباشا واحد من الضيوف عملها مرتين، والتانية أجمد.",
+          "fr": "Au club du pacha, un invité l'a fait deux fois, la seconde plus fort.",
+          "es": "En el club del bajá un invitado lo hizo dos veces, la segunda más fuerte.",
+          "ru": "В клубе паши гость сделал это дважды, во второй раз сильнее.",
+          "zh_CN": "在帕夏的俱乐部里，一位客人做了两次，第二次更用力。"
+        }
+      },
+      {
+        "id": "sail",
+        "text": {
+          "en_GB": "Turn the sail card",
+          "ar_EG": "تقلب بطاقة الشراع",
+          "fr": "Retourner la carte de voile",
+          "es": "Dar la vuelta a la carta de vela",
+          "ru": "Перевернуть карту паруса",
+          "zh_CN": "翻开船帆牌"
+        },
+        "clue": {
+          "en_GB": "The children do it again and again until dinner is cold.",
+          "ar_EG": "العيال بيعملوها مرة ورا مرة لحد ما العشا يبرد.",
+          "fr": "Les enfants le font encore et encore, jusqu'à ce que le dîner soit froid.",
+          "es": "Los niños lo hacen una y otra vez hasta que la cena se enfría.",
+          "ru": "Дети делают это снова и снова, пока не остынет ужин.",
+          "zh_CN": "孩子们一遍又一遍地做，直到晚饭都凉了。"
+        }
+      },
+      {
+        "id": "dice",
+        "text": {
+          "en_GB": "No move without the dice",
+          "ar_EG": "مفيش نقلة من غير الزهر",
+          "fr": "Pas de coup sans les dés",
+          "es": "No se mueve sin los dados",
+          "ru": "Без костей хода нет",
+          "zh_CN": "不掷骰子就不能走"
+        },
+        "clue": {
+          "en_GB": "When the schoolboys dropped it, the game was over in two minutes.",
+          "ar_EG": "لما التلامذة شالوها، اللعبة خلصت في دقيقتين.",
+          "fr": "Quand les écoliers l'ont supprimé, la partie a duré deux minutes.",
+          "es": "Cuando los escolares lo quitaron, la partida duró dos minutos.",
+          "ru": "Когда школьники это отменили, игра кончилась за две минуты.",
+          "zh_CN": "学生们不要它的时候，两分钟就下完了。"
+        }
+      }
+    ],
+    "shown": [
+      {
+        "text": {
+          "en_GB": "Push the boats about the board",
+          "ar_EG": "تزق المراكب على اللوح",
+          "fr": "Pousser les bateaux sur le plateau",
+          "es": "Empujar los barcos por el tablero",
+          "ru": "Двигать лодки по доске",
+          "zh_CN": "在棋盘上推船"
+        },
+        "tray": "a",
+        "surface": "a"
+      },
+      {
+        "text": {
+          "en_GB": "Move the pieces round the board",
+          "ar_EG": "تلف بالقشاط على الطاولة",
+          "fr": "Faire avancer les pions",
+          "es": "Mover las fichas por el tablero",
+          "ru": "Вести шашки по доске",
+          "zh_CN": "让棋子绕着棋盘走"
+        },
+        "tray": "a",
+        "surface": "a"
+      },
+      {
+        "text": {
+          "en_GB": "The wind card sets the distance",
+          "ar_EG": "بطاقة الريح هي اللي بتحدد المسافة",
+          "fr": "La carte du vent fixe la distance",
+          "es": "La carta del viento fija la distancia",
+          "ru": "Карта ветра задаёт расстояние",
+          "zh_CN": "风牌决定走多远"
+        },
+        "tray": "b",
+        "surface": "b"
+      },
+      {
+        "text": {
+          "en_GB": "No more steps than the dice allow",
+          "ar_EG": "ما تزيدش عن اللي الزهر سمح بيه",
+          "fr": "Pas plus de cases que les dés",
+          "es": "No más pasos de los que dan los dados",
+          "ru": "Не больше шагов, чем выпало на костях",
+          "zh_CN": "步数不能超过骰子的点数"
+        },
+        "tray": "b",
+        "surface": "b"
+      }
+    ],
+    "tray": [
+      {
+        "part": "first",
+        "value": "b"
+      },
+      {
+        "part": "bumper",
+        "value": "a"
+      },
+      {
+        "part": "sail",
+        "value": "a"
+      },
+      {
+        "part": "dice",
+        "value": "b"
+      }
+    ],
+    "surface": [
+      {
+        "part": "first",
+        "value": "b"
+      },
+      {
+        "part": "bumper",
+        "value": "a"
+      },
+      {
+        "part": "sail",
+        "value": "b"
+      },
+      {
+        "part": "dice",
+        "value": "b"
+      }
+    ],
+    "turn": {
+      "en_GB": "A friend explains his ball game: 'Never touch the ball with your hands.' Which tray does that go in, and what would be lost without it?",
+      "ar_EG": "صاحبك بيشرح لعبة كورة: «ممنوع تلمس الكورة بإيدك». الكلام ده يروح في أنهي صينية، ومن غيره اللعبة تخسر إيه؟",
+      "fr": "Un ami explique son jeu de balle : « Ne jamais toucher la balle avec les mains. » Quel plateau, et que perdrait-on sans cela ?",
+      "es": "Un amigo explica su juego de pelota: «Nunca toques el balón con las manos». ¿Qué bandeja es, y qué se perdería sin eso?",
+      "ru": "Друг объясняет игру в мяч: «Никогда не трогай мяч руками». На какой это поднос и что пропало бы без этого?",
+      "zh_CN": "朋友解释他的球类游戏：“绝不能用手碰球。”这句话该放进哪个托盘？没有它，游戏会失去什么？"
+    },
+    "turnAnswer": {
+      "en_GB": "It is a rule: it limits what the player may do. Without it scoring is too easy and the challenge is gone.",
+      "ar_EG": "دي قاعدة: بتحدد المسموح للاعب. من غيرها الجون يبقى سهل قوي والتحدي يروح.",
+      "fr": "C'est une règle : elle limite ce que le joueur peut faire. Sans elle, marquer est trop facile et le défi disparaît.",
+      "es": "Es una regla: limita lo que el jugador puede hacer. Sin ella marcar es demasiado fácil y se pierde el reto.",
+      "ru": "Это правило: оно ограничивает игрока. Без него забить слишком легко, и вызов пропадает.",
+      "zh_CN": "这是规则：它限制玩家能做什么。没有它，进球太容易，挑战就没了。"
+    }
+  },
+  {
+    "slotId": "slot4",
+    "version": "Original",
+    "mechanic": "slats",
+    "parts": [
+      {
+        "id": "seen",
+        "text": {
+          "en_GB": "People walk towards what they can see",
+          "ar_EG": "الناس بتمشي ناحية اللي شايفاه",
+          "fr": "On marche vers ce que l'on voit",
+          "es": "La gente camina hacia lo que ve",
+          "ru": "Люди идут к тому, что видят",
+          "zh_CN": "人会走向自己看得见的东西"
+        },
+        "clue": {
+          "en_GB": "The marble lion could be seen from the gate.",
+          "ar_EG": "الأسد الرخام كان باين من البوابة.",
+          "fr": "Le lion de marbre se voyait depuis la grille.",
+          "es": "El león de mármol se veía desde la verja.",
+          "ru": "Мраморного льва было видно от ворот.",
+          "zh_CN": "从大门口就能看见那只大理石狮子。"
+        }
+      },
+      {
+        "id": "words",
+        "text": {
+          "en_GB": "The way can only be explained in words",
+          "ar_EG": "الطريق ما يتشرحش غير بالكلام",
+          "fr": "Un chemin ne s'explique que par des mots",
+          "es": "El camino solo se explica con palabras",
+          "ru": "Путь можно объяснить только словами",
+          "zh_CN": "路只能用话来说明"
+        },
+        "clue": {
+          "en_GB": "The gardener says so in the very letter about his lanterns.",
+          "ar_EG": "الجنايني بيقولها في نفس الجواب اللي فيه حكاية الفوانيس.",
+          "fr": "Le jardinier l'affirme dans la lettre même où il parle de ses lanternes.",
+          "es": "El jardinero lo dice en la misma carta en que habla de sus faroles.",
+          "ru": "Садовник пишет это в том же письме, где рассказывает о фонарях.",
+          "zh_CN": "园丁就在讲灯笼的那封信里这么说。"
+        }
+      },
+      {
+        "id": "lost",
+        "text": {
+          "en_GB": "Without signs, every guest gets lost",
+          "ar_EG": "من غير لافتات كل الضيوف بيتوهوا",
+          "fr": "Sans panneaux, tous les invités se perdent",
+          "es": "Sin carteles, todos los invitados se pierden",
+          "ru": "Без указателей все гости заблудятся",
+          "zh_CN": "没有指示牌，客人都会迷路"
+        },
+        "clue": {
+          "en_GB": "On the night of the party not one guest asked the way.",
+          "ar_EG": "ليلة الحفلة ولا ضيف سأل عن الطريق.",
+          "fr": "Le soir de la fête, pas un invité n'a demandé son chemin.",
+          "es": "La noche de la fiesta ni un invitado preguntó el camino.",
+          "ru": "В ночь праздника ни один гость не спросил дорогу.",
+          "zh_CN": "聚会那晚，没有一位客人问过路。"
+        }
+      },
+      {
+        "id": "bright",
+        "text": {
+          "en_GB": "A bright path draws the eye",
+          "ar_EG": "الممر المنوّر بيشد العين",
+          "fr": "Un chemin éclairé attire l'œil",
+          "es": "Un camino iluminado atrae la vista",
+          "ru": "Светлая дорожка притягивает взгляд",
+          "zh_CN": "明亮的小路会吸引目光"
+        },
+        "clue": {
+          "en_GB": "In the museum the crowd went straight down the long corridor.",
+          "ar_EG": "في المتحف الناس مشيت على طول في الممر الطويل.",
+          "fr": "Au musée, la foule filait droit dans le long couloir.",
+          "es": "En el museo la gente iba derecha por el largo pasillo.",
+          "ru": "В музее толпа шла прямо по длинному коридору.",
+          "zh_CN": "在博物馆里，人群径直穿过那条长廊。"
+        }
+      },
+      {
+        "id": "guide",
+        "text": {
+          "en_GB": "A maze needs a guide who talks",
+          "ar_EG": "المتاهة محتاجة مرشد يتكلم",
+          "fr": "Il faut un guide qui parle dans un labyrinthe",
+          "es": "Un laberinto necesita un guía que hable",
+          "ru": "В лабиринте нужен говорящий проводник",
+          "zh_CN": "迷宫里需要一个会说话的向导"
+        },
+        "clue": {
+          "en_GB": "The lion at the first turning never said a word.",
+          "ar_EG": "الأسد اللي عند أول لفة عمره ما نطق بكلمة.",
+          "fr": "Le lion du premier tournant n'a jamais dit un mot.",
+          "es": "El león del primer recodo nunca dijo una palabra.",
+          "ru": "Лев у первого поворота не проронил ни слова.",
+          "zh_CN": "第一个转角处的狮子从没说过一个字。"
+        }
+      }
+    ],
+    "breakId": "words",
+    "repairs": [
+      {
+        "id": "nobody",
+        "text": {
+          "en_GB": "Nobody can ever be shown the way",
+          "ar_EG": "محدش ممكن حد يوريه الطريق أبدًا",
+          "fr": "On ne peut jamais montrer le chemin",
+          "es": "A nadie se le puede mostrar el camino",
+          "ru": "Путь показать никому нельзя",
+          "zh_CN": "谁也没法给人指路"
+        },
+        "clue": {
+          "en_GB": "Every guest was at the fountain within minutes.",
+          "ar_EG": "كل الضيوف كانوا عند النافورة في دقايق.",
+          "fr": "Tous les invités étaient à la fontaine en quelques minutes.",
+          "es": "Todos los invitados llegaron a la fuente en minutos.",
+          "ru": "Все гости через несколько минут были у фонтана.",
+          "zh_CN": "几分钟内，每位客人都到了喷泉边。"
+        }
+      },
+      {
+        "id": "light",
+        "text": {
+          "en_GB": "Light and layout can show the way",
+          "ar_EG": "النور وشكل المكان ممكن يوروا الطريق",
+          "fr": "La lumière et l'espace montrent le chemin",
+          "es": "La luz y el espacio muestran el camino",
+          "ru": "Путь могут показать свет и пространство",
+          "zh_CN": "光线和布局可以指路"
+        },
+        "clue": {
+          "en_GB": "Lanterns and dark alleys did it in a single evening.",
+          "ar_EG": "الفوانيس والسكك الضلمة عملوها في ليلة واحدة.",
+          "fr": "Des lanternes et des allées sombres y ont suffi en un soir.",
+          "es": "Faroles y callejones oscuros lo lograron en una noche.",
+          "ru": "Фонари и тёмные тупики справились за один вечер.",
+          "zh_CN": "灯笼和漆黑的死路，一个晚上就办到了。"
+        }
+      },
+      {
+        "id": "notice",
+        "text": {
+          "en_GB": "Only a longer notice can show the way",
+          "ar_EG": "بس لافتة أطول هي اللي توري الطريق",
+          "fr": "Seul un avis plus long montre le chemin",
+          "es": "Solo un aviso más largo muestra el camino",
+          "ru": "Путь покажет только надпись подлиннее",
+          "zh_CN": "只有更长的告示才能指路"
+        },
+        "clue": {
+          "en_GB": "In the museum corridor there was dust on them.",
+          "ar_EG": "في ممر المتحف كان عليهم تراب.",
+          "fr": "Dans le couloir du musée, ils étaient couverts de poussière.",
+          "es": "En el pasillo del museo estaban cubiertos de polvo.",
+          "ru": "В коридоре музея на них лежала пыль.",
+          "zh_CN": "博物馆走廊里的那些都落了灰。"
+        }
+      }
+    ],
+    "fits": "light",
+    "falls": [
+      "lost",
+      "guide"
+    ],
+    "turn": {
+      "en_GB": "A cellar in your game has three doors. The player must take the left one, and you may use no words. What do you do, and why does it work?",
+      "ar_EG": "في لعبتك بدروم فيه تلات أبواب. اللاعب لازم ياخد اللي على الشمال، وممنوع تستخدم كلام. تعمل إيه، وليه هينفع؟",
+      "fr": "Une cave de votre jeu a trois portes. Le joueur doit prendre celle de gauche, sans un mot de vous. Que faites-vous, et pourquoi ça marche ?",
+      "es": "Un sótano de su juego tiene tres puertas. El jugador debe tomar la izquierda, sin palabras. ¿Qué hace usted y por qué funciona?",
+      "ru": "В подвале вашей игры три двери. Игроку нужна левая, а слова запрещены. Что вы сделаете и почему это сработает?",
+      "zh_CN": "你的游戏里有个地窖，三扇门。玩家必须走左边那扇，而你不能用文字。你会怎么做？为什么有效？"
+    },
+    "turnAnswer": {
+      "en_GB": "I put a lamp over the left door and leave the others dark: light draws the eye, so the player walks there without being told.",
+      "ar_EG": "أحط لمبة فوق الباب الشمال وأسيب التانيين ضلمة: النور بيشد العين، فاللاعب يمشي ناحيته من غير ما حد يقوله.",
+      "fr": "Je mets une lampe au-dessus de la porte de gauche et laisse les autres dans le noir : la lumière attire l'œil, et le joueur y va sans qu'on le lui dise.",
+      "es": "Pongo una lámpara sobre la puerta izquierda y dejo las otras a oscuras: la luz atrae la vista y el jugador va hacia allí sin que se lo digan.",
+      "ru": "Повешу лампу над левой дверью, а остальные оставлю в темноте: свет притягивает взгляд, и игрок идёт туда без подсказок.",
+      "zh_CN": "我在左边的门上挂一盏灯，另外两扇留在黑暗里：光会吸引目光，玩家不用人说就会走过去。"
+    }
+  },
+  {
+    "slotId": "slot4",
+    "version": "Remedial",
+    "mechanic": "slats",
+    "parts": [
+      {
+        "id": "seen",
+        "text": {
+          "en_GB": "People walk towards what they can see",
+          "ar_EG": "الناس بتمشي ناحية اللي شايفاه",
+          "fr": "On marche vers ce que l'on voit",
+          "es": "La gente camina hacia lo que ve",
+          "ru": "Люди идут к тому, что видят",
+          "zh_CN": "人会走向自己看得见的东西"
+        },
+        "clue": {
+          "en_GB": "The marble lion could be seen from the gate.",
+          "ar_EG": "الأسد الرخام كان باين من البوابة.",
+          "fr": "Le lion de marbre se voyait depuis la grille.",
+          "es": "El león de mármol se veía desde la verja.",
+          "ru": "Мраморного льва было видно от ворот.",
+          "zh_CN": "从大门口就能看见那只大理石狮子。"
+        }
+      },
+      {
+        "id": "play",
+        "text": {
+          "en_GB": "A player can learn by playing",
+          "ar_EG": "اللاعب ممكن يتعلم وهو بيلعب",
+          "fr": "On peut apprendre en jouant",
+          "es": "Un jugador puede aprender jugando",
+          "ru": "Игрок может учиться играя",
+          "zh_CN": "玩家可以边玩边学"
+        },
+        "clue": {
+          "en_GB": "The guests knew the maze after one walk through it.",
+          "ar_EG": "الضيوف عرفوا المتاهة بعد ما مشيوا فيها مرة.",
+          "fr": "Les invités connaissaient le labyrinthe après une seule promenade.",
+          "es": "Los invitados conocieron el laberinto tras un solo paseo.",
+          "ru": "Гости узнали лабиринт, один раз пройдя по нему.",
+          "zh_CN": "客人们走过一趟，就认识了迷宫。"
+        }
+      },
+      {
+        "id": "words",
+        "text": {
+          "en_GB": "The way can only be explained in words",
+          "ar_EG": "الطريق ما يتشرحش غير بالكلام",
+          "fr": "Un chemin ne s'explique que par des mots",
+          "es": "El camino solo se explica con palabras",
+          "ru": "Путь можно объяснить только словами",
+          "zh_CN": "路只能用话来说明"
+        },
+        "clue": {
+          "en_GB": "The gardener says so in the very letter about his lanterns.",
+          "ar_EG": "الجنايني بيقولها في نفس الجواب اللي فيه حكاية الفوانيس.",
+          "fr": "Le jardinier l'affirme dans la lettre même où il parle de ses lanternes.",
+          "es": "El jardinero lo dice en la misma carta en que habla de sus faroles.",
+          "ru": "Садовник пишет это в том же письме, где рассказывает о фонарях.",
+          "zh_CN": "园丁就在讲灯笼的那封信里这么说。"
+        }
+      },
+      {
+        "id": "bright",
+        "text": {
+          "en_GB": "A bright path draws the eye",
+          "ar_EG": "الممر المنوّر بيشد العين",
+          "fr": "Un chemin éclairé attire l'œil",
+          "es": "Un camino iluminado atrae la vista",
+          "ru": "Светлая дорожка притягивает взгляд",
+          "zh_CN": "明亮的小路会吸引目光"
+        },
+        "clue": {
+          "en_GB": "In the museum the crowd went straight down the long corridor.",
+          "ar_EG": "في المتحف الناس مشيت على طول في الممر الطويل.",
+          "fr": "Au musée, la foule filait droit dans le long couloir.",
+          "es": "En el museo la gente iba derecha por el largo pasillo.",
+          "ru": "В музее толпа шла прямо по длинному коридору.",
+          "zh_CN": "在博物馆里，人群径直穿过那条长廊。"
+        }
+      }
+    ],
+    "breakId": "words",
+    "repairs": [
+      {
+        "id": "nobody",
+        "text": {
+          "en_GB": "Nobody can ever be shown the way",
+          "ar_EG": "محدش ممكن حد يوريه الطريق أبدًا",
+          "fr": "On ne peut jamais montrer le chemin",
+          "es": "A nadie se le puede mostrar el camino",
+          "ru": "Путь показать никому нельзя",
+          "zh_CN": "谁也没法给人指路"
+        },
+        "clue": {
+          "en_GB": "Every guest was at the fountain within minutes.",
+          "ar_EG": "كل الضيوف كانوا عند النافورة في دقايق.",
+          "fr": "Tous les invités étaient à la fontaine en quelques minutes.",
+          "es": "Todos los invitados llegaron a la fuente en minutos.",
+          "ru": "Все гости через несколько минут были у фонтана.",
+          "zh_CN": "几分钟内，每位客人都到了喷泉边。"
+        }
+      },
+      {
+        "id": "light",
+        "text": {
+          "en_GB": "Light and layout can show the way",
+          "ar_EG": "النور وشكل المكان ممكن يوروا الطريق",
+          "fr": "La lumière et l'espace montrent le chemin",
+          "es": "La luz y el espacio muestran el camino",
+          "ru": "Путь могут показать свет и пространство",
+          "zh_CN": "光线和布局可以指路"
+        },
+        "clue": {
+          "en_GB": "Lanterns and dark alleys did it in a single evening.",
+          "ar_EG": "الفوانيس والسكك الضلمة عملوها في ليلة واحدة.",
+          "fr": "Des lanternes et des allées sombres y ont suffi en un soir.",
+          "es": "Faroles y callejones oscuros lo lograron en una noche.",
+          "ru": "Фонари и тёмные тупики справились за один вечер.",
+          "zh_CN": "灯笼和漆黑的死路，一个晚上就办到了。"
+        }
+      }
+    ],
+    "fits": "light",
+    "falls": [],
+    "turn": {
+      "en_GB": "Your guests must find the garden after dark, and you may neither write nor speak. What do you do, and why does it work?",
+      "ar_EG": "ضيوفك لازم يلاقوا الجنينة بالليل، وممنوع تكتب أو تتكلم. تعمل إيه، وليه هينفع؟",
+      "fr": "Vos invités doivent trouver le jardin la nuit, et vous ne pouvez ni écrire ni parler. Que faites-vous, et pourquoi ça marche ?",
+      "es": "Sus invitados deben encontrar el jardín de noche, y usted no puede escribir ni hablar. ¿Qué hace y por qué funciona?",
+      "ru": "Гостям нужно ночью найти сад, а вам нельзя ни писать, ни говорить. Что вы сделаете и почему это сработает?",
+      "zh_CN": "天黑后客人要自己找到花园，而你既不能写也不能说。你会怎么做？为什么有效？"
+    },
+    "turnAnswer": {
+      "en_GB": "I hang lanterns along the path to the garden: people walk towards the light, so it guides them without a word.",
+      "ar_EG": "أعلق فوانيس على طول سكة الجنينة: الناس بتمشي ناحية النور، فهو يوجههم من غير ولا كلمة.",
+      "fr": "J'accroche des lanternes le long de l'allée du jardin : on marche vers la lumière, et elle guide les gens sans un mot.",
+      "es": "Cuelgo faroles a lo largo del camino del jardín: la gente camina hacia la luz, que la guía sin una palabra.",
+      "ru": "Развешу фонари вдоль дорожки к саду: люди идут на свет, и он ведёт их без единого слова.",
+      "zh_CN": "我沿着通往花园的小路挂上灯笼：人会朝着光走，光不用一个字就能引路。"
+    }
+  },
+  {
+    "slotId": "slot5",
+    "version": "Original",
+    "mechanic": "remove",
+    "parts": [
+      {
+        "id": "trick",
+        "text": {
+          "en_GB": "Only one new trick on a page",
+          "ar_EG": "حيلة جديدة واحدة بس في الصفحة",
+          "fr": "Une seule astuce nouvelle par page",
+          "es": "Un solo truco nuevo por página",
+          "ru": "На странице только одна новая хитрость",
+          "zh_CN": "每页只有一个新花样"
+        },
+        "clue": {
+          "en_GB": "Zaki Boutros never allowed himself two at once.",
+          "ar_EG": "زكي بطرس عمره ما سمح لنفسه باتنين مع بعض.",
+          "fr": "Zaki Boutros ne s'en permettait jamais deux à la fois.",
+          "es": "Zaki Boutros nunca se permitía dos a la vez.",
+          "ru": "Заки Бутрос никогда не позволял себе двух сразу.",
+          "zh_CN": "扎基·布特罗斯从不让自己一次放两个。"
+        }
+      },
+      {
+        "id": "cairo",
+        "text": {
+          "en_GB": "The booklet comes from Cairo",
+          "ar_EG": "الكتيّب طالع من القاهرة",
+          "fr": "Le livret vient du Caire",
+          "es": "El cuadernillo viene de El Cairo",
+          "ru": "Книжка издана в Каире",
+          "zh_CN": "小册子出自开罗"
+        },
+        "clue": {
+          "en_GB": "So did the first two.",
+          "ar_EG": "وكذلك الأول والتاني.",
+          "fr": "Les deux premiers aussi.",
+          "es": "Los dos primeros también.",
+          "ru": "Первые две — тоже.",
+          "zh_CN": "头两本也一样。"
+        }
+      },
+      {
+        "id": "easy",
+        "text": {
+          "en_GB": "The first riddles are easy",
+          "ar_EG": "أول الفوازير سهلة",
+          "fr": "Les premières devinettes sont faciles",
+          "es": "Los primeros acertijos son fáciles",
+          "ru": "Первые загадки лёгкие",
+          "zh_CN": "开头的谜语很容易"
+        },
+        "clue": {
+          "en_GB": "The first booklet opened with the three cleverest ones.",
+          "ar_EG": "الكتيّب الأول بدأ بأذكى تلاتة.",
+          "fr": "Le premier livret s'ouvrait sur les trois plus malignes.",
+          "es": "El primer cuadernillo empezaba con los tres más ingeniosos.",
+          "ru": "Первая книжка открывалась тремя самыми хитрыми.",
+          "zh_CN": "第一本小册子一开头就是最巧妙的三个。"
+        }
+      },
+      {
+        "id": "letters",
+        "text": {
+          "en_GB": "The readers send letters",
+          "ar_EG": "القرّا بيبعتوا جوابات",
+          "fr": "Les lecteurs envoient des lettres",
+          "es": "Los lectores mandan cartas",
+          "ru": "Читатели шлют письма",
+          "zh_CN": "读者寄来信件"
+        },
+        "clue": {
+          "en_GB": "The children wrote them when they had finished the booklet.",
+          "ar_EG": "العيال كتبوها بعد ما خلصوا الكتيّب.",
+          "fr": "Les enfants les ont écrites une fois le livret fini.",
+          "es": "Los niños las escribieron al terminar el cuadernillo.",
+          "ru": "Дети написали их, когда закончили книжку.",
+          "zh_CN": "孩子们是做完小册子之后才写的。"
+        }
+      },
+      {
+        "id": "harder",
+        "text": {
+          "en_GB": "The pages slowly get harder",
+          "ar_EG": "الصفحات بتصعب واحدة واحدة",
+          "fr": "Les pages sont peu à peu plus dures",
+          "es": "Las páginas se complican poco a poco",
+          "ru": "Страницы понемногу становятся труднее",
+          "zh_CN": "后面的页一点点变难"
+        },
+        "clue": {
+          "en_GB": "About the second booklet the letters said: 'too simple'.",
+          "ar_EG": "الجوابات قالت عن الكتيّب التاني: «سهل زيادة».",
+          "fr": "Du deuxième livret, les lettres disaient : « trop simple ».",
+          "es": "Del segundo cuadernillo las cartas decían: «demasiado simple».",
+          "ru": "О второй книжке писали: «слишком просто».",
+          "zh_CN": "关于第二本，来信说：“太简单了。”"
+        }
+      }
+    ],
+    "about": {
+      "en_GB": "Readers stay to the last page",
+      "ar_EG": "القرّا بيكمّلوا لآخر صفحة",
+      "fr": "Les lecteurs vont jusqu'à la fin",
+      "es": "Los lectores llegan a la última página",
+      "ru": "Читатели доходят до конца",
+      "zh_CN": "读者一直读到最后一页"
+    },
+    "value": [
+      {
+        "part": "trick",
+        "value": "weaker"
+      },
+      {
+        "part": "cairo",
+        "value": "same"
+      },
+      {
+        "part": "easy",
+        "value": "fails"
+      },
+      {
+        "part": "letters",
+        "value": "same"
+      },
+      {
+        "part": "harder",
+        "value": "fails"
+      }
+    ],
+    "also": [
+      {
+        "part": "trick",
+        "value": "fails"
+      }
+    ],
+    "given": null,
+    "turn": {
+      "en_GB": "The next booklet opens with its hardest riddle, and it is no longer made in Cairo. What becomes of the readers, and why?",
+      "ar_EG": "الكتيّب الجاي بيبدأ بأصعب فزّورة، وما بقاش بيتعمل في القاهرة. القرّا يحصل لهم إيه، وليه؟",
+      "fr": "Le prochain livret s'ouvre sur sa devinette la plus dure, et n'est plus fait au Caire. Que deviennent les lecteurs, et pourquoi ?",
+      "es": "El próximo cuadernillo empieza con su acertijo más difícil y ya no se hace en El Cairo. ¿Qué pasa con los lectores y por qué?",
+      "ru": "Следующая книжка открывается самой трудной загадкой, и делают её уже не в Каире. Что станет с читателями и почему?",
+      "zh_CN": "下一本小册子一开头就是最难的谜语，而且不再在开罗制作。读者会怎么样？为什么？"
+    },
+    "turnAnswer": {
+      "en_GB": "They give up on the first page, because it asks for skill they have not built up yet; the city makes no difference.",
+      "ar_EG": "هيستسلموا من أول صفحة، لأنها طالبة مهارة لسه ما اتكوّنتش عندهم؛ والمدينة ما بتفرقش.",
+      "fr": "Ils abandonnent dès la première page, car elle demande une habileté qu'ils n'ont pas encore acquise ; la ville n'y change rien.",
+      "es": "Abandonan en la primera página, porque pide una habilidad que aún no tienen; la ciudad da igual.",
+      "ru": "Они бросят на первой же странице: она требует умения, которого у них ещё нет; город тут ни при чём.",
+      "zh_CN": "他们在第一页就会放弃，因为它要求的本领他们还没练出来；在哪座城市做并没有影响。"
+    }
+  },
+  {
+    "slotId": "slot5",
+    "version": "Remedial",
+    "mechanic": "remove",
+    "parts": [
+      {
+        "id": "letters",
+        "text": {
+          "en_GB": "The readers send letters",
+          "ar_EG": "القرّا بيبعتوا جوابات",
+          "fr": "Les lecteurs envoient des lettres",
+          "es": "Los lectores mandan cartas",
+          "ru": "Читатели шлют письма",
+          "zh_CN": "读者寄来信件"
+        },
+        "clue": {
+          "en_GB": "The children wrote them when they had finished the booklet.",
+          "ar_EG": "العيال كتبوها بعد ما خلصوا الكتيّب.",
+          "fr": "Les enfants les ont écrites une fois le livret fini.",
+          "es": "Los niños las escribieron al terminar el cuadernillo.",
+          "ru": "Дети написали их, когда закончили книжку.",
+          "zh_CN": "孩子们是做完小册子之后才写的。"
+        }
+      },
+      {
+        "id": "trick",
+        "text": {
+          "en_GB": "Only one new trick on a page",
+          "ar_EG": "حيلة جديدة واحدة بس في الصفحة",
+          "fr": "Une seule astuce nouvelle par page",
+          "es": "Un solo truco nuevo por página",
+          "ru": "На странице только одна новая хитрость",
+          "zh_CN": "每页只有一个新花样"
+        },
+        "clue": {
+          "en_GB": "Zaki Boutros never allowed himself two at once.",
+          "ar_EG": "زكي بطرس عمره ما سمح لنفسه باتنين مع بعض.",
+          "fr": "Zaki Boutros ne s'en permettait jamais deux à la fois.",
+          "es": "Zaki Boutros nunca se permitía dos a la vez.",
+          "ru": "Заки Бутрос никогда не позволял себе двух сразу.",
+          "zh_CN": "扎基·布特罗斯从不让自己一次放两个。"
+        }
+      },
+      {
+        "id": "easy",
+        "text": {
+          "en_GB": "The first riddles are easy",
+          "ar_EG": "أول الفوازير سهلة",
+          "fr": "Les premières devinettes sont faciles",
+          "es": "Los primeros acertijos son fáciles",
+          "ru": "Первые загадки лёгкие",
+          "zh_CN": "开头的谜语很容易"
+        },
+        "clue": {
+          "en_GB": "The first booklet opened with the three cleverest ones.",
+          "ar_EG": "الكتيّب الأول بدأ بأذكى تلاتة.",
+          "fr": "Le premier livret s'ouvrait sur les trois plus malignes.",
+          "es": "El primer cuadernillo empezaba con los tres más ingeniosos.",
+          "ru": "Первая книжка открывалась тремя самыми хитрыми.",
+          "zh_CN": "第一本小册子一开头就是最巧妙的三个。"
+        }
+      }
+    ],
+    "about": {
+      "en_GB": "Readers stay to the last page",
+      "ar_EG": "القرّا بيكمّلوا لآخر صفحة",
+      "fr": "Les lecteurs vont jusqu'à la fin",
+      "es": "Los lectores llegan a la última página",
+      "ru": "Читатели доходят до конца",
+      "zh_CN": "读者一直读到最后一页"
+    },
+    "value": [
+      {
+        "part": "letters",
+        "value": "same"
+      },
+      {
+        "part": "trick",
+        "value": "weaker"
+      },
+      {
+        "part": "easy",
+        "value": "fails"
+      }
+    ],
+    "also": [],
+    "given": "letters",
+    "turn": {
+      "en_GB": "Now every page brings five new tricks at once, and no one writes letters. What becomes of the readers, and why?",
+      "ar_EG": "دلوقتي كل صفحة فيها خمس حيل جديدة مرة واحدة، ومحدش بيبعت جوابات. القرّا يحصل لهم إيه، وليه؟",
+      "fr": "Chaque page apporte maintenant cinq astuces nouvelles d'un coup, et personne n'écrit. Que deviennent les lecteurs, et pourquoi ?",
+      "es": "Ahora cada página trae cinco trucos nuevos de golpe, y nadie escribe cartas. ¿Qué pasa con los lectores y por qué?",
+      "ru": "Теперь на каждой странице сразу пять новых хитростей, а писем никто не пишет. Что станет с читателями и почему?",
+      "zh_CN": "现在每一页一下子就有五个新花样，也没有人写信。读者会怎么样？为什么？"
+    },
+    "turnAnswer": {
+      "en_GB": "Many give up, because they cannot learn so much in one go; the letters change nothing.",
+      "ar_EG": "كتير منهم يستسلموا، لأنهم ما يقدروش يتعلموا كل ده في مرة واحدة؛ والجوابات ما بتغيرش حاجة.",
+      "fr": "Beaucoup abandonnent, car ils ne peuvent pas apprendre autant d'un seul coup ; les lettres ne changent rien.",
+      "es": "Muchos abandonan, porque no pueden aprender tanto de una vez; las cartas no cambian nada.",
+      "ru": "Многие бросят: нельзя научиться столькому за один раз; письма ничего не меняют.",
+      "zh_CN": "很多人会放弃，因为一下子学不了那么多；有没有信都一样。"
+    }
+  },
+  {
+    "slotId": "slot6",
+    "version": "Original",
+    "mechanic": "own",
+    "parts": [],
+    "uses": [
+      "slot2",
+      "slot4",
+      "slot5"
+    ],
+    "turn": {
+      "en_GB": "At a test, new players leave your first level: it is dark, silent and very hard. What do you do about it, and what after that?",
+      "ar_EG": "في تجربة، لاعبين جداد سابوا أول مرحلة عندك: ضلمة وساكتة وصعبة قوي. تعمل إيه في ده، وبعد كده إيه؟",
+      "fr": "Lors d'un essai, les joueurs quittent votre premier niveau : sombre, muet, très dur. Qu'en faites-vous, et ensuite ?",
+      "es": "En una prueba, los jugadores dejan su primer nivel: es oscuro, mudo y muy difícil. ¿Qué hace usted con eso, y después?",
+      "ru": "На пробе новые игроки бросают первый уровень: он тёмный, немой и очень трудный. Что вы с этим сделаете и что потом?",
+      "zh_CN": "试玩时，新玩家离开了你的第一关：又黑、又没声音、又很难。你会怎么处理？之后又做什么？"
+    },
+    "turnAnswer": {
+      "en_GB": "I light the way, answer every action with a sound and make the start easier, because their trouble shows what is wrong with my design. Then I watch new players try it again.",
+      "ar_EG": "أنوّر الطريق، وأخلّي كل فعل له صوت يرد عليه، وأسهّل البداية، لأن تعبهم بيوريني العيب في التصميم. وبعدين أتفرج على لاعبين جداد يجربوها تاني.",
+      "fr": "J'éclaire le chemin, je réponds à chaque action par un son et je rends le début plus facile, car leur peine montre ce qui cloche dans mon jeu. Puis je regarde de nouveaux joueurs l'essayer encore.",
+      "es": "Ilumino el camino, respondo a cada acción con un sonido y hago el principio más fácil, porque sus apuros muestran lo que falla en mi diseño. Luego observo a jugadores nuevos probarlo otra vez.",
+      "ru": "Освещу путь, на каждое действие отвечу звуком и сделаю начало легче: их трудности показывают, что не так в игре. Потом посмотрю, как новые игроки пробуют её снова.",
+      "zh_CN": "我把路照亮，让每个动作都有声音回应，把开头改得容易些，因为他们的困难说明我的设计有问题。然后我再看新玩家试玩一次。"
+    }
+  },
+  {
+    "slotId": "slot6",
+    "version": "Remedial",
+    "mechanic": "own",
+    "parts": [],
+    "uses": [
+      "slot3",
+      "slot5"
+    ],
+    "turn": {
+      "en_GB": "Your friends stop your card game after one round: nobody understood the rules. What do you do with the game, and what after that?",
+      "ar_EG": "صحابك وقّفوا لعبة الكوتشينة بتاعتك بعد دور واحد: محدش فهم القواعد. تعمل إيه في اللعبة، وبعد كده إيه؟",
+      "fr": "Vos amis arrêtent votre jeu de cartes après une manche : personne n'a compris les règles. Que faites-vous du jeu, et ensuite ?",
+      "es": "Sus amigos dejan su juego de cartas tras una ronda: nadie entendió las reglas. ¿Qué hace usted con el juego, y después?",
+      "ru": "Друзья бросили вашу карточную игру после одного кона: никто не понял правил. Что вы сделаете с игрой и что потом?",
+      "zh_CN": "朋友们玩了一局你的纸牌游戏就不玩了：没人看懂规则。你会怎么处理这个游戏？之后又做什么？"
+    },
+    "turnAnswer": {
+      "en_GB": "I make the rules simpler and bring them in one at a time, because the fault is in the game and not in my friends. Then I watch them play it again.",
+      "ar_EG": "أبسّط القواعد وأدخّلها واحدة واحدة، لأن العيب في اللعبة مش في صحابي. وبعدين أتفرج عليهم وهم بيلعبوها تاني.",
+      "fr": "Je simplifie les règles et je les introduis une à une, car le défaut est dans le jeu et non chez mes amis. Puis je les regarde y jouer encore.",
+      "es": "Simplifico las reglas y las presento de una en una, porque el fallo está en el juego y no en mis amigos. Luego los observo jugar otra vez.",
+      "ru": "Упрощу правила и буду вводить их по одному: виновата игра, а не друзья. Потом посмотрю, как они играют снова.",
+      "zh_CN": "我把规则改简单，一条一条地引入，因为问题在游戏，不在朋友。然后我再看他们玩一次。"
+    }
+  }
+]

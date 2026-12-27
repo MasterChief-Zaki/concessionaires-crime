@@ -150,6 +150,13 @@ public partial class VillaExterior : Node3D
     public override void _ExitTree()
     {
         GetTree().NodeAdded -= OnNodeAdded;
+        foreach (var (light, energy) in _skyKeys)
+        {
+            if (IsInstanceValid(light))
+            {
+                light.LightEnergy = energy; // not the flash's, for the outside that may take over
+            }
+        }
     }
 
     public override void _Process(double delta)
@@ -351,13 +358,14 @@ public partial class VillaExterior : Node3D
     }
 
     /// <summary>Gives the rain, the veils and the river the lamps they catch.</summary>
-    private void PushLights()
+    /// <summary>Tells the rain and the river which lamps burn: once at the start, and again when one is lit or put out.</summary>
+    public void PushLights()
     {
         var positions = new List<Vector4>();
         var colors = new List<Vector4>();
         foreach (var node in FindChildren("*", nameof(ExteriorLamp), true, false))
         {
-            if (node is ExteriorLamp { Glow: > 0f } lamp && positions.Count < MaxLights)
+            if (node is ExteriorLamp { Glow: > 0f, Lit: true } lamp && positions.Count < MaxLights)
             {
                 var p = lamp.LightPosition;
                 positions.Add(new Vector4(p.X, p.Y, p.Z, lamp.Glow));
@@ -427,10 +435,7 @@ public partial class VillaExterior : Node3D
         if (node is Light3D light)
         {
             light.LightCullMask &= ~(ExteriorLayer | BelowLayer);
-            if (!ShadesRooms)
-            {
-                light.ShadowCasterMask &= ~ExteriorLayer;
-            }
+            light.ShadowCasterMask = ShadesRooms ? light.ShadowCasterMask | ExteriorLayer : light.ShadowCasterMask & ~ExteriorLayer;
 
             var c = light.LightColor;
             if (c.B > c.R * 1.3f && light.LightEnergy > 0f)
@@ -489,7 +494,13 @@ public partial class VillaExterior : Node3D
 
     private void AddPane(MeshInstance3D mesh)
     {
-        _panes.Add((mesh.GlobalTransform * mesh.GetAabb()).Grow(0.35f));
+        var bounds = mesh.GlobalTransform * mesh.GetAabb();
+        if (bounds.Size.X > 0.6f && bounds.Size.Z > 0.6f && mesh.Name.ToString().Contains("_Window", System.StringComparison.Ordinal))
+        {
+            return; // the windows of several walls in one: their room's occluders already leave them open
+        }
+
+        _panes.Add(bounds.Grow(0.35f));
         OpenOccluders();
     }
 

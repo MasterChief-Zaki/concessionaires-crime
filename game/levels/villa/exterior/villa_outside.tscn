@@ -167,7 +167,7 @@ ClearAirMax = PackedVector3Array(120, 60, -18.6, 120, 60, 120, -17.95, 60, 5.8, 
 SkyLightEnergy = 0.26
 SkyExposure = 1.45
 LightningOnExterior = 2.4
-LitFromOutside = PackedStringArray("DoorLeaf_terrace", "DoorLeaf_office_balcony", "Hall_WindowFrames", "Library_WindowFrames", "Office_WindowFrames", "Upper_WindowFrames")
+LitFromOutside = PackedStringArray("DoorLeaf_terrace", "DoorLeaf_office_balcony", "Hall_WindowFrames", "Library_WindowFrames", "Library_UpperWindowFrames", "Kitchen_Windows", "Pantry_Windows", "Stair_Windows", "Servery_Windows", "East_Windows", "Office_WindowFrames", "Upper_WindowFrames")
 
 [node name="House" parent="." instance=ExtResource("10_house")]
 

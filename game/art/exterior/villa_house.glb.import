@@ -92,15 +92,10 @@ _subresources={
 "use_external/fallback_path": "res://art/exterior/materials/X_Iron.tres",
 "use_external/path": "res://art/exterior/materials/X_Iron.tres"
 },
-"X_LatticeDark": {
+"X_Lattice": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://art/exterior/materials/X_LatticeDark.tres",
-"use_external/path": "res://art/exterior/materials/X_LatticeDark.tres"
-},
-"X_LatticeLit": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://art/exterior/materials/X_LatticeLit.tres",
-"use_external/path": "res://art/exterior/materials/X_LatticeLit.tres"
+"use_external/fallback_path": "res://art/exterior/materials/X_Lattice.tres",
+"use_external/path": "res://art/exterior/materials/X_Lattice.tres"
 },
 "X_Leaf": {
 "use_external/enabled": true,

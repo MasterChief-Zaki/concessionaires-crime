@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
+using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Seam;
 
 namespace Concessionaire.Core.Save;
@@ -20,7 +21,7 @@ namespace Concessionaire.Core.Save;
 /// </summary>
 public static class SaveJson
 {
-    public const int CurrentVersion = 3;
+    public const int CurrentVersion = 7;
     public const string Format = "concessionaire-save";
 
     /// <summary>
@@ -119,6 +120,7 @@ public static class SaveJson
         }
 
         payload = SaveMigrations.Migrate(payload, version);
+        MendBoard(payload);
         var game = payload.Deserialize<SaveGame>(Options);
         var problem = game is null ? "no game" : Incomplete(game);
         if (problem is not null)
@@ -127,6 +129,39 @@ public static class SaveJson
         }
 
         return new SaveLoad(SaveLoadStatus.Ok, game!, null);
+    }
+
+    /// <summary>
+    /// The board is only the player's own arrangement: a card or string that cannot be read is dropped, and never costs
+    /// the player the rest of the save.
+    /// </summary>
+    private static void MendBoard(JsonObject payload)
+    {
+        Keep<BoardPin>("pins", p => p.EvidenceId is not null);
+        Keep<BoardPin>("extraPins", p => p.EvidenceId is not null);
+        Keep<BoardLink>("links", l => l.From is not null && l.To is not null);
+
+        void Keep<T>(string name, Func<T, bool> whole)
+            where T : class
+        {
+            var kept = new JsonArray();
+            foreach (var item in payload[name] as JsonArray ?? [])
+            {
+                try
+                {
+                    if (item.Deserialize<T>(Options) is { } read && whole(read))
+                    {
+                        kept.Add(item!.DeepClone());
+                    }
+                }
+                catch (JsonException)
+                {
+                    // Left out.
+                }
+            }
+
+            payload[name] = kept;
+        }
     }
 
     private static SaveLoad Corrupt(string problem) => new(SaveLoadStatus.Corrupt, null, problem);
@@ -149,11 +184,6 @@ public static class SaveJson
         if (g.Player?.RoomId is null)
         {
             return "player";
-        }
-
-        if (g.Pins is null || g.Pins.Any(p => p?.EvidenceId is null))
-        {
-            return "pins";
         }
 
         if (g.PrologueOverheard is null || g.PrologueOverheard.Any(l => l?.SpeakerId is null || l.Text is null || l.Locale is null))

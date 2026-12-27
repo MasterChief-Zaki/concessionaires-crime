@@ -14,6 +14,7 @@ public class SettingsFileTests
             .WithLocale("ar_EG")
             .WithMasterVolume(0.35f)
             .WithWindowMode(WindowMode.Windowed)
+            .WithWindowView(WindowView.Simple)
             .WithMouseSensitivity(2.25f)
             .WithReducedMotion(true);
 
@@ -38,9 +39,18 @@ public class SettingsFileTests
 
         Assert.Contains("[general]\n\nlocale=\"en_GB\"\n", text, System.StringComparison.Ordinal);
         Assert.Contains("[audio]\n\nmaster_volume=0.8\n", text, System.StringComparison.Ordinal);
-        Assert.Contains("[video]\n\nwindow_mode=\"fullscreen\"\n", text, System.StringComparison.Ordinal);
+        Assert.Contains("[video]\n\nwindow_mode=\"fullscreen\"\nwindow_view=\"full\"\n", text, System.StringComparison.Ordinal);
         Assert.Contains("[input]\n\nmouse_sensitivity=1.0\n", text, System.StringComparison.Ordinal);
         Assert.Contains("[accessibility]\n\nreduced_motion=false\n", text, System.StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("[video]\n\nwindow_mode=\"windowed\"\n", WindowView.Full)]
+    [InlineData("[video]\n\nwindow_view=\"simple\"\n", WindowView.Simple)]
+    [InlineData("[video]\n\nwindow_view=\"7\"\n", WindowView.Full)]
+    public void Window_view_falls_back_to_the_full_one(string text, WindowView expected)
+    {
+        Assert.Equal(expected, SettingsFile.Parse(text).WindowView);
     }
 
     [Fact]

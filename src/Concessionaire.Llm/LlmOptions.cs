@@ -60,6 +60,12 @@ public sealed record LlmOptions
     /// <summary>Send the app's referer and title headers to OpenRouter.</summary>
     public bool SendAttribution { get; init; }
 
+    /// <summary>
+    /// Ask the model to solve a new case's card puzzles without their keys, and drop those it disagrees with. Off by
+    /// default: how often it is right has not been measured.
+    /// </summary>
+    public bool CheckHands { get; init; }
+
     public IReadOnlyDictionary<LlmRole, LlmRoleOverrides> Roles { get; init; } = ReadOnlyDictionary<LlmRole, LlmRoleOverrides>.Empty;
 
     public bool IsOpenRouter => Provider == LlmProvider.OpenRouter;
@@ -70,7 +76,7 @@ public sealed record LlmOptions
 
     /// <summary>
     /// Reads JSON (provider, baseUrl, model, fallbackModels, apiKeyEnv, timeoutSeconds, maxTokens,
-    /// temperature, reasoningEffort, roles, openRouter), then applies CONCESSIONAIRE_LLM_* environment
+    /// temperature, reasoningEffort, checkHands, roles, openRouter), then applies CONCESSIONAIRE_LLM_* environment
     /// overrides, then fills the provider's defaults into fields neither set. Missing JSON means defaults.
     /// </summary>
     public static LlmOptions Load(string? json, Func<string, string?> getEnvironment)
@@ -121,6 +127,7 @@ public sealed record LlmOptions
             DataCollection = file.OpenRouter?.DataCollection ?? (openRouter ? OpenRouterPreset.DataCollection : null),
             ForceToolChoice = file.OpenRouter?.ForceToolChoice ?? openRouter,
             SendAttribution = file.OpenRouter?.SendAttribution ?? openRouter,
+            CheckHands = file.CheckHands ?? defaults.CheckHands,
             Roles = file.Roles is { } roles ? ParseRoles(roles) : defaults.Roles,
         };
         options.Validate();
@@ -240,6 +247,8 @@ public sealed record LlmOptions
         public double? Temperature { get; init; }
 
         public string? ReasoningEffort { get; init; }
+
+        public bool? CheckHands { get; init; }
 
         public Dictionary<string, LlmRoleOverrides?>? Roles { get; init; }
 

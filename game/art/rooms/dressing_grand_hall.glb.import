@@ -1,0 +1,104 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://ds6xhb0fm1xlq"
+path="res://.godot/imported/dressing_grand_hall.glb-456f896b1c81e18af248aba3f953f8aa.scn"
+
+[deps]
+
+source_file="res://art/rooms/dressing_grand_hall.glb"
+dest_files=["res://.godot/imported/dressing_grand_hall.glb-456f896b1c81e18af248aba3f953f8aa.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=2
+meshes/lightmap_texel_size=0.25
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=false
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"M_Bread": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Bread.tres",
+"use_external/path": "res://art/rooms/materials/M_Bread.tres"
+},
+"M_China": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_China.tres",
+"use_external/path": "res://art/rooms/materials/M_China.tres"
+},
+"M_Dregs": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Dregs.tres",
+"use_external/path": "res://art/rooms/materials/M_Dregs.tres"
+},
+"M_Flour": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Flour.tres",
+"use_external/path": "res://art/rooms/materials/M_Flour.tres"
+},
+"M_Greens": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Greens.tres",
+"use_external/path": "res://art/rooms/materials/M_Greens.tres"
+},
+"M_Iron": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Iron.tres",
+"use_external/path": "res://art/rooms/materials/M_Iron.tres"
+},
+"M_Linen": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Linen.tres",
+"use_external/path": "res://art/rooms/materials/M_Linen.tres"
+},
+"M_SalonIvory": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_SalonIvory.tres",
+"use_external/path": "res://art/rooms/materials/M_SalonIvory.tres"
+},
+"M_Sauce": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Sauce.tres",
+"use_external/path": "res://art/rooms/materials/M_Sauce.tres"
+},
+"M_SilverPlate": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_SilverPlate.tres",
+"use_external/path": "res://art/rooms/materials/M_SilverPlate.tres"
+},
+"M_Velvet": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/rooms/materials/M_Velvet.tres",
+"use_external/path": "res://art/rooms/materials/M_Velvet.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=0
+gltf/texture_map_mode=0

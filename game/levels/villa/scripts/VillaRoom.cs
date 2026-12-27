@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Concessionaire.Game.World;
 using Godot;
 
@@ -21,6 +22,9 @@ public partial class VillaRoom : Node3D
     /// in the room scene) project onto it alone, so soot and scuffs stay off the props, runners and figures.
     /// </summary>
     private const uint ShellLayer = 1u << 10;
+
+    /// <summary>Group every room of the villa is in.</summary>
+    public const string RoomGroup = "villa_rooms";
 
     /// <summary>Start of each shelf row, on the shelf's front edge.</summary>
     [Export]
@@ -73,6 +77,27 @@ public partial class VillaRoom : Node3D
     [Export]
     public string[] OpenDoors { get; set; } = [];
 
+    /// <summary>
+    /// How strongly the lamps that were lit for the guests burn (<c>Pool_*</c>, <c>Pendant_aisle_*</c>, <c>Pendant_narthex_*</c>):
+    /// 1 at the party, less once the house has gone quiet. The other lamps always light the way.
+    /// </summary>
+    [Export(PropertyHint.Range, "0,1")]
+    public float PartyLight { get; set; } = 1f;
+
+    /// <summary>
+    /// Render layer (a bit mask) that this room's meshes, props and grime are on instead of the usual ones, for a room that
+    /// must be dark when its own lamps are out: the lamps of the other rooms that throw no shadow, and so shine through
+    /// walls, no longer reach it. 0 leaves the room on the shared layers.
+    /// </summary>
+    [Export(PropertyHint.Layers3DRender)]
+    public uint RoomLayer { get; set; }
+
+    /// <summary>Render layer of the meshes named <c>Back_*</c>, which even the room's own lamps leave dark. Used with <see cref="RoomLayer"/>.</summary>
+    [Export(PropertyHint.Layers3DRender)]
+    public uint BackLayer { get; set; }
+
+    public override void _EnterTree() => AddToGroup(RoomGroup);
+
     public override void _Ready()
     {
         SetDoors();
@@ -105,6 +130,11 @@ public partial class VillaRoom : Node3D
             }
         }
 
+        if (RoomLayer != 0)
+        {
+            KeepToOwnLayers(model);
+        }
+
         foreach (var node in model.FindChildren("Detail*", "MeshInstance3D", true, false))
         {
             var mesh = (MeshInstance3D)node;
@@ -128,8 +158,44 @@ public partial class VillaRoom : Node3D
             }
         }
 
+        DimPartyLamps();
         AttachFlicker();
         AddDust();
+    }
+
+    /// <summary>Moves the room to <see cref="RoomLayer"/> and takes that layer from every other room's shadowless lamps.</summary>
+    private void KeepToOwnLayers(Node3D model)
+    {
+        Node?[] parts = [model, GetNodeOrNull("PropSlots")];
+        foreach (var part in parts)
+        {
+            foreach (var node in part?.FindChildren("*", nameof(GeometryInstance3D), true, false) ?? [])
+            {
+                var behind = BackLayer != 0 && node.Name.ToString().StartsWith("Back_", System.StringComparison.Ordinal);
+                ((GeometryInstance3D)node).Layers = behind ? BackLayer : RoomLayer;
+            }
+        }
+
+        foreach (var node in FindChildren("*", nameof(Decal), true, false))
+        {
+            ((Decal)node).CullMask = RoomLayer;
+        }
+
+        foreach (var room in GetTree().GetNodesInGroup(RoomGroup))
+        {
+            if (room == this)
+            {
+                continue;
+            }
+
+            foreach (var node in room.FindChildren("*", nameof(Light3D), true, false))
+            {
+                if (node is Light3D { ShadowEnabled: false } lamp)
+                {
+                    lamp.LightCullMask &= ~(RoomLayer | BackLayer);
+                }
+            }
+        }
     }
 
     /// <summary>Opens the doors listed in <see cref="OpenDoors"/> and shuts the others.</summary>
@@ -227,6 +293,15 @@ public partial class VillaRoom : Node3D
                 Amount = rng.RandfRange(0.03f, 0.06f),
                 Speed = rng.RandfRange(1.1f, 1.7f),
             });
+        }
+    }
+
+    private void DimPartyLamps()
+    {
+        string[] party = ["Pool_*", "Pendant_aisle_*", "Pendant_narthex_*"];
+        foreach (var lamp in PartyLight < 1f && GetNodeOrNull("Lights") is { } lights ? party.SelectMany(p => lights.FindChildren(p, nameof(Light3D), true, false)) : [])
+        {
+            ((Light3D)lamp).LightEnergy *= PartyLight;
         }
     }
 

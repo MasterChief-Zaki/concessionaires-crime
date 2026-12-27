@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/characters/yassin/yassin_yassin_k_sash_alb.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/yassin/yassin_yassin_k_sash_nor.jpg" id="2_normal"]
+
+[resource]
+resource_name = "Yassin_Sash"
+albedo_texture = ExtResource("1_albedo")
+vertex_color_use_as_albedo = true
+roughness = 0.45
+metallic_specular = 0.32
+cull_mode = 2
+normal_enabled = true
+normal_scale = 0.80
+normal_texture = ExtResource("2_normal")
+anisotropy_enabled = true
+anisotropy = 0.30
+texture_filter = 5

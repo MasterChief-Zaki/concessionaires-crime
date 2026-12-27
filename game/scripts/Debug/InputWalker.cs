@@ -167,14 +167,21 @@ public sealed class InputWalker(Node host, Func<(CharacterBody3D Body, Camera3D 
     {
         var body = view().Body;
         var raw = NavigationServer3D.MapGetPath(map, body.GlobalPosition, goal, optimize: true);
-        var path = raw.Select(PlanOf).ToList();
-        if (path.Count == 0)
+        if (raw.Length == 0)
         {
             GD.PushWarning($"[{logTag}] no path to {goal}");
             return WalkOutcome.Arrived;
         }
 
-        path[0] = PlanOf(body.GlobalPosition);
+        return await WalkVia([.. raw.Skip(raw.Length > 1 ? 1 : 0).Select(PlanOf)], pace, stuckSeconds);
+    }
+
+    /// <summary>The same walk through points of the plan, for ground that has no navmesh.</summary>
+    public async Task<WalkOutcome> WalkVia(IReadOnlyList<Vector2> points, float pace = 0.78f, double stuckSeconds = DefaultStuckSeconds)
+    {
+        var body = view().Body;
+        var goal = points[^1];
+        List<Vector2> path = [PlanOf(body.GlobalPosition), .. points];
         var segment = 0;
         var forward = 0f;
         var stuck = (Distance: float.MaxValue, At: 0.0);
@@ -210,7 +217,8 @@ public sealed class InputWalker(Node host, Func<(CharacterBody3D Body, Camera3D 
                 break;
             }
 
-            var ahead = Ahead(path, segment, pos, Mathf.Min(1.5f, remaining));
+            // Held up by a corner the view cuts: look at the way just before the feet instead.
+            var ahead = Ahead(path, segment, pos, Mathf.Min(clock - stuck.At > 1 ? 0.4f : 1.5f, remaining));
             var yaw = YawTo(ahead);
             var wantTurn = Mathf.Clamp(yaw * 1.8f, -0.95f, 0.95f);
             _turn = Mathf.Lerp(_turn, wantTurn, 1f - Mathf.Exp(-7f * dt));

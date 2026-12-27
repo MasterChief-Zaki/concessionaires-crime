@@ -30,6 +30,7 @@ R = K.Room("library", "Library")
 STAIR_CASE = (-9.3 - 0.69, -9.3 + 0.69, 3.02, 3.93)  # the panelled case round the south window where the stair crosses it: x, x, sill, head
 DOOR_HALL = Opening(5.4 - Y0, 0.9, 0.0, 2.75, 0.25, "round")
 DOOR_SMOKING = Opening(X1 - (-9.5), 0.65, 0.0, 2.7, 0.25)
+DOOR_GARDEN = Opening(X1 - (-15.9), 0.45, 0.0, 2.3, 0.25)  # behind the hidden door
 WIN_W = [Opening(Y1 - y, 0.6, 0.6, 3.3, 0.4, "round") for y in (2.5, 5.0, 7.5)]
 WIN_S = [Opening(x - X0, 0.55, 0.7, 3.2, 0.4, "round") for x in (-15.2, -9.3)]
 # Upper windows, where the outside of the house has them (exterior master_w1, master_w2, master_s, dressing_s).

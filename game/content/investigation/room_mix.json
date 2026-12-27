@@ -1,0 +1,188 @@
+{
+  "always": ["grand_hall", "office"],
+  "near": {
+    "library": ["archive", "salon"],
+    "salon": ["games", "library"],
+    "games": ["library", "archive"],
+    "kitchen": ["pantry"],
+    "archive": ["library"],
+    "workshop": ["library", "kitchen"],
+    "winter_garden": ["library", "pantry"],
+    "map_room": ["library", "archive"]
+  },
+  "rooms": [
+    {
+      "id": "library",
+      "spots": [
+        {"marker": "marker_slot2", "types": ["Sequence"]},
+        {"marker": "marker_slot5", "types": ["Document", "Contradiction"], "part": "table"},
+        {"marker": "PuzzleRest_library_map_table", "types": ["Document", "Contradiction"], "part": "table"},
+        {"marker": "PuzzleRest_library_gallery", "types": ["Document", "Contradiction"]}
+      ]
+    },
+    {
+      "id": "archive",
+      "spots": [
+        {"marker": "PuzzleRest_archive_floor", "types": ["Sequence"]},
+        {"marker": "PuzzleRest_archive_balance", "types": ["Document", "Contradiction"]},
+        {"marker": "PuzzleRest_archive_seal", "types": ["Document"]},
+        {"marker": "PuzzleRest_archive_copies", "types": ["Document", "Contradiction"]}
+      ]
+    },
+    {
+      "id": "salon",
+      "spots": [
+        {"marker": "PuzzleRest_salon_floor", "types": ["Sequence"], "part": "corner", "prop": "suitcase_small"},
+        {"marker": "PuzzleRest_salon_drum_shelf", "types": ["Document", "Contradiction"], "part": "corner"},
+        {"marker": "PuzzleRest_salon_console", "types": ["Document", "Contradiction"]},
+        {"marker": "PuzzleRest_salon_dais", "types": ["Document", "Contradiction"]}
+      ]
+    },
+    {
+      "id": "games",
+      "spots": [
+        {"marker": "PuzzleRest_games_table", "types": ["Document", "Contradiction"]},
+        {"marker": "PuzzleRest_games_board", "types": ["Document", "Contradiction"]},
+        {"marker": "PuzzleRest_games_corner", "types": ["Sequence"]}
+      ]
+    },
+    {
+      "id": "kitchen",
+      "spots": [
+        {"marker": "PuzzleRest_kitchen_table_end", "types": ["Sequence"], "prop": "suitcase_small"},
+        {"marker": "PuzzleRest_kitchen_table", "types": ["Document", "Contradiction"]},
+        {"marker": "PuzzleRest_kitchen_counter", "types": ["Contradiction"]},
+        {"marker": "PuzzleRest_kitchen_dresser", "types": ["Document"]}
+      ]
+    },
+    {
+      "id": "pantry",
+      "spots": [
+        {"marker": "PuzzleRest_pantry_shelf", "types": ["Document", "Contradiction"]},
+        {"marker": "PuzzleRest_pantry_ice_chest", "types": ["Document", "Contradiction"]}
+      ]
+    },
+    {
+      "id": "workshop",
+      "spots": [
+        {"marker": "PuzzleRest_workshop_register", "types": ["Document", "Contradiction"]},
+        {"marker": "PuzzleRest_workshop_vice", "types": ["Document", "Contradiction"]},
+        {"marker": "PuzzleRest_workshop_floor", "types": ["Sequence"], "prop": "suitcase_small"}
+      ]
+    },
+    {
+      "id": "winter_garden",
+      "spots": [
+        {"marker": "PuzzleRest_winter_garden_shelf", "types": ["Document", "Contradiction"]},
+        {"marker": "PuzzleRest_winter_garden_table", "types": ["Document", "Contradiction"]},
+        {"marker": "PuzzleRest_winter_garden_door", "types": ["Sequence"], "prop": "suitcase_small"}
+      ]
+    },
+    {
+      "id": "map_room",
+      "spots": [
+        {"marker": "PuzzleRest_map_room_chest_north", "types": ["Document", "Contradiction"], "part": "chest"},
+        {"marker": "PuzzleRest_map_room_chest_south", "types": ["Document", "Contradiction"], "part": "chest"},
+        {"marker": "PuzzleRest_map_room_desk", "types": ["Document"]},
+        {"marker": "PuzzleRest_map_room_corner", "types": ["Sequence"], "prop": "suitcase_small"}
+      ]
+    }
+  ],
+  "fields": [
+    {
+      "field": "history",
+      "rooms": ["library"],
+      "words": ["histor*", "histoire*", "civilis*", "civiliz*", "revolution*", "empire*", "ancient*", "pharaoh*", "pharaon*", "faraon*", "war", "wars", "guerre*", "guerra*", "medieval*", "archaeolog*", "archeolog*", "arqueolog*", "dynast*", "ottoman*", "истори*", "революци*", "импери*", "войн*", "древн*", "археолог*", "средневеков*", "تاريخ*", "تاريخيه", "حرب", "حروب", "ثوره", "ثورات", "فراعنه", "فرعون*", "حضاره", "حضارات", "اثار", "امبراطوريه", "历史", "革命", "战争", "帝国", "考古", "古代", "朝代", "文明"]
+    },
+    {
+      "field": "languages",
+      "rooms": ["library"],
+      "words": ["language*", "linguist*", "grammar*", "vocabular*", "literature*", "poetry", "spelling", "langue*", "langage*", "linguistique*", "grammaire*", "litteratur*", "poesie*", "idioma*", "lengua*", "lenguaje*", "gramatica*", "literatura*", "poesia*", "язык*", "грамматик*", "лингвист*", "литератур*", "поэзи*", "лексик*", "لغه", "لغات", "لغوي*", "نحو", "قواعد", "ادب", "شعر", "بلاغه", "语言", "语法", "文学", "诗歌", "词汇", "英语", "法语"]
+    },
+    {
+      "field": "chemistry",
+      "rooms": ["kitchen", "pantry"],
+      "words": ["chemi*", "chimi*", "quimic*", "molecul*", "acid", "acids", "acide*", "acido*", "хими*", "молекул*", "кислот*", "كيمياء", "كيميايي*", "تفاعلات", "احماض", "جزييات", "化学", "分子", "元素周期", "酸碱", "periodic table*", "tableau periodique", "tabla periodica", "reaction rate*", "organic compound*"]
+    },
+    {
+      "field": "food",
+      "rooms": ["kitchen", "pantry"],
+      "words": ["food*", "cook*", "cuisine*", "baking", "bread", "nutrition*", "recipe*", "coffee", "fermentation*", "gastronom*", "aliment*", "cocina*", "comida*", "panaderia*", "кулинар*", "готовк*", "питани*", "еда", "хлеб*", "кофе", "طبخ", "طهي", "اكل", "طعام", "غذاء", "تغذيه", "خبز", "قهوه", "烹饪", "食物", "食品", "营养", "烘焙", "咖啡"]
+    },
+    {
+      "field": "art",
+      "rooms": ["salon"],
+      "words": ["art", "arts", "painting*", "sculpture*", "drawing", "peintur*", "dessin", "arte", "artes", "pintura*", "escultura*", "dibujo", "impressionis*", "искусств*", "живопис*", "скульптур*", "рисовани*", "فن", "فنون", "رسم", "نحت", "艺术", "绘画", "雕塑", "美术"]
+    },
+    {
+      "field": "music",
+      "rooms": ["salon"],
+      "words": ["music*", "harmony*", "rhythm*", "melod*", "piano*", "violin*", "guitar*", "musique*", "harmonie*", "rythme*", "musica*", "armonia*", "ritmo*", "музык*", "гармони*", "ритм*", "фортепиано", "موسيقي*", "موسيقا", "الحان", "ايقاع", "مقامات", "音乐", "和声", "节奏", "钢琴", "乐理"]
+    },
+    {
+      "field": "film",
+      "rooms": ["salon"],
+      "words": ["film*", "cinema*", "movie*", "photograph*", "pelicula*", "cine", "фильм*", "кино*", "фотограф*", "سينما", "افلام", "فيلم", "تصوير", "电影", "摄影", "影视"]
+    },
+    {
+      "field": "business",
+      "rooms": ["archive", "library"],
+      "words": ["business*", "econom*", "finance*", "financ*", "accounting", "marketing", "management", "invest*", "trade", "banking", "entrepreneur*", "comptabilite*", "gestion", "commerce*", "entreprise*", "contabilidad*", "negocio*", "empresa*", "comercio*", "бизнес*", "эконом*", "финанс*", "бухгалтер*", "маркетинг*", "менеджмент*", "торговл*", "اقتصاد*", "محاسبه", "تجاره", "اداره", "تسويق", "استثمار*", "تمويل", "بنوك", "经济", "商业", "金融", "会计", "营销", "管理", "投资"]
+    },
+    {
+      "field": "law",
+      "rooms": ["archive", "library"],
+      "words": ["law", "laws", "legal*", "contract*", "constitution*", "droit", "juridique*", "contrat*", "derecho*", "juridic*", "contrato*", "ley", "leyes", "прав*", "юридич*", "закон", "законы", "договор*", "конституци*", "قانون*", "قوانين", "عقود", "دستور*", "法律", "合同", "宪法", "刑法", "民法", "criminal justice"]
+    },
+    {
+      "field": "maths",
+      "rooms": ["games"],
+      "words": ["math*", "algebra*", "geometry", "calculus", "statistic*", "probabilit*", "trigonometr*", "arithmetic*", "fraction*", "geometrie*", "statistique*", "arithmetique*", "aritmetic*", "geometria*", "calculo", "estadistic*", "математ*", "алгебр*", "геометри*", "статистик*", "вероятност*", "арифметик*", "رياضيات", "جبر", "حساب", "احصاء", "احتمالات", "تفاضل", "数学", "代数", "几何", "微积分", "统计", "概率", "هندسه رياضيه"]
+    },
+    {
+      "field": "logic",
+      "rooms": ["games"],
+      "words": ["logic", "logical", "logique*", "logica*", "fallac*", "reasoning", "логик*", "логическ*", "منطق", "逻辑", "推理"]
+    },
+    {
+      "field": "games",
+      "rooms": ["games"],
+      "words": ["chess", "poker", "backgammon", "echecs", "ajedrez", "шахмат*", "настольн*", "شطرنج", "طاوله", "العاب", "国际象棋", "围棋", "棋类", "桌游", "board game*", "card game*", "jeux de societe", "juegos de mesa"]
+    },
+    {
+      "field": "computing",
+      "rooms": ["games", "workshop"],
+      "words": ["comput*", "software*", "programming", "coding", "algorithm*", "database*", "cybersecurity", "internet", "informatique*", "logiciel*", "programmation*", "informatica*", "programacion*", "algoritmo*", "программ*", "информатик*", "компьютер*", "алгоритм*", "برمجه", "حاسوب", "كمبيوتر", "خوارزم*", "برمجيات", "计算机", "编程", "算法", "软件", "人工智能", "游戏开发", "机器学习", "数据库", "game development", "game design", "video game*", "artificial intelligence", "machine learning", "developpement de jeu*", "intelligence artificielle", "desarrollo de videojuego*", "inteligencia artificial", "разработка игр", "искусственный интеллект", "ذكاء اصطناعي", "تطوير العاب"]
+    },
+    {
+      "field": "physics",
+      "rooms": ["workshop"],
+      "words": ["physic*", "physique*", "fisica*", "mechanic*", "mecanique*", "mecanica*", "thermodynamic*", "electricit*", "magnetism*", "quantum*", "gravit*", "optics", "relativity", "quantique*", "cuantic*", "физик*", "механик*", "электричеств*", "квантов*", "гравитаци*", "термодинамик*", "فيزياء", "ميكانيكا", "كهرباء", "جاذبيه", "物理", "力学", "电学", "量子", "引力", "相对论", "简单机械", "simple machine*", "machines simples", "maquinas simples", "простые механизмы", "الات بسيطه"]
+    },
+    {
+      "field": "engineering",
+      "rooms": ["workshop"],
+      "words": ["engineer*", "ingenier*", "ingenieur*", "electronic*", "robot*", "engine", "engines", "bridge*", "architecture*", "moteur*", "электроник*", "инженер*", "двигател*", "робот*", "архитектур*", "هندسه", "مهندس*", "محركات", "روبوت*", "عماره", "工程", "电子", "机器人", "发动机", "建筑"]
+    },
+    {
+      "field": "biology",
+      "rooms": ["winter_garden"],
+      "words": ["biolog*", "photosynthes*", "cell", "cells", "plant", "plants", "botan*", "genetic*", "evolution", "ecolog*", "animal*", "zoolog*", "photosynthese*", "cellule*", "genetique*", "fotosintesis*", "celula*", "genetica*", "evolucion*", "биолог*", "фотосинтез*", "клетк*", "растени*", "генетик*", "эволюци*", "эколог*", "احياء", "بيولوجي*", "نبات*", "خلايا", "وراثه", "تطور", "حيوان*", "生物", "光合作用", "细胞", "植物", "遗传", "进化", "生态", "动物"]
+    },
+    {
+      "field": "medicine",
+      "rooms": ["winter_garden"],
+      "words": ["medic*", "anatom*", "health*", "disease*", "pharmac*", "surgery", "nursing", "psycholog*", "immun*", "sante", "maladie*", "psychologie*", "salud", "enfermedad*", "farmac*", "psicolog*", "медицин*", "анатоми*", "здоровь*", "болезн*", "фармак*", "психолог*", "طب", "طبي*", "صحه", "امراض", "تشريح", "صيدله", "اسعافات", "医学", "解剖", "健康", "疾病", "药学", "心理学", "急救", "first aid", "علم نفس"]
+    },
+    {
+      "field": "geography",
+      "rooms": ["map_room"],
+      "words": ["geograph*", "geolog*", "climate*", "map", "maps", "ocean*", "river*", "volcano*", "earthquake*", "weather", "geografi*", "climat*", "volcan*", "clima*", "географ*", "геолог*", "климат*", "вулкан*", "океан*", "карты", "جغرافيا*", "جيولوجيا", "مناخ", "خرايط", "براكين", "زلازل", "محيطات", "地理", "地质", "气候", "火山", "地震", "海洋", "地图"]
+    },
+    {
+      "field": "astronomy",
+      "rooms": ["map_room"],
+      "words": ["astronom*", "planet*", "star", "stars", "galax*", "cosmolog*", "etoile*", "astrophys*", "estrella*", "cosmos", "астроном*", "планет*", "звезд*", "галактик*", "космос*", "космолог*", "солнечн*", "فلك", "كواكب", "نجوم", "مجرات", "فضاء", "كون", "天文", "行星", "恒星", "星系", "宇宙", "太阳系", "黑洞", "solar system*", "black hole*", "space exploration", "systeme solaire", "sistema solar"]
+    }
+  ]
+}

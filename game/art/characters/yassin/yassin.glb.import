@@ -4154,6 +4154,108 @@ _subresources={
 "slice_99/start_frame": 0,
 "slices/amount": 0
 }
+},
+"materials": {
+"Yassin_Barathea": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/yassin/materials/yassin_barathea.tres",
+"use_external/path": "res://art/characters/yassin/materials/yassin_barathea.tres"
+},
+"Yassin_Bib": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/yassin/materials/yassin_bib.tres",
+"use_external/path": "res://art/characters/yassin/materials/yassin_bib.tres"
+},
+"Yassin_Cornea": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/yassin/materials/yassin_cornea.tres",
+"use_external/path": "res://art/characters/yassin/materials/yassin_cornea.tres"
+},
+"Yassin_Eyes": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/yassin/materials/yassin_eyes.tres",
+"use_external/path": "res://art/characters/yassin/materials/yassin_eyes.tres"
+},
+"Yassin_Hair": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/yassin/materials/yassin_hair.tres",
+"use_external/path": "res://art/characters/yassin/materials/yassin_hair.tres"
+},
+"Yassin_HairCap": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/yassin/materials/yassin_haircap.tres",
+"use_external/path": "res://art/characters/yassin/materials/yassin_haircap.tres"
+},
+"Yassin_HairLoose": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/yassin/materials/yassin_hairloose.tres",
+"use_external/path": "res://art/characters/yassin/materials/yassin_hairloose.tres"
+},
+"Yassin_Hands": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/yassin/materials/yassin_hands.tres",
+"use_external/path": "res://art/characters/yassin/materials/yassin_hands.tres"
+},
+"Yassin_Lashes": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/yassin/materials/yassin_lashes.tres",
+"use_external/path": "res://art/characters/yassin/materials/yassin_lashes.tres"
+},
+"Yassin_Leather": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/yassin/materials/yassin_leather.tres",
+"use_external/path": "res://art/characters/yassin/materials/yassin_leather.tres"
+},
+"Yassin_Lining": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/yassin/materials/yassin_lining.tres",
+"use_external/path": "res://art/characters/yassin/materials/yassin_lining.tres"
+},
+"Yassin_MouthInside": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/yassin/materials/yassin_mouthinside.tres",
+"use_external/path": "res://art/characters/yassin/materials/yassin_mouthinside.tres"
+},
+"Yassin_Poplin0": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/yassin/materials/yassin_poplin0.tres",
+"use_external/path": "res://art/characters/yassin/materials/yassin_poplin0.tres"
+},
+"Yassin_Ribbed4": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/yassin/materials/yassin_ribbed4.tres",
+"use_external/path": "res://art/characters/yassin/materials/yassin_ribbed4.tres"
+},
+"Yassin_Sash": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/yassin/materials/yassin_sash.tres",
+"use_external/path": "res://art/characters/yassin/materials/yassin_sash.tres"
+},
+"Yassin_Sewing1": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/yassin/materials/yassin_sewing1.tres",
+"use_external/path": "res://art/characters/yassin/materials/yassin_sewing1.tres"
+},
+"Yassin_Skin": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/yassin/materials/yassin_skin.tres",
+"use_external/path": "res://art/characters/yassin/materials/yassin_skin.tres"
+},
+"Yassin_Small1": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/yassin/materials/yassin_small1.tres",
+"use_external/path": "res://art/characters/yassin/materials/yassin_small1.tres"
+},
+"Yassin_Sock": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/yassin/materials/yassin_sock.tres",
+"use_external/path": "res://art/characters/yassin/materials/yassin_sock.tres"
+},
+"Yassin_Stud": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://art/characters/yassin/materials/yassin_stud.tres",
+"use_external/path": "res://art/characters/yassin/materials/yassin_stud.tres"
+}
 }
 }
 gltf/naming_version=2

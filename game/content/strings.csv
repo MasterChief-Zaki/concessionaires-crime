@@ -22,6 +22,9 @@ ui.options.sfx_volume,Effects,المؤثرات,Effets,Efectos,Эффекты,音
 ui.options.window_mode,Display mode,وضع الشاشة,Mode d’affichage,Modo de pantalla,Режим экрана,显示模式
 ui.options.window_mode.windowed,Windowed,نافذة,Fenêtré,Ventana,В окне,窗口
 ui.options.window_mode.fullscreen,Fullscreen,ملء الشاشة,Plein écran,Pantalla completa,Полный экран,全屏
+ui.options.window_view,View from the windows,المنظر من الشبابيك,Vue des fenêtres,Vista desde las ventanas,Вид из окон,窗外景色
+ui.options.window_view.simple,Simple,بسيط,Simple,Sencilla,Простой,简单
+ui.options.window_view.full,Full garden,الجنينة كاملة,Jardin complet,Jardín completo,Весь сад,完整花园
 ui.options.mouse_sensitivity,Mouse sensitivity,حساسية الماوس,Sensibilité de la souris,Sensibilidad del ratón,Чувствительность мыши,鼠标灵敏度
 ui.options.reduced_motion,Reduced motion,تقليل الحركة,Animations réduites,Movimiento reducido,Меньше движения,减少动态效果
 ui.options.reduced_motion.off,Off,مقفول,Non,No,Выкл.,关
@@ -104,6 +107,7 @@ ui.loading.menu,Main menu,القائمة الرئيسية,Menu principal,Menú p
 ui.loading.step.rooms,Setting out the rooms,بنرتّب الأوض,Mise en place des pièces,Disponiendo las salas,Обставляем комнаты,布置房间
 ui.loading.step.curtain,Raising the curtain,بنرفع الستارة,Lever de rideau,Subiendo el telón,Поднимаем занавес,拉开帷幕
 ui.loading.step.lamps,Lighting the lamps,بننوّر اللمض,On allume les lampes,Encendiendo las lámparas,Зажигаем лампы,点亮灯火
+ui.loading.first_time,Only the first time takes this long.,أول مرة بس هي اللي بتطوّل كده.,Seule la première fois est aussi longue.,Solo la primera vez tarda tanto.,Так долго только в первый раз.,只有第一次需要这么久。
 ui.loading.failed_title,This could not be opened,ماقدرناش نفتح ده,Impossible d’ouvrir ceci,No se ha podido abrir,Не удалось открыть,无法打开
 ui.loading.failed,Part of the game could not be loaded. Go back to the menu and try again.,جزء من اللعبة ماتحمّلش. ارجع للقائمة وجرّب تاني.,Une partie du jeu n’a pas pu être chargée. Revenez au menu et réessayez.,No se ha podido cargar una parte del juego. Vuelva al menú e inténtelo de nuevo.,Часть игры не загрузилась. Вернитесь в меню и попробуйте ещё раз.,部分游戏内容加载失败。请返回菜单重试。
 ui.loading.failed_menu,The menu could not be loaded. The game will close.,القائمة ماتحمّلتش. اللعبة هتقفل.,Le menu n’a pas pu être chargé. Le jeu va se fermer.,No se ha podido cargar el menú. El juego se cerrará.,Меню не загрузилось. Игра закроется.,菜单加载失败，游戏即将关闭。
@@ -200,6 +204,103 @@ agent.samir.background,"A former stage performer who owns a supper club on Emad 
 agent.samir.goal,"Survive the night with his club, his reputation and his neck, and keep his arrangement with Metwally buried.",يعدّي الليلة دي والنادي بتاعه وسمعته ورقبته سليمين، ويفضل اللي بينه وبين متولي مدفون.,"Survivre à la nuit avec son club, sa réputation et sa tête, et garder enterré son arrangement avec Metwally.","Sobrevivir a la noche con su club, su reputación y su cuello, y mantener enterrado su arreglo con Metwally.","Пережить эту ночь, сохранив клуб, репутацию и собственную шею, и не дать всплыть уговору с Метвалли.",熬过今夜，保住俱乐部、名声和脑袋，并让他与梅特瓦利的那笔交易永不见天日。
 agent.samir.knows,"Metwally promised him an answer about money after midnight, and the new waitress listened more than waitresses do.",متولي وعده يرد عليه في موضوع الفلوس بعد نص الليل، والجرسونة الجديدة كانت بتسمع أكتر من اللازم.,"Metwally lui avait promis une réponse pour l’argent après minuit, et la nouvelle serveuse écoutait plus qu’une serveuse ne devrait.","Metwally le prometió una respuesta sobre el dinero para después de medianoche, y la camarera nueva escuchaba más de lo que suelen las camareras.","Метвалли обещал дать ему ответ о деньгах после полуночи, а новая официантка слушала внимательнее, чем положено официанткам.",梅特瓦利答应过他，午夜之后就钱的事给个答复；而那个新来的女侍者，听得比一般侍者多。
 ui.puzzle.title,The question,السؤال,La question,La pregunta,Вопрос,问题
+ui.tryout.open,Try it,جرّب,Essayer,Probar,Попробовать,试一试
+ui.tryout.paper,Read the paper,اقرا الورقة,Relire la feuille,Leer la hoja,К тексту,阅读原文
+ui.hand.open,Use the cards,استخدم الكروت,Prendre les cartes,Usar las tarjetas,К карточкам,动手摆卡片
+ui.hand.easier,Try an easier one,جرّب واحدة أسهل,Essayer plus facile,Probar una más fácil,Попробовать попроще,换个容易些的
+ui.hand.peg,Peg,مشبك,Pince,Pinza,Прищепка,夹子
+ui.hand.peg_hint,Put the red peg on the card you doubt most.,حط المشبك الأحمر على الكارت اللي شاكك فيه أكتر.,Mettez la pince rouge sur la carte dont vous doutez le plus.,Ponga la pinza roja en la tarjeta de la que más dude.,Прицепите красную прищепку к самой сомнительной карточке.,把红夹子夹在你最没把握的卡片上。
+ui.run.crank,Crank,المانيفيلا,Manivelle,Manivela,Рукоятка,摇柄
+ui.run.start,"Fill the shelves from the top: each step goes below what it cannot do without. Leave one card out.",املا الرفوف من فوق: كل خطوة تحت الحاجة اللي ما تحصلش من غيرها. وسيب كارت واحد برّه.,"Remplissez les étagères depuis le haut : chaque étape sous ce dont elle ne peut se passer. Laissez une carte de côté.","Llene los estantes desde arriba: cada paso, debajo de aquello sin lo que no puede ocurrir. Deje una tarjeta fuera.","Заполните полки сверху: каждый шаг — под тем, без чего он невозможен. Одна карточка лишняя.",从上往下摆满搁板：每一步都放在它离不开的那一步下面。有一张卡片用不上。
+ui.run.start_easier,Fill the shelves from the top: each step goes below what it cannot do without.,املا الرفوف من فوق: كل خطوة تحت الحاجة اللي ما تحصلش من غيرها.,Remplissez les étagères depuis le haut : chaque étape sous ce dont elle ne peut se passer.,"Llene los estantes desde arriba: cada paso, debajo de aquello sin lo que no puede ocurrir.","Заполните полки сверху: каждый шаг — под тем, без чего он невозможен.",从上往下摆满搁板：每一步都放在它离不开的那一步下面。
+ui.run.place,Choose a shelf for this card.,اختار رف للكارت ده.,Choisissez une étagère pour cette carte.,Elija un estante para esta tarjeta.,Выберите полку для этой карточки.,给这张卡片选一层搁板。
+ui.run.turn,Now turn the crank.,دلوقتي لف المانيفيلا.,"Maintenant, tournez la manivelle.",Ahora gire la manivela.,Теперь поверните рукоятку.,现在转动摇柄。
+ui.run.settled,Settled: the lift climbs. Now write your answer.,مظبوط: المصعد طلع. دلوقتي اكتب إجابتك.,En ordre : le monte-charge s’élève. Écrivez maintenant votre réponse.,En orden: el montacargas sube. Ahora escriba su respuesta.,Сошлось: подъёмник идёт вверх. Теперь напишите ответ.,摆对了：升降机上去了。现在写下你的回答。
+ui.run.not_settled,Not settled: the lift sinks. The pegged card has more to say.,لسّه: المصعد نزل. الكارت اللي عليه المشبك عنده كلام تاني.,Pas encore : le monte-charge redescend. La carte pincée en dit plus.,Todavía no: el montacargas baja. La tarjeta con la pinza dice algo más.,Не сошлось: подъёмник опускается. Карточка с прищепкой расскажет больше.,还没摆对：升降机沉了下去。夹着夹子的卡片还有话说。
+ui.trays.lid,Shut,اقفل,Fermer,Cerrar,Закрыть,合上
+ui.trays.start,"Work out what divides the two trays, then file every card.",اعرف إيه اللي بيفرق بين الصينيتين، وبعدين حط كل كارت في صينيته.,"Trouvez ce qui sépare les deux plateaux, puis rangez chaque carte.",Averigüe qué separa las dos bandejas y luego coloque cada tarjeta.,"Поймите, что различает два подноса, и разложите все карточки.",想清楚两个托盘是凭什么分开的，再把每张卡片放好。
+ui.trays.place,Choose a tray for this card.,اختار صينية للكارت ده.,Choisissez un plateau pour cette carte.,Elija una bandeja para esta tarjeta.,Выберите поднос для этой карточки.,给这张卡片选一个托盘。
+ui.trays.work,Now shut the lids.,دلوقتي اقفل الغطيان.,"Maintenant, fermez les couvercles.",Ahora cierre las tapas.,Теперь закройте крышки.,现在合上盖子。
+ui.trays.settled,Settled: the lids shut flush. Now write your answer.,مظبوط: الغطيان قفلت على الآخر. دلوقتي اكتب إجابتك.,En ordre : les couvercles ferment bien. Écrivez maintenant votre réponse.,En orden: las tapas cierran bien. Ahora escriba su respuesta.,Сошлось: крышки закрылись плотно. Теперь напишите ответ.,摆对了：盖子严丝合缝。现在写下你的回答。
+ui.trays.not_settled,Not settled: the lids ride up. The pegged card has more to say.,لسّه: الغطيان مش راضية تقفل. الكارت اللي عليه المشبك عنده كلام تاني.,Pas encore : les couvercles se soulèvent. La carte pincée en dit plus.,Todavía no: las tapas se levantan. La tarjeta con la pinza dice algo más.,Не сошлось: крышки приподнялись. Карточка с прищепкой расскажет больше.,还没摆对：盖子翘起来了。夹着夹子的卡片还有话说。
+ui.remove.work_name,Release,سيب الميزان,Libérer,Soltar,Отпустить,松开
+ui.remove.without,Without it...,من غيره...,Sans cela...,Sin ella...,Без этого...,没有它……
+ui.remove.fails,Fails,ما يحصلش,Échoue,Fracasa,Не выйдет,不成
+ui.remove.weaker,Weaker or later,أضعف أو متأخر,Moins ou plus tard,Menos o más tarde,Слабее или позже,变弱或变晚
+ui.remove.same,No change,زي ما هو,Rien ne change,Nada cambia,Без перемен,没有变化
+ui.remove.start,What hangs on the beam: what becomes of it without each of these? Mark every one.,بص على اللي متعلق في الميزان: يجرى له إيه من غير كل حاجة من دول؟ علّم عليهم كلهم.,Que devient ce qui pend au fléau sans chacune de ces choses ? Marquez-les toutes.,¿Qué pasa con lo que cuelga de la balanza sin cada una de estas cosas? Márquelas todas.,"Что станет с тем, что висит на весах, без каждой из этих вещей? Отметьте все.",天平上挂着的那件事，缺了下面每一样会怎样？请逐一标记。
+ui.remove.work,Now release the beam.,دلوقتي سيب الميزان.,"Maintenant, libérez le fléau.",Ahora suelte la balanza.,Теперь отпустите весы.,现在松开天平。
+ui.remove.settled,Settled: the beam floats level. Now write your answer.,مظبوط: الميزان وقف مستوي. دلوقتي اكتب إجابتك.,En ordre : le fléau est de niveau. Écrivez maintenant votre réponse.,En orden: la balanza queda nivelada. Ahora escriba su respuesta.,Сошлось: весы в равновесии. Теперь напишите ответ.,摆对了：天平平了。现在写下你的回答。
+ui.remove.not_settled,Not settled: the beam dips. The card you changed last has more to say.,لسّه: الميزان مال. آخر كارت غيّرته عنده كلام تاني.,Pas encore : le fléau penche. La dernière carte changée en dit plus.,Todavía no: la balanza se inclina. La última tarjeta cambiada dice algo más.,Не сошлось: весы накренились. Последняя изменённая карточка расскажет больше.,还没摆对：天平歪了。你最后改动的卡片还有话说。
+ui.sheets.work_name,Draw it down,شد لتحت,Dérouler,Bajar,Опустить,拉下来
+ui.sheets.kept,Kept,فضل,Conservé,Conservado,Осталось,保留
+ui.sheets.changed,Changed,اتغير,Changé,Cambiado,Изменилось,改变
+ui.sheets.gone,Gone,راح,Disparu,Perdido,Исчезло,消失
+ui.sheets.start,Mark what the change made of each thing.,علّم التغيير عمل إيه في كل حاجة.,Marquez ce que le changement a fait de chaque chose.,Marque qué hizo el cambio con cada cosa.,"Отметьте, что сделала перемена с каждой вещью.",标出这场变化让每样东西变成了什么样。
+ui.sheets.work,Now draw the next sheet down.,دلوقتي شد اللوحة اللي بعدها لتحت.,"Maintenant, déroulez la feuille suivante.",Ahora baje la hoja siguiente.,Теперь опустите следующий лист.,现在把下一幅拉下来。
+ui.sheets.settled,Settled: what lasted shows through the new sheet. Now write your answer.,مظبوط: اللي فضل باين من ورا اللوحة الجديدة. دلوقتي اكتب إجابتك.,En ordre : ce qui a duré transparaît. Écrivez maintenant votre réponse.,En orden: lo que perduró se transparenta. Ahora escriba su respuesta.,Сошлось: уцелевшее просвечивает сквозь новый лист. Теперь напишите ответ.,摆对了：留下来的从新的一幅里透了出来。现在写下你的回答。
+ui.sheets.not_settled,Not settled: the sheet rolls back up. The card you changed last has more to say.,لسّه: اللوحة اتلفت لفوق تاني. آخر كارت غيّرته عنده كلام تاني.,Pas encore : la feuille se renroule. La dernière carte changée en dit plus.,Todavía no: la hoja se enrolla. La última tarjeta cambiada dice algo más.,Не сошлось: лист свернулся. Последняя изменённая карточка расскажет больше.,还没摆对：新的一幅又卷了上去。你最后改动的卡片还有话说。
+ui.slats.release,Let go,سيبها,Lâcher,Soltar,Отпустить,放手
+ui.slats.start,One slat of the sign is false. Choose the repair that should hang in its place.,في لوح غلط في اليافطة. اختار التصليحة اللي المفروض تتعلق مكانه.,Une latte de l'enseigne est fausse. Choisissez la pièce à pendre à sa place.,Una tablilla del letrero es falsa. Elija la pieza que debe colgar en su lugar.,"Одна планка вывески неверна. Выберите замену, которая должна висеть на её месте.",招牌上有一条是错的。选出该挂在它位置上的那一条。
+ui.slats.place,Choose the false slat: the repair hangs in its place.,اختار اللوح الغلط: التصليحة هتتعلق مكانه.,Choisissez la latte fausse : la pièce prendra sa place.,Elija la tablilla falsa: la pieza ocupará su lugar.,Выберите неверную планку: замена повиснет на её месте.,选出错的那一条：替换的会挂到它的位置。
+ui.slats.work,"Mark every slat that falls with the false one, then let go.",علّم على كل لوح بيقع مع اللوح الغلط، وبعدين سيبها.,"Marquez chaque latte qui tombe avec la fausse, puis lâchez.",Marque cada tablilla que cae con la falsa y luego suelte.,"Отметьте планки, которые упадут вместе с неверной, и отпустите.",标出会跟着错的那条一起掉的木条，然后放手。
+ui.slats.work_easier,Now let go of the sign.,دلوقتي سيب اليافطة.,"Maintenant, lâchez l'enseigne.",Ahora suelte el letrero.,Теперь отпустите вывеску.,现在放开招牌。
+ui.slats.settled,Settled: the marked slats drop and the mended sign holds. Now write your answer.,مظبوط: الألواح المعلّمة وقعت واليافطة ثبتت. دلوقتي اكتب إجابتك.,"En ordre : les lattes marquées tombent, l'enseigne tient. Écrivez maintenant votre réponse.",En orden: caen las tablillas marcadas y el letrero aguanta. Ahora escriba su respuesta.,"Сошлось: отмеченные планки упали, вывеска держится. Теперь напишите ответ.",摆对了：标出的木条掉了，修好的招牌稳住了。现在写下你的回答。
+ui.slats.settled_easier,Settled: the mended sign holds. Now write your answer.,مظبوط: اليافطة المتصلحة ثبتت. دلوقتي اكتب إجابتك.,En ordre : l'enseigne réparée tient. Écrivez maintenant votre réponse.,En orden: el letrero reparado aguanta. Ahora escriba su respuesta.,Сошлось: починенная вывеска держится. Теперь напишите ответ.,摆对了：修好的招牌稳住了。现在写下你的回答。
+ui.slats.not_settled,Not settled: the sign sags. The card you changed last has more to say.,لسّه: اليافطة مالت. آخر كارت غيّرته عنده كلام تاني.,Pas encore : l'enseigne s'affaisse. La dernière carte changée en dit plus.,Todavía no: el letrero cede. La última tarjeta cambiada dice algo más.,Не сошлось: вывеска просела. Последняя изменённая карточка расскажет больше.,还没摆对：招牌歪了。你最后改动的卡片还有话说。
+ui.own.start,These are your own words. Lay three that help with the question in the panel.,ده كلامك إنت. حط في اللوحة تلاتة يساعدوا في السؤال.,Ce sont vos propres mots. Posez dans le panneau trois cartes utiles à la question.,Son sus propias palabras. Ponga en el panel tres que ayuden con la pregunta.,"Это ваши собственные слова. Положите в панно три карточки, которые помогут с вопросом.",这些是你自己的话。选三张对问题有帮助的放进画板。
+ui.own.start_two,These are your own words. Lay two that help with the question in the panel.,ده كلامك إنت. حط في اللوحة اتنين يساعدوا في السؤال.,Ce sont vos propres mots. Posez dans le panneau deux cartes utiles à la question.,Son sus propias palabras. Ponga en el panel dos que ayuden con la pregunta.,"Это ваши собственные слова. Положите в панно две карточки, которые помогут с вопросом.",这些是你自己的话。选两张对问题有帮助的放进画板。
+ui.own.place,Choose a place in the panel.,اختار مكان في اللوحة.,Choisissez une place dans le panneau.,Elija un lugar en el panel.,Выберите место в панно.,在画板上选一个位置。
+ui.own.write,Now write how your cards answer the question together.,دلوقتي اكتب إزاي كروتك مع بعض بتجاوب على السؤال.,Écrivez maintenant comment vos cartes répondent ensemble à la question.,Ahora escriba cómo responden juntas sus tarjetas a la pregunta.,"Теперь напишите, как ваши карточки вместе отвечают на вопрос.",现在写一写：你的几张卡片合起来怎样回答这个问题。
+ui.own.joined,The panel joins: your ideas hold together.,اللوحة اتجمعت: أفكارك ماسكة في بعض.,Le panneau se rejoint : vos idées tiennent ensemble.,El panel se une: sus ideas se sostienen juntas.,Панно сошлось: ваши мысли держатся вместе.,画板合上了：你的想法连成了一体。
+ui.own.apart,Not yet: the panel comes apart.,لسّه: اللوحة اتفكت.,Pas encore : le panneau se défait.,Todavía no: el panel se separa.,Ещё нет: панно распадается.,还不行：画板散开了。
+ui.own.apart_card,Not yet: the panel comes apart. The card below still has something to say.,لسّه: اللوحة اتفكت. الكارت اللي تحت لسه عنده كلام.,Pas encore : le panneau se défait. La carte ci-dessous a encore à dire.,Todavía no: el panel se separa. La tarjeta de abajo aún tiene algo que decir.,Ещё нет: панно распадается. Карточке внизу ещё есть что сказать.,还不行：画板散开了。下面这张卡片还有话说。
+ui.own.open,"A pencil marks an idea still open. Choose its card, then write a line of your own here.",القلم معناه إن الفكرة لسه مفتوحة. اختار الكارت بتاعها واكتب هنا سطر من عندك.,"Un crayon signale une idée encore ouverte. Choisissez sa carte, puis écrivez ici une ligne à vous.","Un lápiz señala una idea aún abierta. Elija su tarjeta y escriba aquí una línea suya.","Карандаш отмечает ещё открытую мысль. Выберите её карточку и напишите здесь свою строку.",铅笔表示这个想法还没解开。选中它的卡片，再在这里写一句自己的话。
+ui.own.line,You may write a line of your own on this card,ممكن تكتب سطر من عندك على الكارت ده,Vous pouvez écrire une ligne sur cette carte,Puede escribir una línea suya en esta tarjeta,Можете написать на этой карточке свою строку,你可以在这张卡片上写一句自己的话
+ui.lever.move,Slide the block with the mouse or the arrows.,حرّك السند بالماوس أو بالأسهم.,Déplacez le support avec la souris ou les flèches.,Mueve el apoyo con el ratón o las flechas.,Сдвигайте опору мышью или стрелками.,用鼠标或方向键移动支点。
+ui.lever.load,Load,الحِمل,Charge,Carga,Груз,重物
+ui.lever.effort,Effort,القوة,Effort,Esfuerzo,Усилие,施力端
+ui.lever.kg,{0} kg,{0} كجم,{0} kg,{0} kg,{0} кг,{0} 千克
+ui.lever.cm,{0} cm,{0} سم,{0} cm,{0} cm,{0} см,{0} 厘米
+ui.lever.arms,Distance from the block,المسافة من السند,Distance au support,Distancia al apoyo,Расстояние до опоры,距支点
+ui.lever.travel,Vertical travel,الحركة الرأسية,Déplacement vertical,Recorrido vertical,Смещение по высоте,升降距离
+ui.lever.push,Push,اضغط,Appuyer,Empujar,Нажать,下压
+ui.lever.reset,Release,سيب,Relâcher,Soltar,Отпустить,松开
+ui.lever.level,In balance,متوازنين,En équilibre,En equilibrio,Равновесие,平衡
+ui.lever.still,The load stays on the floor.,الحِمل ما اتحرّكش من على الأرض.,La charge reste au sol.,La carga sigue en el suelo.,Груз остался на полу.,重物仍在地上。
+ui.lever.rises,The load rises.,الحِمل طلع.,La charge monte.,La carga sube.,Груз поднимается.,重物上升。
+ui.lever.falls,The load drops.,الحِمل نزل.,La charge descend.,La carga baja.,Груз опускается.,重物下降。
+ui.machine.open,Use the machine,شغّل الآلة,Utiliser la machine,Usar la máquina,К машине,动手开机器
+ui.machine.step,Next picture,الصورة اللي بعدها,Image suivante,Imagen siguiente,Следующий кадр,下一幅图
+ui.machine.ending,So it is. This is what the machine shows.,هو كده. ده اللي الآلة بتوريه.,C’est bien cela. Voilà ce que montre la machine.,Así es. Esto es lo que muestra la máquina.,Так и есть. Вот что показывает машина.,正是如此。机器显示的就是这样。
+ui.machine.mark,Your mark: {0},علامتك: {0},Votre marque : {0},Su marca: {0},Ваша отметка: {0},你的标记：{0}
+ui.machine.moved,It went: {0},اتحرك: {0},Trajet : {0},Recorrió: {0},Прошёл: {0},实际走了：{0}
+ui.rods.lift,Lift,ارفع,Lever,Subir,Поднять,抬起
+ui.rods.lower,Lower,نزّل,Baisser,Bajar,Опустить,放下
+ui.rods.start,Each rod is a test. Mark the cards that meet every test: those will drop.,كل سيخ اختبار. علّم على الكروت اللي بتعدّي كل الاختبارات: دي اللي هتقع.,Chaque tige est une épreuve. Marquez les cartes qui les passent toutes : elles tomberont.,Cada varilla es una prueba. Marque las tarjetas que las pasan todas: esas caerán.,"Каждый прут — проверка. Отметьте карточки, которые пройдут все: они упадут.",每根杆是一项检验。标出通过所有检验的卡片：它们会掉下来。
+ui.rods.ready,"Marked. Change your mind, or lift the rods.",اتعلّمت. غيّر رأيك، أو ارفع الأسياخ.,"C’est marqué. Changez d’avis, ou levez les tiges.",Marcado. Cambie de idea o suba las varillas.,Отмечено. Передумайте или поднимите прутья.,标好了。可以改主意，也可以抬起杆子。
+ui.rods.lifting,The rods go up…,الأسياخ بتطلع…,Les tiges montent…,Las varillas suben…,Прутья идут вверх…,杆子正在升起……
+ui.rods.shown,"Some hang on a rod, some dropped. Compare that with your marks.",في كروت متعلّقة على سيخ، وكروت وقعت. قارن ده بعلاماتك.,"Certaines pendent à une tige, d’autres sont tombées. Comparez avec vos marques.","Unas cuelgan de una varilla, otras cayeron. Compárelo con sus marcas.","Одни висят на пруте, другие упали. Сравните со своими отметками.",有的挂在杆上，有的掉了下来。和你的标记比一比。
+ui.knight.question,Which colour will he stand on?,هيقف على أنهي لون؟,Sur quelle couleur sera-t-il ?,¿En qué color estará?,На каком цвете он окажется?,他会停在哪种颜色上？
+ui.knight.after,Jump {0},النطة {0},Saut {0},Salto {0},Прыжок {0},第{0}跳
+ui.knight.ivory,Ivory,عاجي,Ivoire,Marfil,Белый,象牙白
+ui.knight.green,Green,أخضر,Vert,Verde,Зелёный,绿色
+ui.knight.start,First mark the colour you expect. Then the knight is free to jump.,الأول علّم على اللون اللي متوقّعه. بعدها الحصان يقدر ينط.,"Marquez d’abord la couleur attendue. Ensuite, le cavalier pourra sauter.",Primero marque el color que espera. Después el caballo podrá saltar.,"Сначала отметьте цвет, которого ждёте. Тогда конь сможет прыгать.",先标出你预料的颜色，马才能开始跳。
+ui.knight.jump,Make {0} jumps. The rings show where he may land.,اعمل {0} نطات. الدواير بتوري يقدر ينزل فين.,Faites {0} sauts. Les anneaux montrent où il peut se poser.,Dé {0} saltos. Los anillos muestran dónde puede caer.,"Сделайте {0} прыжков. Кольца показывают, куда можно.",跳{0}次。圆环标出他能落脚的地方。
+ui.knight.how,A knight goes two squares one way and one to the side: only to a ring.,الحصان بيمشي مربعين في اتجاه وواحد على الجنب: على دايرة بس.,"Le cavalier avance de deux cases, puis d’une de côté : seulement sur un anneau.",El caballo avanza dos casillas y una de lado: solo a un anillo.,Конь ходит на два поля прямо и одно вбок: только на кольцо.,马走两格再横一格：只能落在圆环上。
+ui.knight.shown,Look at the counters. Then try his errand: home in exactly three.,بص على الأقراص. وبعدين جرّب المشوار: يرجع بيته في تلاتة بالظبط.,Regardez les pions. Puis tentez sa course : rentrer en trois sauts.,Mire las fichas. Luego pruebe su recado: a casa en tres justos.,Взгляните на фишки. Затем поручение: домой ровно за три.,看看这排棋子。再试试他的差事：正好三跳回家。
+ui.knight.errand_question,Home again in exactly three jumps?,يرجع بيته في تلات نطات بالظبط؟,De retour en trois sauts exactement ?,¿De vuelta en tres saltos justos?,Домой ровно за три прыжка?,正好三跳就回到家？
+ui.knight.errand,Send him home,ابعته على بيته,Le renvoyer chez lui,Mandarlo a casa,Отправить домой,送他回家
+ui.knight.again,From the start,من الأول,Depuis le départ,Desde el principio,С начала,从头再来
+ui.knight.errand_go,"Three jumps, and the last must land on his framed square.",تلات نطات، والأخيرة لازم تنزل على مربعه اللي عليه برواز.,"Trois sauts, et le dernier doit finir sur sa case encadrée.","Tres saltos, y el último debe caer en su casilla enmarcada.","Три прыжка, и последний — на его поле в рамке.",三跳，最后一跳要落在他那个带框的格子上。
+ui.knight.errand_done,"Three jumps made. Try another way, or hang the tag.",التلات نطات خلصوا. جرّب طريق تاني، أو علّق البطاقة.,"Trois sauts faits. Essayez un autre chemin, ou accrochez l’étiquette.",Tres saltos dados. Pruebe otro camino o cuelgue la etiqueta.,Три прыжка сделаны. Попробуйте иначе или повесьте бирку.,三跳跳完了。换条路再试，或者挂上牌子。
+ui.knight.tag,Cannot be done,ما ينفعش,Impossible,No se puede,Невозможно,做不到
+ui.arm.start,Choose where the pivot stands. Then mark on both rules how far each end will go.,اختار مكان السند. وبعدين علّم على المسطرتين كل طرف هيمشي قد إيه.,Placez le pivot. Marquez ensuite sur les deux règles le trajet de chaque bout.,Elija el lugar del apoyo. Luego marque en ambas reglas cuánto irá cada extremo.,"Выберите место опоры. Затем отметьте на обеих линейках, сколько пройдёт каждый конец.",先选支点的位置，再在两把尺上标出两端各会走多远。
+ui.arm.ready,Marked. Now push.,اتعلّمت. دلوقتي اضغط.,C’est marqué. Appuyez.,Marcado. Ahora empuje.,Отмечено. Теперь нажмите.,标好了。现在压下去。
+ui.arm.rises,The load rises. Compare how far each end went.,الحِمل طلع. قارن كل طرف مشي قد إيه.,La charge monte. Comparez le trajet de chaque bout.,La carga sube. Compare cuánto fue cada extremo.,"Груз поднялся. Сравните, сколько прошёл каждый конец.",重物升起来了。比一比两端各走了多远。
+ui.arm.stays,Nothing moves: here this push is too weak for the load.,مفيش حاجة اتحركت: القوة دي هنا أضعف من الحِمل.,"Rien ne bouge : ici, cette poussée est trop faible.",Nada se mueve: aquí este empuje es demasiado débil.,Ничего не движется: здесь этого усилия мало.,纹丝不动：支点在这里，这点力压不起重物。
+ui.arm.load,The load,الحِمل,La charge,La carga,Груз,重物
+ui.arm.push,Your push,قوتك,Votre poussée,Su empuje,Ваше усилие,你的力
 ui.puzzle.remedial,Another way in,من ناحية تانية,Sous un autre angle,Otro enfoque,Другой подход,换个思路
 ui.puzzle.answer,Your answer,إجابتك,Votre réponse,Su respuesta,Ваш ответ,你的回答
 ui.puzzle.placeholder,Write it in your own words…,اكتبها بكلامك…,Écrivez-la avec vos propres mots…,Escríbala con sus propias palabras…,Напишите своими словами…,用你自己的话写……
@@ -239,6 +340,22 @@ ui.hint.board,Evidence board,لوحة الأدلة,Tableau des indices,Tablero d
 ui.hint.look_at_prop,Look at it,بُص عليها,Regarder l’objet,Mirar el objeto,Рассмотреть,看实物
 ui.hint.back_to_puzzle,Back to the puzzle,ارجع للّغز,Revenir à l’énigme,Volver al enigma,Назад к загадке,回到谜题
 ui.board.title,Evidence board,لوحة الأدلة,Le tableau des indices,Tablero de pruebas,Доска улик,证据板
+ui.board.tie,Tie string,اربط خيط,Nouer,Atar hilo,Связать,连线
+ui.board.move,Move,حرّك,Déplacer,Mover,Переместить,移动
+ui.board.contradict,Contradiction,تناقض,Contradiction,Contradicción,Противоречие,矛盾
+ui.board.cut,Cut string,اقطع الخيط,Couper,Cortar hilo,Разрезать,剪断
+ui.board.add,Pin a card,علّق ورقة,Épingler,Fijar ficha,Приколоть,钉上卡片
+ui.board.person,Portrait,صورة,Portrait,Retrato,Портрет,人物照
+ui.board.heard,Overheard,كلام سمعته,Entendu,De oídas,Подслушано,听到的话
+ui.board.choose,Choose a portrait or a line you overheard.,اختار صورة أو جملة سمعتها.,Choisissez un portrait ou une phrase entendue.,Elija un retrato o una frase que oyó.,Выберите портрет или услышанную фразу.,选择人物照或听到的话。
+ui.board.target,Choose the other pin.,اختار الدبوس التاني.,Choisissez l’autre épingle.,Elija la otra chincheta.,Выберите вторую булавку.,选择另一枚图钉。
+ui.board.place,Put the card anywhere on the board.,حُط الورقة في أي مكان على اللوحة.,Placez la fiche où vous voulez sur le tableau.,Ponga la ficha en cualquier lugar del tablero.,Поместите карточку в любое место доски.,把卡片放在板上任意位置。
+ui.board.help,Drag a card to move it. Pull a string from its pin.,اسحب الورقة عشان تحرّكها. شدّ خيط من الدبوس.,Déplacez la fiche ou tirez un fil depuis son épingle.,Arrastre la ficha o tire del hilo desde la chincheta.,Тяните карточку для перемещения или нить от булавки.,拖动卡片调整位置。从图钉处拉出线。
+ui.board.connections,Tied to card,مربوطة بورقة,Reliée à la fiche,Unida a la ficha,Связана с карточкой,已连到卡片
+ui.board.untied,No string on this card.,مافيش خيط على الورقة دي.,Aucun fil sur cette fiche.,Esta ficha no tiene hilos.,На этой карточке нет нитей.,这张卡片上没有线。
+ui.board.rows,Rows {0}–{1} / {2},الصفوف {0}–{1} من {2},Rangées {0}–{1} / {2},Filas {0}–{1} / {2},Ряды {0}–{1} / {2},第{0}–{1}行，共{2}行
+ui.board.confirm,Confirm,أكّد,Confirmer,Confirmar,Подтвердить,确认
+ui.board.cancel,Cancel,إلغاء,Annuler,Cancelar,Отмена,取消
 ui.board.other,Other,أدلة تانية,Autres,Otras,Прочее,其他
 ui.board.empty,Nothing pinned yet.,لسّه مافيش حاجة متعلّقة.,Rien d’épinglé pour l’instant.,Aún no hay nada clavado.,Пока ничего не приколото.,还没有钉上任何东西。
 ui.board.none_found,Solve the puzzles in the house to find evidence.,حلّ الألغاز اللي في البيت عشان تلاقي أدلة.,Résolvez les énigmes de la maison pour trouver des indices.,Resuelva los enigmas de la casa para encontrar pruebas.,"Решайте загадки в доме, чтобы находить улики.",解开宅中的谜题，寻找证据。
@@ -255,7 +372,13 @@ ui.room.service_corridor,servants’ corridor,طرقة الخدم,couloir de ser
 ui.room.back_stair,servants’ stair,سلم الخدم,escalier de service,escalera de servicio,чёрная лестница,佣人楼梯
 ui.room.pantry,pantry,الكرار,garde-manger,despensa,кладовая,食品储藏室
 ui.room.kitchen,kitchen,المطبخ,cuisine,cocina,кухня,厨房
+ui.room.archive,secretary’s archive,أرشيف السكرتير,archives du secrétaire,archivo del secretario,архив секретаря,秘书档案室
+ui.room.games,games room,أوضة اللعب,salle de jeux,sala de juegos,игровая комната,游戏室
+ui.room.workshop,workshop,الورشة,atelier,taller,мастерская,工坊
+ui.room.winter_garden,winter garden,الحديقة الشتوية,jardin d’hiver,jardín de invierno,зимний сад,冬季花园
+ui.room.map_room,map room,أوضة الخرايط,cabinet des cartes,sala de mapas,картографическая комната,地图室
 ui.room.upper_east,upper east corridor,الطرقة الشرقية فوق,couloir est de l’étage,pasillo este de arriba,восточный коридор наверху,二楼东侧走廊
+ui.room.salon,music room,أوضة المزيكا,salon de musique,sala de música,музыкальная гостиная,音乐室
 ui.accuse.title,The accusation,الاتهام,L’accusation,La acusación,Обвинение,指控
 ui.accuse.who,Who killed them?,مين اللي قتلهم؟,Qui les a tués ?,¿Quién los mató?,Кто их убил?,谁是凶手？
 ui.accuse.explain,How does the evidence connect?,الأدلة بتوصل لبعض إزاي؟,Comment les indices se tiennent-ils ?,¿Cómo encajan las pruebas?,Как связаны улики?,这些证据如何环环相扣？
@@ -280,6 +403,7 @@ ui.debrief.killer,The killer was {0}.,القاتل كان {0}.,Le coupable étai
 ui.debrief.chain,The evidence that proves it,الأدلة اللي بتثبت ده,Les preuves,Las pruebas que lo demuestran,Доказательства,定案的证据
 ui.debrief.not_found,You did not find this,مالقيتهاش,Vous ne l’avez pas trouvée,Prueba no encontrada,Вы этого не нашли,这一件你没有找到
 ui.debrief.confession,The confession,الاعتراف,Les aveux,La confesión,Признание,供词
+ui.debrief.read_on,Read on,كمّل قراية,Lire la suite,Siga leyendo,Читайте дальше,继续读
 ui.debrief.after,What came after,اللي حصل بعد كده,Ce qui a suivi,Lo que pasó después,Что было потом,后来的事
 ui.debrief.learned,What you learned,اللي اتعلّمته,Ce que vous avez appris,Lo que ha aprendido,Что вы узнали,你学到了什么
 ui.debrief.unsolved,Left unsolved,ماتحلّش,Non résolue,Sin resolver,Не решено,尚未解开
@@ -311,6 +435,12 @@ ui.tut.accuse,"You have enough to accuse. Open the evidence board and choose Acc
 ui.pause.options,Options,الإعدادات,Options,Opciones,Настройки,选项
 ui.pause.save_quit,Save and return to menu,احفظ وارجع للقائمة,Sauvegarder et revenir au menu,Guardar y volver al menú,Сохранить и выйти в меню,保存并返回菜单
 ui.pause.skip_prologue,Skip prologue,تخطّي المقدّمة,Passer le prologue,Saltar el prólogo,Пропустить пролог,跳过序章
+ui.pause.skip_arrival,Skip the walk,تخطّي المشوار,Passer la marche,Saltar el paseo,Пропустить прогулку,跳过步行
+ui.hint.skip_arrival,Hold to skip the walk,خلّيك دايس عشان تتخطّى المشوار,Maintenir pour passer la marche,Mantener para saltar el paseo,"Удерживайте, чтобы пропустить прогулку",按住跳过步行
+ui.loading.arrival,At the gate,عند البوابة,Devant la grille,Ante la verja,У ворот,大门前
+ui.interact.enter,Go in,ادخل,Entrer,Entrar,Войти,进去
+ui.arrival.not_yet,The house is not ready yet. {stage}: {time},البيت لسه مش جاهز. {stage}: {time},La maison n’est pas encore prête. {stage} : {time},La casa aún no está lista. {stage}: {time},Дом ещё не готов. {stage}: {time},宅邸尚未就绪。{stage}：{time}
+ui.arrival.failed,"The case could not be finished. See to it at the door, or pause the game.",ماقدرناش نكمّل القضية. شوفها عند الباب، أو وقّف اللعبة.,"L’affaire n’a pas pu être terminée. Voyez à la porte, ou mettez le jeu en pause.",No se ha podido terminar el caso. Vaya a la puerta o ponga el juego en pausa.,Дело не удалось закончить. Подойдите к двери или поставьте игру на паузу.,案件未能完成。请到门前查看，或暂停游戏。
 ui.hint.skip_prologue,Hold to skip the prologue,خلّيك دايس عشان تتخطّى المقدّمة,Maintenir pour passer le prologue,Mantener para saltar el prólogo,"Удерживайте, чтобы пропустить пролог",按住跳过序章
 ui.case.wait_note,This can take a few minutes. The case opens by itself.,ممكن ياخد كام دقيقة. القضية هتفتح لوحدها.,Cela peut prendre quelques minutes. L’affaire s’ouvrira d’elle-même.,Puede tardar unos minutos. El caso se abrirá solo.,Это может занять несколько минут. Дело откроется само.,可能需要几分钟。案件会自动打开。
 ui.case.wait_slow,Still writing. The model is slower than usual.,لسه بنكتب. النموذج أبطأ من العادي.,Toujours en cours d’écriture. Le modèle est plus lent que d’habitude.,Seguimos escribiendo. El modelo va más lento de lo habitual.,"Всё ещё пишем. Модель работает медленнее, чем обычно.",仍在编写。模型比平时慢。

@@ -62,7 +62,7 @@ PREVIEW: dict[str, tuple[float, float, float]] = {
     "X_StonePlain": (0.39, 0.32, 0.22), "X_StoneShade": (0.39, 0.32, 0.22), "X_Petal": (0.55, 0.2, 0.2), "X_BasinWater": (0.02, 0.03, 0.03),
 }
 GLOW: dict[str, tuple[tuple[float, float, float], float]] = {  # colour, strength
-    "X_GlassColour": ((1.0, 0.5, 0.14), 3.0), "X_GlassCrown": ((1.0, 0.5, 0.14), 4.0), "X_LatticeLit": ((1.0, 0.45, 0.14), 1.2),
+    "X_GlassColour": ((1.0, 0.5, 0.14), 3.0), "X_GlassCrown": ((1.0, 0.5, 0.14), 4.0),
     "X_LatticeDark": ((0.02, 0.012, 0.008), 1.0), "X_WindowLit": ((1.0, 0.45, 0.16), 2.2), "X_WindowDim": ((1.0, 0.36, 0.1), 0.6),
     "X_WindowDark": ((0.01, 0.01, 0.014), 1.0), "X_WindowKitchen": ((1.0, 0.72, 0.42), 1.8),
     "X_WindowRibbed": ((1.0, 0.45, 0.16), 2.2), "X_Bulb": ((1.0, 0.7, 0.4), 12.0),
@@ -98,7 +98,7 @@ class XMesh(K.Mesh):
         self.layer = self.bm.faces.layers.float.new("paint")
         self.uv2 = None
 
-    def face(self, pts, m, facing=None, uvs=None, smooth=False, tile=None):
+    def face(self, pts, m, facing=None, uvs=None, smooth=False, tile=None, grain=None, centre=None):
         if uvs is None and m in GRAIN:
             uvs = along_grain(pts)
         f = super().face(pts, m, facing=facing, uvs=uvs, smooth=smooth, tile=tile)

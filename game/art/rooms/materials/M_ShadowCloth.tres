@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://levels/villa/shaders/shadow_cloth.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://art/rooms/textures/salon_figures.png" id="2_figures"]
+
+[resource]
+resource_name = "M_ShadowCloth"
+shader = ExtResource("1_shader")
+shader_parameter/figures = ExtResource("2_figures")
+shader_parameter/lamp_pos = Vector3(16.26, 2.14, -5.34)
+shader_parameter/lamp_radius = 0.085
+shader_parameter/lamp_energy = 2.3
+shader_parameter/figure_count = 6
+shader_parameter/figure_place = PackedVector4Array(15.21000, 0.80875, -5.39625, 0.00000, 15.27000, 1.73339, -5.74661, 0.03000, 15.33000, 1.84107, -4.78366, 0.00000, 15.33000, 2.82089, -5.17393, 0.10000, 15.33000, 3.02018, -5.43964, -0.05000, 15.33000, 2.90393, -5.68875, 0.15000)
+shader_parameter/figure_size = PackedVector4Array(1.27500, 0.32812, 1.00000, 0.00000, 0.50384, 0.62980, 1.00000, 0.00000, 0.43179, 0.73071, 1.00000, 0.00000, 0.10795, 0.09383, 1.00000, 0.00000, 0.09134, 0.07930, 1.00000, 0.00000, 0.08304, 0.07224, 1.00000, 0.00000)
+shader_parameter/figure_rect = PackedVector4Array(0.00391, 0.00391, 0.99121, 0.25586, 0.30469, 0.27148, 0.41992, 0.52490, 0.00391, 0.27148, 0.29297, 0.49561, 0.73242, 0.27148, 0.10742, 0.09326, 0.73242, 0.27148, 0.10742, 0.09326, 0.73242, 0.27148, 0.10742, 0.09326)

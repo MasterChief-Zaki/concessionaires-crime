@@ -66,6 +66,12 @@ class Stair:
     route: str  # public | service | private (within one room)
 
 
+# The music room's raised end: the platform (x0, y0, x1, y1, height), the front of the wall with the arch, and the way
+# behind the shadow cloth.
+SALON_DAIS = (13.85, 3.85, 15.12, 6.95, 0.30)
+SALON_PARTITION_X = 14.80
+SALON_PASSAGE = (15.00, 3.10, 16.50, 8.00)
+
 ROOMS: list[Room] = [
     Room("grand_hall", "Grand hall", (-6.5, 0.0, 6.5, 18.0), 9.0, True, "hall",
          note="Double-height hub, imperial stair, U-shaped gallery at +5.4; prologue reception"),
@@ -74,11 +80,13 @@ ROOMS: list[Room] = [
     Room("library", "Library", (-17.5, 0.5, -7.0, 9.5), LIBRARY_CEILING_Z, True, "library",
          note="Two floors: gallery at +4.86 inside the room; north aisle 5.0 high under the landing and corridor"),
     Room("smoking", "Smoking room", (-13.5, 10.0, -7.0, 16.0), 4.6, False, "west"),
-    Room("garden_room", "Garden room", (-17.5, 10.0, -13.8, 16.0), 4.6, False, "west"),
+    Room("garden_room", "Winter garden", (-17.5, 10.0, -13.8, 16.0), 4.6, True, "west",
+         note="Botany and medicine; entered only by the library's jib door, its garden door stays shut"),
     Room("vestibule", "Vestibule", (-3.0, -5.0, 3.0, -0.5), 4.6, False, "entrance"),
     Room("cloakroom", "Cloakroom", (-6.5, -5.0, -3.5, -0.5), 4.0, False, "entrance"),
     Room("porter", "Porter and telephone", (3.5, -5.0, 6.5, -0.5), 4.0, False, "entrance"),
-    Room("salon", "Salon", (7.0, 0.5, 16.5, 8.0), 5.0, False, "east"),
+    Room("salon", "Music room", (7.0, 0.5, 16.5, 8.0), 5.0, True, "east",
+         note="Dark room for music, shadow play and film; daylight only from seven high coloured lights"),
     Room("dining", "Dining room", (7.0, 8.5, 16.5, 13.9), 5.0, False, "east"),
     Room("servery", "Servery", (10.1, 14.4, 16.6, 16.6), 3.2, True, "service"),
     Room("service_passage", "Service passage", (7.0, -2.4, 16.6, -1.0), 3.2, False, "service"),
@@ -87,7 +95,8 @@ ROOMS: list[Room] = [
          note="Full height of both floors; its upper landing opens into the east corridor's service lobby"),
     Room("pantry", "Pantry", (19.1, 8.5, 22.0, 12.0), 3.2, True, "service"),
     Room("kitchen", "Kitchen", (19.1, 12.5, 26.0, 16.6), 3.6, True, "service"),
-    Room("service_yard", "Service entrance", (19.1, -2.4, 22.0, 3.0), 3.2, False, "service"),
+    Room("service_yard", "Workshop", (19.1, -2.4, 22.0, 3.0), 3.2, True, "service",
+         note="In the old service entrance; its yard door stays shut"),
 ]
 
 UPPER: list[Room] = [
@@ -98,12 +107,15 @@ UPPER: list[Room] = [
     Room("upper_corridor", "Bedroom corridor", (-17.5, 7.8, -10.0, 9.8), 3.4, True, "upper", 1),
     Room("office", "Office", (-13.5, 10.3, -7.0, 16.0), 4.2, True, "office", 1,
          note="The concessionaire's private study, over the smoking room"),
-    Room("secretary", "Secretary's room", (-17.5, 10.3, -13.8, 16.0), 4.2, False, "office", 1),
+    Room("secretary", "Secretary's archive", (-17.5, 10.3, -13.8, 16.0), 4.2, True, "office", 1),
     Room("upper_east", "Upper east corridor", (7.0, 7.8, 18.6, 9.8), 3.4, True, "upper", 1,
          note="With UPPER_EAST_LOBBY, the lobby at the head of the servants' stair"),
     Room("bedrooms_east", "Guest bedrooms", (7.0, 0.5, 18.6, 7.3), 3.4, False, "upper", 1,
-         note="Less the service lobby at their north-east corner"),
-    Room("upper_south", "Upper sitting landing", (-3.0, -5.0, 3.0, -0.5), 3.4, False, "upper", 1),
+         note="Less the service lobby at their north-east corner; the middle one became the map room"),
+    Room("map_room", "Map room", (11.3, 0.5, 14.2, 7.3), 3.4, True, "upper", 1,
+         note="The middle guest bedroom; its window looks on the street"),
+    Room("upper_south", "Games room", (-3.0, -5.0, 3.0, -0.5), 3.4, True, "upper", 1,
+         note="Over the vestibule, with the great bay to the south"),
 ]
 
 # The service lobby at the head of the servants' stair, part of the upper_east scene: its rectangle and height.
@@ -162,7 +174,7 @@ DOORS: list[Door] = [
          open=True, level=1),
     Door("upper_east_door", "upper_east", "outside", (12.75, 10.0), "x", 1.1, 2.3, "glazed", level=1),
     Door("corridor_guest_1", "upper_east", "bedrooms_east", (9.9, 7.55), "x", 0.9, 2.5, "door", level=1),
-    Door("corridor_guest_2", "upper_east", "bedrooms_east", (12.75, 7.55), "x", 0.9, 2.5, "door", level=1),
+    Door("corridor_guest_2", "upper_east", "map_room", (12.75, 7.55), "x", 0.9, 2.5, "door", level=1),
     Door("corridor_guest_3", "upper_east", "bedrooms_east", (15.6, 7.55), "x", 0.9, 2.5, "door", level=1),
     Door("gallery_south_landing", "grand_hall", "upper_south", (0.0, -0.25), "x", 1.4, 2.7, "double", level=1),
 ]
@@ -201,12 +213,12 @@ SIGHT_LINES = [
 STREAMING_CELLS = {
     "hall": "Grand hall, its galleries and stair, service lobby",
     "library": "Library, its stair and gallery",
-    "upper": "West landing, bedroom corridor and upper east corridor (+ bedrooms later)",
-    "office": "Office (+ secretary's room later)",
-    "west": "Smoking room and garden room",
+    "upper": "West landing, bedroom corridor, upper east corridor, games room and map room (+ bedrooms later)",
+    "office": "Office and the secretary's archive",
+    "west": "Winter garden (+ smoking room later)",
     "entrance": "Vestibule, cloakroom, porter",
     "east": "Salon and dining room",
-    "service": "Servery, service corridor, kitchen, pantry, servants' stair (+ workshop later)",
+    "service": "Servery, service corridor, kitchen, pantry, servants' stair and workshop",
     "outside": "Terrace and garden",
 }
 
