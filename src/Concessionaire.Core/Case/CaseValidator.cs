@@ -200,6 +200,11 @@ public static class CaseValidator
                         answers.Add((slot.SlotId, puzzle.ReferenceAnswer.Trim(), normalised));
                     }
                 }
+
+                if (slot is not null && puzzle?.Hand is { TurnAnswer: { } turn } && PhraseLeakGuard.Normalise(turn) is { } said && said.Trim().Length > 0)
+                {
+                    answers.Add((slot.SlotId, turn.Trim(), said));
+                }
             }
         }
 

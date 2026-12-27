@@ -861,5 +861,478 @@
         }
       }
     }
+  ],
+  "hands": [
+    {
+      "ideaId": "feedback",
+      "groups": [
+        {
+          "id": "response",
+          "terms": {
+            "en_GB": ["respon", "react", "answer each", "answer the player", "answers the player", "bell", "=ring", "=rings", "ringing", "light", "lamp", "flash", "sound", "noise", "thunder", "boom", "visible", "audible", "hear", "signal", "feedback", "effect", "immediate", "at once", "instant", "straight away", "same moment", "without delay", "late", "delay", "right away", "an answer", "the answer", "a reply", "nothing told", "nothing tells", "nothing happen", "nothing answer", "silen", "wait", "tell him", "tell them", "tells him", "tells them"],
+            "ar_EG": ["=رد", "رد فعل", "=ترد", "=يرد", "بترد", "جرس", "بيرن", "يرن", "=نور", "النور", "لمبه", "بتنور", "صوت", "رعد", "بيدوي", "يدوي", "باين", "يسمع", "اشاره", "rad fe3l", "=sot", "بيرد", "فورا", "فوري", "في ساعتها", "بسرعه", "متاخر", "اتاخر", "تاخير", "حالا", "الرد", "الاجابه", "مفيش حاجه", "محدش قال", "ساكت", "سكوت", "يستني", "بيستني", "يقوله"],
+            "fr": ["répon", "réagi", "réaction", "sonnette", "retenti", "un son", "sonore", "bruit", "lumière", "lampe", "clignot", "tonnerre", "gronde", "visible", "entend", "signal", "retour", "immédiat", "aussitôt", "tout de suite", "instant", "retard", "sur-le-champ", "rien ne lui", "rien ne se passe", "silence", "muet", "attend", "le lui dire", "lui dit"],
+            "es": ["respond", "respuesta", "reacc", "campan", "timbre", "=luz", "=luces", "lámpara", "lamparilla", "bombilla", "parpade", "destell", "=sonido", "=sonidos", "=suena", "=suene", "=sonar", "ruido", "trueno", "retumb", "visible", "audible", "=oye", "=oír", "=oiga", "señal", "feedback", "retroaliment", "=efecto", "=efectos", "contest", "inmediat", "al instante", "al momento", "enseguida", "en seguida", "en el acto", "mismo instante", "mismo momento", "sin demora", "sin retraso", "a la vez", "=tarde", "retras", "tardío", "nada más golpear", "justo al", "justo después", "al mismo tiempo", "rápid", "sin esperar", "nada le", "no pasa nada", "no ocurre nada", "silencio", "=muda", "=mudo", "espera", "decirle", "le dice", "le diga"],
+            "ru": ["ответ", "отвеч", "отклик", "отзыва", "реакц", "реагир", "среагир", "звон", "звук", "звуч", "озвуч", "ламп", "=свет", "=света", "=светом", "свети", "вспы", "мига", "=гром", "=грома", "=громом", "грохот", "гремит", "громых", "=шум", "видим", "видно", "увиде", "слыш", "сигнал", "обратная связь", "обратной связ", "обратную связ", "фидбек", "эффект", "громов", "грянул", "гремел", "прозвуч", "немедлен", "сразу", "тут же", "мгновен", "моментал", "сейчас же", "в тот же миг", "в тот же момент", "тотчас", "вовремя", "одновремен", "без задерж", "задерж", "опозд", "запозд", "поздно", "ничего не происход", "ничто не", "тишин", "молч", "ждет", "ждать", "сообщ", "подсказ"],
+            "zh_CN": ["反馈", "回应", "响应", "反应", "声音", "铃响", "铃声", "响铃", "响声", "音效", "灯亮", "亮灯", "灯光", "闪亮", "闪光", "闪烁", "信号", "提示", "雷声", "轰响", "看得见", "看得到", "听得见", "听得到", "效果", "亮起", "响起", "响了", "震动", "动静", "立刻", "立即", "马上", "即时", "及时", "当场", "同时", "同一瞬间", "同一时刻", "不能晚", "不能迟", "迟到", "太晚", "晚了", "延迟", "拖延", "回答", "没有动静", "什么也没发生", "安静", "沉默", "等待", "等着", "告诉他"]
+          }
+        },
+        {
+          "id": "understanding",
+          "terms": {
+            "en_GB": ["know", "knew", "understand", "tell whether", "tell if", "can't tell", "cannot tell", "=sure", "register", "counted", "confirm", "confus", "broken", "unsure", "whether", "give up", "gave up", "walk away", "walked away", "repeat", "unnoticed", "doubt", "make sure", "not sure", "thinks it", "think it", "thought it", "missed", "did not work", "didn't work", "does not work", "doesn't work", "failed", "noticed", "went through"],
+            "ar_EG": ["يعرف", "عارف", "يفهم", "فاهم", "اتحسب", "اتسجل", "يتلخبط", "متلخبط", "لخبطه", "يزهق", "يسيب", "يعيد", "عطلان", "بايظ", "متاكد", "=يشك", "ye3raf", "yefham", "بيشك", "فاكر", "يفتكر", "هيفتكر", "ما اشتغلتش", "ما نفعتش", "اخد باله", "ما وصلتش"],
+            "fr": ["sait", "savoir", "sache", "comprend", "compris", "compté", "pris en compte", "enregistr", "confirm", "embrouill", "perdu", "cassé", "abandonn", "recommence", "répète", "inaperçu", "doute", "croit", "croire", "pense que", "raté", "ne marche pas", "n'a pas marché", "remarqu"],
+            "es": ["=sabe", "=saben", "=sepa", "=sepan", "=saber", "=sabía", "entiend", "entend", "comprend", "ha contado", "si contó", "ha servido", "ha funcionado", "darse cuenta", "se da cuenta", "se dé cuenta", "enterar", "se entera", "se entere", "confund", "confus", "=duda", "=dude", "=dudar", "=dudan", "seguro de", "registrad", "abandona", "abandone", "se rinde", "se rinda", "rendirse", "desist", "se cansa", "repite", "repita", "repetir", "desconcert", "desorient", "cree que+está rot", "piensa que+está rot", "cree que+no funciona", "insiste", "=sabría", "=sabrá", "=supiera", "=notar", "=creen", "frustr", "se marcha", "=se va", "=se van", "deja de jugar", "dejan de jugar", "vuelve a golpear", "cree que", "piensa que", "pensar que", "ha fallado", "falló", "no funcion", "se ha fijado", "inadvertid", "nadie lo not"],
+            "ru": ["понима", "понять", "понял", "поймет", "поймут", "непонят", "не понят", "=знает", "=знают", "=знал", "=знать", "узнае", "узнать", "засчит", "посчитал", "учтен", "уверен", "уверит", "сомнева", "сомнен", "подтвер", "запута", "растер", "теряется", "сбит с толк", "сломан", "сломал", "неисправ", "неясн", "=ясно", "повторя", "повторит", "еще раз", "бросает", "бросит", "бросают", "уходит", "уйдет", "уходят", "незамеч", "впустую", "сработал", "думает", "решит", "решает", "подумает", "считает", "не сработ", "промах", "не попал", "заметил", "засчитан"],
+            "zh_CN": ["才知道", "就知道", "知道动作", "知道自己", "知道有没有", "知道是否", "知道是不是", "知道刚才", "知道这一下", "知道那一下", "知道打中", "知道发生", "知道该", "让玩家知道", "告诉玩家", "才明白", "弄明白", "看明白", "确认", "无法确定", "不能确定", "没法确定", "分不清", "弄不清", "搞不清", "不清楚有没有", "不清楚是否", "不清楚刚才", "算不算", "算数", "有没有打中", "是否打中", "有没有生效", "是否生效", "生效", "起作用", "困惑", "糊涂", "迷惑", "疑惑", "怀疑", "放弃", "不玩了", "重复", "以为+坏", "觉得+坏", "认定+坏", "以为没", "不知道+打中", "不知道+有没有", "不知道+是不是", "不知道+是否", "不知道+算", "搞不懂", "不明白", "没把握", "摸不着头脑", "一头雾水", "以为", "觉得没", "没打中", "没成功", "没人注意", "没注意到", "失灵"]
+          }
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "decoration",
+          "terms": {
+            "en_GB": ["decoration", "at the end", "does not need to", "doesn't need to", "no need to tell", "final score"],
+            "ar_EG": ["زينه", "ديكور", "في الاخر", "مش لازم", "النتيجه في الاخر"],
+            "fr": ["décoration", "à la fin", "pas besoin", "inutile", "score final"],
+            "es": ["decoración", "decorativ", "=adorno", "=adornos", "añadir al final", "añade al final", "poner al final", "pone al final", "al final de la partida", "al final del juego", "al terminar la partida", "no hace falta decir", "no hace falta avisar", "no hace falta que el jugador", "no necesita que se lo", "no necesita saber", "puntuación final"],
+            "ru": ["украшени", "декорац", "для красоты", "в самом конце", "в конце игры", "добавить в конце", "добавить потом", "итоговый счет", "финальный счет", "не нужно сообщать", "незачем сообщать", "сообщать незачем", "не обязательно сообщать", "не надо сообщать", "можно не сообщать", "и без сигнал"],
+            "zh_CN": ["只是装饰", "就是装饰", "不过是装饰", "点缀", "最后再加", "最后加上", "没必要告诉", "不需要告诉", "不必告诉", "不用告诉", "最终得分", "最后的得分", "最后得分", "最后的分数", "结束时的分数", "结束时显示的分数"]
+          }
+        }
+      ],
+      "feedback": {
+        "correct": {
+          "en_GB": "A player who is answered plays on. The house answers you in turn, with a new piece of evidence.",
+          "ar_EG": "اللاعب اللي بيلاقي رد بيكمّل لعب. والبيت رد عليك هو كمان، بدليل جديد.",
+          "fr": "Un joueur à qui l'on répond continue de jouer. La maison vous répond à son tour, avec une nouvelle pièce du dossier.",
+          "es": "Un jugador que recibe respuesta sigue jugando. La casa le responde a su vez, con una nueva prueba.",
+          "ru": "Игрок, которому отвечают, играет дальше. Отвечает и дом — новой уликой.",
+          "zh_CN": "得到回应的玩家，才会继续玩下去。这宅子也给了你回应：一件新证据。"
+        },
+        "partial": {
+          "en_GB": "Part of it is there. In that moment, what does the player not know, and what would have told him?",
+          "ar_EG": "جزء منها موجود. في اللحظة دي، إيه اللي اللاعب ما يعرفوش، وإيه اللي كان ممكن يقوله؟",
+          "fr": "Une partie y est. À cet instant, qu'est-ce que le joueur ignore, et qu'est-ce qui aurait pu le lui dire ?",
+          "es": "Una parte está. En ese momento, ¿qué ignora el jugador, y qué se lo habría dicho?",
+          "ru": "Часть уже есть. Чего игрок не знает в эту минуту и что могло бы ему об этом сказать?",
+          "zh_CN": "你说对了一部分。那一刻玩家不知道的是什么？本来有什么能告诉他？"
+        },
+        "misconception": {
+          "en_GB": "The trouble on the page was never the score. Ask yourself what was missing at the very moment of the action.",
+          "ar_EG": "المشكلة اللي في الورقة عمرها ما كانت في النتيجة. اسأل نفسك إيه اللي كان ناقص في لحظة الفعل نفسها.",
+          "fr": "Le problème de la page n'a jamais été le score. Demandez-vous ce qui manquait à l'instant même de l'action.",
+          "es": "El problema de la página nunca fue la puntuación. Pregúntese qué faltaba en el instante mismo de la acción.",
+          "ru": "Беда была вовсе не в счёте. Спросите себя, чего не хватало в самый миг действия.",
+          "zh_CN": "这页纸上的毛病，从来不在分数。问问自己：动作发生的那一瞬间，缺了什么？"
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Picture the person on the page at the moment nothing answered them. What did they believe?",
+          "ar_EG": "تخيّل الشخص اللي في الورقة في اللحظة اللي ما لقاش فيها أي رد. صدّق إيه؟",
+          "fr": "Imaginez la personne de la page à l'instant où rien ne lui a répondu. Qu'a-t-elle cru ?",
+          "es": "Imagine a la persona de la página en el momento en que nada le respondió. ¿Qué creyó?",
+          "ru": "Представьте человека из этой бумаги в ту минуту, когда ему ничто не ответило. Что он подумал?",
+          "zh_CN": "想象纸上的那个人，在什么回应也没有的那一刻，他心里认定了什么？"
+        },
+        {
+          "en_GB": "Underneath, everything was working. The trouble was that nobody could know it. What must happen, and when, for them to know?",
+          "ar_EG": "من جوّه كل حاجة كانت شغّالة. المشكلة إن محدش كان يقدر يعرف. لازم يحصل إيه، وإمتى، علشان يعرفوا؟",
+          "fr": "En dessous, tout fonctionnait. Le problème, c'est que personne ne pouvait le savoir. Que faut-il, et à quel moment, pour qu'on le sache ?",
+          "es": "Por dentro, todo funcionaba. El problema era que nadie podía saberlo. ¿Qué tiene que ocurrir, y cuándo, para que lo sepan?",
+          "ru": "Внутри всё работало. Беда в том, что никто не мог об этом узнать. Что должно произойти и когда, чтобы человек это узнал?",
+          "zh_CN": "内部的一切都运转正常，麻烦在于谁也无从得知。要让人知道，必须发生什么，又该在什么时候发生？"
+        },
+        {
+          "en_GB": "Every action needs an answer the player can see or hear straight away; without it something stays unknown to him, and he acts on a guess. Say what he does not know, and what he does because of it.",
+          "ar_EG": "كل فعل محتاج رد اللاعب يشوفه أو يسمعه في ساعتها؛ من غيره في حاجة بتفضل مجهولة بالنسبة له، فبيتصرف بالتخمين. قول إيه اللي ما يعرفوش، وبيعمل إيه بسببه.",
+          "fr": "Chaque action demande une réponse que le joueur voit ou entend tout de suite ; sans elle, quelque chose lui reste inconnu et il agit au hasard. Dites ce qu'il ignore, et ce qu'il fait à cause de cela.",
+          "es": "Cada acción necesita una respuesta que el jugador vea u oiga al instante; sin ella, algo le queda oculto y actúa a ciegas. Diga qué es lo que no sabe y qué hace por ello.",
+          "ru": "Каждому действию нужен ответ, который игрок сразу увидит или услышит; без него что-то остаётся ему неизвестным, и он действует наугад. Скажите, чего он не знает и что из-за этого делает.",
+          "zh_CN": "每个动作都需要一个玩家立刻看得见或听得到的回应；没有它，有件事玩家就无从得知，只能凭猜测行动。请说出他不知道的是什么，又因此做了什么。"
+        }
+      ]
+    },
+    {
+      "ideaId": "core-mechanic",
+      "groups": [
+        {
+          "id": "rule",
+          "terms": {
+            "en_GB": ["rule", "limit", "restrict", "allow", "forbid", "forbad", "not permitted", "may not", "must not", "constrain", "holds the player back"],
+            "ar_EG": ["قاعده", "قواعد", "حدود", "بيحدد", "بتحدد", "ممنوع", "مسموح", "قيود", "قيد", "يقيد"],
+            "fr": ["règle", "limite", "limiter", "interdi", "permis", "autoris", "contrainte", "restrei"],
+            "es": ["regla", "límite", "limita", "prohíbe", "prohibid", "permite", "permitid", "restring", "restric"],
+            "ru": ["правил", "огранич", "запре", "нельзя", "разреш", "предел"],
+            "zh_CN": ["规则", "限制", "不许", "禁止", "允许", "约束", "不能"]
+          }
+        },
+        {
+          "id": "why",
+          "terms": {
+            "en_GB": ["easy", "challenge", "trivial", "boring", "bored", "no fun", "pointless", "meaning", "interesting", "difficult", "hard", "tension", "over at once", "over in a", "over too", "worth", "effort"],
+            "ar_EG": ["سهل", "تحدي", "ممل", "زهق", "ملل", "مالهاش معني", "معني", "صعب", "متعه", "ممتع", "تخلص", "خلصت", "يستاهل", "لازمه"],
+            "fr": ["facile", "défi", "ennuy", "sens", "intéress", "difficile", "dur", "amus", "finie", "terminée", "vaut", "enjeu"],
+            "es": ["fácil", "reto", "desafío", "aburr", "sentido", "interes", "difícil", "divert", "acaba", "termina", "vale la pena", "emoción"],
+            "ru": ["легк", "вызов", "скучн", "смысл", "интерес", "трудн", "сложн", "азарт", "кончит", "закончит"],
+            "zh_CN": ["容易", "挑战", "无聊", "没意思", "意义", "有趣", "难", "紧张", "结束"]
+          }
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "same",
+          "terms": {
+            "en_GB": ["rules only make", "less fun", "no difference between"],
+            "ar_EG": ["القواعد بتبوظ", "اقل متعه", "مفيش فرق"],
+            "fr": ["moins amusant", "aucune différence"],
+            "es": ["menos divertido", "ninguna diferencia"],
+            "ru": ["менее весел", "нет никакой разницы"],
+            "zh_CN": ["规则只会", "没有区别"]
+          }
+        }
+      ],
+      "feedback": {
+        "correct": {
+          "en_GB": "Action, goal, rule: each holds the other two up, like the legs of a stool. Another piece of evidence comes to light.",
+          "ar_EG": "الفعل والهدف والقاعدة: كل واحد شايل التانيين زي رجلين الكرسي. ودليل تاني ظهر.",
+          "fr": "L'action, le but, la règle : chacun tient les deux autres debout, comme les pieds d'un tabouret. Une autre pièce du dossier apparaît.",
+          "es": "Acción, objetivo, regla: cada una sostiene a las otras dos, como las patas de un taburete. Sale a la luz otra prueba.",
+          "ru": "Действие, цель, правило: каждое держит два других, как ножки табурета. Обнаруживается ещё одна улика.",
+          "zh_CN": "动作、目标、规则：像凳子的三条腿，每一条都撑着另外两条。又一件证据浮出水面。"
+        },
+        "partial": {
+          "en_GB": "Part of it is there. Say what such a card does to the player, and what the game would be without it.",
+          "ar_EG": "جزء منها موجود. قول الكارت اللي زي ده بيعمل إيه في اللاعب، ومن غيره اللعبة تبقى إيه.",
+          "fr": "Une partie y est. Dites ce qu'une telle carte fait au joueur, et ce que serait le jeu sans elle.",
+          "es": "Hay una parte. Diga qué le hace al jugador una carta así, y qué sería el juego sin ella.",
+          "ru": "Часть верна. Скажите, что такая карточка делает с игроком и чем была бы игра без неё.",
+          "zh_CN": "有一部分对了。说说这样的卡片对玩家起什么作用，没有它游戏会怎样。"
+        },
+        "misconception": {
+          "en_GB": "What a card talks about is not what it does. Ask of every card what it does to the player.",
+          "ar_EG": "الكارت بيتكلم عن إيه حاجة، وبيعمل إيه حاجة تانية. اسأل كل كارت: بيعمل إيه في اللاعب؟",
+          "fr": "Ce dont parle une carte n'est pas ce qu'elle fait. Demandez à chacune ce qu'elle fait au joueur.",
+          "es": "De qué habla una carta no es lo mismo que lo que hace. Pregunte a cada una qué le hace al jugador.",
+          "ru": "О чём карточка и что она делает — разные вещи. Спросите у каждой, что она делает с игроком.",
+          "zh_CN": "卡片讲的是什么，和它起什么作用是两回事。问问每张卡片：它对玩家做了什么？"
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Read the two cards in each tray aloud, one tray after the other.",
+          "ar_EG": "اقرا الكارتين اللي في كل صينية بصوت عالي، صينية ورا التانية.",
+          "fr": "Lisez à voix haute les deux cartes de chaque plateau, l'un après l'autre.",
+          "es": "Lea en voz alta las dos cartas de cada bandeja, una tras otra.",
+          "ru": "Прочтите вслух по две карточки с каждого подноса.",
+          "zh_CN": "把每个托盘里的两张卡片依次大声读出来。"
+        },
+        {
+          "en_GB": "Boats, cards and dice are in both trays. What else sets the trays apart: who acts, and who is held back?",
+          "ar_EG": "المراكب والبطاقات والزهر في الصينيتين. إيه تاني اللي بيفرق بينهم: مين بيتصرف، ومين بيتمنع؟",
+          "fr": "Bateaux, cartes et dés sont dans les deux plateaux. Qu'est-ce qui les sépare : qui agit, et qui est retenu ?",
+          "es": "Barcos, cartas y dados están en ambas bandejas. ¿Qué más las separa: quién actúa y a quién se frena?",
+          "ru": "Лодки, карты и кости есть на обоих подносах. Что ещё их различает: кто действует, а кого сдерживают?",
+          "zh_CN": "两个托盘里都有船、牌和骰子。还有什么把它们分开：谁在行动，谁被拦住？"
+        },
+        {
+          "en_GB": "One tray holds what the player does; the other holds what keeps him from doing as he likes. Name that second kind, and say what becomes of the goal without it.",
+          "ar_EG": "صينية فيها اللي اللاعب بيعمله؛ والتانية فيها اللي بيمنعه يعمل على مزاجه. سمّي النوع التاني ده، وقول الهدف يجرى له إيه من غيره.",
+          "fr": "Un plateau contient ce que fait le joueur ; l'autre, ce qui l'empêche d'agir à sa guise. Nommez cette seconde sorte, et dites ce que devient le but sans elle.",
+          "es": "Una bandeja tiene lo que hace el jugador; la otra, lo que le impide obrar a su antojo. Nombre esa segunda clase y diga qué sería de la meta sin ella.",
+          "ru": "На одном подносе то, что игрок делает; на другом — то, что не даёт ему делать что угодно. Назовите второе и скажите, что станет с целью без него.",
+          "zh_CN": "一个托盘里是玩家做的事；另一个里是不让他随心所欲的东西。说出第二类叫什么，再说没有它目标会怎样。"
+        }
+      ]
+    },
+    {
+      "ideaId": "teaching-level",
+      "groups": [
+        {
+          "id": "medium",
+          "terms": {
+            "en_GB": ["light", "lantern", "lamp", "lit", "bright", "glow", "candle", "torch", "dark", "landmark", "lion", "statue", "layout", "path", "colour", "color", "shape", "open door", "arrow of", "placement"],
+            "ar_EG": ["=نور", "النور", "بالنور", "انور", "تنور", "فانوس", "فوانيس", "لمبه", "لمبات", "شمع", "ضلمه", "علامه", "الاسد", "تمثال", "لون", "شكل المكان", "اضاءه", "ساطع"],
+            "fr": ["lumière", "lumineu", "lantern", "lampe", "éclair", "bougie", "torche", "sombre", "noir", "repère", "lion", "statue", "couleur", "disposition"],
+            "es": ["luz", "luces", "farol", "lámpara", "ilumin", "vela", "antorcha", "oscur", "referencia", "león", "estatua", "color", "disposición"],
+            "ru": ["свет", "фонар", "ламп", "освет", "освещ", "свеч", "факел", "темн", "ориентир", "льв", "стату", "цвет"],
+            "zh_CN": ["光", "灯", "照亮", "亮", "蜡烛", "火把", "黑暗", "地标", "狮子", "雕像", "颜色", "布局"]
+          }
+        },
+        {
+          "id": "guide",
+          "terms": {
+            "en_GB": ["draw", "eye", "see", "look", "attract", "lead", "guide", "notice", "attention", "follow", "walk to", "go to", "goes to", "towards", "go there", "steer", "catch", "curious", "pull"],
+            "ar_EG": ["بيشد", "يشد", "تشد", "العين", "عينه", "يشوف", "شايف", "بيشوف", "يوجه", "بيوجه", "يقود", "انتباه", "يمشي", "بتمشي", "هيمشي", "يروح", "ناحيه", "يلفت"],
+            "fr": ["attir", "regard", "œil", "yeux", "voi", "guide", "mène", "attention", "suiv", "vers", "remarqu", "va là"],
+            "es": ["atrae", "atraer", "vista", "ojo", "mira", "ver", "ve", "guía", "lleva", "atención", "sigue", "seguir", "hacia", "llama"],
+            "ru": ["притяг", "привлек", "взгляд", "глаз", "вид", "смотр", "ведёт", "веде", "вниман", "идёт", "иде", "пойд", "след", "к свету"],
+            "zh_CN": ["吸引", "目光", "眼睛", "看", "引", "注意", "走向", "走过去", "跟着", "朝"]
+          }
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "signs",
+          "terms": {
+            "en_GB": ["put up a sign", "painted sign", "more signs", "write the way", "a notice on", "a tutorial screen", "just tell"],
+            "ar_EG": ["احط لافته", "اعلق لافته", "لافتات زياده", "اكتب الطريق", "اقوله الطريق"],
+            "fr": ["mets un panneau", "plus de panneaux", "écris le chemin", "un avis sur"],
+            "es": ["pongo un cartel", "más carteles", "escribo el camino", "un aviso en"],
+            "ru": ["повешу указатель", "больше указателей", "напишу"],
+            "zh_CN": ["放一块牌子", "更多指示牌", "写上"]
+          }
+        }
+      ],
+      "feedback": {
+        "correct": {
+          "en_GB": "No sign on the landing told you that; the light did. Another piece of evidence comes to light, without a word.",
+          "ar_EG": "ولا لافتة على البسطة قالتلك ده؛ النور هو اللي قال. ودليل تاني ظهر، من غير ولا كلمة.",
+          "fr": "Aucun panneau du palier ne vous l'a dit ; c'est la lumière. Une autre pièce du dossier apparaît, sans un mot.",
+          "es": "Eso no se lo ha dicho ningún letrero del rellano; se lo ha dicho la luz. Sale a la luz otra prueba, sin una palabra.",
+          "ru": "Это подсказала вам не табличка на площадке, а свет. Ещё одна улика выходит на свет без единого слова.",
+          "zh_CN": "二楼平台上没有哪块牌子告诉过你；是光告诉你的。又一件证据，一声不响地浮出水面。"
+        },
+        "partial": {
+          "en_GB": "You are close. Say what you would put there, and what it does to the person who sees it.",
+          "ar_EG": "قرّبت. قول هتحط إيه هناك، وده بيعمل إيه في اللي يشوفه.",
+          "fr": "Vous y êtes presque. Dites ce que vous y mettriez, et l'effet sur celui qui le voit.",
+          "es": "Está cerca. Diga qué pondría allí y qué efecto tiene en quien lo ve.",
+          "ru": "Вы близко. Скажите, что вы там поместите и что это делает с тем, кто это видит.",
+          "zh_CN": "差不多了。说说你会在那里放什么，看见它的人会怎样。"
+        },
+        "misconception": {
+          "en_GB": "Words were not what brought the guests to the fountain. Think of what they saw.",
+          "ar_EG": "مش الكلام اللي وصّل الضيوف للنافورة. فكّر هم شافوا إيه.",
+          "fr": "Ce ne sont pas des mots qui ont mené les invités à la fontaine. Pensez à ce qu'ils ont vu.",
+          "es": "No fueron palabras las que llevaron a los invitados a la fuente. Piense en lo que vieron.",
+          "ru": "К фонтану гостей привели не слова. Подумайте, что они видели.",
+          "zh_CN": "把客人带到喷泉边的不是话。想想他们看见了什么。"
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "One slat holds others up. Find the one the rest would lean on.",
+          "ar_EG": "في لوح شايل غيره. دوّر على اللي الباقي ساند عليه.",
+          "fr": "Une latte en soutient d'autres. Trouvez celle sur laquelle les autres s'appuient.",
+          "es": "Una tablilla sostiene a otras. Busque aquella en la que se apoyan.",
+          "ru": "Одна планка держит другие. Найдите ту, на которую они опираются.",
+          "zh_CN": "有一块木条撑着别的木条。找出它们靠着的那一块。"
+        },
+        {
+          "en_GB": "Suppose the way really could be told only in words. What would have happened in the gardener's maze that night?",
+          "ar_EG": "افرض إن الطريق فعلًا ما يتقالش غير بالكلام. كان هيحصل إيه في متاهة الجنايني الليلة دي؟",
+          "fr": "Supposons qu'un chemin ne puisse vraiment se dire qu'avec des mots. Que se serait-il passé ce soir-là dans le labyrinthe ?",
+          "es": "Suponga que el camino de verdad solo pudiera decirse con palabras. ¿Qué habría pasado esa noche en el laberinto?",
+          "ru": "Допустим, путь и правда можно передать только словами. Что случилось бы той ночью в лабиринте?",
+          "zh_CN": "假如路真的只能用话来说，那天晚上在园丁的迷宫里会发生什么？"
+        },
+        {
+          "en_GB": "The guests were told nothing, yet they all went the same way, because something on that path … Say what you would do with your own place, and finish the reason.",
+          "ar_EG": "محدش قال للضيوف حاجة، ومع كده كلهم مشيوا من نفس السكة، لأن حاجة في السكة دي … قول هتعمل إيه في مكانك إنت، وكمّل السبب.",
+          "fr": "On n'a rien dit aux invités, et tous ont pris le même chemin, parce que quelque chose sur ce chemin… Dites ce que vous feriez chez vous, et finissez la raison.",
+          "es": "A los invitados no se les dijo nada y todos fueron por el mismo camino, porque algo en ese camino… Diga qué haría usted en su lugar y termine la razón.",
+          "ru": "Гостям ничего не сказали, но все пошли одной дорогой, потому что на ней что-то… Скажите, что сделаете вы, и закончите причину.",
+          "zh_CN": "没人告诉客人什么，他们却都走了同一条路，因为那条路上有什么东西……说说你在自己的地方会怎么做，并把原因说完。"
+        }
+      ]
+    },
+    {
+      "ideaId": "difficulty-curve",
+      "groups": [
+        {
+          "id": "leave",
+          "terms": {
+            "en_GB": ["give up", "gave up", "giving up", "quit", "stop", "leave", "put it down", "put it away", "frustrat", "lose heart", "lose interest", "drop out", "drop it", "throw it", "fewer readers", "nobody finish", "no one finish", "not finish", "go away", "discourag", "overwhelm"],
+            "ar_EG": ["يستسلم", "هيستسلم", "استسلم", "يسيب", "هيسيب", "بيسيب", "يزهق", "هيزهق", "احباط", "يتضايق", "يوقف", "هيوقف", "يبطل", "هيبطل", "مش هيكمل", "مش هيخلص"],
+            "fr": ["abandon", "arrêt", "laisse", "découra", "frustr", "quitt", "renonc", "lâch", "ne finiss"],
+            "es": ["abandon", "rinden", "rendir", "dejan", "deja", "dejar", "frustr", "desanim", "paran", "no terminan", "renunci", "se van"],
+            "ru": ["брос", "сда", "уйд", "уход", "перестан", "отлож", "раздраж", "не дойд", "отча"],
+            "zh_CN": ["放弃", "不玩", "不读", "离开", "停下", "沮丧", "灰心", "泄气", "丢下", "走掉"]
+          }
+        },
+        {
+          "id": "skill",
+          "terms": {
+            "en_GB": ["skill", "abilit", "learn", "not ready", "not yet", "cannot yet", "practi", "too much", "too hard", "too difficult", "too many", "cannot follow", "cannot keep up", "at once", "know how", "used to", "prepared", "beyond them", "experience"],
+            "ar_EG": ["مهاره", "مهارات", "قدره", "يتعلم", "اتعلم", "لسه", "جاهز", "خبره", "اتدرب", "كتير عليهم", "صعب عليهم", "صعب قوي", "صعبه قوي", "مره واحده", "فوق طاقت", "مش عارفين"],
+            "fr": ["habileté", "compétence", "appren", "appris", "pas encore", "prêt", "trop dur", "trop difficile", "trop de choses", "trop à la fois", "d'un coup", "niveau", "expérience", "entraîn"],
+            "es": ["habilidad", "capacidad", "aprend", "todavía no", "aún no", "preparad", "demasiado difícil", "demasiado a la vez", "demasiadas", "de golpe", "de una vez", "nivel", "experiencia", "práctica"],
+            "ru": ["умен", "навык", "науч", "учи", "ещё не", "еще не", "готов", "слишком трудн", "слишком сложн", "слишком много", "сразу", "опыт", "не успева"],
+            "zh_CN": ["本领", "能力", "技巧", "学", "还没", "准备好", "太难", "太多", "一下子", "经验", "练", "跟不上"]
+          }
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "hard-first",
+          "terms": {
+            "en_GB": ["harder is better", "harder the better", "hardest should come first", "should start with the hardest", "the city matters", "because of cairo"],
+            "ar_EG": ["كل ما تصعب احسن", "لازم تبدا بالاصعب", "الاصعب الاول احسن", "علشان القاهره"],
+            "fr": ["plus c'est dur mieux", "doit commencer par la plus dure", "à cause du caire"],
+            "es": ["cuanto más difícil mejor", "debe empezar por el más difícil", "por culpa de el cairo"],
+            "ru": ["чем труднее тем лучше", "надо начинать с самой трудной", "из-за каира"],
+            "zh_CN": ["越难越好", "应该从最难的开始", "因为开罗"]
+          }
+        }
+      ],
+      "feedback": {
+        "correct": {
+          "en_GB": "First a child's riddle, then one trick more, and one more. You climbed the booklet the way it was meant to be climbed. A new piece of evidence joins your board.",
+          "ar_EG": "الأول فزّورة عيال، وبعدين حيلة زيادة، وكمان واحدة. طلعت الكتيّب زي ما المفروض يتطلع. ودليل جديد اتضاف للوحة الأدلة.",
+          "fr": "D'abord une devinette d'enfant, puis une astuce de plus, et encore une. Vous avez gravi le livret comme il fallait le gravir. Une nouvelle pièce rejoint votre tableau des indices.",
+          "es": "Primero un acertijo de niños, luego un truco más, y otro más. Ha subido el cuadernillo como estaba pensado que se subiera. Una nueva prueba se suma a su tablero.",
+          "ru": "Сначала детская загадка, потом ещё один приём и ещё один. Вы поднялись по этому сборнику так, как и было задумано. На вашей доске появляется новая улика.",
+          "zh_CN": "先是小孩也猜得出的谜语，再添一个花样，再添一个。你一级一级爬上这本册子，正是它该有的爬法。又一件新证据钉上了你的证据板。"
+        },
+        "partial": {
+          "en_GB": "One half is right. Say what the readers do, and what in them does not match the page.",
+          "ar_EG": "نص الكلام صح. قول القرّا هيعملوا إيه، وإيه اللي فيهم مش على قد الصفحة.",
+          "fr": "La moitié est juste. Dites ce que font les lecteurs, et ce qui, en eux, n'est pas à la mesure de la page.",
+          "es": "La mitad es correcta. Diga qué hacen los lectores y qué hay en ellos que no está a la altura de la página.",
+          "ru": "Половина верна. Скажите, что сделают читатели и чего в них не хватает для этой страницы.",
+          "zh_CN": "一半对了。说说读者会怎么做，他们身上有什么跟不上这一页。"
+        },
+        "misconception": {
+          "en_GB": "Two things change, but only one of them touches the reader. Which one, and when?",
+          "ar_EG": "حاجتين اتغيروا، بس واحدة بس هي اللي بتلمس القارئ. أنهي واحدة، وإمتى؟",
+          "fr": "Deux choses changent, mais une seule touche le lecteur. Laquelle, et quand ?",
+          "es": "Cambian dos cosas, pero solo una toca al lector. ¿Cuál, y cuándo?",
+          "ru": "Меняются две вещи, но читателя касается только одна. Какая и когда?",
+          "zh_CN": "变了两件事，但只有一件碰得到读者。是哪一件？什么时候？"
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Start from the outcome: readers who stay to the end. What happened to the readers of the first booklet?",
+          "ar_EG": "ابدأ من النتيجة: قرّا بيكمّلوا للآخر. قرّا الكتيّب الأول حصل لهم إيه؟",
+          "fr": "Partez du résultat : des lecteurs qui vont au bout. Qu'est-il arrivé à ceux du premier livret ?",
+          "es": "Parta del resultado: lectores que llegan al final. ¿Qué les pasó a los del primer cuadernillo?",
+          "ru": "Начните с итога: читатели доходят до конца. Что случилось с читателями первой книжки?",
+          "zh_CN": "从结果想起：读者一直读到最后。第一本的读者怎么样了？"
+        },
+        {
+          "en_GB": "For each thing ask: did readers ever stay to the end without it? One was missing in a booklet that failed; another only came afterwards.",
+          "ar_EG": "اسأل عن كل حاجة: حصل قبل كده إن القرّا كمّلوا من غيرها؟ في واحدة كانت ناقصة في كتيّب فشل؛ وواحدة ما جاتش غير بعدين.",
+          "fr": "Pour chaque chose, demandez : les lecteurs sont-ils déjà allés au bout sans elle ? L'une manquait dans un livret raté ; une autre n'est venue qu'après.",
+          "es": "De cada cosa pregunte: ¿llegaron alguna vez al final sin ella? Una faltaba en un cuadernillo que fracasó; otra solo vino después.",
+          "ru": "О каждой вещи спросите: доходили ли без неё до конца? Одной не было в неудачной книжке; другая появилась лишь потом.",
+          "zh_CN": "对每样东西都问一问：没有它，读者曾读到最后吗？有一样，失败的小册子里正好没有；另一样是后来才有的。"
+        },
+        {
+          "en_GB": "A page may ask only for what the reader has already … When it asks for more, he … Fill both gaps in your own words, and say what the other change does.",
+          "ar_EG": "الصفحة ما تطلبش غير اللي القارئ خلاص … ولما تطلب أكتر، هو … كمّل الفراغين بكلامك، وقول التغيير التاني بيعمل إيه.",
+          "fr": "Une page ne peut demander que ce que le lecteur a déjà… Quand elle demande plus, il… Remplissez les deux blancs avec vos mots, et dites ce que fait l'autre changement.",
+          "es": "Una página solo puede pedir lo que el lector ya ha… Cuando pide más, él… Llene los dos huecos con sus palabras y diga qué hace el otro cambio.",
+          "ru": "Страница может требовать лишь того, что читатель уже… Когда она требует большего, он… Заполните оба пропуска своими словами и скажите, что даёт другая перемена.",
+          "zh_CN": "一页只能要求读者已经……的东西。要求得更多时，他就……用自己的话填上两个空，再说说另一个变化有什么影响。"
+        }
+      ]
+    },
+    {
+      "ideaId": "playtesting",
+      "groups": [
+        {
+          "id": "ideas",
+          "terms": {
+            "en_GB": ["light", "lamp", "bright", "sound", "bell", "noise", "music", "feedback", "respon", "answer every", "answer each", "easier", "easy", "simpler", "simple", "gradual", "step by step", "one at a time", "little by little", "rule", "goal", "clear", "explain", "path", "show the way", "landmark"],
+            "ar_EG": ["نور", "لمب", "صوت", "جرس", "رد", "يرد", "اسهل", "اسهلها", "سهل", "ابسط", "بسيط", "بالتدريج", "واحده واحده", "خطوه خطوه", "قاعده", "قواعد", "هدف", "واضح", "اوضح", "اشرح", "الطريق", "علامه"],
+            "fr": ["lumière", "éclair", "lampe", "son", "sonnerie", "bruit", "réponse", "répond", "retour", "facile", "simpl", "peu à peu", "une à une", "étape", "règle", "but", "clair", "expliqu", "chemin", "repère"],
+            "es": ["luz", "ilumin", "lámpara", "sonido", "campana", "ruido", "respuesta", "respond", "fácil", "simpl", "poco a poco", "de una en una", "paso a paso", "regla", "meta", "clar", "explic", "camino", "referencia"],
+            "ru": ["свет", "освет", "ламп", "звук", "звон", "отклик", "ответ", "отвеч", "легч", "проще", "упрост", "упрощ", "постепен", "по одному", "шаг", "правил", "цел", "ясн", "понятн", "объясн", "путь", "ориентир"],
+            "zh_CN": ["光", "灯", "亮", "声音", "铃", "反馈", "回应", "容易", "简单", "慢慢", "逐步", "一条一条", "一步一步", "规则", "目标", "清楚", "解释", "路", "地标"]
+          }
+        },
+        {
+          "id": "change",
+          "terms": {
+            "en_GB": ["change", "fix", "add", "make", "made", "give", "put", "light the", "improve", "adjust", "rewrite", "simplif", "rework", "alter", "correct", "clarif", "redesign", "tweak", "explain", "turn on", "lower"],
+            "ar_EG": ["اغير", "يغير", "تغيير", "اعدل", "تعديل", "اصلح", "اضيف", "ازود", "احط", "اخلي", "اعمل", "انور", "اسهل", "ابسط", "احسن", "اظبط", "اشرح", "اوضح", "اكتبها"],
+            "fr": ["chang", "corrig", "ajout", "mets", "rend", "donne", "amélior", "ajust", "réécri", "simplif", "modifi", "clarifi", "éclair", "répond", "expliqu", "refai"],
+            "es": ["cambi", "arregl", "añad", "agreg", "pongo", "poner", "hago", "hacer", "mejor", "ajust", "reescrib", "simplif", "modific", "aclar", "ilumin", "respond", "explic", "corrij"],
+            "ru": ["измен", "менят", "исправ", "добав", "сдела", "поправ", "улучш", "перепи", "упрост", "упрощ", "вводить", "введу", "освет", "освещ", "отвечу", "объясн", "перераб", "дам"],
+            "zh_CN": ["改", "修", "加", "让", "调整", "简化", "照亮", "重写", "重新设计", "解释", "换"]
+          }
+        },
+        {
+          "id": "again",
+          "terms": {
+            "en_GB": ["again", "retest", "re-test", "once more", "another test", "next test", "test it", "test the", "then test", "try it", "try out", "watch", "observe", "see whether", "see if", "see how", "repeat", "new players", "until"],
+            "ar_EG": ["تاني", "مره كمان", "من جديد", "اجرب", "اجربها", "يجرب", "اتفرج", "اراقب", "اشوف", "اختبر", "اكرر", "لحد ما", "لاعبين جداد"],
+            "fr": ["encore", "à nouveau", "de nouveau", "refaire un essai", "reteste", "teste", "essay", "regarde", "observe", "voir si", "recommence", "nouveaux joueurs", "jusqu'à"],
+            "es": ["otra vez", "de nuevo", "nuevamente", "pruebo", "probar", "vuelvo a", "observ", "miro", "ver si", "repit", "jugadores nuevos", "hasta que"],
+            "ru": ["снова", "опять", "ещё раз", "еще раз", "заново", "проверю", "провер", "попроб", "пробу", "посмотр", "наблюд", "повтор", "новые игрок", "новых игрок", "пока не"],
+            "zh_CN": ["再", "重新", "又一次", "测试", "试玩", "观察", "看看", "看新玩家", "重复", "直到"]
+          }
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "blame",
+          "terms": {
+            "en_GB": ["their fault", "players are bad", "players should learn", "friends are stupid", "change nothing", "leave it as it is", "they have no taste"],
+            "ar_EG": ["غلطتهم", "العيب فيهم", "اللاعبين وحشين", "اسيبها زي ما هي", "مش هغير حاجه"],
+            "fr": ["leur faute", "ne change rien", "laisse tel quel", "les joueurs sont mauvais"],
+            "es": ["su culpa", "culpa de ellos", "no cambio nada", "lo dejo como está", "los jugadores son malos"],
+            "ru": ["сами виноваты", "их вина", "ничего не меня", "оставлю как есть"],
+            "zh_CN": ["是他们的错", "他们的错", "什么都不改", "保持原样"]
+          }
+        }
+      ],
+      "feedback": {
+        "correct": {
+          "en_GB": "Watch, change, try again: the inventor never learnt it, but you have. One more piece of evidence is yours.",
+          "ar_EG": "تتفرج، تغيّر، تجرب تاني: المخترع عمره ما اتعلمها، بس إنت اتعلمتها. ودليل كمان بقى معاك.",
+          "fr": "Observer, modifier, essayer de nouveau : l'inventeur ne l'a jamais appris, mais vous, si. Une pièce de plus du dossier est à vous.",
+          "es": "Observar, cambiar, probar otra vez: el inventor nunca lo aprendió, pero usted sí. Ya tiene una prueba más.",
+          "ru": "Наблюдать, менять, пробовать снова: изобретатель этому так и не научился, а вы научились. Ещё одна улика ваша.",
+          "zh_CN": "看着，改好，再试：那位发明者始终没学会，你却学会了。又一件证据归你了。"
+        },
+        "partial": {
+          "en_GB": "What you have is sound. One of your cards still has something to say here, and the work does not end with one change.",
+          "ar_EG": "اللي عندك سليم. في كارت من كروتك لسه عنده كلام هنا، والشغل ما بيخلصش بتغيير واحد.",
+          "fr": "Ce que vous avez est juste. Une de vos cartes a encore à dire ici, et le travail ne s'arrête pas à un changement.",
+          "es": "Lo que tiene es correcto. Una de sus tarjetas aún tiene algo que decir aquí, y el trabajo no acaba con un cambio.",
+          "ru": "То, что у вас есть, верно. Одной из ваших карточек ещё есть что сказать, и одной переменой дело не кончается.",
+          "zh_CN": "你说的部分是对的。你还有一张卡片在这里有话说，而且改一次并不算完。"
+        },
+        "misconception": {
+          "en_GB": "People who stop playing are telling you something about the game, not about themselves. What is it?",
+          "ar_EG": "الناس اللي بتبطل لعب بتقولك حاجة عن اللعبة، مش عن نفسها. إيه هي؟",
+          "fr": "Ceux qui cessent de jouer vous disent quelque chose du jeu, pas d'eux-mêmes. Quoi donc ?",
+          "es": "Quienes dejan de jugar le dicen algo del juego, no de sí mismos. ¿Qué es?",
+          "ru": "Кто бросает играть, говорит вам что-то об игре, а не о себе. Что именно?",
+          "zh_CN": "不玩了的人是在告诉你游戏的事，不是他们自己的事。是什么？"
+        }
+      },
+      "hints": [
+        {
+          "en_GB": "Take the card that speaks of what a player needs in the very moment he acts. Start there.",
+          "ar_EG": "خد الكارت اللي بيتكلم عن اللي اللاعب محتاجه في لحظة ما بيتصرف. ابدأ من هناك.",
+          "fr": "Prenez la carte qui parle de ce dont un joueur a besoin à l'instant où il agit. Commencez là.",
+          "es": "Tome la tarjeta que habla de lo que un jugador necesita justo cuando actúa. Empiece por ahí.",
+          "ru": "Возьмите карточку о том, что нужно игроку в самый миг действия. Начните с неё.",
+          "zh_CN": "拿起讲玩家行动那一刻需要什么的卡片，从那里开始。"
+        },
+        {
+          "en_GB": "Read each of your cards and ask: what does it say about this very game? Each one points at something that is missing.",
+          "ar_EG": "اقرا كل كارت من كروتك واسأل: بيقول إيه عن اللعبة دي بالذات؟ كل واحد بيشاور على حاجة ناقصة.",
+          "fr": "Lisez chacune de vos cartes et demandez : que dit-elle de ce jeu-ci ? Chacune désigne quelque chose qui manque.",
+          "es": "Lea cada una de sus tarjetas y pregunte: ¿qué dice de este juego en concreto? Cada una señala algo que falta.",
+          "ru": "Прочтите каждую карточку и спросите: что она говорит именно об этой игре? Каждая указывает на то, чего не хватает.",
+          "zh_CN": "逐张读你的卡片，问一问：它对眼前这个游戏说了什么？每一张都指出缺了的东西。"
+        },
+        {
+          "en_GB": "They left because the game … So I … And to know whether that was enough, I … Fill the three gaps from your cards, in your own words.",
+          "ar_EG": "هم سابوها لأن اللعبة … فأنا … وعلشان أعرف ده كفاية ولا لأ، أنا … كمّل الفراغات التلاتة من كروتك، بكلامك.",
+          "fr": "Ils sont partis parce que le jeu… Alors je… Et pour savoir si cela suffit, je… Remplissez les trois blancs avec vos cartes, dans vos mots.",
+          "es": "Se fueron porque el juego… Así que yo… Y para saber si basta, yo… Llene los tres huecos con sus tarjetas, en sus palabras.",
+          "ru": "Они ушли, потому что игра… Поэтому я… А чтобы узнать, хватило ли этого, я… Заполните три пропуска по карточкам, своими словами.",
+          "zh_CN": "他们离开是因为游戏……所以我……为了知道这样够不够，我……用你的卡片、用自己的话填上三个空。"
+        }
+      ]
+    }
   ]
 }

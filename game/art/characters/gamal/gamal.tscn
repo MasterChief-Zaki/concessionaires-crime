@@ -1,19 +1,24 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://art/characters/gamal/gamal.glb" id="1_model"]
-[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_arches.tres" id="2_gamal_arches"]
-[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_cornea.tres" id="3_gamal_cornea"]
-[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_eyes.tres" id="4_gamal_eyes"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_cornea.tres" id="2_gamal_cornea"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_eyes.tres" id="3_gamal_eyes"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_flannel.tres" id="4_gamal_flannel"]
 [ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_hair.tres" id="5_gamal_hair"]
 [ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_haircap.tres" id="6_gamal_haircap"]
-[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_jacket.tres" id="7_gamal_jacket"]
-[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_lashes.tres" id="8_gamal_lashes"]
-[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_neckwear.tres" id="9_gamal_neckwear"]
-[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_shirt.tres" id="10_gamal_shirt"]
-[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_shoes.tres" id="11_gamal_shoes"]
-[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_skin.tres" id="12_gamal_skin"]
-[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_trousers.tres" id="13_gamal_trousers"]
-[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_waves.tres" id="14_gamal_waves"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_hairloose.tres" id="7_gamal_hairloose"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_hands.tres" id="8_gamal_hands"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_lashes.tres" id="9_gamal_lashes"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_leather.tres" id="10_gamal_leather"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_lining.tres" id="11_gamal_lining"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_mouthinside.tres" id="12_gamal_mouthinside"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_sewing1.tres" id="13_gamal_sewing1"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_shirt.tres" id="14_gamal_shirt"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_skin.tres" id="15_gamal_skin"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_small1.tres" id="16_gamal_small1"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_small2.tres" id="17_gamal_small2"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_sock.tres" id="18_gamal_sock"]
+[ext_resource type="Material" path="res://art/characters/gamal/materials/gamal_tie.tres" id="19_gamal_tie"]
 
 [node name="Gamal" type="Node3D"]
 
@@ -23,15 +28,20 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 [node name="AnimationPlayer" parent="Model"]
 autoplay = &"Idle_Stand"
 
-[node name="Gamal_Arches" parent="Model/Gamal/Skeleton3D"]
-surface_material_override/0 = ExtResource("2_gamal_arches")
+[node name="Gamal_Beard" parent="Model/Gamal/Skeleton3D"]
+surface_material_override/0 = ExtResource("7_gamal_hairloose")
 
-[node name="Gamal_Cuffs" parent="Model/Gamal/Skeleton3D"]
-surface_material_override/0 = ExtResource("10_gamal_shirt")
+[node name="Gamal_Clothes" parent="Model/Gamal/Skeleton3D"]
+surface_material_override/0 = ExtResource("14_gamal_shirt")
+surface_material_override/1 = ExtResource("13_gamal_sewing1")
+surface_material_override/2 = ExtResource("17_gamal_small2")
+surface_material_override/3 = ExtResource("19_gamal_tie")
+surface_material_override/4 = ExtResource("4_gamal_flannel")
+surface_material_override/5 = ExtResource("11_gamal_lining")
 
 [node name="Gamal_Eyes" parent="Model/Gamal/Skeleton3D"]
-surface_material_override/0 = ExtResource("4_gamal_eyes")
-surface_material_override/1 = ExtResource("3_gamal_cornea")
+surface_material_override/0 = ExtResource("3_gamal_eyes")
+surface_material_override/1 = ExtResource("2_gamal_cornea")
 
 [node name="Gamal_Hair" parent="Model/Gamal/Skeleton3D"]
 surface_material_override/0 = ExtResource("5_gamal_hair")
@@ -39,42 +49,23 @@ surface_material_override/0 = ExtResource("5_gamal_hair")
 [node name="Gamal_HairCap" parent="Model/Gamal/Skeleton3D"]
 surface_material_override/0 = ExtResource("6_gamal_haircap")
 
-[node name="Gamal_Jacket" parent="Model/Gamal/Skeleton3D"]
-surface_material_override/0 = ExtResource("7_gamal_jacket")
+[node name="Gamal_HairLoose" parent="Model/Gamal/Skeleton3D"]
+surface_material_override/0 = ExtResource("7_gamal_hairloose")
 
-[node name="Gamal_Lapels" parent="Model/Gamal/Skeleton3D"]
-surface_material_override/0 = ExtResource("7_gamal_jacket")
-surface_material_override/1 = ExtResource("7_gamal_jacket")
+[node name="Gamal_Hands" parent="Model/Gamal/Skeleton3D"]
+surface_material_override/0 = ExtResource("8_gamal_hands")
 
 [node name="Gamal_Lashes" parent="Model/Gamal/Skeleton3D"]
-surface_material_override/0 = ExtResource("8_gamal_lashes")
+surface_material_override/0 = ExtResource("9_gamal_lashes")
 cast_shadow = 0
 
-[node name="Gamal_Pockets" parent="Model/Gamal/Skeleton3D"]
-surface_material_override/0 = ExtResource("7_gamal_jacket")
-
-[node name="Gamal_Points" parent="Model/Gamal/Skeleton3D"]
-surface_material_override/0 = ExtResource("10_gamal_shirt")
-
-[node name="Gamal_Shirt" parent="Model/Gamal/Skeleton3D"]
-surface_material_override/0 = ExtResource("10_gamal_shirt")
-
-[node name="Gamal_ShirtCollar" parent="Model/Gamal/Skeleton3D"]
-surface_material_override/0 = ExtResource("10_gamal_shirt")
-
 [node name="Gamal_Shoes" parent="Model/Gamal/Skeleton3D"]
-surface_material_override/0 = ExtResource("11_gamal_shoes")
+surface_material_override/0 = ExtResource("10_gamal_leather")
+surface_material_override/1 = ExtResource("16_gamal_small1")
+surface_material_override/2 = ExtResource("18_gamal_sock")
 
 [node name="Gamal_Skin" parent="Model/Gamal/Skeleton3D"]
-surface_material_override/0 = ExtResource("12_gamal_skin")
-
-[node name="Gamal_Tie" parent="Model/Gamal/Skeleton3D"]
-surface_material_override/0 = ExtResource("9_gamal_neckwear")
-
-[node name="Gamal_Trousers" parent="Model/Gamal/Skeleton3D"]
-surface_material_override/0 = ExtResource("13_gamal_trousers")
-
-[node name="Gamal_Waves" parent="Model/Gamal/Skeleton3D"]
-surface_material_override/0 = ExtResource("14_gamal_waves")
+surface_material_override/0 = ExtResource("15_gamal_skin")
+surface_material_override/1 = ExtResource("12_gamal_mouthinside")
 
 [editable path="Model"]
