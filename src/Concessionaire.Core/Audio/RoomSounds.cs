@@ -55,7 +55,7 @@ public static class RoomSounds
         // Two storeys of marble under a tall window: the storm is close, and every step comes back.
         [Hall] = new RoomSound(0f, 0f, 0f, 1f, 0.16f, 0.78f),
 
-        // Books and carpet soak everything up; what is left is the clock on the chimneypiece.
+        // Books and carpet soak everything up; what is left is the clock on the chimneypiece and the low fire under it.
         [Library] = new RoomSound(-4f, 0f, 1f, 1.12f, 0.04f, 0.32f, -12f),
 
         // Small and closed in: the rain stays outside, and the room's own hum comes up.

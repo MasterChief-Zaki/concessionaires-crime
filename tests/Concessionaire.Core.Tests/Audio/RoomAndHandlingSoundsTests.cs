@@ -90,4 +90,15 @@ public class RoomAndHandlingSoundsTests
         Assert.InRange(first, 0.2f, 1f);
         Assert.True(second < first && second > 0.1f);
     }
+
+    [Fact]
+    public void TheLowFireIsQuietAndLoopsWithoutAJump()
+    {
+        var fire = Synth.LowFire(7, 6f);
+
+        Assert.Equal(Synth.SampleRate * 6, fire.Length);
+        Assert.InRange(Synth.Peak(fire), 0.05f, 0.6f);
+        Assert.True(Synth.Rms(fire) < 0.03f, "the bed under the crackles is loud enough to cover speech");
+        Assert.InRange(Math.Abs(fire[0] - fire[^1]), 0f, 0.03f);
+    }
 }

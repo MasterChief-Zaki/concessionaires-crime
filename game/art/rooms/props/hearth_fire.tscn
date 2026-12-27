@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/World/HearthFire.cs" id="1_fire"]
+[ext_resource type="Shader" path="res://art/shaders/hearth_flame.gdshader" id="2_flame"]
+
+[sub_resource type="ShaderMaterial" id="Flame"]
+shader = ExtResource("2_flame")
+shader_parameter/phase = 0.0
+shader_parameter/strength = 1.4
+
+[sub_resource type="QuadMesh" id="Card"]
+size = Vector2(1, 1)
+center_offset = Vector3(0, 0.5, 0)
+
+[node name="HearthFire" type="Node3D"]
+script = ExtResource("1_fire")
+
+[node name="Flame1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.24, 0, 0, 0, 0.3, 0, 0, 0, 0.24, -0.15, 0.04, -0.03)
+material_override = SubResource("Flame")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 18.0
+mesh = SubResource("Card")
+
+[node name="Flame2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.27, 0, 0, 0, 0.38, 0, 0, 0, 0.27, -0.04, 0.05, -0.08)
+material_override = SubResource("Flame")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 18.0
+mesh = SubResource("Card")
+
+[node name="Flame3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.25, 0, 0, 0, 0.33, 0, 0, 0, 0.25, 0.08, 0.05, -0.05)
+material_override = SubResource("Flame")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 18.0
+mesh = SubResource("Card")
+
+[node name="Flame4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.25, 0, 0, 0, 0.2, 0.18, 0.04, -0.02)
+material_override = SubResource("Flame")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 18.0
+mesh = SubResource("Card")
+
+[node name="Flame5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.16, 0, 0, 0, 0.17, 0, 0, 0, 0.16, -0.09, 0.03, 0.1)
+material_override = SubResource("Flame")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 18.0
+mesh = SubResource("Card")
+
+[node name="Flame6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.15, 0, 0, 0, 0.15, 0.07, 0.03, 0.11)
+material_override = SubResource("Flame")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 18.0
+mesh = SubResource("Card")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0.3)
+light_color = Color(1, 0.42, 0.14, 1)
+light_energy = 1.35
+light_volumetric_fog_energy = 0.3
+light_size = 0.15
+light_specular = 0.0
+light_cull_mask = 4293984255
+distance_fade_enabled = true
+distance_fade_begin = 13.0
+distance_fade_length = 3.0
+omni_range = 3.4
+omni_attenuation = 1.0
+
+[node name="Crackle" type="AudioStreamPlayer3D" parent="."]
+volume_db = -6.0
+unit_size = 1.6
+max_db = 0.0
+max_distance = 7.0
+bus = &"Ambience"

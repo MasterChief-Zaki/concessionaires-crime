@@ -4,6 +4,7 @@ own mesh with its origin on its hinge, axle or runner; nothing here moves by its
 from __future__ import annotations
 
 import math
+import random
 
 from mathutils import Matrix
 
@@ -16,6 +17,7 @@ from library_stair import bracket_profile
 from villa_kit import Z, Mesh, wall_box
 
 FIRE_S = -12.25 - X0
+HEAD = 1.32  # top of the firebox, behind the mantel
 G = GALLERY
 SOFT = {"Light": {"light_specular": 0.06}}  # a desk lamp whose reflection does not hide what lies under it
 
@@ -58,7 +60,9 @@ def chimney() -> None:
     m = Mesh("Library_Fireplace")
     s = FIRE_S
     stone = 3.99  # nineteen courses of 0.21
-    wall_box(m, w, s - 1.0, s + 1.0, 0.0, stone, 0.0, 0.30, "M_Ablaq", skip=("+z", "-z"))
+    for a, b, z0, z1, skip in ((s - 1.0, s - 0.46, 0.0, HEAD, ("+z", "-z")), (s + 0.46, s + 1.0, 0.0, HEAD, ("+z", "-z")),
+                               (s - 1.0, s + 1.0, HEAD, stone, ("+z",))):  # built round the firebox
+        wall_box(m, w, a, b, z0, z1, 0.0, 0.30, "M_Ablaq", skip=skip)
     wall_box(m, w, s - 1.0, s + 1.0, stone, CEILING, 0.0, 0.30, "M_DistemperOchre", skip=("+z", "-z"))
     m.chamfer_box((s - 1.045, stone - 0.02, 0.0), (s + 1.045, stone + 0.075, 0.345), "M_MarbleWhite", 0.02, at=lambda a, z, o: w.at(a, z, o))
     # Surround: a flat pointed arch in dark marble with a pale inlaid line.
@@ -70,19 +74,33 @@ def chimney() -> None:
         wall_box(m, w, s + e * 0.67 - 0.075, s + e * 0.67 + 0.075, 0.18, 1.14, 0.485, 0.490, "M_MarbleWhite")
         wall_box(m, w, s + e * 0.67 - 0.062, s + e * 0.67 + 0.062, 0.193, 1.127, 0.489, 0.494, "M_MarbleDark")
         wall_box(m, w, s + e * 0.67 - 0.14, s + e * 0.67 + 0.14, 0.0, 0.10, 0.46, 0.50, "M_MarbleWhite")
-    # The firebox: its back and sides, iron and soot.
-    back = [w.at(s - 0.46, 0, 0.302), w.at(s + 0.46, 0, 0.302), w.at(s + 0.46, 1.3, 0.302), w.at(s - 0.46, 1.3, 0.302)]
-    m.face(back, "M_Void", facing=w.n)
+    # The firebox: lined with sooty iron, 0.27 deep behind the surround, a raised panel on its back and ash on its floor.
+    wall_box(m, w, s - 0.46, s + 0.46, 0.0, HEAD, 0.0, 0.03, "M_SheetIron", skip=("+z", "-z"))
+    for x0, x1 in ((s - 0.462, s - 0.452), (s + 0.452, s + 0.462)):
+        wall_box(m, w, x0, x1, 0.0, HEAD, 0.03, 0.31, "M_SheetIron", skip=("+z", "-z"))
+    wall_box(m, w, s - 0.46, s + 0.46, 0.0, 0.028, 0.03, 0.30, "M_SheetIron")
+    m.chamfer_box((s - 0.34, 0.20, 0.03), (s + 0.34, 0.92, 0.048), "M_SheetIron", 0.012, at=w.at)
+    m.chamfer_box((s - 0.27, 0.27, 0.046), (s + 0.27, 0.85, 0.058), "M_SheetIron", 0.008, at=w.at)
+    R.decal("decal_soot.png", w.at(s, 0.80, 0.04), (0, 1, 0), (1.5, 1.7), depth=0.3, alpha=0.95)
+    for e in (-1, 1):
+        R.decal("decal_soot.png", w.at(s + e * 0.452, 0.75, 0.17), (-e, 0, 0), (0.7, 1.5), depth=0.1, alpha=0.9)
     m.chamfer_box((s - 1.02, 1.32, 0.26), (s + 1.02, 1.40, 0.60), "M_MarbleWhite", 0.016, at=lambda a, z, o: w.at(a, z, o))
     m.chamfer_box((s - 0.94, 1.27, 0.28), (s + 0.94, 1.32, 0.53), "M_MarbleDark", 0.012, at=lambda a, z, o: w.at(a, z, o))
     wall_box(m, w, s - 1.0, s + 1.0, 0.0, 0.03, 0.3, 0.95, "M_MarbleWhite")
-    # A basket grate with a few cold bars, firedogs and a low fender.
+    # A basket grate with its fire, firedogs and a low fender.
     for i in range(7):
         x = s - 0.27 + 0.09 * i
-        m.box(w.at(x - 0.007, 0.13, 0.445), w.at(x + 0.007, 0.33, 0.459), "M_Iron")
-    for z in (0.13, 0.33):
+        m.box(w.at(x - 0.007, 0.13, 0.445), w.at(x + 0.007, 0.27, 0.459), "M_Iron")
+    for z in (0.13, 0.27):
         m.box(w.at(s - 0.30, z, 0.44), w.at(s + 0.30, z + 0.018, 0.464), "M_Iron")
-    m.box(w.at(s - 0.30, 0.13, 0.31), w.at(s + 0.30, 0.145, 0.45), "M_Iron")
+        for e in (-0.30, 0.30):
+            m.box(w.at(s + e - 0.008, z, 0.10), w.at(s + e + 0.008, z + 0.018, 0.45), "M_Iron")
+    m.box(w.at(s - 0.30, 0.13, 0.10), w.at(s + 0.30, 0.145, 0.45), "M_Iron")
+    for x in (-0.28, 0.28):
+        for o in (0.12, 0.43):
+            m.box(w.at(s + x - 0.01, 0.03, o - 0.01), w.at(s + x + 0.01, 0.13, o + 0.01), "M_Iron")
+    embers(w, s)
+    R.slot("hearth_fire", w.at(s, 0.17, 0.27), front=(0, 1))
     for e in (-0.32, 0.32):
         m.lathe([(0.0, 0.0), (0.045, 0.0), (0.03, 0.03), (0.014, 0.06), (0.018, 0.16), (0.012, 0.22), (0.026, 0.36), (0.010, 0.42),
                  (0.028, 0.46), (0.020, 0.49), (0.0, 0.50)], w.at(s + e, 0, 0.50), "M_Brass", segs=10)
@@ -115,6 +133,41 @@ def chimney() -> None:
     lying_books = Mesh("Detail_MantelBooks")
     lying(lying_books, tuple(at(s + 0.62, 0, 0.45))[:2], 1.4, 3, 0.1, 71)
     lying_books.finish()
+
+
+def embers(w, s: float) -> None:
+    """The fire late in the evening: a bed of embers in the grate and three logs burnt through in the middle. The
+    flames, the light and the sound are the prop hearth_fire."""
+    rng = random.Random(41)
+    bed = Mesh("Library_Embers")
+    bumps = [(rng.uniform(0, 1), rng.uniform(0.1, 0.9), rng.uniform(0.008, 0.022)) for _ in range(46)]
+
+    def heap(a: float, t: float):
+        edge = min(1.0, min(a, 1 - a) * 9) * min(1.0, min(t, 1 - t) * 8)
+        z = 0.03 + 0.035 * math.sin(math.pi * a) + sum(h * math.exp(-(((a - x) * 0.57) ** 2 + ((t - y) * 0.31) ** 2) / 0.0007) for x, y, h in bumps)
+        return w.at(s - 0.285 + 0.57 * a, 0.146 + z * edge, 0.115 + 0.315 * t)
+
+    bed.sheet(heap, 44, 24, "M_Embers", uv=lambda a, t: (a * 3.2, t * 1.8))
+    bed.finish()
+    logs = Mesh("Library_Logs")
+    for (x0, z0, o0), (x1, z1, o1), r, seed in (((-0.27, 0.235, 0.19), (0.24, 0.225, 0.16), 0.050, 1), ((-0.23, 0.225, 0.35), (0.27, 0.240, 0.36), 0.044, 2),
+                                                ((-0.20, 0.305, 0.33), (0.19, 0.320, 0.19), 0.038, 3)):
+        p, q = w.at(s + x0, z0, o0), w.at(s + x1, z1, o1)
+        d = (q - p).normalized()
+        side = d.cross(Z).normalized()
+        up = side.cross(d)
+
+        def bark(a: float, t: float, r=r, seed=seed, p=p, q=q, side=side, up=up):
+            k = math.tau * a
+            eaten = 1 - 0.30 * math.exp(-((t - 0.5 - 0.05 * seed) / 0.17) ** 2)  # thinner where it has burnt
+            rough = 1 + 0.07 * math.sin(3 * k + seed + 5 * t) + 0.05 * math.sin(7 * k + 23 * t * seed) + 0.04 * math.sin(31 * t + 2 * k)
+            return p + (q - p) * t + (side * math.cos(k) + up * math.sin(k)) * (r * eaten * rough)
+
+        for t0, t1, m in ((0.0, 0.22, "M_JoineryDark"), (0.22, 0.78, "M_Iron"), (0.78, 1.0, "M_JoineryDark")):  # charred in the middle
+            logs.sheet(lambda a, t, t0=t0, t1=t1: bark(a, t0 + (t1 - t0) * t), 14, 8, m, uv=lambda a, t: (t * 0.12, a * 0.3))
+        for t, m in ((0.0, "M_JoineryDark"), (1.0, "M_JoineryDark")):
+            logs.face([bark(i / 14, t) for i in range(14)], m, facing=d * (1 if t else -1))
+    logs.finish()
 
 
 def hanging(at, s: float, zp: float) -> None:
