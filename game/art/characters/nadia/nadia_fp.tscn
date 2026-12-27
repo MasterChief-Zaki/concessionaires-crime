@@ -2,9 +2,11 @@
 
 [ext_resource type="PackedScene" path="res://art/characters/nadia/nadia_fp.glb" id="1_model"]
 [ext_resource type="PackedScene" path="res://art/props/serving_tray/serving_tray.tscn" id="2_tray"]
-[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_skin.tres" id="3_skin"]
-[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_wool.tres" id="4_wool"]
 [ext_resource type="Material" path="res://art/props/serving_tray/Tray_SilverHeld.tres" id="tray_held"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_dark_thread.tres" id="m_nadia_dark_thread"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_dress.tres" id="m_nadia_dress"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_hands.tres" id="m_nadia_hands"]
+[ext_resource type="Material" path="res://art/characters/nadia/materials/nadia_wrap.tres" id="m_nadia_wrap"]
 
 [sub_resource type="AnimationNodeAnimation" id="Anim_idle"]
 animation = &"FP_Idle"
@@ -68,14 +70,16 @@ bone_name = "TrayAnchor"
 surface_material_override/0 = ExtResource("tray_held")
 
 [node name="NadiaFP_Arms" parent="Model/NadiaFP/Skeleton3D"]
-surface_material_override/0 = ExtResource("3_skin")
+surface_material_override/0 = ExtResource("m_nadia_hands")
 cast_shadow = 0
 
 [node name="NadiaFP_Sleeves" parent="Model/NadiaFP/Skeleton3D"]
-surface_material_override/0 = ExtResource("4_wool")
+surface_material_override/0 = ExtResource("m_nadia_dress")
+surface_material_override/1 = ExtResource("m_nadia_dark_thread")
 cast_shadow = 0
 
 [node name="NadiaFP_Wrap" parent="Model/NadiaFP/Skeleton3D"]
+surface_material_override/0 = ExtResource("m_nadia_wrap")
 cast_shadow = 0
 
 [editable path="Model"]
