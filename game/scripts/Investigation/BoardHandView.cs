@@ -15,15 +15,15 @@ namespace Concessionaire.Game.Investigation;
 /// </summary>
 public abstract partial class BoardHandView : HandView
 {
-    protected const float BoardHeight = 476;
-    protected const float SideWidth = 104;
+    protected const float SideWidth = 120;
+    protected const float GadgetHeight = 150;
     protected const float Gap = 16;
 
     private readonly Label _status = new()
     {
         Name = "HandStatus",
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
-        CustomMinimumSize = new Vector2(0, 76),
+        CustomMinimumSize = new Vector2(0, 64),
         VerticalAlignment = VerticalAlignment.Center,
         HorizontalAlignment = HorizontalAlignment.Center,
         AutoTranslateMode = AutoTranslateModeEnum.Disabled,
@@ -39,8 +39,11 @@ public abstract partial class BoardHandView : HandView
         MouseFilter = MouseFilterEnum.Ignore,
     };
 
+    /// <summary>The room under the board, kept free for the longest clue.</summary>
+    private readonly VBoxContainer _foot = new() { Name = "Foot", Alignment = AlignmentMode.End, MouseFilter = MouseFilterEnum.Ignore };
+
     private readonly PanelContainer _slip = new() { Name = "ClueSlip", MouseFilter = MouseFilterEnum.Ignore };
-    private readonly CardButton _easier = new("ui.hand.easier") { Name = "Easier", SizeFlagsHorizontal = SizeFlags.ShrinkCenter, Visible = false };
+    private readonly CardButton _easier = new("ui.hand.easier") { Name = "Easier", SizeFlagsVertical = SizeFlags.ShrinkCenter, Visible = false };
     private Tween? _motion;
 
     protected BoardHandView(HandPlay play)
@@ -52,7 +55,12 @@ public abstract partial class BoardHandView : HandView
     /// <summary>Where the object stands: 0 at rest, 1 settled, -1 not settled.</summary>
     internal float Travel { get; private set; }
 
-    protected Control Board { get; } = new() { Name = "Board", CustomMinimumSize = new Vector2(0, BoardHeight), MouseFilter = MouseFilterEnum.Ignore };
+    protected Control Board { get; } = new() { Name = "Board", CustomMinimumSize = new Vector2(0, 400), SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
+
+    /// <summary>All the height the paper leaves.</summary>
+    protected float BoardHeight => Board.Size.Y;
+
+    protected VBoxContainer Foot => _foot;
 
     /// <summary>The peg's rest, for the puzzles that have one.</summary>
     protected HandGadget Peg { get; } = new("ui.hand.peg") { Name = "Peg" };
@@ -73,8 +81,15 @@ public abstract partial class BoardHandView : HandView
     public override void _Ready()
     {
         AddThemeConstantOverride("separation", 6);
-        PanelType.Reading(_status, -2);
-        AddChild(_status);
+        PanelType.Reading(_status);
+
+        // The easier hand is offered beside the line, so that the offer never takes height from the board.
+        var top = new HBoxContainer { Name = "Top", MouseFilter = MouseFilterEnum.Ignore };
+        top.AddThemeConstantOverride("separation", 16);
+        _status.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        top.AddChild(_status);
+        top.AddChild(_easier);
+        AddChild(top);
         AddChild(Board);
         Build();
         if (Play.Mechanic.UsesPeg)
@@ -84,13 +99,12 @@ public abstract partial class BoardHandView : HandView
             Board.AddChild(Peg);
         }
 
-        AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
-        _slip.AddThemeStyleboxOverride("panel", PanelKit.Slip(16, 8));
-        PanelType.Reading(_clue, -3);
+        AddChild(_foot);
+        _slip.AddThemeStyleboxOverride("panel", PanelKit.Slip(SlipPad.X, SlipPad.Y));
+        PanelType.Reading(_clue, -1);
         _clue.AddThemeColorOverride("font_color", UiTheme.Palette("ink"));
         _slip.AddChild(_clue);
-        AddChild(_slip);
-        AddChild(_easier);
+        _foot.AddChild(_slip);
         _easier.Pressed += TakeEasier;
         Travel = Play.Settled ? 1 : Missed ? -1 : 0;
         Board.Resized += LayOut;
@@ -136,11 +150,11 @@ public abstract partial class BoardHandView : HandView
         control.Position = new Vector2(Mirror(x, width, Board.Size.X, Rtl), y);
     }
 
-    /// <summary>One type size for all of <paramref name="slips"/>: the largest in which every one of <paramref name="texts"/> fits every slip.</summary>
-    protected void OneSize(IReadOnlyCollection<HandSlip> slips, IReadOnlyCollection<string> texts)
+    /// <summary>One type size for the whole hand: the largest in which every text fits every slip it may lie on.</summary>
+    protected void OneSize(params (IReadOnlyCollection<HandSlip> Slips, IReadOnlyCollection<string> Texts)[] groups)
     {
-        var type = slips.Select(s => s.Size).Distinct().Min(size => HandSlip.LargestType(_clue, texts, size, Play.Mechanic.UsesPeg));
-        foreach (var slip in slips)
+        var type = groups.Min(g => g.Slips.Select(s => s.Size).Distinct().Min(size => HandSlip.LargestType(_clue, g.Texts, size, Play.Mechanic.UsesPeg)));
+        foreach (var slip in groups.SelectMany(g => g.Slips))
         {
             slip.TypeSize = type;
         }
@@ -313,8 +327,27 @@ public abstract partial class BoardHandView : HandView
     {
         if (Board.Size.X > 0)
         {
+            _foot.CustomMinimumSize = new Vector2(0, FootHeight(Board.Size.X));
             Arrange(Board.Size.X);
             Moved();
+        }
+    }
+
+    /// <summary>What the foot must hold at most.</summary>
+    protected virtual float FootHeight(float width) => SlipHeight(_clue, Play.Cards.Select(c => $"{Play.TextOf(c.Id)}\n{c.Clue}".TrimEnd()), width);
+
+    /// <summary>The peg's rest above the handle, or the handle alone, half way down the side.</summary>
+    protected void SetGadgets(Control handle)
+    {
+        var x = Board.Size.X - SideWidth;
+        if (Play.Mechanic.UsesPeg)
+        {
+            Set(Peg, x, BoardHeight / 2 - GadgetHeight - 10, SideWidth, GadgetHeight);
+            Set(handle, x, BoardHeight / 2 + 10, SideWidth, GadgetHeight);
+        }
+        else
+        {
+            Set(handle, x, (BoardHeight - GadgetHeight) / 2, SideWidth, GadgetHeight);
         }
     }
 
@@ -371,7 +404,7 @@ public sealed partial class HandGadget : BaseButton
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             MouseFilter = MouseFilterEnum.Ignore,
         };
-        PanelType.Reading(name, -5);
+        PanelType.Reading(name, -3);
         AddChild(name);
         name.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         name.OffsetBottom = -8;

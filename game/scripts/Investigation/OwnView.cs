@@ -29,6 +29,16 @@ public partial class OwnView : BoardHandView
         Visible = false,
     };
 
+    private readonly Label _how = new()
+    {
+        Name = "OwnHow",
+        Text = "ui.own.open",
+        AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        HorizontalAlignment = HorizontalAlignment.Center,
+        MouseFilter = MouseFilterEnum.Ignore,
+        Visible = false,
+    };
+
     private string? _writing;
 
     public OwnView(HandPlay play)
@@ -39,7 +49,7 @@ public partial class OwnView : BoardHandView
 
     public override Control FirstControl => _table.FirstOrDefault(s => s.Part is not null) ?? _panel[0].Slip;
 
-    private float TableWidth => (Board.Size.X - 2 * Gap) * 0.44f;
+    private float TableWidth => (Board.Size.X - 2 * Gap) * 0.42f;
 
     private Vector2 PieceSize => new(Board.Size.X - TableWidth - 4 * Gap, (BoardHeight - 2 * Pushed) / _panel.Count);
 
@@ -47,7 +57,7 @@ public partial class OwnView : BoardHandView
     {
         base._Ready();
         _line.AddThemeFontOverride("font", UiTheme.Shared.GetFont("font", "OptionLabel"));
-        _line.AddThemeFontSizeOverride("font_size", UiTheme.Shared.GetFontSize("font_size", "OptionLabel") - 2);
+        _line.AddThemeFontSizeOverride("font_size", UiTheme.Shared.GetFontSize("font_size", "OptionLabel"));
         _line.AddThemeColorOverride("font_color", UiTheme.Palette("ink"));
         _line.AddThemeColorOverride("font_placeholder_color", UiTheme.Palette("ink") with { A = 0.55f });
         _line.AddThemeColorOverride("caret_color", UiTheme.Palette("ink"));
@@ -56,8 +66,13 @@ public partial class OwnView : BoardHandView
             _line.AddThemeStyleboxOverride(state, PanelKit.Slip(16, 6));
         }
 
-        AddChild(_line);
-        MoveChild(_line, Board.GetIndex() + 1);
+        PanelType.Reading(_how, -1);
+        _how.AddThemeColorOverride("font_color", UiTheme.Palette("ink"));
+        Foot.AddChild(_how);
+        Foot.AddChild(_line);
+        Foot.MoveChild(_how, 0);
+        Foot.MoveChild(_line, 1);
+        Offer(null);
         _line.TextChanged += Write;
         _line.TextSubmitted += _ => BackToCard();
         _line.GuiInput += e =>
@@ -82,7 +97,7 @@ public partial class OwnView : BoardHandView
     {
         foreach (var part in Play.Hand.Parts)
         {
-            var slip = new HandSlip { Name = "Card_" + part.Id };
+            var slip = new HandSlip { Name = "Card_" + part.Id, Pencilled = Play.Hand.Open.Contains(part.Id) };
             slip.Pressed += () => ChooseOnTable(part.Id);
             slip.FocusEntered += () => Offer(part.Id);
             _table.Add(slip);
@@ -105,7 +120,7 @@ public partial class OwnView : BoardHandView
 
     protected override void Arrange(float width)
     {
-        var step = Mathf.Min(BoardHeight / _table.Count, 95);
+        var step = Mathf.Min((BoardHeight + CardGap) / _table.Count, 130);
         for (var i = 0; i < _table.Count; i++)
         {
             Set(_table[i], 0, i * step, TableWidth, step - CardGap);
@@ -141,6 +156,7 @@ public partial class OwnView : BoardHandView
 
         foreach (var (_, slip) in _panel)
         {
+            slip.Pencilled = Play.PartAt(slip.Place!) is { } lying && Play.Hand.Open.Contains(lying);
             Show(slip, Play.PartAt(slip.Place!));
         }
     }
@@ -180,11 +196,19 @@ public partial class OwnView : BoardHandView
     /// <summary>The player's sentences have no clue of their own; what shows here is the card a miss named.</summary>
     protected override void ShowClue(string? part) => base.ShowClue(Play.ClueOf);
 
-    /// <summary>A card of an idea still open shows its title: the player may write a line of their own on it.</summary>
+    protected override float FootHeight(float width) => Mathf.Max(
+        base.FootHeight(width) + (Play.Hand.Open.Count > 0 ? _line.GetCombinedMinimumSize().Y : 0),
+        Play.Hand.Open.Count > 0 ? SlipHeight(_how, [Tr(_how.Text)], width) : 0);
+
+    /// <summary>
+    /// A card of an idea still open shows its title and a pencil: with the focus on it, or with the card in hand, the
+    /// player may write a line of their own on it.
+    /// </summary>
     private void Offer(string? part)
     {
-        _writing = part is not null && Play.Hand.Open.Contains(part) && !Play.Settled ? part : null;
+        _writing = new[] { part, Held }.FirstOrDefault(p => p is not null && Play.Hand.Open.Contains(p) && !Play.Settled);
         _line.Visible = _writing is not null;
+        _how.Visible = _writing is null && Play.Hand.Open.Count > 0 && Play.ClueOf is null && !Play.Settled;
         _line.Text = _writing is not null ? Play.Lines.GetValueOrDefault(_writing, string.Empty) : string.Empty;
         if (part is not null && _table.Find(s => s.Part == part) is { } card)
         {
@@ -194,6 +218,10 @@ public partial class OwnView : BoardHandView
                 aside, _panel[Mathf.Min(_table.IndexOf(card), _panel.Count - 1)].Slip);
             Link(_line, card, null, _line, _line);
         }
+
+        // From the panel the way down leads to the line of the card in hand.
+        var last = _panel[^1].Slip;
+        last.FocusNeighborBottom = _writing is null ? new NodePath() : last.GetPathTo(_line);
     }
 
     private void Write(string text)
@@ -206,9 +234,12 @@ public partial class OwnView : BoardHandView
         }
     }
 
-    private void BackToCard() => _table.Find(s => s.Part is not null && s.Part == _writing)?.GrabFocus();
+    /// <summary>Back to the board: to the place waiting for the card in hand, or to the card itself.</summary>
+    private void BackToCard() =>
+        (Held is not null ? _panel.Select(p => p.Slip).FirstOrDefault(s => s.Part is null)
+            : _table.Concat(_panel.Select(p => p.Slip)).FirstOrDefault(s => s.Part is not null && s.Part == _writing))?.GrabFocus();
 
-    private void FitCards() => OneSize([.. _table, .. _panel.Select(p => p.Slip)], [.. Play.Cards.Select(c => Play.TextOf(c.Id))]);
+    private void FitCards() => OneSize(([.. _table, .. _panel.Select(p => p.Slip)], [.. Play.Cards.Select(c => Play.TextOf(c.Id))]));
 
     private void ChooseOnTable(string part)
     {
@@ -244,6 +275,7 @@ public partial class OwnView : BoardHandView
         if (Held is { } card && Play.PlaceOf(card) != place)
         {
             Put(card, place);
+            Offer(card);
             FocusOnward();
         }
         else if (Play.PartAt(place) is { } lying)

@@ -52,6 +52,21 @@ public abstract partial class HandView : TryOutView
     {
     }
 
+    /// <summary>The type of the question beside the hand, which the hand's own texts should reach.</summary>
+    internal static int QuestionType => UiTheme.Shared.GetFontSize("font_size", "OptionLabel") + 2;
+
+    /// <summary>The height a slip under the board needs for the longest of <paramref name="texts"/>, so that a clue never moves the board.</summary>
+    protected static float SlipHeight(Label label, IEnumerable<string> texts, float width)
+    {
+        var font = label.GetThemeFont("font");
+        var size = label.GetThemeFontSize("font_size");
+        var spacing = label.GetThemeConstant("line_spacing");
+        return texts.Select(t => font.GetMultilineStringSize(t, HorizontalAlignment.Left, width - 2 * SlipPad.X, size).Y).Select(h => h + (h / font.GetHeight(size) - 1) * spacing)
+            .DefaultIfEmpty(0).Max() + 2 * SlipPad.Y;
+    }
+
+    protected static readonly Vector2I SlipPad = new(16, 8);
+
     protected static void Sound(HandlingSound sound) => AudioMix.Instance?.Handling.Play(sound);
 
     protected void TakeEasier() => EasierTaken?.Invoke();
@@ -65,7 +80,6 @@ public partial class HandSlip : BaseButton
 {
     private const float Pad = 10;
     private const float PegPad = 28;
-    private const int MaxSize = 23;
     private const int MinSize = 13;
 
     private readonly Label _label = new()
@@ -82,6 +96,9 @@ public partial class HandSlip : BaseButton
         ThemeTypeVariation = "OptionLabel",
     };
 
+    /// <summary>The largest type: a little over the question's.</summary>
+    private static int MostType => HandView.QuestionType + 2;
+
     private bool _held;
     private bool _pegged;
     private bool _fits = true;
@@ -92,6 +109,9 @@ public partial class HandSlip : BaseButton
 
     /// <summary>Whether it is only read, never pressed or focused.</summary>
     public bool Passive { get; init; }
+
+    /// <summary>Whether the player may write on the card: it then carries a pencil.</summary>
+    public bool Pencilled { get; set; }
 
     /// <summary>The one type size of the whole hand (<see cref="LargestType"/>); null fits this slip alone.</summary>
     public int? TypeSize
@@ -111,6 +131,8 @@ public partial class HandSlip : BaseButton
     internal bool TextFits => _fits && new Rect2(Vector2.Zero, Size).Encloses(TextRect);
 
     internal Rect2 TextRect => _label.GetRect();
+
+    internal int TextType => _label.GetThemeFontSize("font_size");
 
     public override void _Ready()
     {
@@ -169,6 +191,11 @@ public partial class HandSlip : BaseButton
             DrawColoredPolygon([corner, corner + new Vector2(17 * inward, 0), corner + new Vector2(0, 17)], red);
         }
 
+        if (Pencilled && Part is not null)
+        {
+            DrawPencil(this, new Vector2(IsLayoutRtl() ? 12 : Size.X - 12, Size.Y - 12), IsLayoutRtl() ? -1 : 1);
+        }
+
         if (_pegged)
         {
             DrawPeg(this, new Vector2(IsLayoutRtl() ? 13 : Size.X - 13, 13), 1);
@@ -181,13 +208,23 @@ public partial class HandSlip : BaseButton
         var room = Room(size, canBePegged ? PegPad : Pad);
         var font = like.GetThemeFont("font", "OptionLabel");
         var all = texts.ToList();
-        var type = MaxSize;
+        var type = MostType;
         while (type > MinSize && !all.All(t => Fits(font, t, room, type)))
         {
             type--;
         }
 
         return type;
+    }
+
+    /// <summary>A pencil with its point at <paramref name="tip"/>'s far side, leaning outwards.</summary>
+    public static void DrawPencil(CanvasItem on, Vector2 tip, int outward)
+    {
+        var ink = UiTheme.Palette("ink");
+        var point = tip + new Vector2(-18 * outward, 0);
+        var along = new Vector2(outward, -1).Normalized();
+        on.DrawLine(point + along * 7, point + along * 25, UiTheme.Palette("accent"), 7, true);
+        on.DrawLine(point, point + along * 8, ink, 3, true);
     }
 
     /// <summary>The peg: a round head over a split point.</summary>
@@ -209,7 +246,7 @@ public partial class HandSlip : BaseButton
         return [(box.Position, right), (right, box.End), (box.End, left), (left, box.Position)];
     }
 
-    private static Vector2 Room(Vector2 size, float pad) => size - new Vector2(pad * 2, 8);
+    private static Vector2 Room(Vector2 size, float pad) => size - new Vector2(pad * 2, 6);
 
     private static bool Fits(Font font, string text, Vector2 room, int type)
     {
@@ -229,7 +266,7 @@ public partial class HandSlip : BaseButton
         }
 
         var font = _label.GetThemeFont("font");
-        var size = _typeSize ?? MaxSize;
+        var size = _typeSize ?? MostType;
         while (_typeSize is null && size > MinSize && !Fits(font, _label.Text, room, size))
         {
             size--;
@@ -242,6 +279,6 @@ public partial class HandSlip : BaseButton
 
         // Size before position: in a right-to-left layout a control grows from its right edge.
         _label.Size = room;
-        _label.Position = new Vector2(pad, 4);
+        _label.Position = new Vector2(pad, 3);
     }
 }

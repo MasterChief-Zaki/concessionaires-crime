@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Concessionaire.Core.Audio;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Localization;
@@ -23,24 +25,24 @@ public abstract partial class MachineView : HandView
     {
         Name = "HandStatus",
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
-        CustomMinimumSize = new Vector2(0, 76),
+        CustomMinimumSize = new Vector2(0, 64),
         VerticalAlignment = VerticalAlignment.Center,
         HorizontalAlignment = HorizontalAlignment.Center,
         AutoTranslateMode = AutoTranslateModeEnum.Disabled,
         MouseFilter = MouseFilterEnum.Ignore,
     };
 
-    private readonly CardButton _easier = new("ui.hand.easier") { Name = "Easier", SizeFlagsHorizontal = SizeFlags.ShrinkCenter, Visible = false };
+    private readonly CardButton _easier = new("ui.hand.easier") { Name = "Easier", SizeFlagsVertical = SizeFlags.ShrinkCenter, Visible = false };
     private Tween? _motion;
     private bool _early;
 
-    protected MachineView(MachinePlay play, string workKey, string backKey, float height)
+    protected MachineView(MachinePlay play, string workKey, string backKey)
         : base(play)
     {
         Machine = play;
         _workKey = workKey;
         _backKey = backKey;
-        Board = new Control { Name = "Board", CustomMinimumSize = new Vector2(0, height), MouseFilter = MouseFilterEnum.Ignore };
+        Board = new Control { Name = "Board", CustomMinimumSize = new Vector2(0, 400), SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
     }
 
     public override string OpenKey => "ui.machine.open";
@@ -52,6 +54,9 @@ public abstract partial class MachineView : HandView
 
     protected Control Board { get; }
 
+    /// <summary>All the height the paper leaves.</summary>
+    protected float BoardHeight => Board.Size.Y;
+
     protected MachinePart Handle { get; } = new() { Name = "Handle" };
 
     protected bool Rtl => IsLayoutRtl();
@@ -62,17 +67,22 @@ public abstract partial class MachineView : HandView
     public override void _Ready()
     {
         AddThemeConstantOverride("separation", 6);
-        PanelType.Reading(_status, -2);
-        AddChild(_status);
+        PanelType.Reading(_status);
+
+        // The easier hand is offered beside the line, so that the offer never takes height from the board.
+        var top = new HBoxContainer { Name = "Top", MouseFilter = MouseFilterEnum.Ignore };
+        top.AddThemeConstantOverride("separation", 16);
+        _status.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        top.AddChild(_status);
+        top.AddChild(_easier);
+        AddChild(top);
         AddChild(Board);
         Build();
         Board.AddChild(Handle);
         Handle.Pressed += Press;
         Board.Draw += Paint;
         Board.Resized += Place;
-        AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
         BuildBelow();
-        AddChild(_easier);
         _easier.Pressed += TakeEasier;
         Refresh();
         Place();
@@ -269,7 +279,7 @@ public partial class MachinePart : BaseButton
     };
 
     private Rect2? _room;
-    private int _most = 23;
+    private int _most = HandView.QuestionType;
 
     public Action<MachinePart>? Drawing { get; set; }
 
@@ -300,7 +310,7 @@ public partial class MachinePart : BaseButton
     }
 
     /// <summary>Where the text goes, as it lies in a left-to-right layout, and its largest type.</summary>
-    public void SetRoom(Rect2 room, int most = 23)
+    public void SetRoom(Rect2 room, int most)
     {
         _room = room;
         _most = most;
@@ -347,6 +357,42 @@ public partial class MachinePart : BaseButton
             var needed = font.GetMultilineStringSize(label.Text, HorizontalAlignment.Center, room.Size.X, at);
             return needed.X <= room.Size.X && needed.Y <= room.Size.Y;
         }
+    }
+
+    /// <summary>One type for all: the largest, up to <paramref name="most"/>, in which every label shows in its room.</summary>
+    public static int FitTogether(IReadOnlyCollection<(Label Label, Rect2 Room)> texts, int most)
+    {
+        var type = most;
+        foreach (var (label, room) in texts)
+        {
+            FitText(label, room, type);
+            type = Mathf.Min(type, label.GetThemeFontSize("font_size"));
+        }
+
+        foreach (var (label, room) in texts)
+        {
+            FitText(label, room, type);
+        }
+
+        return type;
+    }
+
+    /// <summary>One type for several parts, by the rooms set before.</summary>
+    public static int FitTogether(IReadOnlyCollection<MachinePart> parts, int most)
+    {
+        var type = parts.Count == 0 ? most : parts.Min(p =>
+        {
+            p._most = most;
+            p.Fit();
+            return p._label.GetThemeFontSize("font_size");
+        });
+        foreach (var part in parts)
+        {
+            part._most = type;
+            part.Fit();
+        }
+
+        return type;
     }
 
     private void Fit()

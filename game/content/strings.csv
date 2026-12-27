@@ -223,6 +223,7 @@ ui.trays.work,Now shut the lids.,دلوقتي اقفل الغطيان.,"Maintena
 ui.trays.settled,Settled: the lids shut flush. Now write your answer.,مظبوط: الغطيان قفلت على الآخر. دلوقتي اكتب إجابتك.,En ordre : les couvercles ferment bien. Écrivez maintenant votre réponse.,En orden: las tapas cierran bien. Ahora escriba su respuesta.,Сошлось: крышки закрылись плотно. Теперь напишите ответ.,摆对了：盖子严丝合缝。现在写下你的回答。
 ui.trays.not_settled,Not settled: the lids ride up. The pegged card has more to say.,لسّه: الغطيان مش راضية تقفل. الكارت اللي عليه المشبك عنده كلام تاني.,Pas encore : les couvercles se soulèvent. La carte pincée en dit plus.,Todavía no: las tapas se levantan. La tarjeta con la pinza dice algo más.,Не сошлось: крышки приподнялись. Карточка с прищепкой расскажет больше.,还没摆对：盖子翘起来了。夹着夹子的卡片还有话说。
 ui.remove.work_name,Release,سيب الميزان,Libérer,Soltar,Отпустить,松开
+ui.remove.without,Without it...,من غيره...,Sans cela...,Sin ella...,Без этого...,没有它……
 ui.remove.fails,Fails,ما يحصلش,Échoue,Fracasa,Не выйдет,不成
 ui.remove.weaker,Weaker or later,أضعف أو متأخر,Moins ou plus tard,Menos o más tarde,Слабее или позже,变弱或变晚
 ui.remove.same,No change,زي ما هو,Rien ne change,Nada cambia,Без перемен,没有变化
@@ -253,6 +254,7 @@ ui.own.write,Now write how your cards answer the question together.,دلوقتي
 ui.own.joined,The panel joins: your ideas hold together.,اللوحة اتجمعت: أفكارك ماسكة في بعض.,Le panneau se rejoint : vos idées tiennent ensemble.,El panel se une: sus ideas se sostienen juntas.,Панно сошлось: ваши мысли держатся вместе.,画板合上了：你的想法连成了一体。
 ui.own.apart,Not yet: the panel comes apart.,لسّه: اللوحة اتفكت.,Pas encore : le panneau se défait.,Todavía no: el panel se separa.,Ещё нет: панно распадается.,还不行：画板散开了。
 ui.own.apart_card,Not yet: the panel comes apart. The card below still has something to say.,لسّه: اللوحة اتفكت. الكارت اللي تحت لسه عنده كلام.,Pas encore : le panneau se défait. La carte ci-dessous a encore à dire.,Todavía no: el panel se separa. La tarjeta de abajo aún tiene algo que decir.,Ещё нет: панно распадается. Карточке внизу ещё есть что сказать.,还不行：画板散开了。下面这张卡片还有话说。
+ui.own.open,"A pencil marks an idea still open. Choose its card, then write a line of your own here.",القلم معناه إن الفكرة لسه مفتوحة. اختار الكارت بتاعها واكتب هنا سطر من عندك.,"Un crayon signale une idée encore ouverte. Choisissez sa carte, puis écrivez ici une ligne à vous.","Un lápiz señala una idea aún abierta. Elija su tarjeta y escriba aquí una línea suya.","Карандаш отмечает ещё открытую мысль. Выберите её карточку и напишите здесь свою строку.",铅笔表示这个想法还没解开。选中它的卡片，再在这里写一句自己的话。
 ui.own.line,You may write a line of your own on this card,ممكن تكتب سطر من عندك على الكارت ده,Vous pouvez écrire une ligne sur cette carte,Puede escribir una línea suya en esta tarjeta,Можете написать на этой карточке свою строку,你可以在这张卡片上写一句自己的话
 ui.lever.move,Slide the block with the mouse or the arrows.,حرّك السند بالماوس أو بالأسهم.,Déplacez le support avec la souris ou les flèches.,Mueve el apoyo con el ratón o las flechas.,Сдвигайте опору мышью или стрелками.,用鼠标或方向键移动支点。
 ui.lever.load,Load,الحِمل,Charge,Carga,Груз,重物

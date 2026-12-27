@@ -14,10 +14,7 @@ namespace Concessionaire.Game.Investigation;
 /// </summary>
 public partial class KnightView : MachineView
 {
-    private const float BoardHeight = 490;
-    private const float Cell = 82;
     private const float Frame = 8;
-    private const float BoardSide = KnightMechanic.BoardSize * Cell + 2 * Frame;
     private const float Gap = 22;
 
     private static readonly Color Green = new("4a6350");
@@ -43,13 +40,20 @@ public partial class KnightView : MachineView
     private bool _astray;
 
     public KnightView(KnightPlay play)
-        : base(play, "ui.knight.again", "ui.knight.again", BoardHeight)
+        : base(play, "ui.knight.again", "ui.knight.again")
     {
         Name = "KnightView";
         _play = play;
     }
 
     public override Control FirstControl => Play.CanWork ? _squares[_play.Knight] : _marks.First().Value;
+
+    private float Cell => Mathf.Min((BoardHeight - 2 * Frame) / KnightMechanic.BoardSize, 100);
+
+    private float BoardSide => KnightMechanic.BoardSize * Cell + 2 * Frame;
+
+    /// <summary>Where the row of counters stands, down the side.</summary>
+    private float Counters => BoardHeight * 0.53f;
 
     private IReadOnlyList<MachineMark> Asked => Machine.Machine.Marks(Play.Hand);
 
@@ -139,26 +143,27 @@ public partial class KnightView : MachineView
 
         var x = BoardSide + Gap;
         var width = Board.Size.X - x;
-        MachinePart.FitText(_question, Room(x, 0, width, 50), 22);
-        var height = _rows.Count > 1 ? 44f : 70f;
+        var height = _rows.Count > 1 ? 52f : 76f;
+        var captions = new List<(Label, Rect2)> { (_question, Room(x, 0, width, 64)), (_errand, Room(x, BoardHeight * 0.64f, width, 60)) };
         for (var i = 0; i < _rows.Count; i++)
         {
-            var y = 56 + i * (height + 4);
-            MachinePart.FitText(_rows[i], Room(x, y, 84, height), 20);
+            var y = 68 + i * (height + 4);
+            captions.Add((_rows[i], Room(x, y, 96, height)));
             for (var c = 0; c < 2; c++)
             {
                 var part = _marks[(Asked[i].Id, Asked[i].Values[c])];
-                var wide = (width - 92) / 2;
-                Lay(part, x + 90 + c * (wide + 2), y, wide, height);
-                part.SetRoom(new Rect2(48, 4, wide - 56, height - 8), 20);
+                var wide = (width - 102) / 2;
+                Lay(part, x + 100 + c * (wide + 2), y, wide, height);
+                part.SetRoom(new Rect2(48, 4, wide - 56, height - 8), QuestionType);
             }
         }
 
-        MachinePart.FitText(_errand, Room(x, 312, width, 44), 22);
-        Lay(Handle, x, 360, width, 56);
-        Handle.SetRoom(new Rect2(58, 4, width - 68, 48), 22);
-        Lay(_tag, x, 424, width, 62);
-        _tag.SetRoom(new Rect2(54, 8, width - 74, 46), 23);
+        MachinePart.FitTogether(captions, QuestionType);
+        Lay(Handle, x, BoardHeight - 142, width, 66);
+        Handle.SetRoom(new Rect2(58, 4, width - 68, 58), QuestionType);
+        Lay(_tag, x, BoardHeight - 68, width, 66);
+        _tag.SetRoom(new Rect2(54, 9, width - 74, 48), QuestionType);
+        MachinePart.FitTogether([.. _marks.Values, Handle, _tag], QuestionType);
         _men.Size = Board.Size;
         _men.Position = Vector2.Zero;
         LinkParts();
@@ -176,7 +181,7 @@ public partial class KnightView : MachineView
         var font = UiTheme.Shared.GetFont("font", "OptionLabel");
         for (var i = 0; i <= _play.Jumps; i++)
         {
-            var at = new Vector2(Mirror(x + (i + 0.5f) * step), 258);
+            var at = new Vector2(Mirror(x + (i + 0.5f) * step), Counters);
             if (i < _play.Path.Count)
             {
                 DrawCounter(Board, at, 20, _play.Path[i].IsIvory);
@@ -186,7 +191,7 @@ public partial class KnightView : MachineView
                 Board.DrawArc(at, 19, 0, Mathf.Tau, 14, ink with { A = 0.35f }, 2, true);
             }
 
-            Board.DrawString(font, at + new Vector2(-step / 2, 46), Number(i), HorizontalAlignment.Center, step, 19, ink);
+            Board.DrawString(font, at + new Vector2(-step / 2, 46), Number(i), HorizontalAlignment.Center, step, 22, ink);
             if (!_play.OnErrand && Play.PlaceOf(i.ToString(System.Globalization.CultureInfo.InvariantCulture)) is { } colour)
             {
                 // The forecast stands over its counter.
@@ -397,17 +402,18 @@ public partial class KnightView : MachineView
     private void DrawTag(MachinePart on)
     {
         var ink = UiTheme.Palette("ink");
+        var middle = on.Size.Y / 2;
         Vector2 At(float x, float y) => new(Rtl ? on.Size.X - x : x, y);
-        Vector2[] shape = [At(8, 31), At(34, 7), At(on.Size.X - 8, 7), At(on.Size.X - 8, 55), At(34, 55)];
+        Vector2[] shape = [At(8, middle), At(34, 7), At(on.Size.X - 8, 7), At(on.Size.X - 8, on.Size.Y - 7), At(34, on.Size.Y - 7)];
         on.DrawColoredPolygon(shape, _play.TagHangs ? UiTheme.Palette("accent") : UiTheme.Palette("card").Darkened(0.08f));
         on.DrawPolyline([.. shape, shape[0]], ink, _play.TagHangs ? 4 : 2, true);
-        on.DrawCircle(At(32, 31), 7, UiTheme.Palette("card"), true, -1, true);
-        on.DrawCircle(At(32, 31), 7, ink, false, 2, true);
+        on.DrawCircle(At(32, middle), 7, UiTheme.Palette("card"), true, -1, true);
+        on.DrawCircle(At(32, middle), 7, ink, false, 2, true);
         if (_play.TagHangs)
         {
             // The nail through its eye.
-            on.DrawCircle(At(32, 31), 4, ink, true, -1, true);
-            on.DrawLine(At(32, 31), At(32, 1), ink, 3, true);
+            on.DrawCircle(At(32, middle), 4, ink, true, -1, true);
+            on.DrawLine(At(32, middle), At(32, 1), ink, 3, true);
         }
     }
 

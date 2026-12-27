@@ -50,7 +50,8 @@ public partial class PuzzlePanel : Control
     private const float QuestionWidth = 840f;
 
     /// <summary>The document's width with a hand on its back; the question gives up the difference.</summary>
-    private const float HandWidth = 830f;
+    private const float HandWidth = 1000f;
+    private const float TurnWidth = 700f;
 
     /// <summary>The typed document's size, Latin pixels, and the smallest it shrinks to so that all of it shows.</summary>
     private const int MaxTypedSize = 23;
@@ -502,7 +503,7 @@ public partial class PuzzlePanel : Control
         }
 
         _document.CustomMinimumSize = new Vector2(hand is null ? DocumentWidth : HandWidth, CardHeight);
-        _questionCard.CustomMinimumSize = new Vector2(DocumentWidth + QuestionWidth - _document.CustomMinimumSize.X, CardHeight);
+        _questionCard.CustomMinimumSize = new Vector2(hand is null ? QuestionWidth : TurnWidth, CardHeight);
         _turnRow.Visible = _tryOut is not null;
         if (_tryOut is not null)
         {

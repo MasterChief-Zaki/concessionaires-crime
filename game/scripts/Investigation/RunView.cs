@@ -15,9 +15,9 @@ namespace Concessionaire.Game.Investigation;
 /// </summary>
 public partial class RunView : BoardHandView
 {
-    private const float CardHeight = 72;
-    private const float CardStep = 79;
-    private const float ShelfStep = 78;
+    private const float MostStep = 116;
+    private const float CardGap = 7;
+    private const float LiftTravel = 48;
     private const float NumberWidth = 32;
     private const float Frame = 9;
 
@@ -35,6 +35,10 @@ public partial class RunView : BoardHandView
     public override Control FirstControl => Play.Settled ? _crank : _table.FirstOrDefault(s => s.Part is not null) ?? _table[0];
 
     protected override Control PegTarget => _shelves[0];
+
+    private float CardStep => Mathf.Min((BoardHeight + CardGap) / _table.Count, MostStep);
+
+    private float ShelfStep => Mathf.Min((BoardHeight - LiftTravel - 2 * Frame) / Play.Places.Count, MostStep);
 
     private float TableWidth => (Board.Size.X - SideWidth - NumberWidth - 3 * Gap) / 2;
 
@@ -70,10 +74,10 @@ public partial class RunView : BoardHandView
 
     protected override void Arrange(float width)
     {
-        var top = (BoardHeight - (_table.Count * CardStep - (CardStep - CardHeight))) / 2;
+        var top = (BoardHeight - (_table.Count * CardStep - CardGap)) / 2;
         for (var i = 0; i < _table.Count; i++)
         {
-            Set(_table[i], 0, top + i * CardStep, TableWidth, CardHeight);
+            Set(_table[i], 0, top + i * CardStep, TableWidth, CardStep - CardGap);
         }
 
         _lift.Size = LiftSize;
@@ -83,9 +87,8 @@ public partial class RunView : BoardHandView
             _shelves[i].Position = new Vector2(Frame, Frame + i * ShelfStep);
         }
 
-        Set(Peg, width - SideWidth, 70, SideWidth, 132);
-        Set(_crank, width - SideWidth, 236, SideWidth, 132);
-        OneSize([.. _table, .. _shelves], [.. Play.Cards.Select(p => p.Text)]);
+        SetGadgets(_crank);
+        OneSize(([.. _table, .. _shelves], [.. Play.Cards.Select(p => p.Text)]));
 
         // Arrows and the pad's cross stay on the board: cards, shelves, then the peg over the crank.
         for (var i = 0; i < _table.Count; i++)

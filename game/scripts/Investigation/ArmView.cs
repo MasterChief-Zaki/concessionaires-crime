@@ -16,19 +16,19 @@ namespace Concessionaire.Game.Investigation;
 /// </summary>
 public partial class ArmView : MachineView
 {
-    private const float BoardHeight = 482;
-    private const float Inset = 112;
-    private const float Level = 176;
-    private const float Ground = 286;
-    private const float RuleWidth = 62;
-    private const float RulePad = 20;
+    private const float Inset = 156;
+    private const float Level = 196;
+    private const float Ground = 318;
+    private const float RuleWidth = 100;
+    private const float RuleHeight = 326;
+    private const float RulePad = 26;
 
     private readonly Dictionary<string, MachinePart> _rules = [];
     private readonly Dictionary<string, Label> _readings = [];
     private readonly List<MachinePart> _pivots = [];
 
     public ArmView(MachinePlay play)
-        : base(play, "ui.lever.push", "ui.lever.reset", BoardHeight)
+        : base(play, "ui.lever.push", "ui.lever.reset")
     {
         Name = "ArmView";
     }
@@ -38,6 +38,9 @@ public partial class ArmView : MachineView
     private static LeverModel Model => ArmMechanic.Model;
 
     private float PerCm => (Board.Size.X - 2 * Inset) / Model.LengthCm;
+
+    /// <summary>The rules are drawn larger than the beam, so that their marks lie well apart for the mouse.</summary>
+    private float RulePerCm => (RuleHeight - 2 * RulePad) / Machine.Machine.Marks(Play.Hand)[0].Values.Max(v => float.Parse(v, CultureInfo.InvariantCulture));
 
     private LeverReading Reading => ArmMechanic.Read(Play.Arrangement);
 
@@ -98,22 +101,25 @@ public partial class ArmView : MachineView
 
     protected override void Arrange()
     {
-        var reach = 20 * PerCm + 2 * RulePad;
-        Lay(_rules[ArmMechanic.Load], 0, Level + RulePad - reach, RuleWidth, reach);
-        Lay(_rules[ArmMechanic.Push], Board.Size.X - RuleWidth, Level - RulePad, RuleWidth, reach);
+        Lay(_rules[ArmMechanic.Load], 0, 0, RuleWidth, RuleHeight);
+        Lay(_rules[ArmMechanic.Push], Board.Size.X - RuleWidth, 0, RuleWidth, RuleHeight);
         foreach (var pivot in _pivots)
         {
             var cm = int.Parse(pivot.Name.ToString()["Pivot_".Length..], CultureInfo.InvariantCulture);
-            Lay(pivot, Inset + cm * PerCm - 44, Ground + 6, 88, 54);
-            pivot.SetRoom(new Rect2(4, 14, 80, 36), 21);
+            Lay(pivot, Inset + cm * PerCm - 54, Ground + 8, 108, 66);
+            pivot.SetRoom(new Rect2(2, 18, 104, 44), QuestionType);
         }
 
-        const float top = Ground + 70;
+        MachinePart.FitTogether(_pivots, QuestionType);
+
+        const float top = Ground + 88;
+        var tall = BoardHeight - top;
         var wide = (Board.Size.X - 150) / 2 - 8;
-        MachinePart.FitText(_readings[ArmMechanic.Load], new Rect2(Mirror(0, wide), top, wide, 112), 23);
-        MachinePart.FitText(_readings[ArmMechanic.Push], new Rect2(Mirror(Board.Size.X - wide, wide), top, wide, 112), 23);
-        Lay(Handle, (Board.Size.X - 150) / 2, top, 150, 118);
-        Handle.SetRoom(new Rect2(6, 78, 138, 34), 22);
+        MachinePart.FitTogether(
+            [(_readings[ArmMechanic.Load], new Rect2(Mirror(0, wide), top, wide, tall)), (_readings[ArmMechanic.Push], new Rect2(Mirror(Board.Size.X - wide, wide), top, wide, tall))],
+            QuestionType + 2);
+        Lay(Handle, (Board.Size.X - 150) / 2, top + (tall - 128) / 2, 150, 128);
+        Handle.SetRoom(new Rect2(6, 80, 138, 42), QuestionType);
 
         // One line of stops from end to end, with the handle under them.
         var (load, push) = (_rules[ArmMechanic.Load], _rules[ArmMechanic.Push]);
@@ -140,7 +146,7 @@ public partial class ArmView : MachineView
         var load = pivot - along * reading.LoadArm * PerCm + Vector2.Up * 13;
         var push = pivot + along * reading.EffortArm * PerCm + Vector2.Up * 13;
 
-        Board.DrawLine(new Vector2(Mirror(70), Ground), new Vector2(Mirror(Board.Size.X - 70), Ground), ink, 6);
+        Board.DrawLine(new Vector2(Mirror(RuleWidth + 10), Ground), new Vector2(Mirror(Board.Size.X - RuleWidth - 10), Ground), ink, 6);
 
         // The trestle the load rests on, until it is lifted.
         var rest = Mirror(Inset);
@@ -166,7 +172,7 @@ public partial class ArmView : MachineView
         Write(tip + new Vector2(0, -76), Kg(Model.EffortKg), red);
 
         void Write(Vector2 at, string text, Color colour) =>
-            Board.DrawString(font, at + new Vector2(-60, 0), text, HorizontalAlignment.Center, 120, 21, colour);
+            Board.DrawString(font, at + new Vector2(-60, 0), text, HorizontalAlignment.Center, 120, 24, colour);
     }
 
     private string Cm(string cm) => Tr("ui.lever.cm").Replace("{0}", Number(int.Parse(cm, CultureInfo.InvariantCulture)), StringComparison.Ordinal);
@@ -196,7 +202,7 @@ public partial class ArmView : MachineView
         if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } or InputEventMouseMotion { ButtonMask: MouseButtonMask.Left })
         {
             var y = ((InputEventMouse)input).Position.Y;
-            var cm = (end == ArmMechanic.Load ? rule.Size.Y - RulePad - y : y - RulePad) / PerCm;
+            var cm = (end == ArmMechanic.Load ? rule.Size.Y - RulePad - y : y - RulePad) / RulePerCm;
             next = values.Select((v, i) => (Off: Mathf.Abs(float.Parse(v, CultureInfo.InvariantCulture) - cm), i)).Min().i;
         }
         else
@@ -231,13 +237,16 @@ public partial class ArmView : MachineView
         // The scale runs along the side towards the beam.
         var inner = Rtl == (end == ArmMechanic.Load) ? 6f : on.Size.X - 6;
         var inward = inner < on.Size.X / 2 ? 1 : -1;
-        float Y(float cm) => zero + upward * cm * PerCm;
+        var font = UiTheme.Shared.GetFont("font", "OptionLabel");
+        float Y(float cm) => zero + upward * cm * RulePerCm;
         on.DrawRect(new Rect2(3, 3, on.Size.X - 6, on.Size.Y - 6), UiTheme.Palette("card").Lerp(UiTheme.Palette("text"), on.IsHovered() ? 0.9f : 0.5f));
         on.DrawRect(new Rect2(3, 3, on.Size.X - 6, on.Size.Y - 6), ink, false, 2);
         foreach (var value in Machine.Machine.Marks(Play.Hand).First(m => m.Id == end).Values)
         {
             var y = Y(float.Parse(value, CultureInfo.InvariantCulture));
             on.DrawLine(new Vector2(inner, y), new Vector2(inner + inward * (value == "0" ? 26 : 15), y), ink, value == "0" ? 4 : 3);
+            var wide = on.Size.X - 74;
+            on.DrawString(font, new Vector2(inner + inward * (52 + wide / 2) - wide / 2, y + 8), Number(int.Parse(value, CultureInfo.InvariantCulture)), HorizontalAlignment.Center, wide, 22, ink);
         }
 
         if (Progress > 0)
@@ -252,7 +261,7 @@ public partial class ArmView : MachineView
         {
             var y = Y(float.Parse(mark, CultureInfo.InvariantCulture));
             var outer = on.Size.X - inner;
-            on.DrawDashedLine(new Vector2(outer, y), new Vector2(inner, y), red, 4, 7);
+            on.DrawDashedLine(new Vector2(inner + inward * 36, y), new Vector2(inner, y), red, 4, 7);
             on.DrawColoredPolygon([new Vector2(outer, y - 11), new Vector2(outer + -inward * 18, y), new Vector2(outer, y + 11)], red);
         }
     }

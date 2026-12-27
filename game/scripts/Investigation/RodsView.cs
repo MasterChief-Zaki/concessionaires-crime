@@ -14,12 +14,10 @@ namespace Concessionaire.Game.Investigation;
 /// </summary>
 public partial class RodsView : MachineView
 {
-    private const float BoardHeight = 482;
-    private const float TestHeight = 62;
-    private const float Bar = 72;
-    private const float CardHeight = 52;
-    private const float CardStep = 58;
-    private const float SideWidth = 104;
+    private const float TestHeight = 68;
+    private const float Bar = 78;
+    private const float CardGap = 6;
+    private const float SideWidth = 120;
     private const float Inset = 12;
     private const float Gap = 14;
 
@@ -37,13 +35,18 @@ public partial class RodsView : MachineView
     };
 
     public RodsView(MachinePlay play)
-        : base(play, "ui.rods.lift", "ui.rods.lower", BoardHeight)
+        : base(play, "ui.rods.lift", "ui.rods.lower")
     {
         Name = "RodsView";
         _hand = play.Hand;
     }
 
     public override Control FirstControl => Play.Settled ? Handle : _cards[0];
+
+    /// <summary>All cards, some hanging under the bar and some in the tray, with a gap between them.</summary>
+    private float CardStep => Mathf.Min((BoardHeight - Bar - 46) / _cards.Count, 100);
+
+    private float CardHeight => CardStep - CardGap;
 
     private float CardWidth => Board.Size.X - SideWidth - Gap - 2 * Inset;
 
@@ -86,8 +89,8 @@ public partial class RodsView : MachineView
 
     protected override void BuildBelow()
     {
-        _slip.AddThemeStyleboxOverride("panel", PanelKit.Slip(16, 8));
-        PanelType.Reading(_facts, -3);
+        _slip.AddThemeStyleboxOverride("panel", PanelKit.Slip(SlipPad.X, SlipPad.Y));
+        PanelType.Reading(_facts, -1);
         _facts.AddThemeColorOverride("font_color", UiTheme.Palette("ink"));
         _slip.AddChild(_facts);
         AddChild(_slip);
@@ -101,11 +104,15 @@ public partial class RodsView : MachineView
     {
         var count = _cards.Count;
         var column = CardWidth / _tests.Count;
+        var rooms = new List<(Label, Rect2)>();
         for (var i = 0; i < _tests.Count; i++)
         {
-            var room = new Rect2(Mirror(Inset + i * column + 6, column - 12), 0, column - 12, TestHeight);
-            MachinePart.FitText(_tests[i], room, 22);
+            rooms.Add((_tests[i], new Rect2(Mirror(Inset + i * column + 6, column - 12), 0, column - 12, TestHeight)));
         }
+
+        MachinePart.FitTogether(rooms, QuestionType);
+
+        _slip.CustomMinimumSize = new Vector2(0, SlipHeight(_facts, _hand.Parts.Select(p => $"{p.Text}\n{p.Clue}"), Board.Size.X));
 
         // Hanging cards rise to the bar in their order, the others fall into the tray at the foot.
         var hung = _hand.Parts.Where(p => Failed(p.Id).Count > 0).Select(p => p.Id).ToList();
@@ -116,11 +123,13 @@ public partial class RodsView : MachineView
             var rest = Bar + 34 + i * CardStep;
             var end = hung.IndexOf(id) is var up and >= 0 ? Bar + 16 + up * CardStep : BoardHeight - 8 - (fallen.Count - fallen.IndexOf(id)) * CardStep;
             Lay(_cards[i], Inset, Mathf.Lerp(rest, end, Progress), CardWidth, CardHeight);
-            _cards[i].SetRoom(new Rect2(54, 8, CardWidth - 74, CardHeight - 10));
+            _cards[i].SetRoom(new Rect2(54, 10, CardWidth - 74, CardHeight - 14), QuestionType);
         }
 
-        Lay(Handle, Board.Size.X - SideWidth, 180, SideWidth, 150);
-        Handle.SetRoom(new Rect2(4, 100, SideWidth - 8, 44), 21);
+        MachinePart.FitTogether(_cards, QuestionType + 2);
+
+        Lay(Handle, Board.Size.X - SideWidth, (BoardHeight - 150) / 2, SideWidth, 150);
+        Handle.SetRoom(new Rect2(4, 96, SideWidth - 8, 48), QuestionType);
 
         var order = _cards.OrderBy(c => c.Position.Y).ToList();
         for (var i = 0; i < count; i++)

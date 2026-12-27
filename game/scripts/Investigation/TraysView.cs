@@ -13,9 +13,8 @@ namespace Concessionaire.Game.Investigation;
 /// </summary>
 public partial class TraysView : BoardHandView
 {
-    private const float LidRoom = 40;
-    private const float ShownHeight = 53;
-    private const float RowGap = 6;
+    private const float LidRoom = 36;
+    private const float RowGap = 4;
     private const float Rim = 8;
     private const float OpenLid = 0.11f;
     private const float RidingLid = 0.05f;
@@ -36,11 +35,14 @@ public partial class TraysView : BoardHandView
 
     private float Area => Board.Size.X - SideWidth - Gap;
 
-    private float TrayWidth => Area * 0.43f;
+    private float TrayWidth => Area * 0.46f;
 
-    private float CardHeight => (BoardHeight - CardsTop - Rim - RowGap * _cards.Count) / _cards.Count;
+    /// <summary>The cards that lie in a tray from the start, at most.</summary>
+    private int ShownRows => _shown.GroupBy(s => s.Card.Tray).Max(g => g.Count());
 
-    private static float CardsTop => LidRoom + 2 * (ShownHeight + RowGap) + RowGap;
+    private float CardHeight => (BoardHeight - LidRoom - Rim - RowGap) / (_cards.Count + ShownRows) - RowGap;
+
+    private float CardsTop => LidRoom + RowGap + ShownRows * (CardHeight + RowGap);
 
     protected override void Build()
     {
@@ -83,7 +85,7 @@ public partial class TraysView : BoardHandView
             var shown = _shown.Where(s => s.Card.Tray == tray).ToList();
             for (var i = 0; i < shown.Count; i++)
             {
-                Set(shown[i].Slip, TrayX(tray) + Rim, LidRoom + RowGap + i * (ShownHeight + RowGap), TrayWidth - 2 * Rim, ShownHeight);
+                Set(shown[i].Slip, TrayX(tray) + Rim, LidRoom + RowGap + i * (CardHeight + RowGap), TrayWidth - 2 * Rim, CardHeight);
             }
         }
 
@@ -93,15 +95,8 @@ public partial class TraysView : BoardHandView
             Set(_cards[i], CardX(_cards[i]), CardY(i), TrayWidth - 2 * Rim, CardHeight);
         }
 
-        Set(Peg, width - SideWidth, 70, SideWidth, 132);
-        Set(_lid, width - SideWidth, 236, SideWidth, 132);
-        OneSize([.. _cards], [.. Play.Cards.Select(c => c.Text)]);
-        OneSize([.. _shown.Select(s => s.Slip)], [.. _shown.Select(s => s.Card.Text)]);
-        var type = Mathf.Min(_cards[0].TypeSize!.Value, _shown[0].Slip.TypeSize!.Value);
-        foreach (var slip in _cards.Concat(_shown.Select(s => s.Slip)))
-        {
-            slip.TypeSize = type;
-        }
+        SetGadgets(_lid);
+        OneSize(([.. _cards], [.. Play.Cards.Select(c => c.Text)]), ([.. _shown.Select(s => s.Slip)], [.. _shown.Select(s => s.Card.Text)]));
 
         var (first, second) = (_trays[TraysMechanic.First], _trays[TraysMechanic.Second]);
         for (var i = 0; i < _cards.Count; i++)

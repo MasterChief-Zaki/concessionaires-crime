@@ -14,11 +14,14 @@ namespace Concessionaire.Game.Investigation;
 /// </summary>
 public abstract partial class MarksView : BoardHandView
 {
-    private const float HeadHeight = 46;
+    private const float HeadHeight = 56;
+    private const float LeadHeight = 34;
+    private const float MostStep = 104;
     private const float CellGap = 6;
 
     private readonly List<(string Part, HandSlip Slip, List<MarkCell> Cells)> _rows = [];
     private readonly List<Label> _heads = [];
+    private readonly Label _lead = Caption();
     private readonly HandSlip _about = new() { Name = "About", Passive = true };
     private readonly string _prefix;
 
@@ -44,6 +47,9 @@ public abstract partial class MarksView : BoardHandView
     /// <summary>The space the object has above the rows.</summary>
     protected abstract float Top { get; }
 
+    /// <summary>What the three columns are read after, such as "Without it..."; null where their heads say it all.</summary>
+    protected virtual string? LeadKey => null;
+
     /// <summary>The space the rows keep from the edges of the area.</summary>
     protected virtual float Margin => 0;
 
@@ -59,26 +65,21 @@ public abstract partial class MarksView : BoardHandView
     protected override void Build()
     {
         Board.Draw += DrawObject;
+        Board.Draw += DrawLead;
         Board.AddChild(_about);
         _about.Show("about", Play.Hand.About!, held: false, pegged: false);
         foreach (var mark in Marks)
         {
-            var head = new Label
-            {
-                Text = $"ui.{_prefix}.{mark}",
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-                AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                ClipText = true, // else its least height is that of a column one letter wide
-                MouseFilter = MouseFilterEnum.Ignore,
-            };
-            PanelType.Reading(head, -6);
-            head.AddThemeConstantOverride("line_spacing", -3);
-            head.AddThemeColorOverride("font_color", UiTheme.Palette("ink"));
+            var head = Caption();
+            head.Text = Tr($"ui.{_prefix}.{mark}");
             _heads.Add(head);
             Board.AddChild(head);
         }
 
+        _lead.Name = "Lead";
+        _lead.Text = LeadKey is null ? string.Empty : Tr(LeadKey);
+        _lead.Visible = LeadKey is not null;
+        Board.AddChild(_lead);
         foreach (var part in Play.Hand.Parts)
         {
             var given = Play.Mechanic.Fixed(Play.Hand).Any(f => f.Part == part.Id);
@@ -104,18 +105,23 @@ public abstract partial class MarksView : BoardHandView
 
     protected override void Arrange(float width)
     {
-        var step = Mathf.Min((BoardHeight - Top - HeadHeight - Margin) / _rows.Count, 84);
+        var heads = Top + (LeadKey is null ? 0 : LeadHeight);
+        var step = Mathf.Min((BoardHeight - heads - HeadHeight - Margin) / _rows.Count, MostStep);
         var inner = Area - 2 * Margin;
-        var card = inner * 0.47f;
+        var card = inner * 0.5f;
         var cell = (inner - card) / Marks.Count;
         for (var i = 0; i < _heads.Count; i++)
         {
-            Set(_heads[i], Margin + card + i * cell + CellGap, Top, cell - CellGap, HeadHeight);
+            Set(_heads[i], Margin + card + i * cell + CellGap, heads, cell - CellGap, HeadHeight);
         }
+
+        MachinePart.FitTogether(_heads.Select(h => (h, new Rect2(h.Position, h.Size))).ToList(), HandView.QuestionType - 2);
+        Set(_lead, Margin + card + CellGap, Top, inner - card - CellGap, LeadHeight - 4);
+        MachinePart.FitText(_lead, new Rect2(_lead.Position, _lead.Size), HandView.QuestionType);
 
         for (var row = 0; row < _rows.Count; row++)
         {
-            var y = Top + HeadHeight + row * step;
+            var y = heads + HeadHeight + row * step;
             Set(_rows[row].Slip, Margin, y, card, step - CellGap);
             for (var i = 0; i < Marks.Count; i++)
             {
@@ -123,9 +129,9 @@ public abstract partial class MarksView : BoardHandView
             }
         }
 
-        Set(Handle, width - SideWidth, 236, SideWidth, 150);
+        SetGadgets(Handle);
         PlaceAbout();
-        OneSize([.. _rows.Select(r => r.Slip), _about], [.. Play.Cards.Select(c => c.Text), Play.Hand.About!]);
+        OneSize(([.. _rows.Select(r => r.Slip)], [.. Play.Cards.Select(c => c.Text)]), ([_about], [Play.Hand.About!]));
         var open = Open.ToList();
         for (var row = 0; row < open.Count; row++)
         {
@@ -138,6 +144,16 @@ public abstract partial class MarksView : BoardHandView
         }
 
         Link(Handle, null, null, open[open.Count / 2].Cells[^1], Handle);
+    }
+
+    /// <summary>A line under the lead, over all three columns: it belongs to each of them.</summary>
+    private void DrawLead()
+    {
+        if (LeadKey is not null)
+        {
+            var y = _lead.Position.Y + _lead.Size.Y;
+            Board.DrawLine(new Vector2(_lead.Position.X + 6, y), new Vector2(_lead.Position.X + _lead.Size.X - 6, y), UiTheme.Palette("ink"), 2);
+        }
     }
 
     /// <summary>Puts the outcome's card where the object holds it.</summary>
@@ -170,6 +186,22 @@ public abstract partial class MarksView : BoardHandView
         PlaceAbout();
         Handle.QueueRedraw();
         base.Moved();
+    }
+
+    private static Label Caption()
+    {
+        var label = new Label
+        {
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            ClipText = true, // else its least height is that of a column one letter wide
+            AutoTranslateMode = AutoTranslateModeEnum.Disabled, // it is measured, so it must hold what it shows
+            MouseFilter = MouseFilterEnum.Ignore,
+            ThemeTypeVariation = "OptionLabel",
+        };
+        label.AddThemeColorOverride("font_color", UiTheme.Palette("ink"));
+        return label;
     }
 
     private void Mark(string part, string mark)
@@ -253,7 +285,7 @@ public sealed partial class MarkCell : BaseButton
         }
 
         var sign = !Chosen ? ink with { A = 0.35f } : _mark == 2 ? ink : paper;
-        const float r = 11;
+        var r = Mathf.Min(box.Size.Y * 0.24f, 17);
         switch (_sign)
         {
             case 0:
@@ -279,7 +311,7 @@ public sealed partial class MarkCell : BaseButton
 /// <summary>Take One Away: the outcome hangs from the beam against its causes. Released, the beam floats level or dips.</summary>
 public partial class RemoveView : MarksView
 {
-    private const float Arm = 208;
+    private const float Arm = 236;
     private const float Waiting = 0.07f;
     private const float Dipped = 0.17f;
     private const float PivotY = 46;
@@ -291,7 +323,9 @@ public partial class RemoveView : MarksView
         Name = "RemoveView";
     }
 
-    protected override float Top => 142;
+    protected override float Top => 138;
+
+    protected override string LeadKey => "ui.remove.without";
 
     private float Angle => Travel >= 0 ? Mathf.Lerp(Waiting, 0, Travel) : Mathf.Lerp(Waiting, Dipped, -Travel);
 
@@ -302,7 +336,7 @@ public partial class RemoveView : MarksView
 
     protected override void PlaceAbout()
     {
-        var size = new Vector2(256, 52);
+        var size = new Vector2(336, 70);
         About.Size = size;
         About.Position = OutcomeEnd + new Vector2(-size.X / 2, Hang);
     }
@@ -344,7 +378,7 @@ public partial class RemoveView : MarksView
         }
         else if (Missed)
         {
-            DrawArrow(Board, new Vector2(Pivot.X + (Rtl ? 70 : -70), Top - 22), 1);
+            DrawArrow(Board, new Vector2(Pivot.X + (Rtl ? 40 : -40), Top - 22), 1);
         }
     }
 
@@ -376,7 +410,7 @@ public partial class SheetsView : MarksView
         Name = "SheetsView";
     }
 
-    protected override float Top => 82;
+    protected override float Top => 100;
 
     /// <summary>Here the last mark is the cross: what is gone is struck out, what was kept is ringed.</summary>
     protected override int SignOf(string mark) => 2 - base.SignOf(mark);
@@ -398,7 +432,7 @@ public partial class SheetsView : MarksView
         _next.Size = Board.Size;
         _next.Position = Vector2.Zero;
         _next.QueueRedraw();
-        Set(About, Area * 0.2f, Roller + 8, Area * 0.6f, 48);
+        Set(About, Area * 0.2f, Roller + 8, Area * 0.6f, 64);
     }
 
     protected override void DrawObject()

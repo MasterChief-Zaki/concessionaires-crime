@@ -18,9 +18,10 @@ public partial class SlatsView : BoardHandView
     private const float BarY = 9;
     private const float SignTop = 34;
     private const float Lane = 40;
-    private const float SlatGap = 12;
+    private const float SlatGap = 26;
     private const float SwingRoom = 16;
     private const float Sag = 0.045f;
+    private const float Dropped = 0.038f;
 
     private readonly Control _sign = new() { Name = "Sign", MouseFilter = MouseFilterEnum.Ignore };
     private readonly List<HandSlip> _slats = [];
@@ -85,14 +86,14 @@ public partial class SlatsView : BoardHandView
         }
 
         var room = Area - SwingRoom - SignWidth - Lane;
-        var step = Mathf.Min(Step, 104);
+        var step = Mathf.Min(Step, 122);
         for (var i = 0; i < _repairs.Count; i++)
         {
-            Set(_repairs[i], SwingRoom + SignWidth + Lane, SignTop + 26 + i * (step + 20), room, step - SlatGap);
+            Set(_repairs[i], SwingRoom + SignWidth + Lane, SignTop + 26 + i * (step + 8), room, step - SlatGap);
         }
 
-        Set(_release, width - SideWidth, 236, SideWidth, 132);
-        OneSize([.. _slats, .. _repairs], [.. Play.Cards.Select(c => c.Text)]);
+        SetGadgets(_release);
+        OneSize(([.. _slats, .. _repairs], [.. Play.Cards.Select(c => c.Text)]));
         for (var i = 0; i < _slats.Count; i++)
         {
             Link(_slats[i], _slats.ElementAtOrDefault(i - 1), _slats.ElementAtOrDefault(i + 1), _slats[i], _repairs[Math.Min(i, _repairs.Count - 1)]);
@@ -135,12 +136,12 @@ public partial class SlatsView : BoardHandView
         _sign.Rotation = Mathf.Min(0, Travel) * (Rtl ? Sag : -Sag);
         for (var i = 0; i < _slats.Count; i++)
         {
-            // A marked slat hangs a little out of line; settled, it drops from its hooks.
+            // A marked slat hangs a little out of line; settled, it drops from its hooks into the gap below it.
             var falls = Play.PlaceOf(Play.Hand.Parts[i].Id) == SlatsMechanic.Falling;
             var drop = falls ? Mathf.Max(0, Travel) : 0;
-            _slats[i].Position = new Vector2(6 + (falls ? Rtl ? -9 : 9 : 0), SignTop + i * Step + drop * 9);
-            _slats[i].Rotation = drop * (Rtl ? -0.05f : 0.05f);
-            _slats[i].Modulate = Colors.White with { A = Mathf.Lerp(1, 0.45f, drop) };
+            _slats[i].Position = new Vector2(6 + (falls ? Rtl ? -9 : 9 : 0), SignTop + i * Step + drop * 4);
+            _slats[i].Rotation = drop * (Rtl ? -Dropped : Dropped);
+            _slats[i].Modulate = Colors.White with { A = Mathf.Lerp(1, 0.55f, drop) };
         }
 
         // The slat that was pulled out lies crooked where its repair was.
@@ -224,10 +225,13 @@ public partial class SlatsView : BoardHandView
     {
         var ink = UiTheme.Palette("ink");
         var red = UiTheme.Palette("accent");
-        var end = SignTop + _slats.Count * Step - SlatGap;
         foreach (var x in new[] { 40f, SignWidth - 40 })
         {
-            _sign.DrawLine(new Vector2(x, BarY), new Vector2(x, end), ink with { A = 0.6f }, 4);
+            // Only between the slats: a dropped one is pale, and a cord behind it would cross its text.
+            for (var i = 0; i < _slats.Count; i++)
+            {
+                _sign.DrawLine(new Vector2(x, i == 0 ? BarY : SignTop + i * Step - SlatGap), new Vector2(x, SignTop + i * Step + 4), ink with { A = 0.6f }, 4);
+            }
         }
 
         _sign.DrawLine(new Vector2(0, BarY), new Vector2(SignWidth, BarY), ink, 12);
