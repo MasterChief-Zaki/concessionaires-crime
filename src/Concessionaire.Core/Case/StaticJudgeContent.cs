@@ -76,6 +76,12 @@ public sealed record AccusationJudge(string KillerId, int MinGroups, IReadOnlyLi
 /// </summary>
 public sealed record StaticJudgeContent(IReadOnlyList<SlotJudge> Slots, IReadOnlyList<AccusationJudge> Accusations)
 {
+    /// <summary>How the answer to a hand's turn is judged, for the ideas whose puzzle has one: another question, other words.</summary>
+    public IReadOnlyList<SlotJudge> Hands { get; init; } = [];
+
+    /// <summary>The judge of <paramref name="ideaId"/> while its hand is in play.</summary>
+    public SlotJudge? ForHand(string ideaId) => Hands.FirstOrDefault(s => s.IdeaId == ideaId);
+
     private static readonly JsonSerializerOptions Options = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -124,9 +130,9 @@ public sealed record StaticJudgeContent(IReadOnlyList<SlotJudge> Slots, IReadOnl
         var problems = new List<string>();
         var locales = Locales.All.Select(l => l.Code).ToList();
 
-        foreach (var slot in Slots)
+        foreach (var slot in Slots.Concat(Hands ?? []))
         {
-            var at = $"slot '{slot?.IdeaId}'";
+            var at = $"{(Hands?.Contains(slot) == true ? "hand" : "slot")} '{slot?.IdeaId}'";
             if (slot is null || string.IsNullOrWhiteSpace(slot.IdeaId) || slot.Groups is null || slot.Misconceptions is null
                 || slot.Feedback is null || slot.Hints is null)
             {
@@ -229,6 +235,11 @@ public sealed record StaticJudgeContent(IReadOnlyList<SlotJudge> Slots, IReadOnl
             }
         }
 
+        foreach (var slot in c.Slots.Where(s => (s.Original.Hand ?? s.Remedial.Hand) is not null && ForHand(s.IdeaId) is null))
+        {
+            problems.Add($"{c.Locale}: the hand of {slot.SlotId} has no judge of its own.");
+        }
+
         foreach (var slot in c.Slots)
         {
             if (For(slot.IdeaId) is not { Groups: not null, Hints: not null } judge)
@@ -251,6 +262,12 @@ public sealed record StaticJudgeContent(IReadOnlyList<SlotJudge> Slots, IReadOnl
                     {
                         problems.Add($"{c.Locale} {slot.SlotId}: hint {level + 1} gives the {name} reference answer.");
                     }
+                }
+
+                if (puzzle.Hand is { } hand && ForHand(slot.IdeaId) is { Groups: not null } turn
+                    && StaticLearningJudge.Classify(turn, puzzle with { Question = hand.Turn }, hand.TurnAnswer, c.Locale) != VerdictKind.Correct)
+                {
+                    problems.Add($"{c.Locale} {slot.SlotId} {name}: the answer to the hand's turn is not judged correct; widen the groups.");
                 }
             }
         }

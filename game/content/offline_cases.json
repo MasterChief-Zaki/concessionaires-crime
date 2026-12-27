@@ -6,6 +6,7 @@
       "titleKey": "ui.offline.case.game_development",
       "blurbKey": "ui.offline.case.game_development.blurb",
       "case": "tutorial/tutorial_case.{locale}.json",
+      "hands": "tutorial/hands.json",
       "judge": "tutorial/tutorial_judge.json",
       "text": "tutorial/tutorial_text.json",
       "npcs": "tutorial/npcs/{npc}.json",

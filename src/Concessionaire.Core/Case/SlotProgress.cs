@@ -24,6 +24,9 @@ public sealed class SlotProgress
 
     public int Attempts { get; private set; }
 
+    /// <summary>The player's own sentence that solved the slot; null before that, and in a save from before it was kept.</summary>
+    public string? Answer { get; private set; }
+
     /// <summary>The hint level a slot reaches after <paramref name="verdict"/>, from <paramref name="version"/> at <paramref name="currentHintLevel"/>.</summary>
     public static int NextHintLevel(PuzzleVersion version, int currentHintLevel, VerdictKind verdict)
     {
@@ -40,7 +43,7 @@ public sealed class SlotProgress
 
     /// <summary>Progress as it was saved. A solved slot needs at least one attempt; hints run from 0 to <see cref="MaxHintLevel"/>.</summary>
     /// <exception cref="ArgumentOutOfRangeException">A value is out of range.</exception>
-    public static SlotProgress Restore(PuzzleVersion version, int hintLevel, bool solved, int attempts)
+    public static SlotProgress Restore(PuzzleVersion version, int hintLevel, bool solved, int attempts, string? answer = null)
     {
         if (!Enum.IsDefined(version))
         {
@@ -55,15 +58,29 @@ public sealed class SlotProgress
             throw new ArgumentOutOfRangeException(nameof(attempts), attempts, "A solved slot took at least one attempt.");
         }
 
-        if (version == PuzzleVersion.Remedial && attempts == 0)
+        if (answer is not null && (!solved || LearningEvaluator.Precheck(answer) != AnswerRejection.None))
         {
-            throw new ArgumentOutOfRangeException(nameof(attempts), attempts, "A remedial puzzle follows at least one attempt.");
+            throw new ArgumentOutOfRangeException(nameof(answer), "Only a solved slot keeps an answer, and one that could be given.");
         }
 
-        return new SlotProgress { Version = version, HintLevel = hintLevel, Solved = solved, Attempts = attempts };
+        return new SlotProgress { Version = version, HintLevel = hintLevel, Solved = solved, Attempts = attempts, Answer = answer };
     }
 
-    public void Record(VerdictKind verdict)
+    /// <summary>The player takes the easier puzzle without having answered wrongly. No hint, and no attempt counted.</summary>
+    public void TakeEasier()
+    {
+        if (Solved || Version == PuzzleVersion.Remedial)
+        {
+            throw new InvalidOperationException("There is no easier puzzle to take.");
+        }
+
+        Version = PuzzleVersion.Remedial;
+        HintLevel = 0;
+    }
+
+    /// <param name="verdict">The verdict to count.</param>
+    /// <param name="answer">The answer it was given for, kept when it is correct.</param>
+    public void Record(VerdictKind verdict, string? answer = null)
     {
         if (Solved)
         {
@@ -74,6 +91,7 @@ public sealed class SlotProgress
         if (verdict == VerdictKind.Correct)
         {
             Solved = true;
+            Answer = answer?.Trim();
         }
         else if (verdict == VerdictKind.Misconception)
         {

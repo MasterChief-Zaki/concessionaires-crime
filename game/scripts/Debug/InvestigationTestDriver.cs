@@ -220,6 +220,24 @@ public partial class InvestigationTestDriver : Node
         }
 
         await Seconds(2.0);
+        if (OS.GetCmdlineUserArgs().Contains("--hand-resume"))
+        {
+            await HandResume(tutorial);
+            return;
+        }
+
+        if (HandOnly)
+        {
+            await HandDrive(killer);
+            return;
+        }
+
+        if (MachinesOnly)
+        {
+            await MachinesDrive(killer);
+            return;
+        }
+
         if (OS.GetCmdlineUserArgs().Contains("--lever-only"))
         {
             Require(_offlineCase == "simple-machines", "--lever-only needs --offline-case=simple-machines");
@@ -621,7 +639,17 @@ public partial class InvestigationTestDriver : Node
             await LookAside(slotId);
         }
 
-        var answer = session.CurrentPuzzle(slotId).ReferenceAnswer;
+        if ((HandOnly || PlayHands) && session.CurrentHand(slotId) is { } hand)
+        {
+            await PlayHand(slotId, hand);
+        }
+
+        if (MachinesOnly)
+        {
+            await PlayTheMachine();
+        }
+
+        var answer = session.CurrentHand(slotId)?.TurnAnswer ?? session.CurrentPuzzle(slotId).ReferenceAnswer;
         await KeyPresses.Type(this, answer);
         await Shot($"{slotId}_typed");
 

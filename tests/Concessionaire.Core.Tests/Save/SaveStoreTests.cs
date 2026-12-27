@@ -123,7 +123,7 @@ public sealed class SaveStoreTests : IDisposable
         var text = File.ReadAllText(MainPath);
         var current = $"\"version\": {SaveJson.CurrentVersion},";
         var envelopeVersion = text.IndexOf(current, StringComparison.Ordinal);
-        File.WriteAllText(MainPath, text[..envelopeVersion] + "\"version\": 7," + text[(envelopeVersion + current.Length)..]);
+        File.WriteAllText(MainPath, text[..envelopeVersion] + $"\"version\": {SaveJson.CurrentVersion + 1}," + text[(envelopeVersion + current.Length)..]);
 
         var load = _store.Read(SaveSamples.ReadCase);
 

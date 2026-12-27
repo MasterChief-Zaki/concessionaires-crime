@@ -371,7 +371,7 @@ public partial class DemoReelDriver : Node
         GD.Print($"[demo] MARK {clears}_open");
         await Seconds(3.0);
         Require(GetViewport().GuiGetFocusOwner() is TextEdit, $"the answer box of {clears} does not have focus");
-        await Type(session.CurrentPuzzle(clears).ReferenceAnswer);
+        await Type(session.CurrentHand(clears)?.TurnAnswer ?? session.CurrentPuzzle(clears).ReferenceAnswer);
         await Seconds(0.6);
         await Press(Godot.Key.Enter, ctrl: true);
         GD.Print($"[demo] MARK {clears}_answer");
