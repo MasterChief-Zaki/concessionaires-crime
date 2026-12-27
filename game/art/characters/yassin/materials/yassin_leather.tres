@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/characters/yassin/yassin_yassin_k_leather_alb.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://art/characters/yassin/yassin_yassin_k_leather_nor.jpg" id="2_normal"]
+
+[resource]
+resource_name = "Yassin_Leather"
+albedo_texture = ExtResource("1_albedo")
+vertex_color_use_as_albedo = true
+roughness = 0.14
+metallic_specular = 0.50
+cull_mode = 2
+normal_enabled = true
+normal_scale = 0.50
+normal_texture = ExtResource("2_normal")
+texture_filter = 5

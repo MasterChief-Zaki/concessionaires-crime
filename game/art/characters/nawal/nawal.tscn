@@ -1,19 +1,27 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://art/characters/nawal/nawal.glb" id="1_model"]
-[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_arches.tres" id="2_nawal_arches"]
-[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_cape.tres" id="3_nawal_cape"]
-[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_cornea.tres" id="4_nawal_cornea"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_capelining.tres" id="2_nawal_capelining"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_cornea.tres" id="3_nawal_cornea"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_crepe0.tres" id="4_nawal_crepe0"]
 [ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_eyes.tres" id="5_nawal_eyes"]
-[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_gown.tres" id="6_nawal_gown"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_faille0.tres" id="6_nawal_faille0"]
 [ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_hair.tres" id="7_nawal_hair"]
 [ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_haircap.tres" id="8_nawal_haircap"]
-[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_lashes.tres" id="9_nawal_lashes"]
-[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_pearl.tres" id="10_nawal_pearl"]
-[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_ruby.tres" id="11_nawal_ruby"]
-[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_shoes.tres" id="12_nawal_shoes"]
-[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_skin.tres" id="13_nawal_skin"]
-[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_waves.tres" id="14_nawal_waves"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_hairloose.tres" id="9_nawal_hairloose"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_hands.tres" id="10_nawal_hands"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_lashes.tres" id="11_nawal_lashes"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_mouthinside.tres" id="12_nawal_mouthinside"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_pearl.tres" id="13_nawal_pearl"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_ruby.tres" id="14_nawal_ruby"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_shoes.tres" id="15_nawal_shoes"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_silk.tres" id="16_nawal_silk"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_skin.tres" id="17_nawal_skin"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_sole.tres" id="18_nawal_sole"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_stocking.tres" id="19_nawal_stocking"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_stone0.tres" id="20_nawal_stone0"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_strand.tres" id="21_nawal_strand"]
+[ext_resource type="Material" path="res://art/characters/nawal/materials/nawal_tortoiseshell.tres" id="22_nawal_tortoiseshell"]
 
 [node name="Nawal" type="Node3D"]
 
@@ -23,25 +31,20 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 [node name="AnimationPlayer" parent="Model"]
 autoplay = &"Idle_Stand"
 
-[node name="Nawal_Arches" parent="Model/Nawal/Skeleton3D"]
-surface_material_override/0 = ExtResource("2_nawal_arches")
-
-[node name="Nawal_Bodice" parent="Model/Nawal/Skeleton3D"]
-surface_material_override/0 = ExtResource("6_nawal_gown")
-
 [node name="Nawal_Cape" parent="Model/Nawal/Skeleton3D"]
-surface_material_override/0 = ExtResource("3_nawal_cape")
-
-[node name="Nawal_Chemisette" parent="Model/Nawal/Skeleton3D"]
-surface_material_override/0 = ExtResource("6_nawal_gown")
+surface_material_override/0 = ExtResource("6_nawal_faille0")
+surface_material_override/1 = ExtResource("2_nawal_capelining")
 
 [node name="Nawal_Earring" parent="Model/Nawal/Skeleton3D"]
-surface_material_override/1 = ExtResource("10_nawal_pearl")
-surface_material_override/2 = ExtResource("11_nawal_ruby")
+surface_material_override/1 = ExtResource("13_nawal_pearl")
+surface_material_override/2 = ExtResource("14_nawal_ruby")
 
 [node name="Nawal_Eyes" parent="Model/Nawal/Skeleton3D"]
 surface_material_override/0 = ExtResource("5_nawal_eyes")
-surface_material_override/1 = ExtResource("4_nawal_cornea")
+surface_material_override/1 = ExtResource("3_nawal_cornea")
+
+[node name="Nawal_Gown" parent="Model/Nawal/Skeleton3D"]
+surface_material_override/0 = ExtResource("4_nawal_crepe0")
 
 [node name="Nawal_Hair" parent="Model/Nawal/Skeleton3D"]
 surface_material_override/0 = ExtResource("7_nawal_hair")
@@ -49,23 +52,33 @@ surface_material_override/0 = ExtResource("7_nawal_hair")
 [node name="Nawal_HairCap" parent="Model/Nawal/Skeleton3D"]
 surface_material_override/0 = ExtResource("8_nawal_haircap")
 
+[node name="Nawal_HairLoose" parent="Model/Nawal/Skeleton3D"]
+surface_material_override/0 = ExtResource("9_nawal_hairloose")
+
+[node name="Nawal_Hands" parent="Model/Nawal/Skeleton3D"]
+surface_material_override/0 = ExtResource("10_nawal_hands")
+
 [node name="Nawal_Lashes" parent="Model/Nawal/Skeleton3D"]
-surface_material_override/0 = ExtResource("9_nawal_lashes")
+surface_material_override/0 = ExtResource("11_nawal_lashes")
 cast_shadow = 0
 
 [node name="Nawal_Pearls" parent="Model/Nawal/Skeleton3D"]
-surface_material_override/0 = ExtResource("10_nawal_pearl")
+surface_material_override/0 = ExtResource("21_nawal_strand")
+surface_material_override/1 = ExtResource("16_nawal_silk")
+
+[node name="Nawal_Pins" parent="Model/Nawal/Skeleton3D"]
+surface_material_override/0 = ExtResource("22_nawal_tortoiseshell")
+
+[node name="Nawal_Rings" parent="Model/Nawal/Skeleton3D"]
+surface_material_override/1 = ExtResource("20_nawal_stone0")
 
 [node name="Nawal_Shoes" parent="Model/Nawal/Skeleton3D"]
-surface_material_override/0 = ExtResource("12_nawal_shoes")
+surface_material_override/0 = ExtResource("15_nawal_shoes")
+surface_material_override/1 = ExtResource("18_nawal_sole")
+surface_material_override/2 = ExtResource("19_nawal_stocking")
 
 [node name="Nawal_Skin" parent="Model/Nawal/Skeleton3D"]
-surface_material_override/0 = ExtResource("13_nawal_skin")
-
-[node name="Nawal_Skirt" parent="Model/Nawal/Skeleton3D"]
-surface_material_override/0 = ExtResource("6_nawal_gown")
-
-[node name="Nawal_Waves" parent="Model/Nawal/Skeleton3D"]
-surface_material_override/0 = ExtResource("14_nawal_waves")
+surface_material_override/0 = ExtResource("17_nawal_skin")
+surface_material_override/1 = ExtResource("12_nawal_mouthinside")
 
 [editable path="Model"]
