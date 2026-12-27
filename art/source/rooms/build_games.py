@@ -522,7 +522,7 @@ def pendant(room):
         m.lathe([(.004,-.036),(.013,-.016),(.006,0)],polar(.403,2.001,TAU/32),B,8)
     m.finish()
     room.light("Pendant",(0,Y,F+1.966),"spot",energy=4.5,rng=4.8,shadow=True,angle=69,
-               color=(1,.814,.564),size=.09,specular=.4,attenuation=1.0,fog=.3,cull=MASK | PUZZLE)
+               color=(1,.814,.564),size=.09,specular=.15,attenuation=1.0,fog=.3,cull=MASK)  # not on the puzzles: close under it their pages burn white
     room.light("Canopy",(0,Y,F+2.48),energy=1.6,rng=5.5,attenuation=.5,specular=.1,fog=.1,color=(1,.8,.56),cull=MASK | PUZZLE,fade=(11,3))
     # What the bright table and carpet throw back on to the chests at the sides.
     room.light("Carpet_bounce",(0,Y,F+.6),energy=1.3,rng=4.5,attenuation=.7,specular=0,fog=0,color=(1,.8,.56),cull=MASK | PUZZLE,fade=(11,3))
