@@ -52,9 +52,10 @@ def air() -> None:
 
 
 def markers() -> None:
-    # In the front half of the deep club chairs and a little down in the leather: knees over the edge, feet on the floor.
-    for name, p, f in (("NpcSpot_library_reading", (-13.426, 1.893, 0.48), (0.57, -0.82, 0)),
-                       ("NpcSpot_library_reading_b", (-11.074, 1.893, 0.48), (-0.57, -0.82, 0))):
+    # In the front half of the deep club chairs and a little down in the leather: knees well over the edge (a gown
+    # falls close behind them: further back, the cushion's front comes through it), feet on the floor.
+    for name, p, f in (("NpcSpot_library_reading", (-13.383, 1.831, 0.48), (0.57, -0.82, 0)),
+                       ("NpcSpot_library_reading_b", (-11.117, 1.831, 0.48), (-0.57, -0.82, 0))):
         R.marker("Anchors", name, p, f, seated=True)
     for name, p, f in (("NpcSpot_library_map_table", (-12.25, 3.55, 0.0), (0, 1, 0)),
                        ("NpcSpot_library_window", (-15.8, 7.5, 0.0), (-1, 0, 0)),
