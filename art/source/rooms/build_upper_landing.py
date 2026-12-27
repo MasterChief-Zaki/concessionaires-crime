@@ -146,14 +146,14 @@ def furnish() -> None:
     rods.finish()
     # Its cage throws no shadow: hanging right over the light, it drew a black stripe down the picture.
     R.slot("caged_pendant", ((lx0 + lx1) / 2, 7.8, GZ + 2.75), lamp=True, scale=0.85, over={"caged_pendant": {"cast_shadow": 0}})
-    R.light("Pendant_landing", ((lx0 + lx1) / 2, 7.8, GZ + 2.1), energy=4.0, rng=9.0, shadow=True, color=WARM,
+    R.light("Pendant_landing", ((lx0 + lx1) / 2, 7.8, GZ + 2.1), energy=3.0, rng=9.0, shadow=True, color=WARM,
             size=0.25, specular=0.03)
     for i, x in enumerate((-16.0, -13.2, -10.8)):
         p = Vector((x, cy1 - 0.02, GZ + 1.95))
         R.slot("milk_glass_sconce", p, fwd=(0, 1, 0), lamp=True)
-        R.light(f"Sconce_corridor_{i + 1}", p + Vector((0, -0.3, 0.15)), energy=1.1, rng=5.5, color=WARM, specular=0.1)
-    R.light("Fill_corridor", (-13.7, 8.8, GZ + 3.0), energy=0.7, rng=8.0, color=WARM, specular=0.0, fog=0.0)
-    R.light("Storm_corridor", (cx0 - 3.0, 8.8, GZ + 3.2), kind="spot", fwd=(1.0, 0.0, -0.4), angle=30, energy=3.0,
+        R.light(f"Sconce_corridor_{i + 1}", p + Vector((0, -0.3, 0.15)), energy=1.1, rng=5.5, color=(1.0, 0.80, 0.57), specular=0.0, attenuation=1.5)  # any shine shows through the wall, in the glass of the office maps
+    R.light("Fill_corridor", (-13.7, 8.8, GZ + 3.0), energy=0.25, rng=5.0, color=WARM, specular=0.0, fog=0.0)
+    R.light("Storm_corridor", (cx0 - 3.0, 8.8, GZ + 3.2), kind="spot", fwd=(1.0, 0.0, -0.4), angle=30, energy=6.0, specular=0.3,
             rng=10.0, color=(0.6, 0.7, 0.92), fog=1.4, projector="rain_projector.png")
     R.probe("Probe_landing", (lx0, ly0, GZ), (lx1, ly1, GZ + H))
     R.probe("Probe_corridor", (cx0, cy0, GZ), (cx1, cy1, GZ + H))

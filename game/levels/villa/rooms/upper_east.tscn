@@ -139,44 +139,44 @@ shadow_enabled = true
 shadow_bias = 0.05
 shadow_normal_bias = 1.2
 shadow_blur = 1.6
-distance_fade_shadow = 10.0
+distance_fade_shadow = 17.0
 omni_range = 7.000
 omni_attenuation = 1.20
 
 [node name="Sconce_east_1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 11.2000, 7.5000, -9.4800)
-light_color = Color(1.000, 0.860, 0.680, 1)
+light_color = Color(1.000, 0.800, 0.570, 1)
 light_energy = 1.600
 light_size = 0.050
 light_volumetric_fog_energy = 0.60
-light_specular = 0.50
+light_specular = 0.15
 light_bake_mode = 1
 distance_fade_enabled = true
 distance_fade_begin = 17.0
 distance_fade_length = 4.0
 shadow_enabled = false
 omni_range = 5.000
-omni_attenuation = 1.20
+omni_attenuation = 1.50
 
 [node name="Sconce_east_2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 15.3500, 7.5000, -9.4800)
-light_color = Color(1.000, 0.860, 0.680, 1)
+light_color = Color(1.000, 0.800, 0.570, 1)
 light_energy = 1.600
 light_size = 0.050
 light_volumetric_fog_energy = 0.60
-light_specular = 0.50
+light_specular = 0.15
 light_bake_mode = 1
 distance_fade_enabled = true
 distance_fade_begin = 17.0
 distance_fade_length = 4.0
 shadow_enabled = false
 omni_range = 5.000
-omni_attenuation = 1.20
+omni_attenuation = 1.50
 
 [node name="Bounce_east_1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 13.3000, 6.5000, -8.8000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 0.900
+light_energy = 0.550
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -191,7 +191,7 @@ omni_attenuation = 0.70
 [node name="Bounce_east_2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 17.4000, 6.5000, -8.8000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 0.900
+light_energy = 0.550
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -206,7 +206,7 @@ omni_attenuation = 0.70
 [node name="Bounce_east_3" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 18.0000, 6.5000, -7.2000)
 light_color = Color(1.000, 0.860, 0.680, 1)
-light_energy = 0.500
+light_energy = 0.300
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -221,10 +221,10 @@ omni_attenuation = 0.70
 [node name="Storm_east" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(0.0000, -0.3714, 0.9285, 0.0000, 0.9285, 0.3714, -1.0000, 0.0000, 0.0000, 21.4000, 8.5000, -9.2000)
 light_color = Color(0.600, 0.700, 0.920, 1)
-light_energy = 2.600
+light_energy = 6.000
 light_size = 0.050
 light_volumetric_fog_energy = 1.40
-light_specular = 0.90
+light_specular = 0.30
 light_bake_mode = 1
 distance_fade_enabled = true
 distance_fade_begin = 17.0

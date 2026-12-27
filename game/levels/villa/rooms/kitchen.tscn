@@ -192,7 +192,7 @@ shadow_enabled = true
 shadow_bias = 0.05
 shadow_normal_bias = 1.2
 shadow_blur = 1.6
-distance_fade_shadow = 10.0
+distance_fade_shadow = 17.0
 spot_range = 8.500
 spot_angle = 68.00
 spot_angle_attenuation = 0.35
@@ -201,7 +201,7 @@ spot_attenuation = 0.60
 [node name="Back_table_west" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 22.0500, 1.5200, -14.4500)
 light_color = Color(1.000, 0.900, 0.770, 1)
-light_energy = 0.640
+light_energy = 0.400
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -228,7 +228,7 @@ shadow_enabled = true
 shadow_bias = 0.05
 shadow_normal_bias = 1.2
 shadow_blur = 1.6
-distance_fade_shadow = 10.0
+distance_fade_shadow = 17.0
 spot_range = 8.500
 spot_angle = 68.00
 spot_angle_attenuation = 0.35
@@ -237,7 +237,7 @@ spot_attenuation = 0.60
 [node name="Back_table_east" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 24.0500, 1.5200, -14.4500)
 light_color = Color(1.000, 0.900, 0.770, 1)
-light_energy = 0.640
+light_energy = 0.400
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -252,7 +252,7 @@ omni_attenuation = 0.80
 [node name="Embers" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 25.4500, 1.1200, -15.7900)
 light_color = Color(1.000, 0.420, 0.140, 1)
-light_energy = 0.110
+light_energy = 0.260
 light_size = 0.150
 light_volumetric_fog_energy = 0.60
 light_specular = 0.00
@@ -261,13 +261,13 @@ distance_fade_enabled = true
 distance_fade_begin = 17.0
 distance_fade_length = 4.0
 shadow_enabled = false
-omni_range = 1.900
+omni_range = 2.600
 omni_attenuation = 0.70
 
 [node name="Fire_mouth" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 24.9800, 0.5600, -15.1000)
 light_color = Color(1.000, 0.420, 0.140, 1)
-light_energy = 0.280
+light_energy = 0.700
 light_size = 0.120
 light_volumetric_fog_energy = 0.60
 light_specular = 0.00
@@ -276,13 +276,13 @@ distance_fade_enabled = true
 distance_fade_begin = 17.0
 distance_fade_length = 4.0
 shadow_enabled = false
-omni_range = 1.600
+omni_range = 2.800
 omni_attenuation = 1.20
 
 [node name="Fill" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 22.4000, 3.2000, -14.4000)
 light_color = Color(1.000, 0.920, 0.800, 1)
-light_energy = 1.200
+light_energy = 0.300
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -297,7 +297,7 @@ omni_attenuation = 1.20
 [node name="Floor_1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 22.7000, 0.3500, -13.3500)
 light_color = Color(1.000, 0.890, 0.740, 1)
-light_energy = 0.400
+light_energy = 0.200
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -312,7 +312,7 @@ omni_attenuation = 0.60
 [node name="Floor_2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 22.7000, 0.3500, -15.4500)
 light_color = Color(1.000, 0.890, 0.740, 1)
-light_energy = 0.400
+light_energy = 0.200
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00

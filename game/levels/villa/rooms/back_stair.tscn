@@ -67,7 +67,7 @@ DustMax = PackedVector3Array(21.8000, 8.2000, -3.7000)
 [node name="Bulb_well" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 20.5500, 3.9300, -5.7000)
 light_color = Color(1.000, 0.760, 0.480, 1)
-light_energy = 2.200
+light_energy = 1.700
 light_size = 0.000
 light_volumetric_fog_energy = 0.60
 light_specular = 0.35
@@ -79,7 +79,7 @@ shadow_enabled = true
 shadow_bias = 0.05
 shadow_normal_bias = 1.2
 shadow_blur = 1.6
-distance_fade_shadow = 10.0
+distance_fade_shadow = 11.0
 omni_range = 7.500
 omni_attenuation = 0.90
 
@@ -101,7 +101,7 @@ omni_attenuation = 0.90
 [node name="Bounce_low" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, -1.0000, 0.0000, 20.7000, 1.3000, -5.4000)
 light_color = Color(1.000, 0.760, 0.480, 1)
-light_energy = 0.360
+light_energy = 0.280
 light_size = 0.050
 light_volumetric_fog_energy = 0.00
 light_specular = 0.00
@@ -131,10 +131,10 @@ omni_attenuation = 0.80
 [node name="Storm_stair" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(1.0000, 0.0000, -0.0000, -0.0000, 0.8762, 0.4819, 0.0000, -0.4819, 0.8762, 20.5000, 8.9000, -1.2000)
 light_color = Color(0.600, 0.700, 0.920, 1)
-light_energy = 3.000
+light_energy = 6.000
 light_size = 0.050
 light_volumetric_fog_energy = 1.40
-light_specular = 0.90
+light_specular = 0.30
 light_bake_mode = 1
 distance_fade_enabled = true
 distance_fade_begin = 11.0
