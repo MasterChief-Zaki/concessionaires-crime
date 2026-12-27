@@ -225,8 +225,8 @@ metadata/stand_z = -2.91
 metadata/close_up_fill = 2.0
 
 [node name="PuzzleRest_map_room_desk" type="Marker3D" parent="Markers/Slots"]
-transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 13.8600, 6.2350, -0.8700)
-metadata/stand_x = 13.84
+transform = Transform3D(0.8977, 0.0000, -0.4406, 0.0000, 1.0000, 0.0000, 0.4406, 0.0000, 0.8977, 11.6700, 6.2350, -0.8700)
+metadata/stand_x = 12.2
 metadata/stand_y = 5.4
 metadata/stand_z = -1.95
 metadata/close_up_fill = 2.0

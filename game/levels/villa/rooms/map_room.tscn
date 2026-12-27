@@ -153,7 +153,7 @@ metadata/kit_prop = "damask_runner"
 [node name="Prop" parent="PropSlots/PropSlot_damask_runner_01" instance=ExtResource("prop_damask_runner")]
 
 [node name="PropSlot_book_stack_01" type="Marker3D" parent="PropSlots"]
-transform = Transform3D(0.9824, -0.0000, -0.1867, 0.0000, 1.0000, -0.0000, 0.1867, 0.0000, 0.9824, 11.6810, 6.2320, -0.8580)
+transform = Transform3D(0.9824, -0.0000, -0.1867, 0.0000, 1.0000, -0.0000, 0.1867, 0.0000, 0.9824, 13.8100, 6.2320, -0.8600)
 gizmo_extents = 0.15
 metadata/kit_prop = "book_stack"
 
