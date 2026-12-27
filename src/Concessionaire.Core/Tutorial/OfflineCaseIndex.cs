@@ -31,6 +31,9 @@ public sealed record OfflineCaseInfo(
     /// <summary>Optional experiments, separate from the case file identified by a save.</summary>
     public string? TryOuts { get; init; }
 
+    /// <summary>The case's hands (<see cref="AuthoredHands"/>), separate for the same reason.</summary>
+    public string? Hands { get; init; }
+
     /// <summary>
     /// The topic's field (<see cref="TopicField"/>), which decides the rooms its puzzles lie in. It is here and not in
     /// the case files because a save holds its case file's checksum.
@@ -139,6 +142,11 @@ public sealed partial class OfflineCaseIndex
             if (c.TryOuts is not null && !IsContentPath(c.TryOuts))
             {
                 problems.Add($"{at}: tryOuts must be a relative .json path inside the content folder.");
+            }
+
+            if (c.Hands is not null && !IsContentPath(c.Hands))
+            {
+                problems.Add($"{at}: hands must be a relative .json path inside the content folder.");
             }
 
             if (c.Field is not null && TopicField.Parse(c.Field) != c.Field)
