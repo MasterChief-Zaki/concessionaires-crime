@@ -23,7 +23,7 @@ public partial class DrumView : MachineView
     private const float RowHeight = 152;
     private const float RowGap = 8;
     private const float HoleHeight = 44;
-    private const float TraceHeight = 42;
+    private const float TraceHeight = 36;
     private const float HandleHeight = 122;
 
     private readonly List<MachinePart> _holes = [];
@@ -122,7 +122,7 @@ public partial class DrumView : MachineView
                 var mark = _marks[row * 2 + i];
                 Lay(mark, Right, RowTop(row) + 8 + i * 68, Board.Size.X - Right, 62);
                 MachineDraw.RoomBesideRing(mark);
-                captions.Add((_turns[row * 2 + i], Room(54, Trace(row, i) - 3, FirstStep - 62, TraceHeight + 6)));
+                captions.Add((_turns[row * 2 + i], Room(54, Trace(row, i) - 6, FirstStep - 62, TraceHeight + 12)));
             }
         }
 
@@ -195,7 +195,7 @@ public partial class DrumView : MachineView
 
     private float RowTop(int row) => Top + Head + row * (RowHeight + RowGap);
 
-    private float Trace(int row, int turn) => RowTop(row) + HoleHeight + 6 + turn * (TraceHeight + 8);
+    private float Trace(int row, int turn) => RowTop(row) + HoleHeight + 6 + turn * (TraceHeight + 16);
 
     private Rect2 Room(float x, float y, float width, float height) => new(Mirror(x, width), y, width, height);
 
@@ -238,9 +238,16 @@ public partial class DrumView : MachineView
         var ink = UiTheme.Palette("ink");
         var middle = y + TraceHeight / 2;
         Board.DrawLine(new Vector2(Mirror(X(0)), middle), new Vector2(Mirror(X(StepCount)), middle), ink with { A = 0.35f }, 2);
-        for (var step = 0; step < StepCount && step < passed; step++)
+        for (int step = 0, end; step < StepCount && step < passed; step = end)
         {
-            var width = Cell * Mathf.Min(passed - step, 1);
+            // One block for as long as the flag stays as it is.
+            end = step + 1;
+            while (end < StepCount && up[end] == up[step])
+            {
+                end++;
+            }
+
+            var width = Cell * (Mathf.Min(passed, end) - step);
             var block = new Rect2(Mirror(X(step), width), up[step] ? y : middle, width, TraceHeight / 2);
             Board.DrawRect(block, up[step] ? ink : UiTheme.Palette("text"));
             if (!up[step])
@@ -315,8 +322,8 @@ public partial class DrumView : MachineView
     private void DrawHandle(MachinePart on)
     {
         var ink = UiTheme.Palette("ink");
-        var hub = new Vector2(on.Size.X / 2 - 20, 46);
-        var grip = hub + Vector2.FromAngle(-0.7f + (UiTheme.ReducedMotion ? 0 : Progress * 2 * Mathf.Tau)) * new Vector2(42, 28);
+        var hub = new Vector2(on.Size.X / 2 - 20, 40);
+        var grip = hub + Vector2.FromAngle(-0.7f + (UiTheme.ReducedMotion ? 0 : Progress * 2 * Mathf.Tau)) * new Vector2(42, 24);
         on.DrawCircle(hub, 17, ink, true, -1, true);
         on.DrawLine(hub, grip, ink, 9, true);
         on.DrawLine(grip, grip + new Vector2(26, 0), UiTheme.Palette(Play.CanWork || Play.Settled ? "accent" : "ink"), 17, true);

@@ -245,7 +245,7 @@ public partial class StarView : MachineView
             Board.DrawLine(eye + outward * (SkyRadius - 3), eye + outward * (SkyRadius + 11), ink, 4, true);
             var name = Play.Hand.Easier && value == "30" ? $" {Tr("ui.star.cairo")}" : Play.Hand.Easier && value == "90" ? $" {Tr("ui.star.pole")}" : string.Empty;
             var wide = font.GetStringSize(Degrees(value) + name, HorizontalAlignment.Left, -1, 22).X;
-            var foot = eye + outward * (SkyRadius + 18) + new Vector2(0, 8 + outward.Y * 4);
+            var foot = eye + outward * (SkyRadius + 18) + new Vector2(0, value == "0" ? -8 : 8 + outward.Y * 4);
             var over = value == "90";
             Board.DrawString(font, foot + new Vector2((Rtl ? -wide : 0) + (over ? (Rtl ? wide / 2 : -wide / 2) : 0), over ? 4 : 0), Degrees(value) + name, HorizontalAlignment.Left, -1, 22, ink);
             if (name.Length > 0)

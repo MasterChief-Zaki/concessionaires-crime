@@ -487,9 +487,9 @@ public partial class RecordsView : MachineView
     private void DrawHandle(MachinePart on)
     {
         var ink = UiTheme.Palette("ink");
-        var hub = new Vector2(on.Size.X / 2 - 18, 52);
+        var hub = new Vector2(on.Size.X / 2 - 18, 42);
         var angle = -0.7f + (UiTheme.ReducedMotion ? 0 : Progress * Duration * 2.4f);
-        var grip = hub + Vector2.FromAngle(angle) * new Vector2(44, 30);
+        var grip = hub + Vector2.FromAngle(angle) * new Vector2(44, 24);
         on.DrawCircle(hub, 17, ink, true, -1, true);
         on.DrawLine(hub, grip, ink, 9, true);
         on.DrawLine(grip, grip + new Vector2(26, 0), UiTheme.Palette(Play.CanWork || Play.Settled ? "accent" : "ink"), 17, true);
