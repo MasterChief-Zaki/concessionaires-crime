@@ -20,6 +20,9 @@ public partial class FillerGuest : Node3D
     /// <summary>Beyond this distance a guest's loose strands and lashes are not drawn.</summary>
     private const float StrandDistance = 4f;
 
+    /// <summary>Guests go to their coarser meshes sooner than the cast: there are some thirty of them in the hall.</summary>
+    private const float CrowdDetail = 0.55f;
+
     private const string Materials = "res://art/characters/fillers/materials/";
 
     /// <summary>The neutral cloth patterns are light grey: tints are divided by this (linear) to land on their colour.</summary>
@@ -254,6 +257,8 @@ public partial class FillerGuest : Node3D
             {
                 continue;
             }
+
+            mesh.LodBias = CrowdDetail;
 
             // Hair, lashes, hands, fine frames and shoes under a gown shade nothing anyone would miss across a hall.
             var strands = part.StartsWith("Hair", StringComparison.Ordinal) || part.StartsWith("Moustache", StringComparison.Ordinal);
