@@ -4,6 +4,8 @@
 
 [ext_resource type="Script" path="res://levels/villa/scripts/VillaRoom.cs" id="room"]
 
+[ext_resource type="Material" path="res://art/rooms/materials/M_OpalLit.tres" id="lamp_glass"]
+
 [ext_resource type="PackedScene" path="res://art/props/banker_lamp/banker_lamp.glb" id="prop_banker_lamp"]
 
 [ext_resource type="PackedScene" path="res://art/props/pantry_jar_white/pantry_jar_white.glb" id="prop_pantry_jar_white"]
@@ -41,9 +43,9 @@ shadow_normal_bias = 1.2
 shadow_blur = 1.6
 distance_fade_enabled = true
 distance_fade_begin = 40.0
-distance_fade_shadow = 10.0
+distance_fade_shadow = 14.0
 distance_fade_length = 6.0
-light_cull_mask = 32769
+light_cull_mask = 2097153
 spot_range = 4.600
 spot_angle = 72.00
 spot_attenuation = 1.20
@@ -57,7 +59,7 @@ light_volumetric_fog_energy = 0.20
 light_specular = 0.05
 light_bake_mode = 1
 shadow_enabled = false
-light_cull_mask = 32768
+light_cull_mask = 2097152
 omni_range = 5.600
 omni_attenuation = 1.20
 
@@ -70,7 +72,7 @@ light_volumetric_fog_energy = 0.60
 light_specular = 0.10
 light_bake_mode = 1
 shadow_enabled = false
-light_cull_mask = 32768
+light_cull_mask = 2097152
 omni_range = 3.200
 omni_attenuation = 1.20
 
@@ -83,7 +85,7 @@ light_volumetric_fog_energy = 0.60
 light_specular = 0.08
 light_bake_mode = 1
 shadow_enabled = false
-light_cull_mask = 32768
+light_cull_mask = 2097152
 omni_range = 3.370
 omni_attenuation = 1.20
 
@@ -96,7 +98,7 @@ light_volumetric_fog_energy = 0.60
 light_specular = 0.08
 light_bake_mode = 1
 shadow_enabled = false
-light_cull_mask = 32768
+light_cull_mask = 2097152
 omni_range = 3.240
 omni_attenuation = 1.20
 
@@ -109,7 +111,7 @@ light_volumetric_fog_energy = 0.00
 light_specular = 0.00
 light_bake_mode = 1
 shadow_enabled = false
-light_cull_mask = 32768
+light_cull_mask = 2097152
 omni_range = 3.800
 omni_attenuation = 1.20
 
@@ -303,136 +305,137 @@ transform = Transform3D(-1.0000, -0.0010, 0.0075, 0.0000, 0.9904, 0.1381, -0.007
 gizmo_extents = 0.1
 
 [node name="Winter_Card_1" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_Card_2" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_Card_3" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_Herbarium" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="WinterGarden_Shell" parent="Model"]
-layers = 33793
+layers = 2098177
 
 [node name="WinterGarden_Joinery" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="WinterGarden_Window_Glass" parent="Model"]
 layers = 1
 
 [node name="WinterGarden_Ceiling" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_Sections" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_LensArm" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_SectionStage" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_CaseLid" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_Bulb" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_Bead" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_Valve_1" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_Valve_2" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_Valve_3" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_TravellingCase" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_Sepals" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_Petals" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_Crown" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_FlowerRest" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_Planting" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_Pendant" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_Tending" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_TrailingVines" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="Winter_Apron" parent="Model"]
-layers = 32769
+layers = 2097153
 
 [node name="banker_lamp" parent="PropSlots/PropSlot_banker_lamp_01/Prop"]
-layers = 32769
+layers = 2097153
 
 [node name="Glow" parent="PropSlots/PropSlot_banker_lamp_01/Prop"]
-layers = 32769
+layers = 2097153
+surface_material_override/0 = ExtResource("lamp_glass")
 
 [node name="Jar" parent="PropSlots/PropSlot_pantry_jar_white_01/Prop"]
-layers = 32769
+layers = 2097153
 
 [node name="Stopper" parent="PropSlots/PropSlot_pantry_jar_white_01/Prop"]
-layers = 32769
+layers = 2097153
 
 [node name="Tag" parent="PropSlots/PropSlot_pantry_jar_white_01/Prop"]
-layers = 32769
+layers = 2097153
 
 [node name="Jar" parent="PropSlots/PropSlot_pantry_jar_stoneware_01/Prop"]
-layers = 32769
+layers = 2097153
 
 [node name="Stopper" parent="PropSlots/PropSlot_pantry_jar_stoneware_01/Prop"]
-layers = 32769
+layers = 2097153
 
 [node name="Tag" parent="PropSlots/PropSlot_pantry_jar_stoneware_01/Prop"]
-layers = 32769
+layers = 2097153
 
 [node name="rubber_plant" parent="PropSlots/PropSlot_rubber_plant_01/Prop"]
-layers = 32769
+layers = 2097153
 
 [node name="Leaves" parent="PropSlots/PropSlot_rubber_plant_01/Prop"]
-layers = 32769
+layers = 2097153
 
 [node name="rubber_plant" parent="PropSlots/PropSlot_rubber_plant_02/Prop"]
-layers = 32769
+layers = 2097153
 
 [node name="Leaves" parent="PropSlots/PropSlot_rubber_plant_02/Prop"]
-layers = 32769
+layers = 2097153
 
 [node name="rubber_plant" parent="PropSlots/PropSlot_rubber_plant_03/Prop"]
-layers = 32769
+layers = 2097153
 
 [node name="Leaves" parent="PropSlots/PropSlot_rubber_plant_03/Prop"]
-layers = 32769
+layers = 2097153
 
 [node name="tripod_table" parent="PropSlots/PropSlot_tripod_table_01/Prop/Model"]
-layers = 32769
+layers = 2097153
 
 [node name="marble_side_table" parent="PropSlots/PropSlot_marble_side_table_01/Prop/Model"]
-layers = 32769
+layers = 2097153
 
 [node name="rubber_plant" parent="PropSlots/PropSlot_rubber_plant_04/Prop"]
-layers = 32769
+layers = 2097153
 
 [node name="Leaves" parent="PropSlots/PropSlot_rubber_plant_04/Prop"]
-layers = 32769
+layers = 2097153

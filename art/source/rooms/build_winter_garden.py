@@ -13,10 +13,8 @@ sys.dont_write_bytecode = True
 import villa_kit as K
 import villa_layout as L
 import exterior_layout as E
-from build_service_wing import ServiceRoom
+from build_service_wing import ServiceRoom, OWN_LAYER as MASK, LAMP_GLASS, LAMP_GLASS_RESOURCE
 from build_games import glb_data, triangles, millwork
-
-MASK = 1 << 15  # render layer 16: the archive overhead has 15, and neither has a floor its lamps would stop at
 
 ROOM = L.room("garden_room")
 DOORS = {d.key: d for d in L.doors_of(ROOM.key)}
@@ -53,7 +51,7 @@ class WinterGarden(ServiceRoom):
                 name = node["name"]
                 if "mesh" in node and not name.endswith("-colonly"):
                     mask = 1 | (0 if name.endswith('_Window_Glass') else MASK) | (K.SHELL_LAYER if name.endswith("_Shell") else 0)
-                    lines.append(f'[node name="{name}" parent="{parent}"]\nlayers = {mask}\n')
+                    lines.append(f'[node name="{name}" parent="{parent}"]\nlayers = {mask}\n{LAMP_GLASS if name == "Glow" else ""}')
                 for child in node.get("children", []):
                     walk(child, parent + "/" + name)
             for i in asset["scenes"][0]["nodes"]:
@@ -65,6 +63,7 @@ class WinterGarden(ServiceRoom):
             asset = glb_data(Path(K.PROPS_DIR) / prop / (prop + ".glb"))
             count += triangles(asset)
             scene += "\n" + layers(asset, f"PropSlots/{slot}/Prop" + ("" if bare else "/Model"))
+        scene = scene.replace('id="room"]\n', 'id="room"]\n\n' + LAMP_GLASS_RESOURCE, 1)
         path.write_text(scene, encoding="utf8", newline="\n")
         shadows = sum(l["shadow"] for l in self.lights)
         print("Winter total", count, "model", triangles(data), "props", len(self.props),

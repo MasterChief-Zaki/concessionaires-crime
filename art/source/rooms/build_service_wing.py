@@ -41,6 +41,12 @@ HALL_WARM = (1.0, 0.86, 0.68)
 # ====================================================================== scene additions
 # How far each room's lamps light before they fade out, and over what distance, in metres. Just longer than the longest
 # view of the room, so the hall does not pay for lamps it cannot see.
+# Render layer 22: workshop, winter garden and map room, too far apart for a lamp of one to reach another. Layers 13 to 16
+# belong to rooms that take them from every lamp outside, and 17 to 21 are in use (see VillaRoom, VillaExterior, PuzzleProp).
+OWN_LAYER = 1 << 21
+# The desk lamp's own glass is bright enough to burn out when its underside is seen.
+LAMP_GLASS_RESOURCE = '[ext_resource type="Material" path="res://art/rooms/materials/M_OpalLit.tres" id="lamp_glass"]\n'
+LAMP_GLASS = 'surface_material_override/0 = ExtResource("lamp_glass")\n'
 LAMP_REACH = {"servery": (18.0, 6.0), "kitchen": (17.0, 4.0), "pantry": (11.0, 2.5), "back_stair": (11.0, 2.5), "service_corridor": (17.0, 3.0), "upper_east": (17.0, 4.0)}
 
 

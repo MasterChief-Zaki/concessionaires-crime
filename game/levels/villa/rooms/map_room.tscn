@@ -4,6 +4,8 @@
 
 [ext_resource type="Script" path="res://levels/villa/scripts/VillaRoom.cs" id="room"]
 
+[ext_resource type="Material" path="res://art/rooms/materials/M_OpalLit.tres" id="lamp_glass"]
+
 [ext_resource type="PackedScene" path="res://art/props/side_chair/side_chair.tscn" id="prop_side_chair"]
 
 [ext_resource type="PackedScene" path="res://art/props/damask_runner/damask_runner.tscn" id="prop_damask_runner"]
@@ -36,10 +38,10 @@ shadow_bias = 0.05
 shadow_normal_bias = 1.2
 shadow_blur = 1.6
 distance_fade_enabled = true
-distance_fade_begin = 40.0
-distance_fade_shadow = 10.0
-distance_fade_length = 6.0
-light_cull_mask = 16385
+distance_fade_begin = 6.0
+distance_fade_shadow = 6.0
+distance_fade_length = 1.0
+light_cull_mask = 2097153
 spot_range = 5.060
 spot_angle = 73.00
 spot_attenuation = 1.20
@@ -56,7 +58,7 @@ shadow_enabled = false
 distance_fade_enabled = true
 distance_fade_begin = 12.0
 distance_fade_length = 3.0
-light_cull_mask = 16384
+light_cull_mask = 3145728
 omni_range = 4.400
 omni_attenuation = 1.20
 
@@ -72,7 +74,7 @@ shadow_enabled = false
 distance_fade_enabled = true
 distance_fade_begin = 12.0
 distance_fade_length = 3.0
-light_cull_mask = 16384
+light_cull_mask = 3145728
 omni_range = 3.600
 omni_attenuation = 1.20
 
@@ -88,7 +90,7 @@ shadow_enabled = false
 distance_fade_enabled = true
 distance_fade_begin = 12.0
 distance_fade_length = 3.0
-light_cull_mask = 16384
+light_cull_mask = 3145728
 omni_range = 3.400
 omni_attenuation = 1.20
 
@@ -104,7 +106,7 @@ shadow_enabled = false
 distance_fade_enabled = true
 distance_fade_begin = 12.0
 distance_fade_length = 3.0
-light_cull_mask = 16384
+light_cull_mask = 3145728
 omni_range = 2.800
 omni_attenuation = 1.20
 
@@ -120,7 +122,7 @@ shadow_enabled = false
 distance_fade_enabled = true
 distance_fade_begin = 10.0
 distance_fade_length = 3.0
-light_cull_mask = 16384
+light_cull_mask = 2097152
 omni_range = 2.600
 omni_attenuation = 1.20
 
@@ -262,76 +264,78 @@ transform = Transform3D(-0.9772, -0.0675, 0.2012, 0.0000, 0.9481, 0.3180, -0.212
 gizmo_extents = 0.1
 
 [node name="MapRoom_Shell" parent="Model"]
-layers = 17409
+layers = 2098177
 
 [node name="MapRoom_Joinery" parent="Model"]
-layers = 16385
+layers = 2097153
 
 [node name="MapRoom_Ceiling" parent="Model"]
-layers = 16385
+layers = 2097153
 
 [node name="MapRoom_Window_Glass" parent="Model"]
-layers = 16385
+layers = 2097153
 
 [node name="MapRoom_FlatFiles" parent="Model"]
-layers = 16385
+layers = 2097153
 
 [node name="Chart_Register" parent="Model"]
-layers = 16385
+layers = 2097153
 
 [node name="Map_Contour_1" parent="Model"]
-layers = 16385
+layers = 2097153
 
 [node name="Map_Contour_2" parent="Model"]
-layers = 16385
+layers = 2097153
 
 [node name="Map_Contour_3" parent="Model"]
-layers = 16385
+layers = 2097153
 
 [node name="MapRoom_Roller" parent="Model"]
-layers = 16385
+layers = 2097153
 
 [node name="Map_Rule_Column" parent="Model"]
-layers = 16385
+layers = 2097153
 
 [node name="Map_Rule_Level" parent="Model"]
-layers = 16385
+layers = 2097153
 
 [node name="MapRoom_Meridian" parent="Model"]
-layers = 16385
+layers = 2097153
 
 [node name="Map_StarDisc" parent="Model"]
-layers = 16385
+layers = 2097153
 
 [node name="Map_HandSight" parent="Model"]
-layers = 16385
+layers = 2097153
 
 [node name="Map_SightVane" parent="Model/Map_HandSight"]
-layers = 16385
+layers = 2097153
 
 [node name="MapRoom_DraftingTools" parent="Model"]
-layers = 16385
+layers = 2097153
 
 [node name="side_chair" parent="PropSlots/PropSlot_side_chair_01/Prop/Model"]
-layers = 16385
+layers = 2097153
 
 [node name="Hide" parent="PropSlots/PropSlot_side_chair_01/Prop/Model"]
-layers = 16385
+layers = 2097153
 
 [node name="damask_runner" parent="PropSlots/PropSlot_damask_runner_01/Prop/Model"]
-layers = 16385
+layers = 2097153
 
 [node name="book_stack" parent="PropSlots/PropSlot_book_stack_01/Prop"]
-layers = 16385
+layers = 2097153
 
 [node name="caged_pendant" parent="PropSlots/PropSlot_caged_pendant_01/Prop"]
-layers = 16385
+layers = 2097153
 
 [node name="Glow" parent="PropSlots/PropSlot_caged_pendant_01/Prop"]
-layers = 16385
+layers = 2097153
+surface_material_override/0 = ExtResource("lamp_glass")
 
 [node name="banker_lamp" parent="PropSlots/PropSlot_banker_lamp_01/Prop"]
-layers = 16385
+layers = 2097153
 
 [node name="Glow" parent="PropSlots/PropSlot_banker_lamp_01/Prop"]
-layers = 16385
+layers = 2097153
+surface_material_override/0 = ExtResource("lamp_glass")

@@ -14,9 +14,10 @@ import villa_kit as K
 import villa_layout as L
 import exterior_layout as E
 import build_service_wing as S
-from build_games import glb_data, triangles, MASK
+from build_games import glb_data, triangles, PUZZLE
 
 ROOM = L.room("service_yard")
+MASK = S.OWN_LAYER
 WEST, SOUTH = [next(d for d in L.doors_of(ROOM.key) if d.key == key)
                for key in ("corridor_yard", "yard_outside")]
 WIN, YARD = [next(o for o in E.OPENINGS if o.room == ROOM.key and o.face == side) for side in "ES"]
@@ -509,9 +510,9 @@ def lighting(room):
     m.finish()
     room.light("Enamel",(x,y,2.066),"spot",energy=4.05,rng=4.25,shadow=True,angle=71,
                color=(1,.86,.66),specular=.15,size=.086,cull=MASK|1)
-    room.light("Bounce",(20.464,.89,2.436),energy=1.4,rng=4.4,color=(1,.86,.68),specular=0,fog=0,cull=MASK)
-    room.light("YardEnd",(20.558,-1.189,2.04),energy=.7,rng=3.4,color=(1,.82,.62),specular=0,fog=0,cull=MASK)
-    room.light("Return",(20.253,1.977,1.966),energy=.6,rng=2.96,color=(1,.82,.62),specular=0,fog=0,cull=MASK)
+    room.light("Bounce",(20.464,.89,2.436),energy=1.4,rng=4.4,color=(1,.86,.68),specular=0,fog=0,cull=MASK|PUZZLE)
+    room.light("YardEnd",(20.558,-1.189,2.04),energy=.7,rng=3.4,color=(1,.82,.62),specular=0,fog=0,cull=MASK|PUZZLE)
+    room.light("Return",(20.253,1.977,1.966),energy=.6,rng=2.96,color=(1,.82,.62),specular=0,fog=0,cull=MASK|PUZZLE)
     room.light("Window",(21.941,.3,1.946),"spot",energy=1.73,rng=3.39,angle=65,
                color=(.51,.702,1),fwd=tuple(Vector((-1,0,-.879)).normalized()),size=.23,specular=0,cull=MASK)
     for a,b in ((19.62,.31),(20.61,-.832),(20.49,1.487),(20.566,-2.01)):

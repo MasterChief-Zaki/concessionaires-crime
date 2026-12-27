@@ -3,6 +3,7 @@ Add -- --terrace to write the dining roof as well, which the game does not use w
 import math
 from pathlib import Path
 import random
+import re
 import sys
 
 import bpy
@@ -15,8 +16,8 @@ sys.dont_write_bytecode = True
 import villa_kit as K
 import villa_layout as L
 import exterior_layout as E
-from build_service_wing import ServiceRoom
-from build_games import glb_data, triangles, millwork, ring, pin, MASK
+from build_service_wing import ServiceRoom, OWN_LAYER as MASK, LAMP_GLASS, LAMP_GLASS_RESOURCE
+from build_games import glb_data, triangles, millwork, ring, pin, PUZZLE
 from library_fittings import band
 
 BAY = L.room("bedrooms_east")
@@ -481,9 +482,9 @@ def lamps(room):
                shadow=True,size=.12,color=(1,.86,.68),specular=.12,cull=MASK|1)
     for name,y,z,e,r in [("Canopy",3.73,2.61,1.4,4.4),("DoorReturn",6.012,1.97,.8,3.6),
                           ("ChartBounce",1.79,1.94,.9,3.4)]:
-        room.light(name,(X,y,F+z),energy=e,rng=r,size=.21,color=(1,.84,.65),specular=0,fog=0,cull=MASK,fade=(12,3))
+        room.light(name,(X,y,F+z),energy=e,rng=r,size=.21,color=(1,.84,.65),specular=0,fog=0,cull=MASK|PUZZLE,fade=(12,3))
     # The carpet and the wallpaper throw light back on the dial, its table and the floor beside it.
-    room.light("DialBounce",(12.98,4.92,F+1.33),energy=1.4,rng=2.8,size=.21,color=(1,.84,.65),specular=.05,fog=0,cull=MASK,fade=(12,3))
+    room.light("DialBounce",(12.98,4.92,F+1.33),energy=1.4,rng=2.8,size=.21,color=(1,.84,.65),specular=.05,fog=0,cull=MASK|PUZZLE,fade=(12,3))
     room.light("GreenShade",(12.25,1.05,T+.3),energy=.45,rng=2.6,specular=.1,
                color=(1,.791,.493),size=.086,cull=MASK,fade=(10,3))
 
@@ -493,6 +494,10 @@ class MapRoom(ServiceRoom):
         super().write_scene()
         path = Path(K.SCENE_DIR)/"map_room.tscn"
         text = path.read_text(encoding="utf8").replace("rooms/map_room.glb","rooms/map_room/map_room.glb")
+        # Seen through its door from 6.5 m at most. The far view of the corridor beyond that has no shadow to spare.
+        text = re.sub(r"distance_fade_begin = 40\.0\ndistance_fade_shadow = [\d.]+\ndistance_fade_length = [\d.]+",
+                      "distance_fade_begin = 6.0\ndistance_fade_shadow = 6.0\ndistance_fade_length = 1.0",text)
+        text = text.replace('id="room"]\n','id="room"]\n\n'+LAMP_GLASS_RESOURCE,1)
         count = 0
 
         def light_layers(asset,root):
@@ -504,7 +509,7 @@ class MapRoom(ServiceRoom):
                 name = node["name"]
                 if "mesh" in node and not name.endswith("-colonly"):
                     mask = 1 | MASK | (K.SHELL_LAYER if name.endswith("_Shell") else 0)
-                    text += f'\n[node name="{name}" parent="{parent}"]\nlayers = {mask}\n'
+                    text += f'\n[node name="{name}" parent="{parent}"]\nlayers = {mask}\n{LAMP_GLASS if name=="Glow" else ""}'
                 for child in node.get("children",[]):
                     walk(child,parent+"/"+name)
             for i in data["scenes"][0]["nodes"]:
