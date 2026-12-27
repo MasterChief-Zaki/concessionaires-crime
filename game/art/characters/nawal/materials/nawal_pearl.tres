@@ -11,4 +11,3 @@ clearcoat_roughness = 0.15
 rim_enabled = true
 rim = 0.3
 rim_tint = 0.9
-texture_filter = 5

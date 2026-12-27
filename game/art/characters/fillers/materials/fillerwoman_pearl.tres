@@ -9,4 +9,3 @@ metallic_specular = 0.50
 clearcoat_enabled = true
 clearcoat = 0.70
 clearcoat_roughness = 0.08
-texture_filter = 5

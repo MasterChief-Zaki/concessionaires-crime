@@ -7,4 +7,3 @@ vertex_color_use_as_albedo = true
 roughness = 0.50
 metallic_specular = 0.50
 metallic = 1.00
-texture_filter = 5

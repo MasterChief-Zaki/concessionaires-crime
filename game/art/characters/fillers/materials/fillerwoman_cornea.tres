@@ -8,4 +8,3 @@ albedo_color = Color(0, 0, 0, 0)
 roughness = 0.08
 metallic_specular = 0.45
 cull_mode = 0
-texture_filter = 5
