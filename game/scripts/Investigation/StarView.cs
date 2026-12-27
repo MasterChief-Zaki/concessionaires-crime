@@ -143,7 +143,7 @@ public partial class StarView : MachineView
 
     private string Fill(string key, string value) => Tr(key).Replace("{0}", value, StringComparison.Ordinal);
 
-    private string Degrees(string degrees) => Fill("ui.star.degrees", Number(int.Parse(degrees, CultureInfo.InvariantCulture)));
+    private string Degrees(string degrees) => Number(int.Parse(degrees, CultureInfo.InvariantCulture)) + "°";
 
     private void Choose(string mark, string value)
     {

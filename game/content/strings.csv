@@ -335,7 +335,6 @@ ui.star.going,The journey goes north. Watch the horizon and the star.,الرحل
 ui.star.shown,From every place the star lies in the same direction. Compare the two arcs.,النجم في نفس الاتجاه من أي مكان. قارن القوسين.,"De partout, l’étoile est dans la même direction. Comparez les deux arcs.",Desde cualquier lugar la estrella está en la misma dirección. Compare los dos arcos.,Отовсюду звезда видна в одном и том же направлении. Сравните две дуги.,无论在哪里，这颗星都在同一个方向。比一比两道弧。
 ui.star.place,Where the journey ends,الرحلة هتخلص فين,Où finit le voyage,Dónde acaba el viaje,Где закончится путь,旅程的终点
 ui.star.height,How high the star will stand there,النجم هيبقى عالي قد إيه هناك,Hauteur de l’étoile là-bas,A qué altura estará allí la estrella,Как высоко там будет звезда,那里的北极星有多高
-ui.star.degrees,{0}°,{0}°,{0}°,{0}°,{0}°,{0}°
 ui.star.north,{0} north,{0} شمال,{0} nord,{0} norte,{0} с. ш.,北纬{0}
 ui.star.equator,The equator,خط الاستواء,L’équateur,El ecuador,Экватор,赤道
 ui.star.cairo,Cairo,القاهرة,Le Caire,El Cairo,Каир,开罗
