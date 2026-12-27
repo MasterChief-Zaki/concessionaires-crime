@@ -17,8 +17,8 @@ public partial class FillerGuest : Node3D
     /// <summary>Beyond this distance a guest's animation sleeps (as do the main characters' faces at 16 m).</summary>
     public const float SleepDistance = 22f;
 
-    /// <summary>Beyond this distance a guest's loose strands are not drawn.</summary>
-    private const float StrandDistance = 5f;
+    /// <summary>Beyond this distance a guest's loose strands and lashes are not drawn.</summary>
+    private const float StrandDistance = 4f;
 
     private const string Materials = "res://art/characters/fillers/materials/";
 
@@ -255,15 +255,15 @@ public partial class FillerGuest : Node3D
                 continue;
             }
 
-            // Loose strands, lashes and fine frames shade nothing anyone would miss across a hall.
+            // Hair, lashes, hands, fine frames and shoes under a gown shade nothing anyone would miss across a hall.
             var strands = part.StartsWith("Hair", StringComparison.Ordinal) || part.StartsWith("Moustache", StringComparison.Ordinal);
-            if (strands || part is "Lashes" or "Spectacles")
+            if (strands || part is "Lashes" or "Spectacles" or "Hands" || (part == "Shoes" && look.Body == GuestBody.Woman))
             {
                 mesh.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
             }
 
-            // Single flyaway strands are thinner than a pixel from across a table.
-            if (part.StartsWith("HairLoose_", StringComparison.Ordinal))
+            // Flyaway strands and lashes are thinner than a pixel from across a table.
+            if (part == "Lashes" || part.StartsWith("HairLoose_", StringComparison.Ordinal))
             {
                 mesh.VisibilityRangeEnd = StrandDistance;
             }
