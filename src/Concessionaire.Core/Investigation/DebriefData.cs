@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using Concessionaire.Core.Case;
 
 namespace Concessionaire.Core.Investigation;
@@ -25,6 +26,10 @@ public sealed record DebriefData(
 
     /// <summary>The ideas whose slots stayed unsolved, in the case's order (<see cref="UnsolvedIdeaIds"/>, in full).</summary>
     public IReadOnlyList<TopicIdea> UnsolvedIdeas { get; init; } = [];
+
+    /// <summary>What the report needs beside this, handed over once: who keeps the closed case keeps it there by itself.</summary>
+    [JsonIgnore]
+    public LearningReport? Report { get; init; }
 }
 
 public enum AnswerStatus

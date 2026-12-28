@@ -756,7 +756,7 @@ public sealed class InvestigationSession : IDisposable
             linked.Token.ThrowIfCancellationRequested();
             AccusationMade = true;
             End();
-            return new AccusationResult(AccusationStatus.Judged, Debrief(accusedId, verdict));
+            return new AccusationResult(AccusationStatus.Judged, Debrief(accusedId, explanation, verdict));
         }
         finally
         {
@@ -1052,7 +1052,7 @@ public sealed class InvestigationSession : IDisposable
         EvidenceFound?.Invoke(entry);
     }
 
-    private DebriefData Debrief(string accusedId, AccusationVerdict verdict)
+    private DebriefData Debrief(string accusedId, string explanation, AccusationVerdict verdict)
     {
         var found = _solvedOrder
             .Select(slotId => _case.Ideas.First(i => i.Id == _slots[slotId].IdeaId))
@@ -1074,7 +1074,25 @@ public sealed class InvestigationSession : IDisposable
         {
             Confession = confession,
             UnsolvedIdeas = unsolved.AsReadOnly(),
+            Report = Learning(explanation),
         };
+    }
+
+    /// <summary>An offline case is read again for its questions, in any language; only a case written by a model hands them over.</summary>
+    private LearningReport Learning(string explanation)
+    {
+        var slots = _case.Slots.Select(slot =>
+        {
+            var progress = _progress[slot.SlotId];
+            return new LearningSlot(slot.SlotId, slot.IdeaId, progress.Version, progress.Solved, progress.Attempts)
+            {
+                Answer = progress.Answer,
+                First = progress.First,
+                HandTries = progress.HandTries,
+                Questions = IsOffline ? null : SlotQuestions.Of(slot),
+            };
+        });
+        return new LearningReport(explanation.Trim(), [.. slots], [.. _evidence.Found.Select(e => e.EvidenceId)]);
     }
 
     /// <summary>
