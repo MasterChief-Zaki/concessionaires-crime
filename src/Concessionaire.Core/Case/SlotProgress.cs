@@ -9,6 +9,12 @@ public enum PuzzleVersion
 }
 
 /// <summary>
+/// The first answer to a slot, when it was not accepted: the player's words, the verdict and what the judge said of them,
+/// in the languages they were written in, and the puzzle it was given to.
+/// </summary>
+public sealed record FirstAnswer(string Answer, VerdictKind Kind, string Told, PuzzleVersion Version);
+
+/// <summary>
 /// One slot's progress. Correct solves it. Partial keeps the version and raises the hint level. A misconception on the
 /// original moves to the remedial version with no hint; on the remedial it raises the hint level. Hints cap at 3.
 /// </summary>
@@ -27,6 +33,18 @@ public sealed class SlotProgress
     /// <summary>The player's own sentence that solved the slot; null before that, and in a save from before it was kept.</summary>
     public string? Answer { get; private set; }
 
+    /// <summary>
+    /// The first answer, when it was not accepted; null when it was, before any answer, and for a slot first answered
+    /// before save version 8.
+    /// </summary>
+    public FirstAnswer? First { get; private set; }
+
+    /// <summary>
+    /// The arrangement of the solving puzzle's cards that settled, counted from 1 over the different ones tried; 0 when the
+    /// slot was solved without settling any (<see cref="HandReport.SettledAt"/>).
+    /// </summary>
+    public int HandTries { get; private set; }
+
     /// <summary>The hint level a slot reaches after <paramref name="verdict"/>, from <paramref name="version"/> at <paramref name="currentHintLevel"/>.</summary>
     public static int NextHintLevel(PuzzleVersion version, int currentHintLevel, VerdictKind verdict)
     {
@@ -41,9 +59,9 @@ public sealed class SlotProgress
         };
     }
 
-    /// <summary>Progress as it was saved. A solved slot needs at least one attempt; hints run from 0 to <see cref="MaxHintLevel"/>.</summary>
+    /// <summary>Progress as it was saved. A solved slot needs at least one attempt, and one more after a first answer that was not accepted; hints run from 0 to <see cref="MaxHintLevel"/>.</summary>
     /// <exception cref="ArgumentOutOfRangeException">A value is out of range.</exception>
-    public static SlotProgress Restore(PuzzleVersion version, int hintLevel, bool solved, int attempts, string? answer = null)
+    public static SlotProgress Restore(PuzzleVersion version, int hintLevel, bool solved, int attempts, string? answer = null, FirstAnswer? first = null, int handTries = 0)
     {
         if (!Enum.IsDefined(version))
         {
@@ -63,7 +81,41 @@ public sealed class SlotProgress
             throw new ArgumentOutOfRangeException(nameof(answer), "Only a solved slot keeps an answer, and one that could be given.");
         }
 
-        return new SlotProgress { Version = version, HintLevel = hintLevel, Solved = solved, Attempts = attempts, Answer = answer };
+        if (first is not null)
+        {
+            if (LearningEvaluator.Precheck(first.Answer) != AnswerRejection.None || first.Told is null
+                || first.Kind is not (VerdictKind.Partial or VerdictKind.Misconception) || !Enum.IsDefined(first.Version))
+            {
+                throw new ArgumentOutOfRangeException(nameof(first), "The first answer is kept with its verdict, and only one that was not accepted.");
+            }
+
+            if (attempts < (solved ? 2 : 1))
+            {
+                throw new ArgumentOutOfRangeException(nameof(attempts), attempts, "A first answer that was not accepted counts as an attempt of its own.");
+            }
+
+            if (version == PuzzleVersion.Original && (first.Version != version || first.Kind == VerdictKind.Misconception))
+            {
+                throw new ArgumentOutOfRangeException(nameof(version), version, "The slot cannot have gone back to the original puzzle.");
+            }
+        }
+
+        ArgumentOutOfRangeException.ThrowIfNegative(handTries);
+        if (handTries > 0 && !solved)
+        {
+            throw new ArgumentOutOfRangeException(nameof(handTries), handTries, "Only a solved slot keeps the arrangement that settled.");
+        }
+
+        return new SlotProgress
+        {
+            Version = version,
+            HintLevel = hintLevel,
+            Solved = solved,
+            Attempts = attempts,
+            Answer = answer,
+            First = first,
+            HandTries = handTries,
+        };
     }
 
     /// <summary>The player takes the easier puzzle without having answered wrongly. No hint, and no attempt counted.</summary>
@@ -79,8 +131,10 @@ public sealed class SlotProgress
     }
 
     /// <param name="verdict">The verdict to count.</param>
-    /// <param name="answer">The answer it was given for, kept when it is correct.</param>
-    public void Record(VerdictKind verdict, string? answer = null)
+    /// <param name="answer">The answer it was given for, kept when it is correct, or the first and not.</param>
+    /// <param name="told">What the judge said of the answer.</param>
+    /// <param name="handTries">The arrangement that had settled when the answer was submitted, or 0.</param>
+    public void Record(VerdictKind verdict, string? answer = null, string? told = null, int handTries = 0)
     {
         if (Solved)
         {
@@ -88,10 +142,16 @@ public sealed class SlotProgress
         }
 
         HintLevel = NextHintLevel(Version, HintLevel, verdict);
+        if (Attempts == 0 && verdict != VerdictKind.Correct && !string.IsNullOrWhiteSpace(answer))
+        {
+            First = new FirstAnswer(answer.Trim(), verdict, told ?? string.Empty, Version);
+        }
+
         if (verdict == VerdictKind.Correct)
         {
             Solved = true;
             Answer = answer?.Trim();
+            HandTries = handTries;
         }
         else if (verdict == VerdictKind.Misconception)
         {

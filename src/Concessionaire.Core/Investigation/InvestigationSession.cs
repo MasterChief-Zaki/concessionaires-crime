@@ -537,7 +537,7 @@ public sealed class InvestigationSession : IDisposable
                 throw new OperationCanceledException("The slot changed while the answer was judged.");
             }
 
-            progress.Record(verdict.Kind, answer);
+            progress.Record(verdict.Kind, answer, verdict.Feedback, hand.SettledAt);
             if (verdict.Kind == VerdictKind.Correct)
             {
                 if (verdict.KeyWrong)
@@ -852,7 +852,12 @@ public sealed class InvestigationSession : IDisposable
     internal StaticNpcDef? StaticDefinition(string npcId) =>
         _statics.TryGetValue(npcId, out var npc) ? npc.Definition : null;
 
-    private static SlotSave Save(string slotId, SlotProgress p) => new(slotId, p.Version, p.HintLevel, p.Solved, p.Attempts) { Answer = p.Answer };
+    private static SlotSave Save(string slotId, SlotProgress p) => new(slotId, p.Version, p.HintLevel, p.Solved, p.Attempts)
+    {
+        Answer = p.Answer,
+        First = p.First,
+        HandTries = p.HandTries,
+    };
 
     private static void Check(InvestigationProgress progress, GeneratedCase c, CaseTemplate t, bool offline)
     {
@@ -896,7 +901,7 @@ public sealed class InvestigationSession : IDisposable
         _evidence.Restore(progress.EvidenceFound);
         foreach (var save in progress.Slots)
         {
-            _progress[save.SlotId] = SlotProgress.Restore(save.Version, save.HintLevel, save.Solved, save.Attempts, save.Answer);
+            _progress[save.SlotId] = SlotProgress.Restore(save.Version, save.HintLevel, save.Solved, save.Attempts, save.Answer, save.First, save.HandTries);
         }
 
         _solvedOrder.AddRange(progress.SolvedOrder);

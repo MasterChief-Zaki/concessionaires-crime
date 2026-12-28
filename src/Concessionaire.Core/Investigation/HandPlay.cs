@@ -69,6 +69,9 @@ public class HandPlay
     /// <summary>How many different arrangements have failed.</summary>
     public int Failures => _failures.Count;
 
+    /// <summary>Which of the different arrangements tried settled, counted from 1; 0 before that, and for a hand that never says so.</summary>
+    public int SettledAt => Settled && Mechanic is { CanBeWorked: true, IsMachine: false } ? Failures + 1 : 0;
+
     public virtual HandArrangement Arrangement => HandArrangement.Of(_places.Select(p => (p.Key, p.Value)));
 
     public bool IsComplete => Mechanic.IsComplete(Hand, Arrangement);

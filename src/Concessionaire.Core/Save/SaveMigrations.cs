@@ -16,7 +16,7 @@ public static class SaveMigrations
     internal const string Version1Killer = "samir";
 
     /// <summary>Exactly <see cref="SaveJson.CurrentVersion"/> - 1 steps.</summary>
-    private static readonly IReadOnlyList<Func<JsonObject, JsonObject>> Steps = [NameTheOfflineCase, NoDetailsFound, NoStrings, UsualPlaces, NoSentences, NoHandsInPlay];
+    private static readonly IReadOnlyList<Func<JsonObject, JsonObject>> Steps = [NameTheOfflineCase, NoDetailsFound, NoStrings, UsualPlaces, NoSentences, NoHandsInPlay, NoFirstAnswers];
 
     private static JsonObject NoStrings(JsonObject payload)
     {
@@ -45,6 +45,21 @@ public static class SaveMigrations
         if (payload["progress"] is JsonObject progress)
         {
             progress["hands"] = new JsonArray();
+        }
+
+        return payload;
+    }
+
+    /// <summary>7 to 8: a slot keeps its first answer and the arrangement that settled. Older saves kept neither.</summary>
+    private static JsonObject NoFirstAnswers(JsonObject payload)
+    {
+        if (payload["progress"]?["slots"] is JsonArray slots)
+        {
+            foreach (var slot in slots.OfType<JsonObject>())
+            {
+                slot["first"] = null;
+                slot["handTries"] = 0;
+            }
         }
 
         return payload;

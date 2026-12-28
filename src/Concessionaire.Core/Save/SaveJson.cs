@@ -21,7 +21,7 @@ namespace Concessionaire.Core.Save;
 /// </summary>
 public static class SaveJson
 {
-    public const int CurrentVersion = 7;
+    public const int CurrentVersion = 8;
     public const string Format = "concessionaire-save";
 
     /// <summary>

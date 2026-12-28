@@ -163,6 +163,12 @@ public sealed record HandReport(HandArrangement Arrangement, bool Settled, IRead
 {
     public static readonly HandReport Untouched = new(HandArrangement.Empty, false, []);
 
+    /// <summary>
+    /// Which of the different arrangements tried is the one that settled, counted from 1; 0 when none has, and for a hand
+    /// that never says so.
+    /// </summary>
+    public int SettledAt { get; init; }
+
     /// <summary>The hand as it was dealt, when its cards are not those of the puzzle: the player's own sentences.</summary>
     public PuzzleHand? Dealt { get; init; }
 
