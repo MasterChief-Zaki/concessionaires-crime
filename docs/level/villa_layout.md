@@ -235,6 +235,7 @@ does the door to the roof terrace. With the option View from the windows on Simp
 - **Navmesh.** One `NavigationRegion3D` in `villa.tscn` covers both floors, the library's gallery and all three stairs. It is partitioned in layers: with the default partition the servants' stair breaks into islands. It is baked headless from static colliders on layer 1 (agent radius 0.3 m, height 1.75 m, climb 0.3 m, slope 45 degrees):
   `godot --headless --path game --script res://levels/villa/tools/bake_navmesh.gd`
 - **Route check.** `godot --headless --path game res://levels/villa/tools/nav_check.tscn` paths from `PlayerStart_prologue` to every standing `NpcSpot_*` and `Entry_*` marker. Seated spots (`metadata/seated`) sit inside chair collision and are skipped.
+- **Body check.** `godot --headless --path game res://scenes/dev/collision_check.tscn -- --place=investigation --part=ground --offline-case=simple-machines` walks everywhere the player can and lists where bodies and what one sees do not agree: what one walks into, what stops one with nothing there, floors that are off. `--part=upper` does the upper floor and `--part=rest` what stands on what; `--place=prologue`, `--place=discovery` and `--place=arrival --part=outside` do the other scenes. `--out=FILE` writes the list as text with tabs.
 - **Walked route.** `villa_walkthrough.tscn` with `-- --tour --spawn=PlayerStart_prologue` walks the dev controller through every built doorway and up the stair, and prints frame times.
 
 ## Lighting budget
