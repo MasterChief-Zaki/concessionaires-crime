@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using Concessionaire.Core.Content;
 using Concessionaire.Core.Localization;
 using Xunit;
@@ -77,6 +78,24 @@ public class StringsCsvTests
     {
         Assert.Contains(Rows.Skip(1), r => r[0] == key);
     }
+
+    [Fact]
+    public void EveryLanguageFillsTheSameGaps()
+    {
+        foreach (var row in Rows.Skip(1))
+        {
+            var gaps = row.Skip(1).Select(cell => string.Join(' ', Regex.Matches(cell, @"\{\d\}").Select(m => m.Value).Distinct().Order(System.StringComparer.Ordinal)));
+            Assert.True(gaps.Distinct().Count() == 1, $"{row[0]} fills different gaps");
+        }
+    }
+
+    [Theory]
+    [InlineData("ui.report.mark.excellent")]
+    [InlineData("ui.report.mark.very_good")]
+    [InlineData("ui.report.mark.good")]
+    [InlineData("ui.report.mark.good_start")]
+    [InlineData("ui.report.mark.open")]
+    public void EveryMarkOfTheReportHasAWord(string key) => Assert.Contains(Rows, r => r[0] == key);
 
     [Fact]
     public void PlaceholdersNameTheirOwnKey()
