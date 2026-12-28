@@ -41,7 +41,7 @@ public sealed class TutorialCase
 
     public StaticJudgeContent JudgeContent { get; }
 
-    public ILearningJudge Judge { get; }
+    public StaticLearningJudge Judge { get; }
 
     /// <summary>The case's own lines (menus, evidence, names) in every locale, over the game's strings.</summary>
     public LineTable Text { get; }

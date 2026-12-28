@@ -12,6 +12,7 @@ namespace Concessionaire.Game.Ui;
 /// <list type="bullet">
 /// <item>For everyone, while the opening film runs: the key that leaves it.</item>
 /// <item>For everyone, on the arrival: the key to hold to wait for the case on its card instead.</item>
+/// <item>For everyone, in a scene that offers it (<see cref="ISkippable"/>): the key to hold to leave it.</item>
 /// <item>For a player who has finished the prologue once: the key to hold to skip all of it. It keeps its place at the
 /// end of the row from the loading card into the hall; over the film the other stands before it.</item>
 /// </list>
@@ -58,6 +59,9 @@ public partial class SkipLine : Control
     private bool _besideHold;
     private double _black;
     private double _done;
+
+    /// <summary>The scene on the screen that offers its own skip, if any.</summary>
+    private ISkippable? _scene;
 
     /// <summary>A hold is under way: a scene change waits for it to be let go or completed.</summary>
     public bool IsHeld => _skip.Holding;
@@ -127,7 +131,7 @@ public partial class SkipLine : Control
     /// <summary>A new run begins: the line is there from its loading on.</summary>
     public void Restart()
     {
-        _skip.Reset();
+        _skip.Reset(_scene?.NamedFromStart ?? true);
         _black = _done = 0;
         _heard = false;
     }
@@ -135,10 +139,11 @@ public partial class SkipLine : Control
     public override void _Process(double delta)
     {
         var film = PrologueScene.Current?.Film;
+        FollowScene();
         var moment = Moment(film);
         if (moment != SkipMoment.None)
         {
-            _hold.Words.Text = GameFlow.Step == RunStep.Arrival ? "ui.hint.skip_arrival" : "ui.hint.skip_prologue";
+            _hold.Words.Text = _scene?.HintKey ?? (GameFlow.Step == RunStep.Arrival ? "ui.hint.skip_arrival" : "ui.hint.skip_prologue");
         }
 
         _black = moment == SkipMoment.Loading && SceneFader.Instance.IsDark ? _black + delta : 0;
@@ -148,7 +153,14 @@ public partial class SkipLine : Control
         {
             _done = DoneSeconds;
             UiSounds.Stamp();
-            GameFlow.Skip();
+            if (_scene is { } scene)
+            {
+                scene.Skip();
+            }
+            else
+            {
+                GameFlow.Skip();
+            }
         }
         else if (_skip.Tapped)
         {
@@ -165,15 +177,33 @@ public partial class SkipLine : Control
         }
     }
 
-    /// <summary>What is on the screen now, for a player who may skip the prologue.</summary>
+    /// <summary>Takes up a scene that offers its own skip as it comes, and starts the line afresh for it.</summary>
+    private void FollowScene()
+    {
+        var scene = GetTree().GetFirstNodeInGroup(ISkippable.Group) as ISkippable;
+        if (ReferenceEquals(scene, _scene))
+        {
+            return;
+        }
+
+        _scene = scene;
+        Restart();
+    }
+
+    /// <summary>What is on the screen now, for a player who may skip it.</summary>
     private SkipMoment Moment(OpeningFilm? film)
     {
+        var fader = SceneFader.Instance;
+        if (_scene is { } scene)
+        {
+            return fader.IsBusy || !scene.CanSkip ? SkipMoment.None : IsCovered ? SkipMoment.Covered : SkipMoment.Playing;
+        }
+
         if (!GameFlow.CanSkip)
         {
             return SkipMoment.None;
         }
 
-        var fader = SceneFader.Instance;
         if (fader.IsBusy && GameFlow.Step == RunStep.Arrival)
         {
             // The street is there first: its waiting card is put up in it.
@@ -190,13 +220,16 @@ public partial class SkipLine : Control
             return SkipMoment.None;
         }
 
-        if (GetTree().Paused || GetViewport().GuiGetFocusOwner() is not null)
+        if (IsCovered)
         {
             return SkipMoment.Covered;
         }
 
         return film is { Running: true } ? SkipMoment.Film : SkipMoment.Playing;
     }
+
+    /// <summary>A card lies over the scene, or something in it takes the keys.</summary>
+    private bool IsCovered => GetTree().Paused || GetViewport().GuiGetFocusOwner() is not null;
 
     private void ShowPaint()
     {

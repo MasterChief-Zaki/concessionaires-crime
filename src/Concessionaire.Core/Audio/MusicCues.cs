@@ -17,7 +17,7 @@ public enum MusicCue
     /// <summary>The investigation's underscore.</summary>
     Underscore,
 
-    /// <summary>The case is over: the debrief.</summary>
+    /// <summary>The case is over: the debrief, or the chapter.</summary>
     Closing,
 }
 
@@ -36,7 +36,7 @@ public enum MusicStage
     /// <summary>The investigation.</summary>
     House,
 
-    /// <summary>The debrief.</summary>
+    /// <summary>The debrief, or the chapter that takes its place.</summary>
     Debrief,
 }
 
