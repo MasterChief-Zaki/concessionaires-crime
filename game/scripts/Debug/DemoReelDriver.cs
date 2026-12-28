@@ -665,7 +665,7 @@ public partial class DemoReelDriver : Node
 
     // ---------------------------------------------------------------- walking and looking
 
-    /// <summary>Adds the villa's baked navmesh to the scene for routing, and waits until the map has it.</summary>
+    /// <summary>The ground one can walk on in the scene as it stands (<see cref="InputWalker.AddNavmesh"/>).</summary>
     private Task<Rid> AddNavmesh(Node scene) => _walker.AddNavmesh(scene, "DemoNavmesh");
 
     private static float PathLength(Rid map, Vector3 from, Vector3 to) => InputWalker.PathLength(map, from, to);

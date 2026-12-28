@@ -20,7 +20,7 @@ namespace Concessionaire.Game.Debug;
 /// <c>look_*</c>, as a gamepad does), walking Nadia to each conversation group in the grand
 /// hall, waiting until it is heard, pushing her into the open library arch and the shut doors (she must stay on the
 /// floor), then up the stair. It never moves or turns her directly.
-/// Its routes come from the villa's baked navmesh, added to the scene for the run only.
+/// Its routes come from a navmesh of the hall as it stands, guests included (<see cref="InputWalker.AddNavmesh"/>).
 /// <para>
 /// Before the first table she picks Madame Nawal's earring up with the interact key; with <c>--leave-earring</c> she
 /// passes it by, and it must lie there until it is too late, then be gone once nobody looks. Either way Nadia's own
@@ -876,18 +876,9 @@ public partial class PrologueTestDriver : Node
             ? marker.GlobalPosition
             : throw new InvalidOperationException($"The level has no {name} marker.");
 
-    /// <summary>Adds the villa's baked navmesh to the scene for routing, and waits until the map has it.</summary>
-    private async Task<Rid> AddNavmesh(Node scene)
-    {
-        scene.AddChild(new NavigationRegion3D { Name = "TestDriveNavmesh", NavigationMesh = GD.Load<NavigationMesh>(NavmeshPath) });
-        var map = _player().GetWorld3D().NavigationMap;
-        while (NavigationServer3D.MapGetIterationId(map) == 0 || NavigationServer3D.MapGetClosestPoint(map, _player().GlobalPosition) == Vector3.Zero)
-        {
-            await Frame();
-        }
-
-        return map;
-    }
+    /// <summary>The ground she can walk on in the scene as it stands (<see cref="InputWalker.AddNavmesh"/>).</summary>
+    private Task<Rid> AddNavmesh(Node scene) =>
+        new InputWalker(this, () => (_player(), GetViewport().GetCamera3D()), "test-drive").AddNavmesh(scene, "TestDriveNavmesh");
 
     private void LogSubtitles(string shot)
     {
