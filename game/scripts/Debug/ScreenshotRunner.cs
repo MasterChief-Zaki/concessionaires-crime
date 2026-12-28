@@ -38,6 +38,10 @@ namespace Concessionaire.Game.Debug;
 /// plays the order of a run from the menu: the prologue and the ways to skip it, what to learn, the case.
 /// </para>
 /// <para>
+/// <c>--language-check=PART --from=en_GB --to=ar_EG</c> (debug builds only) hands the run to the <see cref="LanguageCheck"/>,
+/// which changes the language in the middle of that part of the game and lists what does not follow.
+/// </para>
+/// <para>
 /// Any of these runs also gets a <see cref="DriveMouseGuard"/>, which keeps the real mouse out of it.
 /// </para>
 /// </summary>
@@ -50,7 +54,8 @@ public partial class ScreenshotRunner : Node
         var testDrive = OS.IsDebugBuild() && args.ContainsKey("test-drive") && args.TryGetValue("shots", out var shots) && shots.Length > 0;
         var demo = OS.IsDebugBuild() && args.TryGetValue("demo", out var segment) && segment.Length > 0;
         var flow = OS.IsDebugBuild() && args.ContainsKey("flow-drive") && args.ContainsKey("shots");
-        if (!hasShot && !testDrive && !demo && !flow)
+        var language = OS.IsDebugBuild() && args.TryGetValue("language-check", out var part) && part.Length > 0;
+        if (!hasShot && !testDrive && !demo && !flow && !language)
         {
             QueueFree();
             return;
@@ -109,6 +114,14 @@ public partial class ScreenshotRunner : Node
         if (flow)
         {
             GetTree().Root.CallDeferred(Node.MethodName.AddChild, new FlowTestDriver(args["flow-drive"], args["shots"]));
+            return;
+        }
+
+        if (language)
+        {
+            var check = new LanguageCheck(
+                args["language-check"], args.GetValueOrDefault("from", "en_GB"), args.GetValueOrDefault("to", "ar_EG"), args.GetValueOrDefault("only"), args.GetValueOrDefault("shots"));
+            GetTree().Root.CallDeferred(Node.MethodName.AddChild, check);
             return;
         }
 
