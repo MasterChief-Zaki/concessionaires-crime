@@ -932,10 +932,11 @@ def dressing() -> None:
     for x in (-2.4, 2.4):
         R.slot("mashrabiya_panel", (x, Y0 + 0.05, GZ + 0.5), fwd=(0, -1, 0))  # its back boss stands 4.6 cm proud
 
-    # Filler spots along the colonnades and walls, clear of the aisles.
+    # Filler spots along the colonnades and walls, clear of the aisles. Whoever stands is solid: the two at the foot of
+    # the stair leave a way between them and the newels.
     fillers = [(-3.95, 6.2, (1, 0)), (-3.95, 8.4, (1, 0)), (3.95, 6.0, (-1, 0)), (-6.0, 7.9, (1, 0)),
-               (-6.0, 10.1, (1, 0)), (-6.0, 13.8, (1, 0)), (-2.6, 10.4, (0, -1)), (2.6, 10.4, (0, -1)),
-               (-2.3, 2.9, (0, 1)), (-5.6, 17.3, (0.5, -1))]
+               (-6.0, 10.1, (1, 0)), (-6.0, 13.8, (1, 0)), (-3.5, 10.1, (0, -1)), (3.5, 10.1, (0, -1)),
+               (-2.3, 2.9, (0, 1)), (-5.2, 17.2, (0.5, -1))]
     for i, (x, y, f) in enumerate(fillers):
         R.marker("Prologue", f"FillerSpot_hall_{i + 1:02d}", (x, y, 0.0), (*f, 0))
     # General NPC spots and entries.

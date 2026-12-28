@@ -19,7 +19,8 @@ namespace Concessionaire.Game.Debug;
 /// as a stand-in player by pressing the same input actions a player would (<c>move_*</c>,
 /// <c>look_*</c>, as a gamepad does), walking Nadia to each conversation group in the grand
 /// hall, waiting until it is heard, pushing her into a guest who stands, the open library arch and the shut doors (she
-/// must stay on the floor), then up the stair. It never moves or turns her directly, but for one step of the physics in
+/// must stay on the floor), then up the stair. Before the first table it looks for a way to everything she needs.
+/// It never moves or turns her directly, but for one step of the physics in
 /// which she is walked into everyone who stands and put back (<see cref="PeopleCheck"/>).
 /// Its routes come from a navmesh of the hall as it stands, guests included (<see cref="InputWalker.AddNavmesh"/>).
 /// <para>
@@ -534,7 +535,7 @@ public partial class PrologueTestDriver : Node
 
         await Seconds(2.0);
         await Shot("01_start");
-        if (!await PauseAndResume(scene) || !await GuestsStopHer(scene))
+        if (!await PauseAndResume(scene) || !await GuestsStopHer(scene) || !HasWaysThroughTheHall(scene, map))
         {
             return false;
         }
@@ -792,16 +793,9 @@ public partial class PrologueTestDriver : Node
             return false;
         }
 
-        if (!await PushInto(scene, map, PrologueScene.LibraryArchMarker, Marker(scene, "Entry_hall_from_library")))
+        foreach (var (name, before) in Openings(scene))
         {
-            return false;
-        }
-
-        foreach (var name in doors.Select(d => $"Door_{d.Key}"))
-        {
-            // The gallery's door is past the stair head, where the prologue ends. All of them are in east walls.
-            var at = Marker(scene, name);
-            if (at.Y < 1f && !await PushInto(scene, map, name, at + (Vector3.Left * 1.2f)))
+            if (!await PushInto(scene, map, name, before))
             {
                 return false;
             }
@@ -809,6 +803,17 @@ public partial class PrologueTestDriver : Node
 
         return true;
     }
+
+    /// <summary>The library arch and the hinged doors of this floor, each with where she stands before it.</summary>
+    private static IEnumerable<(string Name, Vector3 Before)> Openings(PrologueScene scene) =>
+    [
+        (PrologueScene.LibraryArchMarker, Marker(scene, "Entry_hall_from_library")),
+
+        // The gallery's door is past the stair head, where the prologue ends. All of them are in east walls.
+        .. scene.FindChildren("Swing_*", nameof(Node3D), recursive: true, owned: false).OfType<VillaDoor>().Select(d => $"Door_{d.Key}")
+            .Where(name => Marker(scene, name).Y < 1f)
+            .Select(name => (name, Marker(scene, name) + (Vector3.Left * 1.2f))),
+    ];
 
     /// <summary>Walks to <paramref name="from"/>, then holds the forward key into the opening for three seconds.</summary>
     private async Task<bool> PushInto(PrologueScene scene, Rid map, string opening, Vector3 from)
