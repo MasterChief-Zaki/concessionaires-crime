@@ -87,10 +87,10 @@ public sealed record ReportIdea(int Number, string SlotId, string RoomId, string
 /// <param name="EvidenceId">The piece that was found, or the puzzle's when neither it nor anything showing the same was.</param>
 /// <param name="SlotNumber">The puzzle that gives it, from 1; 0 for one found at the scene.</param>
 /// <param name="RoomId">Where it was found, or waits.</param>
-/// <param name="NameKey">The translation key of what it is; null for a piece no object in the house shows.</param>
+/// <param name="NameKey">The translation key of what it is: the object that shows it, or a name of its own when none does.</param>
 /// <param name="Text">What it says.</param>
 /// <param name="Found">Whether the player has it.</param>
-public sealed record ReportPiece(string EvidenceId, int SlotNumber, string RoomId, string? NameKey, string Text, bool Found);
+public sealed record ReportPiece(string EvidenceId, int SlotNumber, string RoomId, string NameKey, string Text, bool Found);
 
 /// <summary>
 /// The lines of the report on a finished case, in the order they stand on the sheet. They are worked out from what is
@@ -316,7 +316,7 @@ public sealed record ReportContent
         {
             var number = placed.Slots.ToList().FindIndex(s => s.RewardByKiller.TryGetValue(killerId, out var id) && id == piece.Id) + 1;
             var twin = _scene.FirstOrDefault(s => s.Corroborates == piece.Id);
-            var nameKey = twin is null ? null : $"ui.inspect.name.{twin.Id}";
+            var nameKey = twin is null ? $"ui.report.piece.{piece.Id}" : $"ui.inspect.name.{twin.Id}";
             return !Has(piece) && twin is not null && Has(twin)
                 ? new ReportPiece(twin.Id, 0, twin.RoomId ?? string.Empty, nameKey, text.Resolve(twin.TextKey, locale), Found: true)
                 : new ReportPiece(piece.Id, number, number > 0 ? placed.Slots[number - 1].RoomId : string.Empty, nameKey, text.Resolve(piece.TextKey, locale), Has(piece));

@@ -305,12 +305,12 @@ public sealed class ReportContentTests
             foreach (var piece in content.Proof.Append(content.Clearing!))
             {
                 var twin = tutorial.Template.SceneEvidenceFor(killer).SingleOrDefault(s => s.Corroborates == piece.EvidenceId);
-                Assert.Equal(twin is null ? null : objects[twin.Id], piece.NameKey);
-                Assert.True(piece.NameKey is null || rows.ContainsKey(piece.NameKey), piece.NameKey);
+                Assert.Equal(twin is null ? $"ui.report.piece.{piece.EvidenceId}" : objects[twin.Id], piece.NameKey);
+                Assert.True(rows.ContainsKey(piece.NameKey), piece.NameKey);
             }
 
-            // The sixth piece is something heard or written on a slate: no object shows it, so it goes by its puzzle.
-            Assert.Equal([$"{killer}-6"], content.Proof.Where(p => p.NameKey is null).Select(p => p.EvidenceId));
+            // The sixth piece is something heard or written on a slate: no object shows it, so the report names it itself.
+            Assert.Equal([$"{killer}-6"], content.Proof.Where(p => p.NameKey.StartsWith("ui.report.", StringComparison.Ordinal)).Select(p => p.EvidenceId));
         }
     }
 

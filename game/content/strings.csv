@@ -604,6 +604,8 @@ ui.report.proof,The proof against the killer,الأدلة على القاتل,Le
 ui.report.found,found,لقيته,trouvée,encontrada,найдено,已找到
 ui.report.not_found,not found,مالقيتوش,non trouvée,no encontrada,не найдено,未找到
 ui.report.read,Read the pieces,اقرا الأدلة,Lire les preuves,Leer las pruebas,Прочесть улики,阅读证据
+ui.report.piece.gamal-6,The footman’s slate,سبّورة السفرجي,L’ardoise du valet,La pizarra del lacayo,Грифельная доска лакея,男仆的石板
+ui.report.piece.samir-6,What the kitchen boy saw,اللي شافه ولد المطبخ,Ce qu’a vu le garçon de cuisine,Lo que vio el pinche de cocina,Что видел поварёнок,厨房小厮所见
 ui.report.your_case,"Your case, as you put it",القضية زي ما شرحتها,"L’affaire, telle que vous l’avez exposée","El caso, tal como lo expuso","Дело, как вы его изложили",你对案情的说明
 ui.report.again,Worth another look,يستاهل نظرة تانية,À revoir,Merece otra mirada,Стоит вернуться,值得再看看
 ui.report.none_open,No idea is left open.,مفيش فكرة فاضلة مفتوحة.,Aucune idée ne reste ouverte.,No queda ninguna idea abierta.,Открытых идей не осталось.,没有尚未解开的要点。
