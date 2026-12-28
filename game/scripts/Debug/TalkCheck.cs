@@ -184,7 +184,7 @@ public sealed class TalkCheck(Node host, InvestigationScene scene)
                     continue;
                 }
 
-                var sight = space.IntersectRay(PhysicsRayQueryParameters3D.Create(feet + (Vector3.Up * 1.58f), face, Interactable.WorldLayer, [player.GetRid(), npc.Body.GetRid()]));
+                var sight = space.IntersectRay(PhysicsRayQueryParameters3D.Create(feet + (Vector3.Up * 1.58f), face, Interactable.WorldLayer, [player.GetRid(), .. npc.OwnBodies()]));
                 if (sight.Count == 0)
                 {
                     yield return (feet, distance);

@@ -18,8 +18,9 @@ namespace Concessionaire.Game.Debug;
 /// TEST TOOL, not gameplay. Verifies the prologue end to end for the debug capture: it plays
 /// as a stand-in player by pressing the same input actions a player would (<c>move_*</c>,
 /// <c>look_*</c>, as a gamepad does), walking Nadia to each conversation group in the grand
-/// hall, waiting until it is heard, pushing her into the open library arch and the shut doors (she must stay on the
-/// floor), then up the stair. It never moves or turns her directly.
+/// hall, waiting until it is heard, pushing her into a guest who stands, the open library arch and the shut doors (she
+/// must stay on the floor), then up the stair. It never moves or turns her directly, but for one step of the physics in
+/// which she is walked into everyone who stands and put back (<see cref="PeopleCheck"/>).
 /// Its routes come from a navmesh of the hall as it stands, guests included (<see cref="InputWalker.AddNavmesh"/>).
 /// <para>
 /// Before the first table she picks Madame Nawal's earring up with the interact key; with <c>--leave-earring</c> she
@@ -533,7 +534,7 @@ public partial class PrologueTestDriver : Node
 
         await Seconds(2.0);
         await Shot("01_start");
-        if (!await PauseAndResume(scene))
+        if (!await PauseAndResume(scene) || !await GuestsStopHer(scene))
         {
             return false;
         }
@@ -634,7 +635,7 @@ public partial class PrologueTestDriver : Node
             return false;
         }
 
-        if (!await PushIntoOpenings(scene, map))
+        if (!await PushIntoGuest(scene, map) || !await PushIntoOpenings(scene, map))
         {
             return false;
         }

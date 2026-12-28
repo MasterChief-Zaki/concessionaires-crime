@@ -74,9 +74,6 @@ public partial class CaseNpc : Interactable
     /// <summary>The name tag, for the scene to put on its HUD.</summary>
     public BrushTag Tag { get; private set; } = null!;
 
-    /// <summary>The body the ray and the walker meet.</summary>
-    public StaticBody3D Body { get; private set; } = null!;
-
     /// <summary>Where the name tag hangs, in the world.</summary>
     public Vector3 TagAnchor => GlobalPosition + (Vector3.Up * (Seated ? SeatedHead : StandingHead));
 
@@ -97,14 +94,22 @@ public partial class CaseNpc : Interactable
             new System.Numerics.Vector3(eyes.X, eyes.Y, eyes.Z), camera.Fov, view.Aspect(), ConversationPanel.ClearOf(view), held);
     }
 
+    /// <summary>The person's own collision bodies, for rays that must look past them.</summary>
+    public Godot.Collections.Array<Rid> OwnBodies() => Bodies(this);
+
     public override void _Ready()
     {
         LoadModel();
         var height = Seated ? 1.3f : 1.8f;
         var bounds = new Aabb(new Vector3(-0.28f, 0, -0.28f), new Vector3(0.56f, height, 0.56f));
 
-        // The person blocks the walker as well as the ray.
-        Body = AddReach(bounds, 0.04f, WorldLayer);
+        // The box is for the ray. It stops the walker only at whoever sits: with corners, one would stop short of someone who stands.
+        AddReach(bounds, 0.04f, Seated ? WorldLayer : 0);
+        if (!Seated)
+        {
+            PersonBody.Stand(this);
+        }
+
         Tag = new BrushTag(_name, "Tag", 0.8f)
         {
             Name = "NameTag_" + NpcId,

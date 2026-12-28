@@ -183,7 +183,7 @@ The prologue is a dinner reception in the grand hall. The player is a waitress c
 - **Buffet.** A sideboard stands in the east aisle, with a standing group in front of it (`NpcStand_buffet_a` to `_d`).
 - **Conversation groups.** That makes five groups: four tables and the buffet. They are for the two agentic NPCs and the three scripted ones; which group is which is up to the story.
 - **Overhearing zones.** Each group has an `Area3D` overhearing zone, `OverhearZone_group1` to `_group5`, with a radius of 2.4 m. Neighbouring zones overlap by under a metre between tables. A game script decides which conversation wins when she stands in two at once.
-- **Filler NPCs.** Fillers (`FillerSpot_*`) sit in the lounge nook and stand along the colonnades and against the walls, out of the walking lines.
+- **Filler NPCs.** Fillers (`FillerSpot_*`) sit in the lounge nook and stand along the colonnades and against the walls, out of the walking lines. Everyone who stands is solid (`PersonBody`, 0.32 m round): where she has to pass, leave at least 0.6 m from there to the next wall, column or chair.
 - **Clearance.**
   - The aisles she walks are at least 1.2 m wide everywhere: about 2.3 m between the two table columns and between the two table rows (chair backs to chair backs), 2.8 m in the west aisle and 2.3 m in front of the buffet.
   - The suitcases, luggage cart and lounge furniture stay in the narthex corners, away from her routes.

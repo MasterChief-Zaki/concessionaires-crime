@@ -643,7 +643,7 @@ public partial class PrologueScene : Node3D
                 {
                     var seated = markerName.StartsWith("NpcSeat_", StringComparison.Ordinal);
                     var body = Body(content, speaker, seated, parent, ref dealt);
-                    Place(parent, body, marker);
+                    Place(parent, body, marker, seated);
                     if (body is CharacterActor actor)
                     {
                         acting?.AddActor(speaker, actor, group.Id, [.. group.Seats.Keys]);
@@ -672,7 +672,7 @@ public partial class PrologueScene : Node3D
             if ((seated || name.StartsWith("NpcStand_", StringComparison.Ordinal) || name.StartsWith("FillerSpot_", StringComparison.Ordinal)) && used.Add(name))
             {
                 var id = $"filler:background_{index++}";
-                Place(parent, new FillerGuest(id, seated, GuestWardrobe.ForGuest(dealt++, seated)), marker);
+                Place(parent, new FillerGuest(id, seated, GuestWardrobe.ForGuest(dealt++, seated)), marker, seated);
             }
         }
     }
@@ -713,12 +713,16 @@ public partial class PrologueScene : Node3D
         return SpeakerIds.IsFiller(speaker) ? new FillerGuest(speaker, seated, GuestWardrobe.ForGuest(dealt++, seated)) : new StandInNpc(speaker, seated);
     }
 
-    private static void Place(Node3D parent, Node3D npc, Node3D marker)
+    private static void Place(Node3D parent, Node3D npc, Node3D marker, bool seated)
     {
         parent.AddChild(npc);
         var forward = -marker.GlobalBasis.Z;
         npc.GlobalPosition = marker.GlobalPosition;
         npc.Rotation = new Vector3(0, Mathf.Atan2(-forward.X, -forward.Z), 0);
+        if (!seated)
+        {
+            PersonBody.Stand(npc);
+        }
     }
 
     private void BindZones()
