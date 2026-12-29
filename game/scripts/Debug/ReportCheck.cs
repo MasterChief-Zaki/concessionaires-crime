@@ -17,6 +17,7 @@ namespace Concessionaire.Game.Debug;
 /// Shows the report sheet from sample cases (scenes/dev/report_check.tscn, which no export holds) and checks it:
 /// <list type="bullet">
 /// <item><c>--part=keys</c>: the arrival, the keys, the mouse and a pad;</item>
+/// <item><c>--part=pause</c>: the pause card and another language, with an idea open;</item>
 /// <item><c>--part=fits</c>: every sample and face, that nothing is too small, cut or outside the sheet;</item>
 /// <item><c>--shots=FOLDER</c>: pictures; <c>--part=show</c>: one sheet, left up to be used by hand.</item>
 /// </list>
@@ -40,6 +41,7 @@ public partial class ReportCheck : Control
     private readonly List<Key> _unused = [];
     private bool _failed;
     private int _onward;
+    private ReportSheet? _paused;
 
     public override async void _Ready()
     {
@@ -71,6 +73,13 @@ public partial class ReportCheck : Control
                 await Keys(language);
             }
         }
+        else if (part == "pause")
+        {
+            foreach (var language in languages)
+            {
+                await Paused(language);
+            }
+        }
         else if (part == "fits")
         {
             await Fits(languages, samples, faces);
@@ -90,6 +99,15 @@ public partial class ReportCheck : Control
         if (@event is InputEventKey { Pressed: true } key)
         {
             _unused.Add(key.Keycode);
+        }
+
+        // As the scenes that show the report do.
+        if (_paused is { } sheet && PauseCard.IsRequest(@event))
+        {
+            GetViewport().SetInputAsHandled();
+            var card = new PauseCard { Leaving = () => { } };
+            card.Resumed += () => sheet.GrabFocus();
+            AddChild(card);
         }
     }
 
@@ -234,6 +252,56 @@ public partial class ReportCheck : Control
         Report(sheet.Onward.HasFocus(), $"and past its end is the way on ({Where()})");
         await Unmount(ground);
         Still(false);
+    }
+
+    /// <summary>The pause card is asked for with an idea open, and the language changed on it.</summary>
+    private async Task Paused(string language)
+    {
+        Speak(language);
+        Still(true);
+        var (ground, sheet) = Mount(Sample("right", language), SheetFace.Screen);
+        await Done(sheet);
+        _paused = sheet;
+        sheet.GrabFocus();
+        await Seconds(0.8);
+        await Press($"up,{(IsRtl ? "right" : "left")},enter");
+        var row = OpenLine(sheet);
+        Report(sheet.IsOpen && PauseCard.Current is null, $"an idea is open: {Title(sheet)}");
+        await Press("padstart");
+        Report(!sheet.IsOpen && PauseCard.Current is null && At(row), $"Start closes it first ({Where()})");
+        await Press("padstart");
+        Report(PauseCard.Current is not null, "and then asks for the pause card");
+        await Press($"down,enter,{(IsRtl ? "left" : "right")},esc,esc");
+        await Seconds(0.3);
+        Report(PauseCard.Current is null && SettingsService.Instance.CurrentLocale.Code != language, $"the language is now {SettingsService.Instance.CurrentLocale.Code}");
+        await Walk(sheet);
+
+        // However the language comes to change, an open idea does not keep the keys from the lines.
+        await Press("enter");
+        Report(sheet.IsOpen, $"an idea is open again: {Title(sheet)}");
+        Speak(language);
+        await Seconds(0.4);
+        Report(!sheet.IsOpen && sheet.Onward.HasFocus(), $"another language closes it ({Where()})");
+        await Walk(sheet);
+        _paused = null;
+        Still(false);
+        await Unmount(ground);
+
+        string OpenLine(ReportSheet of) => $"Idea{Array.FindIndex([.. Enumerable.Range(1, 6)], i => ((Control)of.FindChild($"Idea{i}", owned: false)).GetNode<ReportHit>("Hit").Opened) + 1}";
+    }
+
+    private static bool IsRtl => SettingsService.Instance.CurrentLocale.IsRightToLeft;
+
+    /// <summary>From the way on up to the first line of the second page, and across to the first.</summary>
+    private async Task Walk(ReportSheet sheet)
+    {
+        var from = sheet.Onward.HasFocus();
+        await Press("up");
+        var last = Where();
+        await Press("up,up,up,up");
+        var top = Where();
+        await Press(IsRtl ? "right" : "left");
+        Report(from && last == "Again2" && top == "Correction2" && Where().StartsWith("Idea", StringComparison.Ordinal), $"the keys walk its lines: {last}, {top}, {Where()}");
     }
 
     private async Task Fits(string[] languages, string[] samples, SheetFace[] faces)

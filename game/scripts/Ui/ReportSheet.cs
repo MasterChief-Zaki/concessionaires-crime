@@ -34,9 +34,9 @@ public enum SheetFace
 /// within three seconds; any key or click completes it, and does nothing else. With reduced motion it is complete from the
 /// start.</para>
 /// <para>While anything in it has the focus it answers every key, and whoever shows it reads none: up and down choose on a
-/// page and end at the last button, left and right cross between the pages, Enter opens, Esc closes what is open. An Esc it
-/// does not use itself is left unhandled, for the pause card. Its last button is the only way on, and may be pressed again
-/// when the way on was not free.</para>
+/// page and end at the last button, left and right cross between the pages, Enter opens, Esc or the pad's Start closes what
+/// is open. One it does not use itself is left unhandled, for the pause card. Its last button is the only way on, and may be
+/// pressed again when the way on was not free.</para>
 /// </summary>
 public partial class ReportSheet : Control
 {
@@ -245,7 +245,7 @@ public partial class ReportSheet : Control
             return;
         }
 
-        if (_page is not null && @event.IsActionPressed("ui_cancel"))
+        if (_page is not null && (@event.IsActionPressed("ui_cancel") || PauseCard.IsRequest(@event)))
         {
             GetViewport().SetInputAsHandled();
             Shut();
@@ -344,7 +344,7 @@ public partial class ReportSheet : Control
         _locale = settings.CurrentLocale.Code;
         LayoutDirection = settings.CurrentLocale.IsRightToLeft ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr;
         _writing = new ReportWriting();
-        (_page, _scroll, _last, _mark, _hints) = (null, null, null, null, null);
+        (_page, _close, _origin, _scroll, _last, _mark, _hints) = (null, null, null, null, null, null, null);
         if (_face == SheetFace.Screen)
         {
             var dark = new ColorRect { Name = "Dark", Color = UiTheme.Palette("scrim"), MouseFilter = MouseFilterEnum.Stop };
