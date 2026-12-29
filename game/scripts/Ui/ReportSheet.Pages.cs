@@ -690,8 +690,8 @@ public partial class ReportSheet
         line.FocusNeighborLeft = line.GetPathTo(rtl ? second : first);
     }
 
-    /// <summary>Words after a dot, which a line never ends in: it goes to the next line with them.</summary>
-    private static string Aside(string words) => words.Length > 0 ? " ·\u00A0" + words : string.Empty;
+    /// <summary>Words after a dot, which goes to the next line with them and never ends one. The mark before it lets the line break there.</summary>
+    private static string Aside(string words) => words.Length > 0 ? " \u200B·\u00A0" + words : string.Empty;
 
     private string RoomOf(string roomId) => roomId.Length > 0 ? Tr("ui.room." + roomId) : string.Empty;
 
