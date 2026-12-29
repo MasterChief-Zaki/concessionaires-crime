@@ -1,8 +1,6 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Concessionaire.Core.Case;
-using Concessionaire.Core.Localization;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Save;
 using Concessionaire.Core.Tutorial;
@@ -34,9 +32,8 @@ public sealed partial class LanguageCheck
                 continue;
             }
 
-            var tutorial = WithHands(laid);
-            CaseGenerationService.Instance.ResumeTutorial(tutorial, TutorialCaseLoader.CaseFile(tutorial), []);
-            await EnterHouse();
+            TutorialCaseLoader.Sample = string.Join(',', laid);
+            await OpenHouse();
             await LetPass();
             foreach (var machine in laid.Select(m => m.Split(':')))
             {
@@ -48,6 +45,8 @@ public sealed partial class LanguageCheck
 
         if (Wanted("lever"))
         {
+            // Not before the house above is left: its case holds the samples in every language.
+            TutorialCaseLoader.Sample = null;
             await OpenHouse("simple-machines");
             await LetPass();
             await OpenPuzzle("slot1");
@@ -64,23 +63,6 @@ public sealed partial class LanguageCheck
         }
     }
 
-    /// <summary>The Game Development case in the language of now, with these hands (<c>mechanic:slot</c>) laid into it.</summary>
-    private static TutorialCase WithHands(System.Collections.Generic.IEnumerable<string> laid)
-    {
-        static string Read(string path) => FileAccess.GetFileAsString(TutorialCaseLoader.ContentRoot + path);
-        var info = TutorialCaseLoader.Info(OfflineCaseIndex.DefaultId);
-        var c = CaseJson.DeserializeCase(Read(info.CasePath(Locales.Default.Code)));
-        var (hands, judge) = (Read(info.Hands!), Read(info.Judge));
-        foreach (var wanted in laid)
-        {
-            (hands, judge) = HandSample.Lay(c, hands, judge, Read(HandSample.Path), wanted);
-        }
-
-        return TutorialCase.Load(
-            path => path == HandSample.Path ? hands : path == info.Judge ? judge : Read(path),
-            info with { Hands = HandSample.Path }, SettingsService.Instance.CurrentLocale.Code, new GodotLineText(), Killer);
-    }
-
     /// <summary>The close look at an object, the evidence board, the accusation and the debrief it ends in.</summary>
     private async Task Panels()
     {
@@ -94,7 +76,7 @@ public sealed partial class LanguageCheck
         await StopLooking();
         await OpenBoard();
         await Before("board");
-        await Accuse();
+        await Accuse(Killer);
         await Before("accusation, to confirm");
         Scene.AccusationPanel.Close();
         await Settle();
@@ -127,9 +109,47 @@ public sealed partial class LanguageCheck
     private async Task ToDebrief()
     {
         Scene.AccusationPanel.DebugConfirm(make: true);
+        await DebriefUp();
+    }
+
+    private async Task DebriefUp()
+    {
         await WaitFor(() => GetTree().CurrentScene is { SceneFilePath: DebriefScreen.ScenePath } && !SceneFader.Instance.IsBusy, 40, "the debrief did not come");
-        await WaitFor(() => GetTree().CurrentScene.FindChildren("*", owned: false).OfType<DebriefScreen>().Any(d => d.Modulate.A > 0.99f), 20, "the debrief did not fade in");
+        await WaitFor(() => GetTree().CurrentScene.FindChildren("*", owned: false).OfType<DebriefScreen>()
+            .Any(d => d.GetNodeOrNull<Control>("Step") is { Modulate.A: > 0.99f }), 20, "the debrief did not fade in");
         await Settle();
+    }
+
+    /// <summary>
+    /// After a wrong name: the verdict, where the language can be changed again, and the report; then the closing left for
+    /// the menu and taken up again in the second language.
+    /// </summary>
+    private async Task Closing()
+    {
+        await OpenHouse();
+        await LetPass();
+        await SolveUntil(() => Scene.Session!.CanAccuse);
+        await OpenBoard();
+        await Accuse(Scene.Session!.Suspects.First(s => s != Cases.ActiveCase!.KillerId));
+        await ToDebrief();
+        await ChangeOnThePause("the verdict", () => _ = KeyPresses.Send(this, "esc"), () => PauseCard.Current);
+        await Back();
+        Require(GameFlow.NextClosing(), "the report did not follow the verdict");
+        GameFlow.LeaveClosing();
+        await TakeUp();
+        await Before("the report");
+        await ChangeOnThePause("the report", () => _ = KeyPresses.Send(this, "esc"), () => PauseCard.Current);
+        GameFlow.LeaveClosing();
+        await TakeUp();
+        await See("the report, taken up again", Reach.Again);
+
+        async Task TakeUp()
+        {
+            await WaitFor(() => MainMenu.Current is not null && !SceneFader.Instance.IsBusy, 40, "the closing did not lead to the menu");
+            var written = _caseLocale is not null;
+            Require(GameFlow.ResumeClosing(written ? SaveMode.Campaign : SaveMode.Tutorial, written ? null : OfflineCaseIndex.DefaultId), "the closing was not kept");
+            await DebriefUp();
+        }
     }
 
     /// <summary>
@@ -244,13 +264,13 @@ public sealed partial class LanguageCheck
     }
 
     /// <summary>From the board to the last step before the accusation is made.</summary>
-    private async Task Accuse()
+    private async Task Accuse(string suspect)
     {
         Scene.Board.EmitAccuse();
         Require(Scene.AccusationPanel.IsOpen, "the board did not lead to the accusation");
         await Settle();
         await Before("accusation");
-        Scene.AccusationPanel.DebugChoose(Killer, WrongAnswer);
+        Scene.AccusationPanel.DebugChoose(suspect, WrongAnswer);
         Scene.AccusationPanel.DebugConfirm(make: false);
         await Settle();
     }

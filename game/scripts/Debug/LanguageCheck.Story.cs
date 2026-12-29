@@ -176,7 +176,7 @@ public sealed partial class LanguageCheck
             await LetPass();
             await SolveUntil(() => Scene.Session!.CanAccuse);
             await OpenBoard();
-            await Accuse();
+            await Accuse(Killer);
             await ToDebrief();
             await ChangeUnder("debrief, the change under it");
         }
@@ -329,6 +329,12 @@ public sealed partial class LanguageCheck
     private async Task Arrival()
     {
         SceneFader.Instance.SkipLine.Restart();
+        if (Written)
+        {
+            await ToTheHouse();
+            return;
+        }
+
         Cases.BeginRun(SaveMode.Campaign);
         Cases.DebugHold(GenerationStage.WritingPuzzles);
         await Open(ArrivalScene.ScenePath, () => ArrivalScene.Current is { Player: not null });
@@ -347,8 +353,14 @@ public sealed partial class LanguageCheck
         await Back();
 
         Cases.StartTutorial(killerId: Killer);
+        await ToTheHouse();
+    }
+
+    /// <summary>The change comes on the street, with the case ready; then the house is entered.</summary>
+    private async Task ToTheHouse()
+    {
         await Open(ArrivalScene.ScenePath, () => ArrivalScene.Current is { Player: not null });
-        street = ArrivalScene.Current!;
+        var street = ArrivalScene.Current!;
         await WaitFor(() => street.LampLit && SceneFader.Instance.SkipLine.Shown <= 0, 40, "the house is not ready");
         await ChangeOnThePause("the street, the house is ready", () => _ = KeyPresses.Send(this, "esc"), () => street.Pause);
         await EnterHouse();

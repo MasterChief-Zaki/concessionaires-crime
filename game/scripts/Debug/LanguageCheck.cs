@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using Concessionaire.Core.Case;
 using Concessionaire.Core.Localization;
 using Concessionaire.Core.Save;
 using Concessionaire.Game.Core;
@@ -29,11 +27,11 @@ namespace Concessionaire.Game.Debug;
 /// opened again after it, and <c>forced</c> cannot be up while Options is open, so nobody sees it today.
 /// </para>
 /// <para>
-/// Parts: menu, cards, hall, door, arrival, house, talk, puzzles, machines, panels, saves. <c>--only=a,b</c> keeps a part
+/// Parts: menu, cards, hall, door, arrival, house, talk, puzzles, machines, panels, saves, closing. <c>--only=a,b</c> keeps a part
 /// to some of its steps: cards to topic, loading, film, end, debrief; hall to own, earring, table, stair, agent; talk to
 /// some of the people; puzzles to slot1 to slot6; machines to some of them by name. With <c>--case=FILE</c> the parts in
 /// the house play a case written by a model instead of an offline one. <c>--shots=DIR</c> (with a window) keeps a picture
-/// of every look, for the words that are painted by hand. It needs a <c>--save-dir=</c> of its own, and deletes the cases
+/// of every look, before the change too, for the words that are painted by hand. It needs a <c>--save-dir=</c> of its own, and deletes the cases
 /// saved there: both rounds begin without any.
 /// </para>
 /// <para>
@@ -65,8 +63,8 @@ public sealed partial class LanguageCheck : Node
     private readonly Dictionary<string, string> _keysOfFrom = new(StringComparer.Ordinal);
     private readonly HashSet<string> _wordsOfTo = new(StringComparer.Ordinal);
     private readonly HashSet<string> _asSaid = new(StringComparer.Ordinal);
-    private readonly HashSet<string> _wordsOfCase = new(StringComparer.Ordinal);
-    private string? _caseLocale;
+    private Locale? _caseLocale;
+    private string _caseTopic = string.Empty;
     private ulong _switchedAt;
     private int _pass;
 
@@ -126,13 +124,13 @@ public sealed partial class LanguageCheck : Node
                 GD.Print($"{Tag} PASS {_part}: {(Fresh ? $"{_to.Code} all along" : $"{_from.Code}, then {_to.Code}")}");
                 DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(OfflineCoach.SeenPath));
                 SaveService.Instance.MarkPrologueFinished();
+                SettingsService.Instance.Update(s => s.WithReducedMotion(true));
+                await Back();
                 if (!Fresh || _part != "menu")
                 {
                     ForgetSaves();
                 }
 
-                SettingsService.Instance.Update(s => s.WithReducedMotion(true));
-                await Change(Fresh ? _to : _from);
                 await Play();
             }
 
@@ -161,6 +159,7 @@ public sealed partial class LanguageCheck : Node
         "machines" => Machines(),
         "panels" => Panels(),
         "saves" => Saves(),
+        "closing" => Closing(),
         _ => throw new DriveFailure($"there is no part '{_part}'"),
     };
 
@@ -177,10 +176,29 @@ public sealed partial class LanguageCheck : Node
     private bool Wanted(string name) => _only.Count == 0 || _only.Contains(name);
 
     /// <summary>To the second language, as the Options row goes there; nothing to do the second time round.</summary>
-    private Task Switch() => Change(_to);
+    private Task Switch() => ChangeInPlay(_to);
 
     /// <summary>Back to the language this time round began in, for the part's next screen.</summary>
-    private Task Back() => Change(Fresh ? _to : _from);
+    private Task Back() => ChangeInPlay(Fresh ? _to : _from);
+
+    /// <summary>
+    /// In the house Options is only to be had over the pause card, and the case follows once that is put down: so it goes up
+    /// for the change if it is not up already.
+    /// </summary>
+    private async Task ChangeInPlay(Locale wanted)
+    {
+        if (InvestigationScene.Current is not { Session: not null, PanelOpen: false, Pause: null } house)
+        {
+            await Change(wanted);
+            return;
+        }
+
+        house.OpenPause();
+        await Change(wanted);
+        house.Pause!.Resume();
+        await Settle();
+        await WaitFor(() => !Tags(), 10, "the tag of the save stays");
+    }
 
     /// <summary>Steps through the languages the shorter way round, as a player would press.</summary>
     private async Task Change(Locale wanted)
@@ -218,6 +236,22 @@ public sealed partial class LanguageCheck : Node
         {
             _saidBefore.Add(text.Words);
         }
+
+        await Keep(step, "before");
+    }
+
+    /// <summary>A picture of the screen as it is, with <c>--shots=</c> and a window.</summary>
+    private async Task Keep(string step, string round)
+    {
+        if (_shots is null || DisplayServer.GetName() == "headless")
+        {
+            return;
+        }
+
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        using var picture = GetViewport().GetTexture().GetImage();
+        DirAccess.MakeDirRecursiveAbsolute(_shots);
+        picture.SaveJpg($"{_shots}/{_part} {_from.Code} {_to.Code}, {step}, {round}.jpg", 0.85f);
     }
 
     /// <summary>Looks at the screen after the language has changed.</summary>
@@ -230,13 +264,7 @@ public sealed partial class LanguageCheck : Node
         Require(_looks[_pass].All(l => l.Step != step), $"two looks are called '{step}'");
         var unpainted = seen.HandLettered.Where(i => _paintedAt.TryGetValue(i.Value.GetInstanceId(), out var at) && at < _switchedAt).Select(i => i.Key).ToList();
         _looks[_pass].Add(new Look(step, reach, seen, unpainted));
-        if (_shots is not null && DisplayServer.GetName() != "headless")
-        {
-            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            using var picture = GetViewport().GetTexture().GetImage();
-            DirAccess.MakeDirRecursiveAbsolute(_shots);
-            picture.SaveJpg($"{_shots}/{_part} {_from.Code} {_to.Code}, {step}, {(Fresh ? "fresh" : "switched")}.jpg", 0.85f);
-        }
+        await Keep(step, Fresh ? "fresh" : "switched");
     }
 
     /// <summary>Notes from now on when each control that paints its own words is painted.</summary>
@@ -345,17 +373,16 @@ public sealed partial class LanguageCheck : Node
                 notes.Add($"{a.Type} has not every letter{(b.InItsFont ? string.Empty : " both times")}");
             }
 
-            if (_caseLocale is { } locale && locale != _to.Code && _wordsOfCase.Any(w => a.Words.Contains(w, StringComparison.Ordinal)))
-            {
-                kinds.Add("case");
-                notes.Add($"the case's own words, written in {locale}");
-            }
-
             if (kinds.Count > 0)
             {
                 parted.Add(Panel(where));
                 yield return new Fault(string.Join('+', kinds), where, a.Words, b.Words, string.Join("; ", notes));
             }
+        }
+
+        foreach (var fault in Silent(switched))
+        {
+            yield return fault;
         }
 
         foreach (var (where, a) in switched.Seen.Sides)
@@ -402,6 +429,34 @@ public sealed partial class LanguageCheck : Node
             {
                 moved.Add(where);
                 yield return new Fault("place", where, Box(a), Box(b), string.Empty);
+            }
+        }
+    }
+
+    /// <summary>
+    /// A case written by a model keeps its own words in every language, so they are no fault. But where the player changes
+    /// the language, and where they take the case up again, a line must say so, and only then.
+    /// </summary>
+    private IEnumerable<Fault> Silent(Look look)
+    {
+        const string line = "/WrittenIn";
+        var texts = look.Seen.Texts.Values;
+        var keeps = _caseLocale is not null && _caseLocale != _to;
+        foreach (var said in texts.Where(t => t.Where.EndsWith(line, StringComparison.Ordinal)))
+        {
+            if (!keeps || !said.Words.Contains(_caseLocale!.Endonym, StringComparison.Ordinal))
+            {
+                yield return new Fault("case", said.Where, said.Words, string.Empty, keeps ? "it does not name the language of the case" : "the case follows the player's language");
+            }
+        }
+
+        foreach (var screen in keeps ? ["/PauseCard/OptionsPanel/", "/CampaignChoice/"] : Array.Empty<string>())
+        {
+            var here = texts.Where(t => t.Where.Contains(screen, StringComparison.Ordinal)).ToList();
+            var about = screen.Contains("Options", StringComparison.Ordinal) ? here.Count > 0 : here.Any(t => t.Words.Contains(_caseTopic, StringComparison.Ordinal));
+            if (about && !here.Any(t => t.Where.EndsWith(line, StringComparison.Ordinal)))
+            {
+                yield return new Fault("case", screen, string.Empty, string.Empty, $"it does not say that the case stays in {_caseLocale!.Code}");
             }
         }
     }
@@ -460,40 +515,13 @@ public sealed partial class LanguageCheck : Node
         }
     }
 
-    /// <summary>Every sentence of the written case (<c>--case=</c>): it stays in its own language in both times round.</summary>
+    /// <summary>What there is to know of the written case (<c>--case=</c>): it stays in its own language in both times round.</summary>
     private void ReadCase()
     {
-        if (!Written || CaseGenerationService.Instance.ActiveCase is not { } written)
+        if (Written && CaseGenerationService.Instance.ActiveCase is { } written)
         {
-            return;
-        }
-
-        _caseLocale = written.Locale;
-        using var json = JsonDocument.Parse(CaseJson.Serialize(written));
-        Gather(json.RootElement);
-
-        void Gather(JsonElement element)
-        {
-            switch (element.ValueKind)
-            {
-                case JsonValueKind.Object:
-                    foreach (var field in element.EnumerateObject())
-                    {
-                        Gather(field.Value);
-                    }
-
-                    break;
-                case JsonValueKind.Array:
-                    foreach (var item in element.EnumerateArray())
-                    {
-                        Gather(item);
-                    }
-
-                    break;
-                case JsonValueKind.String when element.GetString() is { } words && words.Contains(' ', StringComparison.Ordinal):
-                    _wordsOfCase.Add(words);
-                    break;
-            }
+            _caseLocale = Locales.Resolve(written.Locale);
+            _caseTopic = written.Topic;
         }
     }
 
