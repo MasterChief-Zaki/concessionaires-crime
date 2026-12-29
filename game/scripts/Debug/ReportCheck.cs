@@ -22,7 +22,7 @@ namespace Concessionaire.Game.Debug;
 /// </list>
 /// <c>--sample=</c> (<see cref="Samples"/>), <c>--language=</c>, <c>--face=</c> and <c>--open=2</c> or <c>--open=proof</c>
 /// narrow each of them; several are given with commas. <c>--canvas=1920x1200</c> checks another shape of window, and
-/// <c>--book=1500x900</c> another size of double page.
+/// <c>--book=1560x960</c> another size of double page.
 /// </summary>
 public partial class ReportCheck : Control
 {

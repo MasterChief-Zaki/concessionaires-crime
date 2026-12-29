@@ -29,7 +29,7 @@ public enum SheetFace
 /// <summary>
 /// What was learnt, as a school certificate over two pages: the ideas with the player's own words on the first, the
 /// corrections, the detective's work and what is worth another look on the second. Each idea opens on the second page, and so
-/// does the proof. It fills its parent, which should be about 1500 by 900 or more.
+/// does the proof. It fills its parent, which should be about 1640 by 940 or more.
 /// <para>Give it the keys with <c>GrabFocus()</c>, once it can be seen. Its lines then come one after another, the mark last,
 /// within three seconds; any key or click completes it, and does nothing else. With reduced motion it is complete from the
 /// start.</para>
