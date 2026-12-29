@@ -132,7 +132,8 @@ public partial class InteractPrompt : Control
     }
 
     /// <summary>
-    /// Shows the prompt with <paramref name="verbKey"/> (a <c>ui.interact.*</c> key), or hides it when null.
+    /// Shows the prompt with <paramref name="verbKey"/> (a <c>ui.interact.*</c> key), or hides it when null. An empty
+    /// one shows the key cap alone.
     /// <paramref name="dimmed"/> is for something in reach that cannot be used from this view, as a person whose face is out
     /// of it: the key and the verb show fainter on the same band, and the key does nothing yet.
     /// </summary>
@@ -154,6 +155,7 @@ public partial class InteractPrompt : Control
         }
 
         _verb.Text = verbKey;
+        _verb.Visible = verbKey.Length > 0;
         RefreshKey();
         _dimmed = dimmed;
         var strength = dimmed ? DimAlpha : 1f;

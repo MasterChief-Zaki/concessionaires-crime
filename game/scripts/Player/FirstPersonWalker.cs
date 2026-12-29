@@ -13,7 +13,7 @@ namespace Concessionaire.Game.Player;
 public abstract partial class FirstPersonWalker : CharacterBody3D
 {
     private const float Acceleration = 7f;
-    private const float EyeHeight = 1.58f;
+    public const float EyeHeight = 1.58f;
     private const float MouseRadiansPerPixel = 0.0022f;
     private const float StickRadiansPerSecond = 2.4f;
     private const float MaxPitch = 1.25f;

@@ -27,6 +27,10 @@ public partial class AnnexSun : Node3D
 
     private static readonly Color Warm = new("ffebcb");
     private static readonly Vector3[] Eyes = [new(5.67f, 3.6f, 5.669f), new(6.13f, 3.6f, 5.669f)];
+
+    /// <summary>The face of the wall they fall on, along z.</summary>
+    private const float LitWall = 3.004f;
+
     private static readonly Vector3 Dome = new(16.6f, 2.6f, -1.2f);
 
     private readonly SpotLight3D[] _eyes = new SpotLight3D[2];
@@ -35,6 +39,9 @@ public partial class AnnexSun : Node3D
 
     /// <summary>The time of day, in hours.</summary>
     public double Hour { get; set; } = Start;
+
+    /// <summary>The clock waits, and the sun stands where it is.</summary>
+    public bool Held { get; set; }
 
     /// <summary>The way to the sun at <paramref name="hour"/>, in midwinter at Cairo's latitude.</summary>
     public static Vector3 Towards(double hour)
@@ -64,6 +71,9 @@ public partial class AnnexSun : Node3D
         for (var i = 0; i < _eyes.Length; i++)
         {
             _eyes[i] = Beam($"Eye{i}", EyeDistance, EyeRadius, EyeSees, EyeStops);
+
+            // These beams are so narrow that the usual offset would look the shadow up beside their own part of the map.
+            _eyes[i].ShadowNormalBias = 0f;
         }
 
         _discs = Beam("Discs", DomeDistance, DomeRadius, DiscSees, DiscStops);
@@ -73,8 +83,19 @@ public partial class AnnexSun : Node3D
 
     public override void _Process(double delta)
     {
-        Hour = Math.Min(End, Hour + (delta * Pace / 3600));
+        if (!Held)
+        {
+            Hour = Math.Min(End, Hour + (delta * Pace / 3600));
+        }
+
         Turn();
+    }
+
+    /// <summary>The middle of the light that falls through one of the two openings (0 or 1) on the wall across, at this hour.</summary>
+    public Vector3 LightOnWall(int opening)
+    {
+        var sun = Towards(Hour);
+        return Eyes[opening] - (sun * ((Eyes[opening].Z - LitWall) / sun.Z));
     }
 
     private SpotLight3D Beam(string name, float distance, float radius, uint sees, uint stops)
