@@ -651,5 +651,6 @@ ui.report.teaches_unanswered,You did not answer this one. Here is what it teache
 ui.report.teaches_open,This one is still open. Here is what it teaches.,دي لسه مفتوحة. وده اللي بتعلّمه.,Celle-ci est encore ouverte. Voici ce qu’elle enseigne.,Esta sigue abierta. Esto es lo que enseña.,Этот вопрос пока открыт. Вот чему он учит.,这一题尚未解开。它要教的是这些。
 ui.report.close,Close,اقفل,Fermer,Cerrar,Закрыть,关闭
 ui.report.hint.choose,Choose,اختار,Choisir,Elegir,Выбрать,选择
+ui.report.hint.read,Read on,كمّل قراية,Lire la suite,Siga leyendo,Читайте дальше,继续读
 ui.report.hint.page,Other page,الصفحة التانية,Autre page,Otra página,Другая страница,另一页
 ui.report.hint.open,Open,افتح,Ouvrir,Abrir,Открыть,打开

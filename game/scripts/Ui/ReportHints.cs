@@ -42,7 +42,7 @@ public partial class ReportHints : HBoxContainer
     public void Show(bool opened, bool scrolls, bool opens, bool alone = false)
     {
         var reads = opened || alone;
-        _updownVerb.Text = Tr(reads && scrolls ? "ui.debrief.read_on" : "ui.report.hint.choose");
+        _updownVerb.Text = Tr(reads && scrolls ? "ui.report.hint.read" : "ui.report.hint.choose");
         _updown.Visible = !reads || scrolls;
         _across.Visible = !alone;
         _open.Visible = !reads;
