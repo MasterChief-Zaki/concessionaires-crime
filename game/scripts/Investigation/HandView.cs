@@ -50,6 +50,14 @@ public abstract partial class HandView : TryOutView
         _ => null,
     };
 
+    /// <summary>
+    /// Takes over from the view of the same hand in another language, before this one is shown: what the player has in
+    /// hand and how far the object has come. Where the cards lie is the <see cref="Play"/>'s.
+    /// </summary>
+    public virtual void TakeOver(HandView before)
+    {
+    }
+
     /// <summary>After an accepted answer: the cards lie right and the object plays its right ending.</summary>
     public abstract void PlayEnding();
 

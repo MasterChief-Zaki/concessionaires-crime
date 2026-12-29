@@ -112,6 +112,14 @@ public abstract partial class BoardHandView : HandView
         LayOut();
     }
 
+    public override void TakeOver(HandView before)
+    {
+        if (before is BoardHandView board)
+        {
+            (Held, PegInHand, Missed, Early) = (board.Held, board.PegInHand, board.Missed, board.Early);
+        }
+    }
+
     public override void PlayEnding()
     {
         Held = null;
