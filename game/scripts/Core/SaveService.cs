@@ -256,6 +256,11 @@ public partial class SaveService : Node
         ArgumentNullException.ThrowIfNull(closed);
         try
         {
+            if (DebugFailWrites && OS.IsDebugBuild())
+            {
+                throw new IOException("Test drive: the record was refused.");
+            }
+
             Store(closed.Mode, closed.OfflineCaseId).WriteClosed(closed);
             return true;
         }
@@ -393,7 +398,8 @@ public partial class SaveService : Node
             return dir["--save-dir=".Length..].TrimEnd('/') + "/";
         }
 
-        var test = args.Any(a => a is "--test-drive" or "--tutorial" || a.StartsWith("--flow-drive=", StringComparison.Ordinal) || a.StartsWith("--case=", StringComparison.Ordinal)
+        var test = args.Any(a => a is "--test-drive" or "--tutorial" || a.StartsWith("--flow-drive=", StringComparison.Ordinal)
+            || a.StartsWith("--closing-drive=", StringComparison.Ordinal) || a.StartsWith("--case=", StringComparison.Ordinal)
             || a.StartsWith("--offline-case=", StringComparison.Ordinal));
         return test ? DebugSaveDirectory : SaveDirectory;
     }

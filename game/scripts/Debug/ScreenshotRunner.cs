@@ -38,6 +38,10 @@ namespace Concessionaire.Game.Debug;
 /// plays the order of a run from the menu: the prologue and the ways to skip it, what to learn, the case.
 /// </para>
 /// <para>
+/// <c>--closing-drive=PLAY,PLAY --shots=DIR</c> (debug builds only) hands the run to the <see cref="ClosingDrive"/>, which
+/// plays the way from the accusation to the menu.
+/// </para>
+/// <para>
 /// Any of these runs also gets a <see cref="DriveMouseGuard"/>, which keeps the real mouse out of it.
 /// </para>
 /// </summary>
@@ -50,7 +54,8 @@ public partial class ScreenshotRunner : Node
         var testDrive = OS.IsDebugBuild() && args.ContainsKey("test-drive") && args.TryGetValue("shots", out var shots) && shots.Length > 0;
         var demo = OS.IsDebugBuild() && args.TryGetValue("demo", out var segment) && segment.Length > 0;
         var flow = OS.IsDebugBuild() && args.ContainsKey("flow-drive") && args.ContainsKey("shots");
-        if (!hasShot && !testDrive && !demo && !flow)
+        var closing = OS.IsDebugBuild() && args.ContainsKey("closing-drive") && args.ContainsKey("shots");
+        if (!hasShot && !testDrive && !demo && !flow && !closing)
         {
             QueueFree();
             return;
@@ -109,6 +114,12 @@ public partial class ScreenshotRunner : Node
         if (flow)
         {
             GetTree().Root.CallDeferred(Node.MethodName.AddChild, new FlowTestDriver(args["flow-drive"], args["shots"]));
+            return;
+        }
+
+        if (closing)
+        {
+            GetTree().Root.CallDeferred(Node.MethodName.AddChild, new ClosingDrive(args["closing-drive"], args["shots"]));
             return;
         }
 
