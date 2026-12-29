@@ -78,7 +78,11 @@ public partial class CampaignChoiceCard : MenuPanel
             row.AddChild(_continue);
             Body.AddChild(row);
             Body.AddChild(Gap(8));
-            Body.AddChild(Indent(Detail($"{game.InvestigatorName}  ·  {game.Topic}", 0.95f, auto: true)));
+            // An offline case goes on in the player's language, a written one in its own.
+            var (topic, investigator) = game.OfflineCaseId is { } offline
+                ? TutorialCaseLoader.TitleOf(offline, SettingsService.Instance.CurrentLocale.Code)
+                : (game.Topic, game.InvestigatorName);
+            Body.AddChild(Indent(Detail($"{investigator}  ·  {topic}", 0.95f, auto: true)));
             Body.AddChild(Gap(4));
             Body.AddChild(Indent(Detail(Progress(game), 0.7f, auto: false)));
         }

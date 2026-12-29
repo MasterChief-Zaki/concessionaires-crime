@@ -286,8 +286,9 @@ public partial class SaveService : Node
     }
 
     /// <summary>
-    /// Makes a loaded save the case to play: the Tutorial offline, a Campaign case from its file. The investigation
-    /// resumes it from <see cref="Pending"/>. Returns null on success, else the key of the message to show.
+    /// Makes a loaded save the case to play: the Tutorial offline and in the player's language, whichever it was begun in,
+    /// a Campaign case from its file. The investigation resumes it from <see cref="Pending"/>. Returns null on success,
+    /// else the key of the message to show.
     /// </summary>
     public string? Continue(SaveLoad load)
     {
@@ -300,15 +301,15 @@ public partial class SaveService : Node
         var cases = CaseGenerationService.Instance;
         try
         {
-            var c = CaseJson.DeserializeCase(json);
             if (game.Mode == SaveMode.Tutorial)
             {
-                var tutorial = TutorialCaseLoader.Load(game.OfflineCaseId!, game.KillerId!, c.Locale, game.InvestigatorName);
-                cases.ResumeTutorial(tutorial, game.CaseFile, Beats(game.PrologueOverheard));
+                var tutorial = TutorialCaseLoader.Load(game.OfflineCaseId!, game.KillerId!, SettingsService.Instance.CurrentLocale.Code);
+                cases.ResumeTutorial(tutorial, Beats(game.PrologueOverheard));
                 Pending = new PendingResume(game, tutorial.Case);
             }
             else
             {
+                var c = CaseJson.DeserializeCase(json);
                 cases.Resume(c, game.CaseFile, Beats(game.PrologueOverheard));
                 Pending = new PendingResume(game, c);
             }
@@ -321,7 +322,7 @@ public partial class SaveService : Node
             return "ui.save.corrupt";
         }
 
-        GD.Print($"[saves] continuing the {game.Mode} case \"{game.Topic}\" from {game.CaseFile}");
+        GD.Print($"[saves] continuing the {game.Mode} case from {cases.CaseFile}");
         return null;
     }
 

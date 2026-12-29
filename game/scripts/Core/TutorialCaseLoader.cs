@@ -47,6 +47,13 @@ public static class TutorialCaseLoader
         }
     }
 
+    /// <summary>The topic of <paramref name="caseId"/> and the investigator's name in <paramref name="locale"/>, to name the case without loading all of it.</summary>
+    public static (string Topic, string InvestigatorName) TitleOf(string caseId, string locale)
+    {
+        var c = CaseJson.DeserializeCase(Read(Info(caseId).CasePath(locale)));
+        return (c.Topic, c.InvestigatorName);
+    }
+
     /// <summary>A killer for a new run of <paramref name="info"/>, drawn at random among its suspects.</summary>
     public static string ChooseKiller(OfflineCaseInfo info) =>
         TutorialCase.ChooseKiller(info, CaseJson.DeserializeTemplate(Read(info.Template)), new Random());

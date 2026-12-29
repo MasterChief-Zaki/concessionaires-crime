@@ -358,7 +358,7 @@ public partial class CaseGenerationService : Node
     /// Makes a saved Tutorial the case to play, offline, as <see cref="StartTutorial"/> would, with the prologue's beats
     /// remembered again.
     /// </summary>
-    public void ResumeTutorial(TutorialCase tutorial, string caseFile, IReadOnlyList<OverheardBeat> prologue)
+    public void ResumeTutorial(TutorialCase tutorial, IReadOnlyList<OverheardBeat> prologue)
     {
         ArgumentNullException.ThrowIfNull(tutorial);
         ArgumentNullException.ThrowIfNull(prologue);
@@ -373,7 +373,7 @@ public partial class CaseGenerationService : Node
         Mode = SaveMode.Tutorial;
         Replace(GenerationJob.Completed(tutorial.Case), null, debug);
         Tutorial = tutorial;
-        CaseFile = caseFile;
+        CaseFile = TutorialCaseLoader.CaseFile(tutorial);
         HandedOff = true;
         GD.Print($"[cases] resuming the offline case {tutorial.Info.Id} ({tutorial.Case.Locale})");
     }
