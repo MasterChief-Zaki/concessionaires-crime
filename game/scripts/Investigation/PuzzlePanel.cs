@@ -412,6 +412,11 @@ public partial class PuzzlePanel : Control
     private static bool Overflows(ScrollContainer scroll)
     {
         var bar = scroll.GetVScrollBar();
+        if (!scroll.IsVisibleInTree())
+        {
+            return false;
+        }
+
         return bar.MaxValue > bar.Page + 0.5;
     }
 
