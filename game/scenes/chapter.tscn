@@ -1,0 +1,114 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/Chapter/ChapterScene.cs" id="1_scene"]
+[ext_resource type="Environment" path="res://art/props/casebook/first_light_environment.tres" id="2_env"]
+[ext_resource type="PackedScene" path="res://art/props/partners_desk/partners_desk.glb" id="3_desk"]
+[ext_resource type="PackedScene" path="res://art/props/banker_lamp/banker_lamp.tscn" id="4_lamp"]
+[ext_resource type="Script" path="res://scripts/Chapter/ChapterBook.cs" id="5_book"]
+[ext_resource type="Texture2D" path="res://art/exterior/textures/house_window_projector.png" id="6_window"]
+[ext_resource type="PackedScene" path="res://art/props/ghost_glasses/ghost_glasses.tscn" id="7_glasses"]
+
+[ext_resource type="PackedScene" path="res://art/props/desk_pen/desk_pen.glb" id="8_pen"]
+[ext_resource type="Texture2D" path="res://art/props/textures/fw_leather_nor.jpg" id="12_nor"]
+
+[sub_resource type="StandardMaterial3D" id="DeskHide"]
+resource_name = "M_HideGreen_near"
+albedo_color = Color(0.165, 0.23, 0.18, 1)
+roughness = 0.6
+normal_enabled = true
+normal_scale = 0.9
+normal_texture = ExtResource("12_nor")
+uv1_scale = Vector3(3.1, 3.1, 3.1)
+
+[sub_resource type="StandardMaterial3D" id="Shade"]
+resource_name = "M_GreenShade_near"
+albedo_color = Color(0.05, 0.3, 0.19, 1)
+metallic_specular = 0.7
+roughness = 0.16
+emission_enabled = true
+emission = Color(0.03, 0.17, 0.09, 1)
+emission_energy_multiplier = 0.35
+
+[node name="Chapter" type="Node"]
+script = ExtResource("1_scene")
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="World"]
+environment = ExtResource("2_env")
+
+[node name="Desk" parent="World" instance=ExtResource("3_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7812, -0.05)
+
+[node name="partners_desk" parent="World/Desk" index="0"]
+surface_material_override/1 = SubResource("DeskHide")
+
+[node name="Pen" parent="World" instance=ExtResource("8_pen")]
+transform = Transform3D(0.31, 0, 0.951, 0, 1, 0, -0.951, 0, 0.31, 0.375, 0, 0.03)
+
+[node name="Lamp" parent="World" instance=ExtResource("4_lamp")]
+transform = Transform3D(0.94, 0, 0.342, 0, 1, 0, -0.342, 0, 0.94, 0.44, 0, -0.3)
+
+[node name="banker_lamp" parent="World/Lamp/Model" index="0"]
+surface_material_override/1 = SubResource("Shade")
+
+[node name="Light" parent="World/Lamp" index="2"]
+light_energy = 0.24
+omni_range = 0.8
+
+[node name="Pool" type="SpotLight3D" parent="World"]
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 0.4
+light_size = 0.04
+light_specular = 0.25
+shadow_enabled = true
+shadow_bias = 0.008
+shadow_normal_bias = 0.3
+shadow_blur = 2.0
+spot_range = 2.4
+spot_attenuation = 1.3
+spot_angle = 45.0
+spot_angle_attenuation = 0.45
+
+[node name="Morning" type="SpotLight3D" parent="World"]
+light_color = Color(0.74, 0.84, 1, 1)
+light_energy = 1.25
+light_size = 0.22
+light_specular = 0.4
+shadow_enabled = true
+shadow_bias = 0.008
+shadow_normal_bias = 0.35
+shadow_blur = 2.2
+spot_range = 5.0
+spot_attenuation = 0.6
+spot_angle = 21.0
+spot_angle_attenuation = 0.6
+
+[node name="Panes" type="SpotLight3D" parent="World"]
+light_color = Color(0.8, 0.88, 1, 1)
+light_energy = 2.4
+light_projector = ExtResource("6_window")
+light_specular = 0.2
+shadow_enabled = true
+shadow_bias = 0.008
+spot_range = 5.0
+spot_attenuation = 0.4
+spot_angle = 26.0
+
+[node name="Book" type="Node3D" parent="World"]
+script = ExtResource("5_book")
+
+[node name="Glasses" parent="World" instance=ExtResource("7_glasses")]
+
+[node name="Camera" type="Camera3D" parent="World"]
+current = true
+fov = 30.0
+near = 0.03
+far = 8.0
+
+[node name="Hud" type="CanvasLayer" parent="."]
+layer = 10
+
+[editable path="World/Lamp"]
+[editable path="World/Lamp/Model"]
+[editable path="World/Desk"]
