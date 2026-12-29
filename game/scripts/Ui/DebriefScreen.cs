@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Concessionaire.Core.Flow;
 using Concessionaire.Core.Localization;
@@ -55,6 +56,8 @@ public partial class DebriefScreen : Control
     /// <summary>What became of the treasure, of Dr Fouad and of the quarrymen's story, in the order it is told.</summary>
     private static readonly string[] ClosingKeys = ["case.closing.treasure", "case.closing.fouad", "case.closing.quarrymen"];
 
+    /// <summary>The step on the screen, and while it comes up the one before it.</summary>
+    private readonly List<Control> _steps = [];
     private Control _content = null!;
     private Control _onward = null!;
     private PauseCard? _pause;
@@ -129,15 +132,19 @@ public partial class DebriefScreen : Control
         AddChild(_pause);
     }
 
-    /// <summary>Draws the step the closing is at, in the player's language, in place of what stood here.</summary>
+    /// <summary>Draws the step the closing is at, in the player's language, over what stood here.</summary>
     private void DrawStep(ClosedCase closed)
     {
-        _content?.QueueFree();
         _locale = SettingsService.Instance.CurrentLocale.Code;
         _content = new Control { Name = "Step", MouseFilter = MouseFilterEnum.Ignore };
         _content.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _steps.Add(_content);
         AddChild(_content);
-        MoveChild(_content, 0);
+        if (_pause is not null)
+        {
+            MoveChild(_pause, -1);
+        }
+
         _content.AddChild(PrologueEndCard.Grade(SettingsService.Instance.CurrentLocale.IsRightToLeft));
         var last = ClosingOrder.Next(closed.Step, closed.NameIsRight) == ClosingStep.Menu;
         var onwardKey = last ? "ui.case.back_to_menu" : "ui.closing.go_on";
@@ -158,6 +165,17 @@ public partial class DebriefScreen : Control
         }
     }
 
+    /// <summary>Takes every step off the screen but <paramref name="kept"/>.</summary>
+    private void ClearSteps(Control? kept = null)
+    {
+        foreach (var step in _steps.Where(s => s != kept))
+        {
+            step.QueueFree();
+        }
+
+        _steps.RemoveAll(s => s != kept);
+    }
+
     private void Appear(double wait, double seconds)
     {
         _up = false;
@@ -165,7 +183,11 @@ public partial class DebriefScreen : Control
         var appear = _content.CreateTween();
         appear.TweenInterval(wait);
         appear.TweenProperty(_content, "modulate:a", 1f, seconds).From(0f).SetTrans(Tween.TransitionType.Sine);
-        appear.TweenCallback(Callable.From(() => _up = true));
+        appear.TweenCallback(Callable.From(() =>
+        {
+            _up = true;
+            ClearSteps(_content);
+        }));
     }
 
     /// <summary>The way on. A press that comes too early is nothing at all, and the next one counts again.</summary>
@@ -176,6 +198,7 @@ public partial class DebriefScreen : Control
             return;
         }
 
+        // The page before stays under it until it is fully up, so the bright hall never shows between them.
         DrawStep(closed);
         Appear(0, UiTheme.ReducedMotion ? 0.2 : SheetSeconds);
     }
@@ -194,6 +217,7 @@ public partial class DebriefScreen : Control
         if (IsInsideTree() && SettingsService.Instance.CurrentLocale.Code != _locale && GameFlow.Closing is { } closed)
         {
             var up = _up;
+            ClearSteps();
             DrawStep(closed);
             if (_begun && !up)
             {
