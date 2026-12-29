@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Text;
+using Concessionaire.Core.Flow;
 
 namespace Concessionaire.Core.Save;
 
@@ -11,6 +12,11 @@ namespace Concessionaire.Core.Save;
 /// <c>.bak</c>. A write goes to a temporary file, is flushed to disk, then replaces the main file, so a crash mid-write
 /// leaves the old save whole. (<see cref="File.Replace(string, string, string?)"/> is an atomic swap on Windows; on
 /// Linux and macOS .NET emulates it with renames, which are each atomic.)
+/// <para>
+/// Beside the save lies the record of its case once the accusation is made (<see cref="WriteClosed"/>), so that the
+/// closing steps can be gone on with. It belongs to that save alone: every save written after it, and deleting the save,
+/// removes it.
+/// </para>
 /// </summary>
 public sealed class SaveStore(string directory, SaveMode mode = SaveMode.Campaign, string? offlineCaseId = null)
 {
@@ -41,6 +47,8 @@ public sealed class SaveStore(string directory, SaveMode mode = SaveMode.Campaig
 
     private string TempPath => MainPath + ".tmp";
 
+    private string ClosedPath => Path.Combine(_directory, ClosedFileNameFor(Mode, OfflineCaseId));
+
     /// <summary>The version 1 Tutorial file, if this store's case is the one it held.</summary>
     private string? LegacyPath => Mode == SaveMode.Tutorial && OfflineCaseId == SaveMigrations.Version1Case
         ? Path.Combine(_directory, LegacyTutorialFileName)
@@ -49,6 +57,10 @@ public sealed class SaveStore(string directory, SaveMode mode = SaveMode.Campaig
     /// <summary>The save's file name: <c>campaign.save.json</c>, or <c>tutorial.&lt;case id&gt;.save.json</c>.</summary>
     public static string FileNameFor(SaveMode mode, string? offlineCaseId) =>
         mode == SaveMode.Tutorial ? $"tutorial.{offlineCaseId}.save.json" : FileName;
+
+    /// <summary>The file name of the closed case: <c>campaign.closed.json</c>, or <c>tutorial.&lt;case id&gt;.closed.json</c>.</summary>
+    public static string ClosedFileNameFor(SaveMode mode, string? offlineCaseId) =>
+        mode == SaveMode.Tutorial ? $"tutorial.{offlineCaseId}.closed.json" : "campaign.closed.json";
 
     /// <summary>Whether <paramref name="fileName"/> is a save of any case, of this version or an earlier one, or its backup.</summary>
     public static bool IsSaveFile(string fileName)
@@ -84,14 +96,10 @@ public sealed class SaveStore(string directory, SaveMode mode = SaveMode.Campaig
             throw new ArgumentException($"The case file '{s.CaseFile}' must be a user:// or res:// path.", nameof(s));
         }
 
-        var text = SaveJson.Serialize(s);
-        Directory.CreateDirectory(_directory);
-        using (var stream = new FileStream(TempPath, FileMode.Create, FileAccess.Write, FileShare.None))
-        {
-            stream.Write(Utf8.GetBytes(text));
-            stream.Flush(flushToDisk: true);
-        }
+        WriteWhole(TempPath, SaveJson.Serialize(s));
 
+        // The house is played again, so an old accusation counts no more.
+        File.Delete(ClosedPath);
         if (Load(MainPath) is { Status: SaveLoadStatus.Ok, Game: { } previous } && SameCase(previous, s))
         {
             File.Replace(TempPath, MainPath, BackupPath, ignoreMetadataErrors: true);
@@ -105,6 +113,41 @@ public sealed class SaveStore(string directory, SaveMode mode = SaveMode.Campaig
         }
 
         DeleteLegacy();
+    }
+
+    /// <summary>Writes the closed case beside the save, whole or not at all. The save stays as it is.</summary>
+    /// <exception cref="ArgumentException">The case is of the other mode or another offline case.</exception>
+    public void WriteClosed(ClosedCase closed)
+    {
+        ArgumentNullException.ThrowIfNull(closed);
+        if (closed.Mode != Mode || !string.Equals(closed.OfflineCaseId, OfflineCaseId, StringComparison.Ordinal))
+        {
+            throw new ArgumentException($"The {closed.Mode} case '{closed.OfflineCaseId}' does not belong beside the {Mode} save of '{OfflineCaseId}'.", nameof(closed));
+        }
+
+        var temporary = ClosedPath + ".tmp";
+        WriteWhole(temporary, ClosedCaseJson.Serialize(closed));
+        File.Move(temporary, ClosedPath, overwrite: true);
+    }
+
+    /// <summary>
+    /// The closed case beside the save, without the texts the game looks up (<see cref="ClosedCase"/>); null when there
+    /// is none, when it is damaged or from another version, or when the save it lies beside is gone or of another case.
+    /// </summary>
+    public ClosedCase? ReadClosed()
+    {
+        if (!File.Exists(ClosedPath))
+        {
+            return null;
+        }
+
+        return ClosedCaseJson.Deserialize(File.ReadAllText(ClosedPath, Utf8)) is { } closed
+            && closed.Mode == Mode
+            && string.Equals(closed.OfflineCaseId, OfflineCaseId, StringComparison.Ordinal)
+            && Choose() is { Status: SaveLoadStatus.Ok, Game: { } game }
+            && string.Equals(closed.CaseHash, game.CaseHash, StringComparison.OrdinalIgnoreCase)
+                ? closed
+                : null;
     }
 
     /// <summary>
@@ -123,13 +166,26 @@ public sealed class SaveStore(string directory, SaveMode mode = SaveMode.Campaig
     /// <summary>The save's summary for the Campaign card, from the main file or the backup, without checking the case file.</summary>
     public SaveSummary? Peek() => Choose() is { Status: SaveLoadStatus.Ok, Game: { } game } ? SaveSummary.Of(game) : null;
 
-    /// <summary>Removes the save and its backup. Each file goes on its own; a crash between them leaves a backup that Read still finds.</summary>
+    /// <summary>
+    /// Removes the save, its backup and the closed case beside it. Each file goes on its own; a crash between them leaves
+    /// a backup that Read still finds. The closed case goes last: without a save it counts for nothing, while a save
+    /// without it would open a house whose accusation is made.
+    /// </summary>
     public void Delete()
     {
         File.Delete(MainPath);
         File.Delete(BackupPath);
         File.Delete(TempPath);
         DeleteLegacy();
+        File.Delete(ClosedPath);
+    }
+
+    private void WriteWhole(string path, string text)
+    {
+        Directory.CreateDirectory(_directory);
+        using var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
+        stream.Write(Utf8.GetBytes(text));
+        stream.Flush(flushToDisk: true);
     }
 
     private void DeleteLegacy()

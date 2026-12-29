@@ -308,6 +308,23 @@ public class PrologueSkipTests
         Assert.Equal(shown, PrologueSkip.InSteps(paint));
     }
 
+    [Fact]
+    public void An_unnamed_line_waits_for_a_press_and_goes_again()
+    {
+        _skip.Reset(named: false);
+        Run(2, SkipMoment.Playing, key: false);
+        Assert.Equal(SkipLight.Hidden, _skip.Light);
+
+        Run(0.2, SkipMoment.Playing, key: true);
+        Assert.Equal(SkipLight.Lit, _skip.Light);
+        Run(PrologueSkip.ReturnSeconds - 0.1, SkipMoment.Playing, key: false);
+        Assert.Equal(SkipLight.Lit, _skip.Light);
+        Run(0.2, SkipMoment.Playing, key: false);
+        Assert.Equal(SkipLight.Hidden, _skip.Light);
+
+        Assert.Equal(1, Run(1.1, SkipMoment.Playing, key: true));
+    }
+
     /// <summary>Plays <paramref name="seconds"/> and returns how often the skip was taken.</summary>
     private int Run(double seconds, SkipMoment moment, bool key)
     {

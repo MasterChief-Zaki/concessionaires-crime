@@ -19,7 +19,6 @@ namespace Concessionaire.Game.Ui;
 /// </summary>
 public partial class TopicScreen : Control
 {
-    public const string MenuScene = "res://scenes/main_menu.tscn";
     public const int TopicLimit = 80;
     public const int NameLimit = 40;
 
@@ -340,6 +339,6 @@ public partial class TopicScreen : Control
         }
 
         CancelCheck();
-        SceneFader.Instance.ChangeScene(MenuScene);
+        GameFlow.ToMenu();
     }
 }

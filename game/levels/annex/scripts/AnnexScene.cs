@@ -2,15 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using Concessionaire.Core.Flow;
+using Concessionaire.Game.Core;
 using Concessionaire.Game.Investigation;
 using Godot;
 
 namespace Concessionaire.Game.Levels.Annex;
 
 /// <summary>
-/// The annex: a court with its walks, rooms and yard, walked as the investigator. Starts alone, with no case loaded, and
-/// nothing in the game leads to it. Its model carries baked bounce light; the layout file beside this scene lists what is
-/// solid, the doors, and the rooms with their reflections and exposure. Plan coordinates are metres: x east, y north.
+/// The annex: a court with its walks, rooms and yard, walked as the investigator. Starts alone, with no case loaded; as
+/// the last of the closing steps it takes an <see cref="AnnexVisit"/>, which holds all that belongs to that. Its model
+/// carries baked bounce light; the layout file beside this scene lists what is solid, the doors, and the rooms with their
+/// reflections and exposure. Plan coordinates are metres: x east, y north.
 /// </summary>
 public partial class AnnexScene : Node3D
 {
@@ -36,6 +39,9 @@ public partial class AnnexScene : Node3D
     public InvestigatorController Investigator { get; private set; } = null!;
 
     public AnnexSun Sun { get; private set; } = null!;
+
+    /// <summary>The aim dot, with no words of its own.</summary>
+    public InteractPrompt Prompt { get; private set; } = null!;
 
     public IReadOnlyDictionary<string, AnnexDoor> Doors => _doors;
 
@@ -65,7 +71,12 @@ public partial class AnnexScene : Node3D
 
         var hud = new CanvasLayer { Name = "Hud" };
         AddChild(hud);
-        hud.AddChild(new InteractPrompt());
+        Prompt = new InteractPrompt();
+        hud.AddChild(Prompt);
+        if (GameFlow.Closing is { Step: ClosingStep.Annex })
+        {
+            AddChild(new AnnexVisit());
+        }
     }
 
     public override void _Process(double delta)

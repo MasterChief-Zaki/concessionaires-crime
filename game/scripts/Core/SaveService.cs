@@ -248,6 +248,44 @@ public partial class SaveService : Node
     }
 
     /// <summary>
+    /// Keeps a closed case beside its save, which stays, until the closing steps are seen through. False when it cannot
+    /// be written: then it holds until the game is closed.
+    /// </summary>
+    public bool WriteClosed(ClosedCase closed)
+    {
+        ArgumentNullException.ThrowIfNull(closed);
+        try
+        {
+            if (DebugFailWrites && OS.IsDebugBuild())
+            {
+                throw new IOException("Test drive: the record was refused.");
+            }
+
+            Store(closed.Mode, closed.OfflineCaseId).WriteClosed(closed);
+            return true;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            GD.PushWarning($"[saves] the closed {closed.Mode} case could not be written, and holds for this session only: {exception.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>The closed case beside the save of <paramref name="mode"/>, still without its looked-up texts, or null. Never throws.</summary>
+    public ClosedCase? ReadClosed(SaveMode mode, string? caseId = null)
+    {
+        try
+        {
+            return Store(mode, caseId).ReadClosed();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            GD.PushWarning($"[saves] the closed {mode} case cannot be read: {exception.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>
     /// Makes a loaded save the case to play: the Tutorial offline, a Campaign case from its file. The investigation
     /// resumes it from <see cref="Pending"/>. Returns null on success, else the key of the message to show.
     /// </summary>
@@ -360,7 +398,8 @@ public partial class SaveService : Node
             return dir["--save-dir=".Length..].TrimEnd('/') + "/";
         }
 
-        var test = args.Any(a => a is "--test-drive" or "--tutorial" || a.StartsWith("--flow-drive=", StringComparison.Ordinal) || a.StartsWith("--case=", StringComparison.Ordinal)
+        var test = args.Any(a => a is "--test-drive" or "--tutorial" || a.StartsWith("--flow-drive=", StringComparison.Ordinal)
+            || a.StartsWith("--closing-drive=", StringComparison.Ordinal) || a.StartsWith("--case=", StringComparison.Ordinal)
             || a.StartsWith("--offline-case=", StringComparison.Ordinal));
         return test ? DebugSaveDirectory : SaveDirectory;
     }

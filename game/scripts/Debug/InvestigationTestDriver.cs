@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+using Concessionaire.Core.Flow;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Save;
@@ -16,7 +17,7 @@ namespace Concessionaire.Game.Debug;
 
 /// <summary>
 /// TEST TOOL, not gameplay. Plays one whole case through the real investigation UI as a stand-in
-/// player and exits 0 only if it got from the first prop to the debrief and back to the menu.
+/// player and exits 0 only if it got from the first prop through the closing steps and back to the menu.
 /// <para>
 /// Only <see cref="ScreenshotRunner"/> creates it, and only in a debug build started with
 /// <c>--test-drive --shots=DIR --scene=res://scenes/investigation/investigation.tscn</c> and either
@@ -26,7 +27,7 @@ namespace Concessionaire.Game.Debug;
 /// <para>
 /// Real input events, through <see cref="KeyPresses"/>: E to pick up each prop and to talk, typing the
 /// answer and Ctrl+Enter to submit it, Esc to put a panel down, Tab for the board, Enter to press the
-/// focused button, the arrow keys to move focus, and Enter on the debrief's Back button.
+/// focused button, the arrow keys to move focus, and Enter through the closing steps.
 /// Not input: the investigator is stood in front of each prop and person (<c>PlaceAt</c>, the same call
 /// the debug <c>--view=</c> uses) because walking the villa is the prologue drive's job, and the driver
 /// never turns the camera except in that same placement. Everything else is read, not driven.
@@ -42,6 +43,9 @@ namespace Concessionaire.Game.Debug;
 /// path next, each reached by holding the move and look actions (<see cref="InputWalker"/>), as a gamepad would. A walk
 /// that makes no headway for a few seconds fails the run naming the prop, so furniture moved across the way to a clue
 /// is caught even though its puzzle still solves. Each solved prop's evidence must reach the board before the next walk.
+/// </para>
+/// <para>
+/// With <c>--accuse=wrong</c> it names another suspect than the killer, and the closing steps go the other way.
 /// </para>
 /// <para>
 /// With <c>--save-resume</c> it plays the save instead: two puzzles solved, the board looked at, Save and return to
@@ -132,6 +136,10 @@ public partial class InvestigationTestDriver : Node
         ["zh_CN"] = "斟酒的时候，您在哪里？",
     };
 
+    /// <summary>Reasons that a judge calls sound: from the killer's own chain in an offline case, of any kind for the debug model.</summary>
+    internal static string SoundReasons(string? offlineCase, string killer, string locale) =>
+        (offlineCase is null ? CaseExplanations : Explanations[offlineCase][killer])[locale];
+
     private readonly string _shots;
     private readonly List<string> _heard = [];
     private InvestigationScene _scene = null!;
@@ -216,6 +224,12 @@ public partial class InvestigationTestDriver : Node
         if (OS.GetCmdlineUserArgs().Contains("--save-resume"))
         {
             await SaveResume(tutorial);
+            return;
+        }
+
+        if (GlassesPart is { } part)
+        {
+            await CheckGlasses(part);
             return;
         }
 
@@ -325,8 +339,9 @@ public partial class InvestigationTestDriver : Node
             await InspectObjects();
         }
 
-        await Accuse(killer, tutorial);
-        await Debrief();
+        var right = !OS.GetCmdlineUserArgs().Contains("--accuse=wrong");
+        await Accuse(right ? killer : session.Suspects.First(id => id != killer), tutorial);
+        await Close(right);
 
         // The offline Tutorial never made or asked for a network model; a debug case used the debug model.
         Require(AgentModels.NetworkModelsCreated == 0, $"{AgentModels.NetworkModelsCreated} HTTP model(s) were created");
@@ -947,6 +962,7 @@ public partial class InvestigationTestDriver : Node
         await Shot("continue_card");
         await KeyPresses.Send(this, "enter");
         await WaitFor(() => InvestigationScene.Current is { Session: not null, Desk: not null } s && s != _scene && s.IsNodeReady(), 30, "Continue did not open the investigation");
+        await WaitFor(() => !SceneFader.Instance.IsBusy, 60, "the investigation did not come on the screen");
         _scene = InvestigationScene.Current!;
         session = _scene.Session!;
         Require(_scene.ResumedFrom is not null, "the investigation did not resume the save");
@@ -1183,6 +1199,7 @@ public partial class InvestigationTestDriver : Node
     {
         var menu = MainMenu.Current ?? throw new DriveFailure("not at the menu");
         var want = tutorial ? "ui_menu_tutorial" : "ui_menu_campaign";
+        await WaitFor(() => !SceneFader.Instance.IsBusy, 30, "the menu stayed behind its loading card");
         await FocusUntil(() => FocusName() == want, $"focus did not reach {want}", "up", "down");
         await KeyPresses.Send(this, "enter");
         if (tutorial)
@@ -1538,7 +1555,7 @@ public partial class InvestigationTestDriver : Node
         await Seconds(0.3);
 
         await FocusUntil(() => GetViewport().GuiGetFocusOwner() is TextEdit, "focus did not reach the explanation box", advance, advance);
-        await KeyPresses.Type(this, (tutorial ? Explanations[_offlineCase ?? Concessionaire.Core.Tutorial.OfflineCaseIndex.DefaultId][killer] : CaseExplanations)[_locale]);
+        await KeyPresses.Type(this, SoundReasons(_offlineCase, killer, _locale));
         await Shot("accuse_typed");
 
         // Tab and the arrows stay in the box: the pad's Start goes on (Ctrl+Enter does the same on a keyboard).
@@ -1559,48 +1576,63 @@ public partial class InvestigationTestDriver : Node
         GD.Print("[test-drive] accusation made");
     }
 
-    private async Task Debrief()
+    /// <summary>
+    /// Through the closing steps to the menu: with the right name the chapter up to its last page, else the last screen
+    /// and the annex, on foot. The case is kept until they are seen through. <see cref="ClosingDrive"/> plays the other ways.
+    /// </summary>
+    private async Task Close(bool right)
     {
-        if (DisplayServer.GetName() == "headless")
+        var mode = _offlineCase is null ? SaveMode.Campaign : SaveMode.Tutorial;
+        await WaitFor(() => InvestigationScene.Current is null && GameFlow.Closing is not null && !SceneFader.Instance.IsBusy, 60, "the closing steps did not come");
+        Require(SaveService.Instance.ReadClosed(mode, _offlineCase)?.Step == ClosingOrder.First(right), "the closed case is not kept beside its save");
+        Require(GetTree().CurrentScene?.SceneFilePath == (right ? GameFlow.ChapterScene : DebriefScreen.ScenePath), $"the case is closed in {GetTree().CurrentScene?.SceneFilePath}");
+        await Seconds(3.0);
+        await Shot("closing");
+        if (Screen() is { } screen)
         {
-            // With no window the canvas is square, and so tall that the whole truth card fits and needs no link.
-            GetTree().Root.ContentScaleAspect = Window.ContentScaleAspectEnum.Keep;
+            var headline = screen.FindChild("Headline", recursive: true, owned: false) as Label;
+            Require(headline?.Text == "ui.debrief.wrong", $"the wrong name reads {headline?.Text}");
+            await KeyPresses.Send(this, "right,right,down,down,down");
+            await Shot("closing_scrolled");
         }
 
-        await WaitFor(() => Screen() is { } d && d.IsNodeReady(), 20, "the debrief did not show");
-        await Seconds(3.0);
-        await Shot("debrief");
-        var screen = Screen()!;
-        Require(screen.Visible && screen.IsVisibleInTree(), "the debrief is not visible");
-        await KeyPresses.Send(this, "right,right");
-        await Seconds(0.5);
-        await Shot("debrief_learned");
-        await KeyPresses.Send(this, "down,down,down");
-        await Seconds(0.5);
-        await Shot("debrief_scrolled");
-        await ReadWhatCameAfter(screen);
+        await PressOnTo(() => GameFlow.Closing?.Step == ClosingStep.Report, "Enter did not lead to the report");
+        Require(SaveService.Instance.Peek(mode, _offlineCase) is null == right, right ? "with its report shown the case is still saved" : "the case is gone before its end");
+        await Seconds(1.0);
+        await Shot("report");
+        if (!right)
+        {
+            await PressOnTo(() => GameFlow.Closing?.Step == ClosingStep.Annex, "Enter did not lead from the report to the annex");
+            await WaitFor(() => GetTree().CurrentScene?.SceneFilePath == GameFlow.AnnexScenePath && !SceneFader.Instance.IsBusy, 60, "the annex did not open");
+            await new AnnexWalk(this, Shot).ToTheEnd();
+            await WaitFor(() => MainMenu.Current is not null && !SceneFader.Instance.IsBusy, 40, "the end of the annex does not lead to the menu");
+        }
+        else
+        {
+            await PressOnTo(() => MainMenu.Current is not null, "Enter did not lead from the report to the menu");
+        }
 
-        await FocusUntil(() => GetViewport().GuiGetFocusOwner() is MenuItemButton, "focus did not reach the Back to menu button", "down", "right", "left");
-        await KeyPresses.Send(this, "enter");
-        await WaitFor(() => MainMenu.Current is not null, 20, "Back did not return to the main menu");
+        Require(SaveService.Instance.Peek(mode, _offlineCase) is null && GameFlow.Closing is null, "the case is still there at the menu");
         await Seconds(2.0);
         await Shot("menu");
         GD.Print("[test-drive] back at the menu");
     }
 
-    /// <summary>The ending stands at the end of the long truth card: the link at the card's foot must lead to it, then go.</summary>
-    private async Task ReadWhatCameAfter(DebriefScreen screen)
+    /// <summary>Enter, twice a second, until <paramref name="reached"/>. What stands under the keys may have to be read first.</summary>
+    private async Task PressOnTo(Func<bool> reached, string failure)
     {
-        await FocusUntil(() => FocusName() == "ui_debrief_after", "focus did not reach the link to what came after", "right", "up");
-        await KeyPresses.Send(this, "enter");
-        await Seconds(0.5);
-        await Shot("debrief_after");
-        var page = screen.GetNode<Control>("Page").FindChild("Scroll_Truth", recursive: true, owned: false) as Control;
-        var heading = screen.FindChild("AfterHeading", recursive: true, owned: false) as Control;
-        Require(page is not null && heading is not null, "the debrief does not tell what came after");
-        Require(page!.GetGlobalRect().Encloses(heading!.GetGlobalRect()), "the link did not lead to what came after");
-        Require(page.HasFocus(), "the keys are not on the truth card after the link");
-        Require(screen.FindChild("ui_debrief_after", recursive: true, owned: false) is Control { } link && !link.IsVisibleInTree(), "the link still shows beside its heading");
+        var until = Time.GetTicksMsec() + 90_000;
+        while (!reached())
+        {
+            Require(Time.GetTicksMsec() < until, $"{failure} (focus: {FocusName()})");
+            if (!SceneFader.Instance.IsBusy)
+            {
+                GetViewport().GuiGetFocusOwner()?.ReleaseFocus();
+                await KeyPresses.Send(this, "enter");
+            }
+
+            await KeyPresses.Send(this, "enter");
+        }
     }
 
     /// <summary>

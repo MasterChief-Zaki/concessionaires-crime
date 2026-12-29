@@ -188,6 +188,7 @@ internal static class NightSightings
                 new(Strings, "case.secret.gamal", "At ten to eleven I went up, telling the footman"),
                 .. EveryCase("case.evidence.gamal-6", "10:50, Ustaz Gamal up"),
                 .. Offline("q.gamal.slate", "going up at ten to eleven"),
+                new(Strings, "chapter.proof.gamal-6", "At ten to eleven Gamal went up"),
             ],
         },
         new(Person.Footman, Place.Hall, NightTimetable.GlassesSetOut, NightTimetable.IceCameUp)
@@ -242,7 +243,12 @@ internal static class NightSightings
         new(Person.KitchenBoy, Place.ServantsStair, new(22, 45))
         {
             With = [Person.Samir],
-            Told = [.. EveryCase("case.evidence.samir-6", "servants' stair at 10:45"), .. Offline("q.samir.stair", "a quarter to eleven")],
+            Told =
+            [
+                .. EveryCase("case.evidence.samir-6", "servants' stair at 10:45"),
+                .. Offline("q.samir.stair", "a quarter to eleven"),
+                new(Strings, "chapter.proof.samir-6", "At a quarter to eleven the kitchen boy saw a man in green velvet"),
+            ],
         },
         new(Person.Gamal, Place.Hall, new(23, 0)) { Told = EveryCase("case.evidence.samir-1", "until eleven") },
         // No line says who took the message; the housekeeper is the one who is there.

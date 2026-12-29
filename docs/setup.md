@@ -320,6 +320,8 @@ Arguments after `--` are passed to the game. They are for developers and are rea
 | `--save-resume` | With a test drive: saves a case, goes back to it from the menu, and tries damaged saves. |
 | `--talk-check` | With a test drive: checks that everyone can be talked to with their face in view. |
 | `--walk-route` | With a test drive: walks to every puzzle instead of standing at it. |
+| `--accuse=wrong` | With a test drive: names another suspect than the killer. |
+| `--glasses=PART` | With a test drive: checks the glasses that hang in the villa now and then. The parts are listed in `game/scripts/Debug/InvestigationTestDriver.Glasses.cs`. |
 | `--field=NAME` | Lays the puzzles as for a topic of that field, for example `geography`. The fields are in `game/content/investigation/room_mix.json`. |
 | `--killer=ID` | Fixes the Tutorial's killer (`gamal` or `samir`). |
 | `--save-dir=user://NAME` | Uses another folder for the saves. |

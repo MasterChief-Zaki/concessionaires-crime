@@ -484,11 +484,17 @@ public partial class MainMenu : Control
 
     /// <summary>
     /// Continue: a Campaign case first checks the model answers (a debug case plays on the debug model and skips it),
-    /// then the save is set up and the investigation resumes it. The Tutorial needs no model.
+    /// then the save is set up and the investigation resumes it. The Tutorial needs no model, and neither does a case
+    /// whose accusation is made: that goes on at the closing step where it was left.
     /// </summary>
     private async void Continue()
     {
         if (SceneFader.Instance.IsBusy || _check is not null || _choiceLoad is not { } load)
+        {
+            return;
+        }
+
+        if (GameFlow.ResumeClosing(_choice.Mode, load.Game?.OfflineCaseId))
         {
             return;
         }
