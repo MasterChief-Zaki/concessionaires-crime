@@ -11,7 +11,7 @@ namespace Concessionaire.Game.Debug;
 /// TEST TOOL (debug builds, <c>--case=</c> runs only): a model that needs no network, so a saved case can be
 /// played through without one. An agent spoken to answers with a placeholder line, and otherwise takes the
 /// <see cref="ScriptedChatModel"/>'s turns; every puzzle answer is judged correct and every accusation's reasoning
-/// sound, with placeholder feedback. Never used for a real run: there is no offline mode.
+/// sound (unless <see cref="WeakReasons"/>), with placeholder feedback. Never used for a real run: there is no offline mode.
 /// </summary>
 public sealed class DebugChatModel : IChatModel
 {
@@ -29,6 +29,9 @@ public sealed class DebugChatModel : IChatModel
 
     /// <summary>Every accusation's verdict fails as a model error would (<c>--accuse-fail</c>), to show the retry.</summary>
     public bool FailAccusations { get; init; }
+
+    /// <summary>Every accusation's reasoning is judged thin, not sound.</summary>
+    public static bool WeakReasons { get; set; }
 
     public async Task<ChatResult> CompleteAsync(ChatRequest request, CancellationToken cancellationToken)
     {
@@ -61,7 +64,7 @@ public sealed class DebugChatModel : IChatModel
                 throw new ChatModelException("[PLACEHOLDER debug judge failure]");
             }
 
-            return Call(AccusationTool, new { reasoningSound = true, feedback = "[PLACEHOLDER debug verdict]" });
+            return Call(AccusationTool, new { reasoningSound = !WeakReasons, feedback = "[PLACEHOLDER debug verdict]" });
         }
 
         // The conversation panel needs a reply to show, and the scripted model has none.

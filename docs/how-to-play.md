@@ -86,7 +86,7 @@ You play the investigator you named, in first person, in the sealed villa. The v
 
 A puzzle or two may lie in a room next door. Any other topic uses the hall, the library, the office and the upper landing. All rooms are open to walk in, whatever the topic. The winter garden has a hidden door: look for it in the library. The roof terrace is locked.
 
-**Saving.** The game saves your case as you play: when you find evidence, when an answer is judged, when you close a conversation or the evidence board, and every two minutes while you explore. A small "Saved" tag shows in the corner. If a save fails, the tag says "Not saved" instead, and the game tries again after half a minute of exploring, and every half minute after that until a save works. The tag does not come back for each failed try. Nothing is saved while you make your accusation, and the save is removed once the case is judged. Press Esc to open the pause card: Resume, Options (the same settings as the main menu) and Save and return to menu. If saving fails, the card says so and keeps your case, so you can resume and try again.
+**Saving.** The game saves your case as you play: when you find evidence, when an answer is judged, when you close a conversation or the evidence board, and every two minutes while you explore. A small "Saved" tag shows in the corner. If a save fails, the tag says "Not saved" instead, and the game tries again after half a minute of exploring, and every half minute after that until a save works. The tag does not come back for each failed try. Nothing is saved while you make your accusation. Once it is judged the save stays until the case has been told to its end: leave before that, from the pause card or by closing the window, and Continue takes you back to where you were, never back into the house. Press Esc to open the pause card: Resume, Options (the same settings as the main menu) and Save and return to menu. If saving fails, the card says so and keeps your case, so you can resume and try again.
 
 **Continue.** When a saved case exists, Campaign opens a card with Continue and New case, and Tutorial a list of the saved cases, each with such a card, and New case. Continue shows your investigator, the topic, how many puzzles you have solved and when the case was saved, then puts you back where you were, with your evidence, your board and any puzzle cards you had moved. Saves from older versions still open. A Campaign case checks the model first. New case starts again from the prologue. The game asks you to confirm before a new case replaces a saved one (in the Tutorial, when you choose the case), and the saved case stays until the new investigation begins. If a save is damaged, comes from a newer version of the game, or points to a case file that is missing, the card says so and offers New case.
 
@@ -156,18 +156,15 @@ Press **Tab** to open the evidence board. New evidence is pinned for you. Drag a
 
 ### 4. The accusation
 
-You have one accusation. Choose a suspect, then explain in your own words how the evidence connects. The evaluator judges both your choice and your explanation. A correct choice with a sound explanation gives the solved ending. Anything else gives a "closed wrongly" ending. If the evaluator cannot be reached, the accusation is not used, and you can try again.
+You have one accusation. Choose a suspect, then explain in your own words how the evidence connects. The evaluator judges both your choice and your explanation. The name decides how the case ends: the right one solves it, a wrong one closes it wrongly. Your explanation gets an answer of its own. If the evaluator cannot be reached, the accusation is not used, and you can try again.
 
-### 5. The debrief
+### 5. The end of the case
 
-Either ending ends with the debrief: the verdict, then two cards, "The truth" and "What you learned".
-
-- **The truth** names the killer and shows the evidence that proves it, marked where you did not find it. In the Campaign the killer's confession follows. Last comes "What came after": what became of the hidden pieces, of Dr Fouad and of the old report on the quarry. The card is long, so scroll it, or press "What came after" at its foot to go straight there.
-- **What you learned** is a recap of the ideas from your topic, with the ones you left unsolved marked.
+The case is told to its end: who the killer was, the evidence that proves it, marked where you did not find it, and what came after for the hidden pieces, Dr Fouad and the old report on the quarry. In the Campaign the killer's confession is there too. Then comes what you learned: the ideas from your topic, with the ones you left unsolved marked. Enter (or A) goes on, and Esc (or Start) opens the pause card.
 
 ## Tutorial
 
-The Tutorial entry starts the prologue, then asks what you want to learn, with a list of offline cases. Today it holds two: "Game Development", and "Simple Machines", on how levers, pulleys, ramps and screws trade force for distance. An offline case is a full case, with the same six puzzles, evidence and accusation as the Campaign, but it needs no model, no API key and no network, so it is the quickest way to learn the controls and the shape of a case. It has the same investigation, board, accusation and debrief. Everything in it is written in advance: the evaluator checks your answers against prepared content, and the suspects answer from a menu of questions instead of free talk.
+The Tutorial entry starts the prologue, then asks what you want to learn, with a list of offline cases. Today it holds two: "Game Development", and "Simple Machines", on how levers, pulleys, ramps and screws trade force for distance. An offline case is a full case, with the same six puzzles, evidence and accusation as the Campaign, but it needs no model, no API key and no network, so it is the quickest way to learn the controls and the shape of a case. It has the same investigation, board, accusation and end. Everything in it is written in advance: the evaluator checks your answers against prepared content, and the suspects answer from a menu of questions instead of free talk.
 
 ![The Tutorial picker lists Game Development and Simple Machines, with Game Development highlighted](media/tutorial-picker.jpg)
 

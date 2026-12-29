@@ -343,9 +343,8 @@ public partial class PauseCard : Control
         _closing = true;
 
         // The save holds the case now: the menu continues it from there, not from memory.
-        CaseGenerationService.Instance.Cancel();
         GetTree().Paused = false;
-        SceneFader.Instance.ChangeScene(MenuScene);
+        GameFlow.ToMenu();
     }
 
     private void BackToTopic()
@@ -396,7 +395,6 @@ public partial class PauseCard : Control
         }
 
         // The run is abandoned, and nothing of it is kept.
-        CaseGenerationService.Instance.Cancel();
-        SceneFader.Instance.ChangeScene(MenuScene);
+        GameFlow.ToMenu();
     }
 }

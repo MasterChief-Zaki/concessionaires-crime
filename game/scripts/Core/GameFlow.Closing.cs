@@ -1,6 +1,6 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using Concessionaire.Core.Case;
 using Concessionaire.Core.Flow;
 using Concessionaire.Core.Save;
@@ -15,12 +15,16 @@ namespace Concessionaire.Game.Core;
 /// The closing steps, from the accusation to the menu (<see cref="ClosingOrder"/>). The case is kept beside its save at
 /// each step, so a player who leaves comes back to it (<see cref="ResumeClosing"/>); once the closing is seen through,
 /// both go. Each scene shows the step of <see cref="Closing"/> and asks for <see cref="NextClosing"/>. Every way back to
-/// the menu is <see cref="NextClosing"/> or <see cref="LeaveClosing"/>.
+/// the menu is <see cref="NextClosing"/> or <see cref="LeaveClosing"/>, and from anywhere else in a run
+/// <see cref="ToMenu"/>.
 /// </summary>
 public static partial class GameFlow
 {
     public const string ChapterScene = "res://scenes/chapter.tscn";
     public const string AnnexScenePath = "res://levels/annex/annex.tscn";
+
+    /// <summary>The scenes of this closing that could not be read. The last screen takes their place.</summary>
+    private static readonly HashSet<string> Unreadable = [];
 
     private static ClosedCase? _closing;
 
@@ -57,6 +61,7 @@ public static partial class GameFlow
     public static void CaseClosed(ClosedCase closed)
     {
         ArgumentNullException.ThrowIfNull(closed);
+        Unreadable.Clear();
         _closingLocale = null;
         _closing = closed with { Step = ClosingOrder.First(closed.NameIsRight) };
         SaveService.Instance.WriteClosed(_closing);
@@ -120,6 +125,7 @@ public static partial class GameFlow
             var locale = SettingsService.Instance.CurrentLocale.Code;
             _closing = Word(closed, locale);
             _closingLocale = locale;
+            Unreadable.Clear();
         }
         catch (Exception exception) when (IsWordless(exception))
         {
@@ -148,33 +154,52 @@ public static partial class GameFlow
         _closing = closed.Step == ClosingStep.Menu ? null : closed;
     }
 
-    /// <summary>The one way from the closing steps to the menu: nothing of the run is left behind.</summary>
-    private static void ToMenu()
+    /// <summary>
+    /// The one way from a run to the menu, whichever screen it is taken from: nothing of the run is left behind but its
+    /// save, and its case is no longer written or played.
+    /// </summary>
+    public static void ToMenu()
     {
         _closing = null;
         CaseGenerationService.Instance.Cancel();
         Lead(PauseCard.MenuScene);
     }
 
-    /// <summary>The scene that shows a step. Without a chapter to open, the last screen takes its place.</summary>
+    /// <summary>
+    /// What to show when <paramref name="scene"/> cannot be read, or null when nothing takes its place. A closing step
+    /// goes on with the last screen, which can show any of them.
+    /// </summary>
+    public static string? StandInFor(string scene)
+    {
+        if (_closing is not { } closed || scene is not (ChapterScene or AnnexScenePath))
+        {
+            return null;
+        }
+
+        Unreadable.Add(scene);
+        return SceneOf(closed);
+    }
+
+    /// <summary>The scene that shows a step. Without its own to open, the last screen takes its place.</summary>
     private static string SceneOf(ClosedCase closed) => closed.Step switch
     {
-        ClosingStep.Chapter or ClosingStep.Report when closed.NameIsRight && ResourceLoader.Exists(ChapterScene) => ChapterScene,
-        ClosingStep.Annex => AnnexScenePath,
+        ClosingStep.Chapter or ClosingStep.Report when closed.NameIsRight && Opens(ChapterScene) => ChapterScene,
+        ClosingStep.Annex when Opens(AnnexScenePath) => AnnexScenePath,
         ClosingStep.Menu => PauseCard.MenuScene,
         _ => DebriefScreen.ScenePath,
     };
 
+    private static bool Opens(string scene) => ResourceLoader.Exists(scene) && !Unreadable.Contains(scene);
+
     /// <summary>Changes to <paramref name="scene"/>, also when a change is under way: a request is never dropped.</summary>
     private static void Lead(string scene)
     {
-        if (scene == DebriefScreen.ScenePath && Closing is { } closed)
+        var fader = SceneFader.Instance;
+        if (fader.IsBusy && fader.Target == scene)
         {
-            DebriefScreen.Pending = new DebriefView(
-                closed.Debrief, closed.Names, [.. closed.Debrief.KillerChain.Where(closed.HasFound).Select(p => p.EvidenceId)], closed.Slots, closed.Topic);
+            return;
         }
 
-        var fader = SceneFader.Instance;
         fader.GetViewport().GuiReleaseFocus();
         if (!fader.Redirect(scene))
         {

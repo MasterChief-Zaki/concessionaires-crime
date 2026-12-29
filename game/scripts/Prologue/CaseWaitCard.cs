@@ -409,7 +409,6 @@ public partial class CaseWaitCard : Control
 
         _leaving = true;
         SceneFader.Instance.DropPreload();
-        CaseGenerationService.Instance.Cancel();
-        SceneFader.Instance.ChangeScene(MenuScene);
+        GameFlow.ToMenu();
     }
 }
