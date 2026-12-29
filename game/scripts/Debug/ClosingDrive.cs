@@ -1,9 +1,11 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Concessionaire.Core.Flow;
 using Concessionaire.Core.Save;
 using Concessionaire.Core.Tutorial;
+using Concessionaire.Game.Chapter;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Investigation;
 using Concessionaire.Game.Ui;
@@ -20,14 +22,15 @@ namespace Concessionaire.Game.Debug;
 /// <list type="bullet">
 /// <item><c>mash</c>: Enter every tenth of a second from the moment of the verdict. It has to come to the menu.
 /// <c>mash-pad</c> is the same with the pad's A.</item>
-/// <item><c>read</c>: a step at a time, each looked at, in another language half way.</item>
+/// <item><c>read</c>: a step at a time, each looked at to its end, in another language half way.</item>
 /// <item><c>leave</c>: from every step back to the menu by the pause card, and on again by Continue, with a model that
 /// does not answer. <c>leave-pad</c> uses the pad.</item>
 /// <item><c>stop-STEP</c>: the game ends at that step, as if its window were closed. A second run with the same save
 /// folder and only <c>resume-STEP</c> as its play goes on from there.</item>
 /// <item><c>broken</c>: the scenes after the last screen cannot be read. <c>unwritten</c>: the disk refuses the record.</item>
 /// </list>
-/// <c>--reduced-motion</c> plays them so. Exit 0 only if every play went through. Settings are never written to disk.
+/// The annex is walked to its far end, except where the pause card is tried. What the game holds of the memory is printed
+/// at the menu and at every step. <c>--reduced-motion</c> plays them so. Exit 0 only if every play went through. Settings are never written to disk.
 /// </summary>
 public partial class ClosingDrive : Node
 {
@@ -85,6 +88,8 @@ public partial class ClosingDrive : Node
                 SettingsService.Instance.Update(s => s.WithReducedMotion(true));
             }
 
+            await Seconds(2);
+            Memory("the menu at the start");
             _locale = SettingsService.Instance.CurrentLocale.Code;
             _offlineCase = Cases.IsDebugCase ? null : Argument("--offline=") ?? OfflineCaseIndex.DefaultId;
             foreach (var play in _plays)
@@ -173,6 +178,7 @@ public partial class ClosingDrive : Node
         GameFlow.OpenCase();
         await WaitFor(() => House is not null && !SceneFader.Instance.IsBusy, 120, "the investigation did not open");
         await WaitFor(() => Saves.Peek(Mode, _offlineCase) is not null, 5, "the case was not saved when it opened");
+        Memory("the house");
         Require(Kept is null, "the first save of a new case left an old record beside it");
     }
 
@@ -258,6 +264,11 @@ public partial class ClosingDrive : Node
             await Seconds(0.5);
         }
 
+        if (Book is { } book)
+        {
+            await ReadPages(book);
+        }
+
         await GoOn(ClosingStep.Report);
         Require(right ? Gone : Kept == ClosingStep.Report, right ? "with its report shown the case is still kept" : $"the report is not kept ({Kept})");
         if (Screen() is not null)
@@ -265,6 +276,18 @@ public partial class ClosingDrive : Node
             Require(Screen()!.FindChild("ReportSheet", recursive: true, owned: false) is ReportSheet sheet && sheet.IsVisibleInTree(), "the report is not on the screen");
             await Seconds(0.6);
             await Shot("report");
+        }
+
+        if (Book is { } still)
+        {
+            await WaitFor(() => still.Report is not null && !still.IsTurning, 5, "the report's page does not lie open");
+            await Seconds(0.6);
+            await Shot("report");
+            await WaitFor(() => still.Stage == ChapterScene.ChapterStage.Last, 20, "nothing leads from the report to the last page", Key.Enter);
+            await WaitFor(() => still.Glasses.HasArrived, 10, "nobody comes over the last page");
+            await Shot("last");
+            await WaitFor(() => SceneFader.Instance.IsBusy, 15, "the last picture does not end by itself");
+            Require(still.Glasses.IsPresent, "they are gone before the picture is");
         }
 
         if (!right)
@@ -335,12 +358,13 @@ public partial class ClosingDrive : Node
     {
         await WaitFor(() => AtFree(step), 90, $"the {step} did not come (at {GameFlow.Closing?.Step.ToString() ?? "no step"}, focus {FocusName()})");
         GD.Print($"[closing-drive] at the {step}: {GetTree().CurrentScene?.SceneFilePath}");
+        Memory($"the {step}");
     }
 
     /// <summary>Enter now and then until the next step, as a reader presses it: once the words are up it has to work.</summary>
     private async Task GoOn(ClosingStep to)
     {
-        var until = Time.GetTicksMsec() + 60_000;
+        var until = Time.GetTicksMsec() + 75_000;
         while (GameFlow.Closing is { } closed && closed.Step != to)
         {
             Require(Time.GetTicksMsec() < until, $"nothing leads from the {closed.Step} to the {to} (focus {FocusName()})");
@@ -361,7 +385,8 @@ public partial class ClosingDrive : Node
         {
             if (GetTree().CurrentScene?.SceneFilePath == GameFlow.AnnexScenePath)
             {
-                await Leave(pad: false);
+                await new AnnexWalk(this, Shot).ToTheEnd();
+                await WaitFor(() => GameFlow.Closing is null, 30, "the end of the annex leads nowhere");
                 break;
             }
 
@@ -373,30 +398,21 @@ public partial class ClosingDrive : Node
         Require(!GameFlow.ResumeClosing(Mode, _offlineCase), "a closing that was seen through is taken up again");
     }
 
-    /// <summary>Back to the menu by the pause card, wherever the step's scene has one already.</summary>
+    /// <summary>Back to the menu by the pause card, which every step has.</summary>
     private async Task Leave(bool pad)
     {
         await Seconds(0.5);
         await (pad ? Tap(JoyButton.Start) : Tap(Key.Escape));
         await Seconds(0.5);
-        if (PauseCard.Current is { } card)
+        var card = PauseCard.Current ?? throw new DriveFailure($"the {GameFlow.Closing?.Step} has no pause card");
+        for (var i = 0; i < 6 && GetViewport().GuiGetFocusOwner() != card.MenuButton; i++)
         {
-            for (var i = 0; i < 6 && GetViewport().GuiGetFocusOwner() != card.MenuButton; i++)
-            {
-                await (pad ? Tap(JoyButton.DpadDown) : Tap(Key.Down));
-            }
-
-            Require(GetViewport().GuiGetFocusOwner() == card.MenuButton, $"focus did not reach Back to menu ({FocusName()})");
-            await Shot($"pause_{GameFlow.Closing?.Step}");
-            await (pad ? Tap(JoyButton.A) : Tap(Key.Enter));
-        }
-        else
-        {
-            Require(GameFlow.Closing?.Step is ClosingStep.Annex or ClosingStep.Chapter && Screen() is null, $"the {GameFlow.Closing?.Step} has no pause card");
-            GD.Print($"[closing-drive] NOTE: {GetTree().CurrentScene?.SceneFilePath} has no pause card yet; left by the flow's own way");
-            GameFlow.LeaveClosing();
+            await (pad ? Tap(JoyButton.DpadDown) : Tap(Key.Down));
         }
 
+        Require(GetViewport().GuiGetFocusOwner() == card.MenuButton, $"focus did not reach Back to menu ({FocusName()})");
+        await Shot($"pause_{GameFlow.Closing?.Step}");
+        await (pad ? Tap(JoyButton.A) : Tap(Key.Enter));
         await AtMenu();
     }
 
@@ -407,6 +423,8 @@ public partial class ClosingDrive : Node
         Require(GameFlow.Closing is null, "a case is still being closed at the menu");
         Require(Mode == SaveMode.Campaign || Cases.ActiveCase is null, "the case still runs at the menu");
         Require(!GetTree().Paused, "the game is paused at the menu");
+        await Seconds(2);
+        Memory("the menu after it");
     }
 
     /// <summary>Continue on the menu's card, by the keys. No model answers, and none is needed.</summary>
@@ -470,6 +488,47 @@ public partial class ClosingDrive : Node
         GD.Print($"[closing-drive] the {closed.Step} reads right in {locale}: {Tr(headline)}; missed {string.Join(", ", closed.Debrief.KillerChain.Where(p => !closed.HasFound(p)).Select(p => p.EvidenceId))}");
     }
 
+    /// <summary>
+    /// The film to its end, in another language half way; then what stands on the four pages is what this case says.
+    /// </summary>
+    private async Task ReadPages(ChapterScene book)
+    {
+        await WaitFor(() => book.Clock > 10, 30, "the film does not run");
+        await Shot("film");
+        SettingsService.Instance.Update(s => s.WithLocale(_locale == "ar_EG" ? "en_GB" : "ar_EG"));
+        await Seconds(1);
+        PagesFit(book);
+        SettingsService.Instance.Update(s => s.WithLocale(_locale));
+        await WaitFor(() => book.Stage == ChapterScene.ChapterStage.First, 40, "the film does not come to its end");
+        PagesFit(book);
+        await Seconds(0.6);
+        await Shot("pages_first");
+        await Tap(Key.Enter);
+        await WaitFor(() => book.Stage == ChapterScene.ChapterStage.Second && !book.IsTurning, 5, "Enter does not turn the page");
+        await Seconds(0.6);
+        await Shot("pages_second");
+        Require(Kept == ClosingStep.Chapter, $"with the book still being read the record is at {Kept}");
+    }
+
+    private void PagesFit(ChapterScene book)
+    {
+        var closed = GameFlow.Closing!;
+        var words = string.Join('\n', book.FindChildren("*", nameof(Label), recursive: true, owned: false).Cast<Label>().Where(l => !l.IsQueuedForDeletion()).Select(l => l.Text));
+        var wanted = closed.Debrief.KillerChain.Select(p => Tr("chapter.proof." + p.EvidenceId)).Append(Tr(closed.Names[closed.Debrief.KillerId])).Append(closed.InvestigatorName).ToList();
+        var missing = wanted.Where(w => !words.Contains(w, StringComparison.Ordinal)).ToList();
+        Require(missing.Count == 0, $"the pages do not hold '{string.Join("', '", missing)}'");
+        Require(book.Written.Count == 4 && book.Written.All(p => p.Room >= 0), $"a page runs over ({string.Join(", ", book.Written.Select(p => p.Room.ToString("0", CultureInfo.InvariantCulture)))})");
+        GD.Print($"[closing-drive] the four pages hold the case in {SettingsService.Instance.CurrentLocale.Code}");
+    }
+
+    private static ChapterScene? Book => ChapterScene.Current;
+
+    private static void Memory(string where)
+    {
+        using var process = System.Diagnostics.Process.GetCurrentProcess();
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"[closing-drive] MEM {where}: {process.PrivateMemorySize64 / 1048576} MiB private, {process.WorkingSet64 / 1048576} in use, {Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576:0} video, {Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount):0} orphans"));
+    }
+
     private static string Text(Node screen, string name) =>
         (screen.FindChild(name, recursive: true, owned: false) as Label)?.Text ?? throw new DriveFailure($"the screen has no {name}");
 
@@ -501,12 +560,20 @@ public partial class ClosingDrive : Node
         }
     }
 
-    private async Task WaitFor(Func<bool> condition, double seconds, string failure)
+    /// <summary>Waits, pressing <paramref name="key"/> twice a second meanwhile if there is one.</summary>
+    private async Task WaitFor(Func<bool> condition, double seconds, string failure, Key key = Key.None)
     {
         var started = Time.GetTicksMsec();
         while (!condition())
         {
             Require(Time.GetTicksMsec() - started < seconds * 1000, failure);
+            if (key != Key.None)
+            {
+                await Tap(key);
+                await Seconds(0.4);
+                continue;
+            }
+
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
     }
