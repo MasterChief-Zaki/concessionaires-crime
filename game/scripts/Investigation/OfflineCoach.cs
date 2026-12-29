@@ -90,6 +90,8 @@ public partial class OfflineCoach : CanvasLayer
 
         if (Showing != Look && !Hold(_card, _tween))
         {
+            // Placing the card fixes its size as well, so it is fitted to its words each time: another language may need less.
+            _card.ResetSize();
             StepUnder(delta);
             StepAside(delta);
         }
