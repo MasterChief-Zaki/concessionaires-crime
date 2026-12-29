@@ -225,6 +225,75 @@ public static class Synth
         return LoopCrossfade(output, 2, fade);
     }
 
+    /// <summary>
+    /// Water running over stone and into a basin, made of the same rain (<see cref="Rain"/>): its wash goes through a few
+    /// narrow throats that wander in pitch, so that it runs and gurgles rather than falls. Mono, seamless.
+    /// </summary>
+    public static float[] RunningWater(int seed, float seconds)
+    {
+        const int PitchEvery = 32;
+        var random = new Random(seed);
+        var fade = SampleRate;
+        var total = (int)(SampleRate * seconds) + fade;
+        var rain = Rain(seed, (float)total / SampleRate, muffled: false);
+        var samples = new float[total];
+        for (var throat = 0; throat < 4; throat++)
+        {
+            var centre = 420f * MathF.Pow(1.75f, throat);
+            var glide = OnePole((3f + (2f * throat)) * PitchEvery);
+            float low = 0, band = 0, pitch = 0, aim = 0, f = 0;
+            var turn = 0;
+            for (var i = 0; i < total; i++)
+            {
+                if (--turn < 0)
+                {
+                    aim = Lerp(-0.7f, 0.7f, (float)random.NextDouble());
+                    turn = (int)(SampleRate * Lerp(0.05f, 0.3f, (float)random.NextDouble()));
+                }
+
+                if (i % PitchEvery == 0)
+                {
+                    pitch += glide * (aim - pitch);
+                    f = 2f * MathF.Sin(MathF.PI * centre * MathF.Pow(2f, pitch) / SampleRate);
+                }
+
+                low += f * band;
+                band += f * (rain[(i * 2) + (throat % 2)] - low - (0.28f * band));
+                samples[i] += band * (1f - (0.17f * throat));
+            }
+        }
+
+        // A little of the plain wash holds the throats together.
+        for (var i = 0; i < total; i++)
+        {
+            samples[i] += 0.35f * rain[i * 2];
+        }
+
+        return LoopCrossfade(samples, 1, fade);
+    }
+
+    /// <summary>
+    /// The same sound through a shut door: only its low part comes through. A mono loop stays seamless, and runs in step
+    /// with the one it is made of.
+    /// </summary>
+    public static float[] BehindDoor(float[] loop)
+    {
+        ArgumentNullException.ThrowIfNull(loop);
+        var dull = new float[loop.Length];
+        float first = 0, second = 0;
+        var cut = OnePole(480f);
+
+        // Once round before it counts, so that the end runs on into the start.
+        for (var i = -loop.Length; i < loop.Length; i++)
+        {
+            first += cut * (loop[i < 0 ? i + loop.Length : i] - first);
+            second += cut * (first - second);
+            dull[Math.Max(i, 0)] = second;
+        }
+
+        return dull;
+    }
+
     /// <summary>A large quiet room: very low, dark noise with a faint hum of the house, mono, seamless.</summary>
     public static float[] RoomTone(int seed, float seconds)
     {

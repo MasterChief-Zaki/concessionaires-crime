@@ -53,6 +53,28 @@ public class SynthTests
     }
 
     [Fact]
+    public void RunningWaterIsSeamlessAndTheDoorOnlyDullsIt()
+    {
+        var open = Synth.RunningWater(5, 3f);
+        var shut = Synth.BehindDoor(open);
+        Assert.Equal(open, Synth.RunningWater(5, 3f));
+        Assert.Equal(open.Length, shut.Length);
+        foreach (var water in new[] { open, shut })
+        {
+            Assert.All(water, s => Assert.True(float.IsFinite(s)));
+            var typicalStep = Enumerable.Range(1, water.Length - 1).Average(i => Math.Abs(water[i] - water[i - 1]));
+            Assert.True(Math.Abs(water[0] - water[^1]) < typicalStep * 8);
+        }
+
+        Assert.True(Brightness(shut) < Brightness(open) / 2);
+        var rain = Synth.Rain(5, 3f, muffled: false);
+        Assert.True(Brightness(open) < Brightness([.. rain.Where((_, i) => i % 2 == 0)]) * 0.8, "water runs lower than rain on glass");
+
+        static double Brightness(float[] sound) =>
+            Enumerable.Range(1, sound.Length - 1).Average(i => Math.Abs(sound[i] - sound[i - 1])) / sound.Average(s => Math.Abs(s));
+    }
+
+    [Fact]
     public void MurmurIsRepeatableSeamlessAndPausesBetweenPhrases()
     {
         var murmur = Synth.Murmur(3, 4f);
