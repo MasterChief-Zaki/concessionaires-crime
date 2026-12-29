@@ -221,6 +221,7 @@ public partial class InvestigationScene : Node3D
         AttachActing();
         WireSaves();
         AttachCoach();
+        AddChild(new GlassesGuide(this));
         if (ResumedFrom is { } save)
         {
             _board.RestorePins(save);

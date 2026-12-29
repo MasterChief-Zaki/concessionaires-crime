@@ -71,6 +71,9 @@ public partial class AccusationPanel : Control
     /// <summary>The accusation was judged and the case is over.</summary>
     public event Action<DebriefData>? Judged;
 
+    /// <summary>The confirm step is up: a suspect is chosen and only the last button is left.</summary>
+    public event Action? ConfirmShown;
+
     public bool IsOpen => _open;
 
     /// <summary>Whether the accusation is being judged.</summary>
@@ -427,6 +430,7 @@ public partial class AccusationPanel : Control
         _quoted.Text = _explanation.Text.Trim();
         ShowWarning();
         Callable.From(() => _back.GrabFocus()).CallDeferred();
+        ConfirmShown?.Invoke();
     }
 
     private void ClearStatus()

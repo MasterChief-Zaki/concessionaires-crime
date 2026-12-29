@@ -24,7 +24,7 @@ namespace Concessionaire.Game.Characters;
 /// grow a little to stay readable, and past 2 m only its presence and its larger moves can be made out.
 /// <see cref="Appear"/>, <see cref="Vanish"/> and <see cref="Snap"/> say whether it is there; the node's own
 /// <c>Visible</c> is left to its owner, who may hide it at any time as with any node.
-/// It has no body, collision or influence on the player. Reduced motion stills it (<see cref="UiTheme.ReducedMotion"/>),
+/// It has no body, collision or influence on the player, and throws no shadow. Reduced motion stills it (<see cref="UiTheme.ReducedMotion"/>),
 /// and <see cref="UiTheme.SteadyInterface"/> holds its light steady.
 /// </summary>
 public partial class GhostGlasses : Node3D
@@ -61,7 +61,6 @@ public partial class GhostGlasses : Node3D
 
     private readonly List<ShaderMaterial> _materials = [];
     private readonly List<(MeshInstance3D Mesh, int Surface, ShaderMaterial Solid, ShaderMaterial Spectral)> _acetate = [];
-    private readonly List<GeometryInstance3D> _frame = [];
     private readonly Moment[] _history = new Moment[History];
     private readonly Echo[] _echoes = new Echo[Echoes];
     private readonly List<GpuParticles3D> _wisps = [];
@@ -140,6 +139,12 @@ public partial class GhostGlasses : Node3D
 
     /// <summary>Here, or on its way.</summary>
     public bool IsPresent => _motion.Presence.Wanted;
+
+    /// <summary>Wholly here.</summary>
+    public bool HasArrived => _motion.Presence.Arrived;
+
+    /// <summary>Wholly gone: nothing of it is drawn.</summary>
+    public bool IsGone => _motion.Presence.Gone;
 
     /// <summary>Folded, or on its way.</summary>
     public bool IsFolded => _motion.Presence.Folded;
@@ -340,7 +345,7 @@ public partial class GhostGlasses : Node3D
         _templeLeft.Transform = _templeLeftRest.RotatedLocal(Vector3.Up, Mathf.DegToRad(pose.TempleLeft));
         _templeRight.Transform = _templeRightRest.RotatedLocal(Vector3.Up, -Mathf.DegToRad(pose.TempleRight));
 
-        Dress(strength > SpectralFrom, strength);
+        Dress(strength > SpectralFrom);
         var warmth = UiTheme.SteadyInterface ? 0f : pose.Warmth;
         // Shut, it still smoulders a little: folded in a dark room it is asleep, not gone.
         var open = 1f - (0.6f * Mathf.Clamp(pose.UpperLid + pose.LowerLid, 0f, 1f));
@@ -376,7 +381,8 @@ public partial class GhostGlasses : Node3D
         }
 
         var light = presence.Body * ((0.05f * strength) + (0.22f * strength * strength) + (warmth * strength * 0.15f));
-        _glow.Visible = light > 0.02f; // a lamp costs the same however dim; below this the glints light the frame alone
+        // Near a solid pair nothing is lit: the glints are bright enough alone. A lamp costs the same however dim.
+        _glow.Visible = strength > SpectralFrom && light > 0.02f;
         _glow.LightEnergy = light;
     }
 
@@ -393,13 +399,8 @@ public partial class GhostGlasses : Node3D
     }
 
     /// <summary>Swaps the tortoiseshell between its solid and its see-through material; at the change both look alike.</summary>
-    private void Dress(bool spectral, float strength)
+    private void Dress(bool spectral)
     {
-        foreach (var mesh in _frame)
-        {
-            mesh.CastShadow = strength > 0.6f ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On;
-        }
-
         if (_spectral == spectral)
         {
             return;
@@ -491,8 +492,8 @@ public partial class GhostGlasses : Node3D
     private void Prepare(MeshInstance3D mesh, Vector2 arrival, Vector3 cut)
     {
         var spectral = GD.Load<Shader>("res://art/shaders/ghost_acetate_spectral.gdshader");
-        _frame.Add(mesh);
         mesh.GIMode = GeometryInstance3D.GIModeEnum.Disabled;
+        mesh.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         for (var s = 0; s < mesh.Mesh.GetSurfaceCount(); s++)
         {
             if (mesh.Mesh.SurfaceGetMaterial(s) is not ShaderMaterial shared)

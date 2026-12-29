@@ -59,6 +59,34 @@ public sealed class RoomLocator
     }
 
     /// <summary>
+    /// The room a thing lies in: the room whose floor is under it, looking down through whatever it rests on. A desk
+    /// may be no part of any room.
+    /// </summary>
+    public string LocateThing(Vector3 thing)
+    {
+        const int MostPieces = 8;
+        var space = _root.GetWorld3D().DirectSpaceState;
+        var passed = new Godot.Collections.Array<Rid>();
+        for (var i = 0; i < MostPieces; i++)
+        {
+            var hit = space.IntersectRay(PhysicsRayQueryParameters3D.Create(thing + (Vector3.Up * 0.1f), thing + (Vector3.Down * 3f), Interactable.WorldLayer, passed));
+            if (hit.Count == 0)
+            {
+                break;
+            }
+
+            if (RoomOf(hit["collider"].AsGodotObject() as Node) is { } room)
+            {
+                return room;
+            }
+
+            passed.Add(hit["rid"].AsRid());
+        }
+
+        return Locate(thing);
+    }
+
+    /// <summary>
     /// Whether the investigator can stand at <paramref name="feet"/>: near the navigation mesh (when it is ready) and
     /// with their body clear of every collider but <paramref name="body"/>'s own. <paramref name="problem"/> says why not.
     /// </summary>
@@ -96,11 +124,11 @@ public sealed class RoomLocator
         var space = _root.GetWorld3D().DirectSpaceState;
         var ray = PhysicsRayQueryParameters3D.Create(feet + (Vector3.Up * 0.5f), feet + (Vector3.Down * 1.5f), Interactable.WorldLayer);
         var hit = space.IntersectRay(ray);
-        if (hit.Count == 0 || hit["collider"].AsGodotObject() is not Node collider)
-        {
-            return null;
-        }
+        return hit.Count == 0 ? null : RoomOf(hit["collider"].AsGodotObject() as Node);
+    }
 
+    private static string? RoomOf(Node? collider)
+    {
         for (var node = collider; node is not null; node = node.GetParent())
         {
             if (node is VillaRoom room)
