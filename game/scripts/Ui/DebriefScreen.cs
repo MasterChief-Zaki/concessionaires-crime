@@ -120,7 +120,7 @@ public partial class DebriefScreen : Control
         var bar = _truthScroll.GetVScrollBar();
         bar.ValueChanged += _ => ShowAfterLink();
         bar.Changed += ShowAfterLink;
-        _learnedScroll = Card(cards, "Learned", "ui.debrief.learned", LearnedWidth, column => FillLearned(column, view));
+        _learnedScroll = Card(cards, "Learned", "ui.debrief.learned", LearnedWidth, column => TopicRecap.Fill(column, view.Topic, view.Debrief));
 
         page.AddChild(PanelKit.Spacer(26));
         var buttonRow = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -421,51 +421,6 @@ public partial class DebriefScreen : Control
     {
         _truthScroll.GrabFocus();
         _truthScroll.ScrollVertical = Mathf.RoundToInt(AfterTop() - TopFadeHeight);
-    }
-
-    /// <summary>Each idea in the order solved, then those left unsolved, marked and faded.</summary>
-    private void FillLearned(VBoxContainer column, DebriefView view)
-    {
-        var debrief = view.Debrief;
-        var ink = UiTheme.Palette("ink");
-        if (view.Topic.Length > 0)
-        {
-            var topic = PanelKit.Text(view.Topic);
-            topic.Name = "Topic";
-            topic.ThemeTypeVariation = "SectionLabel";
-            topic.AddThemeFontSizeOverride("font_size", topic.GetThemeFontSize("font_size", "SectionLabel") + 6);
-            topic.AddThemeColorOverride("font_color", ink);
-            column.AddChild(topic);
-            column.AddChild(PanelKit.Spacer(16));
-        }
-
-        var ideas = debrief.IdeasInFoundOrder.Select(i => (Idea: i, Solved: true))
-            .Concat(debrief.UnsolvedIdeas.Select(i => (Idea: i, Solved: false)));
-        foreach (var (idea, solved) in ideas)
-        {
-            var header = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-            header.AddThemeConstantOverride("separation", 14);
-            var title = PanelKit.Text(idea.Title);
-            title.Name = "Idea_" + idea.Id;
-            title.ThemeTypeVariation = "SectionLabel";
-            title.AddThemeColorOverride("font_color", solved ? ink : ink with { A = 0.6f });
-            header.AddChild(title);
-            if (!solved)
-            {
-                var mark = new Label { Text = "ui.debrief.unsolved", MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
-                PanelType.Reading(mark, -5);
-                mark.AddThemeColorOverride("font_color", UiTheme.Palette("accent"));
-                header.AddChild(mark);
-            }
-
-            column.AddChild(header);
-            column.AddChild(PanelKit.Spacer(4));
-            var explanation = PanelKit.Text(idea.Explanation);
-            PanelType.Reading(explanation, -2);
-            explanation.AddThemeColorOverride("font_color", solved ? ink : ink with { A = 0.6f });
-            column.AddChild(explanation);
-            column.AddChild(PanelKit.Spacer(20));
-        }
     }
 
     private string SlotName(DebriefView view, string slotId)

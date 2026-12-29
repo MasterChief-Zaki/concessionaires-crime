@@ -22,6 +22,7 @@ namespace Concessionaire.Game.Ui;
 /// finished the prologue once, Skip prologue stands before it (<see cref="GameFlow.CanSkip"/>): one press, and the way
 /// for those who cannot hold a key.
 /// </para>
+/// <para>With <see cref="Leaving"/> (the closing steps), Back to menu goes the scene's own way.</para>
 /// </summary>
 public partial class PauseCard : Control
 {
@@ -44,6 +45,9 @@ public partial class PauseCard : Control
 
     /// <summary>Goes back to the topic, with the case called off; null where there is none to go back to.</summary>
     public Action? ChangeTopic { get; init; }
+
+    /// <summary>What Back to menu does instead of abandoning the run: the scene leaves for the menu itself. Null to abandon it.</summary>
+    public Action? Leaving { get; init; }
 
     /// <summary>Change the topic, on the arrival; otherwise null.</summary>
     public MenuItemButton? TopicButton { get; private set; }
@@ -384,9 +388,15 @@ public partial class PauseCard : Control
         }
 
         _closing = true;
+        GetTree().Paused = false;
+        if (Leaving is not null)
+        {
+            Leaving();
+            return;
+        }
+
         // The run is abandoned, and nothing of it is kept.
         CaseGenerationService.Instance.Cancel();
-        GetTree().Paused = false;
         SceneFader.Instance.ChangeScene(MenuScene);
     }
 }

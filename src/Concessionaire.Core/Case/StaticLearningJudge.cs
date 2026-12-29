@@ -115,10 +115,15 @@ public sealed class StaticLearningJudge : ILearningJudge
         var folded = FoldedAnswer.Of(explanation, locale);
         var hits = accusation.Counting(revealedEvidenceIds).Count(g => g.IsHitBy(folded));
         var sound = killerCorrect && hits >= accusation.MinGroups;
-        var feedback = !killerCorrect ? accusation.Feedback.WrongSuspect
-            : sound ? accusation.Feedback.Solved
-            : accusation.Feedback.WeakReasoning;
-        return Task.FromResult(new AccusationVerdict(killerCorrect, sound, In(feedback, locale)));
+        return Task.FromResult(new AccusationVerdict(killerCorrect, sound, AccusationFeedback(c.KillerId, killerCorrect, sound, locale)));
+    }
+
+    /// <summary>What is said of an accusation in the case of <paramref name="killerId"/>, in <paramref name="locale"/>.</summary>
+    public string AccusationFeedback(string killerId, bool killerCorrect, bool sound, string locale)
+    {
+        var feedback = _content.AccusationFor(killerId)?.Feedback
+            ?? throw new InvalidOperationException($"The judge has no accusation judge for killer '{killerId}'.");
+        return In(!killerCorrect ? feedback.WrongSuspect : sound ? feedback.Solved : feedback.WeakReasoning, locale);
     }
 
     /// <summary>

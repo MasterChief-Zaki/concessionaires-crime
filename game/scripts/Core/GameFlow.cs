@@ -14,7 +14,7 @@ namespace Concessionaire.Game.Core;
 /// opens the prologue, its end the topic screen, and a chosen topic its case. The step is read from the scene on the
 /// screen, or the one being loaded, so a scene opened directly by a test tool is at its own step too.
 /// </summary>
-public static class GameFlow
+public static partial class GameFlow
 {
     /// <summary>The step of the scene on the screen, or of the one being changed to.</summary>
     public static RunStep Step => SceneFader.Instance is { IsBusy: true, Target: { } target } ? StepOf(target)

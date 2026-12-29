@@ -58,6 +58,7 @@ public sealed class PuzzleDesk
             [.. _session.CluesRead(slotId), .. _hints.GetValueOrDefault(slotId, []), .. play.Mechanic.CanBeWorked ? [] : play.Written.Parts.Select(p => p.Text)])
         {
             Dealt = play.Written,
+            SettledAt = play.SettledAt,
         }
         : HandReport.Untouched;
 

@@ -61,6 +61,12 @@ public class ShippedVoicesTests
             id => Assert.NotNull(Manifest.Heard(id, locale.Code))));
     }
 
+    [Fact]
+    public void The_voice_without_a_speaker_is_heard_in_every_language() =>
+        Assert.All(Locales.All, locale => Assert.All(
+            GlassesLines.All,
+            id => Assert.Equal($"ar_EG/{id}.ogg", Manifest.Heard(id, locale.Code)?.File)));
+
     /// <summary>An Ogg Vorbis file's length: the last page's sample position over the rate in its first header.</summary>
     private static double OggSeconds(string path)
     {

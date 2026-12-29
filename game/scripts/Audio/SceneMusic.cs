@@ -53,7 +53,7 @@ public partial class SceneMusic : Node
         // whole, and then leaves the house to the rain for a while before it comes again.
         [MusicCue.Underscore] = new Track("res://audio/investigation/suspense_underscore.mp3", -14.4f, 2, Rest: 40),
 
-        // −16.5 LUFS and even throughout: played near −23 LUFS, for nothing else sounds in the debrief.
+        // −16.5 LUFS and even throughout: played near −23 LUFS, for little else sounds in the debrief or the chapter.
         [MusicCue.Closing] = new Track("res://audio/investigation/closing.ogg", -6.5f, 3, Rest: 6),
     };
 
@@ -216,7 +216,7 @@ public partial class SceneMusic : Node
             : PrologueScene.Current is not null ? MusicStage.Hall
             : DiscoveryScene.Current is not null ? MusicStage.Upstairs
             : InvestigationScene.Current is not null ? MusicStage.House
-            : _scene?.SceneFilePath == DebriefScreen.ScenePath ? MusicStage.Debrief
+            : _scene?.SceneFilePath is DebriefScreen.ScenePath or GameFlow.ChapterScene ? MusicStage.Debrief
 
             // Between the reception and the landing no scene is up: the music carries over the gap.
             : _onTheStair ? MusicStage.Hall

@@ -537,7 +537,7 @@ public sealed class InvestigationSession : IDisposable
                 throw new OperationCanceledException("The slot changed while the answer was judged.");
             }
 
-            progress.Record(verdict.Kind, answer);
+            progress.Record(verdict.Kind, answer, verdict.Feedback, hand.SettledAt);
             if (verdict.Kind == VerdictKind.Correct)
             {
                 if (verdict.KeyWrong)
@@ -756,7 +756,7 @@ public sealed class InvestigationSession : IDisposable
             linked.Token.ThrowIfCancellationRequested();
             AccusationMade = true;
             End();
-            return new AccusationResult(AccusationStatus.Judged, Debrief(accusedId, verdict));
+            return new AccusationResult(AccusationStatus.Judged, Debrief(accusedId, explanation, verdict));
         }
         finally
         {
@@ -852,7 +852,12 @@ public sealed class InvestigationSession : IDisposable
     internal StaticNpcDef? StaticDefinition(string npcId) =>
         _statics.TryGetValue(npcId, out var npc) ? npc.Definition : null;
 
-    private static SlotSave Save(string slotId, SlotProgress p) => new(slotId, p.Version, p.HintLevel, p.Solved, p.Attempts) { Answer = p.Answer };
+    private static SlotSave Save(string slotId, SlotProgress p) => new(slotId, p.Version, p.HintLevel, p.Solved, p.Attempts)
+    {
+        Answer = p.Answer,
+        First = p.First,
+        HandTries = p.HandTries,
+    };
 
     private static void Check(InvestigationProgress progress, GeneratedCase c, CaseTemplate t, bool offline)
     {
@@ -896,7 +901,7 @@ public sealed class InvestigationSession : IDisposable
         _evidence.Restore(progress.EvidenceFound);
         foreach (var save in progress.Slots)
         {
-            _progress[save.SlotId] = SlotProgress.Restore(save.Version, save.HintLevel, save.Solved, save.Attempts, save.Answer);
+            _progress[save.SlotId] = SlotProgress.Restore(save.Version, save.HintLevel, save.Solved, save.Attempts, save.Answer, save.First, save.HandTries);
         }
 
         _solvedOrder.AddRange(progress.SolvedOrder);
@@ -1047,7 +1052,7 @@ public sealed class InvestigationSession : IDisposable
         EvidenceFound?.Invoke(entry);
     }
 
-    private DebriefData Debrief(string accusedId, AccusationVerdict verdict)
+    private DebriefData Debrief(string accusedId, string explanation, AccusationVerdict verdict)
     {
         var found = _solvedOrder
             .Select(slotId => _case.Ideas.First(i => i.Id == _slots[slotId].IdeaId))
@@ -1069,7 +1074,25 @@ public sealed class InvestigationSession : IDisposable
         {
             Confession = confession,
             UnsolvedIdeas = unsolved.AsReadOnly(),
+            Report = Learning(explanation),
         };
+    }
+
+    /// <summary>An offline case is read again for its questions, in any language; only a case written by a model hands them over.</summary>
+    private LearningReport Learning(string explanation)
+    {
+        var slots = _case.Slots.Select(slot =>
+        {
+            var progress = _progress[slot.SlotId];
+            return new LearningSlot(slot.SlotId, slot.IdeaId, progress.Version, progress.Solved, progress.Attempts)
+            {
+                Answer = progress.Answer,
+                First = progress.First,
+                HandTries = progress.HandTries,
+                Questions = IsOffline ? null : SlotQuestions.Of(slot),
+            };
+        });
+        return new LearningReport(explanation.Trim(), [.. slots], [.. _evidence.Found.Select(e => e.EvidenceId)]);
     }
 
     /// <summary>

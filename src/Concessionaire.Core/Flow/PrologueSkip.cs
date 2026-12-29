@@ -48,6 +48,10 @@ public enum SkipLight
 /// takes the paint off. No frame counts for more than <see cref="LongestFrame"/>, so one that stands still cannot
 /// finish a hold; while the scene is being put up none counts, and a hold goes on once it moves.
 /// </para>
+/// <para>
+/// The scenes of the closing steps are left by the same hold. One that wants no words on its first picture has the line
+/// unnamed (<see cref="Reset"/>): it then shows only after a press.
+/// </para>
 /// </summary>
 public sealed class PrologueSkip
 {
@@ -87,10 +91,11 @@ public sealed class PrologueSkip
     /// <summary>The hold was completed. Nothing more happens until <see cref="Reset"/>.</summary>
     public bool Done { get; private set; }
 
-    /// <summary>A new run: the line shows again from the start.</summary>
-    public void Reset()
+    /// <summary>A new run: the line shows again from the start, or only after a press if it is not to be <paramref name="named"/>.</summary>
+    public void Reset(bool named = true)
     {
-        _held = _played = _returned = 0;
+        _held = _returned = 0;
+        _played = named ? 0 : ShowSeconds;
         _pressed = _ready = false;
         Paint = 0;
         Light = SkipLight.Hidden;
