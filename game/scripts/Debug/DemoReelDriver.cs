@@ -703,7 +703,7 @@ public partial class DemoReelDriver : Node
 
     /// <summary>Walks up to <paramref name="target"/> and looks at it, by input only (<see cref="InputWalker.Approach"/>).</summary>
     private Task Approach(Rid map, Interactable target, string what, string? standMarker = null) =>
-        _walker.Approach(map, target, what, standMarker);
+        _walker.Approach(map, target, what, standMarker, aimAt: target is CaseNpc ? null : InputWalker.ReachCentre(target));
 
     /// <summary>Walks the navmesh path to <paramref name="goal"/> as a person would (<see cref="InputWalker.Walk"/>).</summary>
     private Task<WalkOutcome> Walk(Rid map, Vector3 goal) => _walker.Walk(map, goal);
