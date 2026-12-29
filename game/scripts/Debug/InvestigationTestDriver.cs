@@ -952,6 +952,7 @@ public partial class InvestigationTestDriver : Node
         await Shot("continue_card");
         await KeyPresses.Send(this, "enter");
         await WaitFor(() => InvestigationScene.Current is { Session: not null, Desk: not null } s && s != _scene && s.IsNodeReady(), 30, "Continue did not open the investigation");
+        await WaitFor(() => !SceneFader.Instance.IsBusy, 60, "the investigation did not come on the screen");
         _scene = InvestigationScene.Current!;
         session = _scene.Session!;
         Require(_scene.ResumedFrom is not null, "the investigation did not resume the save");
