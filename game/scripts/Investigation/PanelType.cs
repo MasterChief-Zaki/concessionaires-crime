@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using Concessionaire.Game.Ui;
 using Godot;
 
@@ -15,6 +16,7 @@ namespace Concessionaire.Game.Investigation;
 /// the hand Arabic is written in.</item>
 /// </list>
 /// Reading text uses the theme's <c>OptionLabel</c> (Archivo, Naskh, Golos Text or Noto Sans SC) in ink.
+/// Everything set here is set again whenever the theme changes, with the language for one.
 /// </summary>
 public static class PanelType
 {
@@ -32,7 +34,45 @@ public static class PanelType
     private static readonly Dictionary<UiScript, Font> TypedFonts = [];
     private static readonly Dictionary<UiScript, Font> NoteFonts = [];
 
-    public static void Typed(Control control, int latinSize = 22)
+    /// <summary>How each control's type is set: the last call for a control holds.</summary>
+    private static readonly ConditionalWeakTable<Control, Action> Rules = [];
+
+    public static void Typed(Control control, int latinSize = 22) => Follow(control, () => SetTyped(control, latinSize));
+
+    public static void Note(Control control) => Follow(control, () => SetNote(control));
+
+    /// <summary>Reading text on card stock: the theme's reading face in ink, <paramref name="step"/> pixels up.</summary>
+    public static void Reading(Label label, int step = 0) => Stepped(label, "OptionLabel", step);
+
+    /// <summary>The theme's <paramref name="type"/>, <paramref name="step"/> pixels up.</summary>
+    public static void Stepped(Label label, string type, int step)
+    {
+        label.ThemeTypeVariation = type;
+        if (step != 0)
+        {
+            Follow(label, () => SetSize(label, UiTheme.Shared.GetFontSize("font_size", type) + step));
+        }
+    }
+
+    /// <summary>Sets a control's type now, and again at every change of the theme.</summary>
+    private static void Follow(Control control, Action set)
+    {
+        if (!Rules.TryGetValue(control, out _))
+        {
+            control.ThemeChanged += () =>
+            {
+                if (Rules.TryGetValue(control, out var rule))
+                {
+                    rule();
+                }
+            };
+        }
+
+        Rules.AddOrUpdate(control, set);
+        set();
+    }
+
+    private static void SetTyped(Control control, int latinSize)
     {
         var script = UiTheme.Script;
         if (script == UiScript.Arabic)
@@ -53,7 +93,7 @@ public static class PanelType
         Apply(control, Cached(TypedFonts, script, () => GD.Load<Font>(path)), size);
     }
 
-    public static void Note(Control control)
+    private static void SetNote(Control control)
     {
         var script = UiTheme.Script;
         var size = script switch
@@ -87,19 +127,22 @@ public static class PanelType
         return font;
     }
 
-    /// <summary>Reading text on card stock: the theme's reading face in ink, <paramref name="step"/> pixels up.</summary>
-    public static void Reading(Label label, int step = 0)
-    {
-        label.ThemeTypeVariation = "OptionLabel";
-        if (step != 0)
-        {
-            label.AddThemeFontSizeOverride("font_size", label.GetThemeFontSize("font_size", "OptionLabel") + step);
-        }
-    }
-
     private static void Apply(Control control, Font font, int size)
     {
-        control.AddThemeFontOverride("font", font);
-        control.AddThemeFontSizeOverride("font_size", size);
+        // Setting an override is itself a change of the theme: only what differs is set, or it would never end.
+        if (control.GetThemeFont("font") != font)
+        {
+            control.AddThemeFontOverride("font", font);
+        }
+
+        SetSize(control, size);
+    }
+
+    private static void SetSize(Control control, int size)
+    {
+        if (control.GetThemeFontSize("font_size") != size)
+        {
+            control.AddThemeFontSizeOverride("font_size", size);
+        }
     }
 }
