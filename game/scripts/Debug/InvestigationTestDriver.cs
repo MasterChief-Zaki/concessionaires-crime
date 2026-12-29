@@ -56,6 +56,10 @@ namespace Concessionaire.Game.Debug;
 /// a case its case file gone) and checks the card's message for each, and that New case goes on.
 /// </para>
 /// <para>
+/// With <c>--report</c> it plays a case with first answers that are not accepted, leaves and continues in the middle of
+/// it, closes it, and checks that the report shows those answers and counts (<see cref="ReportOfPlay"/>).
+/// </para>
+/// <para>
 /// With <c>--talk-check</c> it only checks conversations (<see cref="TalkCheck"/>), in every window shape: nobody may be
 /// talked to from a view that loses their face, in any place round them, standing or walking, and the view must stay the
 /// player's. Looking at them with the face out of view must show the prompt dimmed, with a key that does nothing. A Campaign case (<c>--case=</c>) gives the suspects the card to write on, an offline one the menu: check both.
@@ -231,6 +235,12 @@ public partial class InvestigationTestDriver : Node
         if (GlassesPart is { } part)
         {
             await CheckGlasses(part);
+            return;
+        }
+
+        if (OS.GetCmdlineUserArgs().Contains("--report"))
+        {
+            await ReportOfPlay(killer);
             return;
         }
 
