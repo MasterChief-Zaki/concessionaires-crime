@@ -17,19 +17,19 @@ namespace Concessionaire.Game.Chapter;
 public sealed class WrittenPage
 {
     /// <summary>The paper left free: outside, at the binding, above and below.</summary>
-    private const float Outer = 66f;
-    private const float Inner = 102f;
-    private const float Head = 58f;
+    private const float Outer = 62f;
+    private const float Inner = 90f;
+    private const float Head = 46f;
     private const float Foot = 70f;
 
     private const float Number = 42f;
-    private const float Dash = 30f;
+    private const float Dash = 25f;
 
     /// <summary>Sizes and spacing to try, the best first.</summary>
     private static readonly (float Body, float Air, float Leading, int IdeaLines)[] Tries =
     [
         (28, 1, 1, 3), (27, 1, 1, 3), (26, 1, 1, 3), (25, 1, 1, 3), (24, 1, 1, 3), (24, 0.75f, 1, 3), (23, 0.75f, 1, 3), (22, 0.75f, 1, 3),
-        (22, 0.5f, 0.7f, 3), (22, 0.3f, 0.3f, 2), (22, 0.12f, 0, 1),
+        (22, 0.5f, 0.7f, 3), (22, 0.3f, 0.3f, 2), (22, 0.12f, -0.6f, 1),
     ];
 
     private readonly List<Line> _lines = [];

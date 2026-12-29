@@ -31,6 +31,7 @@ internal static class ChapterType
     {
         UiScript.Arabic => (1.12f, 1.36f),
         UiScript.Cyrillic => (1.06f, 1.04f),
+        UiScript.Han => (1.06f, 1f),
         _ => (1f, 1f),
     };
 
@@ -56,14 +57,14 @@ internal static class ChapterType
     }
 
     /// <summary>
-    /// The space between two lines, on top of the face's own, for reading text. Naskh and the Song type bring theirs along;
+    /// The space between two lines, on top of the face's own, for reading text. Naskh brings its own along;
     /// Ruq'ah brings too much.
     /// </summary>
     public static float Leading(UiScript script, bool display, int size) => (script, display) switch
     {
         (UiScript.Arabic, true) => -0.5f * size,
         (UiScript.Arabic, false) => -0.12f * size,
-        (UiScript.Han, _) => 0.02f * size,
+        (UiScript.Han, _) => 0.2f * size,
         (_, true) => -0.1f * size,
         _ => 0.12f * size,
     };

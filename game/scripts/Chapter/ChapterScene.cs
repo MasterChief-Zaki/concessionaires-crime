@@ -43,9 +43,9 @@ public partial class ChapterScene : Node, ISkippable
 
     // The last picture: the pair of glasses comes over the empty page, looks at it, then up, speaks, and turns away.
     private const double GlassesCome = 2.1;
-    private const double GlassesLookUp = 4.3;
-    private const double GlassesSpeak = 4.9;
-    private const double GlassesTurn = 8.0;
+    private const double GlassesLookUp = 3.9;
+    private const double GlassesSpeak = 4.4;
+    private const double GlassesTurn = 8.2;
     private const double GlassesTurned = 9.8;
     private static readonly Vector3 GlassesPlace = new(0, 0.125f, 0.045f);
 
@@ -335,6 +335,12 @@ public partial class ChapterScene : Node, ISkippable
         _turning = null;
         _book.Turn(0, 1, null);
         _book.Lay(_next.First, _next.Second);
+        foreach (var canvas in new[] { _pages[0], _pages[1], _report })
+        {
+            // Only the page that lies open is drawn again and again.
+            canvas?.KeepDrawing(canvas == _next.First.Canvas);
+        }
+
         switch (_stage)
         {
             case ChapterStage.Second:
