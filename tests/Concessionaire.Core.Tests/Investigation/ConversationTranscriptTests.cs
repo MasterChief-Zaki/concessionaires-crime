@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Seam;
 using Xunit;
@@ -56,6 +57,23 @@ public sealed class ConversationTranscriptTests
         var pass = transcript.Add(Message(2, "samir", null, new MessagePayload.Pass()));
         Assert.Equal(new TranscriptLine("samir", TranscriptKind.Silence, string.Empty), pass);
         Assert.Empty(transcript.Awaiting);
+    }
+
+    [Fact]
+    public void Authored_lines_follow_the_language_and_free_speech_stays_as_it_was_said()
+    {
+        var locale = "en_GB";
+        var transcript = new ConversationTranscript(id => $"{locale} {id}");
+        transcript.Add(Message(1, "player", "nawal", new MessagePayload.Ask("q.nawal.night")));
+        transcript.Add(Message(2, "nawal", "player", new MessagePayload.Answer("q.nawal.night", "a.nawal.night")));
+        transcript.Add(Message(3, "gamal", "player", new MessagePayload.Say("I was downstairs.", "en_GB")));
+        transcript.Expect("gamal");
+        transcript.LeaveUnanswered();
+
+        locale = "fr";
+
+        Assert.Equal(["fr q.nawal.night", "fr a.nawal.night", "I was downstairs.", ""], transcript.Lines.Select(l => l.Text));
+        Assert.Equal(TranscriptKind.Unanswered, transcript.Lines[^1].Kind);
     }
 
     [Fact]

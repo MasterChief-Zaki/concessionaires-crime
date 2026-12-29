@@ -29,12 +29,12 @@ public sealed record TranscriptLine(string SpeakerId, TranscriptKind Kind, strin
 /// <summary>
 /// What the player has heard in a conversation, as lines to read, and which agents the player is waiting on. An agent
 /// is awaited from the moment the player addresses it until it speaks or passes, or until it is released (its thought
-/// came to nothing). Static lines are resolved to text as they arrive.
+/// came to nothing). Static lines are resolved to text as they are read, so they follow the player's language.
 /// </summary>
 public sealed class ConversationTranscript
 {
     private readonly Func<string, string> _lineText;
-    private readonly List<TranscriptLine> _lines = [];
+    private readonly List<(TranscriptLine Line, string? Id)> _lines = [];
     private readonly HashSet<Guid> _seen = [];
     private readonly List<string> _awaiting = [];
 
@@ -44,7 +44,7 @@ public sealed class ConversationTranscript
         _lineText = lineText ?? throw new ArgumentNullException(nameof(lineText));
     }
 
-    public IReadOnlyList<TranscriptLine> Lines => _lines;
+    public IReadOnlyList<TranscriptLine> Lines => [.. _lines.Select(l => l.Id is null ? l.Line : l.Line with { Text = _lineText(l.Id) })];
 
     /// <summary>The agents the player is waiting on, in the order addressed.</summary>
     public IReadOnlyList<string> Awaiting => _awaiting;
@@ -71,7 +71,7 @@ public sealed class ConversationTranscript
     public IReadOnlyList<TranscriptLine> LeaveUnanswered()
     {
         var added = _awaiting.Select(id => new TranscriptLine(id, TranscriptKind.Unanswered, string.Empty)).ToList();
-        _lines.AddRange(added);
+        _lines.AddRange(added.Select(l => (l, (string?)null)));
         _awaiting.Clear();
         return added;
     }
@@ -90,14 +90,15 @@ public sealed class ConversationTranscript
         }
 
         _awaiting.Remove(command.SenderId);
-        var line = command.Payload switch
+        (TranscriptKind Kind, string Text, string? Id) said = command.Payload switch
         {
-            MessagePayload.Say say => new TranscriptLine(command.SenderId, TranscriptKind.Speech, say.Text),
-            MessagePayload.Ask ask => new TranscriptLine(command.SenderId, TranscriptKind.Question, _lineText(ask.QuestionId)),
-            MessagePayload.Answer answer => new TranscriptLine(command.SenderId, TranscriptKind.Answer, _lineText(answer.AnswerId)),
-            _ => new TranscriptLine(command.SenderId, TranscriptKind.Silence, string.Empty),
+            MessagePayload.Say say => (TranscriptKind.Speech, say.Text, null),
+            MessagePayload.Ask ask => (TranscriptKind.Question, _lineText(ask.QuestionId), ask.QuestionId),
+            MessagePayload.Answer answer => (TranscriptKind.Answer, _lineText(answer.AnswerId), answer.AnswerId),
+            _ => (TranscriptKind.Silence, string.Empty, null),
         };
-        _lines.Add(line);
+        var line = new TranscriptLine(command.SenderId, said.Kind, said.Text);
+        _lines.Add((line, said.Id));
         return line;
     }
 }
