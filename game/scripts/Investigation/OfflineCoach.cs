@@ -16,7 +16,8 @@ namespace Concessionaire.Game.Investigation;
 /// a test drive: it fades by itself, and the next one waits its turn. While a panel is up a card waits, hidden and
 /// with its clock stopped, so it never covers a panel's title; the one card about the puzzle shows only over the
 /// puzzle, without its tag, in the strip under the cards that the hint bar leaves free, and goes when the puzzle does.
-/// While someone stands in reach to talk to, a card steps aside to the starting corner, clear of their face, and stays there. Which cards were seen is kept in <see cref="SeenPath"/>. Mirrors for Arabic.
+/// While someone stands in reach to talk to, a card steps aside to the starting corner, clear of their face, and stays
+/// there; when the notice about the model is up, it hangs under that. Which cards were seen is kept in <see cref="SeenPath"/>. Mirrors for Arabic.
 /// </summary>
 public partial class OfflineCoach : CanvasLayer
 {
@@ -29,6 +30,7 @@ public partial class OfflineCoach : CanvasLayer
 
     private const string Section = "seen";
     private const double ShowSeconds = 9;
+    private const float TopMargin = 40;
     private const float AsideMargin = 24;
     private const double AsideSeconds = 0.35;
 
@@ -45,6 +47,7 @@ public partial class OfflineCoach : CanvasLayer
     private bool _canAccuse;
     private bool _stepsAside;
     private double _aside;
+    private float _top = TopMargin;
 
     /// <summary>The key of the card on screen, if any.</summary>
     public string? Showing { get; private set; }
@@ -58,6 +61,9 @@ public partial class OfflineCoach : CanvasLayer
     public override void _Ready()
     {
         Layer = 15;
+
+        // The pause card stops the house, and a card must still step out of its way.
+        ProcessMode = ProcessModeEnum.Always;
 
         // A test drive is coached afresh each run, whatever an earlier run saw.
         if (!(OS.IsDebugBuild() && System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--test-drive") >= 0))
@@ -82,23 +88,41 @@ public partial class OfflineCoach : CanvasLayer
             return;
         }
 
-        // Any other card waits under a panel, its clock stopped.
-        var hold = Showing != Look && _panelOpen();
-        if (hold && _card.Visible)
+        if (Showing != Look && !Hold(_card, _tween))
         {
-            _card.Visible = false;
-            _tween.Pause();
-        }
-        else if (!hold && !_card.Visible)
-        {
-            _card.Visible = true;
-            _tween.Play();
-        }
-
-        if (Showing != Look)
-        {
+            StepUnder(delta);
             StepAside(delta);
         }
+    }
+
+    /// <summary>A card waits under a panel or the pause card, its clock stopped. Returns whether it does.</summary>
+    private bool Hold(Control card, Tween tween)
+    {
+        var hold = _panelOpen();
+        if (hold && card.Visible)
+        {
+            card.Visible = false;
+            tween.Pause();
+        }
+        else if (!hold && !card.Visible)
+        {
+            card.Visible = true;
+            tween.Play();
+        }
+
+        return hold;
+    }
+
+    /// <summary>Slides the card down under the notice about the model, which hangs in the starting corner, and leaves it there.</summary>
+    private void StepUnder(double delta)
+    {
+        if (InvestigationScene.Current?.Notice.Area is { } notice)
+        {
+            _top = notice.End.Y + AsideMargin;
+        }
+
+        var step = UiTheme.ReducedMotion ? float.MaxValue : (_top - TopMargin) * (float)(delta / AsideSeconds);
+        _card!.Position = _card.Position with { Y = Mathf.MoveToward(_card.Position.Y, _top, step) };
     }
 
     /// <summary>Slides the card from the middle to the starting corner once there is someone to talk to in the middle.</summary>
@@ -198,6 +222,7 @@ public partial class OfflineCoach : CanvasLayer
         _card = null;
         _stepsAside = false;
         _aside = 0;
+        _top = TopMargin;
         if (!_waiting.TryDequeue(out var key))
         {
             Showing = null;
@@ -207,7 +232,6 @@ public partial class OfflineCoach : CanvasLayer
         Showing = key;
         Shown.Add(key);
         GD.Print($"[coach] {key}");
-        var rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
         // The puzzle's card is wide, so its text stays on two lines and clear of the document above it.
         var width = key == Look ? 780 : 600;
         var card = _card = new PanelContainer
@@ -216,7 +240,6 @@ public partial class OfflineCoach : CanvasLayer
             ThemeTypeVariation = "CardPanel",
             MouseFilter = Control.MouseFilterEnum.Ignore,
             FocusMode = Control.FocusModeEnum.None,
-            LayoutDirection = rtl ? Control.LayoutDirectionEnum.Rtl : Control.LayoutDirectionEnum.Ltr,
             CustomMinimumSize = new Vector2(width + 40, 0),
         };
         if (key == Look)
@@ -235,7 +258,7 @@ public partial class OfflineCoach : CanvasLayer
             card.AnchorTop = card.AnchorBottom = 0f;
             card.GrowHorizontal = Control.GrowDirection.Both;
             card.GrowVertical = Control.GrowDirection.End;
-            card.OffsetTop = card.OffsetBottom = 40f;
+            card.OffsetTop = card.OffsetBottom = TopMargin;
         }
 
         var body = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -270,5 +293,9 @@ public partial class OfflineCoach : CanvasLayer
         _tween.TweenInterval(ShowSeconds);
         _tween.TweenProperty(card, "modulate:a", 0f, 0.4);
         _tween.TweenCallback(Callable.From(ShowNext));
+        if (key != Look)
+        {
+            Hold(card, _tween);
+        }
     }
 }

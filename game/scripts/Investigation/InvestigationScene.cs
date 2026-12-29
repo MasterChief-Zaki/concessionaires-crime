@@ -1100,12 +1100,10 @@ public partial class InvestigationScene : Node3D
     {
         _savedTween?.Kill();
         _savedTag?.QueueFree();
-        var rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
         var tag = new BrushTag(key, "PanelHeader", 0.6f)
         {
             Name = name,
             HugsText = true,
-            LayoutDirection = rtl ? Control.LayoutDirectionEnum.Rtl : Control.LayoutDirectionEnum.Ltr,
         };
         // The end side (Godot mirrors the anchors for RTL), clear of the edge.
         tag.AnchorLeft = tag.AnchorRight = 1f;
