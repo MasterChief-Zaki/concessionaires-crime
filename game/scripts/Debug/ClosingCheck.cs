@@ -162,7 +162,7 @@ public partial class ClosingCheck : Control, ISkippable
             foreach (var face in Enum.GetValues<SheetFace>())
             {
                 var pressed = 0;
-                var ground = new ColorRect { Color = UiTheme.Palette("card"), Position = new Vector2(400, 100), Size = new Vector2(760, 840) };
+                var ground = new ColorRect { Color = UiTheme.Palette("card"), Position = new Vector2(140, 70), Size = new Vector2(1640, 940) };
                 ground.AnchorLeft = ground.AnchorTop = 0;
                 if (face != SheetFace.Book)
                 {
@@ -175,10 +175,12 @@ public partial class ClosingCheck : Control, ISkippable
                 await Seconds(0.4);
                 sheet.GrabFocus();
                 await Seconds(0.2);
-                var focused = sheet.Onward.HasFocus();
-                await KeyPresses.Send(this, "enter,down,left,right,enter,up");
-                var scrolling = GetViewport().GuiGetFocusOwner() is KeyScroll;
-                Report(focused && pressed == 2 && scrolling, $"{locale} {face}: focus {focused}, pressed {pressed}, up into the column {scrolling}");
+                await KeyPresses.Send(this, "enter");
+                var focused = pressed == 0 && sheet.Onward.HasFocus();
+                await KeyPresses.Send(this, "enter,down,enter");
+                var column = (KeyScroll)sheet.FindChild("Reading", owned: false);
+                var reads = column.ScrollVertical > 0 || !column.CanScroll;
+                Report(focused && pressed == 2 && reads, $"{locale} {face}: the first press only completes it {focused}, pressed {pressed}, down reads on in the ideas {reads}");
                 if (_shots is not null)
                 {
                     sheet.GrabFocus();
