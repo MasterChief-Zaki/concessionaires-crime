@@ -890,6 +890,7 @@ public partial class InvestigationScene : Node3D
             Topic = c.Topic,
             InvestigatorName = session.InvestigatorName,
             CaseLocale = c.Locale,
+            Report = debrief.Report,
         });
     }
 
