@@ -374,12 +374,13 @@ public sealed partial class LanguageCheck : Node
             }
         }
 
-        // Options lies over the scene as it should, but nothing may lie over Options, where the language is changed.
+        // Options lies over the scene as it should, but nothing may lie over Options, where the language is changed, nor
+        // the coach's card over anything else that has a word to say.
         const string options = "/OptionsPanel";
         foreach (var (where, card) in switched.Seen.Covered.Where(c => !c.Value.EndsWith(options, StringComparison.Ordinal)))
         {
             var both = fresh.Seen.Covered.ContainsKey(where);
-            if (fresh.Seen.Texts.TryGetValue(where, out var b) && (!both || where.Contains(options, StringComparison.Ordinal)))
+            if (fresh.Seen.Texts.TryGetValue(where, out var b) && (!both || where.Contains(options, StringComparison.Ordinal) || card.Contains("/OfflineCoach/", StringComparison.Ordinal)))
             {
                 yield return new Fault("covered", where, switched.Seen.Texts[where].Words, b.Words, $"under {card}{(both ? " both times" : string.Empty)}");
             }
