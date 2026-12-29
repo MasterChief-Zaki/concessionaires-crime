@@ -64,6 +64,7 @@ public sealed partial class LanguageCheck : Node
     private readonly Dictionary<ulong, ulong> _paintedAt = [];
     private readonly Dictionary<string, string> _keysOfFrom = new(StringComparer.Ordinal);
     private readonly HashSet<string> _wordsOfTo = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _asSaid = new(StringComparer.Ordinal);
     private readonly HashSet<string> _wordsOfCase = new(StringComparer.Ordinal);
     private string? _caseLocale;
     private ulong _switchedAt;
@@ -319,7 +320,7 @@ public sealed partial class LanguageCheck : Node
                 kinds.Add("words");
                 notes.Add(origin.Length > 0 ? origin : "neither the old text nor the new one");
             }
-            else if (origin.Length > 0 && origin != SameBefore)
+            else if (origin.Length > 0 && origin != SameBefore && !_asSaid.Contains(a.Words))
             {
                 kinds.Add("words");
                 notes.Add(origin + " both times");

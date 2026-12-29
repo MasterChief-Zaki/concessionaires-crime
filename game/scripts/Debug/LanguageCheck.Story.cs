@@ -261,16 +261,17 @@ public sealed partial class LanguageCheck
         if (Wanted("agent"))
         {
             // Offline the agents only say their written lines. A remark of a model's own has no line ID: it goes to the
-            // captions as the director would hand it over, here with a line of the table for its words.
+            // captions as the director would hand it over, here with a line of the table for its words. It stays as it
+            // was said, so both times round it is said in the first language.
             var table = hall.Director.Content.Groups.First(g => g.IsAgentic);
             Join(table.Id);
             Engine.TimeScale = 8;
             await WaitFor(() => !StairTold(), 10, "the word that the stair is open stays");
             Engine.TimeScale = 1;
             await Quiet();
-            var said = Tr(table.Beats[^1].LineId);
-            var locale = SettingsService.Instance.CurrentLocale.Code;
-            Lines()!.Overhear(new OverheardLine(table.Id, table.AgentSpeakers[0], null, said, locale, true, hall.Now, hall.Now + 8, long.MaxValue));
+            var said = new GodotLineText().Resolve(table.Beats[^1].LineId, _from.Code);
+            _asSaid.Add(said);
+            Lines()!.Overhear(new OverheardLine(table.Id, table.AgentSpeakers[0], null, said, _from.Code, true, hall.Now, hall.Now + 8, long.MaxValue));
             await WaitFor(() => Lines()!.Rows.Any(r => r.Line.LineId is null && r.Alpha > 0.8f), 10, "the remark was not shown");
             await ChangeOnThePause("the hall, in the middle of an agent's remark", hall.OpenPause, () => hall.Pause);
         }
