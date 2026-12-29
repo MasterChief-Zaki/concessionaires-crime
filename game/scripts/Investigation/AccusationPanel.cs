@@ -117,7 +117,7 @@ public partial class AccusationPanel : Control
         _judging = null;
     }
 
-    /// <summary>Connects the panel to the session. <paramref name="nameOf"/> gives a suspect's name (a key or text).</summary>
+    /// <summary>Connects the panel to the session. <paramref name="nameOf"/> gives the translation key of a suspect's name.</summary>
     public void Attach(InvestigationSession session, Func<string, string> nameOf)
     {
         _session = session;

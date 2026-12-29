@@ -116,7 +116,7 @@ public partial class ConversationPanel : Control
     }
 
     /// <param name="session">The session the conversation runs on.</param>
-    /// <param name="nameOf">The name shown for a person in the house: a translation key or text.</param>
+    /// <param name="nameOf">The translation key of the name of a person in the house.</param>
     public void Attach(InvestigationSession session, Func<string, string> nameOf)
     {
         _session = session;

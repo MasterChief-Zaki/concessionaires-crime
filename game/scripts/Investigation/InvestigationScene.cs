@@ -216,7 +216,7 @@ public partial class InvestigationScene : Node3D
         SpawnPlayer();
         PlaceProps(template);
         PlaceInspectables(template);
-        PlaceNpcs(template, cases);
+        PlaceNpcs(template);
         AttachPanels();
         AttachActing();
         WireSaves();
@@ -687,12 +687,11 @@ public partial class InvestigationScene : Node3D
         _inspect.Open(prop, session, CloseUp);
     }
 
-    private void PlaceNpcs(CaseTemplate template, CaseGenerationService cases)
+    private void PlaceNpcs(CaseTemplate template)
     {
         var parent = new Node3D { Name = "People" };
         AddChild(parent);
         parent.AddChild(_talkLight);
-        var locale = SettingsService.Instance.CurrentLocale.Code;
         foreach (var id in template.Agents.Concat(template.StaticNpcs.Select(n => n.NpcId)))
         {
             if (Marker<Marker3D>("NpcSpot_" + id) is not { } spot)
@@ -701,9 +700,8 @@ public partial class InvestigationScene : Node3D
                 continue;
             }
 
-            var name = cases.Tutorial is { } tutorial ? tutorial.DisplayName(id, locale) : InvestigationCast.NameKey(id);
             var seated = spot.HasMeta("seated") && spot.GetMeta("seated").AsBool();
-            var npc = new CaseNpc(id, name, seated, template.Agents.Contains(id));
+            var npc = new CaseNpc(id, InvestigationCast.NameKey(id), seated, template.Agents.Contains(id));
             npc.TalkFill = spot.GetMeta("talk_fill", 0f).AsSingle();
             parent.AddChild(npc);
             npc.GlobalPosition = spot.GlobalPosition;
@@ -787,10 +785,10 @@ public partial class InvestigationScene : Node3D
     {
         Desk = new PuzzleDesk(Session!);
         _puzzle.Attach(Session!, Desk, TutorialCaseLoader.TryOuts(_offlineCaseId));
-        _talk.Attach(Session!, NameOf);
-        _board.Attach(Session!, NameOf, ResumedFrom?.PrologueOverheard
+        _talk.Attach(Session!, InvestigationCast.NameKey);
+        _board.Attach(Session!, InvestigationCast.NameKey, ResumedFrom?.PrologueOverheard
             ?? SaveService.Lines(CaseGenerationService.Instance.PrologueBeats, SettingsService.Instance.CurrentLocale.Code));
-        _accuse.Attach(Session!, NameOf);
+        _accuse.Attach(Session!, InvestigationCast.NameKey);
         ApplyHintDirection();
     }
 
@@ -819,9 +817,6 @@ public partial class InvestigationScene : Node3D
         _boardHint.LayoutDirection = SettingsService.Instance.CurrentLocale.IsRightToLeft
             ? Control.LayoutDirectionEnum.Rtl
             : Control.LayoutDirectionEnum.Ltr;
-
-    /// <summary>A person's name: text in the player's language for the tutorial, else a translation key.</summary>
-    private string NameOf(string id) => _npcs.TryGetValue(id, out var npc) ? npc.DisplayName : InvestigationCast.NameKey(id);
 
     /// <summary>
     /// A panel is up: the walker stops where they are and lets go of the mouse, and the name tags and the

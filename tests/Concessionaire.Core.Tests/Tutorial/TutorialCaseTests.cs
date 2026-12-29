@@ -63,8 +63,8 @@ public sealed class TutorialCaseTests : IDisposable
         var tutorial = TutorialContent.LoadCase(caseId, "fr");
 
         Assert.Empty(tutorial.Text.Validate([]));
-        Assert.Equal("Samir Dawoud", tutorial.DisplayName("samir", "fr"));
-        Assert.Equal("سمير داود", tutorial.DisplayName("samir", "ar_EG"));
+        Assert.Equal("Samir Dawoud", tutorial.Text.Resolve(TutorialCase.NameId("samir"), "fr"));
+        Assert.Equal("سمير داود", tutorial.Text.Resolve(TutorialCase.NameId("samir"), "ar_EG"));
     }
 
     [Fact]
