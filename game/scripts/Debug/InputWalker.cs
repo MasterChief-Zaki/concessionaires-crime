@@ -69,12 +69,18 @@ public sealed class InputWalker(Node host, Func<(CharacterBody3D Body, Camera3D 
     /// <summary>
     /// Bakes a navmesh from what stops the walker in <paramref name="scene"/> as it stands now, with the villa's own settings,
     /// and waits until its map can be asked for a way. The villa's saved mesh knows the rooms, not the people in them. That
-    /// one may be on the world's map, so this one has a map of its own.
+    /// one may be on the world's map, so this one has a map of its own. A <paramref name="tight"/> mesh takes twice as long
+    /// and leads wherever the walker fits, also past somebody in a corridor, who leaves 12 cm to spare.
     /// </summary>
-    public async Task<Rid> AddNavmesh(Node scene, string name)
+    public async Task<Rid> AddNavmesh(Node scene, string name, bool tight = false)
     {
         var began = Time.GetTicksMsec();
         var mesh = (NavigationMesh)GD.Load<NavigationMesh>(PrologueTestDriver.NavmeshPath).Duplicate();
+        if (tight)
+        {
+            (mesh.CellSize, mesh.AgentRadius) = (0.05f, 0.25f);
+        }
+
         var bodies = new NavigationMeshSourceGeometryData3D();
         NavigationServer3D.ParseSourceGeometryData(mesh, bodies, scene);
         NavigationServer3D.BakeFromSourceGeometryData(mesh, bodies);
@@ -137,6 +143,13 @@ public sealed class InputWalker(Node host, Func<(CharacterBody3D Body, Camera3D 
                 if (hit.Count == 0 || !Owns(target, hit["collider"].AsGodotObject() as Node))
                 {
                     Reject(hit.Count == 0 ? "ray hit nothing" : $"ray hit {(hit["collider"].AsGodotObject() as Node)?.Name}");
+                    continue;
+                }
+
+                // For a spot nobody can walk to the server gives the way to the nearest they can.
+                if (NavigationServer3D.MapGetPath(map, body.GlobalPosition, onMesh, optimize: true) is not [.., var end] || end.DistanceTo(onMesh) > 0.1f)
+                {
+                    Reject("no way there");
                     continue;
                 }
 

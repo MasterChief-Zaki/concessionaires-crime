@@ -666,7 +666,7 @@ public partial class DemoReelDriver : Node
     // ---------------------------------------------------------------- walking and looking
 
     /// <summary>The ground one can walk on in the scene as it stands (<see cref="InputWalker.AddNavmesh"/>).</summary>
-    private Task<Rid> AddNavmesh(Node scene) => _walker.AddNavmesh(scene, "DemoNavmesh");
+    private Task<Rid> AddNavmesh(Node scene) => _walker.AddNavmesh(scene, "DemoNavmesh", tight: scene is InvestigationScene);
 
     private static float PathLength(Rid map, Vector3 from, Vector3 to) => InputWalker.PathLength(map, from, to);
 

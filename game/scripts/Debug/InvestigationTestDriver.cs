@@ -349,7 +349,7 @@ public partial class InvestigationTestDriver : Node
         var session = _scene.Session!;
         var player = _scene.Player;
         var walker = new InputWalker(this, () => (player, player.Camera), "test-drive");
-        var map = await walker.AddNavmesh(_scene, "WalkRouteNavmesh");
+        var map = await walker.AddNavmesh(_scene, "WalkRouteNavmesh", tight: true);
         var left = _scene.Props.Keys.ToList();
         var first = true;
         var timings = new List<string>();
