@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Concessionaire.Core.Audio;
+using Concessionaire.Core.Case;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Localization;
 using Concessionaire.Game.Audio;
@@ -24,7 +25,7 @@ public partial class ReportSheet
     private const float RuqaaReach = 11f;
 
     /// <summary>How many times a page can give up lines (<see cref="Tighten"/>).</summary>
-    private const int Tightest = 3;
+    private const int Tightest = 4;
 
     private readonly List<MarginContainer> _pages = [];
     private readonly List<Action<int>>[] _tight = [[], []];
@@ -280,6 +281,7 @@ public partial class ReportSheet
     /// <summary>What was written first beside what is right, for the two that matter most.</summary>
     private void FillCorrections(VBoxContainer page, ReportContent content)
     {
+        _tight[1].Add(step => _pages[1].AddThemeConstantOverride("margin_top", step < 2 ? TopMargin : TopMargin / 2));
         page.AddChild(_writing.Words(ReportType.Line(Tr("ui.report.corrections"), ReportRole.Heading, Ink)));
         page.AddChild(PanelKit.Spacer(8));
         if (content.Corrections.Count == 0)
@@ -309,11 +311,17 @@ public partial class ReportSheet
                 ? ReportType.Line(miss.Answer, ReportRole.Typed, Ink, own: true)
                 : ReportType.Line(Tr("ui.report.not_kept"), ReportRole.Reading, Soft);
             wrote.AddChild(_writing.Words(first));
+            var partly = idea.First?.Kind == VerdictKind.Partial;
+            if (partly)
+            {
+                wrote.AddChild(_writing.Words(ReportType.Line(Tr("ui.report.partly"), ReportRole.Reading, Soft)));
+            }
+
             var right = ReportType.Line(idea.Excerpt, ReportRole.Reading, Ink, own: true);
             AddTo(Cell(first: false, 0, 8, 6f, atTop: true, page: 1), cells).AddChild(_writing.Words(right));
             _tight[1].Add(step =>
             {
-                ReportType.Limit(first, step switch { 0 or 1 => 4, 2 => 3, _ => 2 });
+                ReportType.Limit(first, step switch { 0 or 1 => 4, 2 => 3, 4 when partly => 1, _ => 2 });
                 ReportType.Limit(right, step switch { 0 => 5, 1 => 4, 2 => 3, _ => 2 });
             });
             _facing.Add(Opens(row, idea.Title, hit => OpenIdea(idea, hit)));
@@ -394,7 +402,9 @@ public partial class ReportSheet
         foreach (var idea in content.Again)
         {
             var row = new PanelContainer { Name = $"Again{idea.Number}", MouseFilter = MouseFilterEnum.Ignore };
-            row.AddThemeStyleboxOverride("panel", Padding(6, 5));
+            var padding = Padding(6, 5);
+            _tight[1].Add(step => padding.ContentMarginTop = padding.ContentMarginBottom = step < 2 ? 5 : 2);
+            row.AddThemeStyleboxOverride("panel", padding);
             page.AddChild(Overhung(row, 6));
             var parts = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
             parts.AddThemeConstantOverride("separation", 20);

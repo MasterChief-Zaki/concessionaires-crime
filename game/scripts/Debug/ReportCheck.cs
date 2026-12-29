@@ -378,6 +378,7 @@ public partial class ReportCheck : Control
                     await Done(sheet);
                     sheet.GrabFocus();
                     var trouble = Trouble(sheet, face);
+                    trouble.AddRange(Missing(sheet, closed));
                     if (sample != "bare")
                     {
                         foreach (var name in new[] { "Idea2", "Idea6", "Proof" })
@@ -446,6 +447,20 @@ public partial class ReportCheck : Control
         }
 
         return trouble;
+    }
+
+    /// <summary>What the corrections have to say beside the two of them: which was partly right.</summary>
+    private static List<string> Missing(ReportSheet sheet, ClosedCase closed)
+    {
+        var missing = new List<string>();
+        var partial = closed.Report?.Slots.Count(s => s.First?.Kind == VerdictKind.Partial) ?? 0;
+        var shown = sheet.FindChildren("*", "Label", owned: false).OfType<Label>().Count(l => l.Text == sheet.Tr("ui.report.partly"));
+        if ((partial > 0 && shown == 0) || shown > partial)
+        {
+            missing.Add($"{partial} answers were partly right, and {shown} are said to be");
+        }
+
+        return missing;
     }
 
     private static string Short(string words) => words.Length > 24 ? words[..24] + "…" : words;
@@ -557,7 +572,7 @@ public partial class ReportCheck : Control
                     break;
                 case "long":
                     var much = string.Concat(Enumerable.Repeat(own.GetProperty("right").GetString() + " ", 8)).Trim();
-                    (answer, miss, tries, easier, kind) = (much, much, 7, true, VerdictKind.Misconception);
+                    (answer, miss, tries, easier, kind) = (much, much, 7, true, VerdictKind.Partial);
                     break;
                 case "open" when i == 1:
                     answer = null;

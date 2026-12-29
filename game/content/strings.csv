@@ -621,6 +621,7 @@ ui.report.mark.open,Still open,لسه مفتوح,Encore ouvert,Aún abierto,По
 ui.report.note,The mark counts ideas understood. Mistakes and the accusation do not lower it.,التقدير بيعدّ الأفكار اللي فهمتها. الغلط في السكة ما بينقّصوش، ولا الاتهام.,La mention compte les idées comprises. Ni les erreurs ni l’accusation ne la font baisser.,La calificación cuenta las ideas comprendidas. Ni los errores ni la acusación la bajan.,Оценка считает понятые идеи. Ошибки и обвинение её не снижают.,评定只看理解了多少要点，答错和指控都不会拉低它。
 ui.report.corrections,Corrections,خطأ وصواب,Errata,Fe de erratas,Исправления,勘误
 ui.report.wrote_first,You wrote first,كتبت في الأول,Votre première réponse,Lo que escribió primero,Сначала вы написали,你起初写的
+ui.report.partly,You had part of it.,كنت ماسك حتّة منها.,Vous en teniez une partie.,Tenía usted una parte.,Отчасти верно.,你说对了一部分。
 ui.report.right,What is right,الصح,Ce qui est juste,Lo correcto,Как правильно,正确的是
 ui.report.wrote_last,You wrote in the end,كتبت في الآخر,Votre dernière réponse,Lo que escribió al final,В итоге вы написали,你最后写的
 ui.report.told,You were told,اتقال لك,Ce qu’on vous a dit,Lo que se le dijo,Что вам сказали,当时给你的评语
