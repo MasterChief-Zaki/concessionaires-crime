@@ -278,7 +278,7 @@ public partial class ReportSheet
         row.AddChild(_writing.Words(number));
     }
 
-    /// <summary>What was written first beside what is right, for the two that matter most.</summary>
+    /// <summary>What was written first beside what is right, for the two that matter most. One more is named, several are counted.</summary>
     private void FillCorrections(VBoxContainer page, ReportContent content)
     {
         _tight[1].Add(step => _pages[1].AddThemeConstantOverride("margin_top", step < 2 ? TopMargin : TopMargin / 2));
@@ -330,7 +330,8 @@ public partial class ReportSheet
         if (content.MoreCorrections > 0)
         {
             page.AddChild(PanelKit.Spacer(6));
-            page.AddChild(_writing.Words(ReportType.Line(Said("ui.report.more", Number(content.MoreCorrections)), ReportRole.Reading, Soft)));
+            var more = content.MoreCorrections == 1 ? content.Corrections[ReportContent.CorrectionsShown].Title : Number(content.MoreCorrections);
+            page.AddChild(_writing.Words(ReportType.Line(Said("ui.report.more", more), ReportRole.Reading, Soft)));
         }
     }
 

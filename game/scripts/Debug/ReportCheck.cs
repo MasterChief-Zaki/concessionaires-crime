@@ -35,9 +35,9 @@ public partial class ReportCheck : Control
     /// <summary>
     /// right, wrong: some mistakes, under each name; thin: the right name with weak reasons; none, all, long, open: as the
     /// answers were; old: from before first answers were kept; mixed: answers in another language than the sheet;
-    /// written: a case a model wrote; bare: closed without a report.
+    /// three: one correction more than the sheet has room for; written: a case a model wrote; bare: closed without a report.
     /// </summary>
-    private static readonly string[] Samples = ["right", "wrong", "thin", "none", "all", "long", "open", "old", "mixed", "written", "bare"];
+    private static readonly string[] Samples = ["right", "wrong", "thin", "none", "all", "long", "open", "old", "mixed", "three", "written", "bare"];
 
     private readonly List<Key> _unused = [];
     private bool _failed;
@@ -449,7 +449,7 @@ public partial class ReportCheck : Control
         return trouble;
     }
 
-    /// <summary>What the corrections have to say beside the two of them: which was partly right.</summary>
+    /// <summary>What the corrections have to say beside the two of them: which was partly right, and which idea was left over.</summary>
     private static List<string> Missing(ReportSheet sheet, ClosedCase closed)
     {
         var missing = new List<string>();
@@ -458,6 +458,11 @@ public partial class ReportCheck : Control
         if ((partial > 0 && shown == 0) || shown > partial)
         {
             missing.Add($"{partial} answers were partly right, and {shown} are said to be");
+        }
+
+        if (closed.CaseHash == "three" && !Shows(sheet, sheet.Tr("ui.report.more").Replace("{0}", closed.Debrief.IdeasInFoundOrder[3].Title, StringComparison.Ordinal)))
+        {
+            missing.Add("the idea left over is not named");
         }
 
         return missing;
@@ -576,6 +581,9 @@ public partial class ReportCheck : Control
                     break;
                 case "open" when i == 1:
                     answer = null;
+                    break;
+                case "three" when i == 3:
+                    (miss, tries, kind) = (own.GetProperty("answers")[2].GetProperty("first").GetString(), 2, VerdictKind.Partial);
                     break;
                 case "old":
                     miss = null;
