@@ -170,6 +170,7 @@ public partial class DebriefScreen : Control
     {
         foreach (var step in _steps.Where(s => s != kept))
         {
+            RemoveChild(step);
             step.QueueFree();
         }
 
