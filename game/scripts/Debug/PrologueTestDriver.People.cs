@@ -1,19 +1,24 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Concessionaire.Game.Player;
 using Concessionaire.Game.Prologue;
 using Godot;
 
 namespace Concessionaire.Game.Debug;
 
 /// <summary>
-/// The drive's part about those who stand in the hall: each of them stops her where she sees them (<see cref="PeopleCheck"/>),
-/// and none of them shuts a way she needs.
+/// The drive's part about those who stand in the hall, and about what she carries among them: each of them stops her where
+/// she sees them (<see cref="PeopleCheck"/>), none of them shuts a way she needs, and the tray, the glasses and her arms
+/// stay within her own body, so that they go into nobody.
 /// </summary>
 public partial class PrologueTestDriver
 {
     /// <summary>A short way past the stair is this much longer than the straight line at most.</summary>
     private const float Detour = 1.35f;
+
+    /// <summary>The widest window there is, in which the most is seen at the sides.</summary>
+    private const float WidestView = 21f / 9f;
 
     /// <summary>Every guest who stands stops a push from about a metre away, from every side she can come from.</summary>
     private async Task<bool> GuestsStopHer(PrologueScene scene)
@@ -90,7 +95,8 @@ public partial class PrologueTestDriver
     }
 
     /// <summary>
-    /// Three seconds of the forward key into the guest nearest to her must leave her standing in front of them.
+    /// Three seconds of the forward key into the guest nearest to her must leave her standing in front of them, with nothing
+    /// she carries in them.
     /// </summary>
     private async Task<bool> PushIntoGuest(PrologueScene scene, Rid map)
     {
@@ -122,7 +128,17 @@ public partial class PrologueTestDriver
             return false;
         }
 
-        GD.Print($"[test-drive] three seconds of the forward key into {guest.Name} from {began:0.00} m left her {Apart():0.00} m from their middle");
+        // However she turns her head, what she carries comes no further than this.
+        var eye = scene.Player.Camera.GlobalPosition;
+        var theirs = VisibleTriangles.Of(guest, new Aabb(guest.GlobalPosition - new Vector3(1, 0.1f, 1), new Vector3(2, 2.2f, 2))).Corners().Min(c => c.At.DistanceTo(eye));
+        var hers = Hands(scene.Player).Farthest;
+        if (hers > theirs)
+        {
+            GD.PushError($"[test-drive] FAIL: before {guest.Name} what she carries reaches {hers:0.00} m from her eye, and they begin {theirs:0.00} m from it.");
+            return false;
+        }
+
+        GD.Print($"[test-drive] three seconds of the forward key into {guest.Name} from {began:0.00} m left her {Apart():0.00} m from their middle; they begin {theirs:0.00} m from her eye, and what she carries ends {hers:0.00} m from it");
         return true;
 
         float Apart()
@@ -130,5 +146,102 @@ public partial class PrologueTestDriver
             var off = scene.Player.GlobalPosition - guest.GlobalPosition;
             return new Vector2(off.X, off.Z).Length();
         }
+    }
+
+    /// <summary>A few steps and a sharp turn, in which her hands reach out furthest.</summary>
+    private async Task<bool> HandsInStride(NadiaController nadia)
+    {
+        Input.ActionPress("move_forward");
+        await Seconds(0.9);
+        var ok = HandsFit(nadia, "walking");
+        Input.ActionPress("look_left");
+        await Seconds(0.2);
+        ok &= HandsFit(nadia, "turning as she walks");
+        ReleaseAll();
+        return ok;
+    }
+
+    private static bool HandsFit(NadiaController nadia, string when)
+    {
+        if (HandsFault(nadia, when) is not { } fault)
+        {
+            return true;
+        }
+
+        GD.PushError($"[test-drive] FAIL: {fault}.");
+        return false;
+    }
+
+    /// <summary>
+    /// What is wrong with how she holds the tray, if anything. Whatever reaches further from her eye than her own body does
+    /// goes into the walls and the people she stands at; whatever is nearer than her view begins is cut open.
+    /// </summary>
+    private static string? HandsFault(NadiaController nadia, string when)
+    {
+        var body = ((CapsuleShape3D)nadia.GetNode<CollisionShape3D>("Body").Shape).Radius;
+        var near = nadia.Camera.Near;
+        var hands = Hands(nadia);
+        GD.Print($"[test-drive] {when}, her tray, glasses and arms reach {hands.Farthest:0.000} m from her eye, and what she sees of them begins {hands.Nearest:0.000} m from it ({hands.Triangles} triangles)");
+        return hands.Triangles == 0 ? $"{when}, she carries nothing"
+            : hands.Farthest > body ? $"{when}, what she carries reaches {hands.Farthest:0.00} m from her eye, and her body only {body:0.00} m"
+            : hands.Nearest <= near ? $"{when}, what she carries is cut open: it begins {hands.Nearest:0.000} m from her eye, and her view {near:0.000} m"
+            : null;
+    }
+
+    /// <summary>How far the tray, the glasses and her arms reach from her eye, and how far before it the nearest she can see of them is.</summary>
+    private static (float Farthest, float Nearest, int Triangles) Hands(NadiaController nadia)
+    {
+        var eye = nadia.Camera;
+        var toEye = eye.GlobalTransform.AffineInverse();
+        var up = Mathf.Tan(Mathf.DegToRad(eye.Fov / 2));
+        var (farthest, nearest, corners) = (0f, float.MaxValue, 0);
+        foreach (var (_, at) in VisibleTriangles.Of(eye, new Aabb(eye.GlobalPosition - (Vector3.One * 2), Vector3.One * 4)).Corners())
+        {
+            var p = toEye * at;
+            corners++;
+            farthest = Mathf.Max(farthest, p.Length());
+            if (p.Z < 0 && Mathf.Abs(p.Y) < -p.Z * up && Mathf.Abs(p.X) < -p.Z * up * WidestView)
+            {
+                nearest = Mathf.Min(nearest, -p.Z);
+            }
+        }
+
+        return (farthest, nearest, corners / 3);
+    }
+
+    /// <summary>
+    /// Watches the tray leave her hands in the stumble. It is seen falling through the room from then on: it must leave them
+    /// at its true size, and in the very direction she saw it in. The list is empty once it has.
+    /// </summary>
+    private static List<string> WatchRelease(DiscoveryScene scene)
+    {
+        List<string> faults = ["the tray never left her hands"];
+        var (tray, eye) = (scene.Player.Tray, scene.Player.Camera);
+        var seen = Vector3.Zero;
+        void Look()
+        {
+            if (GodotObject.IsInstanceValid(tray) && eye.IsAncestorOf(tray))
+            {
+                seen = eye.ToLocal(tray.GlobalPosition);
+            }
+        }
+
+        void Released()
+        {
+            scene.GetTree().ProcessFrame -= Look;
+            tray.TreeExiting -= Released;
+            faults.Clear();
+            var now = eye.ToLocal(tray.GlobalPosition);
+            var (size, turned) = (tray.GlobalBasis.Scale, Mathf.RadToDeg(now.AngleTo(seen)));
+            GD.Print($"[test-drive] the tray left her hands {size.X:0.000} of its true size, {now.Length():0.00} m from her eye and {turned:0.00} degrees from where she saw it");
+            if (!size.IsEqualApprox(Vector3.One) || turned > 0.5f)
+            {
+                faults.Add($"the tray left her hands {size.X:0.00} of its true size and {turned:0.0} degrees from where she saw it");
+            }
+        }
+
+        scene.GetTree().ProcessFrame += Look;
+        tray.TreeExiting += Released;
+        return faults;
     }
 }

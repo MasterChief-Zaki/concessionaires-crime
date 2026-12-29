@@ -206,6 +206,12 @@ public partial class PrologueTestDriver : Node
 
         await Shot("06_door");
         LogSubtitles("06_door");
+        if (!HandsFit(scene.Player, "at the door"))
+        {
+            return false;
+        }
+
+        var release = WatchRelease(scene);
         if (!await WaitFor(() => beats.Contains("order"), 120, "she did not speak up at the door"))
         {
             return false;
@@ -242,6 +248,12 @@ public partial class PrologueTestDriver : Node
         }
         else if (!await CaptureCrash(beats))
         {
+            return false;
+        }
+
+        if (release.Count > 0)
+        {
+            GD.PushError($"[test-drive] FAIL: {release[0]}.");
             return false;
         }
 
@@ -535,7 +547,7 @@ public partial class PrologueTestDriver : Node
 
         await Seconds(2.0);
         await Shot("01_start");
-        if (!await PauseAndResume(scene) || !await GuestsStopHer(scene) || !HasWaysThroughTheHall(scene, map))
+        if (!await PauseAndResume(scene) || !await GuestsStopHer(scene) || !HasWaysThroughTheHall(scene, map) || !await HandsInStride(scene.Player))
         {
             return false;
         }
@@ -577,6 +589,11 @@ public partial class PrologueTestDriver : Node
             if (!progressShot)
             {
                 progressShot = true;
+                if (!HandsFit(scene.Player, "listening"))
+                {
+                    return false;
+                }
+
                 await Seconds(0.5);
                 await Shot("03_progress");
             }

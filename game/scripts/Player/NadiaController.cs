@@ -14,6 +14,11 @@ namespace Concessionaire.Game.Player;
 /// Only her own movement and hearing drive them.
 /// </para>
 /// <para>
+/// Held at its true distance the tray would reach a third of a metre out of her body, into the walls and the people she
+/// stands at. So the tray and her arms are shown smaller and as much nearer: from her eye it is the same picture. What
+/// looks at them from anywhere else asks for their true size (<see cref="HandsOut"/>).
+/// </para>
+/// <para>
 /// The one exception, asked for by the user, is the prologue's stumble: <see cref="DropTray"/>
 /// lets the discovery cut-scene take the tray and, for that moment only, the camera.
 /// </para>
@@ -32,6 +37,10 @@ public partial class NadiaController : FirstPersonWalker
     private const float CarryingSpeed = 1.9f;
     private const float WobbleDeceleration = 2.2f;
 
+    /// <summary>The tray then ends 0.25 m from her eye, inside her body, and its near edge is still well beyond where her view begins.</summary>
+    private const float HandsScale = 0.4f;
+
+    private Node3D _hands = null!;
     private Node3D _trayRig = null!;
     private Vector3 _trayRest;
     private Vector3 _trayRestRotation;
@@ -49,6 +58,17 @@ public partial class NadiaController : FirstPersonWalker
     /// <summary>The tray she carries: the serving tray in her hands, or the placeholder salver.</summary>
     public Node3D Tray => _trayRig.FindChild("ServingTray", recursive: true, owned: false) as Node3D ?? _trayRig;
 
+    /// <summary>
+    /// How far the tray and her arms are out in the room: 0 as she carries them, within her own body, and 1 at their true
+    /// size and distance, while they are looked at from elsewhere than her eye or measured in metres. She sees no
+    /// difference but in the light that falls on them.
+    /// </summary>
+    public float HandsOut
+    {
+        get => Mathf.InverseLerp(HandsScale, 1f, _hands.Scale.X);
+        set => _hands.Scale = Vector3.One * Mathf.Lerp(HandsScale, 1f, value);
+    }
+
     protected override float WalkSpeed => CarryingSpeed;
 
     public override void _Ready()
@@ -56,8 +76,11 @@ public partial class NadiaController : FirstPersonWalker
         CollisionMask |= GateLayer;
         base._Ready();
 
+        _hands = new Node3D { Name = "Hands" };
+        Camera.AddChild(_hands);
+        HandsOut = 0;
         _trayRig = LoadFirstPersonRig();
-        Camera.AddChild(_trayRig);
+        _hands.AddChild(_trayRig);
         _trayRest = _trayRig.Position;
         _trayRestRotation = _trayRig.Rotation;
         _arms = _trayRig.GetNodeOrNull<AnimationTree>("AnimationTree");
@@ -65,8 +88,8 @@ public partial class NadiaController : FirstPersonWalker
 
     /// <summary>
     /// Cut-scene only (the prologue's stumble): her arms jolt and she lets go of the tray. The
-    /// tray is moved out of her hands into <paramref name="world"/>, where it was, for the scene
-    /// to animate, and she stops swaying it. Returns the tray.
+    /// tray is moved out of her hands into <paramref name="world"/>, at its true size and where she
+    /// saw it, for the scene to animate, and she stops swaying it. Returns the tray.
     /// </summary>
     public Node3D DropTray(Node world)
     {
@@ -77,6 +100,7 @@ public partial class NadiaController : FirstPersonWalker
             _trayDropped = true;
         }
 
+        HandsOut = 1;
         tray.Reparent(world, keepGlobalTransform: true);
         if (_arms is not null)
         {

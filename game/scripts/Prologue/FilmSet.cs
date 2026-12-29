@@ -315,12 +315,16 @@ public sealed partial class FilmSet : Node3D
             Camera.Fov = _nadia.Camera.Fov;
             Camera.Near = _nadia.Camera.Near;
             _lens.DofBlurFarEnabled = _lens.DofBlurNearEnabled = false;
-            LetGo();
+
+            // If her hands are out they come in while the picture rests, not at once: the light on them changes with it.
+            LetGo(Mathf.Min(_nadia.HandsOut, 1 - Smooth((float)((at - cut.RestsAt) / (cut.Length - cut.RestsAt)))));
             return;
         }
 
         if (_hers.Count == 0)
         {
+            // The way out of her glass is measured in metres.
+            _nadia.HandsOut = 1;
             _hers.AddRange(Mark(_herFlute));
             FindLampsOverHer();
         }
@@ -430,8 +434,8 @@ public sealed partial class FilmSet : Node3D
         return meshes;
     }
 
-    /// <summary>Leaves her own glasses as they were: nothing of the film stays on them.</summary>
-    public void LetGo()
+    /// <summary>Leaves her own glasses as they were, with nothing of the film on them, and her hands no further out than told.</summary>
+    public void LetGo(float handsOut = 0)
     {
         foreach (var mesh in _hers.Where(IsInstanceValid))
         {
@@ -446,6 +450,10 @@ public sealed partial class FilmSet : Node3D
 
         _overHer.Clear();
         _herWine?.SetShaderParameter("glow", 0f);
+        if (IsInstanceValid(_nadia))
+        {
+            _nadia.HandsOut = handsOut;
+        }
     }
 
     private static ShaderMaterial? WineOf(Node3D glass) =>
