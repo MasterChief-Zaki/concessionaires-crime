@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Linq;
 using Concessionaire.Core.Agents;
@@ -140,6 +141,25 @@ public class CaseCompilerTests
     {
         var generated = CaseSamples.ValidCase(CaseSamples.Template()) with { KillerId = killer };
         return Assert.Single(Compile(generated).Agents.Single(a => a.Id == killer).Secrets, s => s.Id == "s.killer");
+    }
+
+    /// <summary>What agents read is British English, whatever language the case was written in.</summary>
+    [Theory]
+    [InlineData("en_GB")]
+    [InlineData("ar_EG")]
+    [InlineData("fr")]
+    [InlineData("zh_CN")]
+    public void Agent_profiles_are_in_British_English_whatever_the_language_of_the_case(string locale)
+    {
+        var agents = Compile(CaseSamples.ValidCase(CaseSamples.Template()) with { Locale = locale }, new LocaleStrings()).Agents;
+
+        foreach (var agent in agents)
+        {
+            Assert.Contains(agent.Knows, k => k.EndsWith("@en_GB", StringComparison.Ordinal));
+            Assert.DoesNotContain(agent.Knows, k => k.Contains('@') && !k.EndsWith("@en_GB", StringComparison.Ordinal));
+        }
+
+        Assert.Equal("case.secret.gamal@en_GB", Assert.Single(agents.Single(a => a.Id == "gamal").Secrets, s => s.Id == CaseCompiler.KillerSecretId).Text);
     }
 
     [Fact]

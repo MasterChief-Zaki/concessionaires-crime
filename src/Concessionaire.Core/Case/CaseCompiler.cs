@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Concessionaire.Core.Agents;
 using Concessionaire.Core.Dialogue;
+using Concessionaire.Core.Localization;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Core.World;
 
@@ -176,16 +177,18 @@ public static class CaseCompiler
         // Only what this agent would know from where they stand: the evidence against them, and the piece that
         // explains that away, if there is one. Nothing of the other suspect's evidence: the agents see what the
         // investigator has found through the scene, as it is found.
+        // Agents read British English, whatever language the case is in.
+        var reading = Locales.Default.Code;
         var knows = baseProfile.Knows.ToList();
         var own = evidence.Where(p => p.Implicates == id).ToList();
         foreach (var piece in own)
         {
-            knows.Add($"The investigator may find evidence that points at you: {strings.Resolve(piece.TextKey, c.Locale)}");
+            knows.Add($"The investigator may find evidence that points at you: {strings.Resolve(piece.TextKey, reading)}");
         }
 
         foreach (var piece in evidence.Where(p => p.Clears is { } cleared && own.Any(o => o.Id == cleared)))
         {
-            knows.Add($"The investigator may find evidence that clears you: {strings.Resolve(piece.TextKey, c.Locale)}");
+            knows.Add($"The investigator may find evidence that clears you: {strings.Resolve(piece.TextKey, reading)}");
         }
 
         var secrets = baseProfile.Secrets.ToList();
@@ -209,7 +212,7 @@ public static class CaseCompiler
                 .Where(p => !string.IsNullOrWhiteSpace(p))
                 .Distinct(StringComparer.Ordinal)
                 .ToList();
-            var secretText = strings.Resolve(key, c.Locale);
+            var secretText = strings.Resolve(key, reading);
             secrets.RemoveAll(s => s.Id == KillerSecretId);
             secrets.Add(new AgentSecret(KillerSecretId, secretText, SecretPolicy.Lie, KeyPhrases: phrases.AsReadOnly()));
         }
