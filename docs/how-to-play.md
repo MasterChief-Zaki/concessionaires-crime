@@ -15,6 +15,7 @@ Concessionaire's Crime is a first-person mystery in which you learn a topic by i
 | Put an examined prop down | Esc | B |
 | Pause card | Esc | Start |
 | Skip the walk to the villa, or the prologue once you have finished it before | Hold Enter | Hold Y |
+| Hurry the end of a case along, where a line in the corner names the key | Hold Enter | Hold Y |
 | Submit a puzzle answer, or go on from an accusation explanation | Ctrl+Enter | Start |
 
 There is no jump or sprint key. Nothing in the game moves or turns you: you always control where you go and where you look. Mouse sensitivity is set under Options.
@@ -160,7 +161,7 @@ You have one accusation. Choose a suspect, then explain in your own words how th
 
 ### 5. The end of the case
 
-The case is told to its end: who the killer was, the evidence that proves it, marked where you did not find it, and what came after for the hidden pieces, Dr Fouad and the old report on the quarry. In the Campaign the killer's confession is there too. Then comes what you learned: the ideas from your topic, with the ones you left unsolved marked. Enter (or A) goes on, and Esc (or Start) opens the pause card.
+The case is told to its end: who the killer was, the evidence that proves it, marked where you did not find it, and what came after for the hidden pieces, Dr Fouad and the old report on the quarry. The killer's own account can be there too. Then comes what you learned: the ideas from your topic, with the ones you left unsolved marked. Enter (or A) goes on, and so does a click on the next page of a book. Where something runs by itself, a line in the corner names the key to hold. Esc (or Start) opens the pause card.
 
 ## Tutorial
 

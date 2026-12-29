@@ -21,7 +21,7 @@ The investigation clips use the offline **Game Development** Tutorial. See the [
 
 ## Status
 
-This is a prototype. The game plays from the main menu to the debrief on the current `main` build.
+This is a prototype. The game plays from the main menu to the end of a case on the current `main` build.
 
 | Part | State |
 | --- | --- |
@@ -34,7 +34,7 @@ This is a prototype. The game plays from the main menu to the debrief on the cur
 | Party guests: varied 1940s and 1950s Cairo guests, seated and standing, with idle movement | Built |
 | Talking animation and lip movement for the five household characters | Built |
 | Loading card between chapters | Built |
-| Investigation: puzzle props with an Examine close-up, objects to examine for clues, question menus, free talk with two suspects, evidence board with strings, accusation, debrief | Built |
+| Investigation: puzzle props with an Examine close-up, objects to examine for clues, question menus, free talk with two suspects, evidence board with strings, accusation, the end of the case | Built |
 | Pause card (Esc) and controller support | Built |
 | Autosave, and Continue from Campaign or Tutorial | Built |
 | Offline Tutorial cases, "Game Development" and "Simple Machines" | Built |
@@ -60,7 +60,7 @@ Not built yet:
 - An evidence board on which you place cards freely and tie strings between them.
 - Free-text answers judged by meaning, with unlimited tries and hints that get more direct each time.
 - Two LLM-driven suspects who talk freely, and three scripted witnesses with a shared question menu.
-- One accusation with a typed explanation, then a debrief that recaps the topic.
+- One accusation with a typed explanation, then the end of the case, with a recap of the topic.
 - Connect with OpenRouter, or paste a key, and Campaign starts with a built-in budget model (about $0.13 a case, an estimate). Any other OpenAI-compatible endpoint, hosted or local (Ollama), works through `llm.json`. Campaign needs a model; the Tutorial does not.
 - English (`en_GB`), Egyptian Arabic (`ar_EG`, right to left, Eastern Arabic numerals), French (`fr`), Spanish (`es`), Russian (`ru`) and Simplified Chinese (`zh_CN`), switchable in game.
 - Offline Tutorial cases on "Game Development" and "Simple Machines" that need no model, no API key and no network.
@@ -137,7 +137,7 @@ Warnings are treated as errors.
 - The party music, `game/audio/prologue/party_oud.mp3`, is the team's own work and is covered by the project licence.
 - The discovery music, `game/audio/prologue/discovery_dread.mp3`, is the team's own work and is covered by the project licence.
 - The investigation music, `game/audio/investigation/suspense_underscore.mp3`, is the team's own work and is covered by the project licence.
-- The debrief music, `game/audio/investigation/closing.ogg`, is the team's own, AI-generated with [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5).
+- The music at the end of a case, `game/audio/investigation/closing.ogg`, is the team's own, AI-generated with [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5).
 - The recorded Arabic voices are the team's own: nine lines are Omar's own voice, the others are AI-generated with OmniVoice and VoiceStudio. They are not covered by the project licence; see [game/audio/voice/README.md](game/audio/voice/README.md).
 - The footsteps and handling sounds are made from public domain (CC0) recordings by Kenney and rubberduck; see [game/audio/foley/README.md](game/audio/foley/README.md).
 
