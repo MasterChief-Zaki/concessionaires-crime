@@ -49,9 +49,6 @@ public partial class ChapterScene : Node, ISkippable
     private const double GlassesTurned = 9.8;
     private static readonly Vector3 GlassesPlace = new(0, 0.125f, 0.045f);
 
-    /// <summary>What the glasses' own shadow is kept out of: they throw none.</summary>
-    private const uint Shadowless = 1 << 9;
-
     private readonly ChapterCanvas?[] _pages = new ChapterCanvas?[2];
     private readonly List<WrittenPage> _written = [];
     private readonly List<Viewport.PositionalShadowAtlasQuadrantSubdiv> _shadowRooms = [];
@@ -158,7 +155,7 @@ public partial class ChapterScene : Node, ISkippable
         if (_closed is null)
         {
             GD.PushWarning("[chapter] there is no closed case to tell; back to the menu.");
-            Callable.From(() => SceneFader.Instance.ChangeScene(PauseCard.MenuScene)).CallDeferred();
+            Callable.From(GameFlow.ToMenu).CallDeferred();
             return;
         }
 
@@ -167,15 +164,6 @@ public partial class ChapterScene : Node, ISkippable
         AddToGroup(ISkippable.Group);
         _glasses.Position = GlassesPlace;
         _glasses.Rotation = new Vector3(0, Mathf.Pi, 0);
-        foreach (var node in _glasses.FindChildren("*", nameof(GeometryInstance3D), true, false))
-        {
-            ((GeometryInstance3D)node).Layers = Shadowless;
-        }
-
-        foreach (var node in GetNode("World").FindChildren("*", nameof(Light3D), true, false))
-        {
-            ((Light3D)node).ShadowCasterMask = ~Shadowless;
-        }
 
         Write();
         Input.MouseMode = Input.MouseModeEnum.Visible;
@@ -474,7 +462,7 @@ public partial class ChapterScene : Node, ISkippable
         else if (!SceneFader.Instance.IsBusy)
         {
             _gone = true;
-            SceneFader.Instance.ChangeScene(PauseCard.MenuScene);
+            GameFlow.ToMenu();
         }
     }
 
