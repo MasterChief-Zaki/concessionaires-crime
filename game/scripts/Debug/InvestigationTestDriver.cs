@@ -219,6 +219,12 @@ public partial class InvestigationTestDriver : Node
             return;
         }
 
+        if (GlassesPart is { } part)
+        {
+            await CheckGlasses(part);
+            return;
+        }
+
         await Seconds(2.0);
         if (OS.GetCmdlineUserArgs().Contains("--hand-resume"))
         {
