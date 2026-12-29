@@ -353,7 +353,7 @@ public partial class ReportSheet
                 ReportRole.Reading,
                 (Said(clearing.Found ? "ui.report.clears_found" : "ui.report.clears_missed", NameOf(content.AccusedId)) + " ", false, Ink),
                 (Tr(clearing.NameKey), true, Ink),
-                (" · " + RoomOf(clearing.RoomId), false, Soft))));
+                (Aside(RoomOf(clearing.RoomId)), false, Soft))));
         }
 
         page.AddChild(PanelKit.Spacer(8));
@@ -679,6 +679,9 @@ public partial class ReportSheet
         line.FocusNeighborLeft = line.GetPathTo(rtl ? second : first);
     }
 
+    /// <summary>Words after a dot, which a line never ends in: it goes to the next line with them.</summary>
+    private static string Aside(string words) => words.Length > 0 ? " ·\u00A0" + words : string.Empty;
+
     private string RoomOf(string roomId) => roomId.Length > 0 ? Tr("ui.room." + roomId) : string.Empty;
 
     /// <summary>A piece by what it is, the room quietly beside it, and whether it was found.</summary>
@@ -688,8 +691,8 @@ public partial class ReportSheet
         line.AddThemeConstantOverride("separation", 7);
         var sign = Sign(piece.Found);
         line.AddChild(sign);
-        var found = piece.Found ? always ? " · " + Tr("ui.report.found") : string.Empty : " · " + Tr("ui.report.not_found");
-        var words = ReportType.Parts(role, (Tr(piece.NameKey), true, Ink), (" · " + RoomOf(piece.RoomId) + found, false, Soft));
+        var found = piece.Found ? always ? Aside(Tr("ui.report.found")) : string.Empty : Aside(Tr("ui.report.not_found"));
+        var words = ReportType.Parts(role, (Tr(piece.NameKey), true, Ink), (Aside(RoomOf(piece.RoomId)) + found, false, Soft));
         line.AddChild(words);
         writing?.Rule(sign);
         writing?.Words(words);

@@ -418,6 +418,18 @@ public partial class ReportCheck : Control
                 trouble.Add($"'{Short(words)}' is {size} px");
             }
 
+            if (node is RichTextLabel paragraph)
+            {
+                for (var i = 1; i < paragraph.GetLineCount(); i++)
+                {
+                    var line = words[paragraph.GetLineRange(i - 1).X..paragraph.GetLineRange(i).X].TrimEnd();
+                    if (line.EndsWith('·'))
+                    {
+                        trouble.Add($"the line '{line}' ends in a dot");
+                    }
+                }
+            }
+
             var rect = node.GetGlobalRect();
             var scrolled = sheet.FindChild("Reading", owned: false) is Control text && text.IsAncestorOf(node);
             var foot = ((Control)sheet.FindChild("Foot", owned: false)).GetGlobalRect();
