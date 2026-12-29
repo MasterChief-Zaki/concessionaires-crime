@@ -43,4 +43,15 @@ public class HandSampleTests
         Assert.True(name.Length == 1 || slot.SlotId == name[1]);
         Assert.InRange(laid.Slots.Count(s => HandMechanics.Find(s.Original.Hand?.Mechanic) is MarksMechanic), 0, 1);
     }
+
+    [Fact]
+    public void Several_puzzles_can_be_laid_into_one_case()
+    {
+        var (info, read) = HandSample.Lay(TutorialContent.Load("en_GB").Info, TutorialContent.Read, "rods:slot1,knight:slot2,sheets:slot6");
+        var laid = AuthoredHands.Attach(CaseJson.DeserializeCase(read(info.CasePath("ar_EG"))), read(info.Hands!));
+        Assert.Empty(StaticJudgeContent.Parse(read(info.Judge)).Validate([laid], ["gamal", "samir"]));
+        Assert.Equal("rods", laid.Slots.Single(s => s.SlotId == "slot1").Original.Hand?.Mechanic);
+        Assert.Equal("knight", laid.Slots.Single(s => s.SlotId == "slot2").Original.Hand?.Mechanic);
+        Assert.Equal("sheets", laid.Slots.Single(s => s.SlotId == "slot6").Original.Hand?.Mechanic);
+    }
 }
