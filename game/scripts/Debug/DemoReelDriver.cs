@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Concessionaire.Core.Flow;
 using Concessionaire.Core.Localization;
 using Concessionaire.Core.Save;
 using Concessionaire.Game.Characters;
@@ -28,7 +29,7 @@ namespace Concessionaire.Game.Debug;
 /// <item><c>investigate</c> (with <c>--scene=res://scenes/investigation/investigation.tscn --tutorial</c>, and
 /// <c>--killer=ID</c> to fix the killer): a walk to a clue, its puzzle answered by typing, a question put to a suspect,
 /// Accuse refused as too early, the paper that clears the false lead, the killer's objects examined in the office until
-/// the accusation opens, the evidence board, the accusation and the debrief.</item>
+/// the accusation opens, the evidence board, the accusation and the closing steps up to the report.</item>
 /// <item><c>answer</c> (with <c>--scene=res://scenes/investigation/investigation.tscn --tutorial</c>, and
 /// <c>--npc=ID</c>, default <c>samir</c>): a walk up to a suspect, then a close camera on their face beside the panel
 /// while they answer the first question, and the conversation left. <c>--player-view</c> keeps the player's own camera.</item>
@@ -424,20 +425,35 @@ public partial class DemoReelDriver : Node
         await WaitFor(() => session.AccusationMade, 30, "the accusation was not judged");
         GD.Print("[demo] MARK accused");
 
-        await WaitFor(() => Debrief() is { } d && d.IsNodeReady(), 30, "the debrief did not show");
+        await WaitFor(() => InvestigationScene.Current is null && GameFlow.Closing is not null && !SceneFader.Instance.IsBusy, 60, "the closing steps did not come");
         GD.Print("[demo] MARK debrief");
         await Seconds(8.0);
-        await Press(Godot.Key.Right);
-        await Seconds(0.5);
-        await Press(Godot.Key.Right);
+        await PressOnTo(ClosingStep.Report);
         GD.Print("[demo] MARK debrief_learned");
         await Seconds(6.0);
-        await Press(Godot.Key.Down);
-        await Seconds(0.8);
-        await Press(Godot.Key.Down);
-        await Seconds(0.8);
-        await Press(Godot.Key.Down);
+        await Press(Godot.Key.Up);
+        for (var i = 0; i < 3; i++)
+        {
+            await Press(Godot.Key.Down);
+            await Seconds(0.8);
+        }
+
         await Seconds(4.0);
+    }
+
+    /// <summary>Enter, once a second, until the closing comes to <paramref name="step"/>.</summary>
+    private async Task PressOnTo(ClosingStep step)
+    {
+        for (var i = 0; i < 60 && GameFlow.Closing is { } closed && closed.Step != step; i++)
+        {
+            await Press(Godot.Key.Enter);
+            await Seconds(1.0);
+        }
+
+        if (GameFlow.Closing?.Step != step)
+        {
+            throw new DemoFailure($"Enter did not lead to the {step}");
+        }
     }
 
     /// <summary>
@@ -747,9 +763,6 @@ public partial class DemoReelDriver : Node
     }
 
     // ---------------------------------------------------------------- helpers
-
-    private DebriefScreen? Debrief() =>
-        GetTree().CurrentScene?.FindChildren("*", "Control", recursive: true, owned: false).OfType<DebriefScreen>().FirstOrDefault();
 
     private string FocusName() => GetViewport().GuiGetFocusOwner()?.Name.ToString() ?? "none";
 
