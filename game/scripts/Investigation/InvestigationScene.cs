@@ -205,7 +205,9 @@ public partial class InvestigationScene : Node3D
         BuildHud();
         PlayerKeys.Changed += OnKeyChanged;
 
+        // The language may have changed on the way to the villa.
         var cases = CaseGenerationService.Instance;
+        cases.FollowLanguage();
         if (cases.ActiveCase is not { } c || !Open(cases, c, out var template))
         {
             ShowOpenFailure();
@@ -361,6 +363,7 @@ public partial class InvestigationScene : Node3D
         {
             _pause = null;
             SetPanelOpen(false);
+            FollowLanguage();
         };
         _hud.AddChild(_pause);
     }
@@ -437,8 +440,7 @@ public partial class InvestigationScene : Node3D
             }
 
             ResumedFrom = save;
-            _caseFile = cases.CaseFile;
-            _caseHash = _caseFile is { } file && SaveService.ReadText(file) is { } text ? SavedCase.HashOf(_saveMode, text) : null;
+            PointSavesAt(cases.CaseFile);
             if (_caseHash is null)
             {
                 GD.PushWarning("[investigation] the case has no file to point a save to; it will not be saved.");
@@ -1075,7 +1077,34 @@ public partial class InvestigationScene : Node3D
         }).CallDeferred();
     }
 
-    /// <summary>The player changed language in the pause card's options: the agents, the judge and the board hint follow.</summary>
+    /// <summary>A save points to the case's file, and knows the case again by its hash.</summary>
+    private void PointSavesAt(string? caseFile)
+    {
+        _caseFile = caseFile;
+        _caseHash = caseFile is not null && SaveService.ReadText(caseFile) is { } text ? SavedCase.HashOf(_saveMode, text) : null;
+    }
+
+    /// <summary>
+    /// The pause card is put down, perhaps in another language: an offline case goes on in it. Every panel is closed, and
+    /// reads the case again when it opens.
+    /// </summary>
+    private void FollowLanguage()
+    {
+        var cases = CaseGenerationService.Instance;
+        if (Session is not { } session || !cases.FollowLanguage() || cases.Tutorial is not { } tutorial)
+        {
+            return;
+        }
+
+        session.Reword(tutorial.Case, tutorial.Compiled);
+        PointSavesAt(cases.CaseFile);
+        SaveSoon("language");
+    }
+
+    /// <summary>
+    /// The player changed language in the pause card's options: the agents, the judge and the board hint follow at once, an
+    /// offline case once the card is put down (<see cref="FollowLanguage"/>).
+    /// </summary>
     private void OnSettingsChanged(GameSettings settings)
     {
         ApplyHintDirection();

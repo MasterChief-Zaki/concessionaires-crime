@@ -309,6 +309,40 @@ public partial class CaseGenerationService : Node
         Memory.Clear();
         foreach (var beat in prologue)
         {
+    /// <summary>
+    /// Puts the active offline case into the player's language, if it is in another: the same case and killer, and all
+    /// else about the run as it was. True when <see cref="ActiveCase"/>, <see cref="Tutorial"/> and
+    /// <see cref="CaseFile"/> are new; a session already playing the case takes them over with
+    /// <see cref="Concessionaire.Core.Investigation.InvestigationSession.Reword"/>. It reads the whole case again, so ask
+    /// once the player has chosen, not at each step of the language row.
+    /// </summary>
+    public bool FollowLanguage()
+    {
+        var locale = SettingsService.Instance.CurrentLocale.Code;
+        if (Tutorial is not { } before || before.Case.Locale == locale)
+        {
+            return false;
+        }
+
+        TutorialCase worded;
+        try
+        {
+            worded = TutorialCaseLoader.Load(before.Info.Id, before.Case.KillerId, locale);
+        }
+        catch (Exception exception) when (exception is CaseGenerationException or InvalidOperationException or ArgumentException
+            or FormatException or System.Text.Json.JsonException)
+        {
+            GD.PushError($"[cases] the offline case {before.Info.Id} stays in {before.Case.Locale}: {exception.Message}");
+            return false;
+        }
+
+        Job = GenerationJob.Completed(worded.Case);
+        Tutorial = worded;
+        CaseFile = TutorialCaseLoader.CaseFile(worded);
+        GD.Print($"[cases] the offline case {worded.Info.Id} goes on in {locale}");
+        return true;
+    }
+
             Memory.Record(beat);
         }
 

@@ -89,7 +89,7 @@ public partial class PuzzlePanel : Control
     private IReadOnlyList<PuzzleTryOut> _experiments = [];
     private TryOutView? _tryOut;
 
-    /// <summary>The hand on the back of the paper, and the language its view was built in.</summary>
+    /// <summary>What lies on the back of the paper, and the language its view was built in.</summary>
     private (string Slot, PuzzleVersion Version, Locale Locale)? _laid;
 
     private Label _documentText = null!;
@@ -409,14 +409,15 @@ public partial class PuzzlePanel : Control
         TextDirection = translate ? TextDirection.Inherited : TextDirection.Auto,
     };
 
+    /// <summary>Whether the card holds more than it shows. A side that is turned away is not laid out, and its bar still speaks of what it held before.</summary>
     private static bool Overflows(ScrollContainer scroll)
     {
-        var bar = scroll.GetVScrollBar();
         if (!scroll.IsVisibleInTree())
         {
             return false;
         }
 
+        var bar = scroll.GetVScrollBar();
         return bar.MaxValue > bar.Page + 0.5;
     }
 
@@ -513,7 +514,8 @@ public partial class PuzzlePanel : Control
         if (hand is not null)
         {
             hand.EasierTaken += TakeEasier;
-            if (before is not null && _laid is { } last && last.Locale != laid.Locale && last with { Locale = laid.Locale } == laid)
+            // The same hand once more, only in other words. (An offline case lays it out anew for every language.)
+            if (before is not null && _laid is { } last && last with { Locale = laid.Locale } == laid)
             {
                 hand.TakeOver(before);
                 turned = before.Visible;
