@@ -56,4 +56,10 @@ public interface ILearningJudge
         IReadOnlyDictionary<string, string>? displayNames,
         string locale,
         CancellationToken ct);
+
+    /// <summary>
+    /// What this judge says in <paramref name="locale"/> of every answer of <paramref name="kind"/> about the idea, on the
+    /// hand's turn when <paramref name="inHand"/>, else on the paper; null when it words each verdict anew.
+    /// </summary>
+    string? Feedback(string ideaId, bool inHand, VerdictKind kind, string locale) => null;
 }

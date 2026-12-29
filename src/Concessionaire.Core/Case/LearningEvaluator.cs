@@ -21,11 +21,31 @@ public sealed record Verdict(VerdictKind Kind, string Feedback, string? Hint)
 {
     /// <summary>The answer is right and gave a sound reason why the hand's key is not: that hand is withdrawn.</summary>
     public bool KeyWrong { get; init; }
+
+    /// <summary>The feedback in every language when it is authored; null when a model wrote it.</summary>
+    public IReadOnlyDictionary<string, string>? AllFeedback { get; init; }
+
+    /// <summary>The hint in every language when it is authored; null when a model wrote it, or there is none.</summary>
+    public IReadOnlyDictionary<string, string>? AllHints { get; init; }
+
+    /// <summary>The verdict in <paramref name="locale"/>. What a model wrote stays as it is.</summary>
+    public Verdict In(string locale) => AllFeedback is null ? this : this with
+    {
+        Feedback = StaticLearningJudge.In(AllFeedback, locale),
+        Hint = AllHints is null ? null : StaticLearningJudge.In(AllHints, locale),
+    };
 }
 
 public sealed record AccusationVerdict(bool KillerCorrect, bool ReasoningSound, string Feedback)
 {
     public bool Solved => KillerCorrect && ReasoningSound;
+
+    /// <summary>The feedback in every language when it is authored; null when a model wrote it.</summary>
+    public IReadOnlyDictionary<string, string>? AllFeedback { get; init; }
+
+    /// <summary>The verdict in <paramref name="locale"/>. What a model wrote stays as it is.</summary>
+    public AccusationVerdict In(string locale) =>
+        AllFeedback is null ? this : this with { Feedback = StaticLearningJudge.In(AllFeedback, locale) };
 }
 
 public enum AnswerRejection

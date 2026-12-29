@@ -9,7 +9,7 @@ namespace Concessionaire.Core.Investigation;
 
 /// <summary>
 /// The player's side of the puzzles, kept apart from any screen: answers being judged, verdicts not yet shown, the
-/// last verdict per slot and unsent drafts. An answer is judged to the end even when the puzzle is put down, and its
+/// last verdict per slot, in the player's language where it is authored, and unsent drafts. An answer is judged to the end even when the puzzle is put down, and its
 /// verdict waits here to be shown the next time the puzzle is picked up.
 /// <para>Main thread only, like the <see cref="InvestigationSession"/> it submits to.</para>
 /// </summary>
@@ -33,7 +33,7 @@ public sealed class PuzzleDesk
     public bool IsJudging(string slotId) => _judging.Contains(slotId);
 
     /// <summary>The slot's last verdict, shown or not; null before any answer was judged.</summary>
-    public Verdict? LastVerdict(string slotId) => _last.GetValueOrDefault(slotId);
+    public Verdict? LastVerdict(string slotId) => _last.GetValueOrDefault(slotId)?.In(_session.Locale);
 
     /// <summary>The answer being written for the slot, kept while the puzzle is put down.</summary>
     public string Draft(string slotId) => _drafts.GetValueOrDefault(slotId, string.Empty);
@@ -63,7 +63,8 @@ public sealed class PuzzleDesk
         : HandReport.Untouched;
 
     /// <summary>The slot's verdict (or judge failure) that has not been shown yet, marking it shown; null if none.</summary>
-    public AnswerResult? TakeUnseen(string slotId) => _unseen.Remove(slotId, out var result) ? result : null;
+    public AnswerResult? TakeUnseen(string slotId) =>
+        _unseen.Remove(slotId, out var result) ? result with { Verdict = result.Verdict?.In(_session.Locale) } : null;
 
     /// <summary>
     /// Submits an answer to the slot's current puzzle. A blank or overlong answer, or a second answer while one is
@@ -116,7 +117,8 @@ public sealed class PuzzleDesk
 
             if (verdict.Hint is { } hint)
             {
-                (_hints.TryGetValue(slotId, out var given) ? given : _hints[slotId] = []).Add(hint);
+                // In every language there is: a hint repeated back after a change of language is still repeated.
+                (_hints.TryGetValue(slotId, out var given) ? given : _hints[slotId] = []).AddRange(verdict.AllHints?.Values ?? [hint]);
             }
 
             if (verdict.Kind == VerdictKind.Correct || _session.Progress(slotId).Version != version)
