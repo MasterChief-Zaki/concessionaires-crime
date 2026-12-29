@@ -45,6 +45,9 @@ namespace Concessionaire.Game.Debug;
 /// is caught even though its puzzle still solves. Each solved prop's evidence must reach the board before the next walk.
 /// </para>
 /// <para>
+/// With <c>--accuse=wrong</c> it names another suspect than the killer, and the closing steps go the other way.
+/// </para>
+/// <para>
 /// With <c>--save-resume</c> it plays the save instead: two puzzles solved, the board looked at, Save and return to
 /// menu from the pause card, then Campaign (Tutorial with <c>--tutorial</c>) and Continue; the resumed case must hold
 /// the same evidence, pins, slot progress, room and overheard lines. With the disk refusing every write it must say
@@ -336,8 +339,9 @@ public partial class InvestigationTestDriver : Node
             await InspectObjects();
         }
 
-        await Accuse(killer, tutorial);
-        await Close();
+        var right = !OS.GetCmdlineUserArgs().Contains("--accuse=wrong");
+        await Accuse(right ? killer : session.Suspects.First(id => id != killer), tutorial);
+        await Close(right);
 
         // The offline Tutorial never made or asked for a network model; a debug case used the debug model.
         Require(AgentModels.NetworkModelsCreated == 0, $"{AgentModels.NetworkModelsCreated} HTTP model(s) were created");
@@ -1572,29 +1576,42 @@ public partial class InvestigationTestDriver : Node
     }
 
     /// <summary>
-    /// The killer was named with sound reasons: the chapter comes, or the last screen while there is none, with the case
-    /// kept until the report is shown; then the menu. <see cref="ClosingDrive"/> plays the other ways.
+    /// Through the closing steps to the menu: with the right name the chapter up to its last page, else the last screen
+    /// and the annex, on foot. The case is kept until they are seen through. <see cref="ClosingDrive"/> plays the other ways.
     /// </summary>
-    private async Task Close()
+    private async Task Close(bool right)
     {
         var mode = _offlineCase is null ? SaveMode.Campaign : SaveMode.Tutorial;
         await WaitFor(() => InvestigationScene.Current is null && GameFlow.Closing is not null && !SceneFader.Instance.IsBusy, 60, "the closing steps did not come");
-        Require(SaveService.Instance.ReadClosed(mode, _offlineCase)?.Step == ClosingStep.Chapter, "the closed case is not kept beside its save");
+        Require(SaveService.Instance.ReadClosed(mode, _offlineCase)?.Step == ClosingOrder.First(right), "the closed case is not kept beside its save");
+        Require(GetTree().CurrentScene?.SceneFilePath == (right ? GameFlow.ChapterScene : DebriefScreen.ScenePath), $"the case is closed in {GetTree().CurrentScene?.SceneFilePath}");
         await Seconds(3.0);
         await Shot("closing");
-        var headline = Screen()?.FindChild("Headline", recursive: true, owned: false) as Label;
-        Require(Screen() is null || headline?.Text == "ui.debrief.solved", $"the right name reads {headline?.Text}");
-        if (Screen() is not null)
+        if (Screen() is { } screen)
         {
+            var headline = screen.FindChild("Headline", recursive: true, owned: false) as Label;
+            Require(headline?.Text == "ui.debrief.wrong", $"the wrong name reads {headline?.Text}");
             await KeyPresses.Send(this, "right,right,down,down,down");
             await Shot("closing_scrolled");
         }
 
         await PressOnTo(() => GameFlow.Closing?.Step == ClosingStep.Report, "Enter did not lead to the report");
-        Require(SaveService.Instance.Peek(mode, _offlineCase) is null, "with its report shown the case is still saved");
+        Require(SaveService.Instance.Peek(mode, _offlineCase) is null == right, right ? "with its report shown the case is still saved" : "the case is gone before its end");
         await Seconds(1.0);
         await Shot("report");
-        await PressOnTo(() => MainMenu.Current is not null, "Enter did not lead from the report to the menu");
+        if (!right)
+        {
+            await PressOnTo(() => GameFlow.Closing?.Step == ClosingStep.Annex, "Enter did not lead from the report to the annex");
+            await WaitFor(() => GetTree().CurrentScene?.SceneFilePath == GameFlow.AnnexScenePath && !SceneFader.Instance.IsBusy, 60, "the annex did not open");
+            await new AnnexWalk(this, Shot).ToTheEnd();
+            await WaitFor(() => MainMenu.Current is not null && !SceneFader.Instance.IsBusy, 40, "the end of the annex does not lead to the menu");
+        }
+        else
+        {
+            await PressOnTo(() => MainMenu.Current is not null, "Enter did not lead from the report to the menu");
+        }
+
+        Require(SaveService.Instance.Peek(mode, _offlineCase) is null && GameFlow.Closing is null, "the case is still there at the menu");
         await Seconds(2.0);
         await Shot("menu");
         GD.Print("[test-drive] back at the menu");
