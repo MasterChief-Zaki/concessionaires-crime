@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Concessionaire.Core.Case;
 
 namespace Concessionaire.Core.Investigation;
@@ -12,7 +13,25 @@ namespace Concessionaire.Core.Investigation;
 /// <param name="Explanation">The player's explanation of the case, as it was put to the judge.</param>
 /// <param name="Slots">Every slot, in the case's order.</param>
 /// <param name="Found">The ids of the evidence found, in a puzzle or at the scene.</param>
-public sealed record LearningReport(string Explanation, IReadOnlyList<LearningSlot> Slots, IReadOnlyList<string> Found);
+public sealed record LearningReport(string Explanation, IReadOnlyList<LearningSlot> Slots, IReadOnlyList<string> Found)
+{
+    /// <summary>
+    /// The report with what <paramref name="judge"/> said of the first answers in <paramref name="locale"/>, as far as those
+    /// are its authored words. What a model or the player wrote stays as it is.
+    /// </summary>
+    public LearningReport Worded(GeneratedCase c, ILearningJudge judge, string locale)
+    {
+        ArgumentNullException.ThrowIfNull(c);
+        ArgumentNullException.ThrowIfNull(judge);
+        ArgumentException.ThrowIfNullOrWhiteSpace(locale);
+        return this with { Slots = [.. Slots.Select(s => s.First is { } first && Told(s, first) is { } told ? s with { First = first with { Told = told } } : s)] };
+
+        // The first answer was about the hand's turn wherever there was a hand to play: only an accepted one takes it away.
+        string? Told(LearningSlot slot, FirstAnswer first) => c.Slots.FirstOrDefault(s => s.SlotId == slot.SlotId) is { } content
+            ? judge.Feedback(slot.IdeaId, HandChecks.Playable(content.On(first.Version), first.Version == PuzzleVersion.Remedial) is not null, first.Kind, locale)
+            : null;
+    }
+}
 
 /// <summary>How one slot went. The properties are those of <see cref="SlotProgress"/>.</summary>
 public sealed record LearningSlot(string SlotId, string IdeaId, PuzzleVersion Version, bool Solved, int Attempts)

@@ -19,7 +19,7 @@ public sealed record DebriefData(
     IReadOnlyList<string> UnsolvedIdeaIds)
 {
     /// <summary>
-    /// The killer's confession, in the case locale: the secret the agent kept. Null when the suspects were scripted
+    /// The killer's confession, in the player's language: the secret the agent kept. Null when the suspects were scripted
     /// (an offline case), as they never held one.
     /// </summary>
     public string? Confession { get; init; }

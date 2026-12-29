@@ -145,6 +145,24 @@ public class ClosedCaseTests
     }
 
     [Fact]
+    public void The_judges_word_on_a_first_answer_is_said_again_and_the_players_own_stay()
+    {
+        var first = new FirstAnswer("Put a long text on it.", VerdictKind.Misconception, "Not that.", PuzzleVersion.Original);
+        var closed = Tutorial() with
+        {
+            Report = new LearningReport("Because of the glasses.", [new LearningSlot("slot4", "teaching-level", PuzzleVersion.Remedial, Solved: true, 2) { First = first, Answer = "By playing." }], []),
+        };
+
+        var french = TutorialContent.Load("fr");
+        var read = ClosedCaseJson.Deserialize(ClosedCaseJson.Serialize(closed))!.Worded(french).Report!;
+
+        var told = french.Judge.Feedback("teaching-level", french.Case.Slots[3].Original.Hand is not null, VerdictKind.Misconception, "fr");
+        Assert.NotNull(told);
+        Assert.Equal(first with { Told = told }, Assert.Single(read.Slots).First);
+        Assert.Equal(("Because of the glasses.", "By playing."), (read.Explanation, read.Slots[0].Answer));
+    }
+
+    [Fact]
     public void A_broken_file_is_none()
     {
         var json = ClosedCaseJson.Serialize(Tutorial());

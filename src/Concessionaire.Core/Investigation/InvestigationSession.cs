@@ -45,9 +45,9 @@ public sealed class InvestigationSession : IDisposable
     /// <summary>Where everyone stands: rooms are the game's concern, not the seam's.</summary>
     public static readonly LocationId HouseLocation = new("l.investigation.house");
 
-    private readonly GeneratedCase _case;
+    private GeneratedCase _case;
     private readonly CaseTemplate _template;
-    private readonly CompiledCase _compiled;
+    private CompiledCase _compiled;
     private readonly ManualClock _clock;
     private readonly ILearningJudge _evaluator;
     private readonly SeamRegistry _registry = new();
@@ -304,7 +304,7 @@ public sealed class InvestigationSession : IDisposable
     /// <summary>Everything committed in the player's conversations, said to or near the player, the player's own lines included.</summary>
     public event Action<ConversationMessage>? PlayerHeard;
 
-    /// <summary>A piece of evidence the player has just found, with its text in the case locale.</summary>
+    /// <summary>A piece of evidence the player has just found, with its text in the player's language.</summary>
     public event Action<EvidenceEntry>? EvidenceFound;
 
     public WorldState World { get; }
@@ -355,21 +355,65 @@ public sealed class InvestigationSession : IDisposable
                 .Select(e => e.FactId).Distinct(StringComparer.Ordinal).Count() >= MinImplicatingToAccuse);
 
     /// <summary>
-    /// The player's current language: the agents speak it, and the evaluator writes its feedback in it. Generated case
-    /// content stays in the case locale.
+    /// The player's current language: the agents speak it, the evaluator writes its feedback in it, and the evidence and
+    /// every other authored line are in it. The case's own texts stay in the case locale; an offline case has them in
+    /// every language, so change its language with <see cref="Reword"/>, which sets this too.
     /// </summary>
     public string Locale
     {
         get => _locale;
-        set => _locale = Locales.Resolve(value).Code;
+        set
+        {
+            _locale = Locales.Resolve(value).Code;
+            _evidence.Reword(_compiled.Text, _locale);
+        }
+    }
+
+    /// <summary>
+    /// Puts an offline case into another language while it is played: <paramref name="c"/> and <paramref name="compiled"/>
+    /// are the same case and killer, loaded in that language. Only words change: progress, hands, evidence, the world and
+    /// a conversation stay, and so does whatever the player wrote. Hands are laid out anew (<see cref="HandInPlay"/>).
+    /// </summary>
+    /// <exception cref="ArgumentException">It is not the same case: an id, the order, the killer or a hand's key differs.</exception>
+    /// <exception cref="InvalidOperationException">A model wrote the case, so it exists in one language.</exception>
+    public void Reword(GeneratedCase c, CompiledCase compiled)
+    {
+        ArgumentNullException.ThrowIfNull(c);
+        ArgumentNullException.ThrowIfNull(compiled);
+        if (!IsOffline)
+        {
+            throw new InvalidOperationException("A case written by a model exists in one language.");
+        }
+
+        if (!CaseWording.SameCase(_case, c))
+        {
+            throw new ArgumentException("This is another case, not the same one in another language.", nameof(c));
+        }
+
+        _case = c;
+        _compiled = compiled;
+        foreach (var slot in c.Slots)
+        {
+            _slots[slot.SlotId] = slot;
+        }
+
+        foreach (var (key, lying) in _hands.ToList())
+        {
+            if (HandOf(key.Slot, key.Version) is { } hand)
+            {
+                _hands[key] = Relaid(hand, key.Slot, lying);
+            }
+        }
+
+        Locale = c.Locale;
     }
 
     /// <summary>The investigator's name, as the player gave it.</summary>
     public string InvestigatorName => _case.InvestigatorName;
 
     /// <summary>
-    /// The text of a static line (a menu question or an answer) in the player's <see cref="Locale"/>; a generated line
-    /// keeps the case locale.
+    /// The text of a static line (a menu question or an answer) in the player's <see cref="Locale"/>; a line of the case
+    /// itself is in the case locale.
     /// </summary>
     public string Line(string lineId)
     {
@@ -387,8 +431,7 @@ public sealed class InvestigationSession : IDisposable
     /// <summary>The puzzle the player faces at the slot: the original, or the remedial after a misconception.</summary>
     public PuzzleContent CurrentPuzzle(string slotId)
     {
-        var slot = Slot(slotId);
-        return Progress(slotId).Version == PuzzleVersion.Original ? slot.Original : slot.Remedial;
+        return Slot(slotId).On(Progress(slotId).Version);
     }
 
     /// <summary>
@@ -396,7 +439,23 @@ public sealed class InvestigationSession : IDisposable
     /// paper: it has none, this game cannot play it, or a sound answer showed its key to be wrong.
     /// </summary>
     public PuzzleHand? CurrentHand(string slotId) =>
-        _withdrawn.Contains(slotId) ? null : HandChecks.Playable(CurrentPuzzle(slotId), Progress(slotId).Version == PuzzleVersion.Remedial);
+        _withdrawn.Contains(slotId) ? null : Playable(slotId, Progress(slotId).Version);
+
+    private PuzzleHand? Playable(string slotId, PuzzleVersion version) =>
+        HandChecks.Playable(Slot(slotId).On(version), version == PuzzleVersion.Remedial);
+
+    /// <summary>The hand of either version as it is laid out now, the player's own cards dealt.</summary>
+    private PuzzleHand? HandOf(string slotId, PuzzleVersion version) =>
+        Playable(slotId, version) is not { } hand ? null
+        : hand.Mechanic == HandMechanics.Own.Id ? OwnMechanic.Deal(hand, EarlierIdeas(slotId), version == PuzzleVersion.Remedial)
+        : hand;
+
+    private HandPlay Relaid(PuzzleHand hand, string slotId, HandPlay lying)
+    {
+        var play = HandPlay.For(hand, HasEasierHand(slotId));
+        play.TakeOver(lying);
+        return play;
+    }
 
     /// <summary>
     /// The current hand as the player left it, kept while the puzzle is put down and saved with the case; null when the
@@ -404,25 +463,19 @@ public sealed class InvestigationSession : IDisposable
     /// </summary>
     public HandPlay? HandInPlay(string slotId)
     {
-        if (CurrentHand(slotId) is not { } hand)
+        var key = (slotId, Progress(slotId).Version);
+        if (_withdrawn.Contains(slotId) || HandOf(slotId, key.Version) is not { } hand)
         {
             return null;
         }
 
-        var key = (slotId, Progress(slotId).Version);
-        if (hand.Mechanic == HandMechanics.Own.Id)
+        if (_hands.TryGetValue(key, out var lying))
         {
-            hand = OwnMechanic.Deal(hand, EarlierIdeas(slotId), key.Version == PuzzleVersion.Remedial);
-        }
-
-        var lying = _hands.GetValueOrDefault(key);
-        if (lying is not null && lying.Hand.Parts.SequenceEqual(hand.Parts))
-        {
-            return lying;
+            return lying.Hand.Parts.SequenceEqual(hand.Parts) ? lying : _hands[key] = Relaid(hand, slotId, lying);
         }
 
         var play = HandPlay.For(hand, HasEasierHand(slotId));
-        if ((lying is null ? _savedHands.GetValueOrDefault(key) : lying.Capture(slotId, key.Version)) is { } save)
+        if (_savedHands.GetValueOrDefault(key) is { } save)
         {
             play.Restore(save);
         }
@@ -446,6 +499,12 @@ public sealed class InvestigationSession : IDisposable
             }
         }
     }
+
+    /// <summary>
+    /// The language whose rules an answer is judged by. Authored terms are matched in the language the question stands in,
+    /// and the verdict is then said in the player's; a model reads every language, and only words its feedback.
+    /// </summary>
+    private string JudgingLocale => IsOffline ? _case.Locale : Locale;
 
     private List<EarlierIdea> EarlierIdeas(string slotId) => _case.Slots.TakeWhile(s => s.SlotId != slotId)
         .Select(s => new EarlierIdea(s.SlotId, _case.Ideas.First(i => i.Id == s.IdeaId).Title, Progress(s.SlotId).Answer))
@@ -511,13 +570,14 @@ public sealed class InvestigationSession : IDisposable
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _stopping.Token);
             var idea = _case.Ideas.First(i => i.Id == slot.IdeaId);
             var version = progress.Version;
-            var puzzle = version == PuzzleVersion.Original ? slot.Original : slot.Remedial;
+            var puzzle = slot.On(version);
             Verdict verdict;
             try
             {
                 verdict = CurrentHand(slotId) is not null
-                    ? await _evaluator.JudgeHandAsync(idea, puzzle, hand, answer, version, progress.HintLevel, Locale, linked.Token)
-                    : await _evaluator.JudgeAsync(idea, puzzle, answer, version, progress.HintLevel, Locale, linked.Token);
+                    ? await _evaluator.JudgeHandAsync(idea, puzzle, hand, answer, version, progress.HintLevel, JudgingLocale, linked.Token)
+                    : await _evaluator.JudgeAsync(idea, puzzle, answer, version, progress.HintLevel, JudgingLocale, linked.Token);
+                verdict = verdict.In(Locale);
             }
             catch (Exception exception) when (exception is CaseGenerationException or ChatModelException)
             {
@@ -738,13 +798,14 @@ public sealed class InvestigationSession : IDisposable
                 verdict = await _evaluator.JudgeAccusationAsync(
                     _case,
                     _template.Agents,
-                    _evidence.Found.Select(e => e.Text).ToList(),
+                    _evidence.Found.Select(e => _evidence.Read(e, _compiled.Text, InvestigationAgentWorld.ReadingLocale)).ToList(),
                     _evidence.Found.Select(e => e.EvidenceId).ToList(),
                     accusedId,
                     explanation,
                     names,
-                    Locale,
+                    JudgingLocale,
                     linked.Token);
+                verdict = verdict.In(Locale);
             }
             catch (Exception exception) when (exception is CaseGenerationException or ChatModelException)
             {
@@ -1061,7 +1122,7 @@ public sealed class InvestigationSession : IDisposable
 
         // Scripted suspects (offline) never held a confession: only an agent keeps the killer's secret.
         var confession = !IsOffline && _template.KillerSecretKeys.TryGetValue(_case.KillerId, out var key)
-            ? _compiled.Text.Resolve(key, _case.Locale)
+            ? _compiled.Text.Resolve(key, Locale)
             : null;
         return new DebriefData(
             verdict.Solved,
@@ -1092,7 +1153,8 @@ public sealed class InvestigationSession : IDisposable
                 Questions = IsOffline ? null : SlotQuestions.Of(slot),
             };
         });
-        return new LearningReport(explanation.Trim(), [.. slots], [.. _evidence.Found.Select(e => e.EvidenceId)]);
+        return new LearningReport(explanation.Trim(), [.. slots], [.. _evidence.Found.Select(e => e.EvidenceId)])
+            .Worded(_case, _evaluator, Locale);
     }
 
     /// <summary>
