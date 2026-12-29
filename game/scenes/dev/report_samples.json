@@ -1,0 +1,290 @@
+{
+  "en_GB": {
+    "answers": [
+      {
+        "tries": 1,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": "The block is the fulcrum. Saad pushes far out on the long bar, so a small force lifts the corner, but his end travels much further than the corner rises."
+      },
+      {
+        "tries": 3,
+        "easier": true,
+        "first": "A single wheel halves the weight, so that one is the lightest. It never ends because the boy is slow.",
+        "kind": "misconception",
+        "answer": "One fixed block only turns the pull, so he still pulls the whole weight of the crate. Four lengths share it, about a quarter each, but he hauls four times as much rope."
+      },
+      {
+        "tries": 2,
+        "easier": false,
+        "first": "They took the longest plank because it needs the smallest push.",
+        "kind": "partial",
+        "answer": "A longer plank needs a smaller push over a longer distance. Push times distance comes out about the same, so it is the same work each time."
+      },
+      {
+        "tries": 1,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": "He only compares the forces. The boy pulls 10 kilos over 4 metres, that is 40. The load is 36 kilos over 1 metre, that is 36. A small force over a long distance lifts it, and friction takes the rest."
+      },
+      {
+        "tries": 1,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": "The thread is a ramp wound round the post. His hand goes a long way round for one small step down, so a small push becomes a big squeeze and he pays in turns."
+      },
+      {
+        "tries": 0,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": null
+      }
+    ],
+    "right": "His cigarette case held a goldsmith's pawn ticket and white crystals. A thread of his green velvet is on the cabinet's hinge. The ledger says the Pasha had just stopped paying him, and Gamal was on the telephone.",
+    "wrong": "Gamal quarrelled with the Pasha at the foot of the stair, then left the hall until eleven. He had a reason, and nobody saw him."
+  },
+  "ar_EG": {
+    "answers": [
+      {
+        "tries": 1,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": "القرمة هي نقطة الارتكاز. سعد بيزق بعيد على القضيب الطويل، فقوة صغيرة بترفع الركن، بس طرفه بيمشي مسافة أكبر بكتير من اللي الركن بيطلعها."
+      },
+      {
+        "tries": 3,
+        "easier": true,
+        "first": "العجلة الواحدة بتقسم الوزن نصين، يبقى هي دي الأسهل. وما بتخلصش علشان الصبي بطيء.",
+        "kind": "misconception",
+        "answer": "البكرة الواحدة الثابتة بتغيّر اتجاه الشد بس، فهو لسه بيشد وزن الصندوق كله. الأربع أطوال بيقسموه، كل واحد حوالي الربع، بس بيسحب أربع أضعاف الحبل."
+      },
+      {
+        "tries": 2,
+        "easier": false,
+        "first": "خدوا أطول لوح علشان محتاج أصغر زقة.",
+        "kind": "partial",
+        "answer": "اللوح الأطول محتاج زقة أصغر على مسافة أطول. القوة في المسافة تقريبًا هي هي كل مرة، يعني نفس الشغل."
+      },
+      {
+        "tries": 1,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": "هو بيقارن القوى بس. الصبي بيشد ١٠ كيلو على ٤ متر، يعني ٤٠. والحمل ٣٦ كيلو على متر واحد، يعني ٣٦. قوة صغيرة على مسافة طويلة بترفعه، والباقي خده الاحتكاك."
+      },
+      {
+        "tries": 1,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": "السنّ منحدر ملفوف حوالين العمود. إيده بتمشي طريق طويل في اللفة قصاد خطوة صغيرة لتحت، فالزقة الصغيرة بتبقى كبسة كبيرة، وبيدفع تمنها لفّات."
+      },
+      {
+        "tries": 0,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": null
+      }
+    ],
+    "right": "علبة سجايره فيها وصل رهن من صايغ وبلورات بيضا. وفتلة من القطيفة الخضرا بتاعته على مفصّلة الدولاب. والدفتر بيقول إن الباشا لسه قاطع عنه الفلوس، وجمال كان على التليفون.",
+    "wrong": "جمال اتخانق مع الباشا عند رجل السلم، وبعدها ساب الصالة لحد الساعة حداشر. كان عنده سبب، ومحدش شافه."
+  },
+  "fr": {
+    "answers": [
+      {
+        "tries": 1,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": "Le billot est le point d’appui. Saad pousse loin sur la longue barre : une petite force lève le coin, mais son bout fait bien plus de chemin que le coin ne monte."
+      },
+      {
+        "tries": 3,
+        "easier": true,
+        "first": "Une seule roue divise le poids par deux, donc c’est la plus légère. Elle ne finit jamais parce que le garçon est lent.",
+        "kind": "misconception",
+        "answer": "Une poulie fixe ne fait que changer le sens de la traction, il tire donc toujours tout le poids. Quatre brins le partagent, un quart chacun environ, mais il tire quatre fois plus de corde."
+      },
+      {
+        "tries": 2,
+        "easier": false,
+        "first": "Ils ont pris la plus longue planche parce qu’elle demande la plus petite poussée.",
+        "kind": "partial",
+        "answer": "Une planche plus longue demande une poussée plus petite sur une plus grande distance. Force fois distance reste à peu près pareil, donc c’est le même travail."
+      },
+      {
+        "tries": 1,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": "Il ne compare que les forces. Le garçon tire 10 kilos sur 4 mètres, soit 40. La charge fait 36 kilos sur 1 mètre, soit 36. Le frottement prend le reste."
+      },
+      {
+        "tries": 1,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": "Le filet est une rampe enroulée autour de la vis. Sa main fait un long tour pour un petit pas vers le bas, et une petite poussée devient un grand serrage."
+      },
+      {
+        "tries": 0,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": null
+      }
+    ],
+    "right": "Son étui contenait un reçu de prêt sur gages et des cristaux blancs. Un fil de son velours vert est resté sur la charnière.",
+    "wrong": "Gamal s’est disputé avec le Pacha au pied de l’escalier, puis il a quitté la salle jusqu’à onze heures."
+  },
+  "es": {
+    "answers": [
+      {
+        "tries": 1,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": "El taco es el punto de apoyo. Saad empuja lejos en la barra larga: una fuerza pequeña levanta la esquina, pero su extremo recorre mucho más que la esquina."
+      },
+      {
+        "tries": 3,
+        "easier": true,
+        "first": "Una sola rueda reduce el peso a la mitad, así que esa es la más ligera. No se acaba nunca porque el chico es lento.",
+        "kind": "misconception",
+        "answer": "Una polea fija solo cambia la dirección del tirón, así que sigue tirando de todo el peso. Cuatro tramos lo comparten, un cuarto cada uno, pero recoge cuatro veces más cuerda."
+      },
+      {
+        "tries": 2,
+        "easier": false,
+        "first": "Escogieron el tablón más largo porque necesita el empuje más pequeño.",
+        "kind": "partial",
+        "answer": "Un tablón más largo pide un empuje menor durante más distancia. Fuerza por distancia sale casi igual, así que es el mismo trabajo cada vez."
+      },
+      {
+        "tries": 1,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": "Solo compara las fuerzas. El chico tira de 10 kilos por 4 metros, que son 40. La carga son 36 kilos por 1 metro, que son 36. El rozamiento se lleva el resto."
+      },
+      {
+        "tries": 1,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": "La rosca es una rampa enrollada en el poste. Su mano da una vuelta larga por un paso pequeño hacia abajo, y un empuje pequeño se vuelve un gran apretón."
+      },
+      {
+        "tries": 0,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": null
+      }
+    ],
+    "right": "Su pitillera guardaba una papeleta de empeño y cristales blancos. Un hilo de su terciopelo verde está en la bisagra.",
+    "wrong": "Gamal discutió con el pachá al pie de la escalera y luego dejó el salón hasta las once."
+  },
+  "ru": {
+    "answers": [
+      {
+        "tries": 1,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": "Чурбак — точка опоры. Саад давит далеко на длинном ломе, и малая сила поднимает угол, но его конец проходит куда больший путь, чем угол."
+      },
+      {
+        "tries": 3,
+        "easier": true,
+        "first": "Одно колесо уменьшает вес вдвое, значит, оно самое лёгкое. Верёвка не кончается, потому что мальчик медленный.",
+        "kind": "misconception",
+        "answer": "Неподвижный блок только меняет направление, и он тянет весь вес ящика. Четыре верёвки делят его, примерно по четверти, но выбрать надо вчетверо больше верёвки."
+      },
+      {
+        "tries": 2,
+        "easier": false,
+        "first": "Они взяли самую длинную доску, потому что с ней толкать легче всего.",
+        "kind": "partial",
+        "answer": "Чем длиннее доска, тем меньше усилие, но тем длиннее путь. Сила на путь выходит почти одинаково, значит, работа каждый раз та же."
+      },
+      {
+        "tries": 1,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": "Он сравнивает только силы. Мальчик тянет 10 кило на 4 метра, это 40. Груз — 36 кило на 1 метр, это 36. Остальное забирает трение."
+      },
+      {
+        "tries": 1,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": "Резьба — это наклонная плоскость, навитая на столб. Рука идёт длинный круг ради малого шага вниз, и слабый толчок становится сильным сжатием."
+      },
+      {
+        "tries": 0,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": null
+      }
+    ],
+    "right": "В его портсигаре лежали квитанция ростовщика и белые кристаллы. Нитка его зелёного бархата осталась на петле.",
+    "wrong": "Гамаль поссорился с пашой у лестницы, а потом ушёл из зала до одиннадцати."
+  },
+  "zh_CN": {
+    "answers": [
+      {
+        "tries": 1,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": "垫木就是支点。萨阿德在长铁棍的远端往下压，用小小的力就抬起了琴角，可是他那一头走的路比琴角升起的高度长得多。"
+      },
+      {
+        "tries": 3,
+        "easier": true,
+        "first": "一个轮子能把重量减半，所以它最轻。拉不完是因为那个男孩动作慢。",
+        "kind": "misconception",
+        "answer": "一个定滑轮只改变拉的方向，他还是要拉整箱的重量。四段绳子一起分担，每段大约四分之一，但要拉的绳子是四倍长。"
+      },
+      {
+        "tries": 2,
+        "easier": false,
+        "first": "他们挑最长的木板，因为推起来最省力。",
+        "kind": "partial",
+        "answer": "木板越长，推力越小，但推的路越长。力乘以距离每次都差不多，所以做的功是一样的。"
+      },
+      {
+        "tries": 1,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": "他只比较了力。男孩用10公斤拉了4米，是40；货物36公斤升了1米，是36。小力走长路，其余的被摩擦拿走了。"
+      },
+      {
+        "tries": 1,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": "螺纹就是绕在柱子上的斜坡。手转一大圈，只往下走一小步，小小的推力就变成了很大的压力。"
+      },
+      {
+        "tries": 0,
+        "easier": false,
+        "first": null,
+        "kind": null,
+        "answer": null
+      }
+    ],
+    "right": "他的烟盒里有一张当票和白色晶体。柜子的铰链上挂着他绿天鹅绒的一根线。",
+    "wrong": "贾迈勒在楼梯口跟帕夏吵过架，之后离开大厅，直到十一点才回来。"
+  }
+}
