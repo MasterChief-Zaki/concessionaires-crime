@@ -10,8 +10,6 @@ namespace Concessionaire.Game.Ui;
 /// </summary>
 public partial class ChapterPlaceholder : Control
 {
-    public const string MenuScene = "res://scenes/main_menu.tscn";
-
     private MenuItemButton _back = null!;
     private ColorRect _ground = null!;
 
@@ -105,5 +103,5 @@ public partial class ChapterPlaceholder : Control
 
     private void Recolour() => _ground.Color = UiTheme.Palette("scrim");
 
-    private void GoBack() => SceneFader.Instance.ChangeScene(MenuScene);
+    private void GoBack() => GameFlow.ToMenu();
 }

@@ -42,6 +42,10 @@ namespace Concessionaire.Game.Debug;
 /// which changes the language in the middle of that part of the game and lists what does not follow.
 /// </para>
 /// <para>
+/// <c>--closing-drive=PLAY,PLAY --shots=DIR</c> (debug builds only) hands the run to the <see cref="ClosingDrive"/>, which
+/// plays the way from the accusation to the menu.
+/// </para>
+/// <para>
 /// Any of these runs also gets a <see cref="DriveMouseGuard"/>, which keeps the real mouse out of it.
 /// </para>
 /// </summary>
@@ -55,7 +59,8 @@ public partial class ScreenshotRunner : Node
         var demo = OS.IsDebugBuild() && args.TryGetValue("demo", out var segment) && segment.Length > 0;
         var flow = OS.IsDebugBuild() && args.ContainsKey("flow-drive") && args.ContainsKey("shots");
         var language = OS.IsDebugBuild() && args.TryGetValue("language-check", out var part) && part.Length > 0;
-        if (!hasShot && !testDrive && !demo && !flow && !language)
+        var closing = OS.IsDebugBuild() && args.ContainsKey("closing-drive") && args.ContainsKey("shots");
+        if (!hasShot && !testDrive && !demo && !flow && !language && !closing)
         {
             QueueFree();
             return;
@@ -122,6 +127,12 @@ public partial class ScreenshotRunner : Node
             var check = new LanguageCheck(
                 args["language-check"], args.GetValueOrDefault("from", "en_GB"), args.GetValueOrDefault("to", "ar_EG"), args.GetValueOrDefault("only"), args.GetValueOrDefault("shots"));
             GetTree().Root.CallDeferred(Node.MethodName.AddChild, check);
+            return;
+        }
+
+        if (closing)
+        {
+            GetTree().Root.CallDeferred(Node.MethodName.AddChild, new ClosingDrive(args["closing-drive"], args["shots"]));
             return;
         }
 

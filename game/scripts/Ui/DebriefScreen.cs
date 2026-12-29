@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Concessionaire.Core.Case;
-using Concessionaire.Core.Investigation;
+using Concessionaire.Core.Flow;
 using Concessionaire.Core.Localization;
+using Concessionaire.Core.Settings;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Investigation;
 using Concessionaire.Game.Prologue;
@@ -11,37 +11,21 @@ using Godot;
 
 namespace Concessionaire.Game.Ui;
 
-/// <summary>What the debrief shows, handed over by the investigation as it ends.</summary>
-/// <param name="Debrief">The verdict, the real killer and their chain, the confession and the ideas.</param>
-/// <param name="Names">Each suspect's name: a translation key, or text in the player's language.</param>
-/// <param name="Found">The ids of the evidence the player found.</param>
-/// <param name="Slots">The template's slots, to name the puzzle each piece came from.</param>
-/// <param name="Topic">The topic the case taught, in the case locale.</param>
-public sealed record DebriefView(
-    DebriefData Debrief,
-    IReadOnlyDictionary<string, string> Names,
-    IReadOnlyCollection<string> Found,
-    IReadOnlyList<SlotTemplate> Slots,
-    string Topic);
-
 /// <summary>
-/// The end of a case, over a held, graded shot of the hall: the verdict painted as a 1940s Cairo
-/// picture-house title ("Case solved" or "Case closed wrongly"), who was accused and what the judge
-/// made of the reasoning; then two cards, the truth (the real killer, the evidence that proves it,
-/// marked where the player never found it, the killer's confession, and what came after) and the
-/// topic recap (each idea's title and explanation in the order found, then the ones left unsolved,
-/// marked). It is final: the only way on is Back to menu. Mirrors for Arabic.
-/// <para>What came after stands at the end of a long card, so its heading waits at the card's foot,
-/// with an arrow, until the text itself is in sight; pressing it goes there.</para>
-/// <para>Keys and pads: left and right move between the two cards and Back to menu; up and down
-/// (or the right stick) scroll the card in focus, which is ruled in crimson. Up from Back to menu
-/// comes to the heading at the card's foot first.</para>
-/// <para>Debug builds: <c>--debrief-keys=right,down,down</c> presses those keys once the screen is up, for captures.</para>
+/// The last screen of a case, over a held, graded shot of the hall: the verdict painted as a 1940s Cairo picture-house
+/// title ("Case solved" or "Case closed wrongly", by the name alone), who was accused and what the judge made of the
+/// reasoning; then two cards, the truth (the real killer, the evidence that proves it, marked where it was never found,
+/// and the killer's confession) and what came after. The report follows on the same screen
+/// (<see cref="ReportSheet"/>). It draws the step of <see cref="GameFlow.Closing"/>, and stands in for a step whose own
+/// scene is not there. Mirrors for Arabic, and follows a change of language on the pause card.
+/// <para>The way on works once the words are fully up and the screen is not changing, and any press after that takes
+/// it. Esc (or Start) puts the pause card up; from there the menu keeps the case to go on with.</para>
+/// <para>Keys and pads: left and right move between the two cards and the way on; up and down (or the right stick)
+/// scroll the card in focus, which is ruled in crimson.</para>
 /// </summary>
 public partial class DebriefScreen : Control
 {
     public const string ScenePath = "res://scenes/debrief.tscn";
-    public const string MenuScene = "res://scenes/main_menu.tscn";
 
     private const string HeadlineLatin = "res://ui/fonts/besley_900_title.tres";
     private const string HeadlineArabic = "res://ui/fonts/ruqaa_700.tres";
@@ -53,12 +37,17 @@ public partial class DebriefScreen : Control
     private const float ArabicHeadlineScale = 1.22f;
     private const float CyrillicHeadlineScale = 1.08f;
 
+    private const float ArabicOnwardScale = 0.78f;
+
     private const float Side = 116f;
     private const float FadeHeight = 56f;
     private const float TopFadeHeight = 26f;
     private const float TruthWidth = 900f;
-    private const float LearnedWidth = 760f;
-    private const string AfterKey = "ui.debrief.after";
+    private const float AfterWidth = 740f;
+
+    /// <summary>How long the words take to come up, and the report after them.</summary>
+    private const double AppearSeconds = 1.0;
+    private const double SheetSeconds = 0.6;
 
     /// <summary>The held shot of the hall behind the verdict: low, from the side of the room, toward the stair and the lamps.</summary>
     private static readonly Vector3 ShotFrom = new(1.4f, 1.3f, 4.2f);
@@ -67,129 +56,237 @@ public partial class DebriefScreen : Control
     /// <summary>What became of the treasure, of Dr Fouad and of the quarrymen's story, in the order it is told.</summary>
     private static readonly string[] ClosingKeys = ["case.closing.treasure", "case.closing.fouad", "case.closing.quarrymen"];
 
-    private MenuItemButton _back = null!;
-    private KeyScroll _truthScroll = null!;
-    private KeyScroll _learnedScroll = null!;
-    private Label _afterHeading = null!;
-    private AfterLink _afterLink = null!;
-    private Control _afterFoot = null!;
-    private bool _leaving;
+    /// <summary>The step on the screen, and while it comes up the one before it.</summary>
+    private readonly List<Control> _steps = [];
+    private Control _content = null!;
+    private Control _onward = null!;
+    private PauseCard? _pause;
+    private string _locale = string.Empty;
+    private bool _begun;
 
-    /// <summary>The debrief to show next; the screen takes it when it opens.</summary>
-    public static DebriefView? Pending { get; set; }
+    /// <summary>Whether the words of this step are fully up, so that the way on is open.</summary>
+    private bool _up;
 
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
-        if (Pending is not { } view)
+        if (GameFlow.Closing is not { } closed)
         {
-            GD.PushWarning("[debrief] there is no debrief to show; back to the menu.");
-            Callable.From(() => SceneFader.Instance.ChangeScene(MenuScene)).CallDeferred();
+            GD.PushWarning("[debrief] no case is being closed; back to the menu.");
+            Callable.From(GameFlow.ToMenu).CallDeferred();
             return;
         }
 
-        Pending = null;
         if (GetTree().CurrentScene?.GetNodeOrNull<Camera3D>("World/Shot") is { } shot)
         {
             shot.LookAtFromPosition(ShotFrom, ShotAt, Vector3.Up);
         }
 
-        var rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
-        var direction = rtl ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr;
-        AddChild(PrologueEndCard.Grade(rtl));
+        DrawStep(closed);
+        _content.Modulate = Colors.Transparent;
+        SettingsService.Instance.Changed += OnSettingsChanged;
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+        GD.Print($"[debrief] {(closed.NameIsRight ? "the right name" : "a wrong name")}: accused {closed.Debrief.AccusedId}, killer {closed.Debrief.KillerId}; at the {closed.Step}");
+    }
 
-        var page = new VBoxContainer { Name = "Page", LayoutDirection = direction, MouseFilter = MouseFilterEnum.Ignore };
+    public override void _ExitTree() => SettingsService.Instance.Changed -= OnSettingsChanged;
+
+    public override void _Process(double delta)
+    {
+        if (!_begun && _content is not null && !SceneFader.Instance.IsBusy)
+        {
+            // Let the picture settle before the words come.
+            _begun = true;
+            Appear(UiTheme.ReducedMotion ? 0.2 : 0.9, AppearSeconds);
+        }
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (_content is null || _pause is not null || SceneFader.Instance.IsBusy)
+        {
+            return;
+        }
+
+        if (PauseCard.IsRequest(@event))
+        {
+            GetViewport().SetInputAsHandled();
+            OpenPause();
+        }
+        else if (GetViewport().GuiGetFocusOwner() is null && @event is InputEventKey or InputEventJoypadButton)
+        {
+            _onward.GrabFocus();
+        }
+    }
+
+    private void OpenPause()
+    {
+        var focus = GetViewport().GuiGetFocusOwner();
+        _pause = new PauseCard { Leaving = GameFlow.LeaveClosing };
+        _pause.Resumed += () =>
+        {
+            _pause = null;
+            (focus is not null && IsInstanceValid(focus) && focus.IsInsideTree() ? focus : _onward).GrabFocus();
+        };
+        AddChild(_pause);
+    }
+
+    /// <summary>Draws the step the closing is at, in the player's language, over what stood here.</summary>
+    private void DrawStep(ClosedCase closed)
+    {
+        _locale = SettingsService.Instance.CurrentLocale.Code;
+        _content = new Control { Name = "Step", MouseFilter = MouseFilterEnum.Ignore };
+        _content.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _steps.Add(_content);
+        AddChild(_content);
+        if (_pause is not null)
+        {
+            MoveChild(_pause, -1);
+        }
+
+        _content.AddChild(PrologueEndCard.Grade(SettingsService.Instance.CurrentLocale.IsRightToLeft));
+        var last = ClosingOrder.Next(closed.Step, closed.NameIsRight) == ClosingStep.Menu;
+        var onwardKey = last ? "ui.case.back_to_menu" : "ui.closing.go_on";
+        if (closed.Step == ClosingStep.Report)
+        {
+            var sheet = ReportSheet.Create(closed, SheetFace.Screen, onwardKey, GoOn);
+            _content.AddChild(sheet);
+            _onward = sheet;
+        }
+        else
+        {
+            BuildPage(closed, onwardKey);
+        }
+
+        if (_pause is null)
+        {
+            Callable.From(() => _onward.GrabFocus()).CallDeferred();
+        }
+    }
+
+    /// <summary>Takes every step off the screen but <paramref name="kept"/>.</summary>
+    private void ClearSteps(Control? kept = null)
+    {
+        foreach (var step in _steps.Where(s => s != kept))
+        {
+            step.QueueFree();
+        }
+
+        _steps.RemoveAll(s => s != kept);
+    }
+
+    private void Appear(double wait, double seconds)
+    {
+        _up = false;
+        _content.Modulate = Colors.Transparent;
+        var appear = _content.CreateTween();
+        appear.TweenInterval(wait);
+        appear.TweenProperty(_content, "modulate:a", 1f, seconds).From(0f).SetTrans(Tween.TransitionType.Sine);
+        appear.TweenCallback(Callable.From(() =>
+        {
+            _up = true;
+            ClearSteps(_content);
+        }));
+    }
+
+    /// <summary>The way on. A press that comes too early is nothing at all, and the next one counts again.</summary>
+    private void GoOn()
+    {
+        if (!_up || !GameFlow.NextClosing() || SceneFader.Instance.IsBusy || GameFlow.Closing is not { } closed)
+        {
+            return;
+        }
+
+        // The page before stays under it until it is fully up, so the bright hall never shows between them.
+        DrawStep(closed);
+        Appear(0, UiTheme.ReducedMotion ? 0.2 : SheetSeconds);
+    }
+
+    private void OnSettingsChanged(GameSettings settings)
+    {
+        // Once the theme has its fonts for the new language too.
+        if (SettingsService.Instance.CurrentLocale.Code != _locale)
+        {
+            Callable.From(FollowLanguage).CallDeferred();
+        }
+    }
+
+    private void FollowLanguage()
+    {
+        if (IsInsideTree() && SettingsService.Instance.CurrentLocale.Code != _locale && GameFlow.Closing is { } closed)
+        {
+            var up = _up;
+            ClearSteps();
+            DrawStep(closed);
+            if (_begun && !up)
+            {
+                Appear(0, AppearSeconds);
+            }
+            else if (!_begun)
+            {
+                _content.Modulate = Colors.Transparent;
+            }
+        }
+    }
+
+    private void BuildPage(ClosedCase closed, string onwardKey)
+    {
+        var rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
+        var page = new VBoxContainer { Name = "Page", LayoutDirection = rtl ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr, MouseFilter = MouseFilterEnum.Ignore };
         page.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         page.OffsetLeft = Side;
         page.OffsetRight = -Side;
         page.OffsetTop = 54;
         page.OffsetBottom = -40;
         page.AddThemeConstantOverride("separation", 0);
-        AddChild(page);
+        _content.AddChild(page);
 
-        BuildVerdict(page, view);
+        BuildVerdict(page, closed);
         page.AddChild(PanelKit.Spacer(30));
         var cards = new HBoxContainer { Name = "Cards", SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         cards.AddThemeConstantOverride("separation", 48);
         page.AddChild(cards);
-        _afterLink = new AfterLink();
-        _afterLink.Pressed += GoToAfter;
-        _afterFoot = AfterFoot(_afterLink);
-        _truthScroll = Card(cards, "Truth", "ui.debrief.truth", TruthWidth, column => FillTruth(column, view), _afterFoot);
-        var bar = _truthScroll.GetVScrollBar();
-        bar.ValueChanged += _ => ShowAfterLink();
-        bar.Changed += ShowAfterLink;
-        _learnedScroll = Card(cards, "Learned", "ui.debrief.learned", LearnedWidth, column => TopicRecap.Fill(column, view.Topic, view.Debrief));
+        var truth = Card(cards, "Truth", "ui.debrief.truth", TruthWidth, column => FillTruth(column, closed));
+        var after = Card(cards, "After", "ui.debrief.after", AfterWidth, column => FillAfter(column, closed));
 
         page.AddChild(PanelKit.Spacer(26));
-        var buttonRow = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
-        buttonRow.AddThemeConstantOverride("margin_left", 34);
-        buttonRow.AddThemeConstantOverride("margin_right", 34);
-        page.AddChild(buttonRow);
-        _back = new MenuItemButton("ui.case.back_to_menu");
-        _back.Pressed += BackToMenu;
-        buttonRow.AddChild(_back);
-        LinkFocus(rtl);
-
-        Modulate = new Color(1, 1, 1, 0);
-        var appear = CreateTween();
-        // Let the picture settle before the words come.
-        appear.TweenInterval(UiTheme.ReducedMotion ? 0.2 : 0.9);
-        appear.TweenProperty(this, "modulate:a", 1f, 1.0).SetTrans(Tween.TransitionType.Sine);
-        Input.MouseMode = Input.MouseModeEnum.Visible;
-        Callable.From(() => _back.GrabFocus()).CallDeferred();
-        GD.Print($"[debrief] {(view.Debrief.Solved ? "case solved" : "case closed wrongly")}: accused {view.Debrief.AccusedId}, killer {view.Debrief.KillerId}");
-
-        const string keysArg = "--debrief-keys=";
-        if (OS.IsDebugBuild() && OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith(keysArg, StringComparison.Ordinal)) is { } keys)
+        var onward = new MenuItemButton(onwardKey) { Name = "Onward" };
+        onward.Pressed += GoOn;
+        onward.Ready += () =>
         {
-            var start = GetTree().CreateTimer(2.5);
-            start.Timeout += async () => await Debug.KeyPresses.Send(
-                this,
-                keys[keysArg.Length..],
-                () => $"truth at {_truthScroll.ScrollVertical}, learned at {_learnedScroll.ScrollVertical}");
-        }
+            if (UiTheme.IsArabic)
+            {
+                // The arm of a kaf at the start of the word stands above the brush at the menu's size, dark on dark.
+                onward.AddThemeFontSizeOverride("font_size", Mathf.RoundToInt(onward.GetThemeFontSize("font_size") * ArabicOnwardScale));
+            }
+        };
+        _onward = onward;
+        page.AddChild(Indented(onward));
+        LinkFocus([truth, after, onward], rtl);
     }
 
-    /// <summary>
-    /// Left and right go round the two cards and Back to menu, in reading order; from Back, up
-    /// goes to the link at the truth card's foot, and from there, or while it is hidden, to the card.
-    /// </summary>
-    private void LinkFocus(bool rtl)
+    /// <summary>Left and right go round the two cards and the way on, in reading order; from the way on, up goes to the first card.</summary>
+    private static void LinkFocus(Control[] ring, bool rtl)
     {
-        Control[] ring = [_truthScroll, _learnedScroll, _back];
         for (var i = 0; i < ring.Length; i++)
         {
             var next = ring[(i + 1) % ring.Length].GetPath();
             var previous = ring[(i + ring.Length - 1) % ring.Length].GetPath();
             ring[i].FocusNeighborRight = rtl ? previous : next;
             ring[i].FocusNeighborLeft = rtl ? next : previous;
+            ring[i].FocusNeighborBottom = ring[^1].GetPath();
         }
 
-        _afterLink.FocusNeighborLeft = _truthScroll.FocusNeighborLeft;
-        _afterLink.FocusNeighborRight = _truthScroll.FocusNeighborRight;
-        _afterLink.FocusNeighborTop = _truthScroll.GetPath();
-        _afterLink.FocusNeighborBottom = _back.GetPath();
-        _back.FocusNeighborTop = _afterLink.GetPath();
-        _truthScroll.FocusNeighborBottom = _back.GetPath();
-        _learnedScroll.FocusNeighborBottom = _back.GetPath();
+        ring[^1].FocusNeighborTop = ring[0].GetPath();
     }
 
-    public override void _UnhandledInput(InputEvent @event)
-    {
-        if (_back is not null && GetViewport().GuiGetFocusOwner() is null && @event is InputEventKey or InputEventJoypadButton)
-        {
-            _back.GrabFocus();
-        }
-    }
-
-    private static string NameOf(DebriefView view, string id) => view.Names.TryGetValue(id, out var name) ? name : id;
+    private string NameOf(ClosedCase closed, string id) => Tr(closed.Names.TryGetValue(id, out var key) ? key : id);
 
     /// <summary>The crimson tag, the painted headline, who was accused and the judge's word on the reasoning.</summary>
-    private void BuildVerdict(VBoxContainer page, DebriefView view)
+    private void BuildVerdict(VBoxContainer page, ClosedCase closed)
     {
-        var debrief = view.Debrief;
+        var debrief = closed.Debrief;
         var arabic = UiTheme.IsArabic;
         page.AddChild(new BrushTag("ui.debrief.tag", "PanelHeader") { Name = "Tag", SizeFlagsHorizontal = SizeFlags.ShrinkBegin });
         page.AddChild(PanelKit.Spacer(arabic ? 2 : 10));
@@ -205,7 +302,7 @@ public partial class DebriefScreen : Control
         var headline = new Label
         {
             Name = "Headline",
-            Text = debrief.Solved ? "ui.debrief.solved" : "ui.debrief.wrong",
+            Text = closed.NameIsRight ? "ui.debrief.solved" : "ui.debrief.wrong",
             SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
             MouseFilter = MouseFilterEnum.Ignore,
         };
@@ -232,7 +329,7 @@ public partial class DebriefScreen : Control
         page.AddChild(lead);
 
         page.AddChild(PanelKit.Spacer(arabic ? 10 : 18));
-        var accused = Subtitle(PanelKit.Format(this, "ui.debrief.accused", Tr(NameOf(view, debrief.AccusedId))));
+        var accused = Subtitle(PanelKit.Format(this, "ui.debrief.accused", NameOf(closed, debrief.AccusedId)));
         accused.Name = "Accused";
         page.AddChild(Indented(accused));
         if (!string.IsNullOrWhiteSpace(debrief.Feedback))
@@ -272,8 +369,8 @@ public partial class DebriefScreen : Control
         return margin;
     }
 
-    /// <summary>A card of the debrief: card stock, a crimson title band, a scrolling column and, if given, a foot that stays put.</summary>
-    private static KeyScroll Card(HBoxContainer parent, string name, string titleKey, float width, Action<VBoxContainer> fill, Control? foot = null)
+    /// <summary>A card of the debrief: card stock, a crimson title band, and a scrolling column.</summary>
+    private static KeyScroll Card(HBoxContainer parent, string name, string titleKey, float width, Action<VBoxContainer> fill)
     {
         var card = new PaperCard { Name = name, CustomMinimumSize = new Vector2(width, 0), SizeFlagsVertical = SizeFlags.ExpandFill };
         parent.AddChild(card);
@@ -283,11 +380,6 @@ public partial class DebriefScreen : Control
         var box = PanelKit.Indent(scroll, 6);
         box.SizeFlagsVertical = SizeFlags.ExpandFill;
         card.Body.AddChild(box);
-        if (foot is not null)
-        {
-            card.Body.AddChild(foot);
-        }
-
         card.Body.AddChild(PanelKit.Spacer(10));
         var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         column.AddThemeConstantOverride("separation", 0);
@@ -304,13 +396,13 @@ public partial class DebriefScreen : Control
         return scroll;
     }
 
-    /// <summary>The real killer, every piece that proves it (marked where it was never found), the confession, and what came after.</summary>
-    private void FillTruth(VBoxContainer column, DebriefView view)
+    /// <summary>The real killer, every piece that proves it (marked where it was never found) and the confession.</summary>
+    private void FillTruth(VBoxContainer column, ClosedCase closed)
     {
-        var debrief = view.Debrief;
+        var debrief = closed.Debrief;
         var arabic = UiTheme.IsArabic;
         var ink = UiTheme.Palette("ink");
-        var killer = PanelKit.Text(PanelKit.Format(this, "ui.debrief.killer", Tr(NameOf(view, debrief.KillerId))));
+        var killer = PanelKit.Text(PanelKit.Format(this, "ui.debrief.killer", NameOf(closed, debrief.KillerId)));
         killer.Name = "Killer";
         killer.TextDirection = TextDirection.Inherited;
         killer.ThemeTypeVariation = "SectionLabel";
@@ -323,16 +415,16 @@ public partial class DebriefScreen : Control
 
         foreach (var piece in debrief.KillerChain)
         {
-            var found = view.Found.Contains(piece.EvidenceId);
+            var found = closed.HasFound(piece);
             var header = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
             header.AddThemeConstantOverride("separation", 14);
-            var slot = new Label { Text = SlotName(view, piece.SlotId), AutoTranslateMode = AutoTranslateModeEnum.Disabled, MouseFilter = MouseFilterEnum.Ignore };
+            var slot = new Label { Text = SlotName(closed, piece.SlotId), AutoTranslateMode = AutoTranslateModeEnum.Disabled, MouseFilter = MouseFilterEnum.Ignore };
             PanelType.Reading(slot, -5);
             slot.AddThemeColorOverride("font_color", ink with { A = 0.62f });
             header.AddChild(slot);
             if (!found)
             {
-                var missed = new Label { Text = "ui.debrief.not_found", MouseFilter = MouseFilterEnum.Ignore };
+                var missed = new Label { Name = "Missed_" + piece.EvidenceId, Text = "ui.debrief.not_found", MouseFilter = MouseFilterEnum.Ignore };
                 PanelType.Reading(missed, -5);
                 missed.AddThemeColorOverride("font_color", UiTheme.Palette("accent"));
                 header.AddChild(missed);
@@ -357,25 +449,28 @@ public partial class DebriefScreen : Control
             column.AddChild(new Confession(confession) { Name = "Confession" });
             column.AddChild(PanelKit.Spacer(14));
         }
-
-        FillAfter(column);
     }
 
     /// <summary>
-    /// What came after: the treasure, Dr Fouad and the quarrymen. It is printed, spoken by no one, and is the same whoever
-    /// the killer was and whoever was accused.
+    /// What came after: that whoever was accused wrongly went free, then the treasure, Dr Fouad and the quarrymen. It is
+    /// printed, spoken by no one, and but for its first line the same whoever the killer was.
     /// </summary>
-    private void FillAfter(VBoxContainer column)
+    private void FillAfter(VBoxContainer column, ClosedCase closed)
     {
-        column.AddChild(PanelKit.Spacer(6));
-        _afterHeading = PanelKit.Section(AfterKey);
-        _afterHeading.Name = "AfterHeading";
-        column.AddChild(_afterHeading);
-        column.AddChild(PanelKit.Spacer(10));
+        if (!closed.NameIsRight)
+        {
+            Add("other", PanelKit.Format(this, "case.closing.other", NameOf(closed, closed.Debrief.AccusedId)), translate: false);
+        }
+
         foreach (var key in ClosingKeys)
         {
-            var text = PanelKit.Text(key, translate: true);
-            text.Name = "After_" + key[(key.LastIndexOf('.') + 1)..];
+            Add(key[(key.LastIndexOf('.') + 1)..], key, translate: true);
+        }
+
+        void Add(string name, string words, bool translate)
+        {
+            var text = PanelKit.Text(words, translate);
+            text.Name = "After_" + name;
             PanelType.Reading(text, -1);
             text.AddThemeColorOverride("font_color", UiTheme.Palette("ink"));
             column.AddChild(text);
@@ -383,98 +478,16 @@ public partial class DebriefScreen : Control
         }
     }
 
-    /// <summary>
-    /// The truth card's foot while there is more below: a crimson rule closes off the text above it, and "Read on" stands
-    /// before the link, so it does not pass for the card's last heading.
-    /// </summary>
-    private static VBoxContainer AfterFoot(AfterLink link)
+    private string SlotName(ClosedCase closed, string slotId)
     {
-        var foot = new VBoxContainer { Name = "AfterFoot", MouseFilter = MouseFilterEnum.Ignore };
-        foot.AddThemeConstantOverride("separation", 6);
-        foot.AddChild(PanelKit.Indent(new ColorRect { Color = UiTheme.Palette("accent"), CustomMinimumSize = new Vector2(0, 3), MouseFilter = MouseFilterEnum.Ignore }, 22));
-        var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        row.AddThemeConstantOverride("separation", 0);
-        var readOn = new Label { Name = "ReadOn", Text = "ui.debrief.read_on", SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
-        PanelType.Reading(readOn, -1);
-        readOn.AddThemeColorOverride("font_color", UiTheme.Palette("accent"));
-        row.AddChild(readOn);
-        row.AddChild(link);
-        foot.AddChild(PanelKit.Indent(row, 22));
-        return foot;
-    }
-
-    /// <summary>
-    /// The link shows until the heading it repeats is on the page. Hiding it makes the page longer, which only brings
-    /// the heading further in, so the two never take turns.
-    /// </summary>
-    private void ShowAfterLink()
-    {
-        var bar = _truthScroll.GetVScrollBar();
-        _afterFoot.Visible = AfterTop() > bar.Value + bar.Page - FadeHeight;
-    }
-
-    /// <summary>How far down the truth card's whole column what came after begins, wherever it is scrolled to.</summary>
-    private float AfterTop() => _afterHeading.GetGlobalRect().Position.Y - _truthScroll.GetChild<Control>(0).GetGlobalRect().Position.Y;
-
-    /// <summary>Scrolls the truth card to what came after and leaves the keys there, to read on.</summary>
-    private void GoToAfter()
-    {
-        _truthScroll.GrabFocus();
-        _truthScroll.ScrollVertical = Mathf.RoundToInt(AfterTop() - TopFadeHeight);
-    }
-
-    private string SlotName(DebriefView view, string slotId)
-    {
-        var index = view.Slots.ToList().FindIndex(s => s.Id == slotId);
+        var index = closed.Slots.ToList().FindIndex(s => s.Id == slotId);
         if (index < 0)
         {
             return string.Empty;
         }
 
         var number = NumberFormat.Integer(index + 1, SettingsService.Instance.CurrentLocale);
-        return PanelKit.Format(this, "ui.board.slot", number, Tr("ui.room." + view.Slots[index].RoomId));
-    }
-
-    private void BackToMenu()
-    {
-        if (_leaving)
-        {
-            return;
-        }
-
-        _leaving = true;
-        // The case is over: the menu should not offer to carry on with it.
-        CaseGenerationService.Instance.Cancel();
-        SceneFader.Instance.ChangeScene(MenuScene);
-    }
-
-    /// <summary>The heading of what came after, at the truth card's foot, with a painted arrow down to it.</summary>
-    private sealed partial class AfterLink : CardButton
-    {
-        private const float ArrowRoom = 20f;
-
-        public AfterLink()
-            : base(AfterKey)
-        {
-        }
-
-        public override void _Ready()
-        {
-            base._Ready();
-            Alignment = HorizontalAlignment.Left;
-            SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
-            CustomMinimumSize = new Vector2(GetCombinedMinimumSize().X + ArrowRoom, 0);
-        }
-
-        public override void _Draw()
-        {
-            const float w = 16f;
-            const float h = 12f;
-            var centre = new Vector2(IsLayoutRtl() ? w / 2 : Size.X - w / 2, Size.Y / 2);
-            DrawColoredPolygon(
-                [centre + new Vector2(-w / 2, -h / 2), centre + new Vector2(w / 2, -h / 2), centre + new Vector2(0, h / 2)],
-                GetThemeColor("font_color"));
-        }
+        return PanelKit.Format(this, "ui.board.slot", number, Tr("ui.room." + closed.Slots[index].RoomId));
     }
 
     /// <summary>The confession on a pale slip, ruled in crimson at its start, in the reading face.</summary>
