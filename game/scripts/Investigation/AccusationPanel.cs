@@ -688,11 +688,10 @@ public partial class AccusationPanel : Control
             _label = new Label
             {
                 Text = _name,
-                ThemeTypeVariation = "SectionLabel",
                 HorizontalAlignment = HorizontalAlignment.Center,
                 MouseFilter = MouseFilterEnum.Ignore,
             };
-            _label.AddThemeFontSizeOverride("font_size", _label.GetThemeFontSize("font_size", "SectionLabel") + 4);
+            PanelType.Stepped(_label, "SectionLabel", 4);
             column.AddChild(_label);
             Resized += () => column.Size = Size;
             CustomMinimumSize = column.GetCombinedMinimumSize();

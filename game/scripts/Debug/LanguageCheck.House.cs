@@ -209,10 +209,25 @@ public sealed partial class LanguageCheck
             await Before($"{called}, judged");
         }
 
+        if (Scene.Desk!.Hand(slot) is not null)
+        {
+            // Put down with the object up and, where there are cards, one of them in hand.
+            await TurnPaper();
+            Scene.PuzzlePanel.FindChildren("*", owned: false).OfType<HandSlip>()
+                .FirstOrDefault(s => s is { Passive: false, Part: not null } && s.IsVisibleInTree())?.EmitSignal(BaseButton.SignalName.Pressed);
+            await Before($"{called}, as it was put down");
+        }
+
         await PutDown();
         await Switch();
 
         await OpenPuzzle(slot);
+        if (Scene.Desk!.Hand(slot) is not null)
+        {
+            await See($"{called}, as it was put down", Reach.Again);
+            await TurnPaper();
+        }
+
         await See(written ? $"{called}, the last verdict" : called, Reach.Again);
         if (Scene.Desk!.Hand(slot) is not null)
         {

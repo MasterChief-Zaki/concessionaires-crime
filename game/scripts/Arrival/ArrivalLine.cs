@@ -1,3 +1,4 @@
+using System;
 using Concessionaire.Game.Ui;
 using Godot;
 
@@ -16,6 +17,7 @@ public partial class ArrivalLine : Control
 
     private PanelContainer _band = null!;
     private Label _words = null!;
+    private Func<string>? _filled;
     private Tween? _tween;
 
     /// <summary>What it says while it shows, else null.</summary>
@@ -48,18 +50,41 @@ public partial class ArrivalLine : Control
             HorizontalAlignment = HorizontalAlignment.Center,
             MouseFilter = MouseFilterEnum.Ignore,
         };
+        Enlarge();
         _band.AddChild(_words);
     }
 
-    /// <summary>Says <paramref name="words"/> (or the text of that key) for <paramref name="seconds"/>, or until <see cref="Clear"/> when 0.</summary>
-    public void Say(string words, double seconds = 0)
+    public override void _Notification(int what)
     {
-        Said = words;
-        _words.Text = words;
+        if (_words is null)
+        {
+            return;
+        }
 
-        // Read afresh: each language's theme sets its own size.
-        _words.RemoveThemeFontSizeOverride("font_size");
-        _words.AddThemeFontSizeOverride("font_size", Mathf.RoundToInt(_words.GetThemeFontSize("font_size") * TypeScale));
+        if (what == NotificationThemeChanged)
+        {
+            Enlarge();
+        }
+        else if (what == NotificationTranslationChanged && Said is not null && _filled is not null)
+        {
+            Said = _words.Text = _filled();
+        }
+    }
+
+    /// <summary>Says the text of <paramref name="key"/> until <see cref="Clear"/>.</summary>
+    public void Say(string key) => Say(key, null, 0);
+
+    /// <summary>Says what <paramref name="filled"/> gives, asked again when the language changes, for <paramref name="seconds"/>.</summary>
+    public void Say(Func<string> filled, double seconds)
+    {
+        ArgumentNullException.ThrowIfNull(filled);
+        Say(filled(), filled, seconds);
+    }
+
+    private void Say(string words, Func<string>? filled, double seconds)
+    {
+        Said = _words.Text = words;
+        _filled = filled;
         var tween = Fade(1f);
         if (seconds > 0)
         {
@@ -78,6 +103,10 @@ public partial class ArrivalLine : Control
         Said = null;
         Fade(0f);
     }
+
+    /// <summary>Each language's theme sets its own size.</summary>
+    private void Enlarge() =>
+        _words.AddThemeFontSizeOverride("font_size", Mathf.RoundToInt(GetThemeFontSize("font_size", "HintLabel") * TypeScale));
 
     private Tween Fade(float alpha)
     {

@@ -23,14 +23,13 @@ public partial class ProgressCard : PanelContainer
     private CardShadow _shadow = null!;
     private Tween? _tween;
     private int _heard;
+    private int _total;
 
     public override void _Ready()
     {
         Name = "ProgressCard";
         ThemeTypeVariation = "CardPanel";
         MouseFilter = MouseFilterEnum.Ignore;
-        var rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
-        LayoutDirection = rtl ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr;
         _shadow = new CardShadow { ShowBehindParent = true };
         AddChild(_shadow);
         Resized += () => _shadow.Resize(Size);
@@ -54,6 +53,15 @@ public partial class ProgressCard : PanelContainer
         }
 
         Modulate = new Color(1, 1, 1, Resting);
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationTranslationChanged && _count is not null)
+        {
+            WriteCount();
+            _pips.QueueRedraw();
+        }
     }
 
     /// <summary>Shows every conversation's progress: the count of whole ones, and a sliced pip for each.</summary>
@@ -82,9 +90,8 @@ public partial class ProgressCard : PanelContainer
     public void SetProgress(int heard, int total)
     {
         var changed = heard != _heard;
-        _heard = heard;
-        var locale = SettingsService.Instance.CurrentLocale;
-        _count.Text = $"{NumberFormat.Integer(heard, locale)} / {NumberFormat.Integer(total, locale)}";
+        (_heard, _total) = (heard, total);
+        WriteCount();
         _pips.Set(heard, total);
         if (changed)
         {
@@ -94,5 +101,11 @@ public partial class ProgressCard : PanelContainer
             _tween.TweenInterval(3.5);
             _tween.TweenProperty(this, "modulate:a", Resting, 1.2);
         }
+    }
+
+    private void WriteCount()
+    {
+        var locale = SettingsService.Instance.CurrentLocale;
+        _count.Text = $"{NumberFormat.Integer(_heard, locale)} / {NumberFormat.Integer(_total, locale)}";
     }
 }

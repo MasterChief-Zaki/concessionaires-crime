@@ -91,6 +91,14 @@ public abstract partial class MachineView : HandView
         Place();
     }
 
+    public override void TakeOver(HandView before)
+    {
+        if (before is MachineView machine)
+        {
+            (Progress, _early) = (machine.Progress, machine._early);
+        }
+    }
+
     public override void PlayEnding()
     {
         Machine.ShowRight();

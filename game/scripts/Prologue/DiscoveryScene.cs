@@ -292,9 +292,6 @@ public partial class DiscoveryScene : Node3D
         _hud.AddChild(Pause);
     }
 
-    private static Control.LayoutDirectionEnum Direction(bool rtl) =>
-        rtl ? Control.LayoutDirectionEnum.Rtl : Control.LayoutDirectionEnum.Ltr;
-
     private static Vector3 Marker(Node scene, string name, Vector3 fallback) =>
         scene.FindChild(name, recursive: true, owned: false) is Node3D marker ? marker.GlobalPosition : fallback;
 
@@ -397,7 +394,6 @@ public partial class DiscoveryScene : Node3D
         AddChild(_hud);
         var root = _hudRoot = new Control { Name = "Root", MouseFilter = Control.MouseFilterEnum.Ignore };
         root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        root.LayoutDirection = Direction(SettingsService.Instance.CurrentLocale.IsRightToLeft);
         _hud.AddChild(root);
 
         _black = new ColorRect { Name = "Black", Color = new Color("17110e"), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -437,9 +433,7 @@ public partial class DiscoveryScene : Node3D
 
     private void OnSettingsChanged(GameSettings settings)
     {
-        var locale = SettingsService.Instance.CurrentLocale;
-        Director.Locale = Asides.Locale = locale.Code;
-        _hudRoot.LayoutDirection = Direction(locale.IsRightToLeft);
+        Director.Locale = Asides.Locale = SettingsService.Instance.CurrentLocale.Code;
     }
 
     /// <summary>

@@ -98,6 +98,12 @@ public partial class KnightView : MachineView
         Board.AddChild(_men);
     }
 
+    public override void TakeOver(HandView before)
+    {
+        base.TakeOver(before);
+        _astray = before is KnightView { _astray: true };
+    }
+
     public override void PlayEnding()
     {
         _jump?.Kill();

@@ -16,6 +16,7 @@ public partial class BrushTag : MarginContainer
     private readonly string _type;
     private BrushGround _brush = null!;
     private Control? _holder;
+    private Label _label = null!;
 
     public BrushTag(string text, string type, float scale = 1f)
     {
@@ -61,22 +62,36 @@ public partial class BrushTag : MarginContainer
             AddChild(_brush);
         }
 
-        var label = new Label { Name = "Text", Text = _text, ThemeTypeVariation = _type, VerticalAlignment = VerticalAlignment.Center };
-        if (!Mathf.IsEqualApprox(TypeScale, 1f))
-        {
-            label.AddThemeFontSizeOverride("font_size", Mathf.RoundToInt(GetThemeFontSize("font_size", _type) * TypeScale));
-        }
-
-        AddChild(label);
+        _label = new Label { Name = "Text", Text = _text, ThemeTypeVariation = _type, VerticalAlignment = VerticalAlignment.Center };
+        ApplySize();
+        AddChild(_label);
         SortChildren += Layout;
         _brush.Paint(animate: false);
     }
 
     public override void _Notification(int what)
     {
-        if (what == NotificationLayoutDirectionChanged && _brush is not null)
+        if (_label is null)
+        {
+            return;
+        }
+
+        if (what is (int)NotificationLayoutDirectionChanged or (int)NotificationTranslationChanged)
         {
             ApplyMargins();
+        }
+        else if (what == NotificationThemeChanged)
+        {
+            ApplySize();
+        }
+    }
+
+    /// <summary>Each language's theme sets its own size: a scaled one is worked out again with it.</summary>
+    private void ApplySize()
+    {
+        if (!Mathf.IsEqualApprox(TypeScale, 1f))
+        {
+            _label.AddThemeFontSizeOverride("font_size", Mathf.RoundToInt(GetThemeFontSize("font_size", _type) * TypeScale));
         }
     }
 

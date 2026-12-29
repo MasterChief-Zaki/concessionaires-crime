@@ -64,6 +64,7 @@ public sealed partial class LanguageCheck : Node
     private readonly Dictionary<ulong, ulong> _paintedAt = [];
     private readonly Dictionary<string, string> _keysOfFrom = new(StringComparer.Ordinal);
     private readonly HashSet<string> _wordsOfTo = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _asSaid = new(StringComparer.Ordinal);
     private readonly HashSet<string> _wordsOfCase = new(StringComparer.Ordinal);
     private string? _caseLocale;
     private ulong _switchedAt;
@@ -319,7 +320,7 @@ public sealed partial class LanguageCheck : Node
                 kinds.Add("words");
                 notes.Add(origin.Length > 0 ? origin : "neither the old text nor the new one");
             }
-            else if (origin.Length > 0 && origin != SameBefore)
+            else if (origin.Length > 0 && origin != SameBefore && !_asSaid.Contains(a.Words))
             {
                 kinds.Add("words");
                 notes.Add(origin + " both times");
@@ -373,12 +374,13 @@ public sealed partial class LanguageCheck : Node
             }
         }
 
-        // Options lies over the scene as it should, but nothing may lie over Options, where the language is changed.
+        // Options lies over the scene as it should, but nothing may lie over Options, where the language is changed, nor
+        // the coach's card over anything else that has a word to say.
         const string options = "/OptionsPanel";
         foreach (var (where, card) in switched.Seen.Covered.Where(c => !c.Value.EndsWith(options, StringComparison.Ordinal)))
         {
             var both = fresh.Seen.Covered.ContainsKey(where);
-            if (fresh.Seen.Texts.TryGetValue(where, out var b) && (!both || where.Contains(options, StringComparison.Ordinal)))
+            if (fresh.Seen.Texts.TryGetValue(where, out var b) && (!both || where.Contains(options, StringComparison.Ordinal) || card.Contains("/OfflineCoach/", StringComparison.Ordinal)))
             {
                 yield return new Fault("covered", where, switched.Seen.Texts[where].Words, b.Words, $"under {card}{(both ? " both times" : string.Empty)}");
             }
