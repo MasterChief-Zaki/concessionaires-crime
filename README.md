@@ -97,7 +97,7 @@ Choose Campaign from the main menu, or Tutorial for the offline case. Walk with 
 
 ## Languages
 
-English, Egyptian Arabic, French, Spanish, Russian and Simplified Chinese. Change the language under Options in the main menu. The Arabic title is shown only in Egyptian Arabic. The French strapline, the Egyptian Arabic text and all of the Spanish, Russian and Simplified Chinese text are provisional, pending review by human translators. The packaged v0.4.0 is older than this page and has only the first three languages.
+English, Egyptian Arabic, French, Spanish, Russian and Simplified Chinese. Change the language under Options in the main menu, or during play from the pause card. A Tutorial case follows the language at any time; a Campaign case keeps the one it was written in, and the game says so. The Arabic title is shown only in Egyptian Arabic. The French strapline, the Egyptian Arabic text and all of the Spanish, Russian and Simplified Chinese text are provisional, pending review by human translators. The packaged v0.4.0 is older than this page and has only the first three languages.
 
 | English | Egyptian Arabic |
 | --- | --- |
