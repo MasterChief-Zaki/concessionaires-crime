@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Linq;
 using Concessionaire.Core.Case;
 using Concessionaire.Core.Flow;
 using Concessionaire.Core.Save;
@@ -172,12 +171,6 @@ public static partial class GameFlow
     /// <summary>Changes to <paramref name="scene"/>, also when a change is under way: a request is never dropped.</summary>
     private static void Lead(string scene)
     {
-        if (scene == DebriefScreen.ScenePath && Closing is { } closed)
-        {
-            DebriefScreen.Pending = new DebriefView(
-                closed.Debrief, closed.Names, [.. closed.Debrief.KillerChain.Where(closed.HasFound).Select(p => p.EvidenceId)], closed.Slots, closed.Topic);
-        }
-
         var fader = SceneFader.Instance;
         if (fader.IsBusy && fader.Target == scene)
         {

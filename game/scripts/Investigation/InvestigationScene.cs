@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Concessionaire.Core.Agents;
 using Concessionaire.Core.Case;
+using Concessionaire.Core.Flow;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Core.Localization;
 using Concessionaire.Core.Prologue;
@@ -49,7 +50,6 @@ namespace Concessionaire.Game.Investigation;
 public partial class InvestigationScene : Node3D
 {
     public const string ScenePath = "res://scenes/investigation/investigation.tscn";
-    public const string MenuScene = "res://scenes/main_menu.tscn";
     public const string InspectablesPath = "res://content/investigation/inspectables.json";
 
     /// <summary>A verdict, its feedback and a hint fit easily; an agent's turn budget may not.</summary>
@@ -866,23 +866,33 @@ public partial class InvestigationScene : Node3D
         _accuse.Open();
     }
 
-    /// <summary>The accusation is judged: the case is over, and the debrief takes the stage.</summary>
+    /// <summary>
+    /// The accusation is judged: the case is closed, and the closing steps take the stage. Its save stays until they are
+    /// seen through (<see cref="GameFlow.CaseClosed"/>); the session goes with this scene, so all they need is copied.
+    /// </summary>
     private void EndCase(DebriefData debrief)
     {
         if (Session is not { } session || CaseGenerationService.Instance.ActiveCase is not { } c || _template is null)
         {
-            // Nothing to debrief from: don't leave the panel locked over the house.
-            GD.PushError("[investigation] the case ended with no active case to debrief; back to the menu.");
-            SceneFader.Instance.ChangeScene(MenuScene);
+            // Nothing to close: don't leave the panel locked over the house.
+            GD.PushError("[investigation] the case ended with no active case to close; back to the menu.");
+            GameFlow.ToMenu();
             return;
         }
 
-        // The case is over: it is no longer something to continue.
-        SaveService.Instance.Delete(_saveMode, _offlineCaseId);
-        var names = session.Suspects.ToDictionary(id => id, NameOf, StringComparer.Ordinal);
-        var found = session.Evidence.Select(e => e.EvidenceId).ToHashSet(StringComparer.Ordinal);
-        DebriefScreen.Pending = new DebriefView(debrief, names, found, _template.Slots, c.Topic);
-        SceneFader.Instance.ChangeScene(DebriefScreen.ScenePath);
+        GameFlow.CaseClosed(new ClosedCase
+        {
+            Mode = _saveMode,
+            OfflineCaseId = _offlineCaseId,
+            CaseHash = _caseHash ?? string.Empty,
+            Debrief = debrief,
+            Names = session.Suspects.ToDictionary(id => id, InvestigationCast.NameKey, StringComparer.Ordinal),
+            FoundFacts = session.Evidence.Select(e => e.FactId).ToHashSet(StringComparer.Ordinal),
+            Slots = _template.Slots,
+            Topic = c.Topic,
+            InvestigatorName = session.InvestigatorName,
+            CaseLocale = c.Locale,
+        });
     }
 
     /// <summary>
