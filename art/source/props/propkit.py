@@ -606,3 +606,13 @@ def export_glb(path: str, objs) -> None:
     extra = {"export_animation_mode": "NLA_TRACKS", "export_frame_range": False} if animated else {}
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_apply=True,
                               export_yup=True, export_cameras=False, export_lights=False, **extra)
+
+
+def save_blend(path: str) -> None:
+    """Saves the scene, packed small, without the folder names Blender's file browser remembers."""
+    for screen in bpy.data.screens:
+        for space in (s for area in screen.areas for s in area.spaces if s.type == "FILE_BROWSER" and s.params):
+            space.params.directory = b"/" * 1000  # a shorter name would leave the rest of the old one behind it
+            space.params.directory = b"//"
+    bpy.context.preferences.filepaths.save_version = 0
+    bpy.ops.wm.save_as_mainfile(filepath=path, compress=True)
