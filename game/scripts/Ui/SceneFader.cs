@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Game.Characters;
+using Concessionaire.Game.Core;
 using Concessionaire.Game.Levels.Villa.Exterior;
 using Concessionaire.Game.Player;
 using Concessionaire.Game.Prologue;
@@ -465,7 +466,7 @@ public partial class SceneFader : CanvasLayer
                 return;
             }
 
-            ChangeScene(Prologue.CaseWaitCard.MenuScene);
+            GameFlow.ToMenu();
         });
         IsBusy = false;
     }

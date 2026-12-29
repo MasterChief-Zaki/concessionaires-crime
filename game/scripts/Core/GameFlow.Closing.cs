@@ -15,7 +15,8 @@ namespace Concessionaire.Game.Core;
 /// The closing steps, from the accusation to the menu (<see cref="ClosingOrder"/>). The case is kept beside its save at
 /// each step, so a player who leaves comes back to it (<see cref="ResumeClosing"/>); once the closing is seen through,
 /// both go. Each scene shows the step of <see cref="Closing"/> and asks for <see cref="NextClosing"/>. Every way back to
-/// the menu is <see cref="NextClosing"/> or <see cref="LeaveClosing"/>.
+/// the menu is <see cref="NextClosing"/> or <see cref="LeaveClosing"/>, and from anywhere else in a run
+/// <see cref="ToMenu"/>.
 /// </summary>
 public static partial class GameFlow
 {
@@ -148,8 +149,11 @@ public static partial class GameFlow
         _closing = closed.Step == ClosingStep.Menu ? null : closed;
     }
 
-    /// <summary>The one way from the closing steps to the menu: nothing of the run is left behind.</summary>
-    private static void ToMenu()
+    /// <summary>
+    /// The one way from a run to the menu, whichever screen it is taken from: nothing of the run is left behind but its
+    /// save, and its case is no longer written or played.
+    /// </summary>
+    public static void ToMenu()
     {
         _closing = null;
         CaseGenerationService.Instance.Cancel();
@@ -175,6 +179,11 @@ public static partial class GameFlow
         }
 
         var fader = SceneFader.Instance;
+        if (fader.IsBusy && fader.Target == scene)
+        {
+            return;
+        }
+
         fader.GetViewport().GuiReleaseFocus();
         if (!fader.Redirect(scene))
         {
