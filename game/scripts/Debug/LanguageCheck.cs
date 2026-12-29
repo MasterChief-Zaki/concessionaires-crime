@@ -6,7 +6,9 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Concessionaire.Core.Case;
 using Concessionaire.Core.Localization;
+using Concessionaire.Core.Save;
 using Concessionaire.Game.Core;
+using Concessionaire.Game.Investigation;
 using Concessionaire.Game.Ui;
 using Godot;
 
@@ -31,7 +33,8 @@ namespace Concessionaire.Game.Debug;
 /// to some of its steps: cards to topic, loading, film, end, debrief; hall to own, earring, table, stair, agent; talk to
 /// some of the people; puzzles to slot1 to slot6; machines to some of them by name. With <c>--case=FILE</c> the parts in
 /// the house play a case written by a model instead of an offline one. <c>--shots=DIR</c> (with a window) keeps a picture
-/// of every look, for the words that are painted by hand. Give it a <c>--save-dir=</c> of its own: it saves cases.
+/// of every look, for the words that are painted by hand. It needs a <c>--save-dir=</c> of its own, and deletes the cases
+/// saved there: both rounds begin without any.
 /// </para>
 /// <para>
 /// Runs headless, a part at a time. The exit code is 0 with no fault, 1 with faults, 2 when the check could not go on.
@@ -41,8 +44,11 @@ public sealed partial class LanguageCheck : Node
 {
     private const string Tag = "[language]";
 
-    /// <summary>The line that names the skip key and the captions come and go by the clock: they are compared when they are up both times.</summary>
-    private static readonly string[] ByTheClock = ["/Fader/SkipLine", "/Subtitles/"];
+    /// <summary>
+    /// The line that names the skip key, the captions and the word that the case was saved come and go by the clock: they are
+    /// compared when they are up both times. A tag has only its type for a name while the one before it is still going.
+    /// </summary>
+    private static readonly string[] ByTheClock = ["/Fader/SkipLine", "/Subtitles/", "/Hud/SavedTag", "/Hud/BrushTag"];
 
     /// <summary>How far a box may stand from its place, in pixels, before it is out of place.</summary>
     private const float Slack = 4f;
@@ -105,6 +111,7 @@ public sealed partial class LanguageCheck : Node
         try
         {
             Require(_from != _to, "--from and --to are the same language");
+            Require(SaveService.Instance.Directory != SaveService.SaveDirectory, "it deletes saved cases: give it a folder of its own with --save-dir=user://saves-language/");
             ReadTables();
             ReadCase();
             if (DisplayServer.GetName() == "headless")
@@ -116,7 +123,13 @@ public sealed partial class LanguageCheck : Node
             for (_pass = 0; _pass < _looks.Length; _pass++)
             {
                 GD.Print($"{Tag} PASS {_part}: {(Fresh ? $"{_to.Code} all along" : $"{_from.Code}, then {_to.Code}")}");
-                DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(Investigation.OfflineCoach.SeenPath));
+                DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(OfflineCoach.SeenPath));
+                SaveService.Instance.MarkPrologueFinished();
+                if (!Fresh || _part != "menu")
+                {
+                    ForgetSaves();
+                }
+
                 SettingsService.Instance.Update(s => s.WithReducedMotion(true));
                 await Change(Fresh ? _to : _from);
                 await Play();
@@ -149,6 +162,16 @@ public sealed partial class LanguageCheck : Node
         "saves" => Saves(),
         _ => throw new DriveFailure($"there is no part '{_part}'"),
     };
+
+    /// <summary>What one round leaves behind would show in the other, on the cards that list the saved cases.</summary>
+    private static void ForgetSaves()
+    {
+        SaveService.Instance.Delete(SaveMode.Campaign);
+        foreach (var offline in TutorialCaseLoader.Index.Cases)
+        {
+            SaveService.Instance.Delete(SaveMode.Tutorial, offline.Id);
+        }
+    }
 
     private bool Wanted(string name) => _only.Count == 0 || _only.Contains(name);
 
@@ -199,7 +222,8 @@ public sealed partial class LanguageCheck : Node
     /// <summary>Looks at the screen after the language has changed.</summary>
     private async Task See(string step, Reach reach)
     {
-        await Frames(3);
+        // An open puzzle takes up to sixty frames to shrink its type until all of the paper shows.
+        await Frames(InvestigationScene.Current?.PuzzlePanel?.OpenSlot is null ? 3 : 62);
         var seen = LanguageSnapshot.Take(GetTree().Root, this);
         Require(seen.Texts.Count > 0, $"{step}: there is nothing to read");
         Require(_looks[_pass].All(l => l.Step != step), $"two looks are called '{step}'");
@@ -369,7 +393,9 @@ public sealed partial class LanguageCheck : Node
         var moved = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (where, a) in switched.Seen.Boxes)
         {
-            if (fresh.Seen.Boxes.TryGetValue(where, out var b) && Apart(a, b) && !parted.Contains(Panel(where))
+            // A name hangs over somebody who breathes: where it stands says nothing, only how large it is.
+            var overSomebody = where.Contains("/NameTags/", StringComparison.Ordinal);
+            if (fresh.Seen.Boxes.TryGetValue(where, out var b) && Apart(a, overSomebody ? new Rect2(a.Position, b.Size) : b) && !parted.Contains(Panel(where))
                 && !moved.Any(m => where.StartsWith(m + "/", StringComparison.Ordinal)))
             {
                 moved.Add(where);

@@ -109,6 +109,8 @@ public sealed partial class LanguageCheck
             Engine.TimeScale = 1;
             Cases.Cancel();
 
+            // The list says how far a saved case has come, so there must be one.
+            await OpenHouse();
             Cases.BeginRun(SaveMode.Tutorial);
             await Open(MainMenu.TopicScene, () => TopicScreen.Current is { Picker: not null });
             await ChangeUnder("offline cases to choose from");
@@ -202,7 +204,6 @@ public sealed partial class LanguageCheck
     /// </summary>
     private async Task Hall()
     {
-        SaveService.Instance.MarkPrologueFinished();
         SceneFader.Instance.SkipLine.Restart();
         Cases.BeginRun(SaveMode.Tutorial);
         await Open(MainMenu.PrologueScene, () => PrologueScene.Current is { Film: not null });
@@ -290,7 +291,6 @@ public sealed partial class LanguageCheck
     /// <summary>The office door: the change comes in the middle of her line; then the talk behind the door and the two end cards.</summary>
     private async Task Door()
     {
-        SaveService.Instance.MarkPrologueFinished();
         SceneFader.Instance.SkipLine.Restart();
         Cases.BeginRun(SaveMode.Tutorial);
         await Open(DiscoveryScene.ScenePath, () => DiscoveryScene.Current is not null);
