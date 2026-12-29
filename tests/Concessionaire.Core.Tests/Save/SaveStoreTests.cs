@@ -94,7 +94,7 @@ public sealed class SaveStoreTests : IDisposable
         _store.Write(first);
         _store.Write(first with { PlaySeconds = 20 });
 
-        _store.Write(first with { CaseFile = "res://content/tutorial/tutorial_case.fr.json", PlaySeconds = 30 });
+        _store.Write(first with { KillerId = "gamal", PlaySeconds = 30 });
 
         Assert.Equal(30, SaveJson.Deserialize(File.ReadAllText(MainPath)).Game!.PlaySeconds);
         Assert.False(File.Exists(BackupPath));
@@ -182,11 +182,12 @@ public sealed class SaveStoreTests : IDisposable
     }
 
     [Fact]
-    public void Edited_case_file_is_Mismatch()
+    public void Edited_file_of_a_written_case_is_Mismatch()
     {
-        _store.Write(SaveSamples.TutorialGame());
+        var campaign = new SaveStore(_directory);
+        campaign.Write(SaveSamples.CampaignGame());
 
-        var load = _store.Read(path => SaveSamples.ReadCase(path) + " ");
+        var load = campaign.Read(path => SaveSamples.ReadCase(path) + " ");
 
         Assert.Equal(SaveLoadStatus.Mismatch, load.Status);
         Assert.Null(load.Game);

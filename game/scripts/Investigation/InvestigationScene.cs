@@ -438,7 +438,7 @@ public partial class InvestigationScene : Node3D
 
             ResumedFrom = save;
             _caseFile = cases.CaseFile;
-            _caseHash = _caseFile is { } file && SaveService.ReadText(file) is { } text ? SaveJson.Sha256(text) : null;
+            _caseHash = _caseFile is { } file && SaveService.ReadText(file) is { } text ? SavedCase.HashOf(_saveMode, text) : null;
             if (_caseHash is null)
             {
                 GD.PushWarning("[investigation] the case has no file to point a save to; it will not be saved.");

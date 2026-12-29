@@ -73,7 +73,7 @@ public sealed class ClosedCaseStoreTests : IDisposable
         Assert.Null(_store.ReadClosed());
 
         _store.Write(_game);
-        _store.WriteClosed(_closed with { CaseHash = "0123" });
+        _store.WriteClosed(_closed with { Debrief = _closed.Debrief with { KillerId = "gamal" } });
         Assert.Null(_store.ReadClosed());
     }
 
