@@ -64,6 +64,9 @@ public partial class AnnexSun : Node3D
         for (var i = 0; i < _eyes.Length; i++)
         {
             _eyes[i] = Beam($"Eye{i}", EyeDistance, EyeRadius, EyeSees, EyeStops);
+
+            // These beams are so narrow that the usual offset would look the shadow up beside their own part of the map.
+            _eyes[i].ShadowNormalBias = 0f;
         }
 
         _discs = Beam("Discs", DomeDistance, DomeRadius, DiscSees, DiscStops);
