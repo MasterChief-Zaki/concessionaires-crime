@@ -1199,6 +1199,7 @@ public partial class InvestigationTestDriver : Node
     {
         var menu = MainMenu.Current ?? throw new DriveFailure("not at the menu");
         var want = tutorial ? "ui_menu_tutorial" : "ui_menu_campaign";
+        await WaitFor(() => !SceneFader.Instance.IsBusy, 30, "the menu stayed behind its loading card");
         await FocusUntil(() => FocusName() == want, $"focus did not reach {want}", "up", "down");
         await KeyPresses.Send(this, "enter");
         if (tutorial)
