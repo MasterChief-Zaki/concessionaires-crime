@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Concessionaire.Core.Localization;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Game.Core;
 using Concessionaire.Game.Ui;
@@ -124,11 +125,9 @@ public partial class SubtitleLayer : Control, IOverhearListener
             Remove(_entries[0]);
         }
 
-        var rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
         var row = new VBoxContainer
         {
             MouseFilter = MouseFilterEnum.Ignore,
-            LayoutDirection = rtl ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr,
             Modulate = new Color(1, 1, 1, 0),
         };
         row.AddThemeConstantOverride("separation", -6);
@@ -153,7 +152,8 @@ public partial class SubtitleLayer : Control, IOverhearListener
             ThemeTypeVariation = "Subtitle",
             AutowrapMode = FitsText ? TextServer.AutowrapMode.Off : TextServer.AutowrapMode.WordSmart,
             HorizontalAlignment = HorizontalAlignment.Left,
-            TextDirection = rtl ? TextDirection.Rtl : TextDirection.Ltr,
+            TextDirection = line.LineId is not null ? TextDirection.Inherited
+                : Locales.Resolve(line.Locale).IsRightToLeft ? TextDirection.Rtl : TextDirection.Ltr,
             MouseFilter = MouseFilterEnum.Ignore,
         };
         band.AddChild(text);

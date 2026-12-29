@@ -110,7 +110,6 @@ public partial class PrologueScene : Node3D
     private bool _left;
     private bool _changePending;
     private bool _sessionStopped;
-    private bool _rtl;
 
     public static PrologueScene? Current { get; private set; }
 
@@ -377,7 +376,7 @@ public partial class PrologueScene : Node3D
     /// <summary>What she has picked up, on a brush tag for two seconds: above the middle of the view, where no caption reaches.</summary>
     private void ShowTag(string key)
     {
-        var holder = new CenterContainer { Name = "PickedUp", MouseFilter = Control.MouseFilterEnum.Ignore, LayoutDirection = Direction(_rtl), Modulate = new Color(1, 1, 1, 0) };
+        var holder = new CenterContainer { Name = "PickedUp", MouseFilter = Control.MouseFilterEnum.Ignore, Modulate = new Color(1, 1, 1, 0) };
         _hudRoot.AddChild(holder);
         holder.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
         holder.OffsetTop = holder.OffsetBottom = -104;
@@ -784,8 +783,6 @@ public partial class PrologueScene : Node3D
         AddChild(_hud);
         var root = new Control { Name = "Root", MouseFilter = Control.MouseFilterEnum.Ignore };
         root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
-        root.LayoutDirection = Direction(_rtl);
         _hud.AddChild(root);
         _hudRoot = root;
 
@@ -803,30 +800,11 @@ public partial class PrologueScene : Node3D
         _progress.SetProgress(Director.Progress);
     }
 
-    private static Control.LayoutDirectionEnum Direction(bool rtl) =>
-        rtl ? Control.LayoutDirectionEnum.Rtl : Control.LayoutDirectionEnum.Ltr;
-
-    /// <summary>A locale switched mid-scene: new lines speak it, and the HUD flips its layout at once.</summary>
+    /// <summary>A locale switched mid-scene: new lines speak it. What is on the screen follows it by itself.</summary>
     private void OnSettingsChanged(GameSettings settings)
     {
-        var locale = SettingsService.Instance.CurrentLocale;
-        Session.Locale = Evening.Asides.Locale = locale.Code;
+        Session.Locale = Evening.Asides.Locale = SettingsService.Instance.CurrentLocale.Code;
         Earring?.Still(settings.ReducedMotion);
-        if (locale.IsRightToLeft == _rtl)
-        {
-            return;
-        }
-
-        _rtl = locale.IsRightToLeft;
-        foreach (var control in _hud.FindChildren("*", "Control", recursive: true, owned: false).OfType<Control>())
-        {
-            if (control == _hudRoot || control.LayoutDirection != Control.LayoutDirectionEnum.Inherited)
-            {
-                control.LayoutDirection = Direction(_rtl);
-            }
-        }
-
-        _progress.SetProgress(Director.Progress);
     }
 
     /// <summary>How clearly she hears a group: full near its centre, still clear (0.85) at the zone's edge, gone outside.</summary>
@@ -860,7 +838,6 @@ public partial class PrologueScene : Node3D
         holder.SetAnchorsPreset(Control.LayoutPreset.CenterTop);
         holder.OffsetTop = 150;
         holder.GrowHorizontal = Control.GrowDirection.Both;
-        holder.LayoutDirection = Direction(_rtl);
         holder.AddChild(toast);
         _hud.AddChild(holder);
         var tween = toast.CreateTween();
