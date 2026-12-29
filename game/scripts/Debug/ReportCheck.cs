@@ -17,6 +17,7 @@ namespace Concessionaire.Game.Debug;
 /// Shows the report sheet from sample cases (scenes/dev/report_check.tscn, which no export holds) and checks it:
 /// <list type="bullet">
 /// <item><c>--part=keys</c>: the arrival, the keys, the mouse and a pad;</item>
+/// <item><c>--part=taps</c>: a player who goes on pressing while it arrives;</item>
 /// <item><c>--part=pause</c>: the pause card and another language, with an idea open;</item>
 /// <item><c>--part=fits</c>: every sample and face, that nothing is too small, cut or outside the sheet;</item>
 /// <item><c>--shots=FOLDER</c>: pictures; <c>--part=show</c>: one sheet, left up to be used by hand.</item>
@@ -71,6 +72,13 @@ public partial class ReportCheck : Control
             foreach (var language in languages)
             {
                 await Keys(language);
+            }
+        }
+        else if (part == "taps")
+        {
+            foreach (var language in languages)
+            {
+                await Taps(language);
             }
         }
         else if (part == "pause")
@@ -252,6 +260,57 @@ public partial class ReportCheck : Control
         Report(sheet.Onward.HasFocus(), $"and past its end is the way on ({Where()})");
         await Unmount(ground);
         Still(false);
+    }
+
+    /// <summary>Whoever taps through the pages before the report must still get to see it.</summary>
+    private async Task Taps(string language)
+    {
+        Speak(language);
+        foreach (var (name, apart, still, press) in new (string, double, bool, Action<ReportSheet>)[]
+        {
+            ("enter", 0.1, false, _ => Hold(Key.Enter)),
+            ("enter", 0.35, false, _ => Hold(Key.Enter)),
+            ("space", 0.2, false, _ => Hold(Key.Space)),
+            ("the pad's A", 0.1, false, _ => Button(JoyButton.A)),
+            ("a click on the way on", 0.2, false, s => Click(s.Onward)),
+            ("enter, with reduced motion,", 0.2, true, _ => Hold(Key.Enter)),
+        })
+        {
+            Still(still);
+            var (ground, sheet) = Mount(Sample("right", language), SheetFace.Screen);
+            await Seconds(0.3);
+            sheet.GrabFocus();
+            var taps = 0;
+            for (var from = Time.GetTicksMsec(); Time.GetTicksMsec() - from < 3500; taps++)
+            {
+                await Seconds(apart);
+                press(sheet);
+            }
+
+            await Seconds(0.1);
+            var early = _onward;
+            var whole = !sheet.Arriving && Written(sheet) >= 1 && sheet.Onward.HasFocus();
+            await Seconds(0.8);
+            press(sheet);
+            await Seconds(0.2);
+            Report(early == 0 && whole && _onward == 1, $"{name} {taps} times, {apart} s apart, leaves the report up ({early}); after a pause it goes on ({_onward})");
+            await Unmount(ground);
+        }
+
+        // Left alone it is there at about three seconds: a press meant to hurry it can come just after.
+        Still(false);
+        var (late, own) = Mount(Sample("right", language), SheetFace.Screen);
+        await Seconds(0.3);
+        own.GrabFocus();
+        for (var i = 0; i < 600 && own.Arriving; i++)
+        {
+            await Frame();
+        }
+
+        Hold(Key.Enter);
+        await Seconds(0.2);
+        Report(!own.Arriving && _onward == 0, $"nor does a press as it ends go on ({_onward})");
+        await Unmount(late);
     }
 
     /// <summary>The pause card is asked for with an idea open, and the language changed on it.</summary>

@@ -32,7 +32,7 @@ public enum SheetFace
 /// does the proof. It fills its parent, which should be about 1640 by 940 or more.
 /// <para>Give it the keys with <c>GrabFocus()</c>, once it can be seen. Its lines then come one after another, the mark last,
 /// within three seconds; any key or click completes it, and does nothing else. With reduced motion it is complete from the
-/// start.</para>
+/// start. The last button then waits for a pause between two presses, so that nobody taps past the report unseen.</para>
 /// <para>While anything in it has the focus it answers every key, and whoever shows it reads none: up and down choose on a
 /// page and end at the last button, left and right cross between the pages, Enter opens, Esc or the pad's Start closes what
 /// is open. One it does not use itself is left unhandled, for the pause card. Its last button is the only way on, and may be
@@ -49,6 +49,10 @@ public partial class ReportSheet : Control
     private const float TallestSheet = 1000f;
     private const double StampSeconds = 0.14;
     private const double FootSeconds = 0.2;
+
+    /// <summary>The pause between two presses that the way on waits for once the sheet is there (<see cref="ComesTooSoon"/>).</summary>
+    private const ulong PauseMs = 600;
+
     private const float StickSpeed = 900f;
     private const float StickDeadZone = 0.3f;
     private const float StickPush = 0.5f;
@@ -77,6 +81,7 @@ public partial class ReportSheet : Control
     private bool _hurried;
     private double _stamped;
     private bool _written;
+    private ulong _quietUntil;
     private bool _gone;
     private Key _heldKey;
     private bool _heldStick;
@@ -159,6 +164,7 @@ public partial class ReportSheet : Control
 
         _stamped = StampSeconds + FootSeconds;
         _written = true;
+        _quietUntil = Time.GetTicksMsec() + PauseMs;
         ShowMark();
         if (HasFocus())
         {
@@ -245,11 +251,35 @@ public partial class ReportSheet : Control
             return;
         }
 
+        if (ComesTooSoon(@event))
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         if (_page is not null && (@event.IsActionPressed("ui_cancel") || PauseCard.IsRequest(@event)))
         {
             GetViewport().SetInputAsHandled();
             Shut();
         }
+    }
+
+    /// <summary>
+    /// A press of the way on by someone still tapping through the pages before: until there is a pause between two presses it
+    /// does nothing, or the report would be gone before it was seen.
+    /// </summary>
+    private bool ComesTooSoon(InputEvent @event)
+    {
+        var now = Time.GetTicksMsec();
+        var presses = now < _quietUntil && (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }
+            ? new Rect2(Vector2.Zero, Onward.Size).HasPoint(((InputEventMouseButton)Onward.MakeInputLocal(@event)).Position)
+            : Onward.HasFocus() && @event.IsActionPressed("ui_accept"));
+        if (presses)
+        {
+            _quietUntil = now + PauseMs;
+        }
+
+        return presses;
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -269,6 +299,11 @@ public partial class ReportSheet : Control
         if (!_asked && !UiTheme.ReducedMotion)
         {
             AudioMix.Instance?.Handling.Play(HandlingSound.Paper);
+        }
+
+        if (!_asked)
+        {
+            _quietUntil = Time.GetTicksMsec() + PauseMs;
         }
 
         _asked = true;

@@ -177,7 +177,7 @@ public partial class ClosingCheck : Control, ISkippable
                 await Seconds(0.2);
                 await KeyPresses.Send(this, "enter");
                 var focused = pressed == 0 && sheet.Onward.HasFocus();
-                await KeyPresses.Send(this, "enter,down,enter");
+                await KeyPresses.Send(this, "wait,enter,down,enter");
                 var column = (KeyScroll)sheet.FindChild("Reading", owned: false);
                 var reads = column.ScrollVertical > 0 || !column.CanScroll;
                 Report(focused && pressed == 2 && reads, $"{locale} {face}: the first press only completes it {focused}, pressed {pressed}, down reads on in the ideas {reads}");
