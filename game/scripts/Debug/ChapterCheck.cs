@@ -17,6 +17,7 @@ namespace Concessionaire.Game.Debug;
 /// Checks the chapter (scenes/dev/chapter_check.tscn). <c>--part=fit</c> sets every page of every offline case in the
 /// language given with <c>--locale=</c> (all of them without it), <c>--part=walk</c> closes a case and goes through the
 /// book with keys, <c>--part=hands</c> does it with a pad and with the mouse, <c>--part=pause</c> tries the pause card, leaving, a change of language and reduced motion.
+/// <c>--part=measure</c> prints what the chapter takes beside the menu; no other game may run then.
 /// <c>--part=shots --shots=FOLDER</c> saves pictures of the film and of every page, for the sample of <c>--chapter=</c>;
 /// <c>--at=2,8.5,last:5</c> chooses them. Give it a <c>--save-dir</c> of its own: the walk writes and deletes a save.
 /// </summary>
@@ -49,6 +50,9 @@ public partial class ChapterCheck : Node
                 break;
             case "hands":
                 await Hands();
+                break;
+            case "measure":
+                await Measure();
                 break;
             case "shots":
                 await Shots();
@@ -231,7 +235,8 @@ public partial class ChapterCheck : Node
     /// <summary>Clicks a place on the paper, by its pixel on the double page.</summary>
     private async Task Click(Vector2 onPaper)
     {
-        var screen = Book.ScreenAt(onPaper);
+        // What the mouse tells is in pixels of the window; the scene hears it in those of the 1080 line screen.
+        var screen = GetViewport().GetFinalTransform() * Book.ScreenAt(onPaper);
         Input.ParseInputEvent(new InputEventMouseMotion { Position = screen, GlobalPosition = screen });
         await Seconds(0.1);
         foreach (var pressed in new[] { true, false })
@@ -253,6 +258,50 @@ public partial class ChapterCheck : Node
 
     private static void Pad(JoyButton button, bool pressed) =>
         Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = button, Pressed = pressed });
+
+    /// <summary>Memory and drawing time in the menu, all through the chapter, and in the menu again.</summary>
+    private async Task Measure()
+    {
+        RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
+        await Go(PauseCard.MenuScene);
+        await Tell("menu");
+        await Go(GameFlow.ChapterScene);
+        await Tell("shut book");
+        Book.Clock = ChapterFilm.Open + 0.4;
+        await Tell("passing leaves");
+        await To(ChapterScene.ChapterStage.First);
+        await Tell("written pages");
+        await To(ChapterScene.ChapterStage.Report);
+        await Tell("report");
+        await To(ChapterScene.ChapterStage.Last);
+        await Until(() => Book.Clock > 5, 10);
+        await Tell("glasses");
+        await Arrive(PauseCard.MenuScene);
+        await Seconds(3);
+        await Tell("menu again");
+
+        async Task Go(string scene)
+        {
+            SceneFader.Instance.ChangeScene(scene);
+            await Arrive(scene);
+        }
+
+        async Task Tell(string where)
+        {
+            var (worst, sum, frames) = (0.0, 0.0, 0);
+            var until = Time.GetTicksMsec() + 800;
+            while (Time.GetTicksMsec() < until)
+            {
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                var gpu = RenderingServer.ViewportGetMeasuredRenderTimeGpu(GetViewport().GetViewportRid());
+                (worst, sum, frames) = (Math.Max(worst, gpu), sum + gpu, frames + 1);
+            }
+
+            using var process = System.Diagnostics.Process.GetCurrentProcess();
+            GD.Print($"[chapter] {where}: {Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576:0} MiB video, "
+                + $"{process.PrivateMemorySize64 / 1048576.0:0} MiB private, GPU {sum / frames:0.0} ms, at worst {worst:0.0}, {Engine.GetFramesPerSecond()} frames a second");
+        }
+    }
 
     private async Task Shots()
     {
