@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Concessionaire.Core.Investigation;
 using Concessionaire.Game.Characters;
 using Concessionaire.Game.Core;
@@ -38,6 +39,9 @@ public partial class SceneFader : CanvasLayer
 
     /// <summary>The line that names the key to skip the prologue, above the loading card.</summary>
     public SkipLine SkipLine => _skip;
+
+    /// <summary>TEST TOOL (debug builds): scenes that cannot be read, as if their files were damaged.</summary>
+    public static IReadOnlyCollection<string> DebugUnreadable { get; set; } = [];
 
     /// <summary>Raised as the screen starts fading to black, with the fade's length in seconds, so sound can fade with it.</summary>
     public event Action<double>? FadingOut;
@@ -88,7 +92,8 @@ public partial class SceneFader : CanvasLayer
     /// A load that takes longer than <see cref="CardDelayMs"/> raises the <see cref="LoadingCard"/> for a chapter change
     /// (story changes hold on black), and then the new scene is given <see cref="SettleSeconds"/> of frames under the
     /// card, so its lighting has gathered and its shaders are compiled before it is seen. A fast load fades straight
-    /// back, as before. A scene that cannot be loaded leaves the error card up.
+    /// back, as before. A scene that cannot be loaded leaves the error card up, unless another can take its place
+    /// (<see cref="GameFlow.StandInFor"/>).
     /// <para>
     /// Until the screen fades back, <see cref="Redirect"/> can lead the change elsewhere, and a hold on the skip line
     /// (<see cref="SkipLine"/>) that is under way when the scene is ready is let finish first.
@@ -171,8 +176,20 @@ public partial class SceneFader : CanvasLayer
             return true;
         }
 
-        if (load.Scene is not { } scene)
+        if (load.Scene is not { } scene || (OS.IsDebugBuild() && DebugUnreadable.Contains(path)))
         {
+            if (GameFlow.StandInFor(path) is { } other)
+            {
+                GD.PushError($"[fader] {path} could not be loaded; {other} takes its place");
+                if (card is not null)
+                {
+                    await Lift(card);
+                }
+
+                Target = Target == path ? other : Target;
+                return true;
+            }
+
             Fail(path, card ?? RaiseCard(title ?? "ui.loading.menu"));
             return false;
         }
