@@ -239,11 +239,11 @@ public partial class ClosingCheck : Control, ISkippable
         bool Gone() => Kept() is null && saves.Peek(SaveMode.Tutorial, CaseId) is null;
     }
 
-    private static void Keep(SaveGame game) =>
+    internal static void Keep(SaveGame game) =>
         new SaveStore(Path.GetDirectoryName(SaveService.Instance.FilePath(SaveMode.Tutorial, CaseId))!, SaveMode.Tutorial, CaseId).Write(game);
 
     /// <summary>An offline case with three ideas found, closed on the right or the wrong name, and its save.</summary>
-    private static (ClosedCase Closed, SaveGame Game) Closed(bool right, string locale)
+    internal static (ClosedCase Closed, SaveGame Game) Closed(bool right, string locale)
     {
         var offline = TutorialCaseLoader.Load(CaseId, "samir", locale);
         var path = TutorialCaseLoader.CaseFile(offline);
