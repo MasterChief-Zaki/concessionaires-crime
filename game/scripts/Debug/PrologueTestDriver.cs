@@ -18,9 +18,11 @@ namespace Concessionaire.Game.Debug;
 /// TEST TOOL, not gameplay. Verifies the prologue end to end for the debug capture: it plays
 /// as a stand-in player by pressing the same input actions a player would (<c>move_*</c>,
 /// <c>look_*</c>, as a gamepad does), walking Nadia to each conversation group in the grand
-/// hall, waiting until it is heard, pushing her into the open library arch and the shut doors (she must stay on the
-/// floor), then up the stair. It never moves or turns her directly.
-/// Its routes come from the villa's baked navmesh, added to the scene for the run only.
+/// hall, waiting until it is heard, pushing her into a guest who stands, the open library arch and the shut doors (she
+/// must stay on the floor), then up the stair. Before the first table it looks for a way to everything she needs.
+/// It never moves or turns her directly, but for one step of the physics in
+/// which she is walked into everyone who stands and put back (<see cref="PeopleCheck"/>).
+/// Its routes come from a navmesh of the hall as it stands, guests included (<see cref="InputWalker.AddNavmesh"/>).
 /// <para>
 /// Before the first table she picks Madame Nawal's earring up with the interact key; with <c>--leave-earring</c> she
 /// passes it by, and it must lie there until it is too late, then be gone once nobody looks. Either way Nadia's own
@@ -204,6 +206,12 @@ public partial class PrologueTestDriver : Node
 
         await Shot("06_door");
         LogSubtitles("06_door");
+        if (!HandsFit(scene.Player, "at the door"))
+        {
+            return false;
+        }
+
+        var release = WatchRelease(scene);
         if (!await WaitFor(() => beats.Contains("order"), 120, "she did not speak up at the door"))
         {
             return false;
@@ -240,6 +248,12 @@ public partial class PrologueTestDriver : Node
         }
         else if (!await CaptureCrash(beats))
         {
+            return false;
+        }
+
+        if (release.Count > 0)
+        {
+            GD.PushError($"[test-drive] FAIL: {release[0]}.");
             return false;
         }
 
@@ -533,7 +547,7 @@ public partial class PrologueTestDriver : Node
 
         await Seconds(2.0);
         await Shot("01_start");
-        if (!await PauseAndResume(scene))
+        if (!await PauseAndResume(scene) || !await GuestsStopHer(scene) || !HasWaysThroughTheHall(scene, map) || !await HandsInStride(scene.Player))
         {
             return false;
         }
@@ -575,6 +589,11 @@ public partial class PrologueTestDriver : Node
             if (!progressShot)
             {
                 progressShot = true;
+                if (!HandsFit(scene.Player, "listening"))
+                {
+                    return false;
+                }
+
                 await Seconds(0.5);
                 await Shot("03_progress");
             }
@@ -634,7 +653,7 @@ public partial class PrologueTestDriver : Node
             return false;
         }
 
-        if (!await PushIntoOpenings(scene, map))
+        if (!await PushIntoGuest(scene, map) || !await PushIntoOpenings(scene, map))
         {
             return false;
         }
@@ -791,16 +810,9 @@ public partial class PrologueTestDriver : Node
             return false;
         }
 
-        if (!await PushInto(scene, map, PrologueScene.LibraryArchMarker, Marker(scene, "Entry_hall_from_library")))
+        foreach (var (name, before) in Openings(scene))
         {
-            return false;
-        }
-
-        foreach (var name in doors.Select(d => $"Door_{d.Key}"))
-        {
-            // The gallery's door is past the stair head, where the prologue ends. All of them are in east walls.
-            var at = Marker(scene, name);
-            if (at.Y < 1f && !await PushInto(scene, map, name, at + (Vector3.Left * 1.2f)))
+            if (!await PushInto(scene, map, name, before))
             {
                 return false;
             }
@@ -808,6 +820,17 @@ public partial class PrologueTestDriver : Node
 
         return true;
     }
+
+    /// <summary>The library arch and the hinged doors of this floor, each with where she stands before it.</summary>
+    private static IEnumerable<(string Name, Vector3 Before)> Openings(PrologueScene scene) =>
+    [
+        (PrologueScene.LibraryArchMarker, Marker(scene, "Entry_hall_from_library")),
+
+        // The gallery's door is past the stair head, where the prologue ends. All of them are in east walls.
+        .. scene.FindChildren("Swing_*", nameof(Node3D), recursive: true, owned: false).OfType<VillaDoor>().Select(d => $"Door_{d.Key}")
+            .Where(name => Marker(scene, name).Y < 1f)
+            .Select(name => (name, Marker(scene, name) + (Vector3.Left * 1.2f))),
+    ];
 
     /// <summary>Walks to <paramref name="from"/>, then holds the forward key into the opening for three seconds.</summary>
     private async Task<bool> PushInto(PrologueScene scene, Rid map, string opening, Vector3 from)
@@ -876,18 +899,9 @@ public partial class PrologueTestDriver : Node
             ? marker.GlobalPosition
             : throw new InvalidOperationException($"The level has no {name} marker.");
 
-    /// <summary>Adds the villa's baked navmesh to the scene for routing, and waits until the map has it.</summary>
-    private async Task<Rid> AddNavmesh(Node scene)
-    {
-        scene.AddChild(new NavigationRegion3D { Name = "TestDriveNavmesh", NavigationMesh = GD.Load<NavigationMesh>(NavmeshPath) });
-        var map = _player().GetWorld3D().NavigationMap;
-        while (NavigationServer3D.MapGetIterationId(map) == 0 || NavigationServer3D.MapGetClosestPoint(map, _player().GlobalPosition) == Vector3.Zero)
-        {
-            await Frame();
-        }
-
-        return map;
-    }
+    /// <summary>The ground she can walk on in the scene as it stands (<see cref="InputWalker.AddNavmesh"/>).</summary>
+    private Task<Rid> AddNavmesh(Node scene) =>
+        new InputWalker(this, () => (_player(), GetViewport().GetCamera3D()), "test-drive").AddNavmesh(scene, "TestDriveNavmesh");
 
     private void LogSubtitles(string shot)
     {

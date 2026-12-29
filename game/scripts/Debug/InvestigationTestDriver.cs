@@ -43,6 +43,7 @@ namespace Concessionaire.Game.Debug;
 /// path next, each reached by holding the move and look actions (<see cref="InputWalker"/>), as a gamepad would. A walk
 /// that makes no headway for a few seconds fails the run naming the prop, so furniture moved across the way to a clue
 /// is caught even though its puzzle still solves. Each solved prop's evidence must reach the board before the next walk.
+/// Before that it walks into everyone who stands in the house (<see cref="PeopleCheck"/>).
 /// </para>
 /// <para>
 /// With <c>--accuse=wrong</c> it names another suspect than the killer, and the closing steps go the other way.
@@ -359,10 +360,11 @@ public partial class InvestigationTestDriver : Node
     /// </summary>
     private async Task WalkRoute()
     {
+        await PeopleStop();
         var session = _scene.Session!;
         var player = _scene.Player;
         var walker = new InputWalker(this, () => (player, player.Camera), "test-drive");
-        var map = await walker.AddNavmesh(_scene, "WalkRouteNavmesh");
+        var map = await walker.AddNavmesh(_scene, "WalkRouteNavmesh", tight: true);
         var left = _scene.Props.Keys.ToList();
         var first = true;
         var timings = new List<string>();
@@ -986,6 +988,7 @@ public partial class InvestigationTestDriver : Node
         await Shot("resumed");
         GD.Print($"[test-drive] resumed: evidence, pins, slot progress, {back.Count} overheard lines and room ({room}) all came back");
 
+        await ResumeWhereSomeoneStands(mode);
         await AutosaveFails();
         await SaveFails();
         await DamagedSaves(tutorial, mode);

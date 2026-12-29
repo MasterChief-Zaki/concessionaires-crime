@@ -80,6 +80,7 @@ public partial class PrologueTestDriver
         double? hint = null;
         Image? last = null;
         var step = 0.0;
+        var inHerGlass = !cut.Moves;
         while (film.Running)
         {
             if (scene.Player.InputEnabled)
@@ -117,6 +118,11 @@ public partial class PrologueTestDriver
                 await Shot($"00_film_{next:00.0}");
             }
 
+            if (!inHerGlass && film.At > cut.PartyShownFrom && film.At < cut.PartyShownFrom + 0.1)
+            {
+                inHerGlass = BeginsInHerGlass(scene);
+            }
+
             if (film.At > cut.RestsAt + 0.05 && GetViewport().GetCamera3D() is { } camera)
             {
                 var hers = scene.Player.Camera;
@@ -142,6 +148,11 @@ public partial class PrologueTestDriver
         if (hint is not { } shown || shown > cut.HintFrom + 0.6)
         {
             problems.Add("the way to skip it did not show in time");
+        }
+
+        if (!inHerGlass)
+        {
+            problems.Add("its last shot does not begin in the wine of her glass");
         }
 
         // The one cut that must not be seen: from the film's camera to hers. It may change the picture no more than her own
@@ -214,6 +225,15 @@ public partial class PrologueTestDriver
         return true;
     }
 
+    /// <summary>Whether the film's camera looks straight into the wine in one of her glasses.</summary>
+    private bool BeginsInHerGlass(PrologueScene scene)
+    {
+        var camera = GetViewport().GetCamera3D();
+        var ahead = camera.GlobalPosition - (camera.GlobalBasis.Z * 0.05f);
+        return scene.Player.Tray.FindChildren("Wine", nameof(MeshInstance3D), recursive: true, owned: false).OfType<MeshInstance3D>()
+            .Any(wine => wine.GetAabb().HasPoint(wine.ToLocal(ahead)));
+    }
+
     /// <summary>What is wrong with her having the walk, if anything: her view, her legs, and her glasses as they were.</summary>
     private IEnumerable<string> HasTheWalk(PrologueScene scene)
     {
@@ -230,6 +250,11 @@ public partial class PrologueTestDriver
         if (scene.Player.Tray.FindChildren("*", "MeshInstance3D", recursive: true, owned: false).OfType<MeshInstance3D>().Any(m => m.MaterialOverlay is not null))
         {
             yield return "her glasses are not as they were";
+        }
+
+        if (HandsFault(scene.Player, "with the walk hers") is { } fault)
+        {
+            yield return fault;
         }
     }
 

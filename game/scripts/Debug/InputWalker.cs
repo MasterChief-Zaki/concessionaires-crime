@@ -23,8 +23,8 @@ public enum WalkOutcome
 
 /// <summary>
 /// TEST TOOL, not gameplay (debug builds only): walks a first-person walker the way a player with a gamepad would,
-/// by holding the <c>move_*</c> and <c>look_*</c> actions, along a path on the villa's baked navmesh. It never moves or
-/// turns the walker directly. Shared by the demo reel and the investigation drive's <c>--walk-route</c>.
+/// by holding the <c>move_*</c> and <c>look_*</c> actions, along a path on a navmesh of the scene it is in
+/// (<see cref="AddNavmesh"/>). It never moves or turns the walker directly. Shared by the demo reel and the investigation drive's <c>--walk-route</c>.
 /// </summary>
 public sealed class InputWalker(Node host, Func<(CharacterBody3D Body, Camera3D Camera)> view, string logTag)
 {
@@ -66,16 +66,38 @@ public sealed class InputWalker(Node host, Func<(CharacterBody3D Body, Camera3D 
         return path.Length == 0 ? float.MaxValue : length;
     }
 
-    /// <summary>Adds the villa's baked navmesh to the scene for routing, and waits until the map has it.</summary>
-    public async Task<Rid> AddNavmesh(Node scene, string name)
+    /// <summary>
+    /// Bakes a navmesh from what stops the walker in <paramref name="scene"/> as it stands now, with the villa's own settings,
+    /// and waits until its map can be asked for a way. The villa's saved mesh knows the rooms, not the people in them. That
+    /// one may be on the world's map, so this one has a map of its own. A <paramref name="tight"/> mesh takes twice as long
+    /// and leads wherever the walker fits, also past somebody in a corridor, who leaves 12 cm to spare.
+    /// </summary>
+    public async Task<Rid> AddNavmesh(Node scene, string name, bool tight = false)
     {
-        scene.AddChild(new NavigationRegion3D { Name = name, NavigationMesh = GD.Load<NavigationMesh>(PrologueTestDriver.NavmeshPath) });
-        var map = view().Body.GetWorld3D().NavigationMap;
+        var began = Time.GetTicksMsec();
+        var mesh = (NavigationMesh)GD.Load<NavigationMesh>(PrologueTestDriver.NavmeshPath).Duplicate();
+        if (tight)
+        {
+            (mesh.CellSize, mesh.AgentRadius) = (0.05f, 0.25f);
+        }
+
+        var bodies = new NavigationMeshSourceGeometryData3D();
+        NavigationServer3D.ParseSourceGeometryData(mesh, bodies, scene);
+        NavigationServer3D.BakeFromSourceGeometryData(mesh, bodies);
+        var map = NavigationServer3D.MapCreate();
+        NavigationServer3D.MapSetCellSize(map, mesh.CellSize);
+        NavigationServer3D.MapSetCellHeight(map, mesh.CellHeight);
+        NavigationServer3D.MapSetActive(map, true);
+        var region = new NavigationRegion3D { Name = name, NavigationMesh = mesh };
+        region.SetNavigationMap(map);
+        region.TreeExited += () => NavigationServer3D.FreeRid(map);
+        scene.AddChild(region);
         while (NavigationServer3D.MapGetIterationId(map) == 0 || NavigationServer3D.MapGetClosestPoint(map, view().Body.GlobalPosition) == Vector3.Zero)
         {
             await PhysicsFrame();
         }
 
+        GD.Print($"[{logTag}] {name}: {mesh.GetPolygonCount()} polygons of {scene.Name} in {Time.GetTicksMsec() - began} ms");
         return map;
     }
 
@@ -121,6 +143,13 @@ public sealed class InputWalker(Node host, Func<(CharacterBody3D Body, Camera3D 
                 if (hit.Count == 0 || !Owns(target, hit["collider"].AsGodotObject() as Node))
                 {
                     Reject(hit.Count == 0 ? "ray hit nothing" : $"ray hit {(hit["collider"].AsGodotObject() as Node)?.Name}");
+                    continue;
+                }
+
+                // For a spot nobody can walk to the server gives the way to the nearest they can.
+                if (NavigationServer3D.MapGetPath(map, body.GlobalPosition, onMesh, optimize: true) is not [.., var end] || end.DistanceTo(onMesh) > 0.1f)
+                {
+                    Reject("no way there");
                     continue;
                 }
 

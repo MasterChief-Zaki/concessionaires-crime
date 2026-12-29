@@ -2345,11 +2345,11 @@ transform = Transform3D(-0.0000, 0.0000, -1.0000, 0.0000, 1.0000, -0.0000, 1.000
 gizmo_extents = 0.3
 
 [node name="FillerSpot_hall_07" type="Marker3D" parent="Prologue"]
-transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, -2.6000, 0.0000, -10.4000)
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, -3.5000, 0.0000, -10.1000)
 gizmo_extents = 0.3
 
 [node name="FillerSpot_hall_08" type="Marker3D" parent="Prologue"]
-transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, 2.6000, 0.0000, -10.4000)
+transform = Transform3D(-1.0000, 0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.0000, -0.0000, -1.0000, 3.5000, 0.0000, -10.1000)
 gizmo_extents = 0.3
 
 [node name="FillerSpot_hall_09" type="Marker3D" parent="Prologue"]
@@ -2357,7 +2357,7 @@ transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 1.0000, -0.0000, 0.000
 gizmo_extents = 0.3
 
 [node name="FillerSpot_hall_10" type="Marker3D" parent="Prologue"]
-transform = Transform3D(-0.8944, 0.0000, -0.4472, 0.0000, 1.0000, -0.0000, 0.4472, -0.0000, -0.8944, -5.6000, 0.0000, -17.3000)
+transform = Transform3D(-0.8944, 0.0000, -0.4472, 0.0000, 1.0000, -0.0000, 0.4472, -0.0000, -0.8944, -5.2000, 0.0000, -17.2000)
 gizmo_extents = 0.3
 
 [node name="NpcSpot_hall_narthex" type="Marker3D" parent="Anchors"]
