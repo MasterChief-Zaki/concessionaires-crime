@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Concessionaire.Game.Core;
 using Concessionaire.Game.Ui;
 using Godot;
 
@@ -25,6 +24,9 @@ public partial class ModelNoticeBanner : Control
 
     /// <summary>The message on the card while it shows, else null.</summary>
     public string? CurrentKey { get; private set; }
+
+    /// <summary>Where the card stands while it shows, else null: what else hangs at the top keeps clear of it.</summary>
+    public Rect2? Area => _card?.GetGlobalRect();
 
     /// <summary>Every message shown in this scene so far.</summary>
     public IReadOnlyCollection<string> Shown => _shown;
@@ -79,11 +81,9 @@ public partial class ModelNoticeBanner : Control
 
     private PaperCard Build(string key)
     {
-        var rtl = SettingsService.Instance.CurrentLocale.IsRightToLeft;
         var card = new PaperCard
         {
             Name = "Card",
-            LayoutDirection = rtl ? LayoutDirectionEnum.Rtl : LayoutDirectionEnum.Ltr,
             CustomMinimumSize = new Vector2(CardWidth, 0),
         };
 

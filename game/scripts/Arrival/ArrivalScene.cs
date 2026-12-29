@@ -204,10 +204,11 @@ public partial class ArrivalScene : Node3D
                 GameFlow.OpenCase();
                 break;
             case HandoffStep.Wait:
+                var (stage, waited) = (CaseHandoff.StageKey(Cases.LastStage), Waited);
                 Line.Say(
-                    Tr("ui.arrival.not_yet")
-                        .Replace("{stage}", Tr(CaseHandoff.StageKey(Cases.LastStage)), StringComparison.Ordinal)
-                        .Replace("{time}", NumberFormat.MinutesSeconds(Waited, SettingsService.Instance.CurrentLocale), StringComparison.Ordinal),
+                    () => Tr("ui.arrival.not_yet")
+                        .Replace("{stage}", Tr(stage), StringComparison.Ordinal)
+                        .Replace("{time}", NumberFormat.MinutesSeconds(waited, SettingsService.Instance.CurrentLocale), StringComparison.Ordinal),
                     AnswerSeconds);
                 break;
             default:

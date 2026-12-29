@@ -53,7 +53,7 @@ public static class ProgressValidator
 
             try
             {
-                SlotProgress.Restore(slot.Version, slot.HintLevel, slot.Solved, slot.Attempts, slot.Answer);
+                SlotProgress.Restore(slot.Version, slot.HintLevel, slot.Solved, slot.Attempts, slot.Answer, slot.First, slot.HandTries);
             }
             catch (ArgumentOutOfRangeException exception)
             {

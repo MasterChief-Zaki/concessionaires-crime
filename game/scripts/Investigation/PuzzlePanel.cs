@@ -64,6 +64,8 @@ public partial class PuzzlePanel : Control
     /// <summary>The room kept between the text and a scroll bar, so the bar never runs over the text or the answer box.</summary>
     private const int BarRoom = 18;
 
+    private const string PaperKey = "ui.tryout.paper";
+
     private InvestigationSession _session = null!;
     private PuzzleDesk _desk = null!;
     private string _slotId = string.Empty;
@@ -86,6 +88,10 @@ public partial class PuzzlePanel : Control
     private CardButton _turn = null!;
     private IReadOnlyList<PuzzleTryOut> _experiments = [];
     private TryOutView? _tryOut;
+
+    /// <summary>What lies on the back of the paper, and the language its view was built in.</summary>
+    private (string Slot, PuzzleVersion Version, Locale Locale)? _laid;
+
     private Label _documentText = null!;
     private VBoxContainer _items = null!;
     private PaperCard _questionCard = null!;
@@ -403,8 +409,14 @@ public partial class PuzzlePanel : Control
         TextDirection = translate ? TextDirection.Inherited : TextDirection.Auto,
     };
 
+    /// <summary>Whether the card holds more than it shows. A side that is turned away is not laid out, and its bar still speaks of what it held before.</summary>
     private static bool Overflows(ScrollContainer scroll)
     {
+        if (!scroll.IsVisibleInTree())
+        {
+            return false;
+        }
+
         var bar = scroll.GetVScrollBar();
         return bar.MaxValue > bar.Page + 0.5;
     }
@@ -480,10 +492,12 @@ public partial class PuzzlePanel : Control
         column.AddChild(Indent(_items, 12));
     }
 
-    /// <summary>Lays the slot's hand, or else its experiment, on the back of the paper. A hand already there stays as it is.</summary>
+    /// <summary>Lays the slot's hand, or else its experiment, on the back of the paper. A hand already there stays as it is, but for its words.</summary>
     private void SetBack(HandPlay? play, PuzzleTryOut? experiment)
     {
-        if (play is not null && _tryOut is HandView { Play: var shown } && shown == play)
+        var before = _tryOut as HandView;
+        (string Slot, PuzzleVersion Version, Locale Locale) laid = (_slotId, _session.Progress(_slotId).Version, SettingsService.Instance.CurrentLocale);
+        if (play is not null && before?.Play == play && _laid == laid)
         {
             return;
         }
@@ -494,24 +508,32 @@ public partial class PuzzlePanel : Control
             _tryOut.QueueFree();
         }
 
-        _paper.Visible = true;
+        var turned = false;
         var hand = HandView.Create(play);
         _tryOut = hand ?? TryOutView.Create(experiment);
         if (hand is not null)
         {
             hand.EasierTaken += TakeEasier;
+            // The same hand once more, only in other words. (An offline case lays it out anew for every language.)
+            if (before is not null && _laid is { } last && last with { Locale = laid.Locale } == laid)
+            {
+                hand.TakeOver(before);
+                turned = before.Visible;
+            }
         }
 
+        _laid = laid;
+        _paper.Visible = !turned;
         _document.CustomMinimumSize = new Vector2(hand is null ? DocumentWidth : HandWidth, CardHeight);
         _questionCard.CustomMinimumSize = new Vector2(hand is null ? QuestionWidth : TurnWidth, CardHeight);
         _turnRow.Visible = _tryOut is not null;
         if (_tryOut is not null)
         {
-            _tryOut.Visible = false;
+            _tryOut.Visible = turned;
             _tryOut.SizeFlagsVertical = SizeFlags.ExpandFill;
             _document.Body.AddChild(_tryOut);
             _document.Body.MoveChild(_tryOut, _turnRow.GetIndex());
-            _turn.Text = OpenKey;
+            _turn.Text = turned ? PaperKey : OpenKey;
         }
     }
 
@@ -535,7 +557,7 @@ public partial class PuzzlePanel : Control
 
         _tryOut.Visible = _paper.Visible;
         _paper.Visible = !_tryOut.Visible;
-        _turn.Text = _paper.Visible ? OpenKey : "ui.tryout.paper";
+        _turn.Text = _paper.Visible ? OpenKey : PaperKey;
         if (_tryOut.Visible)
         {
             _tryOut.FirstControl.GrabFocus();

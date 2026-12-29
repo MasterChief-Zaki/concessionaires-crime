@@ -15,13 +15,21 @@ public static class HandSample
 {
     public const string Path = "tutorial/hand_samples.json";
 
-    /// <summary>The case's index entry and content reader with the sample laid in; the files themselves stay as they are.</summary>
+    /// <summary>
+    /// The case's index entry and content reader with the sample laid in, or with several, separated by commas; the files
+    /// themselves stay as they are.
+    /// </summary>
     public static (OfflineCaseInfo Info, Func<string, string> Read) Lay(OfflineCaseInfo info, Func<string, string> read, string wanted)
     {
         ArgumentNullException.ThrowIfNull(info);
         ArgumentNullException.ThrowIfNull(read);
         var c = CaseJson.DeserializeCase(read(info.CasePath(Locales.Default.Code)));
-        var (hands, judge) = Lay(c, info.Hands is null ? "[]" : read(info.Hands), read(info.Judge), read(Path), wanted);
+        var (hands, judge, samples) = (info.Hands is null ? "[]" : read(info.Hands), read(info.Judge), read(Path));
+        foreach (var one in wanted.Split(','))
+        {
+            (hands, judge) = Lay(c, hands, judge, samples, one);
+        }
+
         return (info with { Hands = Path }, path => path == Path ? hands : path == info.Judge ? judge : read(path));
     }
 

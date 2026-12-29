@@ -152,7 +152,7 @@ public partial class EvidenceBoard : Control
             var id = BoardLayout.Line(i);
             var beat = CaseGenerationService.Instance.PrologueBeats.FirstOrDefault(b => b.SpeakerId == line.SpeakerId);
             var speaker = beat is not null && beat.SpeakerNameKey != line.SpeakerId ? Tr(beat.SpeakerNameKey) : Tr("ui.board.heard");
-            _cards[id] = new Slip(id, speaker, Digits(line.Text), Heard: true);
+            _cards[id] = new Slip(id, speaker, Digits(line.LineId is { } key ? Tr(key) : line.Text), Heard: true);
         }
     }
 

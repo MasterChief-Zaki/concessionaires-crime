@@ -29,8 +29,8 @@ public enum SaveMode
 
 /// <summary>
 /// A saved case. <see cref="CaseFile"/> is the case's Godot path (<c>user://</c> for a generated case, <c>res://</c>
-/// for the tutorial; never an OS path) and <see cref="CaseHash"/> the SHA-256 of its text
-/// (<see cref="SaveJson.Sha256"/>), so an edited or missing case is caught on load. <see cref="PrologueOverheard"/>
+/// for the tutorial; never an OS path) and <see cref="CaseHash"/> what the case is known by
+/// (<see cref="SavedCase.HashOf"/>), so another or missing case is caught on load. <see cref="PrologueOverheard"/>
 /// holds the prologue lines exactly as the prologue reported them, for the notebook, in either mode; what the agents know
 /// is <see cref="InvestigationProgress.PrologueMemory"/>. A Tutorial save is offline: it holds no agent memory, and that
 /// list is empty.
@@ -84,7 +84,7 @@ public enum SaveLoadStatus
 
 /// <summary>
 /// The result of loading a save. <see cref="Game"/> is set only when the status is <see cref="SaveLoadStatus.Ok"/>; then
-/// <see cref="CaseJson"/> is the case file's text that matched <see cref="SaveGame.CaseHash"/>, when the store checked it,
+/// <see cref="CaseJson"/> is the text of the case file the save fits, when the store checked it,
 /// so the game need not read the file again.
 /// </summary>
 public sealed record SaveLoad(SaveLoadStatus Status, SaveGame? Game, string? Problem, bool FromBackup = false, string? CaseJson = null);

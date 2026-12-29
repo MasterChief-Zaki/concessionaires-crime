@@ -519,6 +519,8 @@ ui.hint.skip_prologue,Hold to skip the prologue,خلّيك دايس عشان ت�
 ui.case.wait_note,This can take a few minutes. The case opens by itself.,ممكن ياخد كام دقيقة. القضية هتفتح لوحدها.,Cela peut prendre quelques minutes. L’affaire s’ouvrira d’elle-même.,Puede tardar unos minutos. El caso se abrirá solo.,Это может занять несколько минут. Дело откроется само.,可能需要几分钟。案件会自动打开。
 ui.case.wait_slow,Still writing. The model is slower than usual.,لسه بنكتب. النموذج أبطأ من العادي.,Toujours en cours d’écriture. Le modèle est plus lent que d’habitude.,Seguimos escribiendo. El modelo va más lento de lo habitual.,"Всё ещё пишем. Модель работает медленнее, чем обычно.",仍在编写。模型比平时慢。
 ui.case.change_topic,Change the topic,غيّر الموضوع,Changer de sujet,Cambiar de tema,Сменить тему,更换主题
+ui.case.written_in,The case keeps its language: ⁨{0}⁩.,القضية هتفضل بلغتها: ⁨{0}⁩.,L’affaire garde sa langue : ⁨{0}⁩.,El caso conserva su idioma: ⁨{0}⁩.,Дело остаётся на своём языке: ⁨{0}⁩.,案件保持原来的语言：⁨{0}⁩。
+ui.case.written_in_topic,"The case keeps its language: ⁨{0}⁩. For one in yours, change the topic.",القضية هتفضل بلغتها: ⁨{0}⁩. عشان تاخد واحدة بلغتك، غيّر الموضوع.,"L’affaire garde sa langue : ⁨{0}⁩. Pour en avoir une dans la vôtre, changez de sujet.","El caso conserva su idioma: ⁨{0}⁩. Para tener uno en el suyo, cambie de tema.","Дело остаётся на своём языке: ⁨{0}⁩. Чтобы получить дело на вашем, смените тему.",案件保持原来的语言：⁨{0}⁩。想换成您的语言，请更换主题。
 ui.campaign.start_unreachable,"The language model did not answer. It may still be starting: wait a moment and press Try again. If it keeps failing, check that it is running and that llm.json names it.","نموذج اللغة مارَدّش. ممكن يكون لسه بيشتغل: استنى شوية ودوس «جرّب تاني». ولو فضل مايرُدّش، اتأكد إنه شغّال وإن ملف ⁨llm.json⁩ فيه اسمه.","Le modèle de langue n’a pas répondu. Il démarre peut-être encore : patientez un instant, puis appuyez sur Réessayer. Si cela se reproduit, vérifiez qu’il est lancé et que llm.json le désigne.","El modelo de lenguaje no ha respondido. Quizá aún esté arrancando: espere un momento y pulse Reintentar. Si sigue fallando, compruebe que está en marcha y que figura en llm.json.","Языковая модель не ответила. Возможно, она ещё запускается: подождите немного и нажмите «Ещё раз». Если не помогает, проверьте, что модель запущена и указана в llm.json.",语言模型没有回应。它可能仍在启动：请稍候，再按“重试”。如果一直失败，请检查模型是否在运行，以及 llm.json 中是否写明了它的名称。
 ui.offline.saved_list,"Go on with a saved case, or start a new one.",كمّل قضية محفوظة، أو ابدأ واحدة جديدة.,"Reprenez une affaire sauvegardée, ou commencez-en une nouvelle.",Siga con un caso guardado o empiece uno nuevo.,Продолжите сохранённое дело или начните новое.,继续已保存的案件，或开始新案件。
 ui.offline.replace_warning,A new start replaces this case’s save. Choose the case again to go on.,لو بدأتها من الأول هتاخد مكان المحفوظة. اختارها تاني عشان تكمّل.,Recommencer cette affaire remplace sa sauvegarde. Choisissez-la de nouveau pour continuer.,Empezar de nuevo sustituye la partida guardada de este caso. Elíjalo otra vez para seguir adelante.,"Новое начало заменит сохранение этого дела. Чтобы подтвердить, выберите его ещё раз.",重新开始会覆盖这个案件的存档。再选一次即可继续。
@@ -599,3 +601,55 @@ ui.shadows.slides,The bird goes towards the lamp. The cloth stays where it is.,�
 ui.shadows.end,"Compare how far the lamp is from the bird, and how far from the cloth.",قارن بُعد اللمبة عن الطير، وبُعدها عن القماشة.,Comparez la distance de la lampe à l’oiseau et à la toile.,Compare la distancia de la lámpara al pájaro y a la tela.,"Сравните, как далеко лампа от птицы и как далеко от полотна.",比一比灯到鸟有多远，灯到布又有多远。
 ui.shadows.slide,Slide the bird,حرّك الطير,Glisser l’oiseau,Mover el pájaro,Двинуть птицу,滑动鸟儿
 ui.shadows.back,Slide it back,رجّعه,Le ramener,Devolverlo,Вернуть её,滑回去
+ui.report.title,Report,الشهادة,Bulletin,Boletín,Табель,学习报告
+ui.report.name,Name,الاسم,Nom,Nombre,Имя,姓名
+ui.report.topic,Topic,الموضوع,Sujet,Tema,Тема,主题
+ui.report.idea,"The idea, and your own words for it",الفكرة، وكلامك إنت عنها,"L’idée, et vos mots à vous","La idea, y cómo la dijo usted",Идея и ваши слова о ней,要点，以及你自己的说法
+ui.report.how,How it went,مشيت إزاي,Résultat,Cómo fue,Как получилось,答题经过
+ui.report.at_first,At the first answer,من أول إجابة,À la première réponse,A la primera respuesta,С первого ответа,第一次就答对
+ui.report.at_answer,At answer {0},في الإجابة رقم {0},À la réponse n° {0},En la respuesta n.º {0},Ответ № {0},第 {0} 次答对
+ui.report.not_solved,Not solved yet,لسه ماتحلّتش,Pas encore résolue,Aún sin resolver,Пока не решено,尚未解开
+ui.report.not_answered,Not answered,من غير إجابة,Sans réponse,Sin respuesta,Без ответа,没有作答
+ui.report.understood,Ideas understood,أفكار فهمتها,Idées comprises,Ideas comprendidas,Понято идей,理解的要点
+ui.report.put_right,Put right later,اتصلّحت بعد كده,Corrigées ensuite,Corregidas después,Исправлено потом,后来改正
+ui.report.of,{0} of {1},{0} من {1},{0} sur {1},{0} de {1},{0} из {1},{0}/{1}
+ui.report.mark,Mark for the topic,التقدير في الموضوع,Mention pour ce sujet,Calificación del tema,Оценка по теме,本主题评定
+ui.report.mark.excellent,Excellent,ممتاز,Excellent,Sobresaliente,Отлично,优秀
+ui.report.mark.very_good,Very good,جيد جدًا,Très bien,Notable,Очень хорошо,良好
+ui.report.mark.good,Good,جيد,Bien,Bien,Хорошо,不错
+ui.report.mark.good_start,A good start,بداية كويسة,Un bon début,Un buen comienzo,Хорошее начало,好的开始
+ui.report.mark.open,Still open,لسه مفتوح,Encore ouvert,Aún abierto,Пока открыто,有待解开
+ui.report.note,The mark counts ideas understood. Mistakes and the accusation do not lower it.,التقدير بيعدّ الأفكار اللي فهمتها. الغلط في السكة ما بينقّصوش، ولا الاتهام.,La mention compte les idées comprises. Ni les erreurs ni l’accusation ne la font baisser.,La calificación cuenta las ideas comprendidas. Ni los errores ni la acusación la bajan.,Оценка считает понятые идеи. Ошибки и обвинение её не снижают.,评定只看理解了多少要点，答错和指控都不会拉低它。
+ui.report.corrections,Corrections,خطأ وصواب,Errata,Fe de erratas,Исправления,勘误
+ui.report.wrote_first,You wrote first,كتبت في الأول,Votre première réponse,Lo que escribió primero,Сначала вы написали,你起初写的
+ui.report.right,What is right,الصح,Ce qui est juste,Lo correcto,Как правильно,正确的是
+ui.report.wrote_last,You wrote in the end,كتبت في الآخر,Votre dernière réponse,Lo que escribió al final,В итоге вы написали,你最后写的
+ui.report.told,You were told,اتقال لك,Ce qu’on vous a dit,Lo que se le dijo,Что вам сказали,当时给你的评语
+ui.report.the_idea,The idea,الفكرة,L’idée,La idea,Идея,要点
+ui.report.by_hand,By hand: it settled at arrangement {0}.,بالإيد: ظبطت في الترتيبة رقم {0}.,À la main : en ordre au rangement n° {0}.,A mano: quedó en orden en la disposición n.º {0}.,"Вручную: сошлось, расклад № {0}.",动手摆放：第 {0} 种摆法对上了。
+ui.report.more,More on the facing page: {0},فيه كمان في الصفحة اللي قصادها: {0},Suite sur la page d’en face : {0},Más en la página de al lado: {0},Ещё на соседней странице: {0},对页还有：{0}
+ui.report.no_mistakes,Nothing to put right. Every answer you gave was right the first time.,مفيش حاجة تتصلّح. كل إجابة كتبتها كانت صح من أول مرة.,Rien à corriger. Chacune de vos réponses était juste du premier coup.,Nada que corregir. Todas sus respuestas fueron correctas a la primera.,Исправлять нечего. Каждый ваш ответ был верным с первого раза.,没有需要改正的。你的每个回答都是一次答对。
+ui.report.no_answers,"No answers were written, so there is nothing to correct.",ما اتكتبتش إجابات، فمفيش حاجة تتصلّح.,Aucune réponse n’a été écrite : il n’y a rien à corriger.,"No se escribió ninguna respuesta, así que no hay nada que corregir.","Ответов не было, поэтому исправлять нечего.",没有写下任何回答，所以没有可改正的。
+ui.report.not_kept,This game was saved before first answers were kept.,اللعبة دي اتحفظت قبل ما أول إجابة تبقى بتتسجّل.,Cette partie a été sauvegardée avant que les premières réponses soient conservées.,Esta partida se guardó antes de que se conservaran las primeras respuestas.,"Эта игра сохранена до того, как первые ответы стали записываться.",这份存档早于开始保留首次回答的时候。
+ui.report.detective,Your work as a detective,شغلك كمحقق,Votre travail d’enquête,Su trabajo de detective,Ваша работа следователя,你的探案表现
+ui.report.accused_right,"You accused {0}, and you were right.",إنت اتّهمت {0}، وكان عندك حق.,"Vous avez accusé {0}, et vous aviez raison.","Acusó usted a {0}, y acertó.",Вы обвинили: {0}. И были правы.,你指控了{0}，而且指对了。
+ui.report.clears_found,A piece you found clears {0}:,فيه دليل إنت لقيته بيبرّي {0}:,Une preuve que vous avez trouvée innocente {0} :,Una prueba que usted encontró exculpa a {0}:,{0}: невиновность доказывает найденная вами улика.,你找到的一件证据可以洗清{0}的嫌疑：
+ui.report.clears_missed,The piece that clears {0} was not found:,الدليل اللي بيبرّي {0} ما اتلقاش:,La preuve qui innocente {0} n’a pas été trouvée :,No se encontró la prueba que exculpa a {0}:,"{0}: улика, доказывающая невиновность, не найдена.",能洗清{0}嫌疑的那件证据没有找到：
+ui.report.proof,The proof against the killer,الأدلة على القاتل,Les preuves contre le coupable,Las pruebas contra el asesino,Улики против убийцы,指证凶手的证据
+ui.report.found,found,لقيته,trouvée,encontrada,найдено,已找到
+ui.report.not_found,not found,مالقيتوش,non trouvée,no encontrada,не найдено,未找到
+ui.report.read,Read the pieces,اقرا الأدلة,Lire les preuves,Leer las pruebas,Прочесть улики,阅读证据
+ui.report.piece.gamal-6,The footman’s slate,سبّورة السفرجي,L’ardoise du valet,La pizarra del lacayo,Грифельная доска лакея,男仆的石板
+ui.report.piece.samir-6,What the kitchen boy saw,اللي شافه ولد المطبخ,Ce qu’a vu le garçon de cuisine,Lo que vio el pinche de cocina,Что видел поварёнок,厨房小厮所见
+ui.report.your_case,"Your case, as you put it",القضية زي ما شرحتها,"L’affaire, telle que vous l’avez exposée","El caso, tal como lo expuso","Дело, как вы его изложили",你对案情的说明
+ui.report.again,Worth another look,يستاهل نظرة تانية,À revoir,Merece otra mirada,Стоит вернуться,值得再看看
+ui.report.none_open,No idea is left open.,مفيش فكرة فاضلة مفتوحة.,Aucune idée ne reste ouverte.,No queda ninguna idea abierta.,Открытых идей не осталось.,没有尚未解开的要点。
+ui.report.still_open,Still open after answer {0}.,لسه مفتوحة بعد الإجابة رقم {0}.,Encore ouverte après la réponse n° {0}.,Sigue abierta tras la respuesta n.º {0}.,Пока открыто. Последний ответ: № {0}.,第 {0} 次作答后仍未解开。
+ui.report.you_did_not_answer,You did not answer this one.,ما جاوبتش على دي.,Vous n’avez pas répondu à celle-ci.,Esta no la respondió.,На этот вопрос вы не ответили.,这一题你没有作答。
+ui.report.solved_at,Solved at answer {0}.,اتحلّت في الإجابة رقم {0}.,Résolue à la réponse n° {0}.,Resuelta en la respuesta n.º {0}.,Решено. Ответ № {0}.,第 {0} 次作答时解开。
+ui.report.teaches_unanswered,You did not answer this one. Here is what it teaches.,ما جاوبتش على دي. وده اللي بتعلّمه.,Vous n’avez pas répondu à celle-ci. Voici ce qu’elle enseigne.,Esta no la respondió. Esto es lo que enseña.,На этот вопрос вы не ответили. Вот чему он учит.,这一题你没有作答。它要教的是这些。
+ui.report.teaches_open,This one is still open. Here is what it teaches.,دي لسه مفتوحة. وده اللي بتعلّمه.,Celle-ci est encore ouverte. Voici ce qu’elle enseigne.,Esta sigue abierta. Esto es lo que enseña.,Этот вопрос пока открыт. Вот чему он учит.,这一题尚未解开。它要教的是这些。
+ui.report.close,Close,اقفل,Fermer,Cerrar,Закрыть,关闭
+ui.report.hint.choose,Choose,اختار,Choisir,Elegir,Выбрать,选择
+ui.report.hint.page,Other page,الصفحة التانية,Autre page,Otra página,Другая страница,另一页
+ui.report.hint.open,Open,افتح,Ouvrir,Abrir,Открыть,打开

@@ -190,9 +190,6 @@ public sealed class TutorialCase
         ManualClock clock, InvestigationProgress progress, Action<string>? log = null, string? locale = null, CaseTemplate? placed = null) =>
         InvestigationSession.ResumeOffline(Case, placed ?? Template, Compiled, Judge, clock, progress, log, locale);
 
-    /// <summary>An NPC's display name in <paramref name="locale"/>.</summary>
-    public string DisplayName(string npcId, string locale) => Text.Resolve(NameId(npcId), locale);
-
     private static IReadOnlyList<string> KillersOf(OfflineCaseInfo info, CaseTemplate template)
     {
         ArgumentNullException.ThrowIfNull(info);

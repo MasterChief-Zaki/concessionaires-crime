@@ -127,6 +127,17 @@ public sealed class KnightPlay : MachinePlay
         }
     }
 
+    /// <summary>He stands where he stood, also in the middle of a walk.</summary>
+    public override void TakeOver(HandPlay lying)
+    {
+        base.TakeOver(lying);
+        if (!Settled && lying is KnightPlay other)
+        {
+            _path.Clear();
+            _path.AddRange(other._path);
+        }
+    }
+
     protected override IEnumerable<(string Id, string Value)> Beside() =>
         TagHangs ? base.Beside().Append((KnightMechanic.Tag, "hung")) : base.Beside();
 }

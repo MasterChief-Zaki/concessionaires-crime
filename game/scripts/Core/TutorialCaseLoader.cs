@@ -19,7 +19,7 @@ public static class TutorialCaseLoader
 
     private static OfflineCaseIndex? _index;
 
-    /// <summary>For the test drives: the mechanic whose sample hands the next case gets, before any <c>--hand-sample</c>.</summary>
+    /// <summary>For the test drives: the sample hands the next cases get, written as for <c>--hand-sample</c> and in its place.</summary>
     internal static string? Sample { get; set; }
 
     /// <summary>The offline cases, read once. Throws if the index is missing or does not hold together.</summary>
@@ -47,6 +47,13 @@ public static class TutorialCaseLoader
         }
     }
 
+    /// <summary>The topic of <paramref name="caseId"/> and the investigator's name in <paramref name="locale"/>, to name the case without loading all of it.</summary>
+    public static (string Topic, string InvestigatorName) TitleOf(string caseId, string locale)
+    {
+        var c = CaseJson.DeserializeCase(Read(Info(caseId).CasePath(locale)));
+        return (c.Topic, c.InvestigatorName);
+    }
+
     /// <summary>A killer for a new run of <paramref name="info"/>, drawn at random among its suspects.</summary>
     public static string ChooseKiller(OfflineCaseInfo info) =>
         TutorialCase.ChooseKiller(info, CaseJson.DeserializeTemplate(Read(info.Template)), new Random());
@@ -63,7 +70,7 @@ public static class TutorialCaseLoader
     }
 
     /// <summary>
-    /// TEST TOOL, debug builds only: <c>--hand-sample=ID</c> or <c>ID:SLOT</c> lays that hand puzzle into the case (<see cref="HandSample"/>).
+    /// TEST TOOL, debug builds only: <c>--hand-sample=ID</c> or <c>ID:SLOT</c>, or several with commas between, lays that hand puzzle into the case (<see cref="HandSample"/>).
     /// </summary>
     private static (OfflineCaseInfo Info, Func<string, string> Read) WithSample(OfflineCaseInfo info)
     {

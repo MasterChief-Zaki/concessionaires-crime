@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Concessionaire.Core.Agents;
 using Concessionaire.Core.Case;
+using Concessionaire.Core.Localization;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Save;
 using Concessionaire.Core.Tutorial;
@@ -100,6 +101,20 @@ public partial class CaseGenerationService : Node
 
     /// <summary>The offline tutorial, when <see cref="ActiveCase"/> is its case; otherwise null.</summary>
     public TutorialCase? Tutorial { get; private set; }
+
+    /// <summary>
+    /// The one language of a case written by a model, while it is being written, played or closed; null with no such case.
+    /// An offline case has every language, and follows the player's (<see cref="FollowLanguage"/>).
+    /// </summary>
+    public Locale? WrittenIn
+    {
+        get
+        {
+            var locale = GameFlow.Closing is { } closed ? (closed.Mode == SaveMode.Campaign ? closed.CaseLocale : null)
+                : Tutorial is null ? ActiveCase?.Locale ?? _request?.Locale : null;
+            return locale is null ? null : Locales.Resolve(locale);
+        }
+    }
 
     /// <summary>True when the case came from <c>--case=</c> (or <c>--tutorial</c>) rather than the player's choice.</summary>
     public bool IsDebugCase { get; private set; }
@@ -295,6 +310,40 @@ public partial class CaseGenerationService : Node
     }
 
     /// <summary>
+    /// Puts the active offline case into the player's language, if it is in another: the same case and killer, and all
+    /// else about the run as it was. True when <see cref="ActiveCase"/>, <see cref="Tutorial"/> and
+    /// <see cref="CaseFile"/> are new; a session already playing the case takes them over with
+    /// <see cref="Concessionaire.Core.Investigation.InvestigationSession.Reword"/>. It reads the whole case again, so ask
+    /// once the player has chosen, not at each step of the language row.
+    /// </summary>
+    public bool FollowLanguage()
+    {
+        var locale = SettingsService.Instance.CurrentLocale.Code;
+        if (Tutorial is not { } before || before.Case.Locale == locale)
+        {
+            return false;
+        }
+
+        TutorialCase worded;
+        try
+        {
+            worded = TutorialCaseLoader.Load(before.Info.Id, before.Case.KillerId, locale);
+        }
+        catch (Exception exception) when (exception is CaseGenerationException or InvalidOperationException or ArgumentException
+            or FormatException or System.Text.Json.JsonException)
+        {
+            GD.PushError($"[cases] the offline case {before.Info.Id} stays in {before.Case.Locale}: {exception.Message}");
+            return false;
+        }
+
+        Job = GenerationJob.Completed(worded.Case);
+        Tutorial = worded;
+        CaseFile = TutorialCaseLoader.CaseFile(worded);
+        GD.Print($"[cases] the offline case {worded.Info.Id} goes on in {locale}");
+        return true;
+    }
+
+    /// <summary>
     /// Makes a saved Campaign case the case to play, as the prologue would have handed it on: Ready at once, with the
     /// prologue's beats remembered again. <paramref name="savedPath"/> is the case's file as a Godot path. A debug run
     /// stays a debug run, so it still plays on the debug model.
@@ -324,7 +373,7 @@ public partial class CaseGenerationService : Node
     /// Makes a saved Tutorial the case to play, offline, as <see cref="StartTutorial"/> would, with the prologue's beats
     /// remembered again.
     /// </summary>
-    public void ResumeTutorial(TutorialCase tutorial, string caseFile, IReadOnlyList<OverheardBeat> prologue)
+    public void ResumeTutorial(TutorialCase tutorial, IReadOnlyList<OverheardBeat> prologue)
     {
         ArgumentNullException.ThrowIfNull(tutorial);
         ArgumentNullException.ThrowIfNull(prologue);
@@ -339,7 +388,7 @@ public partial class CaseGenerationService : Node
         Mode = SaveMode.Tutorial;
         Replace(GenerationJob.Completed(tutorial.Case), null, debug);
         Tutorial = tutorial;
-        CaseFile = caseFile;
+        CaseFile = TutorialCaseLoader.CaseFile(tutorial);
         HandedOff = true;
         GD.Print($"[cases] resuming the offline case {tutorial.Info.Id} ({tutorial.Case.Locale})");
     }

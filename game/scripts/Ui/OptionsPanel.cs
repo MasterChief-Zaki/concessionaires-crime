@@ -1,3 +1,4 @@
+using System;
 using Concessionaire.Core.Localization;
 using Concessionaire.Core.Settings;
 using Concessionaire.Game.Core;
@@ -13,6 +14,8 @@ namespace Concessionaire.Game.Ui;
 public partial class OptionsPanel : MenuPanel
 {
     private CycleRow _language = null!;
+    private Label _writtenIn = null!;
+    private MarginContainer _writtenInBox = null!;
     private SliderRow _volume = null!;
     private SliderRow[] _busVolumes = null!;
     private ToggleRow _window = null!;
@@ -22,6 +25,12 @@ public partial class OptionsPanel : MenuPanel
     private OpenRouterSection _openRouter = null!;
 
     private static SettingsService Settings => SettingsService.Instance;
+
+    /// <summary>
+    /// What to say under the language row over a case that a model wrote in another language and that keeps it; null, as in
+    /// the main menu, where no case is being played.
+    /// </summary>
+    public string? WrittenCaseKey { get; init; }
 
     public override void _Ready()
     {
@@ -70,6 +79,21 @@ public partial class OptionsPanel : MenuPanel
             i => Settings.Update(s => s.WithReducedMotion(i == 1)));
 
         Body.AddChild(_language);
+        _writtenIn = new Label
+        {
+            Name = "WrittenIn",
+            ThemeTypeVariation = "OptionLabel",
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            AutoTranslateMode = AutoTranslateModeEnum.Disabled,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        _writtenIn.AddThemeColorOverride("font_color", UiTheme.Palette("ink") with { A = 0.78f });
+        _writtenInBox = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        _writtenInBox.AddThemeConstantOverride("margin_left", 22);
+        _writtenInBox.AddThemeConstantOverride("margin_right", 22);
+        _writtenInBox.AddThemeConstantOverride("margin_bottom", 8);
+        _writtenInBox.AddChild(_writtenIn);
+        Body.AddChild(_writtenInBox);
         Body.AddChild(_volume);
         foreach (var row in _busVolumes)
         {
@@ -98,6 +122,7 @@ public partial class OptionsPanel : MenuPanel
         Body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 12) });
 
         Settings.Changed += OnSettingsChanged;
+        SayWrittenIn();
     }
 
     public override void _ExitTree()
@@ -114,9 +139,24 @@ public partial class OptionsPanel : MenuPanel
 
     public override void FocusFirst() => _language.GrabFocus();
 
+    /// <summary>
+    /// The line that a case stays in the language it was written in, <paramref name="key"/> with that language's own name;
+    /// empty when the player's is the same, or no such case is meant.
+    /// </summary>
+    public static string WrittenInLine(string key, Locale? writtenIn) => writtenIn is null || writtenIn == Settings.CurrentLocale
+        ? string.Empty
+        : TranslationServer.Translate(key).ToString().Replace("{0}", writtenIn.Endonym, StringComparison.Ordinal);
+
+    private void SayWrittenIn()
+    {
+        _writtenIn.Text = WrittenCaseKey is { } key ? WrittenInLine(key, CaseGenerationService.Instance.WrittenIn) : string.Empty;
+        _writtenInBox.Visible = _writtenIn.Text.Length > 0;
+    }
+
     private void OnSettingsChanged(GameSettings settings)
     {
         _language.Refresh();
+        SayWrittenIn();
         _volume.Refresh();
         foreach (var row in _busVolumes)
         {

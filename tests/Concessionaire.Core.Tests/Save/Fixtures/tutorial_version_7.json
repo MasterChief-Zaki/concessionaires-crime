@@ -1,0 +1,158 @@
+{
+  "format": "concessionaire-save",
+  "version": 7,
+  "sha256": "1faf489aa04d3facac06000d1aac2b77e6064faba857cc9c67e0d15be78a0ddf",
+  "payload": {
+    "version": 7,
+    "mode": "tutorial",
+    "caseFile": "res://content/tutorial/tutorial_case.en_GB.json",
+    "caseHash": "2cbf2dcaa5c4be8cbc08eedd4d531ad9ab0509e200ecf92e00005d32aa019cd3",
+    "topic": "Game Development",
+    "investigatorName": "Hana",
+    "locale": "en_GB",
+    "savedAt": "2026-12-29T01:00:00\u002B02:00",
+    "playSeconds": 1830,
+    "progress": {
+      "slots": [
+        {
+          "slotId": "slot1",
+          "version": "original",
+          "hintLevel": 0,
+          "solved": true,
+          "attempts": 1,
+          "answer": "Each turn the machine reads what the players are doing, works out what changes in the race by its rules, then shows the new positions; it must repeat this continuously so the game keeps responding to the players."
+        },
+        {
+          "slotId": "slot2",
+          "version": "original",
+          "hintLevel": 1,
+          "solved": true,
+          "attempts": 2,
+          "answer": "He strikes the bumper again or walks away, because without an immediate bell and light he cannot tell whether the shot counted. The answer must come at once so that he knows."
+        },
+        {
+          "slotId": "slot3",
+          "version": "original",
+          "hintLevel": 0,
+          "solved": true,
+          "attempts": 1,
+          "answer": "With the rules: it does not say what to do, it limits what the player may do. Without limits the goal is too easy and there is no challenge."
+        },
+        {
+          "slotId": "slot4",
+          "version": "remedial",
+          "hintLevel": 1,
+          "solved": true,
+          "attempts": 3,
+          "answer": "I hang lanterns along the path to the garden: people walk towards the light, so it guides them without a word."
+        },
+        {
+          "slotId": "slot5",
+          "version": "remedial",
+          "hintLevel": 0,
+          "solved": false,
+          "attempts": 1,
+          "answer": null
+        },
+        {
+          "slotId": "slot6",
+          "version": "original",
+          "hintLevel": 0,
+          "solved": false,
+          "attempts": 0,
+          "answer": null
+        }
+      ],
+      "solvedOrder": [
+        "slot1",
+        "slot2",
+        "slot3",
+        "slot4"
+      ],
+      "evidenceFound": [
+        "samir-1",
+        "samir-2",
+        "samir-3",
+        "samir-4"
+      ],
+      "world": {
+        "clock": 0,
+        "flags": [
+          "f.slot.slot1.solved",
+          "f.slot.slot2.solved",
+          "f.slot.slot3.solved",
+          "f.slot.slot4.solved"
+        ],
+        "globalClues": [
+          "c.evidence.samir-1",
+          "c.evidence.samir-2",
+          "c.evidence.samir-3",
+          "c.evidence.samir-4"
+        ],
+        "cluesByActor": {},
+        "positions": {
+          "player": "l.investigation.house",
+          "nawal": "l.investigation.house",
+          "fouad": "l.investigation.house",
+          "yassin": "l.investigation.house",
+          "gamal": "l.investigation.house",
+          "samir": "l.investigation.house"
+        },
+        "itemHolders": {},
+        "codex": [],
+        "asks": []
+      },
+      "agentMemory": {},
+      "unlockedSecrets": [],
+      "prologueMemory": [],
+      "detailsFound": [],
+      "hands": []
+    },
+    "pins": [],
+    "prologueOverheard": [],
+    "player": {
+      "roomId": "office",
+      "x": 1.5,
+      "y": 0,
+      "z": -3.25,
+      "yaw": 90,
+      "pitch": 0
+    },
+    "extraPins": [],
+    "links": [],
+    "offlineCaseId": "game-development",
+    "killerId": "samir",
+    "places": [
+      {
+        "slotId": "slot1",
+        "roomId": "grand_hall",
+        "marker": "marker_slot1"
+      },
+      {
+        "slotId": "slot2",
+        "roomId": "library",
+        "marker": "marker_slot2"
+      },
+      {
+        "slotId": "slot3",
+        "roomId": "office",
+        "marker": "marker_slot3"
+      },
+      {
+        "slotId": "slot4",
+        "roomId": "upper_landing",
+        "marker": "marker_slot4"
+      },
+      {
+        "slotId": "slot5",
+        "roomId": "library",
+        "marker": "marker_slot5"
+      },
+      {
+        "slotId": "slot6",
+        "roomId": "grand_hall",
+        "marker": "marker_slot6"
+      }
+    ]
+  }
+}

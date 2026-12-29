@@ -9,6 +9,12 @@ public sealed record SlotSave(string SlotId, PuzzleVersion Version, int HintLeve
 {
     /// <summary>The player's sentence that solved the slot; null while it is open, and for one solved before version 6.</summary>
     public string? Answer { get; init; }
+
+    /// <summary>The slot's first answer, when it was not accepted. Save version 8 on.</summary>
+    public FirstAnswer? First { get; init; }
+
+    /// <summary>The arrangement of the cards that settled before the slot was solved, or 0. Save version 8 on.</summary>
+    public int HandTries { get; init; }
 }
 
 /// <summary>

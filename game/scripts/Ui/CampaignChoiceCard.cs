@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using Concessionaire.Core.Case;
 using Concessionaire.Core.Localization;
 using Concessionaire.Core.Save;
 using Concessionaire.Game.Core;
@@ -9,10 +10,11 @@ namespace Concessionaire.Game.Ui;
 
 /// <summary>
 /// The card Campaign (or Tutorial) opens when a save is waiting, beside the menu like Options: the entry's name on
-/// the crimson band, then either Continue, with the investigator's name and topic and "n of 6 locks · saved …" under
-/// it, or the reason the save cannot be read. A status line carries the model check and its failure. Back sits at the
-/// start, New case at the end. In the Campaign, New case first warns that it replaces the save and goes on when pressed
-/// again; the Tutorial's new case is only chosen after the prologue, and that list warns instead.
+/// the crimson band, then either Continue, with the investigator's name and topic, "n of 6 locks · saved …" and the
+/// language of a case written in another one than the player's under it, or the reason the save cannot be read. A status
+/// line carries the model check and its failure. Back sits at the start, New case at the end. In the Campaign, New case
+/// first warns that it replaces the save and goes on when pressed again; the Tutorial's new case is only chosen after the
+/// prologue, and that list warns instead.
 /// Numbers and the time are in the player's digits; mirrors for Arabic.
 /// </summary>
 public partial class CampaignChoiceCard : MenuPanel
@@ -78,9 +80,21 @@ public partial class CampaignChoiceCard : MenuPanel
             row.AddChild(_continue);
             Body.AddChild(row);
             Body.AddChild(Gap(8));
-            Body.AddChild(Indent(Detail($"{game.InvestigatorName}  ·  {game.Topic}", 0.95f, auto: true)));
+            // An offline case goes on in the player's language, a written one in its own.
+            var (topic, investigator) = game.OfflineCaseId is { } offline
+                ? TutorialCaseLoader.TitleOf(offline, SettingsService.Instance.CurrentLocale.Code)
+                : (game.Topic, game.InvestigatorName);
+            Body.AddChild(Indent(Detail($"{investigator}  ·  {topic}", 0.95f, auto: true)));
             Body.AddChild(Gap(4));
             Body.AddChild(Indent(Detail(Progress(game), 0.7f, auto: false)));
+            var writtenIn = OptionsPanel.WrittenInLine("ui.case.written_in", WrittenIn(load));
+            if (writtenIn.Length > 0)
+            {
+                var line = Detail(writtenIn, 0.7f, auto: false);
+                line.Name = "WrittenIn";
+                Body.AddChild(Gap(4));
+                Body.AddChild(Indent(line));
+            }
         }
         else
         {
@@ -189,6 +203,10 @@ public partial class CampaignChoiceCard : MenuPanel
             NumberFormat.Integer(game.Progress.Slots.Count, locale),
             time);
     }
+
+    /// <summary>The one language of a case written by a model; null for an offline case, which has them all.</summary>
+    private static Locale? WrittenIn(SaveLoad load) =>
+        load is { Game.OfflineCaseId: null, CaseJson: { } json } ? Locales.Resolve(CaseJson.DeserializeCase(json).Locale) : null;
 
     private static Label Detail(string text, float alpha, bool auto)
     {

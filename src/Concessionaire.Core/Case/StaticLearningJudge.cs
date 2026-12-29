@@ -64,8 +64,7 @@ public sealed class StaticLearningJudge : ILearningJudge
         ThrowIfRejected(answer, nameof(answer));
         ct.ThrowIfCancellationRequested();
         var inHand = report is not null && puzzle.Hand is not null;
-        var judge = (inHand ? _content.ForHand(idea.Id) : null) ?? _content.For(idea.Id)
-            ?? throw new ArgumentException($"There is no authored judge for idea '{idea.Id}'.", nameof(idea));
+        var judge = JudgeOf(idea.Id, inHand) ?? throw new ArgumentException($"There is no authored judge for idea '{idea.Id}'.", nameof(idea));
 
         var kind = Classify(judge, inHand ? puzzle with { Question = puzzle.Hand!.Turn } : puzzle, answer, locale);
         if (kind == VerdictKind.Correct && report?.IsRepeat(answer) == true)
@@ -74,15 +73,25 @@ public sealed class StaticLearningJudge : ILearningJudge
         }
 
         var level = SlotProgress.NextHintLevel(version, currentHintLevel, kind);
-        var feedback = kind switch
+        var verdict = new Verdict(kind, string.Empty, null)
         {
-            VerdictKind.Correct => judge.Feedback.Correct,
-            VerdictKind.Partial => judge.Feedback.Partial,
-            _ => judge.Feedback.Misconception,
+            AllFeedback = Said(judge, kind),
+            AllHints = kind == VerdictKind.Correct || level == 0 ? null : judge.Hints[level - 1],
         };
-        var hint = kind == VerdictKind.Correct || level == 0 ? null : In(judge.Hints[level - 1], locale);
-        return Task.FromResult(new Verdict(kind, In(feedback, locale), hint));
+        return Task.FromResult(verdict.In(locale));
     }
+
+    public string? Feedback(string ideaId, bool inHand, VerdictKind kind, string locale) =>
+        JudgeOf(ideaId, inHand) is { } judge ? In(Said(judge, kind), locale) : null;
+
+    private SlotJudge? JudgeOf(string ideaId, bool inHand) => (inHand ? _content.ForHand(ideaId) : null) ?? _content.For(ideaId);
+
+    private static IReadOnlyDictionary<string, string> Said(SlotJudge judge, VerdictKind kind) => kind switch
+    {
+        VerdictKind.Correct => judge.Feedback.Correct,
+        VerdictKind.Partial => judge.Feedback.Partial,
+        _ => judge.Feedback.Misconception,
+    };
 
     public Task<AccusationVerdict> JudgeAccusationAsync(
         GeneratedCase c,
@@ -115,15 +124,18 @@ public sealed class StaticLearningJudge : ILearningJudge
         var folded = FoldedAnswer.Of(explanation, locale);
         var hits = accusation.Counting(revealedEvidenceIds).Count(g => g.IsHitBy(folded));
         var sound = killerCorrect && hits >= accusation.MinGroups;
-        return Task.FromResult(new AccusationVerdict(killerCorrect, sound, AccusationFeedback(c.KillerId, killerCorrect, sound, locale)));
+        return Task.FromResult(new AccusationVerdict(killerCorrect, sound, string.Empty) { AllFeedback = Said(c.KillerId, killerCorrect, sound) }.In(locale));
     }
 
     /// <summary>What is said of an accusation in the case of <paramref name="killerId"/>, in <paramref name="locale"/>.</summary>
-    public string AccusationFeedback(string killerId, bool killerCorrect, bool sound, string locale)
+    public string AccusationFeedback(string killerId, bool killerCorrect, bool sound, string locale) =>
+        In(Said(killerId, killerCorrect, sound), locale);
+
+    private IReadOnlyDictionary<string, string> Said(string killerId, bool killerCorrect, bool sound)
     {
         var feedback = _content.AccusationFor(killerId)?.Feedback
             ?? throw new InvalidOperationException($"The judge has no accusation judge for killer '{killerId}'.");
-        return In(!killerCorrect ? feedback.WrongSuspect : sound ? feedback.Solved : feedback.WeakReasoning, locale);
+        return !killerCorrect ? feedback.WrongSuspect : sound ? feedback.Solved : feedback.WeakReasoning;
     }
 
     /// <summary>
@@ -161,7 +173,7 @@ public sealed class StaticLearningJudge : ILearningJudge
     }
 
     /// <summary>The text for the locale: the exact shipped locale, else British English.</summary>
-    private static string In(IReadOnlyDictionary<string, string> text, string locale)
+    internal static string In(IReadOnlyDictionary<string, string> text, string locale)
     {
         var code = Locales.Resolve(locale).Code;
         return text.TryGetValue(code, out var value) && !string.IsNullOrWhiteSpace(value)

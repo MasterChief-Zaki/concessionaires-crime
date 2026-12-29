@@ -122,10 +122,44 @@ public class ClosedCaseTests
     [Fact]
     public void A_report_is_kept_and_the_case_is_whole_without_one()
     {
-        Assert.Equal(new LearningReport(), Read(Tutorial() with { Report = new LearningReport() }).Report);
+        var report = new LearningReport(
+            "لأن الخيط على المفصّلة.",
+            [
+                new LearningSlot("slot-1", "lever", PuzzleVersion.Remedial, Solved: true, 3)
+                {
+                    Answer = "It turns round the block.",
+                    First = new FirstAnswer("It is heavy.", VerdictKind.Misconception, "Not the weight alone.", PuzzleVersion.Original),
+                    HandTries = 4,
+                    Questions = new SlotQuestions("Where does it turn?", "And here?"),
+                },
+                new LearningSlot("slot-2", "ramp", PuzzleVersion.Original, Solved: false, 0),
+            ],
+            ["samir-3", "velvet_thread"]);
+        var read = Read(Tutorial() with { Report = report }).Report!;
+        Assert.Equal(report.Explanation, read.Explanation);
+        Assert.Equal(report.Slots, read.Slots);
+        Assert.Equal(report.Found, read.Found);
         Assert.Null(Read(Tutorial()).Report);
 
         static ClosedCase Read(ClosedCase closed) => ClosedCaseJson.Deserialize(ClosedCaseJson.Serialize(closed))!;
+    }
+
+    [Fact]
+    public void The_judges_word_on_a_first_answer_is_said_again_and_the_players_own_stay()
+    {
+        var first = new FirstAnswer("Put a long text on it.", VerdictKind.Misconception, "Not that.", PuzzleVersion.Original);
+        var closed = Tutorial() with
+        {
+            Report = new LearningReport("Because of the glasses.", [new LearningSlot("slot4", "teaching-level", PuzzleVersion.Remedial, Solved: true, 2) { First = first, Answer = "By playing." }], []),
+        };
+
+        var french = TutorialContent.Load("fr");
+        var read = ClosedCaseJson.Deserialize(ClosedCaseJson.Serialize(closed))!.Worded(french).Report!;
+
+        var told = french.Judge.Feedback("teaching-level", french.Case.Slots[3].Original.Hand is not null, VerdictKind.Misconception, "fr");
+        Assert.NotNull(told);
+        Assert.Equal(first with { Told = told }, Assert.Single(read.Slots).First);
+        Assert.Equal(("Because of the glasses.", "By playing."), (read.Explanation, read.Slots[0].Answer));
     }
 
     [Fact]

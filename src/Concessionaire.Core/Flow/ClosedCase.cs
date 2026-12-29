@@ -22,7 +22,7 @@ public sealed record ClosedCase
     /// <summary>The offline case of a Tutorial run; null for the Campaign.</summary>
     public string? OfflineCaseId { get; init; }
 
-    /// <summary>The hash of the case file, as the save has it (<see cref="SaveGame.CaseHash"/>).</summary>
+    /// <summary>What the case is known by, as the save has it (<see cref="SaveGame.CaseHash"/>).</summary>
     public required string CaseHash { get; init; }
 
     public required DebriefData Debrief { get; init; }
@@ -85,6 +85,7 @@ public sealed record ClosedCase
             Topic = c.Topic,
             InvestigatorName = c.InvestigatorName,
             CaseLocale = c.Locale,
+            Report = Report?.Worded(c, offline.Judge, c.Locale),
             Debrief = worded.Debrief with
             {
                 Feedback = offline.Judge.AccusationFeedback(Debrief.KillerId, NameIsRight, Debrief.Solved, c.Locale),

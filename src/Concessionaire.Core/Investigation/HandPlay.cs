@@ -69,6 +69,9 @@ public class HandPlay
     /// <summary>How many different arrangements have failed.</summary>
     public int Failures => _failures.Count;
 
+    /// <summary>Which of the different arrangements tried settled, counted from 1; 0 before that, and for a hand that never says so.</summary>
+    public int SettledAt => Settled && Mechanic is { CanBeWorked: true, IsMachine: false } ? Failures + 1 : 0;
+
     public virtual HandArrangement Arrangement => HandArrangement.Of(_places.Select(p => (p.Key, p.Value)));
 
     public bool IsComplete => Mechanic.IsComplete(Hand, Arrangement);
@@ -201,7 +204,7 @@ public class HandPlay
 
     /// <summary>The hand as it lies, to be saved; null while it is untouched.</summary>
     public virtual HandSave? Capture(string slotId, PuzzleVersion version) =>
-        _changed is null && Peg is null && _lines.Count == 0 && Failures == 0 ? null : new HandSave(slotId, version, new Dictionary<string, string>(_places))
+        _changed is null && Peg is null && _lines.Count == 0 && Failures == 0 ? null : new HandSave(slotId, version, Sorted(_places))
         {
             Peg = Peg,
             Changed = _changed,
@@ -235,6 +238,28 @@ public class HandPlay
 
         string? Known(string? id) => Cards.Any(c => c.Id == id) ? id : null;
     }
+
+    /// <summary>
+    /// Lays a fresh hand as <paramref name="lying"/> lies: the same hand with other words on its cards, as after a change
+    /// of language.
+    /// </summary>
+    public virtual void TakeOver(HandPlay lying)
+    {
+        ArgumentNullException.ThrowIfNull(lying);
+        if (lying.Capture(string.Empty, PuzzleVersion.Original) is { } save)
+        {
+            Restore(save);
+        }
+
+        if (lying.Settled && !Settled)
+        {
+            ShowRight();
+        }
+    }
+
+    /// <summary>In the order of the ids, so that the same arrangement is saved the same however it was reached.</summary>
+    protected static Dictionary<string, string> Sorted(IEnumerable<KeyValuePair<string, string>> places) =>
+        new(places.OrderBy(p => p.Key, StringComparer.Ordinal));
 
     /// <summary>After an accepted answer: the cards lie right and the object settles. A sound arrangement of the player's own stays.</summary>
     public virtual void ShowRight()

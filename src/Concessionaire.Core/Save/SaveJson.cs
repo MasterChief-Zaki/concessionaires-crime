@@ -21,14 +21,14 @@ namespace Concessionaire.Core.Save;
 /// </summary>
 public static class SaveJson
 {
-    public const int CurrentVersion = 7;
+    public const int CurrentVersion = 8;
     public const string Format = "concessionaire-save";
 
     /// <summary>
     /// Every property of the save's own records is required, so a missing value field (a hint level, a solved flag, the
     /// clock) is Corrupt rather than silently zero. Nullable fields must be present too, written as null.
     /// </summary>
-    private static readonly JsonSerializerOptions Options = new()
+    internal static readonly JsonSerializerOptions Options = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { RequireEveryProperty } },

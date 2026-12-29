@@ -72,10 +72,10 @@ public sealed class SaveStore(string directory, SaveMode mode = SaveMode.Campaig
     }
 
     /// <summary>
-    /// Writes the save. A good main file of the same case becomes the backup. A main file of another case is
-    /// overwritten and any backup of another case removed, so a new case never resumes into an old one. A damaged main
-    /// file is overwritten, keeping a good backup. A main file from a newer game is overwritten too, deliberately: the
-    /// player chose to play on in this version.
+    /// Writes the save. A good main file of the same case becomes the backup (<see cref="SavedCase"/> says which
+    /// is the same). A main file of another case is overwritten and any backup of another case removed, so a new case never
+    /// resumes into an old one. A damaged main file is overwritten, keeping a good backup. A main file from a newer game is
+    /// overwritten too, deliberately: the player chose to play on in this version.
     /// </summary>
     /// <exception cref="ArgumentException">The save is for the other mode or another offline case, or its case file is not a Godot path.</exception>
     public void Write(SaveGame s)
@@ -100,14 +100,14 @@ public sealed class SaveStore(string directory, SaveMode mode = SaveMode.Campaig
 
         // The house is played again, so an old accusation counts no more.
         File.Delete(ClosedPath);
-        if (Load(MainPath) is { Status: SaveLoadStatus.Ok, Game: { } previous } && SameCase(previous, s))
+        if (Load(MainPath) is { Status: SaveLoadStatus.Ok, Game: { } previous } && SavedCase.Same(previous, s))
         {
             File.Replace(TempPath, MainPath, BackupPath, ignoreMetadataErrors: true);
             return;
         }
 
         File.Move(TempPath, MainPath, overwrite: true);
-        if (Load(BackupPath) is { Status: SaveLoadStatus.Ok, Game: { } backup } && !SameCase(backup, s))
+        if (Load(BackupPath) is { Status: SaveLoadStatus.Ok, Game: { } backup } && !SavedCase.Same(backup, s))
         {
             File.Delete(BackupPath);
         }
@@ -145,7 +145,7 @@ public sealed class SaveStore(string directory, SaveMode mode = SaveMode.Campaig
             && closed.Mode == Mode
             && string.Equals(closed.OfflineCaseId, OfflineCaseId, StringComparison.Ordinal)
             && Choose() is { Status: SaveLoadStatus.Ok, Game: { } game }
-            && string.Equals(closed.CaseHash, game.CaseHash, StringComparison.OrdinalIgnoreCase)
+            && SavedCase.Same(closed, game)
                 ? closed
                 : null;
     }
@@ -197,10 +197,6 @@ public sealed class SaveStore(string directory, SaveMode mode = SaveMode.Campaig
         }
     }
 
-    private static bool SameCase(SaveGame a, SaveGame b) =>
-        string.Equals(a.CaseFile, b.CaseFile, StringComparison.Ordinal)
-        && string.Equals(a.CaseHash, b.CaseHash, StringComparison.OrdinalIgnoreCase);
-
     private static SaveLoad Load(string path)
     {
         string text;
@@ -244,7 +240,7 @@ public sealed class SaveStore(string directory, SaveMode mode = SaveMode.Campaig
             return Mismatch(load, $"The case file '{game.CaseFile}' is missing.");
         }
 
-        return string.Equals(SaveJson.Sha256(caseJson), game.CaseHash, StringComparison.OrdinalIgnoreCase)
+        return SavedCase.Fits(game, caseJson)
             ? load with { CaseJson = caseJson }
             : Mismatch(load, $"The case file '{game.CaseFile}' has changed since the save.");
     }

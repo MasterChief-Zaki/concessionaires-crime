@@ -8,7 +8,7 @@ using Concessionaire.Core.World;
 namespace Concessionaire.Core.Investigation;
 
 /// <summary>
-/// A piece of evidence as the player sees it. <see cref="Text"/> is resolved in the case locale;
+/// A piece of evidence as the player sees it. <see cref="Text"/> is in the player's language;
 /// <see cref="Implicates"/> is an agent id (or a witness's, for scene evidence) and <see cref="Clears"/> the id of the
 /// evidence it explains away. <see cref="SlotId"/> is the puzzle that revealed it, empty for scene evidence, which is
 /// found by examining something in the house (<see cref="FoundIn"/> is then its room, if the template names one).
@@ -31,11 +31,12 @@ public sealed class EvidenceLog
     private readonly List<EvidenceEntry> _all = [];
     private readonly Dictionary<ClueId, EvidenceEntry> _byClue = new();
     private readonly List<EvidenceEntry> _found = [];
+    private readonly Dictionary<string, string> _textKeys = new(StringComparer.Ordinal);
 
     /// <param name="pieces">Every piece revealed in this run (the killer's template evidence).</param>
     /// <param name="evidenceBySlot">Maps a slot id to the evidence id it reveals.</param>
     /// <param name="text">Resolves the pieces' text keys.</param>
-    /// <param name="locale">The case locale.</param>
+    /// <param name="locale">The language of the texts, until <see cref="Reword"/>.</param>
     /// <param name="scene">The scene evidence lying in the house in this run, found by examining it.</param>
     internal EvidenceLog(
         IReadOnlyList<EvidencePiece> pieces,
@@ -55,6 +56,7 @@ public sealed class EvidenceLog
             var entry = new EvidenceEntry(piece.Id, text.Resolve(piece.TextKey, locale), piece.Implicates, piece.Clears, slotId);
             _all.Add(entry);
             _byClue.Add(CaseCompiler.EvidenceClue(piece.Id), entry);
+            _textKeys.Add(piece.Id, piece.TextKey);
         }
 
         foreach (var piece in scene ?? [])
@@ -70,6 +72,7 @@ public sealed class EvidenceLog
             }
 
             _all.Add(entry);
+            _textKeys.Add(piece.Id, piece.TextKey);
         }
 
         Found = _found.AsReadOnly();
@@ -114,6 +117,24 @@ public sealed class EvidenceLog
 
         _found.AddRange(entries);
     }
+
+    /// <summary>Puts every piece, found or not, into <paramref name="locale"/>. What was found, and in which order, stays.</summary>
+    internal void Reword(ILineText text, string locale)
+    {
+        for (var i = 0; i < _all.Count; i++)
+        {
+            var id = _all[i].EvidenceId;
+            var worded = _all[i] with { Text = text.Resolve(_textKeys[id], locale) };
+            _all[i] = _byClue[CaseCompiler.EvidenceClue(id)] = worded;
+            if (_found.FindIndex(e => e.EvidenceId == id) is var at and >= 0)
+            {
+                _found[at] = worded;
+            }
+        }
+    }
+
+    /// <summary>A piece's text in <paramref name="locale"/>, whatever language the entry is in.</summary>
+    internal string Read(EvidenceEntry entry, ILineText text, string locale) => text.Resolve(_textKeys[entry.EvidenceId], locale);
 
     /// <summary>Records a revealed clue. Returns the newly found entry, or null if the clue is not evidence or was already found.</summary>
     internal EvidenceEntry? Record(ClueId clue)

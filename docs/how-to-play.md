@@ -178,7 +178,11 @@ The Egyptian Arabic, French, Spanish, Russian and Simplified Chinese text of the
 
 ## Language
 
-Open Options and change Language to cycle between English, Egyptian Arabic, French, Spanish, Russian and Simplified Chinese. All of the Spanish, Russian and Simplified Chinese text is provisional, pending review by human translators. The text, the interface layout (mirrored for Arabic) and the numerals change with it (Arabic uses Eastern Arabic digits). Choose the language before you start a case: changing it in the middle of a scene has not been tested. Fixed dialogue is translated; in free conversation the suspects answer in your language, and you should write your puzzle answers in it too.
+Open Options and change Language to cycle between English, Egyptian Arabic, French, Spanish, Russian and Simplified Chinese. All of the Spanish, Russian and Simplified Chinese text is provisional, pending review by human translators. The text, the interface layout (mirrored for Arabic) and the numerals change with it (Arabic uses Eastern Arabic digits). Fixed dialogue is translated; in free conversation the suspects answer in your language, and you should write your puzzle answers in it too.
+
+You can change the language in the main menu, or during play from the pause card (Esc). A Tutorial case follows you: when you put the pause card down, its puzzles, questions, evidence and earlier verdicts and conversations are in the new language, and your progress stays. A saved Tutorial case also goes on in the language you have chosen. What you typed yourself, and what a suspect said freely, stays as it was said.
+
+A Campaign case exists only in the language it was written in. If you change the language during one, the menus, names, evidence and conversations follow, but the topic, the puzzles, the questions about it and its explanations keep their language. A line under Language in Options, and on the Continue card, says so. On the way to the villa you can still choose Change the topic on the pause card to have a case written in the new language.
 
 ## Tips
 

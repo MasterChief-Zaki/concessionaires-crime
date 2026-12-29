@@ -313,7 +313,7 @@ Arguments after `--` are passed to the game. They are for developers and are rea
 | `--stage=2` | Show the interface as it looks in a later act (1 to 3). |
 | `--test-drive --shots=DIR --scene=res://scenes/prologue/prologue.tscn` | Debug builds only. A test tool plays the prologue with simulated input, saves captures to DIR, then quits. |
 | `--flow-drive=PART,PART --shots=DIR` | Debug builds only. A test tool plays the order of a run from the menu: the prologue and the ways to skip it, what to learn, the case and its save. The parts are listed in `game/scripts/Debug/FlowTestDriver.cs`. |
-| `--hand-sample=ID` | Debug builds only. Lays a hand puzzle with its sample data into the Game Development case, for example `sheets`, or `trays:slot1` to choose the slot. Add it to a test drive with `--hand-only` to have it played. |
+| `--hand-sample=ID` | Debug builds only. Lays a hand puzzle with its sample data into the Game Development case, for example `sheets`, or `trays:slot1` to choose the slot; commas separate several. Add it to a test drive with `--hand-only` to have it played. |
 | `--hand-only` | With a test drive: plays only the hand puzzles, then quits. |
 | `--lever-only --offline-case=simple-machines` | With a test drive: plays only the lever of Simple Machines, then quits. |
 | `--board-sample` | With a test drive: fills the evidence board with sample cards and strings, and saves pictures of it. |

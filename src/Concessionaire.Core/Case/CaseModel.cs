@@ -37,7 +37,10 @@ public sealed record PuzzleContent(string PropText, string Question, string Refe
     public PuzzleHand? Hand { get; init; }
 }
 
-public sealed record SlotContent(string SlotId, string IdeaId, PuzzleContent Original, PuzzleContent Remedial);
+public sealed record SlotContent(string SlotId, string IdeaId, PuzzleContent Original, PuzzleContent Remedial)
+{
+    public PuzzleContent On(PuzzleVersion version) => version == PuzzleVersion.Original ? Original : Remedial;
+}
 
 public sealed record NpcTopicLine(string NpcId, string IdeaId, string Question, string Answer);
 

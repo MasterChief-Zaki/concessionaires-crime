@@ -37,7 +37,7 @@ public partial class CaseNpc : Interactable
     private int _checkFrame;
 
     /// <param name="npcId">The persona id (gamal, samir, nawal, fouad, yassin).</param>
-    /// <param name="name">The name on the tag: a translation key, or text already in the player's language.</param>
+    /// <param name="name">The translation key of the name on the tag.</param>
     /// <param name="seated">Seated on the spot (a chair's seat height) rather than standing.</param>
     /// <param name="isAgent">Whether they are one of the two suspects the model plays.</param>
     public CaseNpc(string npcId, string name, bool seated, bool isAgent)
@@ -55,9 +55,6 @@ public partial class CaseNpc : Interactable
     }
 
     public string NpcId { get; }
-
-    /// <summary>The name on the tag: a translation key, or text already in the player's language.</summary>
-    public string DisplayName => _name;
 
     public bool Seated { get; }
 

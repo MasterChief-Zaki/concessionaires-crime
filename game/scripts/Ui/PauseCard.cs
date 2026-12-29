@@ -172,7 +172,11 @@ public partial class PauseCard : Control
         hints.OffsetTop = hints.OffsetBottom = -70f;
 
         // The main menu's own options, at the end side and centred on the height, as the menu sets them.
-        _options = new OptionsPanel { LayoutDirection = LayoutDirection };
+        _options = new OptionsPanel
+        {
+            LayoutDirection = LayoutDirection,
+            WrittenCaseKey = ChangeTopic is null ? "ui.case.written_in" : "ui.case.written_in_topic",
+        };
         AddChild(_options);
         _options.AnchorLeft = _options.AnchorRight = 1f;
         _options.AnchorTop = _options.AnchorBottom = 0.5f;

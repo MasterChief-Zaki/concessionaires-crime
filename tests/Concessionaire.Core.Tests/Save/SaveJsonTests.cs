@@ -46,7 +46,7 @@ public sealed class SaveJsonTests
         var envelope = JsonNode.Parse(SaveJson.Serialize(SaveSamples.TutorialGame()))!.AsObject();
 
         Assert.Equal(SaveJson.Format, envelope["format"]!.GetValue<string>());
-        Assert.Equal(7, envelope["version"]!.GetValue<int>());
+        Assert.Equal(8, envelope["version"]!.GetValue<int>());
         Assert.Equal("game-development", envelope["payload"]!["offlineCaseId"]!.GetValue<string>());
         Assert.Equal("samir", envelope["payload"]!["killerId"]!.GetValue<string>());
         Assert.Equal(64, envelope["sha256"]!.GetValue<string>().Length);

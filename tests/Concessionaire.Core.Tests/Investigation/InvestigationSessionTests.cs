@@ -8,6 +8,7 @@ using Concessionaire.Core.Agents;
 using Concessionaire.Core.Case;
 using Concessionaire.Core.Dialogue;
 using Concessionaire.Core.Investigation;
+using Concessionaire.Core.Localization;
 using Concessionaire.Core.Prologue;
 using Concessionaire.Core.Seam;
 using Concessionaire.Core.Tests.Agents;
@@ -211,6 +212,34 @@ public sealed class InvestigationSessionTests : IDisposable
 
         Assert.Contains($"{CaseCompiler.KillerSecretId}: the evidence now points at this", prompt, StringComparison.Ordinal);
         Assert.Contains("Do not confess it", prompt, StringComparison.Ordinal);
+    }
+
+    /// <summary>The case is in one language; everything authored beside it follows the player, and models read English.</summary>
+    [Fact]
+    public async Task Evidence_and_confession_of_a_written_case_follow_the_player_and_the_judge_reads_English()
+    {
+        var c = _case with { Locale = "ar_EG" };
+        using var session = new InvestigationSession(c, _template, Compile(c, new Named()), _model, Fixtures.Setting, new ManualClock());
+        Judge("correct");
+        await session.SubmitAnswerAsync("slot2", "The moon pulls the sea.", CancellationToken.None);
+        session.DiscoverSceneEvidence(session.SceneEvidence[0].Id);
+        foreach (var locale in Locales.All.Select(l => l.Code))
+        {
+            session.Locale = locale;
+            Assert.Equal(2, session.Evidence.Count);
+            Assert.All(session.Evidence.Concat(session.Board().SelectMany(b => b.Cards).Select(k => k.Entry)), e => Assert.StartsWith(locale + ": ", e.Text, StringComparison.Ordinal));
+        }
+
+        Assert.Throws<InvalidOperationException>(() => session.Reword(c, Compile(c, new Named())));
+        session.Locale = "fr";
+        JudgeAccusation(sound: true);
+        var debrief = (await session.AccuseAsync("gamal", "The evidence points to him.", CancellationToken.None)).Debrief!;
+
+        Assert.Equal("fr: case.secret.gamal", debrief.Confession);
+        Assert.All(debrief.KillerChain, e => Assert.StartsWith("fr: ", e.Text, StringComparison.Ordinal));
+        var read = _model.Requests.Last().Messages.Last(m => m.Role == ChatRole.User).Content!;
+        Assert.Contains("- en_GB: case.evidence.gamal-2", read, StringComparison.Ordinal);
+        Assert.DoesNotContain("fr: ", read, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -538,13 +567,13 @@ public sealed class InvestigationSessionTests : IDisposable
     private static string Content(params string[] parts) =>
         Path.Combine([RepoPaths.Root, "game", "content", "investigation", .. parts]);
 
-    private CompiledCase Compile(GeneratedCase generated)
+    private CompiledCase Compile(GeneratedCase generated, ILineText? strings = null)
     {
         var testimony = _template.StaticNpcs.ToDictionary(
             n => n.NpcId, n => StaticDialogueLoader.Parse(File.ReadAllText(Content("npcs", n.NpcId + ".json"))));
         var profiles = _template.Agents.ToDictionary(
             a => a, a => AgentProfile.FromJson(File.ReadAllText(Content("agents", a + ".json"))));
-        return CaseCompiler.Compile(generated, _template, testimony, profiles, new Strings());
+        return CaseCompiler.Compile(generated, _template, testimony, profiles, strings ?? new Strings());
     }
 
     private static string SystemPrompt(ChatRequest request) => request.Messages.First(m => m.Role == ChatRole.System).Content!;
@@ -587,6 +616,12 @@ public sealed class InvestigationSessionTests : IDisposable
             string locale,
             CancellationToken ct) =>
             Task.FromResult(new AccusationVerdict(accusedId == c.KillerId, true, "Fixed."));
+    }
+
+    /// <summary>Gives every line as its language and its key.</summary>
+    private sealed class Named : ILineText
+    {
+        public string Resolve(string lineId, string locale) => $"{locale}: {lineId}";
     }
 
     private sealed class Strings : ILineText
